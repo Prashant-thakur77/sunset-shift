@@ -1,0 +1,29 @@
+{
+  "name": "sunset-shift",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A crew that migrates repositories off end-of-life runtimes overnight, one module at a time.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check:run-logs": "tsx scripts/check-run-logs.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

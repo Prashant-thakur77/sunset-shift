@@ -1,0 +1,239 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
+import { z } from "zod";
+import type { EnvSource } from "./paths.js";
+
+export const CONFIG_FILES = {
+  budget: "budget.json",
+  roster: "roster.yml",
+  nightly: "nightly.json",
+} as const;
+
+export interface ConfigIssue {
+  field: string;
+  message: string;
+}
+
+/** Names the file and each field at fault. */
+export class ConfigError extends Error {
+  readonly file: string;
+  readonly issues: readonly ConfigIssue[];
+
+  constructor(file: string, issues: readonly ConfigIssue[]) {
+    super(`${file}: ${issues.map((i) => `${i.field}: ${i.message}`).join("; ")}`);
+    this.name = "ConfigError";
+    this.file = file;
+    this.issues = issues;
+  }
+
+  get field(): string {
+    return this.issues[0]?.field ?? "(file)";
+  }
+}
+
+const BUDGET_CAPS = [
+  { field: "nightUsd", variable: "NIGHT_BUDGET_USD", label: "nightly cap" },
+  { field: "repoUsd", variable: "REPO_BUDGET_USD", label: "per-repository cap" },
+] as const;
+
+function cap(label: string) {
+  return z
+    .number({ error: `${label} must be a number` })
+    .finite()
+    .positive({ error: `${label} must be greater than 0` })
+    .nullable()
+    .optional();
+}
+
+/** `null` or an absent key means the file leaves the cap to the environment. */
+const budgetFileSchema = z.strictObject({
+  nightUsd: cap("nightly cap"),
+  repoUsd: cap("per-repository cap"),
+});
+
+export const PACK_NAMES = [
+  "java17",
+  "java21",
+  "spring-boot-3",
+  "junit5",
+  "node22",
+  "eslint-flat",
+  "py312",
+] as const;
+
+const rosterEntrySchema = z.strictObject({
+  repo: z.string().regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, {
+    error: "must be owner/name",
+  }),
+  packs: z.array(z.enum(PACK_NAMES)).min(1),
+  branch: z.string().min(1).optional(),
+  skipModules: z.array(z.string().min(1)).optional(),
+});
+
+const rosterSchema = z.strictObject({
+  repos: z.array(rosterEntrySchema),
+});
+
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "must be HH:MM" });
+
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const nightlySchema = z.strictObject({
+  timezone: z.string().refine(isTimeZone, { error: "must be an IANA time zone" }),
+  start: clock,
+  end: clock,
+  maxModulesPerNight: z.number().int().positive(),
+  maxAttemptsPerModule: z.number().int().positive(),
+  parallelModules: z.number().int().positive(),
+});
+
+export interface BudgetConfig {
+  nightUsd: number;
+  repoUsd: number;
+}
+export type RosterConfig = z.infer<typeof rosterSchema>;
+export type RosterEntry = z.infer<typeof rosterEntrySchema>;
+export type NightlyConfig = z.infer<typeof nightlySchema>;
+export type PackName = (typeof PACK_NAMES)[number];
+
+export interface CrewConfig {
+  budget: BudgetConfig;
+  roster: RosterConfig;
+  nightly: NightlyConfig;
+}
+
+function fieldName(path: readonly PropertyKey[]): string {
+  let out = "";
+  for (const part of path) {
+    if (typeof part === "number") out += `[${part}]`;
+    else out += out === "" ? String(part) : `.${String(part)}`;
+  }
+  return out === "" ? "(root)" : out;
+}
+
+function toIssues(error: z.ZodError): ConfigIssue[] {
+  const issues: ConfigIssue[] = [];
+  for (const issue of error.issues) {
+    if (issue.code === "unrecognized_keys") {
+      for (const key of issue.keys) {
+        issues.push({ field: fieldName([...issue.path, key]), message: "unknown field" });
+      }
+    } else {
+      issues.push({ field: fieldName(issue.path), message: issue.message });
+    }
+  }
+  return issues;
+}
+
+function validate<T>(schema: z.ZodType<T>, data: unknown, file: string): T {
+  const result = schema.safeParse(data);
+  if (!result.success) {
+    throw new ConfigError(file, toIssues(result.error));
+  }
+  return result.data;
+}
+
+function parseJson(text: string, file: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ConfigError(file, [{ field: "(file)", message: "is not valid JSON" }]);
+  }
+}
+
+function envCap(
+  env: EnvSource,
+  variable: (typeof BUDGET_CAPS)[number]["variable"],
+): number | undefined | "invalid" {
+  const raw = env[variable]?.trim();
+  if (raw === undefined || raw === "") return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0 ? value : "invalid";
+}
+
+/**
+ * Each cap comes from `budget.json` and from its environment variable. When both are set the
+ * lower one wins; when neither is set it is an error. There is no default.
+ */
+export function parseBudget(text: string, file: string, env: EnvSource): BudgetConfig {
+  const fromFile = validate(budgetFileSchema, parseJson(text, file), file);
+  const issues: ConfigIssue[] = [];
+  const caps: Partial<BudgetConfig> = {};
+  for (const { field, variable, label } of BUDGET_CAPS) {
+    const fileValue = fromFile[field] ?? undefined;
+    const envValue = envCap(env, variable);
+    if (envValue === "invalid") {
+      issues.push({ field, message: `${variable} must be a positive number` });
+    } else if (fileValue === undefined && envValue === undefined) {
+      issues.push({
+        field,
+        message: `${label} is not set; set ${field} in ${file} or ${variable}, there is no default`,
+      });
+    } else {
+      caps[field] = Math.min(
+        fileValue ?? Number.POSITIVE_INFINITY,
+        envValue ?? Number.POSITIVE_INFINITY,
+      );
+    }
+  }
+  const { nightUsd, repoUsd } = caps;
+  if (issues.length > 0 || nightUsd === undefined || repoUsd === undefined) {
+    throw new ConfigError(file, issues);
+  }
+  if (repoUsd > nightUsd) {
+    throw new ConfigError(file, [
+      { field: "repoUsd", message: "per-repository cap must not exceed the nightly cap" },
+    ]);
+  }
+  return { nightUsd, repoUsd };
+}
+
+export function parseNightly(text: string, file: string = CONFIG_FILES.nightly): NightlyConfig {
+  return validate(nightlySchema, parseJson(text, file), file);
+}
+
+export function parseRoster(text: string, file: string = CONFIG_FILES.roster): RosterConfig {
+  let data: unknown;
+  try {
+    data = parseYaml(text) as unknown;
+  } catch {
+    throw new ConfigError(file, [{ field: "(file)", message: "is not valid YAML" }]);
+  }
+  // A roster with only comments parses to null and means no repositories yet.
+  return validate(rosterSchema, data ?? { repos: [] }, file);
+}
+
+async function readConfigFile(path: string): Promise<string> {
+  try {
+    return await readFile(path, "utf8");
+  } catch {
+    throw new ConfigError(path, [{ field: "(file)", message: "cannot be read" }]);
+  }
+}
+
+/**
+ * Load and validate `budget.json`, `roster.yml` and `nightly.json` from `dir`.
+ * Budget caps also come from `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD` in `env`; see `parseBudget`.
+ */
+export async function loadConfig(dir: string, env: EnvSource = process.env): Promise<CrewConfig> {
+  const budgetPath = join(dir, CONFIG_FILES.budget);
+  const rosterPath = join(dir, CONFIG_FILES.roster);
+  const nightlyPath = join(dir, CONFIG_FILES.nightly);
+  // Read in order so the first unreadable file is always the one reported.
+  const budgetText = await readConfigFile(budgetPath);
+  const rosterText = await readConfigFile(rosterPath);
+  const nightlyText = await readConfigFile(nightlyPath);
+  return {
+    budget: parseBudget(budgetText, budgetPath, env),
+    roster: parseRoster(rosterText, rosterPath),
+    nightly: parseNightly(nightlyText, nightlyPath),
+  };
+}

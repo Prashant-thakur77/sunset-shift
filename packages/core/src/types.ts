@@ -1,0 +1,79 @@
+export type JsonPrimitive = string | number | boolean | null;
+export type JsonValue = JsonPrimitive | JsonValue[] | JsonObject;
+export interface JsonObject {
+  [key: string]: JsonValue;
+}
+
+export const TERMINAL_STATES = ["merged", "refused", "parked", "skipped"] as const;
+export type TerminalState = (typeof TERMINAL_STATES)[number];
+
+export const MODULE_STATES = [
+  "waiting",
+  "migrating",
+  "challenged",
+  "gated",
+  ...TERMINAL_STATES,
+] as const;
+export type ModuleState = "waiting" | "migrating" | "challenged" | "gated" | TerminalState;
+
+export function isTerminalState(state: ModuleState): state is TerminalState {
+  return (TERMINAL_STATES as readonly string[]).includes(state);
+}
+
+export interface ModuleRef {
+  repo: string;
+  module: string;
+  path: string;
+  dependsOn: string[];
+}
+
+export const REFUSAL_REASONS = [
+  "test_file_changed",
+  "test_method_removed",
+  "test_count_dropped",
+  "assertion_removed",
+  "golden_output_changed",
+  "mutation_score_dropped",
+  "class_version_wrong",
+  "fuzz_counterexample",
+  "build_failed",
+  "vortex_unresolved",
+  "sonar_gate_failed",
+  "gitar_blocking",
+  "release_gate_failed",
+  "prompt_injection",
+] as const;
+export type RefusalReason = (typeof REFUSAL_REASONS)[number];
+
+export interface Refusal {
+  reason: RefusalReason;
+  evidence: string;
+  file?: string;
+  line?: number;
+}
+
+export type Verdict = { ok: true } | { ok: false; refusals: Refusal[] };
+
+export const AGENT_NAMES = [
+  "controller",
+  "scout",
+  "characterizer",
+  "codemod",
+  "migrator",
+  "gatekeeper",
+  "triage",
+  "dispatcher",
+  "clerk",
+] as const;
+export type AgentName = (typeof AGENT_NAMES)[number];
+
+export interface CrewEvent {
+  ts: string;
+  epoch: string;
+  agent: AgentName;
+  kind: string;
+  repo?: string;
+  module?: string;
+  attempt?: number;
+  data?: JsonObject;
+}
