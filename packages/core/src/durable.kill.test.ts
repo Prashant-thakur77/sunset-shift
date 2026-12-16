@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JOURNAL_WARNING } from "../../../scripts/check-run-logs.js";
 import { countEffects } from "../../../scripts/count-effects.js";
 import { effectKey } from "./effect.js";
+import { readEvents } from "./events.js";
 import {
   type Exit,
   killAll,
@@ -64,6 +65,11 @@ async function killAndResume(
   expect(resumed.code, resumed.stderr).toBe(0);
   expect(resumed.stdout).toContain('"status":"succeeded"');
   expectClean(resumed);
+  const finished = STEPS.filter((s) => s < step || (point === "recorded" && s === step));
+  const reused = readEvents(join(root, `case ${id}`, "run"))
+    .filter((event) => event.kind === "effect.reused")
+    .map((event) => event.data?.key);
+  for (const s of finished) expect(reused, `step ${s} reused`).toContain(keyOf(id, s));
 }
 
 describe.concurrent("a four-step workflow killed with SIGKILL", () => {

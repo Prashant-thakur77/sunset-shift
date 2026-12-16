@@ -1,6 +1,6 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openBudget } from "./budget.js";
 import { epochDate } from "./night.js";
 import { sunsetPath } from "./paths.js";
@@ -673,9 +673,18 @@ describe("real runners and defaults", () => {
   });
 
   it("fetchJson reports failures as status 0", async () => {
-    const r = await fetchJson("http://127.0.0.1:1/", { headers: {}, timeoutMs: 500 });
-    expect(r.status).toBe(0);
-    expect(r.timedOut).toBe(false);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    try {
+      const r = await fetchJson("http://example.invalid/", { headers: {}, timeoutMs: 500 });
+      expect(r).toEqual({ status: 0, body: null, timedOut: false });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("default deps probe the journal, list dirs, read files and read spend", async () => {

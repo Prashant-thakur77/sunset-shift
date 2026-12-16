@@ -315,10 +315,16 @@ export async function effect<T extends JsonObject>(
   spec: EffectSpec<T>,
 ): Promise<EffectOutcome<T>> {
   const recorded = fromLedger<T>(ctx, spec.key);
-  if (recorded !== undefined) return { result: recorded, source: "ledger" };
+  if (recorded !== undefined) {
+    emit(ctx, "effect.reused", spec.key, spec.action);
+    return { result: recorded, source: "ledger" };
+  }
 
   const claimed = await claim(ctx, spec);
-  if ("result" in claimed) return { result: claimed.result, source: "ledger" };
+  if ("result" in claimed) {
+    emit(ctx, "effect.reused", spec.key, spec.action);
+    return { result: claimed.result, source: "ledger" };
+  }
   const { token } = claimed.claim;
 
   let outcome: EffectOutcome<T>;
@@ -331,7 +337,12 @@ export async function effect<T extends JsonObject>(
     throw error;
   }
   ctx.claims.release(spec.key, token);
-  if (outcome.source !== "ledger") emit(ctx, `effect.${outcome.source}`, spec.key, spec.action);
+  emit(
+    ctx,
+    outcome.source === "ledger" ? "effect.reused" : `effect.${outcome.source}`,
+    spec.key,
+    spec.action,
+  );
   return outcome;
 }
 
