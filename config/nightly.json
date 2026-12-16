@@ -1,0 +1,8 @@
+{
+  "timezone": "UTC",
+  "start": "22:00",
+  "end": "05:00",
+  "maxModulesPerNight": 20,
+  "maxAttemptsPerModule": 3,
+  "parallelModules": 1
+}

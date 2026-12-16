@@ -1,0 +1,210 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ConfigError, loadConfig, parseBudget, parseNightly, parseRoster } from "./config.js";
+import { sunsetPath } from "./paths.js";
+
+const byCodeUnit = (a: string, b: string): number => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+
+const budget = { nightUsd: 25, repoUsd: 5 };
+const nightly = {
+  timezone: "Europe/London",
+  start: "22:00",
+  end: "05:00",
+  maxModulesPerNight: 20,
+  maxAttemptsPerModule: 3,
+  parallelModules: 1,
+};
+const roster = `repos:
+  - repo: example-org/billing-service
+    packs: [java17, junit5]
+    branch: main
+    skipModules: [legacy-reports]
+`;
+
+function configError(run: () => unknown): ConfigError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof ConfigError) return error;
+    throw error;
+  }
+  throw new Error("expected a ConfigError");
+}
+
+let dir: string;
+
+beforeEach(async () => {
+  const base = sunsetPath(["tmp"]);
+  await mkdir(base, { recursive: true });
+  dir = await mkdtemp(join(base, "config-"));
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+async function writeConfig(files: { budget?: unknown; roster?: string; nightly?: unknown }) {
+  await writeFile(join(dir, "budget.json"), JSON.stringify(files.budget ?? budget));
+  await writeFile(join(dir, "roster.yml"), files.roster ?? roster);
+  await writeFile(join(dir, "nightly.json"), JSON.stringify(files.nightly ?? nightly));
+}
+
+describe("loadConfig", () => {
+  it("loads a valid config", async () => {
+    await writeConfig({});
+    const config = await loadConfig(dir, {});
+    expect(config.budget).toEqual(budget);
+    expect(config.nightly).toEqual(nightly);
+    expect(config.roster.repos).toEqual([
+      {
+        repo: "example-org/billing-service",
+        packs: ["java17", "junit5"],
+        branch: "main",
+        skipModules: ["legacy-reports"],
+      },
+    ]);
+  });
+
+  it("rejects the shipped budget until the owner sets the caps", async () => {
+    const repoConfig = join(import.meta.dirname, "..", "..", "..", "config");
+    await expect(loadConfig(repoConfig, {})).rejects.toThrow(
+      /budget\.json: nightUsd: nightly cap is not set; set nightUsd in .*budget\.json or NIGHT_BUDGET_USD/,
+    );
+  });
+
+  it("takes caps from the environment", async () => {
+    const repoConfig = join(import.meta.dirname, "..", "..", "..", "config");
+    const config = await loadConfig(repoConfig, { NIGHT_BUDGET_USD: "30", REPO_BUDGET_USD: "6" });
+    expect(config.budget).toEqual({ nightUsd: 30, repoUsd: 6 });
+  });
+
+  it("names the file and field for an invalid value", async () => {
+    await writeConfig({ nightly: { ...nightly, parallelModules: 0 } });
+    const error = await loadConfig(dir, {}).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConfigError);
+    expect((error as ConfigError).file).toBe(join(dir, "nightly.json"));
+    expect((error as ConfigError).field).toBe("parallelModules");
+  });
+
+  it("names a file that cannot be read", async () => {
+    await expect(loadConfig(join(dir, "absent"), {})).rejects.toThrow(
+      /budget\.json: \(file\): cannot be read/,
+    );
+  });
+});
+
+describe("parseBudget", () => {
+  const parse = (file: unknown, env: Record<string, string> = {}) =>
+    parseBudget(JSON.stringify(file), "budget.json", env);
+
+  // The other cap is set in the file to a value that never interferes.
+  const cases = [
+    {
+      field: "nightUsd",
+      variable: "NIGHT_BUDGET_USD",
+      label: "nightly cap",
+      other: { repoUsd: 1 },
+    },
+    {
+      field: "repoUsd",
+      variable: "REPO_BUDGET_USD",
+      label: "per-repository cap",
+      other: { nightUsd: 100 },
+    },
+  ] as const;
+
+  for (const { field, variable, label, other } of cases) {
+    describe(field, () => {
+      it("uses the file when only the file sets it", () => {
+        expect(parse({ ...other, [field]: 7 })[field]).toBe(7);
+      });
+
+      it("uses the environment when only the environment sets it", () => {
+        expect(parse({ ...other, [field]: null }, { [variable]: "8" })[field]).toBe(8);
+        expect(parse(other, { [variable]: " 8.5 " })[field]).toBe(8.5);
+      });
+
+      it("uses the lower value when both set it", () => {
+        expect(parse({ ...other, [field]: 7 }, { [variable]: "9" })[field]).toBe(7);
+        expect(parse({ ...other, [field]: 9 }, { [variable]: "7" })[field]).toBe(7);
+      });
+
+      it("is an error naming the file and the variable when neither sets it", () => {
+        const error = configError(() => parse({ ...other, [field]: null }, { [variable]: "" }));
+        expect(error.file).toBe("budget.json");
+        expect(error.field).toBe(field);
+        expect(error.message).toContain(
+          `budget.json: ${field}: ${label} is not set; set ${field} in budget.json or ${variable}`,
+        );
+      });
+
+      it("rejects a negative cap in the file or the environment", () => {
+        const fromFile = configError(() => parse({ ...other, [field]: -10 }));
+        expect(fromFile.field).toBe(field);
+        expect(fromFile.message).toContain(`${field}: ${label} must be greater than 0`);
+
+        const fromEnv = configError(() => parse({ ...other, [field]: 7 }, { [variable]: "-3" }));
+        expect(fromEnv.message).toContain(`${field}: ${variable} must be a positive number`);
+        expect(fromEnv.message).not.toContain("-3");
+      });
+    });
+  }
+
+  it("rejects an unknown field", () => {
+    const error = configError(() => parse({ ...budget, weeklyUsd: 100 }));
+    expect(error.field).toBe("weeklyUsd");
+    expect(error.message).toContain("budget.json: weeklyUsd: unknown field");
+  });
+
+  it("rejects a non-number cap and a repository cap above the nightly cap", () => {
+    expect(configError(() => parse({ nightUsd: "10", repoUsd: 5 })).message).toContain(
+      "nightly cap must be a number",
+    );
+    expect(configError(() => parse({ nightUsd: 10, repoUsd: 50 })).field).toBe("repoUsd");
+    expect(configError(() => parse({ nightUsd: 10 }, { REPO_BUDGET_USD: "50" })).field).toBe(
+      "repoUsd",
+    );
+  });
+
+  it("rejects invalid JSON", () => {
+    expect(configError(() => parseBudget("{", "budget.json", {})).field).toBe("(file)");
+    expect(configError(() => parseBudget("[]", "budget.json", {})).field).toBe("(root)");
+  });
+});
+
+describe("parseRoster", () => {
+  it("accepts an empty or comment-only roster", () => {
+    expect(parseRoster("repos: []\n")).toEqual({ repos: [] });
+    expect(parseRoster("# nothing yet\n")).toEqual({ repos: [] });
+  });
+
+  it("names nested fields, including unknown ones", () => {
+    const bad = configError(() =>
+      parseRoster("repos:\n  - repo: not-a-repo\n    packs: [java99]\n    owner: me\n"),
+    );
+    expect(bad.issues.map((i) => i.field).sort(byCodeUnit)).toEqual([
+      "repos[0].owner",
+      "repos[0].packs[0]",
+      "repos[0].repo",
+    ]);
+    expect(bad.message).toContain("roster.yml: ");
+    expect(bad.message).toContain("repos[0].owner: unknown field");
+  });
+
+  it("rejects invalid YAML", () => {
+    expect(configError(() => parseRoster("repos: [")).field).toBe("(file)");
+  });
+});
+
+describe("parseNightly", () => {
+  it("rejects a bad time zone and clock", () => {
+    const error = configError(() =>
+      parseNightly(JSON.stringify({ ...nightly, timezone: "Mars/Olympus", start: "25:00" })),
+    );
+    expect(error.issues.map((i) => i.field).sort(byCodeUnit)).toEqual(["start", "timezone"]);
+  });
+});

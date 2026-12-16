@@ -1,0 +1,240 @@
+import type { EnvSource } from "./paths.js";
+
+/** Every variable listed in `.env.example`. */
+export const ENV_VARIABLES = [
+  "MODEL_PROVIDER",
+  "MODEL_API_KEY",
+  "TIRION_VORTEX_TOKEN",
+  "TIRION_VORTEX_CLOUD",
+  "TIRION_VORTEX_ORGANIZATION",
+  "TIRION_VORTEX_PROJECT",
+  "SONAR_TOKEN",
+  "SONAR_ORG",
+  "GITHUB_TOKEN",
+  "TARGET_ORG",
+  "FI_API_KEY",
+  "FI_SECRET_KEY",
+  "FI_PROJECT_NAME",
+  "SLACK_WEBHOOK_URL",
+  "DISCORD_WEBHOOK_URL",
+  "SLACK_SIGNING_SECRET",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_USER",
+  "SMTP_PASSWORD",
+  "SMTP_FROM",
+  "SMTP_TO",
+  "OMEGA_TOOL_JOURNAL_DIR",
+  "NIGHT_BUDGET_USD",
+  "REPO_BUDGET_USD",
+] as const;
+export type EnvName = (typeof ENV_VARIABLES)[number];
+
+/** Needed for any night run. The rest are optional or required only as a group. */
+export const REQUIRED_ENV: readonly EnvName[] = [
+  "MODEL_PROVIDER",
+  "MODEL_API_KEY",
+  "SONAR_TOKEN",
+  "SONAR_ORG",
+  "GITHUB_TOKEN",
+  "TARGET_ORG",
+];
+
+export interface EnvProblem {
+  variable: EnvName;
+  reason: string;
+}
+
+/** Names the variables at fault. Values are never part of the message. */
+export class EnvError extends Error {
+  readonly problems: readonly EnvProblem[];
+
+  constructor(problems: readonly EnvProblem[]) {
+    super(`Invalid environment: ${problems.map((p) => `${p.variable}: ${p.reason}`).join("; ")}`);
+    this.name = "EnvError";
+    this.problems = problems;
+  }
+
+  get variables(): EnvName[] {
+    return this.problems.map((p) => p.variable);
+  }
+}
+
+export interface VortexEnv {
+  token: string;
+  cloud?: string;
+  organization?: string;
+  project?: string;
+}
+
+export interface FutureAgiEnv {
+  apiKey: string;
+  secretKey: string;
+  projectName: string;
+}
+
+export interface SmtpEnv {
+  host: string;
+  port: number;
+  from: string;
+  to: string;
+  auth?: { user: string; password: string };
+}
+
+export interface CrewEnv {
+  modelProvider: string;
+  modelApiKey: string;
+  sonarToken: string;
+  sonarOrg: string;
+  githubToken: string;
+  targetOrg: string;
+  vortex?: VortexEnv;
+  futureAgi?: FutureAgiEnv;
+  slackWebhookUrl?: string;
+  discordWebhookUrl?: string;
+  slackSigningSecret?: string;
+  smtp?: SmtpEnv;
+  omegaToolJournalDir?: string;
+}
+
+class Reader {
+  readonly problems: EnvProblem[] = [];
+
+  constructor(private readonly source: EnvSource) {}
+
+  optional(name: EnvName): string | undefined {
+    const value = this.source[name]?.trim();
+    return value === undefined || value === "" ? undefined : value;
+  }
+
+  required(name: EnvName, why = "is not set"): string {
+    const value = this.optional(name);
+    if (value === undefined) {
+      this.fail(name, why);
+      return "";
+    }
+    return value;
+  }
+
+  fail(variable: EnvName, reason: string): void {
+    this.problems.push({ variable, reason });
+  }
+
+  url(name: EnvName): string | undefined {
+    const value = this.optional(name);
+    if (value === undefined) return undefined;
+    if (!URL.canParse(value) || new URL(value).protocol !== "https:") {
+      this.fail(name, "must be an https URL");
+      return undefined;
+    }
+    return value;
+  }
+
+  port(name: EnvName): number {
+    const value = this.required(name, "is required when SMTP is configured");
+    if (value === "") return 0;
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+      this.fail(name, "must be an integer from 1 to 65535");
+    }
+    return parsed;
+  }
+
+  anySet(names: readonly EnvName[]): boolean {
+    return names.some((name) => this.optional(name) !== undefined);
+  }
+}
+
+/**
+ * A group counts as configured only when one of its keys without a default in
+ * `.env.example` is set. `FI_PROJECT_NAME` and `SMTP_PORT` ship with defaults.
+ */
+const FI_VARS: readonly EnvName[] = ["FI_API_KEY", "FI_SECRET_KEY"];
+const SMTP_VARS: readonly EnvName[] = [
+  "SMTP_HOST",
+  "SMTP_USER",
+  "SMTP_PASSWORD",
+  "SMTP_FROM",
+  "SMTP_TO",
+];
+
+function readVortex(r: Reader): VortexEnv | undefined {
+  const token = r.optional("TIRION_VORTEX_TOKEN");
+  if (token === undefined) return undefined;
+  const cloud = r.optional("TIRION_VORTEX_CLOUD");
+  const organization = r.optional("TIRION_VORTEX_ORGANIZATION");
+  const project = r.optional("TIRION_VORTEX_PROJECT");
+  return {
+    token,
+    ...(cloud === undefined ? {} : { cloud }),
+    ...(organization === undefined ? {} : { organization }),
+    ...(project === undefined ? {} : { project }),
+  };
+}
+
+function readFutureAgi(r: Reader): FutureAgiEnv | undefined {
+  if (!r.anySet(FI_VARS)) return undefined;
+  const why = "is required when FI_API_KEY or FI_SECRET_KEY is set";
+  return {
+    apiKey: r.required("FI_API_KEY", why),
+    secretKey: r.required("FI_SECRET_KEY", why),
+    projectName: r.required("FI_PROJECT_NAME", why),
+  };
+}
+
+function readSmtp(r: Reader): SmtpEnv | undefined {
+  if (!r.anySet(SMTP_VARS)) return undefined;
+  const why = "is required when SMTP is configured";
+  const smtp: SmtpEnv = {
+    host: r.required("SMTP_HOST", why),
+    port: r.port("SMTP_PORT"),
+    from: r.required("SMTP_FROM", why),
+    to: r.required("SMTP_TO", why),
+  };
+  const user = r.optional("SMTP_USER");
+  const password = r.optional("SMTP_PASSWORD");
+  if (user !== undefined && password !== undefined) {
+    smtp.auth = { user, password };
+  } else if (user !== undefined) {
+    r.fail("SMTP_PASSWORD", "is required when SMTP_USER is set");
+  } else if (password !== undefined) {
+    r.fail("SMTP_USER", "is required when SMTP_PASSWORD is set");
+  }
+  return smtp;
+}
+
+/** Read and validate the crew's environment. Throws `EnvError` listing every problem. */
+export function readEnv(source: EnvSource = process.env): CrewEnv {
+  const r = new Reader(source);
+  const env: CrewEnv = {
+    modelProvider: r.required("MODEL_PROVIDER"),
+    modelApiKey: r.required("MODEL_API_KEY"),
+    sonarToken: r.required("SONAR_TOKEN"),
+    sonarOrg: r.required("SONAR_ORG"),
+    githubToken: r.required("GITHUB_TOKEN"),
+    targetOrg: r.required("TARGET_ORG"),
+  };
+
+  const vortex = readVortex(r);
+  if (vortex !== undefined) env.vortex = vortex;
+  const futureAgi = readFutureAgi(r);
+  if (futureAgi !== undefined) env.futureAgi = futureAgi;
+  const smtp = readSmtp(r);
+  if (smtp !== undefined) env.smtp = smtp;
+
+  const slackWebhookUrl = r.url("SLACK_WEBHOOK_URL");
+  if (slackWebhookUrl !== undefined) env.slackWebhookUrl = slackWebhookUrl;
+  const discordWebhookUrl = r.url("DISCORD_WEBHOOK_URL");
+  if (discordWebhookUrl !== undefined) env.discordWebhookUrl = discordWebhookUrl;
+  const slackSigningSecret = r.optional("SLACK_SIGNING_SECRET");
+  if (slackSigningSecret !== undefined) env.slackSigningSecret = slackSigningSecret;
+  const journalDir = r.optional("OMEGA_TOOL_JOURNAL_DIR");
+  if (journalDir !== undefined) env.omegaToolJournalDir = journalDir;
+  // NIGHT_BUDGET_USD and REPO_BUDGET_USD are read by loadConfig, which merges them
+  // with config/budget.json.
+
+  if (r.problems.length > 0) {
+    throw new EnvError(r.problems);
+  }
+  return env;
+}

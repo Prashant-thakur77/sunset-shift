@@ -1,0 +1,16 @@
+# Repositories the crew may migrate. Each entry:
+#   repo         owner/name on GitHub, inside TARGET_ORG
+#   packs        recipe packs to apply, in order
+#                (java17, java21, spring-boot-3, junit5, node22, eslint-flat, py312)
+#   branch       optional base branch; the repository default is used when absent
+#   skipModules  optional module paths the crew must leave alone
+#
+# Example:
+#
+# repos:
+#   - repo: example-org/billing-service
+#     packs: [java17, junit5]
+#     branch: main
+#     skipModules: [legacy-reports]
+
+repos: []
