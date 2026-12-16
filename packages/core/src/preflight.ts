@@ -4,7 +4,15 @@ import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type BudgetConfig, parseBudget, parseRoster } from "./config.js";
+import { budgetDir, nightSpentUsd } from "./budget.js";
+import {
+  type BudgetConfig,
+  CONFIG_FILES,
+  parseBudget,
+  parseNightly,
+  parseRoster,
+} from "./config.js";
+import { epochDate } from "./night.js";
 import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
 
 export type CheckName =
@@ -530,7 +538,7 @@ export async function checkBudget(deps: PreflightDeps): Promise<CheckResult> {
     return fail(
       "budget",
       "tonight's spending could not be read",
-      "check the spend files under SUNSET_HOME",
+      "check config/nightly.json and the budget ledger under SUNSET_HOME/budget",
     );
   }
   const remaining = budget.nightUsd - spent;
@@ -712,10 +720,6 @@ export const fetchJson: HttpRunner = async (url, options) => {
   }
 };
 
-export function localDate(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
-
 export function defaultDeps(
   env: EnvSource = process.env,
   root: string = resolve(fileURLToPath(new URL("../../..", import.meta.url))),
@@ -740,18 +744,10 @@ export function defaultDeps(
       await rm(probe, { force: true });
     },
     spentTonight: async () => {
-      const file = sunsetPath(["spend", `${localDate()}.json`], env);
-      let text: string;
-      try {
-        text = await readFile(file, "utf8");
-      } catch {
-        return 0;
-      }
-      const usd = field(JSON.parse(text) as unknown, "usd");
-      if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) {
-        throw new Error("invalid spend file");
-      }
-      return usd;
+      // The same ledger `openBudget` writes: spent plus open reservations of tonight's epoch.
+      const nightlyFile = join(root, "config", CONFIG_FILES.nightly);
+      const night = parseNightly(await readFile(nightlyFile, "utf8"), nightlyFile);
+      return nightSpentUsd(budgetDir(env), epochDate(new Date(), night));
     },
     timeoutMs: DEFAULT_TIMEOUT_MS,
     minRemainingUsd: MIN_REMAINING_USD,

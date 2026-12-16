@@ -19,6 +19,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
   },
+  "devDependencies": {
+    "@future-agi/omega": "1.4.2"
+  },
   "dependencies": {
     "@future-agi/omega-code-worker-adapter": "1.4.2",
     "@future-agi/omega-core": "1.4.2",

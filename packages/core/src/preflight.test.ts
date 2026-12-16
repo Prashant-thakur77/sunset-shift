@@ -1,6 +1,8 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { openBudget } from "./budget.js";
+import { epochDate } from "./night.js";
 import { sunsetPath } from "./paths.js";
 import {
   CHECK_NAMES,
@@ -20,7 +22,6 @@ import {
   formatText,
   type HttpResponse,
   type HttpRunner,
-  localDate,
   main,
   type PreflightDeps,
   parseArgs,
@@ -687,13 +688,28 @@ describe("real runners and defaults", () => {
     await writeFile(join(dir, "f.txt"), "x");
     expect(await d.readText(join(dir, "f.txt"))).toBe("x");
     expect(d.configDir).toBe(join(dir, "config"));
+    await expect(d.spentTonight()).rejects.toThrow();
+    const night = { timezone: "UTC", start: "22:00", end: "05:00" };
+    await mkdir(join(dir, "config"), { recursive: true });
+    await writeFile(
+      join(dir, "config", "nightly.json"),
+      JSON.stringify({
+        ...night,
+        maxModulesPerNight: 1,
+        maxAttemptsPerModule: 1,
+        parallelModules: 1,
+      }),
+    );
     expect(await d.spentTonight()).toBe(0);
-    await mkdir(join(dir, "spend"), { recursive: true });
-    const file = join(dir, "spend", `${localDate()}.json`);
-    await writeFile(file, '{"usd": 2.5}');
+    const budget = openBudget(join(dir, "budget"), epochDate(new Date(), night), {
+      nightUsd: 10,
+      repoUsd: 10,
+    });
+    await budget.reserve("k", { repo: "r", module: "m" }, 3);
+    await budget.settle("k", 2.5, {});
+    budget.close();
     expect(await d.spentTonight()).toBe(2.5);
-    await writeFile(file, '{"usd": "x"}');
-    await expect(d.spentTonight()).rejects.toThrow("invalid spend file");
-    expect(localDate(new Date("2026-01-02T03:00:00Z"))).toBe("2026-01-02");
+    await writeFile(join(dir, "budget", `${epochDate(new Date(), night)}.sqlite`), "garbage");
+    await expect(d.spentTonight()).rejects.toThrow();
   });
 });
