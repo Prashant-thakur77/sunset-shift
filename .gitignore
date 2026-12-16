@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+!runs/**/night.log
+.env
+.env.*
+!.env.example
+.omega/
+.sunset/
+vendor-docs/
+.scannerwork/
+target/
+__pycache__/
+.venv/
+.DS_Store
