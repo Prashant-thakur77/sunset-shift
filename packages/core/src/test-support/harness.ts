@@ -22,7 +22,7 @@ export function spawnTs(
   args: readonly string[],
   env: Record<string, string> = {},
 ): ChildProcess {
-  const child = spawn(process.execPath, ["--import", "tsx", join(SUPPORT_DIR, file), ...args], {
+  const child = spawn(process.execPath, ["--import", "tsx", resolve(SUPPORT_DIR, file), ...args], {
     cwd: REPO_ROOT,
     env: { ...process.env, ...env },
     stdio: ["pipe", "pipe", "pipe"],

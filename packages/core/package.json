@@ -11,7 +11,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./test-support": "./src/test-support/harness.ts"
   },
   "files": [
     "dist"
