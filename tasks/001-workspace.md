@@ -18,7 +18,7 @@ Read `docs/plans/build.md`, `docs/research-notes.md` and `docs/deviations.md` fi
 8. `sonar-project.properties`, with the organization and project key passed by CI, and coverage imported from lcov.
 9. `.github/workflows/ci.yml` for pull requests and `main`: install, lint, typecheck, coverage, SonarQube Cloud scan. Pin actions by commit SHA, give the job read-only contents permission, and fetch full history for the scan.
 10. `scripts/check-run-logs.ts`, run in CI: fails if any file under `runs/` contains `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`.
-11. An Apache-2.0 `LICENSE`, and a short `README.md` saying what the project does and how to install and test it.
+11. A short `README.md` saying what the project does and how to install and test it.
 
 ## Accepted when
 
