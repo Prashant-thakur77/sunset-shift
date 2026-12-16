@@ -51,6 +51,23 @@ describe("defineWriteTool", () => {
     expect(acts).toBe(1);
   });
 
+  it("uses the effect defaults when no timing options are given", async () => {
+    const remote = new Map<string, { id: string }>();
+    const ping = defineWriteTool<{ body: string }, { id: string }>(context(), {
+      name: "ping",
+      description: "Ping.",
+      properties: { body: { type: "string" } },
+      reconcile: async ({ idempotencyKey }) => remote.get(idempotencyKey),
+      act: async ({ idempotencyKey }) => {
+        const written = { id: "p1" };
+        remote.set(idempotencyKey, written);
+        return written;
+      },
+    });
+    const call = { body: "hi", idempotencyKey: "key-2" };
+    expect(await ping.execute(call, undefined as never)).toEqual({ id: "p1" });
+  });
+
   it("refuses a schema that declares idempotencyKey itself", () => {
     expect(() =>
       defineWriteTool(context(), {

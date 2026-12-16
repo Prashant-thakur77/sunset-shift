@@ -59,7 +59,11 @@ describe("effect", () => {
     expect(await effect(ctx, spec)).toEqual({ result: { pr: 7 }, source: "ledger" });
     expect(acts).toBe(1);
     expect(readJsonLines(effectsFile(ctx.runDir)).map((line) => line.key)).toEqual(["k1"]);
-    expect(readEvents(ctx.runDir).map((event) => event.kind)).toEqual(["effect.performed"]);
+    expect(readEvents(ctx.runDir).map((event) => event.kind)).toEqual([
+      "effect.performed",
+      "effect.reused",
+    ]);
+    expect(readEvents(ctx.runDir)[1]?.data).toEqual({ key: "k1", action: "open_pr" });
   });
 
   it("does not act when the remote already has the write", async () => {
@@ -275,6 +279,7 @@ describe("effect", () => {
       result: { done: true },
       source: "ledger",
     });
+    expect(readEvents(ctx.runDir).map((event) => event.kind)).toEqual(["effect.reused"]);
   });
 });
 
