@@ -1,0 +1,776 @@
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type BudgetConfig, parseBudget, parseRoster } from "./config.js";
+import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
+
+export type CheckName =
+  "toolchain" | "disk" | "tirion" | "sonarqube" | "gitar" | "journal" | "budget";
+
+export const CHECK_NAMES: readonly CheckName[] = [
+  "toolchain",
+  "disk",
+  "tirion",
+  "sonarqube",
+  "gitar",
+  "journal",
+  "budget",
+];
+
+/** `warn` and `skipped` do not fail the run. */
+export type CheckStatus = "pass" | "fail" | "warn" | "skipped";
+
+export interface CheckResult {
+  name: CheckName;
+  status: CheckStatus;
+  /** What was found. For a failure, what is missing. */
+  message: string;
+  /** The command or page that fixes a failure. */
+  fix?: string;
+}
+
+export interface CommandOptions {
+  timeoutMs: number;
+  /** Written to the child's standard input, which is then closed unless `until` is set. */
+  input?: string;
+  /**
+   * Keeps standard input open. Once it returns true for the output so far, the child is stopped
+   * and the result reports exit code 0.
+   */
+  until?: (stdout: string) => boolean;
+  /** Added to the inherited environment. */
+  env?: Readonly<Record<string, string>>;
+}
+
+export interface CommandResult {
+  /** `null` when the program could not start or was killed. */
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+}
+
+export type CommandRunner = (
+  file: string,
+  args: readonly string[],
+  options: CommandOptions,
+) => Promise<CommandResult>;
+
+export interface HttpResponse {
+  status: number;
+  body: unknown;
+  timedOut: boolean;
+}
+
+export type HttpRunner = (
+  url: string,
+  options: { headers: Readonly<Record<string, string>>; timeoutMs: number },
+) => Promise<HttpResponse>;
+
+export interface PreflightDeps {
+  env: EnvSource;
+  run: CommandRunner;
+  http: HttpRunner;
+  nodeVersion: string;
+  home: string;
+  configDir: string;
+  /** Names in a directory; empty when it does not exist. */
+  listDir: (path: string) => Promise<string[]>;
+  readText: (path: string) => Promise<string>;
+  /** Create the folder, create a probe file in it, open it, remove it. */
+  probeDir: (path: string) => Promise<void>;
+  mkdirp: (path: string) => Promise<void>;
+  /** Dollars already spent tonight. */
+  spentTonight: () => Promise<number>;
+  timeoutMs: number;
+  minRemainingUsd: number;
+}
+
+export const MIN_DISK_BYTES = 20 * 1024 ** 3;
+export const MIN_REMAINING_USD = 1;
+export const DEFAULT_TIMEOUT_MS = 20_000;
+const MIN_NODE = [22, 18, 0] as const;
+
+const SECRET_VARIABLES = [
+  "MODEL_API_KEY",
+  "TIRION_VORTEX_TOKEN",
+  "SONAR_TOKEN",
+  "GITHUB_TOKEN",
+  "FI_API_KEY",
+  "FI_SECRET_KEY",
+  "SLACK_WEBHOOK_URL",
+  "DISCORD_WEBHOOK_URL",
+  "SLACK_SIGNING_SECRET",
+  "SMTP_PASSWORD",
+] as const;
+
+/** Replace every secret value found in `text` with the name of its variable. */
+export function redact(text: string, env: EnvSource): string {
+  let out = text;
+  for (const name of SECRET_VARIABLES) {
+    const value = env[name]?.trim();
+    if (value !== undefined && value.length >= 4) {
+      out = out.split(value).join(`<${name}>`);
+    }
+  }
+  return out;
+}
+
+function pass(name: CheckName, message: string): CheckResult {
+  return { name, status: "pass", message };
+}
+
+function fail(name: CheckName, message: string, fix: string): CheckResult {
+  return { name, status: "fail", message, fix };
+}
+
+function describeFailure(r: CommandResult): string {
+  if (r.timedOut) return "timed out";
+  if (r.exitCode === null) return "could not be started";
+  return `exited ${r.exitCode}`;
+}
+
+function ok(r: CommandResult): boolean {
+  return !r.timedOut && r.exitCode === 0;
+}
+
+function atLeast(version: string, min: readonly number[]): boolean {
+  const parts = version.replace(/^v/, "").split(".").map(Number);
+  for (let i = 0; i < min.length; i++) {
+    const have = parts[i] ?? 0;
+    const need = min[i] ?? 0;
+    if (Number.isNaN(have)) return false;
+    if (have !== need) return have > need;
+  }
+  return true;
+}
+
+// toolchain
+
+interface ToolProbe {
+  label: string;
+  file: string;
+  args: readonly string[];
+  fix: string;
+}
+
+const TOOL_PROBES: readonly ToolProbe[] = [
+  { label: "git", file: "git", args: ["--version"], fix: "install git" },
+  {
+    label: "gh",
+    file: "gh",
+    args: ["--version"],
+    fix: "install the GitHub CLI: https://cli.github.com",
+  },
+  { label: "jq", file: "jq", args: ["--version"], fix: "install jq" },
+  {
+    label: "Docker daemon",
+    file: "docker",
+    args: ["info", "--format", "{{.ServerVersion}}"],
+    fix: "start Docker: sudo systemctl start docker",
+  },
+  { label: "Maven", file: "mvn", args: ["-version"], fix: "install Maven, or sdk install maven" },
+];
+
+async function findJdk(deps: PreflightDeps, major: 8 | 17): Promise<boolean> {
+  const variable = major === 8 ? "JAVA8_HOME" : "JAVA17_HOME";
+  const fromEnv = deps.env[variable]?.trim();
+  if (fromEnv !== undefined && fromEnv !== "") {
+    const r = await deps.run(join(fromEnv, "bin", "java"), ["-version"], {
+      timeoutMs: deps.timeoutMs,
+    });
+    const text = `${r.stderr}\n${r.stdout}`;
+    const pattern = major === 8 ? /version "1\.8\./ : /version "17[."]/;
+    return ok(r) && pattern.test(text);
+  }
+  const sdkman = deps.env.SDKMAN_DIR?.trim() || join(deps.home, ".sdkman");
+  const names = await deps.listDir(join(sdkman, "candidates", "java"));
+  const prefix = major === 8 ? "8." : "17.";
+  return names.some((n) => n.startsWith(prefix));
+}
+
+export async function checkToolchain(deps: PreflightDeps): Promise<CheckResult> {
+  const missing: string[] = [];
+  const fixes: string[] = [];
+  if (atLeast(deps.nodeVersion, MIN_NODE)) {
+    // fine
+  } else {
+    missing.push(`Node ${MIN_NODE.join(".")}+ (found ${deps.nodeVersion})`);
+    fixes.push("install Node 22.18 or newer");
+  }
+  for (const probe of TOOL_PROBES) {
+    const r = await deps.run(probe.file, probe.args, { timeoutMs: deps.timeoutMs });
+    if (!ok(r)) {
+      missing.push(`${probe.label} (${describeFailure(r)})`);
+      fixes.push(probe.fix);
+    }
+  }
+  for (const major of [8, 17] as const) {
+    if (!(await findJdk(deps, major))) {
+      missing.push(`JDK ${major}`);
+      fixes.push(
+        `sdk install java ${major === 8 ? "8.0.432-tem" : "17.0.13-tem"}, or set JAVA${major}_HOME`,
+      );
+    }
+  }
+  if (missing.length > 0) {
+    return fail("toolchain", `missing: ${missing.join(", ")}`, fixes.join("; "));
+  }
+  return pass("toolchain", "Node, git, gh, jq, Docker, Maven, JDK 8 and JDK 17 found");
+}
+
+// disk
+
+export async function checkDisk(deps: PreflightDeps): Promise<CheckResult> {
+  const home = sunsetHome(deps.env, deps.home);
+  const tmp = deps.env.TMPDIR?.trim() || "/tmp";
+  const problems: string[] = [];
+  const fixes: string[] = [];
+  await deps.mkdirp(home).catch(() => undefined);
+
+  const df = await deps.run("df", ["-Pk", home], { timeoutMs: deps.timeoutMs });
+  const line = df.stdout.trim().split("\n").at(-1) ?? "";
+  const availableKb = Number(line.trim().split(/\s+/)[3]);
+  if (!ok(df) || !Number.isFinite(availableKb)) {
+    problems.push(`free space under ${home} could not be read (df ${describeFailure(df)})`);
+    fixes.push(`check that ${home} exists and df works`);
+  } else if (availableKb * 1024 < MIN_DISK_BYTES) {
+    const gb = (availableKb / 1024 ** 2).toFixed(1);
+    problems.push(`only ${gb} GB free under ${home}, need 20 GB`);
+    fixes.push("free disk space or point SUNSET_HOME at a larger disk");
+  }
+
+  const fsType = await deps.run("stat", ["-f", "-c", "%T", tmp], { timeoutMs: deps.timeoutMs });
+  if (!ok(fsType)) {
+    problems.push(`file system of TMPDIR (${tmp}) could not be read`);
+    fixes.push("set TMPDIR to an existing folder on disk");
+  } else if (fsType.stdout.trim() === "tmpfs") {
+    problems.push(`TMPDIR (${tmp}) is on a tmpfs`);
+    fixes.push(`export TMPDIR=${join(home, "tmp")}`);
+  }
+
+  if (problems.length > 0) return fail("disk", problems.join("; "), fixes.join("; "));
+  return pass("disk", `at least 20 GB free under ${home}; TMPDIR is not on a tmpfs`);
+}
+
+// tirion
+
+export const VORTEX_NOT_ENABLED = /Vortex is not enabled for organization/;
+
+export async function checkTirion(deps: PreflightDeps): Promise<CheckResult> {
+  const r = await deps.run("tirion", ["vortex", "status"], { timeoutMs: deps.timeoutMs });
+  if (ok(r)) return pass("tirion", "tirion vortex status is ready");
+  if (!r.timedOut && VORTEX_NOT_ENABLED.test(`${r.stdout}\n${r.stderr}`)) {
+    return {
+      name: "tirion",
+      status: "warn",
+      message: "Vortex is not enabled for the organization; the crew runs without Vortex",
+    };
+  }
+  return fail(
+    "tirion",
+    `tirion vortex status ${describeFailure(r)}`,
+    "run `tirion vortex status` and fix what it reports",
+  );
+}
+
+// sonarqube
+
+export const SONAR_MCP_IMAGE = "mcp/sonarqube";
+
+function mcpMessages(): string {
+  const msgs = [
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2024-11-05",
+        capabilities: {},
+        clientInfo: { name: "sunset-shift-preflight", version: "0.0.0" },
+      },
+    },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+    {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "search_my_sonarqube_projects", arguments: {} },
+    },
+  ];
+  return `${msgs.map((m) => JSON.stringify(m)).join("\n")}\n`;
+}
+
+/** The JSON-RPC message with id 2 in the server's output, once a whole line of it has arrived. */
+function answerMessage(stdout: string): unknown {
+  for (const line of stdout.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("{")) continue;
+    try {
+      const msg = JSON.parse(trimmed) as unknown;
+      if (field(msg, "id") === 2) return msg;
+    } catch {
+      // a partial or foreign line
+    }
+  }
+  return undefined;
+}
+
+const hasAnswer = (stdout: string): boolean => answerMessage(stdout) !== undefined;
+
+export async function checkSonarqube(deps: PreflightDeps): Promise<CheckResult> {
+  const token = deps.env.SONAR_TOKEN?.trim();
+  const org = deps.env.SONAR_ORG?.trim();
+  const unset = [token ? "" : "SONAR_TOKEN", org ? "" : "SONAR_ORG"].filter((n) => n !== "");
+  if (token === undefined || org === undefined || unset.length > 0) {
+    return fail("sonarqube", `${unset.join(" and ")} not set`, "set it in .env");
+  }
+  // The docker client is killed on a timeout but the container is not, so it gets a name
+  // and is removed after every run.
+  const container = `sunset-preflight-sonar-${randomUUID()}`;
+  let r: CommandResult;
+  try {
+    r = await deps.run(
+      "docker",
+      [
+        "run",
+        "--rm",
+        "-i",
+        "--name",
+        container,
+        "-e",
+        "SONARQUBE_TOKEN",
+        "-e",
+        "SONARQUBE_ORG",
+        SONAR_MCP_IMAGE,
+      ],
+      {
+        timeoutMs: deps.timeoutMs,
+        input: mcpMessages(),
+        until: hasAnswer,
+        env: { SONARQUBE_TOKEN: token, SONARQUBE_ORG: org },
+      },
+    );
+  } finally {
+    await deps
+      .run("docker", ["rm", "-f", container], { timeoutMs: deps.timeoutMs })
+      .catch(() => undefined);
+  }
+  const fix = `check SONAR_TOKEN and SONAR_ORG, and that docker can run ${SONAR_MCP_IMAGE}`;
+  if (r.timedOut) return fail("sonarqube", "the MCP server did not answer in time", fix);
+  const answer = answerMessage(r.stdout);
+  if (answer === undefined) {
+    return fail(
+      "sonarqube",
+      `the MCP server gave no search_my_sonarqube_projects answer (${describeFailure(r)})`,
+      fix,
+    );
+  }
+  const result = field(answer, "result");
+  if (field(answer, "error") !== undefined || field(result, "isError") === true) {
+    return fail("sonarqube", "search_my_sonarqube_projects returned an error", fix);
+  }
+  const projects = field(field(result, "structuredContent"), "projects");
+  if (!Array.isArray(projects) || projects.length === 0) {
+    return fail(
+      "sonarqube",
+      "search_my_sonarqube_projects lists no project for SONAR_ORG",
+      "create or import a project in the SonarQube organization, or use a token that can see one",
+    );
+  }
+  return pass("sonarqube", `MCP server lists ${projects.length} project(s) for SONAR_ORG`);
+}
+
+// gitar
+
+const GITAR = /gitar/i;
+const API = "https://api.github.com";
+
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function field(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)[key]
+    : undefined;
+}
+
+type GitarFinding = "found" | "none" | "error" | "timeout";
+
+async function repoHasGitar(
+  deps: PreflightDeps,
+  repo: string,
+  headers: Record<string, string>,
+): Promise<GitarFinding> {
+  const get = (path: string) => deps.http(`${API}${path}`, { headers, timeoutMs: deps.timeoutMs });
+  const pulls = await get(`/repos/${repo}/pulls?state=all&per_page=5`);
+  if (pulls.timedOut) return "timeout";
+  if (pulls.status < 200 || pulls.status >= 300) return "error";
+  for (const pull of asArray(pulls.body)) {
+    const number = field(pull, "number");
+    const sha = str(field(field(pull, "head"), "sha"));
+    if (typeof number !== "number") continue;
+    const requests = [
+      sha === "" ? undefined : get(`/repos/${repo}/commits/${sha}/check-runs`),
+      get(`/repos/${repo}/issues/${number}/comments`),
+      get(`/repos/${repo}/pulls/${number}/reviews`),
+    ];
+    const [checks, comments, reviews] = await Promise.all(requests);
+    if (checks?.timedOut || comments?.timedOut || reviews?.timedOut) return "timeout";
+    for (const run of asArray(field(checks?.body, "check_runs"))) {
+      const app = field(run, "app");
+      if (GITAR.test(str(field(app, "slug"))) || GITAR.test(str(field(app, "name"))))
+        return "found";
+    }
+    for (const item of [...asArray(comments?.body), ...asArray(reviews?.body)]) {
+      if (GITAR.test(str(field(field(item, "user"), "login")))) return "found";
+    }
+  }
+  return "none";
+}
+
+/**
+ * GitHub has no API a user token can call to list the installations of an app on a repository
+ * (that needs the app's own JWT). So the check looks for evidence: a Gitar check run, comment or
+ * review on one of the last five pull requests.
+ */
+export async function checkGitar(deps: PreflightDeps): Promise<CheckResult> {
+  const token = deps.env.GITHUB_TOKEN?.trim();
+  if (token === undefined || token === "") {
+    return fail("gitar", "GITHUB_TOKEN is not set", "set GITHUB_TOKEN in .env");
+  }
+  let repos: string[];
+  try {
+    const roster = parseRoster(await deps.readText(join(deps.configDir, "roster.yml")));
+    repos = roster.repos.map((r) => r.repo);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unreadable";
+    return fail("gitar", `roster not usable: ${reason}`, "fix config/roster.yml");
+  }
+  if (repos.length === 0) {
+    return fail("gitar", "the roster has no repositories", "add repositories to config/roster.yml");
+  }
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const unconfirmed: string[] = [];
+  const problems: string[] = [];
+  for (const repo of repos) {
+    const finding = await repoHasGitar(deps, repo, headers);
+    if (finding === "none") unconfirmed.push(repo);
+    else if (finding === "error") problems.push(`${repo}: GitHub API refused the request`);
+    else if (finding === "timeout") problems.push(`${repo}: GitHub API timed out`);
+  }
+  if (problems.length > 0) {
+    return fail(
+      "gitar",
+      problems.join("; "),
+      "check GITHUB_TOKEN can read the repositories, then retry",
+    );
+  }
+  if (unconfirmed.length > 0) {
+    return fail(
+      "gitar",
+      `not confirmed: no Gitar check run, comment or review on recent pull requests of ${unconfirmed.join(", ")}`,
+      `check by hand: open https://github.com/<owner>/<repo>/settings/installations for each of ${unconfirmed.join(", ")} and confirm the Gitar app is listed; then open a pull request and wait for a Gitar review`,
+    );
+  }
+  return pass("gitar", `Gitar activity found on every roster repository (${repos.length})`);
+}
+
+// journal
+
+export async function checkJournal(deps: PreflightDeps): Promise<CheckResult> {
+  const configured = deps.env.OMEGA_TOOL_JOURNAL_DIR?.trim();
+  const dir =
+    configured !== undefined && configured !== ""
+      ? resolve(configured)
+      : sunsetPath(["journal"], deps.env);
+  try {
+    await deps.probeDir(dir);
+  } catch {
+    return fail(
+      "journal",
+      `journal directory ${dir} is not writable or cannot be opened`,
+      `mkdir -p ${dir} && chmod u+rwx ${dir}, or set OMEGA_TOOL_JOURNAL_DIR`,
+    );
+  }
+  return pass("journal", `journal directory ${dir} is writable`);
+}
+
+// budget
+
+export async function checkBudget(deps: PreflightDeps): Promise<CheckResult> {
+  const file = join(deps.configDir, "budget.json");
+  let budget: BudgetConfig;
+  try {
+    budget = parseBudget(await deps.readText(file), file, deps.env);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unreadable";
+    return fail(
+      "budget",
+      reason,
+      "set nightUsd and repoUsd in config/budget.json, or NIGHT_BUDGET_USD and REPO_BUDGET_USD",
+    );
+  }
+  let spent: number;
+  try {
+    spent = await deps.spentTonight();
+  } catch {
+    return fail(
+      "budget",
+      "tonight's spending could not be read",
+      "check the spend files under SUNSET_HOME",
+    );
+  }
+  const remaining = budget.nightUsd - spent;
+  if (remaining <= deps.minRemainingUsd) {
+    return fail(
+      "budget",
+      `$${remaining.toFixed(2)} left tonight, need more than $${deps.minRemainingUsd.toFixed(2)}`,
+      "raise NIGHT_BUDGET_USD or nightUsd in config/budget.json",
+    );
+  }
+  return pass("budget", `$${remaining.toFixed(2)} left tonight of $${budget.nightUsd.toFixed(2)}`);
+}
+
+// run
+
+const CHECKS: Record<CheckName, (deps: PreflightDeps) => Promise<CheckResult>> = {
+  toolchain: checkToolchain,
+  disk: checkDisk,
+  tirion: checkTirion,
+  sonarqube: checkSonarqube,
+  gitar: checkGitar,
+  journal: checkJournal,
+  budget: checkBudget,
+};
+
+export interface PreflightOptions {
+  skip?: readonly CheckName[];
+}
+
+export async function runPreflight(
+  deps: PreflightDeps,
+  options: PreflightOptions = {},
+): Promise<CheckResult[]> {
+  const results: CheckResult[] = [];
+  for (const name of CHECK_NAMES) {
+    if (options.skip?.includes(name)) {
+      results.push({ name, status: "skipped", message: "skipped on request" });
+      continue;
+    }
+    try {
+      results.push(await CHECKS[name](deps));
+    } catch {
+      results.push(fail(name, "the check crashed", "run it again and report the problem"));
+    }
+  }
+  return results;
+}
+
+export function exitCodeFor(results: readonly CheckResult[]): 0 | 1 {
+  return results.some((r) => r.status === "fail") ? 1 : 0;
+}
+
+export function formatText(results: readonly CheckResult[]): string {
+  const lines = results.map((r) => {
+    const tag = r.status.toUpperCase().padEnd(7);
+    const head = `${tag} ${r.name}: ${r.message}`;
+    return r.fix === undefined ? head : `${head}\n        fix: ${r.fix}`;
+  });
+  const failed = results.filter((r) => r.status === "fail").length;
+  lines.push(failed === 0 ? "Pre-flight passed." : `Pre-flight failed: ${failed} check(s).`);
+  return `${lines.join("\n")}\n`;
+}
+
+export interface Parsed {
+  json: boolean;
+  skip: CheckName[];
+  error?: string;
+}
+
+export function parseArgs(argv: readonly string[]): Parsed {
+  const parsed: Parsed = { json: false, skip: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--json") {
+      parsed.json = true;
+    } else if (arg === "--skip") {
+      const value = argv[++i];
+      if (value === undefined || !(CHECK_NAMES as readonly string[]).includes(value)) {
+        return { ...parsed, error: `--skip needs one of: ${CHECK_NAMES.join(", ")}` };
+      }
+      parsed.skip.push(value as CheckName);
+    } else {
+      return { ...parsed, error: `unknown argument: ${String(arg)}` };
+    }
+  }
+  return parsed;
+}
+
+export interface Output {
+  out: (text: string) => void;
+  err: (text: string) => void;
+}
+
+export async function main(
+  argv: readonly string[],
+  deps: PreflightDeps,
+  io: Output,
+): Promise<number> {
+  const parsed = parseArgs(argv);
+  if (parsed.error !== undefined) {
+    io.err(`${parsed.error}\n`);
+    return 1;
+  }
+  if (parsed.skip.length > 0 && deps.env.CI_NIGHT === "1") {
+    io.err("--skip is refused when CI_NIGHT=1\n");
+    return 1;
+  }
+  for (const name of parsed.skip) {
+    io.err(`warning: skipping the ${name} check\n`);
+  }
+  const results = await runPreflight(deps, { skip: parsed.skip });
+  const text = parsed.json
+    ? `${JSON.stringify({ ok: exitCodeFor(results) === 0, checks: results }, null, 2)}\n`
+    : formatText(results);
+  io.out(redact(text, deps.env));
+  return exitCodeFor(results);
+}
+
+// real dependencies
+
+export const runCommand: CommandRunner = (file, args, options) =>
+  new Promise((resolvePromise) => {
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    let settled = false;
+    const finish = (exitCode: number | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolvePromise({ exitCode, stdout, stderr, timedOut });
+    };
+    const child = spawn(file, [...args], {
+      env: { ...process.env, ...options.env },
+      stdio: ["pipe", "pipe", "pipe"],
+      // Its own process group, so the whole tree can be stopped.
+      detached: true,
+    });
+    const killGroup = () => {
+      try {
+        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killGroup();
+      finish(null);
+    }, options.timeoutMs);
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString("utf8");
+      if (options.until?.(stdout) === true) {
+        killGroup();
+        finish(0);
+      }
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString("utf8");
+    });
+    child.on("error", () => finish(null));
+    child.on("close", (code) => finish(code));
+    child.stdin.on("error", () => undefined);
+    if (options.until === undefined) child.stdin.end(options.input ?? "");
+    else child.stdin.write(options.input ?? "");
+  });
+
+export const fetchJson: HttpRunner = async (url, options) => {
+  try {
+    const res = await fetch(url, {
+      headers: options.headers,
+      signal: AbortSignal.timeout(options.timeoutMs),
+    });
+    const body: unknown = await res.json().catch(() => null);
+    return { status: res.status, body, timedOut: false };
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return { status: 0, body: null, timedOut };
+  }
+};
+
+export function localDate(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+export function defaultDeps(
+  env: EnvSource = process.env,
+  root: string = resolve(fileURLToPath(new URL("../../..", import.meta.url))),
+): PreflightDeps {
+  return {
+    env,
+    run: runCommand,
+    http: fetchJson,
+    nodeVersion: process.version,
+    home: homedir(),
+    configDir: join(root, "config"),
+    listDir: (path) => readdir(path).catch(() => []),
+    readText: (path) => readFile(path, "utf8"),
+    mkdirp: async (path) => {
+      await mkdir(path, { recursive: true });
+    },
+    probeDir: async (path) => {
+      await mkdir(path, { recursive: true });
+      const probe = join(path, `.preflight-${process.pid}`);
+      const handle = await open(probe, "a+");
+      await handle.close();
+      await rm(probe, { force: true });
+    },
+    spentTonight: async () => {
+      const file = sunsetPath(["spend", `${localDate()}.json`], env);
+      let text: string;
+      try {
+        text = await readFile(file, "utf8");
+      } catch {
+        return 0;
+      }
+      const usd = field(JSON.parse(text) as unknown, "usd");
+      if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) {
+        throw new Error("invalid spend file");
+      }
+      return usd;
+    },
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+    minRemainingUsd: MIN_REMAINING_USD,
+  };
+}
+
+/* v8 ignore start */
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2), defaultDeps(), {
+    out: (t) => process.stdout.write(t),
+    err: (t) => process.stderr.write(t),
+  }).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    () => {
+      process.stderr.write("pre-flight crashed\n");
+      process.exitCode = 1;
+    },
+  );
+}
+/* v8 ignore stop */
