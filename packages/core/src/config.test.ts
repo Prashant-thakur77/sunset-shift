@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ConfigError, loadConfig, parseBudget, parseNightly, parseRoster } from "./config.js";
 import { sunsetPath } from "./paths.js";
 
+const byCodeUnit = (a: string, b: string): number => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+
 const budget = { nightUsd: 25, repoUsd: 5 };
 const nightly = {
   timezone: "Europe/London",
@@ -181,7 +186,7 @@ describe("parseRoster", () => {
     const bad = configError(() =>
       parseRoster("repos:\n  - repo: not-a-repo\n    packs: [java99]\n    owner: me\n"),
     );
-    expect(bad.issues.map((i) => i.field).sort()).toEqual([
+    expect(bad.issues.map((i) => i.field).sort(byCodeUnit)).toEqual([
       "repos[0].owner",
       "repos[0].packs[0]",
       "repos[0].repo",
@@ -200,6 +205,6 @@ describe("parseNightly", () => {
     const error = configError(() =>
       parseNightly(JSON.stringify({ ...nightly, timezone: "Mars/Olympus", start: "25:00" })),
     );
-    expect(error.issues.map((i) => i.field).sort()).toEqual(["start", "timezone"]);
+    expect(error.issues.map((i) => i.field).sort(byCodeUnit)).toEqual(["start", "timezone"]);
   });
 });

@@ -10,8 +10,7 @@ merges only what independent checks accept. The plan is `docs/plans/build.md`; t
   (`env.ts`) and paths (`paths.ts`).
 - `config/`: `budget.json`, `roster.yml`, `nightly.json`. Validated by `packages/core`.
 - `scripts/`: CI and maintenance scripts, run with `tsx`.
-- `.gitar/`: review instructions and rules. `.tirion/agents/`: worker agent files awaiting review
-  before they move to `.tirion/agents/`.
+- `.gitar/`: review instructions and rules. `.tirion/agents/`: worker agent files.
 - `vendor-docs/`: reference sources (Omega, MigrationBench). Read-only, not part of the build.
 
 ## Commands
