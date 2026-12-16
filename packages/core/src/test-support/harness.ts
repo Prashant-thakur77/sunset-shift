@@ -1,0 +1,133 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { sunsetPath } from "../paths.js";
+
+export const SUPPORT_DIR = dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = resolve(SUPPORT_DIR, "..", "..", "..", "..");
+
+/** A fresh directory under `SUNSET_HOME`, with a space in its name. */
+export function scratchDir(prefix: string): string {
+  const base = sunsetPath(["tests"]);
+  mkdirSync(base, { recursive: true });
+  return mkdtempSync(join(base, `${prefix} `));
+}
+
+const live = new Set<ChildProcess>();
+
+/** Runs a TypeScript file under tsx in a child process. Arguments are an array; no shell. */
+export function spawnTs(
+  file: string,
+  args: readonly string[],
+  env: Record<string, string> = {},
+): ChildProcess {
+  const child = spawn(process.execPath, ["--import", "tsx", join(SUPPORT_DIR, file), ...args], {
+    cwd: REPO_ROOT,
+    env: { ...process.env, ...env },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  live.add(child);
+  child.once("exit", () => live.delete(child));
+  return child;
+}
+
+/** Kills every child still running. Call it in `afterAll`. */
+export function killAll(): void {
+  for (const child of live) child.kill("SIGKILL");
+  live.clear();
+}
+
+export interface Exit {
+  code: number | null;
+  signal: NodeJS.Signals | null;
+  stdout: string;
+  stderr: string;
+}
+
+export function waitExit(child: ChildProcess): Promise<Exit> {
+  let stdout = "";
+  let stderr = "";
+  child.stdout?.on("data", (chunk: Buffer) => {
+    stdout += chunk.toString("utf8");
+  });
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString("utf8");
+  });
+  child.stdin?.end();
+  return new Promise((done) => {
+    child.once("close", (code, signal) => done({ code, signal, stdout, stderr }));
+  });
+}
+
+export interface Remote {
+  port: number;
+  log: string;
+  stop(): Promise<void>;
+  posts(key: string): number;
+}
+
+/** Starts the fake remote in its own process. */
+export async function startRemote(dir: string, lagMs: number): Promise<Remote> {
+  const log = join(dir, "remote-requests.jsonl");
+  const child = spawnTs("fake-remote.ts", [log, String(lagMs)]);
+  const port = await new Promise<number>((done, fail) => {
+    let out = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      out += chunk.toString("utf8");
+      const line = out.split("\n")[0];
+      if (out.includes("\n") && line !== undefined)
+        done((JSON.parse(line) as { port: number }).port);
+    });
+    child.once("exit", () => fail(new Error("fake remote exited before listening")));
+  });
+  return {
+    port,
+    log,
+    posts(key) {
+      let text = "";
+      try {
+        text = readFileSync(log, "utf8");
+      } catch {
+        return 0;
+      }
+      return text
+        .split("\n")
+        .filter((line) => line !== "")
+        .map((line) => JSON.parse(line) as { method: string; key: string })
+        .filter((entry) => entry.method === "POST" && entry.key === key).length;
+    },
+    stop() {
+      return new Promise((done) => {
+        if (child.exitCode !== null || child.signalCode !== null) return done();
+        child.once("exit", () => done());
+        child.stdin?.end();
+      });
+    },
+  };
+}
+
+/** Client side of the fake remote, used inside the child processes. */
+export async function remoteWrite(
+  port: number,
+  key: string,
+  step: string,
+): Promise<{ id: string; key: string; step: string }> {
+  const response = await fetch(`http://127.0.0.1:${port}/writes`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ key, step }),
+  });
+  if (response.status !== 201) throw new Error(`remote write failed: ${response.status}`);
+  return (await response.json()) as { id: string; key: string; step: string };
+}
+
+export async function remoteRead(
+  port: number,
+  key: string,
+): Promise<{ id: string; key: string; step: string } | undefined> {
+  const response = await fetch(`http://127.0.0.1:${port}/writes/${encodeURIComponent(key)}`);
+  if (response.status === 404) return undefined;
+  if (response.status !== 200) throw new Error(`remote read failed: ${response.status}`);
+  return (await response.json()) as { id: string; key: string; step: string };
+}
