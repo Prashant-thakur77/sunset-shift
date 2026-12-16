@@ -16,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:java": "vitest run --config vitest.java.config.ts",
     "check:run-logs": "tsx scripts/check-run-logs.ts"
   },
   "devDependencies": {

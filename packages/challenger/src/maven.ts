@@ -1,0 +1,166 @@
+/**
+ * Runs Maven with an argument array (no shell), a chosen JAVA_HOME, a time limit and a local
+ * repository under SUNSET_HOME. Test counts come only from Surefire XML written by this run; old
+ * reports are deleted first and reports older than the start are ignored.
+ */
+import { spawn } from "node:child_process";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { delimiter, join, relative } from "node:path";
+import { sunsetPath } from "@sunset-shift/core";
+import { toPosix } from "./inventory.js";
+import { readSurefireReports, type TestResults } from "./surefire.js";
+
+export interface MavenOptions {
+  cwd: string;
+  /** Goals and properties, for example `["test"]`. */
+  args: readonly string[];
+  javaHome: string;
+  timeoutMs: number;
+  /** Default `SUNSET_HOME/m2`. */
+  localRepo?: string;
+  offline?: boolean;
+  /** Maven executable, default `mvn` on PATH. */
+  command?: string;
+}
+
+export interface MavenResult {
+  exitCode: number | null;
+  timedOut: boolean;
+  durationMs: number;
+  reportFiles: string[];
+  results: TestResults;
+  /** Last part of the console output, kept as evidence only. */
+  outputTail: string;
+}
+
+export type MavenRunner = (options: MavenOptions) => Promise<MavenResult>;
+
+const TAIL = 8000;
+const SKIP = new Set([".git", "node_modules", "src"]);
+
+async function findReportDirs(root: string, out: string[] = [], dir = root): Promise<string[]> {
+  let entries: import("node:fs").Dirent[];
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || SKIP.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.name === "surefire-reports" && dir.endsWith("target")) out.push(full);
+    else await findReportDirs(root, out, full);
+  }
+  return out;
+}
+
+/** Surefire XML written at or after `since` (ms) below `root`. */
+export async function collectReports(
+  root: string,
+  since = 0,
+): Promise<{ files: string[]; xml: string[] }> {
+  const files: string[] = [];
+  const xml: string[] = [];
+  for (const dir of (await findReportDirs(root)).sort()) {
+    for (const name of (await readdir(dir)).sort()) {
+      if (!/^TEST-.*\.xml$/.test(name)) continue;
+      const full = join(dir, name);
+      if ((await stat(full)).mtimeMs + 2000 < since) continue;
+      files.push(toPosix(relative(root, full)));
+      xml.push(await readFile(full, "utf8"));
+    }
+  }
+  return { files, xml };
+}
+
+export const runMaven: MavenRunner = async (options) => {
+  // Stale reports or class files from an earlier build must never count.
+  for (const dir of await findReportDirs(options.cwd))
+    await rm(dir, { recursive: true, force: true });
+  await rm(join(options.cwd, "target"), { recursive: true, force: true });
+  const localRepo = options.localRepo ?? sunsetPath(["m2"]);
+  const args = [
+    "-B",
+    "--no-transfer-progress",
+    ...(options.offline ? ["-o"] : []),
+    `-Dmaven.repo.local=${localRepo}`,
+    ...options.args,
+  ];
+  const runBase = sunsetPath(["maven-runs"]);
+  await mkdir(runBase, { recursive: true });
+  const runDir = await mkdtemp(join(runBase, "run-"));
+  try {
+    return await spawnMaven(options, args, await buildEnv(runDir, options.javaHome));
+  } finally {
+    await rm(runDir, { recursive: true, force: true });
+  }
+};
+
+/**
+ * The whole environment of a build of untrusted code: an allow list, never `process.env`, so no
+ * token of the crew reaches it. HOME and TMPDIR are fresh empty directories of this run, so the
+ * user's `~/.m2/settings.xml` is out of reach too.
+ */
+export async function buildEnv(runDir: string, javaHome: string): Promise<Record<string, string>> {
+  const home = join(runDir, "home");
+  const tmp = join(runDir, "tmp");
+  await mkdir(home, { recursive: true });
+  await mkdir(tmp, { recursive: true });
+  return {
+    PATH: `${join(javaHome, "bin")}${delimiter}${process.env.PATH ?? ""}`,
+    HOME: home,
+    JAVA_HOME: javaHome,
+    LANG: process.env.LANG || "C.UTF-8",
+    LC_ALL: "C.UTF-8",
+    TZ: "UTC",
+    TMPDIR: tmp,
+  };
+}
+
+async function spawnMaven(
+  options: MavenOptions,
+  args: string[],
+  env: Record<string, string>,
+): Promise<MavenResult> {
+  const started = Date.now();
+  let tail = "";
+  let timedOut = false;
+  const exitCode = await new Promise<number | null>((resolve, reject) => {
+    const child = spawn(options.command ?? "mvn", args, {
+      cwd: options.cwd,
+      env,
+      detached: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const keep = (chunk: Buffer) => {
+      tail = (tail + chunk.toString("utf8")).slice(-TAIL);
+    };
+    child.stdout.on("data", keep);
+    child.stderr.on("data", keep);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    }, options.timeoutMs);
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve(code);
+    });
+  });
+  const reports = await collectReports(options.cwd, started);
+  return {
+    exitCode,
+    timedOut,
+    durationMs: Date.now() - started,
+    reportFiles: reports.files,
+    results: readSurefireReports(reports.xml),
+    outputTail: tail,
+  };
+}

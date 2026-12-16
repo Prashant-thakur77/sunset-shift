@@ -1,0 +1,143 @@
+/**
+ * The frozen manifest: inventory, build settings, per-test outcomes on the old JDK and the class
+ * version target. `lockManifest` hashes canonical JSON; `loadManifest` throws when the hash does
+ * not match the content.
+ */
+import { readFile, writeFile } from "node:fs/promises";
+import { type BuildSettings, hidesAllTests, readBuildSettings } from "./build-settings.js";
+import { scanClasses } from "./class-version.js";
+import { buildInventory, type Inventory, sha256 } from "./inventory.js";
+import { type MavenRunner, runMaven } from "./maven.js";
+import type { TestOutcome, TestResults } from "./surefire.js";
+
+export interface Manifest {
+  formatVersion: 1;
+  inventory: Inventory;
+  settings: BuildSettings;
+  results: TestResults;
+  totals: TestOutcome;
+  /** Tests that already failed on the old JDK; their outcome never fails the module. */
+  failingBefore: string[];
+  /**
+   * `observed` and `target` count only classes the build compiled. `sourceClasses` lists `.class`
+   * files of the source tree (test data); they are never checked, but a new one is refused.
+   */
+  classVersion: { observed: number[]; target: number; sourceClasses: string[] };
+}
+
+export interface LockedManifest {
+  hash: string;
+  manifest: Manifest;
+}
+
+export interface CaptureOptions {
+  javaHome: string;
+  /** Major class version the migration must reach, for example 61 for Java 17. */
+  targetClassVersion: number;
+  timeoutMs?: number;
+  localRepo?: string;
+  offline?: boolean;
+  mavenArgs?: readonly string[];
+  runner?: MavenRunner;
+}
+
+export function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    if (typeof value === "number" && !Number.isFinite(value))
+      throw new Error("non-finite number in manifest");
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
+}
+
+export const manifestHash = (manifest: Manifest): string => sha256(canonicalJson(manifest));
+
+export function totalsOf(results: TestResults): TestOutcome {
+  const totals: TestOutcome = { executed: 0, passed: 0, failed: 0, skipped: 0 };
+  for (const o of Object.values(results)) {
+    totals.executed += o.executed;
+    totals.passed += o.passed;
+    totals.failed += o.failed;
+    totals.skipped += o.skipped;
+  }
+  return totals;
+}
+
+/** Captures the manifest of `moduleDir` on the old JDK. Throws when it cannot be trusted. */
+export async function captureManifest(
+  moduleDir: string,
+  options: CaptureOptions,
+): Promise<Manifest> {
+  const inventory = await buildInventory(moduleDir);
+  const firstError = inventory.errors[0];
+  if (firstError)
+    throw new Error(`cannot capture: ${firstError.file}:${firstError.line} ${firstError.message}`);
+  const settings = await readBuildSettings(moduleDir);
+  const flag = settings.flags.find(hidesAllTests);
+  if (flag) throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
+  const run = await (options.runner ?? runMaven)({
+    cwd: moduleDir,
+    args: options.mavenArgs ?? ["test"],
+    javaHome: options.javaHome,
+    timeoutMs: options.timeoutMs ?? 30 * 60_000,
+    ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+    ...(options.offline === undefined ? {} : { offline: options.offline }),
+  });
+  if (run.timedOut) throw new Error("cannot capture: Maven timed out on the old JDK");
+  const totals = totalsOf(run.results);
+  const failingBefore = Object.entries(run.results)
+    .filter(([, o]) => o.failed > 0)
+    .map(([id]) => id)
+    .sort();
+  if (totals.executed === 0) throw new Error("cannot capture: no test ran on the old JDK");
+  if (run.exitCode !== 0 && failingBefore.length === 0) {
+    throw new Error(
+      `cannot capture: Maven exited ${run.exitCode} on the old JDK with no failing test`,
+    );
+  }
+  const scan = await scanClasses(moduleDir);
+  const observed = [...new Set(scan.classes.map((c) => c.major))].sort((a, b) => a - b);
+  return {
+    formatVersion: 1,
+    inventory,
+    settings,
+    results: run.results,
+    totals,
+    failingBefore,
+    classVersion: {
+      observed,
+      target: options.targetClassVersion,
+      sourceClasses: scan.sourceClasses,
+    },
+  };
+}
+
+/** Hashes the manifest and, given a path, writes `{ hash, manifest }` there. */
+export async function lockManifest(manifest: Manifest, path?: string): Promise<LockedManifest> {
+  const locked = { hash: manifestHash(manifest), manifest };
+  if (path !== undefined)
+    await writeFile(path, `${JSON.stringify(locked, null, 2)}\n`, { flag: "wx" });
+  return locked;
+}
+
+/** Loads a locked manifest. Throws when the hash does not match, or differs from `expectedHash`. */
+export async function loadManifest(path: string, expectedHash?: string): Promise<Manifest> {
+  const parsed = JSON.parse(await readFile(path, "utf8")) as Partial<LockedManifest>;
+  if (
+    typeof parsed.hash !== "string" ||
+    typeof parsed.manifest !== "object" ||
+    parsed.manifest === null
+  ) {
+    throw new Error("manifest file has no hash or manifest");
+  }
+  const actual = manifestHash(parsed.manifest);
+  if (actual !== parsed.hash) throw new Error("manifest hash does not match its content");
+  if (expectedHash !== undefined && expectedHash !== actual)
+    throw new Error("manifest hash differs from the expected hash");
+  if (parsed.manifest.formatVersion !== 1) throw new Error("unknown manifest format");
+  return parsed.manifest;
+}
