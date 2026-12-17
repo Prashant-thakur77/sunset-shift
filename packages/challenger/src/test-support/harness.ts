@@ -72,7 +72,13 @@ export async function writeClass(root: string, name: string, bytes: Uint8Array):
 
 export type Impl = (
   args: Value[],
-) => Value | number | boolean | { throws: string; msg?: string | null } | "loop";
+) =>
+  | Value
+  | number
+  | boolean
+  | { throws: string; msg?: string | null }
+  | { refused: string }
+  | "loop";
 
 /** A harness that runs `impls` by method id; `listed` is what the old build exposes. */
 export function fakeHarness(
@@ -95,6 +101,8 @@ export function fakeHarness(
         if (!impl) return { k: c.key, missing: true };
         const r = impl(c.args);
         if (r === "loop") return { k: c.key, timeout: true };
+        if (r !== null && typeof r === "object" && "refused" in r)
+          return { k: c.key, refused: r.refused };
         if (r !== null && typeof r === "object" && !Array.isArray(r))
           return r.msg === undefined
             ? { k: c.key, x: r.throws }

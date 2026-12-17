@@ -4,7 +4,7 @@
  * working directory and HOME, and no network when `unshare --net` works on this machine.
  */
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { redact, sunsetPath, systemProgram } from "@sunset-shift/core";
@@ -54,6 +54,8 @@ export interface Outcome {
   timeout?: boolean;
   missing?: boolean;
   error?: string;
+  /** The permission the harness's security manager refused during the call. */
+  refused?: string;
 }
 
 export interface JvmSide {
@@ -79,6 +81,7 @@ export function outcomeText(o: Outcome | undefined): string {
   if (o === undefined) return "no result";
   if (o.missing) return "method missing";
   if (o.timeout) return "timeout";
+  if (o.refused !== undefined) return `refused ${o.refused}`;
   if (o.error !== undefined) return `bad input: ${o.error}`;
   if (o.x !== undefined)
     return o.msg === undefined ? `throws ${o.x}` : `throws ${o.x}: ${JSON.stringify(o.msg)}`;
@@ -142,6 +145,30 @@ export async function compileHarness(javaHome: string): Promise<string> {
   return dir;
 }
 
+/** Major version of the JDK at `javaHome` from its `release` file, or undefined. */
+export async function jdkMajor(javaHome: string): Promise<number | undefined> {
+  const text = await readFile(join(javaHome, "release"), "utf8").catch(() => "");
+  const line = text.split("\n").find((l) => l.startsWith("JAVA_VERSION="));
+  if (line === undefined) return undefined;
+  const version = line.slice("JAVA_VERSION=".length).replaceAll('"', "").trim();
+  const parts = version.split(".");
+  const major = Number(parts[0] === "1" ? parts[1] : parts[0]);
+  return Number.isInteger(major) && major > 0 ? major : undefined;
+}
+
+/**
+ * Flags that let the harness install its security manager: none on JDK 8, where it is installed
+ * directly; `-Djava.security.manager=allow` from JDK 9 on, which JDK 18 and later need. A JDK of
+ * unknown version gets none; if it refuses the manager, the harness exits before any call.
+ */
+export async function securityManagerFlags(javaHome: string): Promise<string[]> {
+  const major = await jdkMajor(javaHome);
+  return major !== undefined && major >= 9 ? ["-Djava.security.manager=allow"] : [];
+}
+
+/** Status with which the harness exits when it cannot install its security manager. */
+export const GUARD_EXIT = 4;
+
 async function runJava(
   side: JvmSide,
   harnessDir: string,
@@ -156,6 +183,7 @@ async function runJava(
     const java = join(side.javaHome, "bin", "java");
     const jvmArgs = [
       ...JVM_FLAGS,
+      ...(await securityManagerFlags(side.javaHome)),
       `-Djava.io.tmpdir=${env.TMPDIR}`,
       "-cp",
       [harnessDir, ...side.classpath].join(delimiter),
@@ -195,6 +223,12 @@ const parseLines = <T>(stdout: string): T[] =>
     .filter((l) => l.startsWith("{"))
     .map((l) => JSON.parse(l) as T);
 
+/** The message for a harness that could not install its security manager. */
+export function guardFailure(stdout: string, stderr: string): string {
+  const line = parseLines<{ guard?: string }>(stdout).find((l) => l.guard !== undefined);
+  return `the harness could not install its security manager: ${redact(line?.guard ?? stderrTail(stderr))}`;
+}
+
 /** The real runner: compiles the harness on `harnessJavaHome` (the old JDK) and runs it. */
 export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS): HarnessRunner {
   return {
@@ -225,6 +259,7 @@ export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS)
           60_000 + left * 200 + callLimitMs * 2,
         );
         isolated &&= out.isolated;
+        if (out.code === GUARD_EXIT) throw new Error(guardFailure(out.stdout, out.stderr));
         const got = parseLines<Outcome>(out.stdout);
         rows.push(...got);
         if (out.code === 0) break;

@@ -143,6 +143,9 @@ export async function captureBehaviour(
       calls: baseline.golden.calls.length,
       unstable: baseline.golden.unstableEntryPoints,
       skipped: baseline.golden.skipped.map((s) => s.id),
+      refused: baseline.golden.skipped
+        .filter((s) => s.reasons.some((r) => r.startsWith("refused: ")))
+        .map((s) => s.id),
       timedOut: baseline.golden.timedOut,
     });
   } catch (error) {

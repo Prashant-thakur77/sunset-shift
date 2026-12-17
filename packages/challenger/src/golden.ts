@@ -103,10 +103,20 @@ export async function recordGolden(
   const second = await runner.call(side, calls);
   const a = new Map(first.rows.map((o) => [o.k, o]));
   const b = new Map(second.rows.map((o) => [o.k, o]));
+  // An entry point that ran into the harness's security manager on the old build is skipped.
+  const refused = new Map<string, Set<string>>();
+  for (const c of calls)
+    for (const o of [a.get(c.key), b.get(c.key)])
+      if (o?.refused !== undefined) {
+        const reasons = refused.get(c.id) ?? new Set<string>();
+        reasons.add(`refused: ${o.refused}`);
+        refused.set(c.id, reasons);
+      }
   const unstable: string[] = [];
   const timedOut: string[] = [];
   const recorded: GoldenCall[] = [];
   for (const c of calls) {
+    if (refused.has(c.id)) continue;
     const out = outcomeText(a.get(c.key));
     if (out !== outcomeText(b.get(c.key))) {
       unstable.push(c.key);
@@ -115,13 +125,15 @@ export async function recordGolden(
     if (a.get(c.key)?.timeout) timedOut.push(c.key);
     recorded.push({ ...c, out });
   }
+  for (const [id, reasons] of refused)
+    skipped.push({ id, reasons: [...reasons].sort(compareCodeUnits) });
   return {
     seed,
-    entryPoints: callable,
+    entryPoints: callable.filter((e) => !refused.has(e.id)),
     calls: recorded,
     unstable,
     unstableEntryPoints: [...new Set(unstable.map((k) => k.slice(0, k.lastIndexOf("|"))))],
-    skipped,
+    skipped: skipped.sort((x, y) => compareCodeUnits(x.id, y.id)),
     timedOut,
     isolated: isolated && first.isolated && second.isolated,
   };

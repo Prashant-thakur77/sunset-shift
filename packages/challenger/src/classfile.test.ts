@@ -11,12 +11,22 @@ const utf8 = (s: string): number[] => [
 
 interface Method {
   name: string;
-  /** Byte code; `ref` gives the constant pool index of an `Owner#member` method reference. */
-  code: (ref: (m: string) => number) => number[];
+  /**
+   * Byte code; `ref` gives the constant pool index of an `Owner#member` method reference, `cls`
+   * that of a class. Without code the method is abstract.
+   */
+  code?: (ref: (m: string) => number, cls: (n: string) => number) => number[];
 }
 
-/** A class file with a constant pool and methods that have a Code attribute. */
-function classWithMethods(name: string, methods: Method[]): Uint8Array {
+interface Shape {
+  parent?: string;
+  interfaces?: string[];
+  /** `Owner#member` targets of method handle constants. */
+  handles?: string[];
+}
+
+/** A class file with a constant pool and methods, with a Code attribute where code is given. */
+function classWithMethods(name: string, methods: Method[], shape: Shape = {}): Uint8Array {
   const pool: number[][] = [];
   const add = (entry: number[]): number => {
     pool.push(entry);
@@ -24,7 +34,8 @@ function classWithMethods(name: string, methods: Method[]): Uint8Array {
   };
   const cls = (n: string): number => add([7, ...u2(add(utf8(n)))]);
   const self = cls(name);
-  const parent = cls("java/lang/Object");
+  const parent = cls(shape.parent ?? "java/lang/Object");
+  const interfaces = (shape.interfaces ?? []).map(cls);
   const codeName = add(utf8("Code"));
   const known = new Map<string, number>();
   const ref = (m: string): number => {
@@ -37,10 +48,12 @@ function classWithMethods(name: string, methods: Method[]): Uint8Array {
     known.set(m, index);
     return index;
   };
+  for (const h of shape.handles ?? []) add([15, 5, ...u2(ref(h))]);
   const encoded = methods.map((m) => {
-    const code = m.code(ref);
     const nameIndex = add(utf8(m.name));
     const desc = add(utf8("()V"));
+    if (m.code === undefined) return [...u2(0x401), ...u2(nameIndex), ...u2(desc), ...u2(0)];
+    const code = m.code(ref, cls);
     return [
       ...u2(1),
       ...u2(nameIndex),
@@ -70,7 +83,8 @@ function classWithMethods(name: string, methods: Method[]): Uint8Array {
     ...u2(0x21),
     ...u2(self),
     ...u2(parent),
-    ...u2(0),
+    ...u2(interfaces.length),
+    ...interfaces.flatMap(u2),
     ...u2(0),
     ...u2(methods.length),
     ...encoded.flat(),
@@ -141,8 +155,124 @@ describe("method level class file reading", () => {
     expect(entryTaint(files, "p.Missing#f()")).toBeUndefined();
   });
 
+  it("reads the super class and interfaces", () => {
+    expect(files[0]?.supers).toEqual(["java.lang.Object"]);
+  });
+
   it("reads a class that ends inside its method table as a class without methods", () => {
     const bytes = classWithMethods("p/C", [{ name: "f", code: () => [0xb1] }]);
     expect(readClassRefs(bytes.subarray(0, bytes.length - 12)).methods).toEqual([]);
+  });
+});
+
+const virtual = (index: number): number[] => [0xb6, ...u2(index)];
+const iface = (index: number): number[] => [0xb9, ...u2(index), 1, 0];
+const special = (index: number): number[] => [0xb7, ...u2(index)];
+const init: Method = { name: "<init>", code: () => [0xb1] };
+
+describe("calls dispatched at run time", () => {
+  const files = [
+    classWithMethods("p/Handler", [{ name: "handle" }], { parent: "java/lang/Object" }),
+    classWithMethods(
+      "p/FileHandler",
+      [init, { name: "handle", code: (r) => [...special(r("java/io/FileWriter#<init>")), 0xb1] }],
+      { interfaces: ["p/Handler"] },
+    ),
+    classWithMethods("p/Base", [init, { name: "work" }]),
+    classWithMethods(
+      "p/Impl",
+      [init, { name: "work", code: (r) => [...call(r("java/lang/System#exit")), 0xb1] }],
+      { parent: "p/Base" },
+    ),
+    classWithMethods("p/Top", [init, { name: "go", code: () => [0xb1] }]),
+    classWithMethods("p/Mid", [init], { parent: "p/Top" }),
+    classWithMethods(
+      "p/Leaf",
+      [init, { name: "go", code: (r) => [...virtual(r("java/lang/Runtime#exec")), 0xb1] }],
+      { parent: "p/Mid" },
+    ),
+    classWithMethods(
+      "p/Job",
+      [init, { name: "run", code: (_r, c) => [0xbb, ...u2(c("java/lang/ProcessBuilder")), 0xb1] }],
+      { interfaces: ["java/lang/Runnable"] },
+    ),
+    classWithMethods("p/Writer", [
+      init,
+      { name: "write", code: (r) => [...special(r("java/io/FileWriter#<init>")), 0xb1] },
+    ]),
+    classWithMethods("p/Main", [
+      init,
+      { name: "viaInterface", code: (r) => [...iface(r("p/Handler#handle")), 0xb1] },
+      { name: "viaAbstract", code: (r) => [...virtual(r("p/Base#work")), 0xb1] },
+      { name: "viaTop", code: (r) => [...virtual(r("p/Top#go")), 0xb1] },
+      { name: "exactTop", code: (r) => [...special(r("p/Top#go")), 0xb1] },
+      {
+        name: "viaThread",
+        code: (r, c) => [
+          0xbb,
+          ...u2(c("p/Job")),
+          ...special(r("p/Job#<init>")),
+          ...virtual(r("java/lang/Thread#start")),
+          0xb1,
+        ],
+      },
+      { name: "viaRunnable", code: (r) => [...iface(r("java/lang/Runnable#run")), 0xb1] },
+    ]),
+    classWithMethods("p/Lam", [init, { name: "make", code: () => [0xba, 0, 1, 0, 0, 0xb1] }], {
+      handles: ["p/Writer#write"],
+    }),
+    classWithMethods("p/Lam2", [
+      init,
+      { name: "make", code: (r) => [0xba, 0, 1, 0, 0, ...iface(r("p/Handler#handle")), 0xb1] },
+      { name: "lambda$make$0", code: (r) => [...call(r("java/lang/System#exit")), 0xb1] },
+    ]),
+  ].map((b) => readClassRefs(b));
+
+  it("reads calls, instantiations, abstract methods and method handles", () => {
+    const main = files.find((c) => c.name === "p.Main");
+    const thread = main?.methods.find((m) => m.name === "viaThread");
+    expect(thread?.passed).toEqual(["p.Job"]);
+    expect(thread?.virtual).toEqual(["java.lang.Thread#start"]);
+    expect(files[0]?.methods[0]?.code).toBe(false);
+    expect(files[1]?.supers).toEqual(["java.lang.Object", "p.Handler"]);
+    expect(files.find((c) => c.name === "p.Lam")?.handles).toEqual(["p.Writer#write"]);
+  });
+
+  it("judges every implementation of an interface method", () => {
+    expect(entryTaint(files, "p.Main#viaInterface()")).toEqual([
+      "java.io.FileWriter (via p.FileHandler)",
+    ]);
+    expect(entryTaint(files, "p.Handler#handle()")).toEqual([
+      "java.io.FileWriter (via p.FileHandler)",
+    ]);
+  });
+
+  it("judges the overrides of an abstract method", () => {
+    expect(entryTaint(files, "p.Main#viaAbstract()")).toEqual([
+      "java.lang.System#exit (via p.Impl)",
+    ]);
+  });
+
+  it("judges an override two levels down, but not for an exact call", () => {
+    expect(entryTaint(files, "p.Main#viaTop()")).toEqual(["java.lang.Runtime#exec (via p.Leaf)"]);
+    expect(entryTaint(files, "p.Main#exactTop()")).toBeUndefined();
+    expect(entryTaint(files, "p.Mid#go()")).toBeUndefined();
+  });
+
+  it("judges a class handed to JDK code whole, and JDK interface calls on module classes", () => {
+    expect(entryTaint(files, "p.Main#viaThread()")).toEqual([
+      "java.lang.ProcessBuilder (via p.Job)",
+    ]);
+    expect(entryTaint(files, "p.Main#viaRunnable()")).toEqual([
+      "java.lang.ProcessBuilder (via p.Job)",
+    ]);
+  });
+
+  it("judges lambdas and method references", () => {
+    expect(entryTaint(files, "p.Lam#make()")).toEqual(["java.io.FileWriter (via p.Writer)"]);
+    expect(entryTaint(files, "p.Lam2#make()")).toEqual([
+      "java.io.FileWriter (via p.FileHandler)",
+      "java.lang.System#exit",
+    ]);
   });
 });

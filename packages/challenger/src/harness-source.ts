@@ -5,6 +5,13 @@
  * the arguments are a JSON array of null, strings and arrays) and prints one JSON line per call.
  * After a call that runs past its limit it prints a `timeout` line and exits with status 3; the
  * caller starts it again at the next line.
+ *
+ * Before the first call it installs a security manager (`Guard`) that refuses target code starting
+ * processes, writing or deleting files, reading files outside the JDK and the class path, sockets,
+ * `exit` and replacing the manager. A call that ran into a refusal prints `refused` with the
+ * permission, even when the target caught the `SecurityException`. When the manager cannot be
+ * installed it prints a `guard` line and exits with status 4 before any target code runs. On JDK
+ * 9 and later the JVM must be started with `-Djava.security.manager=allow`.
  */
 export const HARNESS_CLASS = "SunsetHarness";
 
@@ -121,6 +128,12 @@ public final class SunsetHarness {
   // ---- calls ----
   static void call(String file, int first, long limitMs) throws Exception {
     List<String> all = lines(file);
+    String problem = Guard.install();
+    if (problem != null) {
+      OUT.println("{\"guard\":" + quote(problem) + "}");
+      OUT.flush();
+      Runtime.getRuntime().halt(4);
+    }
     for (int n = first; n < all.size(); n++) {
       String[] parts = all.get(n).split("\t", 3);
       final String key = parts[0];
@@ -150,7 +163,8 @@ public final class SunsetHarness {
         OUT.flush();
         Runtime.getRuntime().halt(3);
       }
-      OUT.println(result[0]);
+      String refused = Guard.REFUSED.getAndSet(null);
+      OUT.println(refused == null ? result[0] : "{\"k\":" + quote(key) + ",\"refused\":" + quote(refused) + "}");
     }
   }
 
@@ -321,6 +335,82 @@ public final class SunsetHarness {
       return out;
     } finally {
       r.close();
+    }
+  }
+
+  /**
+   * Refuses target code what may change the machine or reach outside the JDK and the class path.
+   * The harness's own thread is exempt: it reads its input, prints and exits. Every refusal is
+   * noted, so a target that catches the SecurityException is still marked.
+   */
+  static final class Guard extends SecurityManager {
+    static final java.util.concurrent.atomic.AtomicReference<String> REFUSED =
+        new java.util.concurrent.atomic.AtomicReference<String>();
+    final Thread harness = Thread.currentThread();
+    final List<String> readable = new ArrayList<String>();
+
+    /** Installs the guard; returns why it could not, or null. */
+    static String install() {
+      try {
+        Guard g = new Guard();
+        g.root(System.getProperty("java.home"));
+        File home = new File(System.getProperty("java.home"));
+        if (home.getName().equals("jre")) g.root(home.getParent());
+        for (String e : System.getProperty("java.class.path").split(File.pathSeparator)) g.root(e);
+        g.root("/dev/random");
+        g.root("/dev/urandom");
+        // Load what a decision needs before the guard is in place.
+        g.refusal(new FilePermission("/", "read"));
+        g.refusal(new java.net.SocketPermission("localhost", "connect"));
+        REFUSED.set(null);
+        System.setSecurityManager(g);
+        return System.getSecurityManager() == g ? null : "the security manager did not stay installed";
+      } catch (Throwable t) {
+        return t.getClass().getName() + ": " + t.getMessage();
+      }
+    }
+
+    void root(String path) throws IOException {
+      if (path == null || path.isEmpty()) return;
+      readable.add(new File(path).getAbsolutePath());
+      readable.add(new File(path).getCanonicalPath());
+    }
+
+    boolean mayRead(String name) {
+      if (!new File(name).isAbsolute() || name.contains("..")) return false;
+      for (String r : readable)
+        if (name.equals(r) || name.startsWith(r.endsWith(File.separator) ? r : r + File.separator)) return true;
+      return false;
+    }
+
+    /** The text of a refused permission, or null when it is allowed. */
+    String refusal(java.security.Permission p) {
+      String name = p.getName();
+      if (p instanceof FilePermission) {
+        String actions = p.getActions();
+        boolean onlyRead = actions.equals("read") || actions.equals("readlink") || actions.equals("read,readlink");
+        if (onlyRead && mayRead(name)) return null;
+        return "java.io.FilePermission " + name + " " + actions;
+      }
+      if (p instanceof java.net.SocketPermission) return "java.net.SocketPermission " + name + " " + p.getActions();
+      if (p instanceof RuntimePermission
+          && (name.startsWith("exitVM") || name.equals("setSecurityManager") || name.equals("createSecurityManager")))
+        return "java.lang.RuntimePermission " + name;
+      return null;
+    }
+
+    @Override
+    public void checkPermission(java.security.Permission p) {
+      if (Thread.currentThread() == harness) return;
+      String refused = refusal(p);
+      if (refused == null) return;
+      REFUSED.compareAndSet(null, refused);
+      throw new SecurityException("refused by the check harness: " + refused);
+    }
+
+    @Override
+    public void checkPermission(java.security.Permission p, Object context) {
+      checkPermission(p);
     }
   }
 

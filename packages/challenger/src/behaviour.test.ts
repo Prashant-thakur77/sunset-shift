@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { captureBehaviour, challengeBehaviour, changedClasses } from "./behaviour.js";
 import { forbiddenReferences, readClassRefs, taintedClasses } from "./classfile.js";
 import { fuzz } from "./fuzz.js";
-import { recordGolden } from "./golden.js";
-import { outcomeText } from "./jvm.js";
+import { compareGolden, recordGolden } from "./golden.js";
+import { guardFailure, jdkMajor, outcomeText, securityManagerFlags } from "./jvm.js";
 import { captureManifest } from "./manifest.js";
 import { comparePit, parseMutations, pitJars, runPit } from "./pit.js";
 import { scratch } from "./test-support/fixture.js";
@@ -152,6 +152,87 @@ describe("golden outputs", () => {
     expect(outcomeText({ k: "a", x: "E", msg: "m" })).toBe('throws E: "m"');
     expect(outcomeText(undefined)).toBe("no result");
     expect(outcomeText({ k: "a", error: "bad" })).toBe("bad input: bad");
+    expect(outcomeText({ k: "a", refused: "java.lang.RuntimePermission exitVM.1" })).toBe(
+      "refused java.lang.RuntimePermission exitVM.1",
+    );
+  });
+
+  const refusing: Record<string, Impl> = {
+    ...oldImpls,
+    [`${CALC}#isEven(int)`]: () => ({ refused: "java.io.FilePermission /x write" }),
+  };
+
+  it("skips an entry point the security manager refused on the old build", async () => {
+    const dir = await moduleDir("golden-refused");
+    const side = { javaHome: "/old", classpath: [join(dir, "target", "classes")] };
+    const harness = fakeHarness(POINTS, () => refusing);
+    const golden = await recordGolden(harness, side, join(dir, "target", "classes"), 5);
+    expect(golden.skipped).toEqual([
+      { id: `${CALC}#isEven(int)`, reasons: ["refused: java.io.FilePermission /x write"] },
+      {
+        id: "com.example.calc.Files#read(java.lang.String)",
+        reasons: ["java.io.FileReader"],
+      },
+    ]);
+    expect(golden.entryPoints.map((e) => e.id)).not.toContain(`${CALC}#isEven(int)`);
+    expect(golden.calls.some((c) => c.id.endsWith("isEven(int)"))).toBe(false);
+  });
+
+  it("reports a refusal on the new build alone as a difference", async () => {
+    const dir = await moduleDir("golden-refused-new");
+    const side = { javaHome: "/jdk8", classpath: [join(dir, "target", "classes")] };
+    const harness = harnessFor(refusing);
+    const golden = await recordGolden(harness, side, join(dir, "target", "classes"), 5);
+    const r = await compareGolden(harness, { ...side, javaHome: "/jdk17" }, golden);
+    expect(r.check.status).toBe("failed");
+    expect(r.refusals[0]?.evidence).toContain("refused java.io.FilePermission /x write");
+    expect([...r.changed]).toEqual([`${CALC}#isEven(int)`]);
+  });
+});
+
+describe("security manager flags", () => {
+  const home = async (name: string, release?: string): Promise<string> => {
+    const dir = await scratch(name);
+    if (release !== undefined) await writeFile(join(dir, "release"), release);
+    return dir;
+  };
+
+  it("installs the manager directly on JDK 8 and allows it on later JDKs", async () => {
+    const j8 = await home("jdk8-home", 'IMPLEMENTOR="x"\nJAVA_VERSION="1.8.0_402"\n');
+    const j17 = await home("jdk17-home", 'JAVA_VERSION="17.0.10"\n');
+    const odd = await home("odd-home", 'JAVA_VERSION="abc"\n');
+    const none = await home("no-release");
+    expect(await jdkMajor(j8)).toBe(8);
+    expect(await securityManagerFlags(j8)).toEqual([]);
+    expect(await jdkMajor(j17)).toBe(17);
+    expect(await securityManagerFlags(j17)).toEqual(["-Djava.security.manager=allow"]);
+    expect(await jdkMajor(odd)).toBeUndefined();
+    expect(await securityManagerFlags(none)).toEqual([]);
+  });
+
+  it("names why the manager could not be installed", () => {
+    expect(guardFailure('{"guard":"java.lang.UnsupportedOperationException: no"}\n', "")).toBe(
+      "the harness could not install its security manager: java.lang.UnsupportedOperationException: no",
+    );
+    expect(guardFailure("", "boom")).toContain("boom");
+  });
+
+  it("makes golden not run when the manager cannot be installed", async () => {
+    const harness = fakeHarness(POINTS, () => oldImpls);
+    harness.call = async () => {
+      throw new Error(guardFailure('{"guard":"refused"}', ""));
+    };
+    const before = await moduleDir("guard-missing");
+    const events: string[] = [];
+    const baseline = await captureBehaviour(before, {
+      javaHome: "/jdk8",
+      suiteGreen: true,
+      runner: classpathRunner,
+      harness,
+      emit: (kind) => events.push(kind),
+    });
+    expect(baseline.goldenNotRun).toContain("could not install its security manager");
+    expect(events).toContain("behaviour_capture_failed");
   });
 });
 
