@@ -11,13 +11,17 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./test-support": "./src/test-support/harness.ts"
   },
   "files": [
     "dist"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@future-agi/omega": "1.4.2"
   },
   "dependencies": {
     "@future-agi/omega-code-worker-adapter": "1.4.2",

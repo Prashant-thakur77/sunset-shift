@@ -9,6 +9,8 @@ import {
   statSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import type { EnvSource } from "./paths.js";
+import { redactDeep } from "./redact.js";
 import type { CrewEvent, JsonObject } from "./types.js";
 
 /** The directory of one night's run: `<runsRoot>/<epoch>`. */
@@ -66,8 +68,13 @@ export function formatEvent(event: CrewEvent): string {
   return `${event.ts} ${event.agent} ${event.kind}${where === "" ? "" : ` ${where}`}${attempt}${data}`;
 }
 
-/** Appends an event to `<dir>/events.jsonl` and a readable line to `<dir>/night.log`. */
-export function appendEvent(dir: string, event: CrewEvent): void {
+/**
+ * Appends an event to `<dir>/events.jsonl` and a readable line to `<dir>/night.log`, after redacting
+ * secrets (from `env`, default `process.env`, and by token shape) in every string of it.
+ */
+export function appendEvent(dir: string, rawEvent: CrewEvent, env: EnvSource = process.env): void {
+  // Every string, keys included, is redacted before either file is written.
+  const event = redactDeep(rawEvent, env);
   appendJsonLine(join(dir, "events.jsonl"), event);
   const log = join(dir, "night.log");
   const prefix = endsTorn(log) ? "\n" : "";

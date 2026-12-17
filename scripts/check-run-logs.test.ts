@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sunsetPath } from "../packages/core/src/paths.js";
-import { compareCodeUnits, findJournalWarnings, JOURNAL_WARNING, main } from "./check-run-logs.js";
+import { findJournalWarnings, JOURNAL_WARNING, main } from "./check-run-logs.js";
 
 let dir: string;
 
@@ -29,7 +29,6 @@ describe("findJournalWarnings", () => {
     await writeFile(join(dir, "a.log"), JOURNAL_WARNING);
     await writeFile(join(dir, "B.log"), JOURNAL_WARNING);
     expect(await findJournalWarnings(dir)).toEqual([join(dir, "B.log"), join(dir, "a.log")]);
-    expect(["b", "a", "b"].sort(compareCodeUnits)).toEqual(["a", "b", "b"]);
   });
 
   it("returns nothing for clean logs or a missing folder", async () => {
