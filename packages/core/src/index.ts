@@ -5,6 +5,7 @@ export * from "./config.js";
 export * from "./durable.js";
 export * from "./effect.js";
 export * from "./env.js";
+export * from "./eol.js";
 export * from "./events.js";
 export * from "./night.js";
 export * from "./omega.js";
