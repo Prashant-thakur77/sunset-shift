@@ -11,8 +11,14 @@ export default defineConfig({
     environment: "node",
     coverage: {
       provider: "v8",
-      include: ["packages/*/src/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/index.ts", "**/test-support/**"],
+      include: ["packages/*/src/**/*.ts", "packages/dashboard/public/logic.ts", "scripts/**/*.ts"],
+      // `public/app.ts` is the thin browser-only DOM code; its logic lives in `public/logic.ts`.
+      exclude: [
+        "**/*.test.ts",
+        "**/index.ts",
+        "**/test-support/**",
+        "packages/dashboard/src/cli.ts",
+      ],
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
       thresholds: {

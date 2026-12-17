@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": [],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": "public",
+    "outDir": "public",
+    "verbatimModuleSyntax": true
+  },
+  "include": ["public/app.ts", "public/logic.ts"],
+  "exclude": []
+}

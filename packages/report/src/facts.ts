@@ -75,6 +75,8 @@ export interface FactSources {
   capUsd?: number;
   approvals?: readonly ApprovalLike[];
   evals?: readonly EvalResult[];
+  /** The night's events when the caller has read them already, so they are not parsed twice. */
+  events?: readonly CrewEvent[];
 }
 
 interface ModuleId {
@@ -325,7 +327,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
   const dir = join(sources.runsRoot, epoch);
   const rel = `runs/${epoch}`;
   const eventsSource = `${rel}/events.jsonl`;
-  const events = readEvents(dir);
+  const events = sources.events ?? readEvents(dir);
   const ended = endStates(events);
   const receipts = new Map<string, string>();
   for (const row of readJsonLines(join(dir, "receipts.jsonl"))) {

@@ -241,6 +241,15 @@ importers:
         specifier: workspace:*
         version: link:../tools
 
+  packages/dashboard:
+    dependencies:
+      '@sunset-shift/core':
+        specifier: workspace:*
+        version: link:../core
+      '@sunset-shift/report':
+        specifier: workspace:*
+        version: link:../report
+
   packages/report:
     dependencies:
       '@future-agi/ai-evaluation':
