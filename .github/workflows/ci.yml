@@ -77,6 +77,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Cache Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/sunset-shift/m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('packages/challenger/fixtures/**/pom.xml', 'scripts/prime-maven.sh') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-
+
       - name: Prime Maven
         env:
           JAVA8_HOME: ${{ steps.jdk8.outputs.path }}

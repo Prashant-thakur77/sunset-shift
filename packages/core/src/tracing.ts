@@ -5,8 +5,8 @@ import {
   type TraceEvent,
   type TraceSink,
 } from "@future-agi/omega-core";
-import { ENV_VARIABLES } from "./env.js";
 import type { EnvSource } from "./paths.js";
+import { createDeepRedactor } from "./redact.js";
 
 export type ExporterName = "futureagi" | "otlp";
 
@@ -29,32 +29,12 @@ export interface TracingOptions {
   extraSinks?: readonly TraceSink[];
 }
 
-const REDACTED = "[redacted]";
-const SECRET_NAME = /(KEY|TOKEN|SECRET|PASSWORD|WEBHOOK)/;
-
 const nonBlank = (value: string | undefined): value is string =>
   value !== undefined && value.trim() !== "";
 
-/** The values of every secret variable that is set, longest first. */
-export function secretValues(env: EnvSource): string[] {
-  const names = new Set<string>([
-    ...ENV_VARIABLES.filter((name) => SECRET_NAME.test(name)),
-    ...Object.keys(env).filter((name) => SECRET_NAME.test(name)),
-  ]);
-  return [...names]
-    .map((name) => env[name])
-    .filter((value): value is string => nonBlank(value) && value.trim().length >= 4)
-    .sort((a, b) => b.length - a.length);
-}
-
-/** A copy of an event with every secret value and every secret-looking field replaced. */
-export function redactEvent<T>(event: T, secrets: readonly string[]): T {
-  let text = JSON.stringify(event);
-  for (const secret of secrets) {
-    const quoted = JSON.stringify(secret).slice(1, -1);
-    text = text.split(quoted).join(REDACTED);
-  }
-  return redactSecretsForRendering(JSON.parse(text) as T);
+/** A copy of an event with every secret value (by `redact.ts`) and every secret-looking field replaced. */
+export function redactEvent<T>(event: T, redactDeepValue: <V>(value: V) => V): T {
+  return redactSecretsForRendering(redactDeepValue(event));
 }
 
 /**
@@ -90,7 +70,7 @@ export function createTracing(env: EnvSource = process.env, options: TracingOpti
     add("otlp", () => resolveOtelEgressFromEnv(env));
   }
   for (const sink of options.extraSinks ?? []) exporters.push({ name: "extra", sink });
-  const secrets = secretValues(env);
+  const deep = createDeepRedactor(env);
 
   return {
     exporters: exporters
@@ -100,7 +80,7 @@ export function createTracing(env: EnvSource = process.env, options: TracingOpti
       if (exporters.length === 0) return;
       let redacted: TraceEvent;
       try {
-        redacted = redactEvent(event, secrets);
+        redacted = redactEvent(event, deep);
       } catch (error) {
         // An event that cannot be redacted is not exported.
         report(error);

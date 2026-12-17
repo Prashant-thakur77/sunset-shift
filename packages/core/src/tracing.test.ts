@@ -1,6 +1,7 @@
 import type { TraceEvent, TraceSink } from "@future-agi/omega-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createTracing, redactEvent, secretValues } from "./tracing.js";
+import { createDeepRedactor } from "./redact.js";
+import { createTracing, redactEvent } from "./tracing.js";
 
 const event = (data: Record<string, unknown>): TraceEvent =>
   ({
@@ -54,7 +55,8 @@ describe("createTracing", () => {
     const text = JSON.stringify(seen);
     expect(text).not.toContain("ghp_abcdefghijklmnop");
     expect(text).not.toContain("model-secret-123");
-    expect(text).toContain("[redacted]");
+    expect(text).toContain("[redacted:GITHUB_TOKEN]");
+    expect(text).toContain("[redacted:MODEL_API_KEY]");
   });
 
   it("never lets a tracing failure stop the night", async () => {
@@ -95,15 +97,10 @@ describe("createTracing", () => {
     expect(errors.length).toBeGreaterThan(4);
   });
 
-  it("lists set secret values, longest first, ignoring blanks and short ones", () => {
-    expect(
-      secretValues({
-        FI_API_KEY: "abcd",
-        SONAR_TOKEN: "abcdefgh",
-        SLACK_WEBHOOK_URL: " ",
-        X_KEY: "ab",
-      }),
-    ).toEqual(["abcdefgh", "abcd"]);
-    expect(redactEvent({ a: 'quo"te-secret' }, ['quo"te-secret'])).toEqual({ a: "[redacted]" });
+  it("redacts an event with the shared redactor, quotes included", () => {
+    const deep = createDeepRedactor({ SONAR_TOKEN: 'quo"te-secret', FI_API_KEY: "abcd" });
+    expect(redactEvent({ a: 'quo"te-secret abcd' }, deep)).toEqual({
+      a: "[redacted:SONAR_TOKEN] [redacted:FI_API_KEY]",
+    });
   });
 });

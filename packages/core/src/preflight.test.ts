@@ -543,7 +543,9 @@ describe("run and output", () => {
     const text = out.join("");
     for (const s of [SECRET, "ghp_token_1234", "key-abcdef"]) expect(text).not.toContain(s);
     expect(redact(`a ${SECRET} b`, env)).toBe("a [redacted:SONAR_TOKEN] b");
-    expect(redact("short1", { SONAR_TOKEN: "short1" })).toBe("short1");
+    expect(redact("short1", { SONAR_TOKEN: "short1" })).toBe("[redacted:SONAR_TOKEN]");
+    expect(redact("x abc y", { SONAR_TOKEN: "abc" })).toBe("x abc y");
+    expect(redact("x abcd y", { SONAR_TOKEN: "abcd" })).toBe("x [redacted:SONAR_TOKEN] y");
   });
 });
 

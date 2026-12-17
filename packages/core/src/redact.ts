@@ -15,8 +15,11 @@ export const SECRET_VARIABLES = [
   "SMTP_PASSWORD",
 ] as const;
 
-/** Values shorter than this are not treated as secrets: they would match ordinary text. */
-export const MIN_SECRET_LENGTH = 8;
+/** A secret variable's plain value is redacted from this length on. */
+export const MIN_SECRET_LENGTH = 4;
+
+/** Derived forms (URL-encoded, base64) shorter than this are not redacted: they would match ordinary text. */
+export const MIN_DERIVED_LENGTH = 8;
 
 const SHAPE = "[redacted]";
 
@@ -37,21 +40,32 @@ const SHAPES: readonly { pattern: RegExp; replacement: string }[] = [
     replacement: SHAPE,
   },
   {
-    pattern: /Authorization["']?\s*[:=]\s*["']?(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi,
+    pattern:
+      /Authorization["']?\s{0,32}[:=]\s{0,32}["']?(?:Bearer|Basic)\s{1,32}[A-Za-z0-9._~+/=-]+/gi,
     replacement: SHAPE,
   },
-  { pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}/g, replacement: SHAPE },
+  { pattern: /\bBearer\s{1,32}[A-Za-z0-9._~+/=-]{16,}/g, replacement: SHAPE },
   // Credentials in a URL: `scheme://user:secret@host`. The scheme is bounded, the user cannot hold
-  // `:` and the password cannot hold `@`, so the match is linear.
-  { pattern: /\b([a-z][a-z0-9+.-]{1,15}:\/\/)[^\s/@:]+:[^\s/@]+@/gi, replacement: `$1${SHAPE}@` },
+  // `:` and the password cannot hold `@`; both are length-bounded, so a long run without `@` is
+  // scanned a bounded number of times from each start.
+  {
+    pattern: /\b([a-z][a-z0-9+.-]{1,15}:\/\/)[^\s/@:]{1,256}:[^\s/@]{1,2048}@/gi,
+    replacement: `$1${SHAPE}@`,
+  },
 ];
 
 /** The forms of one secret value that can appear in output: plain, URL-encoded and base64. */
-function forms(value: string): string[] {
+function forms(value: string): { form: string; derived: boolean }[] {
   const base64 = Buffer.from(value, "utf8").toString("base64");
-  const unpadded = base64.replace(/=+$/, "");
+  // Strip the padding without a regular expression.
+  let end = base64.length;
+  while (end > 0 && base64[end - 1] === "=") end--;
+  const unpadded = base64.slice(0, end);
   const url = unpadded.replaceAll("+", "-").replaceAll("/", "_");
-  return [value, encodeURIComponent(value), base64, unpadded, url];
+  return [
+    { form: value, derived: false },
+    ...[encodeURIComponent(value), base64, unpadded, url].map((form) => ({ form, derived: true })),
+  ];
 }
 
 /** A function that redacts one string; the secret list is built once. */
@@ -60,8 +74,9 @@ export function createRedactor(env: EnvSource = process.env): (text: string) => 
   for (const name of SECRET_VARIABLES) {
     const value = env[name]?.trim();
     if (value === undefined || value.length < MIN_SECRET_LENGTH) continue;
-    for (const form of forms(value)) {
-      if (form.length >= MIN_SECRET_LENGTH && !byForm.has(form)) byForm.set(form, name);
+    for (const { form, derived } of forms(value)) {
+      const min = derived ? MIN_DERIVED_LENGTH : MIN_SECRET_LENGTH;
+      if (form.length >= min && !byForm.has(form)) byForm.set(form, name);
     }
   }
   // Longest first, so a value that holds another is replaced whole.
@@ -102,6 +117,12 @@ function walk(value: unknown, apply: (text: string) => string): unknown {
     return Object.fromEntries(entries);
   }
   return value;
+}
+
+/** A function that deep-redacts a value; the secret list is built once. */
+export function createDeepRedactor(env: EnvSource = process.env): <T>(value: T) => T {
+  const apply = createRedactor(env);
+  return <T>(value: T): T => walk(value, apply) as T;
 }
 
 /** A copy of `value` with every string, object keys included, redacted at any depth. */

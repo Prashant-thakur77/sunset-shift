@@ -26,9 +26,9 @@ describe("redact", () => {
   });
 
   it("replaces the longest value first and ignores short or missing ones", () => {
-    const env = { SONAR_TOKEN: "abcdefgh", GITHUB_TOKEN: "abcdefghijkl", SMTP_PASSWORD: "short" };
-    expect(redact("x abcdefghijkl y abcdefgh z short", env)).toBe(
-      "x [redacted:GITHUB_TOKEN] y [redacted:SONAR_TOKEN] z short",
+    const env = { SONAR_TOKEN: "abcdefgh", GITHUB_TOKEN: "abcdefghijkl", SMTP_PASSWORD: "abc" };
+    expect(redact("x abcdefghijkl y abcdefgh z abc", env)).toBe(
+      "x [redacted:GITHUB_TOKEN] y [redacted:SONAR_TOKEN] z abc",
     );
     expect(redact("plain text", {})).toBe("plain text");
   });
@@ -66,6 +66,27 @@ describe("redact", () => {
     expect(redact(j("clone https://bob:", TAIL, "@example.com/x.git now"), {})).toBe(
       "clone https://[redacted]@example.com/x.git now",
     );
+  });
+
+  it("redacts a plain value from 4 characters, derived forms from 8", () => {
+    expect(redact("a abc b", { SONAR_TOKEN: "abc" })).toBe("a abc b");
+    expect(redact("a abcd b", { SONAR_TOKEN: "abcd" })).toBe("a [redacted:SONAR_TOKEN] b");
+    // Base64 of a 4-character value is 8 characters and is redacted; its unpadded form is 6 and is not.
+    const b64 = Buffer.from("abcd").toString("base64");
+    expect(redact(`x ${b64} y`, { SONAR_TOKEN: "abcd" })).toBe("x [redacted:SONAR_TOKEN] y");
+    expect(redact(`x ${b64.slice(0, 6)} y`, { SONAR_TOKEN: "abcd" })).toBe(
+      `x ${b64.slice(0, 6)} y`,
+    );
+  });
+
+  it("redacts a long string without a secret in linear time", () => {
+    const env = { SONAR_TOKEN: "abcdefgh", MODEL_API_KEY: "p@ss word/+value1" };
+    for (const unit of ["a", "=", ":", " ", "/", "a:", "x://", "Bearer ", "Authorization"]) {
+      const text = unit.repeat(Math.ceil(200_000 / unit.length)).slice(0, 200_000);
+      const start = performance.now();
+      expect(redact(text, env).length).toBeGreaterThan(0);
+      expect(performance.now() - start).toBeLessThan(2000);
+    }
   });
 
   it("leaves ordinary text alone", () => {
