@@ -219,11 +219,14 @@ describe("helpers", () => {
   it("jdkHome names the variable, never a value", () => {
     expect(jdkHome(17, { JAVA17_HOME: "/jdk17" })).toBe("/jdk17");
     expect(() => jdkHome(8, { JAVA8_HOME: " " })).toThrow("JAVA8_HOME is not set");
+    expect(jdkHome(21, { JAVA21_HOME: "/jdk21" })).toBe("/jdk21");
+    expect(() => jdkHome(21, { JAVA17_HOME: "/jdk17" })).toThrow("JAVA21_HOME is not set");
   });
 
   it("jdkForClassMajor", () => {
     expect(jdkForClassMajor(61)).toBe(17);
     expect(jdkForClassMajor(52)).toBe(8);
-    expect(() => jdkForClassMajor(65)).toThrow("no JDK known for class version 65");
+    expect(jdkForClassMajor(65)).toBe(21);
+    expect(() => jdkForClassMajor(66)).toThrow("no JDK known for class version 66");
   });
 });
