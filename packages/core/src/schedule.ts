@@ -8,6 +8,7 @@ import { appendEvent } from "./events.js";
 import { epochDate, type NightWindow, nightEnd, nightStart } from "./night.js";
 import { type OmegaCommand, runOmega } from "./omega.js";
 import type { EnvSource } from "./paths.js";
+import { createRedactor } from "./redact.js";
 import type { CrewEvent, JsonObject } from "./types.js";
 
 export const SCHEDULE_FILE = "nightly.schedule.json";
@@ -224,7 +225,21 @@ function emitTick(
   data: JsonObject,
 ): void {
   const event: CrewEvent = { ts: now.toISOString(), epoch, agent: "controller", kind, data };
-  appendEvent(options.eventsDir ?? join(options.dir, ".sunset"), event);
+  appendEvent(options.eventsDir ?? join(options.dir, ".sunset"), event, options.env);
+}
+
+/** The error `tick` rethrows: the same kind of failure with the secrets taken out of it. */
+function redactedError(error: unknown, env: EnvSource | undefined): Error {
+  const apply = createRedactor(env);
+  if (!(error instanceof Error)) return new Error(apply(String(error)));
+  const safe = new Error(apply(error.message));
+  safe.name = error.name;
+  if (error.stack !== undefined) safe.stack = apply(error.stack);
+  for (const [key, value] of Object.entries(error)) {
+    (safe as unknown as Record<string, unknown>)[key] =
+      typeof value === "string" ? apply(value) : value;
+  }
+  return safe;
 }
 
 /**
@@ -248,10 +263,9 @@ export function tick(options: TickOptions): TickResult {
   try {
     return tickEpoch(options, epoch, now, startedMono);
   } catch (error) {
-    emitTick(options, now, epoch, "tick.failed", {
-      message: error instanceof Error ? error.message : String(error),
-    });
-    throw error;
+    const safe = redactedError(error, options.env);
+    emitTick(options, now, epoch, "tick.failed", { message: safe.message });
+    throw safe;
   }
 }
 
@@ -444,6 +458,6 @@ export async function tickMain(
     night,
     ...(now !== undefined ? { now: new Date(now) } : {}),
   });
-  io.out(`${result.message}\n`);
+  io.out(`${createRedactor(extra.env)(result.message)}\n`);
   return result.status === "ran" ? result.exitCode : 0;
 }

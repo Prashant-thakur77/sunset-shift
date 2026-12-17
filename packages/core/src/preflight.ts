@@ -14,6 +14,7 @@ import {
 } from "./config.js";
 import { epochDate } from "./night.js";
 import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
+import { redact } from "./redact.js";
 
 export type CheckName =
   "toolchain" | "disk" | "tirion" | "sonarqube" | "gitar" | "journal" | "budget";
@@ -102,30 +103,7 @@ export const MIN_REMAINING_USD = 1;
 export const DEFAULT_TIMEOUT_MS = 20_000;
 const MIN_NODE = [22, 18, 0] as const;
 
-const SECRET_VARIABLES = [
-  "MODEL_API_KEY",
-  "TIRION_VORTEX_TOKEN",
-  "SONAR_TOKEN",
-  "GITHUB_TOKEN",
-  "FI_API_KEY",
-  "FI_SECRET_KEY",
-  "SLACK_WEBHOOK_URL",
-  "DISCORD_WEBHOOK_URL",
-  "SLACK_SIGNING_SECRET",
-  "SMTP_PASSWORD",
-] as const;
-
-/** Replace every secret value found in `text` with the name of its variable. */
-export function redact(text: string, env: EnvSource): string {
-  let out = text;
-  for (const name of SECRET_VARIABLES) {
-    const value = env[name]?.trim();
-    if (value !== undefined && value.length >= 4) {
-      out = out.split(value).join(`<${name}>`);
-    }
-  }
-  return out;
-}
+export { redact };
 
 function pass(name: CheckName, message: string): CheckResult {
   return { name, status: "pass", message };
