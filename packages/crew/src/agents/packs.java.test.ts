@@ -8,7 +8,7 @@ import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureManifest } from "@sunset-shift/challenger";
-import { type CrewEvent, sunsetPath } from "@sunset-shift/core";
+import { type CrewEvent, type JsonObject, sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { loadPack } from "../recipes/pack.js";
 import { codemod } from "./codemod.js";
@@ -33,14 +33,25 @@ async function copy(fixture: string): Promise<string> {
 
 async function runPack(packName: string, dir: string, targetClassVersion: number) {
   const pack = await loadPack(packName);
+  const captured: { kind: string; data: JsonObject }[] = [];
   const manifest = await captureManifest(dir, {
     ...maven,
+    emit: (kind, data) => captured.push({ kind, data }),
+    // The fix renames Ring.getFirst on purpose, which the behaviour baseline would refuse.
+    behaviour: false,
     javaHome: env("JAVA17_HOME"),
     targetClassVersion,
   });
   const events: CrewEvent[] = [];
   const input = { repo: "fixtures", module: "m", dir, pack, manifest };
-  const run = () => codemod(input, { epoch: "pack-test", emit: (e) => events.push(e), ...maven });
+  // maxEnvironmentRetries is the value in config/nightly.json.
+  const run = () =>
+    codemod(input, {
+      epoch: "pack-test",
+      emit: (e) => events.push(e),
+      maxEnvironmentRetries: 2,
+      ...maven,
+    });
   return { run, events };
 }
 
