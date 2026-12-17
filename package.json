@@ -19,6 +19,7 @@
     "test:java": "vitest run --config vitest.java.config.ts",
     "check:run-logs": "tsx scripts/check-run-logs.ts",
     "admit": "tsx scripts/admit.ts",
+    "sunset": "tsx packages/crew/src/cli.ts",
     "replay-compare": "tsx scripts/replay-compare.ts"
   },
   "devDependencies": {

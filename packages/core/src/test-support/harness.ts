@@ -8,6 +8,9 @@ import { type CrewContext, EffectClaims } from "../effect.js";
 import { sunsetPath } from "../paths.js";
 import type { AgentName } from "../types.js";
 
+/** Lets a test call `openDurable` again in the same process. */
+export { resetToolJournalDefaultsForTests } from "@future-agi/omega-core/testing";
+
 export const SUPPORT_DIR = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(SUPPORT_DIR, "..", "..", "..", "..");
 

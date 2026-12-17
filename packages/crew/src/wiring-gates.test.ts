@@ -1,0 +1,307 @@
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { sunsetPath, type Verdict } from "@sunset-shift/core";
+import { createGitRunner, type ReleaseGateInput } from "@sunset-shift/tools";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  baseSnapshot,
+  gatekeeperChallenge,
+  githubGateway,
+  migrationBeforeFile,
+  RELEASE_CHECK_TIMEOUT_MS,
+  releaseChecks,
+  snapshotAtCommit,
+  workerReleaseGate,
+} from "./wiring-gates.js";
+
+let home: string;
+let env: Record<string, string>;
+
+beforeEach(() => {
+  const base = sunsetPath(["tmp"]);
+  mkdirSync(base, { recursive: true });
+  home = mkdtempSync(join(base, "wiring-gates "));
+  env = { SUNSET_HOME: home, PATH: "/opt/mvn/bin:/usr/bin" };
+});
+afterEach(() => rmSync(home, { recursive: true, force: true }));
+
+type Event = { kind: string; data?: unknown };
+const recorder = () => {
+  const events: Event[] = [];
+  return { events, emit: (kind: string, data?: unknown) => events.push({ kind, data }) };
+};
+
+describe("releaseChecks", () => {
+  it("is the module's Maven test run on the target JDK, as a program and an argument array", () => {
+    const [check, ...rest] = releaseChecks({ dir: "/w/m", javaHome: "/jdk17", env });
+    expect(rest).toEqual([]);
+    expect(check?.cwd).toBe("/w/m");
+    expect(check?.timeoutMs).toBe(RELEASE_CHECK_TIMEOUT_MS);
+    const command = check?.command ?? [];
+    expect(command[0]).toMatch(/env$/);
+    expect(command).toContain("JAVA_HOME=/jdk17");
+    expect(command).toContain("PATH=/jdk17/bin:/opt/mvn/bin:/usr/bin");
+    expect(command).toContain(`-Dmaven.repo.local=${join(home, "m2")}`);
+    expect(command.slice(-2)).toEqual([expect.stringContaining("m2"), "test"]);
+    expect(command).not.toContain("-o");
+  });
+
+  it("goes offline only when asked", () => {
+    const [check] = releaseChecks({ dir: "/w", javaHome: "/j", env, offline: true });
+    expect(check?.command).toContain("-o");
+  });
+});
+
+describe("workerReleaseGate", () => {
+  const options = (emit: (k: string, d?: never) => void) => ({
+    epoch: "e1",
+    runDir: join(home, "runs", "e1"),
+    repo: "o/a",
+    module: "core",
+    env,
+    dir: "/w/m",
+    baseCommit: "abc123",
+    javaHome: "/jdk17",
+    emit: emit as never,
+  });
+
+  it("gives the gate the worktree, base commit, session, checks and a lesson ref", async () => {
+    const r = recorder();
+    const seen: ReleaseGateInput[] = [];
+    const gate = workerReleaseGate({
+      ...options(r.emit),
+      gate: async (_ctx, input) => {
+        seen.push(input);
+        return { stage: "consolidated", consolidated: true } as never;
+      },
+    });
+    expect(await gate("head1", "session-7")).toEqual({ consolidated: true, stage: "consolidated" });
+    expect(seen[0]).toMatchObject({
+      worktree: "/w/m",
+      baseRef: "abc123",
+      sessionId: "session-7",
+      lesson: "lesson:core-migration",
+    });
+    expect(seen[0]?.checks.map((c) => c.id)).toEqual(["maven-test"]);
+    expect(r.events.map((e) => e.kind)).toEqual(["release_gate_started", "release_gate_finished"]);
+  });
+
+  it("emits an event and rethrows when the gate fails", async () => {
+    const r = recorder();
+    const gate = workerReleaseGate({
+      ...options(r.emit),
+      gate: async () => {
+        throw new Error("omega down\nsecond line");
+      },
+    });
+    await expect(gate("h", "s")).rejects.toThrow("omega down");
+    expect(r.events.at(-1)).toEqual({
+      kind: "release_gate_failed",
+      data: { message: "omega down" },
+    });
+  });
+});
+
+describe("gatekeeperChallenge", () => {
+  const verdict = (mode?: "test-migration"): Verdict => ({
+    ok: true,
+    checks: [],
+    ...(mode === undefined ? {} : { mode }),
+  });
+
+  async function setup(challengeMode: "test-migration" | undefined, withBefore = true) {
+    const runDir = join(home, "runs", "e1");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    writeFileSync(join(runDir, "manifests", "core.json"), JSON.stringify({ manifest: { m: 1 } }));
+    const dir = join(home, "tree");
+    mkdirSync(join(dir, "src", "test"), { recursive: true });
+    const r = recorder();
+    const calls: string[] = [];
+    const challenge = gatekeeperChallenge({
+      module: "core",
+      dir,
+      runDir,
+      challengeMode,
+      ...(withBefore
+        ? { before: async () => ({ hashes: { a: "x" }, testSources: {}, poms: {} }) }
+        : {}),
+      javaHome: "/jdk17",
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      challenge: async () => {
+        calls.push("default");
+        return verdict();
+      },
+      challengeTestMigration: async (before) => {
+        calls.push(`test-migration:${Object.keys(before.hashes).length}`);
+        return verdict("test-migration");
+      },
+    });
+    return { challenge, calls, r, runDir, dir };
+  }
+
+  it("uses the default Challenger for a pack without a challenge mode", async () => {
+    const s = await setup(undefined);
+    expect((await s.challenge("head")).mode).toBeUndefined();
+    expect(s.calls).toEqual(["default"]);
+    expect(s.r.events[0]).toEqual({
+      kind: "challenger_mode",
+      data: { mode: "default", headSha: "head" },
+    });
+  });
+
+  it("uses the test-migration evaluator for the junit5 pack, with the base snapshot", async () => {
+    const s = await setup("test-migration");
+    const result = await s.challenge("head");
+    expect(result.mode).toBe("test-migration");
+    expect(s.calls).toEqual(["test-migration:1"]);
+  });
+
+  it("fails when a test-migration pack has no base snapshot configured", async () => {
+    const s = await setup("test-migration", false);
+    await expect(s.challenge("head")).rejects.toThrow("no base-commit snapshot");
+  });
+});
+
+describe("the base-commit snapshot", () => {
+  const git = createGitRunner({ allowLocal: true, env: { PATH: "/usr/bin" } });
+  const ident = ["-c", "user.name=T", "-c", "user.email=t@example.invalid"];
+
+  async function repoWithCommit() {
+    const repo = join(home, "repo");
+    mkdirSync(join(repo, "src", "test"), { recursive: true });
+    await git({ cwd: repo, args: ["init", "-q"] });
+    writeFileSync(join(repo, "src", "test", "T.java"), "class Base {}");
+    writeFileSync(join(repo, "pom.xml"), "<project/>");
+    await git({ cwd: repo, args: ["add", "-A"] });
+    await git({ cwd: repo, args: [...ident, "commit", "-q", "-m", "base"] });
+    const commit = (await git({ cwd: repo, args: ["rev-parse", "HEAD"] })).stdout.trim();
+    return { repo, commit };
+  }
+
+  it("yields the base content although the worktree changed before the snapshot", async () => {
+    const { repo, commit } = await repoWithCommit();
+    writeFileSync(join(repo, "src", "test", "T.java"), "class Dirty {}");
+    writeFileSync(join(repo, "src", "test", "Extra.java"), "class Extra {}");
+    const snapshot = await snapshotAtCommit({ git, repoPath: repo, baseCommit: commit, env });
+    expect(snapshot.testSources).toEqual({ "src/test/T.java": "class Base {}" });
+    expect(Object.keys(snapshot.hashes)).toEqual(["pom.xml", "src/test/T.java"]);
+    expect(snapshot.poms).toEqual({ "pom.xml": "<project/>" });
+    // The worktree and its index are untouched, and the temporary folder is gone.
+    expect(readFileSync(join(repo, "src", "test", "T.java"), "utf8")).toBe("class Dirty {}");
+    expect(readdirSync(join(home, "base-snapshots"))).toEqual([]);
+  });
+
+  it("caches the snapshot by base commit and rebuilds it for another commit or a bad file", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    const r = recorder();
+    const options = { runDir, module: "core", git, repoPath: repo, baseCommit: commit, env };
+    const first = await baseSnapshot({ ...options, emit: r.emit as never });
+    writeFileSync(join(repo, "src", "test", "T.java"), "class Dirty {}");
+    const again = await baseSnapshot({ ...options, emit: r.emit as never });
+    expect(again).toEqual(first);
+    expect(r.events.map((e) => e.kind)).toEqual([
+      "migration_before_saved",
+      "migration_before_cached",
+    ]);
+    // A cache for another base commit is not used.
+    const file = migrationBeforeFile(runDir, "core");
+    writeFileSync(
+      file,
+      JSON.stringify({ baseCommit: "other", snapshot: { hashes: {}, testSources: {}, poms: {} } }),
+    );
+    expect(await baseSnapshot({ ...options, emit: r.emit as never })).toEqual(first);
+    // Neither is a file that is not a snapshot.
+    for (const bad of ["not json", "null", JSON.stringify({ baseCommit: commit })]) {
+      writeFileSync(file, bad);
+      expect(await baseSnapshot({ ...options, emit: r.emit as never })).toEqual(first);
+    }
+  });
+});
+
+describe("githubGateway", () => {
+  function fake(responses: Record<string, unknown>) {
+    const requests: string[] = [];
+    const pushes: string[][] = [];
+    const client = {
+      repo: "o/a",
+      findPullRequest: async (branch: string, marker: string) => {
+        requests.push(`find ${branch} ${marker}`);
+        return branch === "known" ? { number: 4 } : undefined;
+      },
+      request: async (method: string, path: string, body?: unknown) => {
+        requests.push(`${method} ${path} ${JSON.stringify(body ?? null)}`);
+        return responses[`${method} ${path}`];
+      },
+    };
+    const r = recorder();
+    const gateway = githubGateway({
+      client: client as never,
+      git: async (call) => {
+        pushes.push([...call.args]);
+        return { stdout: "", stderr: "" } as never;
+      },
+      base: "main",
+      emit: r.emit as never,
+    });
+    return { gateway, requests, pushes, r };
+  }
+
+  it("finds a pull request by branch and marker", async () => {
+    const f = fake({});
+    expect(await f.gateway.find({ repo: "o/a", branch: "known" })).toEqual({ id: "4" });
+    expect(await f.gateway.find({ repo: "o/a", branch: "other" })).toBeUndefined();
+    expect(f.requests[0]).toContain("sunset-shift:test-keeper:known");
+  });
+
+  it("pushes the branch, then opens the pull request with the marker", async () => {
+    const f = fake({
+      "POST /repos/o/a/pulls": { number: 9, html_url: "https://example.test/pull/9" },
+    });
+    const opened = await f.gateway.open({
+      repo: "o/a",
+      branch: "b1",
+      baseCommit: "c",
+      worktree: "/w",
+      title: "T",
+      body: "B",
+    });
+    expect(opened).toEqual({ id: "9", url: "https://example.test/pull/9" });
+    expect(f.pushes).toEqual([["push", "origin", "HEAD:refs/heads/b1"]]);
+    expect(f.requests[0]).toContain('"base":"main"');
+    expect(f.requests[0]).toContain("<!-- sunset-shift:test-keeper:b1 -->");
+    expect(f.r.events.map((e) => e.kind)).toEqual(["test_keeper_push", "test_keeper_pull_request"]);
+  });
+
+  it("fails when GitHub returns no pull request number", async () => {
+    const f = fake({ "POST /repos/o/a/pulls": {} });
+    await expect(
+      f.gateway.open({
+        repo: "o/a",
+        branch: "b",
+        baseCommit: "c",
+        worktree: "/w",
+        title: "",
+        body: "",
+      }),
+    ).rejects.toThrow("pull request number");
+  });
+
+  it("reads the state and merge commit of a pull request", async () => {
+    const f = fake({
+      "GET /repos/o/a/pulls/1": { merged: true, merge_commit_sha: "m1", state: "closed" },
+      "GET /repos/o/a/pulls/2": { merged: true, state: "closed" },
+      "GET /repos/o/a/pulls/3": { merged: false, state: "closed" },
+      "GET /repos/o/a/pulls/4": { merged: false, state: "open" },
+      "GET /repos/o/a/pulls/5": null,
+    });
+    expect(await f.gateway.status("1")).toEqual({ state: "merged", mergeCommit: "m1" });
+    expect(await f.gateway.status("2")).toEqual({ state: "merged" });
+    expect(await f.gateway.status("3")).toEqual({ state: "closed" });
+    expect(await f.gateway.status("4")).toEqual({ state: "open" });
+    expect(await f.gateway.status("5")).toEqual({ state: "open" });
+    await expect(f.gateway.status("x")).rejects.toThrow("not a pull request number");
+  });
+});
