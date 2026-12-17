@@ -46,7 +46,7 @@ describe("a Tirion session killed in a worktree", { timeout: KILL_TEST_TIMEOUT_M
     await mkdir(base, { recursive: true });
     const root = await mkdtemp(join(base, "case "));
     const env = { SUNSET_HOME: join(root, "home") };
-    const options = { run: real, env };
+    const options = { run: real, env, emit: () => undefined };
     const { origin, commit } = await makeOrigin(root);
     const clone = await ensureClone({ name: "app", url: origin }, options);
     const request = {
@@ -67,7 +67,7 @@ describe("a Tirion session killed in a worktree", { timeout: KILL_TEST_TIMEOUT_M
     await waitFor(() => journalState(runDir, KEY).sessionId !== null, "the session id");
     child.kill("SIGKILL");
     await waitExit(child);
-    const callsFile = join(dirname(first.path), "fake-calls.jsonl");
+    const callsFile = join(dirname(dirname(first.path)), "fake-calls.jsonl");
     for (const line of readFileSync(callsFile, "utf8").split("\n")) {
       if (line === "") continue;
       try {

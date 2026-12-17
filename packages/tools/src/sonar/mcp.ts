@@ -130,8 +130,16 @@ export function createStdioTransport(options: StdioOptions): McpTransport {
     closed = true;
     failAll(new Error("MCP server closed"));
   });
+  // A server that exits at once (missing image, daemon down) breaks the pipe: EPIPE arrives here, not
+  // as an uncaught exception. Every waiting request is rejected and the child is stopped.
+  let inputBroken = false;
+  child.stdin.on("error", (error) => {
+    inputBroken = true;
+    failAll(new Error(`MCP server input failed: ${error.message}`));
+    child.kill();
+  });
   const write = (payload: Record<string, unknown>): void => {
-    if (closed || !child.stdin.writable) throw new Error("MCP server closed");
+    if (closed || inputBroken || !child.stdin.writable) throw new Error("MCP server closed");
     child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...payload })}\n`);
   };
   return {
@@ -166,7 +174,11 @@ export function createStdioTransport(options: StdioOptions): McpTransport {
           clearTimeout(timer);
           resolvePromise();
         });
-        child.stdin.end(); // the server stops when stdin closes
+        try {
+          child.stdin.end(); // the server stops when stdin closes; a broken pipe is handled above
+        } catch {
+          child.kill();
+        }
       });
     },
   };

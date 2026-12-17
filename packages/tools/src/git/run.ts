@@ -6,7 +6,7 @@
  * `http.extraHeader`; it is never in a URL or in the arguments.
  */
 import { execFile } from "node:child_process";
-import { type EnvSource, SYSTEM_PROGRAM_PATH, systemProgram } from "@sunset-shift/core";
+import { type EnvSource, redact, SYSTEM_PROGRAM_PATH, systemProgram } from "@sunset-shift/core";
 
 export interface GitResult {
   stdout: string;
@@ -78,6 +78,17 @@ export interface GitRunnerOptions {
 
 const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
 
+/** A failed git call. `exitCode` is set only when git itself ran and exited with that code. */
+export class GitError extends Error {
+  constructor(
+    message: string,
+    readonly exitCode?: number,
+  ) {
+    super(message);
+    this.name = "GitError";
+  }
+}
+
 /** The real runner. Every call has a timeout and a buffer limit. */
 export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
   const source = options.env ?? process.env;
@@ -102,7 +113,12 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
           }
           // The message names the git subcommand only: arguments may hold a URL.
           const sub = args.find((a) => !a.startsWith("-")) ?? "git";
-          reject(new Error(`git ${sub} failed: ${firstLine(stderr) || firstLine(error.message)}`));
+          // Git's text can hold a URL with credentials: it is redacted before it is kept.
+          const text = redact(firstLine(stderr) || firstLine(error.message), source);
+          // A timeout or a buffer overflow has no exit code of git's own: `killed` or a string code.
+          const exitCode =
+            typeof error.code === "number" && error.killed !== true ? error.code : undefined;
+          reject(new GitError(`git ${sub} failed: ${text}`, exitCode));
         },
       );
     });

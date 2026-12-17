@@ -38,7 +38,10 @@ export class SonarApi {
     if (options.token === "") {
       throw new Error(`${options.tokenVariable ?? "SONARQUBE_TOKEN"} is empty`);
     }
-    this.baseUrl = (options.baseUrl ?? "https://sonarcloud.io").replace(/\/+$/, "");
+    let base = options.baseUrl ?? "https://sonarcloud.io";
+    // Trailing slashes are cut by hand: no regular expression, so no backtracking.
+    while (base.endsWith("/")) base = base.slice(0, -1);
+    this.baseUrl = base;
     this.auth = `Basic ${Buffer.from(`${options.token}:`).toString("base64")}`;
   }
 

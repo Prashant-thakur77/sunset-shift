@@ -11,6 +11,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  assertWorktreeInHome,
   type CommandRunner,
   compareCodeUnits,
   nightSpentUsd,
@@ -30,7 +31,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { gitEnv } from "../git/run.js";
 import { MAX_TASK_BYTES } from "./profile.js";
 import {
-  assertWorktreeInHome,
   isFinalOutcome,
   journalState,
   parseOutcome,
@@ -62,8 +62,10 @@ interface Setup {
 
 async function setup(): Promise<Setup> {
   const dir = scratchDir("tirion");
-  const worktree = join(dir, "work tree");
-  mkdirSync(worktree);
+  // The worktree of a test lives in `<dir>/worktrees`, so `<dir>` is the home (unstubbed afterEach).
+  vi.stubEnv("SUNSET_HOME", dir);
+  const worktree = join(dir, "worktrees", "work tree");
+  mkdirSync(worktree, { recursive: true });
   writeFileSync(join(worktree, "a.txt"), "hello\n");
   await runGit(worktree, ["init", "-q"]);
   await runGit(worktree, ["add", "a.txt"]);
@@ -532,7 +534,7 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     it("refuses to reset or clean a worktree outside it", async () => {
       const s = await setup();
       const home = join(s.dir, "home");
-      mkdirSync(home);
+      mkdirSync(join(home, "worktrees"), { recursive: true });
       const { ctx, git } = await crashedBeforeSession(s, home);
       try {
         const outcome = await runTirion(ctx, task(s, "patched"));
@@ -559,16 +561,26 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     it("compares real paths: a link inside it to a worktree outside it is refused", async () => {
       const s = await setup();
       const home = join(s.dir, "home");
-      mkdirSync(home);
-      const link = join(home, "link");
+      mkdirSync(join(home, "worktrees"), { recursive: true });
+      const link = join(home, "worktrees", "link");
       symlinkSync(s.worktree, link);
       expect(() => assertWorktreeInHome(link, { SUNSET_HOME: home })).toThrow(/not below/);
     });
 
     it("accepts a worktree inside it and refuses the home itself or a missing path", async () => {
       const s = await setup();
-      expect(() => assertWorktreeInHome(s.worktree, { SUNSET_HOME: s.dir })).not.toThrow();
+      const inside = join(s.dir, "worktrees", "w");
+      mkdirSync(inside, { recursive: true });
+      expect(() => assertWorktreeInHome(inside, { SUNSET_HOME: s.dir })).not.toThrow();
+      // The home itself, a sibling of `worktrees` and the area itself are refused.
       expect(() => assertWorktreeInHome(s.dir, { SUNSET_HOME: s.dir })).toThrow(/not below/);
+      mkdirSync(join(s.dir, "other"));
+      expect(() => assertWorktreeInHome(join(s.dir, "other"), { SUNSET_HOME: s.dir })).toThrow(
+        /not below/,
+      );
+      expect(() => assertWorktreeInHome(join(s.dir, "worktrees"), { SUNSET_HOME: s.dir })).toThrow(
+        /not below/,
+      );
       expect(() => assertWorktreeInHome(join(s.dir, "nope"), { SUNSET_HOME: s.dir })).toThrow(
         /cannot be resolved/,
       );

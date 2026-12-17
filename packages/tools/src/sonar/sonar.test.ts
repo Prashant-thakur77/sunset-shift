@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { PassThrough } from "node:stream";
+import { PassThrough, Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { fakeMcp, loadMcpFixture, schemaProblems } from "../test-support/mcp-fixture.js";
 import { SonarApi } from "./api.js";
@@ -322,6 +322,51 @@ describe("stdio transport", () => {
     await transport.close();
     await transport.close();
     await expect(transport.request("late", {})).rejects.toThrow("closed");
+  });
+
+  it("turns a broken stdin pipe into rejected requests, also in close()", async () => {
+    const proc = Object.assign(new EventEmitter(), {
+      stdin: new Writable({
+        write(_chunk, _encoding, done) {
+          done(Object.assign(new Error("write EPIPE"), { code: "EPIPE" }));
+        },
+      }),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: () => proc.emit("close"),
+    });
+    const transport = createStdioTransport({
+      command: "x",
+      args: [],
+      env: {},
+      spawnFn: (() => proc) as never,
+    });
+    await expect(transport.request("ping", {})).rejects.toThrow("MCP server input failed");
+    await expect(transport.request("again", {})).rejects.toThrow("closed");
+    await transport.close();
+  });
+
+  it("does not throw from close() when the pipe breaks while ending", async () => {
+    const proc = Object.assign(new EventEmitter(), {
+      stdin: new Writable({
+        final(done) {
+          done(Object.assign(new Error("end EPIPE"), { code: "EPIPE" }));
+        },
+        write(_chunk, _encoding, done) {
+          done();
+        },
+      }),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: () => proc.emit("close"),
+    });
+    const transport = createStdioTransport({
+      command: "x",
+      args: [],
+      env: {},
+      spawnFn: (() => proc) as never,
+    });
+    await transport.close();
   });
 
   it("times out a silent server", async () => {

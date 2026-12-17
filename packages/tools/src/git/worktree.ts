@@ -8,10 +8,17 @@
  * Git is called through the runner of `./run.ts`. With `onDirty: "keep"` a worktree that holds
  * the work of a resumable session is returned as it is instead of being made again.
  */
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type CrewEvent, type EnvSource, moduleSlug, sunsetPath } from "@sunset-shift/core";
-import type { GitRunner } from "./run.js";
+import {
+  assertCloneInHome,
+  assertWorktreeInHome,
+  type CrewEvent,
+  type EnvSource,
+  moduleSlug,
+  sunsetPath,
+} from "@sunset-shift/core";
+import { GitError, type GitRunner } from "./run.js";
 
 const NAME = /^[A-Za-z0-9_.-]+$/;
 const COMMIT = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -26,7 +33,7 @@ export interface WorktreeOptions {
   /** Default: the process environment. */
   env?: EnvSource;
   /** Receives one event per step and per failure. */
-  emit?: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void;
+  emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void;
 }
 
 const emitter =
@@ -38,7 +45,7 @@ const emitter =
     module?: string,
     attempt?: number,
   ) =>
-    options.emit?.({
+    options.emit({
       kind,
       ...(repo === undefined ? {} : { repo }),
       ...(module === undefined ? {} : { module }),
@@ -79,6 +86,7 @@ export async function ensureClone(
       return target;
     }
     if (await isDirectory(partial)) {
+      assertCloneInHome(partial, options.env);
       await rm(partial, { recursive: true, force: true });
       emit("clone_partial_removed", {}, input.name);
     }
@@ -165,8 +173,9 @@ async function isAncestor(run: GitRunner, cwd: string, commit: string): Promise<
     // Exit 0: ancestor or equal. Exit 1: not an ancestor, which git reports as a failure.
     await run({ args: ["merge-base", "--is-ancestor", commit, "HEAD"], cwd });
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    if (error instanceof GitError && error.exitCode === 1) return false;
+    throw error; // a timeout, a buffer overflow, a lock or a bad object is not an answer
   }
 }
 
@@ -207,7 +216,9 @@ export async function prepareWorktree(
           if (!healthy && request.onDirty === "keep") {
             resumable = await isAncestor(options.run, path, baseCommit);
           }
-        } catch {
+        } catch (error) {
+          // Resumable work must survive a git failure that says nothing about its state.
+          if (request.onDirty === "keep") throw error;
           healthy = false;
           resumable = false;
         }
@@ -224,7 +235,7 @@ export async function prepareWorktree(
         );
         return { path, baseCommit, recreated: false, dirty: true };
       }
-      await removeWorktree(clone, path, options.run);
+      await removeCopy(clone, path, options);
       recreated = true;
       emit("worktree_removed", { reason: "dirty or half made" }, ...where);
     } else {
@@ -249,13 +260,39 @@ export async function prepareWorktree(
   }
 }
 
-/** Removes a worktree directory and its registration. */
-export async function removeWorktree(clone: string, path: string, run: GitRunner): Promise<void> {
+async function exists(path: string): Promise<boolean> {
   try {
-    await run({ args: ["worktree", "remove", "--force", "--", path], cwd: clone });
+    await lstat(path); // a dangling link counts: it is checked, and refused, too
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function removeCopy(clone: string, path: string, options: WorktreeOptions): Promise<void> {
+  // Real location, links followed: nothing outside SUNSET_HOME/worktrees is ever deleted.
+  if (await exists(path)) assertWorktreeInHome(path, options.env);
+  try {
+    await options.run({ args: ["worktree", "remove", "--force", "--", path], cwd: clone });
   } catch {
     // not registered, or half made: the directory is removed below
   }
   await rm(path, { recursive: true, force: true });
-  await run({ args: ["worktree", "prune"], cwd: clone });
+  await options.run({ args: ["worktree", "prune"], cwd: clone });
+}
+
+/** Removes a worktree directory and its registration. Refuses a path outside `SUNSET_HOME/worktrees`. */
+export async function removeWorktree(
+  clone: string,
+  path: string,
+  options: WorktreeOptions,
+): Promise<void> {
+  const emit = emitter(options);
+  try {
+    await removeCopy(clone, path, options);
+    emit("worktree_removed", { path, reason: "requested" });
+  } catch (error) {
+    emit("worktree_failed", { message: error instanceof Error ? error.message : String(error) });
+    throw error;
+  }
 }

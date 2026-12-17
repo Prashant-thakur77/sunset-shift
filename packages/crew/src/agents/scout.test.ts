@@ -1,7 +1,9 @@
+import { EventEmitter } from "node:events";
 import { dirname, join } from "node:path";
+import { PassThrough, Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import type { CrewEvent } from "@sunset-shift/core";
-import { SONAR_TOOLS, SonarApi } from "@sunset-shift/tools";
+import { createStdioTransport, SONAR_TOOLS, SonarApi } from "@sunset-shift/tools";
 import { describe, expect, it } from "vitest";
 import { fakeMcp } from "../../../tools/src/test-support/mcp-fixture.js";
 import { orderModules } from "./order.js";
@@ -203,6 +205,41 @@ describe("scout", () => {
     expect(urls).toHaveLength(2);
     expect(events.some((e) => e.kind === "sonar_mcp_unreachable")).toBe(true);
     expect(JSON.stringify(events)).not.toContain("secret-token");
+  });
+
+  it("uses the Web API when the server exits before it reads (broken stdin pipe)", async () => {
+    const proc = Object.assign(new EventEmitter(), {
+      stdin: new Writable({
+        write(_chunk, _encoding, done) {
+          done(Object.assign(new Error("write EPIPE"), { code: "EPIPE" }));
+        },
+      }),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: () => proc.emit("close"),
+    });
+    const api = new SonarApi({
+      token: "t",
+      fetch: async (url) => ({
+        ok: true,
+        status: 200,
+        json: async () =>
+          url.includes("qualitygates")
+            ? { projectStatus: { status: "OK", conditions: [] } }
+            : { issues: [], paging: { total: 0 } },
+      }),
+    });
+    const { ctx, events } = context({
+      mcp: () =>
+        createStdioTransport({ command: "x", args: [], env: {}, spawnFn: (() => proc) as never }),
+      api,
+    });
+    const report = await scout(
+      { name: "five", path: join(FIXTURES, "five"), sonar: { projectKey: "p" } },
+      ctx,
+    );
+    expect(report.sonar.source).toBe("api");
+    expect(events.some((e) => e.kind === "sonar_mcp_unreachable")).toBe(true);
   });
 
   it("reports unavailable when neither MCP nor the API can be used", async () => {

@@ -1,5 +1,4 @@
-import { realpathSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { join } from "node:path";
 import {
   FileSubagentSessionStore,
   type SubagentSessionRecord,
@@ -8,6 +7,7 @@ import {
 import {
   appendEvent,
   appendJsonLine,
+  assertWorktreeInHome,
   type Budget,
   type CheckResult,
   type CommandRunner,
@@ -19,7 +19,6 @@ import {
   readJsonLines,
   redact,
   runCommand,
-  sunsetHome,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
 import {
@@ -108,27 +107,6 @@ const SUPERVISOR_ID = "sunset-tirion-worker";
 /** Sent instead of the whole task when a session is resumed after an interruption. */
 export const RESUME_PROMPT =
   "The previous run was interrupted. Look at the current state of the worktree and finish the task you were given before.";
-
-/**
- * Throws unless `worktree` is below `SUNSET_HOME`, comparing real paths: a worktree is only reset
- * or cleaned when it is a disposable copy inside the crew's own directory.
- */
-export function assertWorktreeInHome(worktree: string, env: EnvSource = process.env): void {
-  let real: string;
-  let home: string;
-  try {
-    real = realpathSync(worktree);
-    home = realpathSync(sunsetHome(env));
-  } catch (error) {
-    throw new Error(
-      `refusing to reset or clean ${worktree}: its real path cannot be resolved (${error instanceof Error ? error.message : String(error)})`,
-    );
-  }
-  const rel = relative(home, real);
-  if (rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute(rel)) {
-    throw new Error(`refusing to reset or clean ${worktree}: it is not below SUNSET_HOME`);
-  }
-}
 
 /** The worktree is outside `SUNSET_HOME`: a final refusal, not a failure of the worker. */
 class WorktreeRefusedError extends Error {}

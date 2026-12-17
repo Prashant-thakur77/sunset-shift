@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { moduleSlug, sunsetPath } from "@sunset-shift/core";
@@ -10,13 +10,15 @@ import {
   waitForLine,
 } from "@sunset-shift/core/test-support";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createGitRunner } from "./run.js";
+import { createGitRunner, GitError, type GitRunner } from "./run.js";
 import {
   clonePath,
   ensureClone,
   prepareWorktree,
+  removeWorktree,
   resolveCommit,
   type WorktreeOptions,
+  type WorktreeRequest,
 } from "./worktree.js";
 
 const CHILD = fileURLToPath(new URL("../test-support/clone-child.ts", import.meta.url));
@@ -284,7 +286,133 @@ describe("a clone that is killed", () => {
   );
 });
 
+describe("worktree safety", () => {
+  const events: string[] = [];
+  const timeout = new GitError("git status failed: timed out");
+
+  async function ready(): Promise<{
+    clone: string;
+    env: Record<string, string>;
+    commit: string;
+    request: WorktreeRequest;
+    path: string;
+  }> {
+    const root = await fresh();
+    const { origin, commit } = await makeOrigin(root);
+    const env = { SUNSET_HOME: join(root, "home") };
+    const options: WorktreeOptions = { run: real, env, emit: (e) => events.push(e.kind) };
+    const clone = await ensureClone({ name: "s", url: origin }, options);
+    const request = {
+      repo: "s",
+      module: "m",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    } as const;
+    const tree = await prepareWorktree(clone, request, options);
+    return { clone, env, commit, request, path: tree.path };
+  }
+
+  it("keeps a worktree with resumable work when git times out, and throws", async () => {
+    const { clone, env, request, path } = await ready();
+    await writeFile(join(path, "work.txt"), "w");
+    const failing: GitRunner = (call) =>
+      call.args[0] === "status" ? Promise.reject(timeout) : real(call);
+    const options: WorktreeOptions = { run: failing, env, emit: (e) => events.push(e.kind) };
+    await expect(prepareWorktree(clone, request, options)).rejects.toThrow("timed out");
+    expect(await exists(join(path, "work.txt"))).toBe(true);
+    expect(events).toContain("worktree_failed");
+  });
+
+  it("treats only exit code 1 of merge-base as 'not an ancestor'", async () => {
+    const { clone, env, request, path } = await ready();
+    await writeFile(join(path, "work.txt"), "w");
+    const failing =
+      (error: Error): GitRunner =>
+      (call) =>
+        call.args[0] === "merge-base" ? Promise.reject(error) : real(call);
+    const emit = (e: { kind: string }): number => events.push(e.kind);
+    // A timeout, a buffer overflow and another exit code are thrown and the worktree stays.
+    for (const error of [timeout, new GitError("git merge-base failed: lock", 128)]) {
+      await expect(
+        prepareWorktree(clone, request, { run: failing(error), env, emit }),
+      ).rejects.toThrow("git");
+      expect(await exists(join(path, "work.txt"))).toBe(true);
+    }
+    await expect(
+      prepareWorktree(clone, request, { run: failing(new Error("boom")), env, emit }),
+    ).rejects.toThrow("boom");
+    // Exit code 1 is the answer "no": the worktree is made again.
+    const again = await prepareWorktree(clone, request, {
+      run: failing(new GitError("git merge-base failed: ", 1)),
+      env,
+      emit,
+    });
+    expect(again.recreated).toBe(true);
+    expect(await exists(join(path, "work.txt"))).toBe(false);
+  });
+
+  it("refuses to delete a path outside SUNSET_HOME/worktrees, links included", async () => {
+    const { clone, env, request, path } = await ready();
+    const options: WorktreeOptions = { run: real, env, emit: (e) => events.push(e.kind) };
+    const outside = await fresh();
+    await writeFile(join(outside, "keep.txt"), "k");
+    await expect(removeWorktree(clone, outside, options)).rejects.toThrow("not below");
+    expect(await exists(join(outside, "keep.txt"))).toBe(true);
+
+    // A link below worktrees that points outside: refused by its real location.
+    const link = join(sunsetPath(["worktrees", "s"], env), "m-2");
+    await symlink(outside, link);
+    await expect(removeWorktree(clone, link, options)).rejects.toThrow("not below");
+    await expect(
+      prepareWorktree(clone, { ...request, attempt: 2, onDirty: "recreate" }, options),
+    ).rejects.toThrow();
+    expect(await exists(join(outside, "keep.txt"))).toBe(true);
+
+    // A real worktree is removed, and removing a missing one is fine.
+    await removeWorktree(clone, path, options);
+    expect(await exists(path)).toBe(false);
+    await removeWorktree(clone, path, options);
+    expect(events).toContain("worktree_removed");
+  });
+
+  it("refuses to remove a stale partial clone that is a link out of SUNSET_HOME/clones", async () => {
+    const root = await fresh();
+    const env = { SUNSET_HOME: join(root, "home") };
+    const outside = await fresh();
+    await writeFile(join(outside, "keep.txt"), "k");
+    await mkdir(sunsetPath(["clones"], env), { recursive: true });
+    await symlink(outside, `${clonePath("p", env)}.partial`);
+    const options: WorktreeOptions = { run: real, env, emit: (e) => events.push(e.kind) };
+    await expect(ensureClone({ name: "p", url: join(root, "x") }, options)).rejects.toThrow(
+      "not below",
+    );
+    expect(await exists(join(outside, "keep.txt"))).toBe(true);
+  });
+});
+
 describe("git runner", () => {
+  it("redacts secrets in the first line of git's stderr", async () => {
+    const runner = createGitRunner({
+      allowLocal: true,
+      env: { PATH: process.env.PATH, SONAR_TOKEN: "SECRETVALUE1234" },
+    });
+    const failure = await runner({
+      args: ["clone", "--quiet", "--", "/no/SECRETVALUE1234/repo", "/no/dest"],
+    }).catch((e: Error) => e);
+    expect(failure).toBeInstanceOf(GitError);
+    expect((failure as Error).message).toContain("git clone failed");
+    expect((failure as Error).message).not.toContain("SECRETVALUE1234");
+    expect((failure as GitError).exitCode).toBe(128);
+  });
+
+  it("gives no exit code for a buffer overflow", async () => {
+    const runner = createGitRunner({ allowLocal: true, maxBuffer: 1 });
+    const failure = await runner({ args: ["--version"] }).catch((e: Error) => e);
+    expect(failure).toBeInstanceOf(GitError);
+    expect((failure as GitError).exitCode).toBeUndefined();
+  });
+
   it("passes the token only through the environment", async () => {
     const seen: string[] = [];
     const runner = createGitRunner({

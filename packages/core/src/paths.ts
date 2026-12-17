@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
@@ -39,6 +40,42 @@ export function moduleSlug(id: string): string {
   const readable = id.slice(0, SLUG_MAX_READABLE).replace(SLUG_INVALID_CHAR, "_");
   const hash = createHash("sha256").update(id).digest("hex").slice(0, 10);
   return `${readable === "." || readable === ".." ? "_" : readable}-${hash}`;
+}
+
+/**
+ * Throws unless the real location of `target` is strictly below `SUNSET_HOME/<area>`. Real paths are
+ * compared, so a symbolic link in the way is followed. A path that cannot be resolved is refused.
+ */
+function assertBelow(
+  target: string,
+  area: "worktrees" | "clones",
+  env: EnvSource,
+  what: string,
+): void {
+  let real: string;
+  let root: string;
+  try {
+    real = realpathSync(target);
+    root = realpathSync(join(sunsetHome(env), area));
+  } catch (error) {
+    throw new Error(
+      `refusing to ${what} ${target}: its real path cannot be resolved (${error instanceof Error ? error.message : String(error)})`,
+    );
+  }
+  const rel = relative(root, real);
+  if (rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute(rel)) {
+    throw new Error(`refusing to ${what} ${target}: it is not below SUNSET_HOME/${area}`);
+  }
+}
+
+/** A worktree is only reset, cleaned or removed when it is a copy below `SUNSET_HOME/worktrees`. */
+export function assertWorktreeInHome(worktree: string, env: EnvSource = process.env): void {
+  assertBelow(worktree, "worktrees", env, "reset, clean or remove");
+}
+
+/** A clone is only removed when it is below `SUNSET_HOME/clones`. */
+export function assertCloneInHome(clone: string, env: EnvSource = process.env): void {
+  assertBelow(clone, "clones", env, "remove");
 }
 
 /** A path below `sunsetHome()`. */

@@ -22,5 +22,5 @@ const slow: GitRunner = async (call) => {
   return result;
 };
 
-await ensureClone({ name, url: origin }, { run: slow });
+await ensureClone({ name, url: origin }, { run: slow, emit: () => undefined });
 process.stdout.write("done\n");
