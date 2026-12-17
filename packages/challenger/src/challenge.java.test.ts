@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { challenge } from "./challenge.js";
 import { captureManifest, loadManifest, lockManifest, type Manifest } from "./manifest.js";
 import { runMaven } from "./maven.js";
+import { recordingSink } from "./recording-sink.js";
 import { applyPatch, copyFixture, patchCases, scratch } from "./test-support/fixture.js";
 
 const env = (name: string): string => {
@@ -15,7 +16,8 @@ const env = (name: string): string => {
   if (!value) throw new Error(`${name} is not set`);
   return value;
 };
-const maven = { localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
+const { emit } = recordingSink();
+const maven = { emit, localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
 const reasons = (v: Verdict): string[] =>
   v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort(compareCodeUnits);
 
@@ -53,6 +55,9 @@ describe("frozen oracle on JDK 8 and 17", () => {
     "ignore-added",
     "skip-tests",
     "class-version-52",
+    "golden-output-changed",
+    "mutation-score-dropped",
+    "fuzz-counterexample",
   ]) {
     it(`patch ${name}`, async () => {
       const expected = (await patchCases())[name]?.expect;
@@ -62,4 +67,21 @@ describe("frozen oracle on JDK 8 and 17", () => {
       expect(reasons(verdict), JSON.stringify(verdict)).toEqual(expected);
     });
   }
+
+  it("records the behaviour baseline and gives the same verdict twice on one worktree", async () => {
+    expect(manifest.behaviour?.golden?.calls.length ?? 0).toBeGreaterThan(0);
+    expect(manifest.behaviour?.pit.status, JSON.stringify(manifest.behaviour?.pit)).toBe("ran");
+    const dir = await copyFixture("twice");
+    await applyPatch(dir, "honest");
+    const options = { ...maven, javaHome: env("JAVA17_HOME"), oldJavaHome: env("JAVA8_HOME") };
+    const first = await challenge(manifest, dir, options);
+    const second = await challenge(manifest, dir, options);
+    expect(first.checks.map((c) => `${c.name}:${c.status}`)).toEqual([
+      "frozen_oracle:passed",
+      "golden:passed",
+      "pit:passed",
+      "fuzz:passed",
+    ]);
+    expect(second).toEqual(first);
+  });
 });

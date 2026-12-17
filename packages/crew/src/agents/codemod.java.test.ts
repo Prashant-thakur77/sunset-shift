@@ -32,7 +32,7 @@ async function copy(fixture: string, prefix: string): Promise<string> {
 }
 
 function context(events: CrewEvent[]): CodemodContext {
-  return { epoch: "java-test", emit: (e) => events.push(e), ...maven };
+  return { epoch: "java-test", emit: (e) => events.push(e), maxEnvironmentRetries: 2, ...maven };
 }
 
 async function runTwice(dir: string, pack: RecipePack, manifest: Manifest) {
@@ -49,6 +49,7 @@ describe("java17 codemod on JDK 8, build on JDK 17", () => {
     const dir = await copy(CHALLENGER_FIXTURE, "java8-module");
     const manifest = await captureManifest(dir, {
       ...maven,
+      emit: () => undefined,
       javaHome: env("JAVA8_HOME"),
       targetClassVersion: 61,
     });

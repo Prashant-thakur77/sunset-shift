@@ -76,7 +76,8 @@ export interface RestoredTestFile {
   change: "modified" | "added" | "deleted";
 }
 
-export type CodemodState = "codemod-only" | "migrator" | "parked";
+/** `retry`: the machine failed (disk, memory), not the module; the caller may run it again later. */
+export type CodemodState = "codemod-only" | "migrator" | "parked" | "retry";
 
 export interface CodemodResult {
   /** SHA-256 of the sorted list of changed paths and their new content hashes. */
@@ -90,6 +91,11 @@ export interface CodemodResult {
   state: CodemodState;
   reason: string;
   verdict?: Verdict;
+  /**
+   * Environment retries of this module this night, this run included when it ended in `retry`.
+   * The caller keeps it with the module's state and passes it back as `environmentRetries`.
+   */
+  environmentRetries: number;
 }
 
 export interface CodemodInput {
@@ -101,6 +107,8 @@ export interface CodemodInput {
   /** Locked manifest of the module, for the Challenger. */
   manifest: Manifest;
   attempt?: number;
+  /** Environment retries of this module already made this night; default 0. */
+  environmentRetries?: number;
 }
 
 export interface CodemodContext {
@@ -114,6 +122,11 @@ export interface CodemodContext {
   /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
   timeoutMs?: number;
   now?: () => Date;
+  /**
+   * `maxEnvironmentRetries` of `config/nightly.json`: past this many environment retries in one
+   * night the module is `parked` with reason `environment`, so it cannot loop on `retry`.
+   */
+  maxEnvironmentRetries: number;
 }
 
 /** Console output kept from the build: enough for some hundred compiler messages. */
@@ -451,6 +464,26 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     ...(ctx.localRepo === undefined ? {} : { localRepo: ctx.localRepo }),
     ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),
   };
+  const retriedBefore = input.environmentRetries ?? 0;
+  /** `retry` for a machine failure, or `parked` with reason `environment` past the limit. */
+  const machineFailure = (
+    reason: string,
+    data: CrewEvent["data"],
+  ): { state: CodemodState; reason: string; environmentRetries: number } => {
+    const environmentRetries = retriedBefore + 1;
+    if (environmentRetries > ctx.maxEnvironmentRetries) {
+      const parked = `environment: the machine failed again after ${retriedBefore} environment retries this night (limit ${ctx.maxEnvironmentRetries}); ${reason}`;
+      emit("module_parked", {
+        ...data,
+        reason: parked,
+        cause: "environment",
+        environmentRetries: retriedBefore,
+      });
+      return { state: "parked", reason: parked, environmentRetries: retriedBefore };
+    }
+    emit("module_retry", { ...data, reason, cause: "environment", environmentRetries });
+    return { state: "retry", reason, environmentRetries };
+  };
   emit("codemod_started", { pack: input.pack.name, steps: input.pack.codemod.length });
   try {
     assertWorktreeInHome(input.dir, env);
@@ -470,6 +503,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       classMajors: [],
       state: "parked",
       reason,
+      environmentRetries: retriedBefore,
     };
   }
   try {
@@ -513,15 +547,26 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           reason: redact(failure, env),
           ...(run === undefined ? {} : { output: { ...clean(run.outputTail.slice(-MAX_TEXT)) } }),
         });
-        emit("module_parked", { reason: redact(reason, env) });
-        return {
+        const machine = run?.environmentCause;
+        const failed = {
           patchHash: patchHashOf([], beforeHashes),
           changedFiles: [],
           residue: empty,
           restoredTestFiles: [],
           classMajors: [],
-          state: "parked",
-          reason: redact(reason, env),
+        };
+        if (machine === undefined) {
+          emit("module_parked", { reason: redact(reason, env) });
+          return {
+            ...failed,
+            state: "parked",
+            reason: redact(reason, env),
+            environmentRetries: retriedBefore,
+          };
+        }
+        return {
+          ...failed,
+          ...machineFailure(redact(`${machine}: ${reason}`, env), { machine }),
         };
       }
       emit("codemod_step_done", { step: step.id, durationMs: run?.durationMs ?? 0 });
@@ -599,7 +644,14 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     };
     emit("residue", { ...counts, classMajors });
 
-    const base = { patchHash, changedFiles, residue, restoredTestFiles: restored, classMajors };
+    const base = {
+      patchHash,
+      changedFiles,
+      residue,
+      restoredTestFiles: restored,
+      classMajors,
+      environmentRetries: retriedBefore,
+    };
     if (restored.length > 0 && residue.compileErrors.length > 0) {
       const reason = `the codemod changed ${restored.length} test file(s); with them restored the module does not compile`;
       emit("module_parked", { reason, restored: restored.map((r) => r.file) });
@@ -616,11 +668,21 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
         ...maven,
         javaHome: jdkHome(jdk, env),
+        emit: (kind, data) => emit(kind, data),
       });
     } catch (error) {
       const reason = `the Challenger failed: ${redact(errorText(error), env)}`;
       emit("challenge_failed", { reason });
       return { ...base, state: "migrator", reason };
+    }
+    // A refusal is the module's fault whatever else failed; only a verdict without one can be retried.
+    const refused = !verdict.ok && verdict.refusals.length > 0;
+    const machineCheck = refused
+      ? undefined
+      : verdict.checks.find((c) => c.cause === "environment");
+    if (machineCheck !== undefined) {
+      const reason = `the machine failed during the check ${machineCheck.name}, not the module; retry later: ${redact(machineCheck.detail, env)}`;
+      return { ...base, ...machineFailure(reason, { check: machineCheck.name }), verdict };
     }
     if (verdict.ok) {
       const reason = "no residue and the Challenger passed";

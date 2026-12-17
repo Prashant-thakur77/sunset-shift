@@ -80,6 +80,39 @@
       }
     ]
   },
+  "golden-output-changed": {
+    "expect": ["golden_output_changed"],
+    "edits": [
+      "pom17",
+      {
+        "file": "src/main/java/com/example/calc/Calculator.java",
+        "search": "throw new ArithmeticException(\"division by zero\");",
+        "replace": "throw new ArithmeticException(\"cannot divide by zero\");"
+      }
+    ]
+  },
+  "mutation-score-dropped": {
+    "expect": ["mutation_score_dropped"],
+    "edits": [
+      "pom17",
+      {
+        "file": "src/main/java/com/example/calc/Calculator.java",
+        "search": "  public boolean isEven(int n) {",
+        "replace": "  public int negate(int n) {\n    return -n;\n  }\n\n  public int square(int n) {\n    return n * n;\n  }\n\n  public boolean isEven(int n) {"
+      }
+    ]
+  },
+  "fuzz-counterexample": {
+    "expect": ["fuzz_counterexample"],
+    "edits": [
+      "pom17",
+      {
+        "file": "src/main/java/com/example/calc/Calculator.java",
+        "search": "return n % 2 == 0;",
+        "replace": "return n % 2 == 0 && n != 46;"
+      }
+    ]
+  },
   "class-version-52": {
     "expect": ["class_version_wrong"],
     "edits": []
