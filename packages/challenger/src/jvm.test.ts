@@ -45,6 +45,7 @@ while IFS=$'\\t' read -r key id args; do
     case "$id" in
       *spin*) echo "{\\"k\\":\\"$key\\",\\"timeout\\":true}"; exit 3 ;;
       *crash*) exit 7 ;;
+      *amb*) if [ "$(wc -l < "$file")" -gt 1 ]; then echo "{\\"k\\":\\"$key\\",\\"refused_ambiguous\\":\\"x\\"}"; else echo "{\\"k\\":\\"$key\\",\\"r\\":\\"Integer:1\\"}"; fi ;;
       *) echo "{\\"k\\":\\"$key\\",\\"r\\":\\"Integer:1\\"}" ;;
     esac
   fi
@@ -83,6 +84,21 @@ describe("JVM harness runner", () => {
     expect(result.rows[1]?.timeout).toBe(true);
     await expect(harness.call(side, [{ key: "d", id: "p.A#crash()", args: [] }])).rejects.toThrow(
       "harness exited 7",
+    );
+  });
+});
+
+describe("alone reruns", () => {
+  it("caps reruns per batch and names the cause", async () => {
+    const javaHome = await fakeJdk();
+    const harness = jvmHarness(javaHome, 100);
+    const side = { javaHome, classpath: ["/classes"] };
+    const mk = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ key: `k${i}`, id: "p.A#amb(int)", args: ["1"] }));
+    const five = await harness.call(side, mk(5));
+    expect(five.rows).toHaveLength(5);
+    await expect(harness.call(side, mk(6))).rejects.toThrow(
+      "calls kept seeing refusals of other threads",
     );
   });
 });

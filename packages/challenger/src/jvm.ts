@@ -36,6 +36,12 @@ export const CALL_LIMIT_MS = 5_000;
 /** Restarts after timed-out calls before the run gives up; each restart costs a JVM start. */
 export const MAX_RESTARTS = 20;
 /**
+ * Alone reruns per batch. One leftover thread that keeps being refused marks every later call of
+ * the batch ambiguous, and each rerun starts a fresh JVM; past 5 the batch is cut short instead of
+ * paying a JVM start for every remaining call.
+ */
+export const MAX_ALONE_RERUNS = 5;
+/**
  * Harness output: one short JSON line per call, a few thousand calls per module. 64 MiB is far
  * above that and still bounds memory if target code prints without end.
  */
@@ -293,6 +299,7 @@ export function jvmHarness(
       const first = await runCalls(side, calls);
       const rows: Outcome[] = [];
       let isolated = first.isolated;
+      let reruns = 0;
       for (const row of first.rows) {
         const call = calls.find((c) => c.key === row.k);
         if (row.refused_ambiguous === undefined || call === undefined) {
@@ -302,6 +309,11 @@ export function jvmHarness(
         // Decided alone, in a fresh harness JVM: refused there means the call's own work (handed
         // to a pool of an earlier call) was refused; not refused means a leftover thread of another
         // call was, and the call keeps its first result.
+        if (reruns >= MAX_ALONE_RERUNS)
+          throw new Error(
+            `more than ${MAX_ALONE_RERUNS} calls had to run again alone: calls kept seeing refusals of other threads`,
+          );
+        reruns++;
         const alone = await runCalls(side, [call]);
         isolated &&= alone.isolated;
         const decided = alone.rows[0];
