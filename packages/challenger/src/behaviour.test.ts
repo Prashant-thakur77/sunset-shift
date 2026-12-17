@@ -441,6 +441,10 @@ describe("PIT", () => {
     expect(pitJars("/r", copy.dependencies).at(-1)).toBe(
       "/r/org/junit/platform/junit-platform-launcher/1.13.4/junit-platform-launcher-1.13.4.jar",
     );
+    // JUnit 4 alone: PIT's own JUnit 4 support, no JUnit 5 plugin.
+    const junit4 = pitJars("/r", ["/r/junit/junit/4.13.2/junit-4.13.2.jar"]);
+    expect(junit4).toHaveLength(5);
+    expect(junit4.some((j) => j.includes("junit5-plugin"))).toBe(false);
   });
 });
 

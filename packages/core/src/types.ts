@@ -42,6 +42,8 @@ export const REFUSAL_REASONS = [
   "gitar_blocking",
   "release_gate_failed",
   "prompt_injection",
+  "production_file_changed",
+  "test_migration_mismatch",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 
@@ -66,8 +68,13 @@ export interface Check {
   cause?: "environment";
 }
 
+/**
+ * `requiresApproval` is set by the Challenger's `test-migration` mode: even a passing verdict may
+ * merge only after a person approves it.
+ */
 export type Verdict =
-  { ok: true; checks: Check[] } | { ok: false; refusals: Refusal[]; checks: Check[] };
+  | { ok: true; checks: Check[]; requiresApproval?: true }
+  | { ok: false; refusals: Refusal[]; checks: Check[]; requiresApproval?: true };
 
 export const AGENT_NAMES = [
   "controller",

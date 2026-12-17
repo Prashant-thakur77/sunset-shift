@@ -14,5 +14,6 @@ export * from "./maven.js";
 export * from "./pit.js";
 export * from "./reactor.js";
 export * from "./surefire.js";
+export * from "./test-migration.js";
 export * from "./values.js";
 export * from "./workcopy.js";
