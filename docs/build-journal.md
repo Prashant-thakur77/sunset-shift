@@ -113,3 +113,65 @@ Tirion: 6 sessions, 6.39M input and 122K output tokens, $2.73.
 | SonarQube | Gate passed, 90.5% coverage on new code | |
 
 Tirion: 5 sessions, 6.96M input and 110K output tokens, $3.65.
+
+## [#10](https://github.com/Prashant-thakur77/sunset-shift/pull/10) Golden output, mutation score and fuzz checks
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | `entryTaint` missed calls through interfaces and overrides, so an entry point that reaches files could be run | Fixed. Calls are followed through every override below the owner, and a security manager in the harness refuses files, processes, sockets and `exit` as a second guard |
+| Gitar, edge case | A refusal from a thread left over from an earlier call was blamed on a later call | Fixed. Each call runs in its own thread group |
+| Gitar, rule | The checks could be run without an event sink, so a run could leave no `CrewEvent` | Fixed. The sink is required |
+| Local run | A Java test gave `pit:not_run` when `/tmp` was full: Java ignores `TMPDIR`, and PIT wrote its jars to `/tmp` | Fixed. Every JVM gets a temporary directory under `SUNSET_HOME`, removed after the run. A full disk or missing memory is reported as `cause: "environment"` |
+| Gitar, bug | Text alone decided a machine failure, so a test printing "No space left on device" was retried instead of refused, and refusals that need no build were dropped | Fixed. The cause is confirmed on the machine with a probe, refusals that need no build always win, and a module is retried for the machine at most twice a night |
+| Gitar, edge case | Work handed to a pooled thread made in an earlier call was not refused | Fixed. Such a call is run again alone in a fresh JVM, which decides |
+| Gitar, performance | One noisy leftover thread made every later call start a fresh JVM | Capped at five reruns per batch; past that the check is `not_run` and the patch is not passed |
+| SonarQube | Gate passed, 89.2% coverage on new code | |
+
+Tirion: 12 runs in 9 sessions, 15.40M input and 231K output tokens, $10.21. One run lost its connection to the provider and was resumed.
+
+## [#12](https://github.com/Prashant-thakur77/sunset-shift/pull/12) Worker admission, release gate and recovery
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Real run | `pnpm admit` admitted the real Tirion: all seven admission gates passed, and the trial patch reached `consolidated` | |
+| Gitar, bug | A second admission with the same identity reused the first budget reservation, so the paid trial was not checked against the caps | Fixed. Each attempt has its own reservation key, kept across a crash |
+| Gitar, edge case | The output limit counted UTF-16 units, not bytes | Fixed. Bytes are counted before decoding |
+| SonarQube | Gate passed, 84.0% coverage on new code | |
+
+Tirion: 4 runs in 2 sessions, 9.47M input and 71K output tokens, $4.25.
+
+## [#14](https://github.com/Prashant-thakur77/sunset-shift/pull/14) Java 21 and Spring Boot 3 packs
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Local run | The Spring Security recipe writes into `~/.rewrite` | OpenRewrite steps get their own `user.home` under `SUNSET_HOME` |
+| Negative result | `UpgradeToJava21` turns `Thread.stop()` into an explicit `UnsupportedOperationException` that still fails its test, and leaves the `getFirst()` clash with sequenced collections | Left for the Migrator; the fixture keeps both |
+| Own review | Installing JDK 21 last made it the default in CI | Steps reordered, 17 stays the default |
+| SonarQube | Gate failed at 62.6%: the Java files of the new fixtures counted as product code | Fixtures are now test files in the analysis, like `test-support`. The gate was not changed. Then 99.1% |
+| Gitar | Approved, no findings | |
+
+Tirion: 10 runs in 4 sessions, 7.88M input and 75K output tokens, $2.28.
+
+## [#15](https://github.com/Prashant-thakur77/sunset-shift/pull/15) Migrator, injection scan and frozen-test hook
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Real run | Tirion with the hook: `apply_patch` on a frozen test and `sed -i` on it were both denied, and the file was unchanged | |
+| Gitar, bug | Two local injection rules fired on ordinary README text such as `### System Requirements` and "override the test task", which would park a module for the night | Fixed, with near-miss tests for each |
+| Own review | A new dependency left `protobufjs` with an install script pnpm reports as ignored | Recorded as ignored in `pnpm-workspace.yaml`; the script never runs |
+| SonarQube | Gate passed, 93.4% coverage on new code | |
+
+Tirion: 4 runs in 3 sessions, 4.94M input and 75K output tokens, $3.60, plus $0.06 for the two hook test sessions.
+
+## [#16](https://github.com/Prashant-thakur77/sunset-shift/pull/16) Characterizer
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Own review | The test-keeper did not run through `runTirion`, so it had no budget reservation, and its state was kept per night, so a later night could open a second pull request | Fixed. State is kept per repository, module and base commit |
+| Gitar, rule | Opening the test-keeper pull request did not go through `effect()` | Fixed, with a crash test that leaves one pull request |
+| Gitar, bug | A manifest from an earlier night was returned with a path that did not exist | Fixed. It is copied into the current night |
+| Gitar, edge case | A test under a package named `target` was dropped as build output, and a `./` in a module name hid real build output | Fixed |
+| SonarQube | S8786, a slow regular expression | Replaced with string code |
+| SonarQube | Gate passed, 92.8% coverage on new code | |
+
+Tirion: 6 runs in 4 sessions, 8.45M input and 99K output tokens, $2.88.

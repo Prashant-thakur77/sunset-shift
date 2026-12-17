@@ -96,6 +96,8 @@ const nightlySchema = z.strictObject({
   /** Times a module may be put back with `retry` because the machine failed, per night. */
   maxEnvironmentRetries: z.number().int().nonnegative(),
   parallelModules: z.number().int().positive(),
+  /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
+  minLineCoverage: z.number().min(0).max(1).default(0.4),
 });
 
 export const GATE_CHECKS = ["challenger", "sonar", "gitar", "release_gate", "vortex"] as const;

@@ -35,6 +35,29 @@ export function durablePaths(dir: string) {
 }
 
 /**
+ * Opens only what `effect()` needs in `dir`: the side-effect ledger and the claims. Unlike
+ * {@link openDurable} it sets no process default, so it may be called more than once.
+ */
+export function openEffectStores(dir: string): {
+  ledger: SqliteSideEffectLedger;
+  claims: EffectClaims;
+  close(): void;
+} {
+  mkdirSync(dir, { recursive: true });
+  const paths = durablePaths(dir);
+  const ledger = createSqliteSideEffectLedger({ databasePath: paths.ledger });
+  const claims = new EffectClaims(paths.claims);
+  return {
+    ledger,
+    claims,
+    close() {
+      claims.close();
+      ledger.close();
+    },
+  };
+}
+
+/**
  * Opens the durable stores in `dir`, makes the SQLite journal the process default tool journal under
  * `deploymentId`, and makes the host fail closed when a run has no journal. The default can be set
  * once per process, so this is called once per process.
