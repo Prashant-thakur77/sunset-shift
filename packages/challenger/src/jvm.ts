@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rename, rm, stat, writeFile } from "node:fs/promises";
 import { delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { redact, sunsetPath } from "@sunset-shift/core";
+import { redact, sunsetPath, systemProgram } from "@sunset-shift/core";
 import { HARNESS_CLASS, HARNESS_SOURCE } from "./harness-source.js";
 import { sha256 } from "./inventory.js";
 import { buildEnv } from "./maven.js";
@@ -89,14 +89,19 @@ let networkCut: Promise<boolean> | undefined;
 
 /** Whether `unshare --net --map-root-user` works here. Found out once per process. */
 export function canCutNetwork(): Promise<boolean> {
-  networkCut ??= run("unshare", ["--net", "--map-root-user", "true"], {
-    // A probe that starts and ends at once; 10 s and 64 KiB are generous.
-    timeout: 10_000,
-    maxBuffer: 64 * 1024,
-  }).then(
-    () => true,
-    () => false,
-  );
+  // A machine without `unshare` simply cannot cut the network: the probe answers false.
+  networkCut ??= Promise.resolve()
+    .then(() =>
+      run(systemProgram("unshare"), ["--net", "--map-root-user", "true"], {
+        // A probe that starts and ends at once; 10 s and 64 KiB are generous.
+        timeout: 10_000,
+        maxBuffer: 64 * 1024,
+      }),
+    )
+    .then(
+      () => true,
+      () => false,
+    );
   return networkCut;
 }
 
@@ -159,7 +164,7 @@ async function runJava(
     ];
     const isolated = await canCutNetwork();
     const [command, commandArgs] = isolated
-      ? ["unshare", ["--net", "--map-root-user", java, ...jvmArgs]]
+      ? [systemProgram("unshare"), ["--net", "--map-root-user", java, ...jvmArgs]]
       : [java, jvmArgs];
     try {
       const { stdout, stderr } = await run(command, commandArgs, {

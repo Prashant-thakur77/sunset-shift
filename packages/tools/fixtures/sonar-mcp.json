@@ -1,0 +1,138 @@
+{
+  "$comment": "Shortened from the live SonarQube MCP server 1.22.0 (.sunset/samples/mcp.json): descriptions dropped, answers cut to a few entries, the project key replaced with org_project. `answers` hold what the server sent as the JSON text of each result.",
+  "tools": [
+    {
+      "name": "search_sonar_issues_in_projects",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "p": { "type": "number" },
+          "impactSoftwareQualities": {
+            "type": "array",
+            "items": { "enum": ["MAINTAINABILITY", "RELIABILITY", "SECURITY"], "type": "string" }
+          },
+          "issueStatuses": {
+            "type": "array",
+            "items": {
+              "enum": ["OPEN", "CONFIRMED", "FALSE_POSITIVE", "ACCEPTED", "FIXED", "IN_SANDBOX"],
+              "type": "string"
+            }
+          },
+          "projects": { "type": "array", "items": { "type": "string" } },
+          "issueKey": { "type": "array", "items": { "type": "string" } },
+          "ps": { "type": "number" },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "branch": { "type": "string" },
+          "pullRequest": { "type": "string" },
+          "severities": {
+            "type": "array",
+            "items": { "enum": ["INFO", "LOW", "MEDIUM", "HIGH", "BLOCKER"], "type": "string" }
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "get_project_quality_gate_status",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "projectKey": { "type": "string" },
+          "analysisId": { "type": "string" },
+          "branch": { "type": "string" },
+          "projectId": { "type": "string" },
+          "pullRequest": { "type": "string" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "search_files_by_coverage",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "projectKey": { "type": "string" },
+          "pageIndex": { "type": "number" },
+          "maxCoverage": { "type": "number" },
+          "pageSize": { "type": "number" },
+          "branch": { "type": "string" },
+          "pullRequest": { "type": "string" }
+        },
+        "required": ["projectKey"]
+      }
+    }
+  ],
+  "answers": {
+    "get_project_quality_gate_status": {
+      "status": "OK",
+      "conditions": [
+        {
+          "metricKey": "new_reliability_rating",
+          "status": "OK",
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_coverage",
+          "status": "OK",
+          "errorThreshold": "80",
+          "actualValue": "93.3"
+        }
+      ]
+    },
+    "search_sonar_issues_in_projects": {
+      "issues": [
+        {
+          "key": "AaKB1nSNKcMxPPljPgmg",
+          "rule": "shell:S7688",
+          "project": "org_project",
+          "component": "org_project:scripts/prime-maven.sh",
+          "severity": "MAJOR",
+          "status": "OPEN",
+          "message": "Use '[[' instead of '[' for conditional tests. The '[[' construct is safer and more feature-rich.",
+          "cleanCodeAttribute": "CONVENTIONAL",
+          "cleanCodeAttributeCategory": "CONSISTENT",
+          "author": "someone@users.noreply.github.com",
+          "creationDate": "2026-12-17T02:25:19+0000",
+          "textRange": { "startLine": 28, "endLine": 28 }
+        }
+      ],
+      "paging": { "pageIndex": 1, "pageSize": 5, "total": 1 }
+    },
+    "search_files_by_coverage": {
+      "projectKey": "org_project",
+      "totalFiles": 41,
+      "filesReturned": 2,
+      "pageIndex": 1,
+      "pageSize": 3,
+      "projectSummary": { "coverage": 93.6, "linesToCover": 2293, "uncoveredLines": 67 },
+      "files": [
+        {
+          "key": "org_project:packages/challenger/fixtures/java8-module/src/main/java/com/example/calc/Calculator.java",
+          "path": "packages/challenger/fixtures/java8-module/src/main/java/com/example/calc/Calculator.java",
+          "coverage": 0.0,
+          "lineCoverage": 0.0,
+          "linesToCover": 7,
+          "uncoveredLines": 7
+        },
+        {
+          "key": "org_project:packages/core/src/paths.ts",
+          "path": "packages/core/src/paths.ts",
+          "coverage": 87.5,
+          "lineCoverage": 87.5,
+          "linesToCover": 8,
+          "uncoveredLines": 1
+        }
+      ]
+    }
+  },
+  "refused": "Invalid arguments for tool search_sonar_issues_in_projects: unrecognized key pullRequestId",
+  "unknownTool": {
+    "code": -32602,
+    "message": "Unknown tool: invalid_tool_name",
+    "data": "Tool not found: get_references"
+  }
+}

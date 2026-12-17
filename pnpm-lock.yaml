@@ -226,6 +226,18 @@ importers:
         specifier: 1.4.2
         version: 1.4.2
 
+  packages/crew:
+    dependencies:
+      '@sunset-shift/challenger':
+        specifier: workspace:*
+        version: link:../challenger
+      '@sunset-shift/core':
+        specifier: workspace:*
+        version: link:../core
+      '@sunset-shift/tools':
+        specifier: workspace:*
+        version: link:../tools
+
   packages/saga:
     dependencies:
       '@future-agi/omega-core':
@@ -237,6 +249,9 @@ importers:
 
   packages/tools:
     dependencies:
+      '@future-agi/omega-core':
+        specifier: 1.4.2
+        version: 1.4.2
       '@sunset-shift/core':
         specifier: workspace:*
         version: link:../core

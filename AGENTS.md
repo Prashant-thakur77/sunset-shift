@@ -43,8 +43,12 @@ Never run Vitest in watch mode.
 - Temporary files and worktrees go under `SUNSET_HOME` (default `~/.cache/sunset-shift`), never
   `/tmp`.
 - Tests make no network calls and need no keys.
-- Every external write goes through `effect()` in `packages/core/src/effect.ts`, which journals,
-  reconciles and records it. Every `act` leaves a trace the remote can be asked about.
+- Every write that leaves the machine (pushes, pull requests, comments, messages, changes on a
+  service) goes through `effect()` in `packages/core/src/effect.ts`, which journals, reconciles and
+  records it. Every `act` leaves a trace the remote can be asked about. A worktree below
+  `SUNSET_HOME` is a disposable local copy: creating, resetting, cleaning and building in it are
+  repeatable and are not external writes. They must still be safe to repeat after a crash, stay
+  inside `SUNSET_HOME` and leave a `CrewEvent`.
 - Every agent step emits a `CrewEvent`.
 - Frozen tests of a target repository are never edited.
 - Budget caps come from `config/budget.json` and `NIGHT_BUDGET_USD` / `REPO_BUDGET_USD`; the

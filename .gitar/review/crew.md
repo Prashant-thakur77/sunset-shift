@@ -13,9 +13,12 @@ pull request against these rules and report each breach as a blocking finding wi
 
 ## External writes
 
-- Every write outside the process (GitHub, SonarQube, Slack, Discord, email, the file system of a
-  target repository) goes through `effect()` in `packages/core/src/effect.ts`. A direct call is a
-  blocking finding. See `.gitar/rules/idempotency.md`.
+- Every write that leaves the machine (pushes, pull requests, comments, messages, changes on a
+  service) goes through `effect()` in `packages/core/src/effect.ts`. A direct call is a blocking
+  finding. A worktree below `SUNSET_HOME` is a disposable local copy: creating, resetting, cleaning
+  and building in it are repeatable and are not external writes. They must still be safe to repeat
+  after a crash, stay inside `SUNSET_HOME` and leave a `CrewEvent`. See
+  `.gitar/rules/idempotency.md`.
 - Each `effect()` call has a `reconcile` that asks the remote whether the write already happened.
 
 ## Secrets
