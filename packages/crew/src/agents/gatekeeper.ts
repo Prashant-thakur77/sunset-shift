@@ -254,7 +254,6 @@ async function run(
       ...rest,
     }) as GatekeeperReport;
 
-  let markerWritten = input.challengeMode === "test-migration";
   for (let round = 1; round <= maxRounds; round++) {
     headSha = (await deps.github.pullRequest(pr.number)).headSha;
     emit("round", { round, headSha });
@@ -297,11 +296,15 @@ async function run(
     if (deps.challenge === undefined) set("challenger", "not_run", "challenger not configured");
     else {
       const verdict = await deps.challenge(headSha);
-      // Only a verdict that ran in test-migration mode puts the marker into the body, so the
-      // base rule `no-test-edits` lets this pull request through; the checks run again with it.
-      if (verdict.ok && verdict.mode === "test-migration" && !markerWritten) {
-        markerWritten = true;
-        if (await ensureMarked()) continue;
+      // The marker comes only from the input's `challengeMode`, before the gates ran. A verdict in
+      // the other mode means the body is wrong for it: edit nothing, park.
+      if (verdict.mode !== input.challengeMode) {
+        emit("challenge_mode_mismatch", {
+          inputMode: input.challengeMode ?? "default",
+          verdictMode: verdict.mode ?? "default",
+          headSha,
+        });
+        return report({ state: "parked", reason: "challenge_mode_mismatch" });
       }
       if (verdict.ok) set("challenger", "passed", `challenger accepts ${headSha}`);
       else {

@@ -7,6 +7,7 @@ import {
   readEvents,
   readJsonLines,
   TEST_MIGRATION_MARKER,
+  type Verdict,
 } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { runMergeSaga } from "@sunset-shift/saga";
@@ -71,6 +72,12 @@ function gitarSource(fake: FakeGithub, comment?: (body: string) => string): Gita
     }),
   };
 }
+
+const tmChallenge = async (): Promise<Verdict> => ({
+  ok: true,
+  checks: [],
+  mode: "test-migration",
+});
 
 function world(gates: GatesConfig = DEFAULT_GATES) {
   const dir = scratchDir("gatekeeper");
@@ -279,21 +286,14 @@ describe("gatekeep", () => {
     }
   });
 
-  it("marks the pull request body only when the challenger ran in test-migration mode", async () => {
+  it("parks when the input has no challengeMode but the verdict ran in test-migration mode", async () => {
     const plain = world();
     await gatekeep(plain.build(), input);
     expect(plain.fake.pulls[0]?.body).not.toContain("sunset-shift:test-migration");
 
     const w = world();
-    const source = gitarSource(w.fake);
-    const newer: GitarSource = {
-      ...source,
-      issueComments: async () =>
-        (await source.issueComments(1)).map((c) => ({ ...c, updatedAt: "2999-01-01T00:00:00Z" })),
-    };
     const report = await gatekeep(
       w.build({
-        gitar: gitarGateFn(newer, DEFAULT_GATES, noWait),
         challenge: async (sha) => {
           w.calls.challenge.push(sha);
           return { ok: true, checks: [], mode: "test-migration" };
@@ -301,18 +301,27 @@ describe("gatekeep", () => {
       }),
       input,
     );
-    expect(report.state).toBe("merged");
-    const body = w.fake.pulls[0]?.body ?? "";
-    expect(body.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
-    expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
-    expect(
-      readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.test_migration_marked"),
-    ).toBe(true);
+    expect(report).toMatchObject({ state: "parked", reason: "challenge_mode_mismatch" });
+    expect(w.fake.pulls[0]?.body).not.toContain(TEST_MIGRATION_MARKER);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    const events = readEvents(w.ctx.runDir);
+    expect(events.some((e) => e.kind === "gatekeeper.challenge_mode_mismatch")).toBe(true);
+    expect(events.some((e) => e.kind === "gatekeeper.test_migration_marked")).toBe(false);
+  });
+
+  it("parks when the input says test-migration but the verdict has no mode", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), { ...input, challengeMode: "test-migration" });
+    expect(report).toMatchObject({ state: "parked", reason: "challenge_mode_mismatch" });
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
   });
 
   it("creates a test-migration pull request with the marker, so Gitar's first review sees it", async () => {
     const w = world();
-    const report = await gatekeep(w.build(), { ...input, challengeMode: "test-migration" });
+    const report = await gatekeep(
+      w.build({ challenge: async () => ({ ok: true, checks: [], mode: "test-migration" }) }),
+      { ...input, challengeMode: "test-migration" },
+    );
     expect(report.state).toBe("merged");
     const body = w.fake.pulls[0]?.body ?? "";
     expect(body.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
@@ -359,7 +368,7 @@ describe("gatekeep", () => {
         (await source.issueComments(1)).map((c) => ({ ...c, updatedAt: "2999-01-01T00:00:00Z" })),
     };
     const third = await gatekeep(
-      w.build({ gitar: gitarGateFn(newer, DEFAULT_GATES, noWait) }),
+      w.build({ gitar: gitarGateFn(newer, DEFAULT_GATES, noWait), challenge: tmChallenge }),
       marked,
     );
     expect(third.state).toBe("merged");
@@ -414,7 +423,11 @@ describe("gatekeep", () => {
     };
     const marked = { ...input, challengeMode: "test-migration" as const };
     const ok = await gatekeep(
-      w.build({ editWaitMs: 1, gitar: gitarGateFn(newer, DEFAULT_GATES, noWait) }),
+      w.build({
+        editWaitMs: 1,
+        gitar: gitarGateFn(newer, DEFAULT_GATES, noWait),
+        challenge: tmChallenge,
+      }),
       marked,
     );
     expect(ok.state).toBe("merged");
@@ -434,7 +447,7 @@ describe("gatekeep", () => {
     expect(readEvents(stuck.ctx.runDir).some((e) => e.kind === "gatekeeper.failed")).toBe(true);
   });
 
-  it("does not mark a refused test-migration verdict", async () => {
+  it("does not mark a refused test-migration verdict when the input had no mode", async () => {
     const w = world();
     const report = await gatekeep(
       w.build({
@@ -447,7 +460,7 @@ describe("gatekeep", () => {
       }),
       input,
     );
-    expect(report.state).toBe("refused");
+    expect(report).toMatchObject({ state: "parked", reason: "challenge_mode_mismatch" });
     expect(w.fake.pulls[0]?.body).not.toContain(TEST_MIGRATION_MARKER);
   });
 
