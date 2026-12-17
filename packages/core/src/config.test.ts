@@ -2,7 +2,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { compareCodeUnits } from "./compare.js";
-import { ConfigError, loadConfig, parseBudget, parseNightly, parseRoster } from "./config.js";
+import {
+  autonomySettings,
+  ConfigError,
+  loadConfig,
+  parseBudget,
+  parseNightly,
+  parseRoster,
+} from "./config.js";
 import { sunsetPath } from "./paths.js";
 
 const budget = { nightUsd: 25, repoUsd: 5 };
@@ -212,5 +219,28 @@ describe("parseNightly", () => {
       parseNightly(JSON.stringify({ ...nightly, timezone: "Mars/Olympus", start: "25:00" })),
     );
     expect(error.issues.map((i) => i.field).sort(compareCodeUnits)).toEqual(["start", "timezone"]);
+  });
+});
+
+describe("autonomy settings", () => {
+  it("defaults to K 5 and approval for the first merge", () => {
+    expect(autonomySettings(parseNightly(JSON.stringify(nightly)))).toEqual({
+      k: 5,
+      firstMergeNeedsApproval: true,
+    });
+  });
+
+  it("reads both keys and refuses bad values", () => {
+    const set = parseNightly(
+      JSON.stringify({ ...nightly, autonomyK: 2, firstMergeNeedsApproval: false }),
+    );
+    expect(autonomySettings(set)).toEqual({ k: 2, firstMergeNeedsApproval: false });
+    expect(
+      configError(() => parseNightly(JSON.stringify({ ...nightly, autonomyK: 0 }))).field,
+    ).toBe("autonomyK");
+    expect(
+      configError(() => parseNightly(JSON.stringify({ ...nightly, firstMergeNeedsApproval: "no" })))
+        .field,
+    ).toBe("firstMergeNeedsApproval");
   });
 });
