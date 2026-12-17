@@ -263,6 +263,7 @@ describe("codemod", () => {
     const { calls } = await run({});
     const args = calls[0]?.args ?? [];
     expect(args).toContain(`-Drewrite.pomCacheDirectory=${sunsetPath(["rewrite-cache"])}`);
+    expect(args).toContain(`-Duser.home=${sunsetPath(["rewrite-home"])}`);
     expect(args).not.toContain("-Dmaven.main.skip=true");
     expect(stepArgs(["mvn", "test"])).toEqual(["test"]);
   });

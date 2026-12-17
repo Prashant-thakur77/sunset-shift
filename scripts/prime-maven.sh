@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Fills the Maven repository at SUNSET_HOME/m2 online with every dependency and plugin the
-# challenger fixtures use, on JDK 8 and on JDK 17, so the Java tests can run Maven with -o.
+# challenger fixtures use, on JDK 8, 17 and 21, so the Java tests can run Maven with -o.
+# The fixtures of the java21 and spring-boot-3 recipe packs are included.
 # Maven Central sometimes fails a download, so each mvn runs up to 3 times with a pause between.
 set -euo pipefail
 
 : "${JAVA8_HOME:?JAVA8_HOME is not set}"
 : "${JAVA17_HOME:?JAVA17_HOME is not set}"
+: "${JAVA21_HOME:?JAVA21_HOME is not set}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 home="${SUNSET_HOME:-$HOME/.cache/sunset-shift}"
 repo="$home/m2"
@@ -76,6 +78,65 @@ for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/package
   if ! (cd "$work" && JAVA_HOME="$JAVA17_HOME" PATH="$JAVA17_HOME/bin:$PATH" \
     mvn -B --no-transfer-progress "-Dmaven.repo.local=$repo" --fail-at-end test); then
     echo "JDK 17 build of $(basename "$fixture") after the codemod failed (expected for java8-jaxb)"
+  fi
+  rm -rf "$work"
+done
+# The java21 recipe pack: the same plugin and recipe artifact as java17, and the recipe UpgradeToJava21.
+# It runs on JDK 17 (the fixture is a Java 17 project); the build afterwards runs on JDK 21.
+# These arguments are the command of recipes/java21/pack.yml;
+# packages/crew/src/recipes/packs-java.test.ts checks that they match.
+rewrite21=(
+  org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
+  -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21
+  # As above: the plugin's cache below SUNSET_HOME, and the same extra argument as stepArgs().
+  "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
+)
+for fixture in "$root"/packages/crew/fixtures/java17-seq; do
+  rm -rf "$work"
+  cp -R "$fixture" "$work"
+  git init --quiet "$work"
+  (cd "$work" && retry_mvn "$JAVA17_HOME" test)
+  rm -rf "$work"/target
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "${rewrite21[@]}")
+  rm -rf "$work"/target
+  (cd "$work" && retry_mvn "$JAVA21_HOME" "$dependency_plugin:go-offline")
+  # On JDK 21 the migrated fixture does not compile at release 21 (name clash) and one test fails
+  # by design. Release 17 on JDK 21 compiles it, so the build fetches the Surefire provider and the
+  # rest. Not retried; its status does not end the script.
+  if ! (cd "$work" && JAVA_HOME="$JAVA21_HOME" PATH="$JAVA21_HOME/bin:$PATH" \
+    mvn -B --no-transfer-progress "-Dmaven.repo.local=$repo" -Dmaven.compiler.release=17 \
+    --fail-at-end test); then
+    echo "JDK 21 build of $(basename "$fixture") after the codemod failed (expected for java17-seq)"
+  fi
+  rm -rf "$work"
+done
+# The spring-boot-3 recipe pack: Spring Boot 2.7.18 (the fixture), then what the recipe moves it to.
+# Codemod and builds run on JDK 17. These arguments are the command of recipes/spring-boot-3/pack.yml.
+rewriteboot=(
+  org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:6.37.1
+  -Drewrite.activeRecipes=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+  "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
+)
+for fixture in "$root"/packages/crew/fixtures/boot27; do
+  rm -rf "$work"
+  cp -R "$fixture" "$work"
+  git init --quiet "$work"
+  (cd "$work" && retry_mvn "$JAVA17_HOME" test)
+  rm -rf "$work"/target
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "${rewriteboot[@]}")
+  rm -rf "$work"/target
+  # An offline run of the recipe looks for this artifact in the local repository (it is an
+  # intermediate version of the javax to jakarta step) and reports a failed download without it.
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:get" \
+    -Dartifact=jakarta.servlet:jakarta.servlet-api:4.0.4 -Dtransitive=false)
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:go-offline")
+  # One test fails by design after the codemod (trailing slash matching); the build only fetches
+  # what it needs. Not retried; its status does not end the script.
+  if ! (cd "$work" && JAVA_HOME="$JAVA17_HOME" PATH="$JAVA17_HOME/bin:$PATH" \
+    mvn -B --no-transfer-progress "-Dmaven.repo.local=$repo" --fail-at-end test); then
+    echo "JDK 17 build of $(basename "$fixture") after the codemod failed (expected for boot27)"
   fi
   rm -rf "$work"
 done
