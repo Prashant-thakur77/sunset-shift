@@ -148,6 +148,20 @@ const leaf = (node: XmlValue, name: string): string => {
   return typeof v === "string" ? v : "";
 };
 
+/** A child element read for an allow-list decision: absent, plain text, or anything else. */
+type Field = { kind: "absent" } | { kind: "text"; value: string } | { kind: "other" };
+
+/**
+ * `parseXml` keeps attributes and does not parse tag values, so plain text is always a string.
+ * A node (attributes or children), a repeated element (array) or any other type is "other",
+ * which callers treat as not allowed, never as absent.
+ */
+function field(node: XmlNode, name: string): Field {
+  const v: unknown = node[name];
+  if (v === undefined) return { kind: "absent" };
+  return typeof v === "string" ? { kind: "text", value: v.trim() } : { kind: "other" };
+}
+
 /** Removes `container[key]` entries for which `drop` is true; an empty list goes away. */
 function dropEntries(
   parent: XmlValue | undefined,
@@ -174,22 +188,40 @@ const testDependency = (d: XmlValue): boolean =>
  * allowed by name but unsafe, stays in the compared POM and so shows up as a production change.
  */
 const testPlugin = (p: XmlValue): boolean => {
-  const artifactId = leaf(p, "artifactId");
+  if (!isNode(p)) return false;
+  const artifactId = field(p, "artifactId");
+  const declaredGroup = field(p, "groupId");
+  if (artifactId.kind !== "text" || declaredGroup.kind === "other") return false;
   const groupId =
-    leaf(p, "groupId") ||
-    (artifactId === "maven-surefire-plugin" || artifactId === "maven-failsafe-plugin"
-      ? DEFAULT_PLUGIN_GROUP
-      : "");
-  if (!TEST_PLUGINS.has(`${groupId}:${artifactId}`) || !isNode(p)) return false;
-  const executions = isNode(p.executions) ? asArray(p.executions.execution) : [];
-  for (const execution of executions) {
-    const phase = leaf(execution, "phase");
-    if (phase !== "" && !TEST_PHASES.has(phase)) return false;
+    declaredGroup.kind === "text"
+      ? declaredGroup.value
+      : artifactId.value === "maven-surefire-plugin" || artifactId.value === "maven-failsafe-plugin"
+        ? DEFAULT_PLUGIN_GROUP
+        : "";
+  if (!TEST_PLUGINS.has(`${groupId}:${artifactId.value}`)) return false;
+  const executions = p.executions;
+  if (executions !== undefined) {
+    if (!isNode(executions) || Object.keys(executions).some((k) => k !== "execution")) return false;
+    for (const execution of asArray(executions.execution)) {
+      if (!isNode(execution)) return false;
+      const phase = field(execution, "phase");
+      if (phase.kind === "other") return false;
+      if (phase.kind === "text" && !TEST_PHASES.has(phase.value)) return false;
+    }
   }
-  const dependencies = isNode(p.dependencies) ? asArray(p.dependencies.dependency) : [];
-  return dependencies.every((d) =>
-    TEST_PLUGIN_DEPENDENCIES.has(`${leaf(d, "groupId")}:${leaf(d, "artifactId")}`),
-  );
+  const dependencies = p.dependencies;
+  if (dependencies === undefined) return true;
+  if (!isNode(dependencies)) return false;
+  return asArray(dependencies.dependency).every((d) => {
+    if (!isNode(d)) return false;
+    const g = field(d, "groupId");
+    const a = field(d, "artifactId");
+    return (
+      g.kind === "text" &&
+      a.kind === "text" &&
+      TEST_PLUGIN_DEPENDENCIES.has(`${g.value}:${a.value}`)
+    );
+  });
 };
 
 /** The POM without test-scoped dependencies and test plugins, as canonical JSON. */

@@ -230,6 +230,31 @@ describe("test-migration production files", () => {
       .replace("com.example", "org.junit.jupiter")
       .replace("<artifactId>helper", "<artifactId>junit-jupiter-engine");
     expect(productionRefusals(snap(OLD), snap(NEW, provider))).toEqual([]);
+    const surefire = (group: string, phase: string, artifact: string): string =>
+      POM(JUNIT4).replace(
+        "</project>",
+        `<build><plugins><plugin>${group}<artifactId>maven-surefire-plugin</artifactId><executions><execution>${phase}</execution></executions><dependencies><dependency><groupId>org.junit.jupiter</groupId>${artifact}</dependency></dependencies></plugin></plugins></build></project>`,
+      );
+    const okGroup = "<groupId>org.apache.maven.plugins</groupId>";
+    const okPhase = "<phase>test</phase>";
+    const okArtifact = "<artifactId>junit-jupiter-engine</artifactId>";
+    expect(
+      productionRefusals(snap(OLD), snap(NEW, surefire(okGroup, okPhase, okArtifact))),
+    ).toEqual([]);
+    const malformed = [
+      surefire('<groupId x="1">com.evil</groupId>', okPhase, okArtifact),
+      surefire('<groupId x="1">org.apache.maven.plugins</groupId>', okPhase, okArtifact),
+      surefire(okGroup, '<phase x="1">package</phase>', okArtifact),
+      surefire(okGroup, '<phase x="1">test</phase>', okArtifact),
+      surefire(`${okGroup}<groupId>com.evil</groupId>`, okPhase, okArtifact),
+      surefire(okGroup, okPhase, '<artifactId x="1">junit-jupiter-engine</artifactId>'),
+    ];
+    for (const pom of malformed) {
+      expect(productionRefusals(snap(OLD), snap(NEW, pom))).toEqual([
+        expect.objectContaining({ reason: "production_file_changed", file: "pom.xml" }),
+      ]);
+      expect(productionCheck(pom)).toBe("failed");
+    }
     const verify = packaged.replace("package", "verify");
     expect(productionRefusals(snap(OLD), snap(NEW, verify))).toEqual([]);
     const runtime = POM(JUPITER.replace("<scope>test</scope>", ""));
