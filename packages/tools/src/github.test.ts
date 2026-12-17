@@ -177,68 +177,56 @@ describe("revert", () => {
     await expect(github.findRevert("mk")).rejects.toThrow(/not JSON/);
   });
 
-  it("opens a revert pull request on the default branch", async () => {
+  it("opens a revert pull request on the base branch it is given", async () => {
     const { github, calls } = remote([
-      ok({ default_branch: "main" }),
       ok({ parents: [{ sha: "p1" }, { sha: "p2" }] }),
       ok({ tree: { sha: "t1" } }),
       ok({ sha: "r1" }),
       ok({}),
       ok({ number: 31 }),
     ]);
-    expect(await github.openRevert("m1", "mk")).toEqual({ prNumber: 31 });
-    const pr = calls[5] ?? [];
+    expect(await github.openRevert("m1", "mk", "release/x")).toEqual({ prNumber: 31 });
+    const pr = calls[4] ?? [];
     expect(pr).toContain(`head=${revertBranch("mk")}`);
-    expect(pr).toContain("base=main");
+    expect(pr).toContain("base=release/x");
     expect(pr.join(" ")).toContain("<!-- mk -->");
   });
 
   it("goes on when the branch exists and finds the pull request after a 422", async () => {
-    const { github } = remote(
-      [
-        ok({ parents: [{ sha: "p1" }] }),
-        ok({ tree: { sha: "t1" } }),
-        ok({ sha: "r1" }),
-        fail(422, "Reference already exists"),
-        fail(422, "A pull request already exists"),
-        ok([{ number: 44 }]),
-      ],
-      { baseBranch: "main" },
-    );
-    expect(await github.openRevert("m1", "mk")).toEqual({ prNumber: 44 });
+    const { github } = remote([
+      ok({ parents: [{ sha: "p1" }] }),
+      ok({ tree: { sha: "t1" } }),
+      ok({ sha: "r1" }),
+      fail(422, "Reference already exists"),
+      fail(422, "A pull request already exists"),
+      ok([{ number: 44 }]),
+    ]);
+    expect(await github.openRevert("m1", "mk", "main")).toEqual({ prNumber: 44 });
   });
 
   it("throws when the pull request cannot be created", async () => {
-    const { github } = remote(
-      [
-        ok({ parents: [{ sha: "p1" }] }),
-        ok({ tree: { sha: "t1" } }),
-        ok({ sha: "r1" }),
-        ok({}),
-        fail(500, "boom"),
-      ],
-      { baseBranch: "main" },
-    );
-    await expect(github.openRevert("m1", "mk")).rejects.toThrow(/HTTP 500/);
+    const { github } = remote([
+      ok({ parents: [{ sha: "p1" }] }),
+      ok({ tree: { sha: "t1" } }),
+      ok({ sha: "r1" }),
+      ok({}),
+      fail(500, "boom"),
+    ]);
+    await expect(github.openRevert("m1", "mk", "main")).rejects.toThrow(/HTTP 500/);
   });
 
   it("throws when the commit has no parent, tree or number", async () => {
-    const a = remote([ok({ parents: [] })], { baseBranch: "main" });
-    await expect(a.github.openRevert("m1", "mk")).rejects.toThrow(/no parent/);
-    const b = remote([ok({ parents: [{ sha: "p" }] }), ok({})], { baseBranch: "main" });
-    await expect(b.github.openRevert("m1", "mk")).rejects.toThrow(/no tree/);
-    const c = remote(
-      [
-        ok({ parents: [{ sha: "p" }] }),
-        ok({ tree: { sha: "t" } }),
-        ok({ sha: "r" }),
-        ok({}),
-        ok({}),
-      ],
-      { baseBranch: "main" },
-    );
-    await expect(c.github.openRevert("m1", "mk")).rejects.toThrow(/no number/);
-    const d = remote([ok({})]);
-    await expect(d.github.openRevert("m1", "mk")).rejects.toThrow(/default_branch/);
+    const a = remote([ok({ parents: [] })]);
+    await expect(a.github.openRevert("m1", "mk", "main")).rejects.toThrow(/no parent/);
+    const b = remote([ok({ parents: [{ sha: "p" }] }), ok({})]);
+    await expect(b.github.openRevert("m1", "mk", "main")).rejects.toThrow(/no tree/);
+    const c = remote([
+      ok({ parents: [{ sha: "p" }] }),
+      ok({ tree: { sha: "t" } }),
+      ok({ sha: "r" }),
+      ok({}),
+      ok({}),
+    ]);
+    await expect(c.github.openRevert("m1", "mk", "main")).rejects.toThrow(/no number/);
   });
 });

@@ -12,7 +12,7 @@ export interface PrState {
     { state: "open" | "closed" | "merged"; headSha: string; mergeCommit?: string }
   >;
   onBase: string[];
-  reverts: { marker: string; prNumber: number; mergeCommit: string }[];
+  reverts: { marker: string; prNumber: number; mergeCommit: string; base: string }[];
   merges: number;
   nextPr: number;
   nextCommit: number;
@@ -117,11 +117,11 @@ export class FilePrRemote implements MergeRemote {
     });
   }
 
-  openRevert(mergeCommit: string, marker: string) {
+  openRevert(mergeCommit: string, marker: string, base: string) {
     return this.call("openRevert", () => {
       const state = this.load();
       const prNumber = state.nextPr++;
-      state.reverts.push({ marker, prNumber, mergeCommit });
+      state.reverts.push({ marker, prNumber, mergeCommit, base });
       this.save(state);
       return { prNumber };
     });

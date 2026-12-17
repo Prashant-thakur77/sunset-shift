@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { InMemoryOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import { createSqliteSideEffectLedger } from "@future-agi/omega-core/harness-os-society-scheduler";
-import { durablePaths, EffectClaims } from "@sunset-shift/core";
+import { compareCodeUnits, durablePaths, EffectClaims, readEvents } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -100,6 +100,23 @@ describe("runMergeSaga", () => {
     const out = await runMergeSaga(ctx, input, new FilePrRemote(file), fast);
     expect(out).toEqual({ state: "parked", reason: "closed_externally" });
     expect(FilePrRemote.read(file).merges).toBe(0);
+    const kinds = readEvents(ctx.runDir).map((e) => e.kind);
+    expect(kinds).toContain("saga.merge");
+    expect(kinds).toContain("saga.verify");
+    expect(kinds).toContain("saga.receipt");
+    const skipped = readEvents(ctx.runDir).filter((e) => e.data?.skipped === true);
+    expect(skipped.map((e) => e.kind).sort(compareCodeUnits)).toEqual([
+      "saga.merge",
+      "saga.receipt",
+      "saga.verify",
+    ]);
+  });
+
+  it("opens the revert against the saga's base branch", async () => {
+    const { file, ctx } = setup();
+    const release = { ...input, baseBranch: "release/x" };
+    await runMergeSaga(ctx, release, new FilePrRemote(file, { neverOnBase: true }), fast);
+    expect(FilePrRemote.read(file).reverts[0]?.base).toBe("release/x");
   });
 
   it("parks with the remote's reason when the merge is refused", async () => {
@@ -111,6 +128,9 @@ describe("runMergeSaga", () => {
     }
     const out = await runMergeSaga(ctx, input, new Refusing(file), fast);
     expect(out).toEqual({ state: "parked", reason: "merge_refused_405" });
+    const failed = readEvents(ctx.runDir).find((e) => e.kind === "saga.merge");
+    expect(failed?.data?.failed).toBe("not mergeable");
+    expect(failed?.data?.transient).toBe("merge_refused_405");
   });
 
   it("opens one revert when the merge never shows on the base branch, also when run twice", async () => {
@@ -143,6 +163,8 @@ describe("runMergeSaga", () => {
     expect(out).toMatchObject({ state: "parked" });
     expect(out.state === "parked" && out.reason).toMatch(/^verify_unavailable: ECONNRESET/);
     expect(FilePrRemote.read(file).reverts).toEqual([]);
+    const failed = readEvents(ctx.runDir).find((e) => e.kind === "saga.verify");
+    expect(String(failed?.data?.failed)).toMatch(/ECONNRESET/);
     // The next run, with the network back, verifies and finishes.
     const later = await runMergeSaga(ctx, input, new FilePrRemote(file), fast);
     expect(later).toMatchObject({ state: "merged" });

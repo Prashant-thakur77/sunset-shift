@@ -21,7 +21,7 @@ export interface MergeRemote {
   ): Promise<{ state: "open" | "closed" | "merged"; headSha: string; mergeCommit?: string }>;
   isOnBase(sha: string, base: string): Promise<boolean>;
   merge(n: number, expectedHeadSha: string): Promise<{ mergeCommit: string }>;
-  openRevert(mergeCommit: string, marker: string): Promise<{ prNumber: number }>;
+  openRevert(mergeCommit: string, marker: string, base: string): Promise<{ prNumber: number }>;
   findRevert(marker: string): Promise<{ prNumber: number } | undefined>;
 }
 
@@ -102,7 +102,7 @@ export async function compensateMerge(
       return found === undefined ? undefined : { prNumber: found.prNumber };
     },
     act: async () => {
-      const opened = await remote.openRevert(mergeCommit, marker);
+      const opened = await remote.openRevert(mergeCommit, marker, input.baseBranch);
       return { prNumber: opened.prNumber };
     },
   });
@@ -160,7 +160,7 @@ export async function runMergeSaga(
     options.onStep?.(stepId);
   };
 
-  const steps: OmegaDurableTaskStepDefinition[] = [
+  const stepList: OmegaDurableTaskStepDefinition[] = [
     {
       stepId: "intent",
       stepKind: "activity",
@@ -192,6 +192,7 @@ export async function runMergeSaga(
       handler: async ({ priorResults }) => {
         const decision = str(asObject(priorResults.reconcile).decision);
         if (decision !== "merge" && decision !== "merged") {
+          emit("merge", { skipped: true, decision });
           done("merge");
           return { result: { skipped: true } };
         }
@@ -230,6 +231,7 @@ export async function runMergeSaga(
       handler: async ({ priorResults }) => {
         const mergeCommit = str(asObject(priorResults.merge).mergeCommit);
         if (mergeCommit === "") {
+          emit("verify", { skipped: true });
           done("verify");
           return { result: { skipped: true } };
         }
@@ -266,6 +268,7 @@ export async function runMergeSaga(
         const verify = asObject(priorResults.verify);
         const mergeCommit = str(merge.mergeCommit);
         if (mergeCommit === "" || verify.verified !== true) {
+          emit("receipt", { skipped: true });
           done("receipt");
           return { result: { skipped: true } };
         }
@@ -296,6 +299,23 @@ export async function runMergeSaga(
       },
     },
   ];
+
+  // Every failure of a step (a refused merge, an unavailable check, a remote error) leaves an event
+  // naming the step and the reason before the error goes on to the epoch.
+  const steps: OmegaDurableTaskStepDefinition[] = stepList.map((step) => ({
+    ...step,
+    handler: async (stepContext: Parameters<NonNullable<typeof step.handler>>[0]) => {
+      try {
+        return (await step.handler?.(stepContext)) ?? { result: {} };
+      } catch (error) {
+        emit(step.stepId, {
+          failed: message(error),
+          ...(transient === undefined ? {} : { transient }),
+        });
+        throw error;
+      }
+    },
+  }));
 
   // A failed step cannot be run again inside its epoch, so each failed attempt (a refused merge, a
   // network error) is followed by a new epoch. Writes stay safe: effect() reconciles them.

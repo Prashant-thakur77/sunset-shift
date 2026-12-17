@@ -14,8 +14,6 @@ export interface GithubMergeRemoteOptions {
   /** `owner/name`. */
   repo: string;
   run: GhRunner;
-  /** The base branch for revert pull requests; the repository's default branch when unset. */
-  baseBranch?: string;
   /** How often to ask again while GitHub has not computed `mergeable`. */
   mergeableAttempts?: number;
   mergeableDelayMs?: number;
@@ -71,13 +69,11 @@ export class GithubMergeRemote implements MergeRemote {
   private readonly repo: string;
   private readonly run: GhRunner;
   private readonly sleep: (ms: number) => Promise<void>;
-  private base: string | undefined;
 
   constructor(private readonly options: GithubMergeRemoteOptions) {
     this.repo = options.repo;
     this.run = options.run;
     this.sleep = options.sleep ?? realSleep;
-    this.base = options.baseBranch;
   }
 
   private async get(path: string): Promise<GhResult> {
@@ -177,16 +173,6 @@ export class GithubMergeRemote implements MergeRemote {
     return { mergeCommit };
   }
 
-  private async baseBranch(): Promise<string> {
-    if (this.base !== undefined) return this.base;
-    const result = await this.get(`repos/${this.repo}`);
-    if (result.exitCode !== 0) throw failure("repo", result);
-    const name = asString(parse("repo", result.stdout).default_branch);
-    if (name === undefined) throw new Error("gh api repo: no default_branch");
-    this.base = name;
-    return name;
-  }
-
   async findRevert(marker: string): Promise<{ prNumber: number } | undefined> {
     const owner = this.repo.split("/")[0] ?? "";
     const head = encodeURIComponent(`${owner}:${revertBranch(marker)}`);
@@ -205,8 +191,11 @@ export class GithubMergeRemote implements MergeRemote {
   }
 
   /** Opens a pull request that reverts `mergeCommit`: a new commit with the first parent's tree. */
-  async openRevert(mergeCommit: string, marker: string): Promise<{ prNumber: number }> {
-    const base = await this.baseBranch();
+  async openRevert(
+    mergeCommit: string,
+    marker: string,
+    base: string,
+  ): Promise<{ prNumber: number }> {
     const branch = revertBranch(marker);
     const commit = await this.get(`repos/${this.repo}/git/commits/${mergeCommit}`);
     if (commit.exitCode !== 0) throw failure("git/commits", commit);
