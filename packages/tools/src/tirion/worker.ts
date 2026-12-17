@@ -1,6 +1,4 @@
-import { execFile } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { join } from "node:path";
 import {
   FileSubagentSessionStore,
   type SubagentSessionRecord,
@@ -9,6 +7,7 @@ import {
 import {
   appendEvent,
   appendJsonLine,
+  assertWorktreeInHome,
   type Budget,
   type CheckResult,
   type CommandRunner,
@@ -20,10 +19,8 @@ import {
   readJsonLines,
   redact,
   runCommand,
-  SYSTEM_PROGRAM_PATH,
-  sunsetHome,
-  systemProgram,
 } from "@sunset-shift/core";
+import { createGitRunner } from "../git/run.js";
 import {
   invocationProblem,
   type TirionInvocation,
@@ -80,7 +77,7 @@ export interface TirionTask {
 }
 
 /** Runs git in a worktree. */
-export type GitRunner = (cwd: string, args: readonly string[]) => Promise<string>;
+export type WorkerGit = (cwd: string, args: readonly string[]) => Promise<string>;
 
 export interface TirionWorkerContext {
   epoch: string;
@@ -93,7 +90,7 @@ export interface TirionWorkerContext {
   env?: EnvSource;
   /** The `tirion` executable. Default `tirion` on `PATH`. */
   command?: string;
-  git?: GitRunner;
+  git?: WorkerGit;
   sleep?: (ms: number) => Promise<void>;
   /** First backoff after exit 75; doubled for each further retry. Default 30 s. */
   retryBaseMs?: number;
@@ -111,78 +108,13 @@ const SUPERVISOR_ID = "sunset-tirion-worker";
 export const RESUME_PROMPT =
   "The previous run was interrupted. Look at the current state of the worktree and finish the task you were given before.";
 
-// git: a status listing of a large worktree stays below 16 MiB; one minute covers a cold cache.
-const GIT_TIMEOUT_MS = 60_000;
-const GIT_MAX_BUFFER = 16 * 1024 * 1024;
-
-/**
- * Settings that keep git from running anything the agent could have written into the worktree's
- * config: no hooks and no fsmonitor command.
- */
-export const GIT_SAFE_ARGS = [
-  "-c",
-  "core.hooksPath=/dev/null",
-  "-c",
-  "core.fsmonitor=false",
-] as const;
-
-/**
- * The environment of a git call: the fixed system `PATH`, `HOME` from the crew, no prompts, no
- * system config.
- */
-export function gitEnv(source: EnvSource = process.env): Record<string, string> {
-  const env: Record<string, string> = {
-    PATH: SYSTEM_PROGRAM_PATH,
-    GIT_TERMINAL_PROMPT: "0",
-    GIT_CONFIG_NOSYSTEM: "1",
-  };
-  const home = source.HOME;
-  if (home !== undefined && home !== "") env.HOME = home;
-  return env;
-}
-
-/**
- * Throws unless `worktree` is below `SUNSET_HOME`, comparing real paths: a worktree is only reset
- * or cleaned when it is a disposable copy inside the crew's own directory.
- */
-export function assertWorktreeInHome(worktree: string, env: EnvSource = process.env): void {
-  let real: string;
-  let home: string;
-  try {
-    real = realpathSync(worktree);
-    home = realpathSync(sunsetHome(env));
-  } catch (error) {
-    throw new Error(
-      `refusing to reset or clean ${worktree}: its real path cannot be resolved (${error instanceof Error ? error.message : String(error)})`,
-    );
-  }
-  const rel = relative(home, real);
-  if (rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute(rel)) {
-    throw new Error(`refusing to reset or clean ${worktree}: it is not below SUNSET_HOME`);
-  }
-}
-
 /** The worktree is outside `SUNSET_HOME`: a final refusal, not a failure of the worker. */
 class WorktreeRefusedError extends Error {}
 
-export const runGit: GitRunner = (cwd, args) =>
-  new Promise((resolvePromise, reject) => {
-    execFile(
-      systemProgram("git"),
-      [...GIT_SAFE_ARGS, "-C", cwd, ...args],
-      {
-        timeout: GIT_TIMEOUT_MS,
-        maxBuffer: GIT_MAX_BUFFER,
-        encoding: "utf8",
-        env: gitEnv(),
-      },
-      (error, stdout) => {
-        if (error)
-          reject(new Error(`git ${args[0] ?? ""} failed in the worktree: ${error.message}`));
-        else resolvePromise(stdout);
-      },
-    );
-  });
+// The shared runner: 60 s and 16 MiB per call, the settings of `git/run.ts`.
+const sharedGit = createGitRunner();
+
+export const runGit: WorkerGit = async (cwd, args) => (await sharedGit({ cwd, args })).stdout;
 
 // ---------------------------------------------------------------------------------------------
 // Vortex gate
@@ -321,6 +253,18 @@ function outcomeRecord(outcome: WorkerOutcome, env: EnvSource): JsonObject {
   };
 }
 
+/**
+ * The id of the Tirion session of `key` that `runTirion` can still resume, or `null`: the run was
+ * started, Tirion named its session, and no final outcome was journaled. A caller that rebuilds a
+ * worktree decides from this whether the worktree holds work to keep.
+ */
+export function resumableSession(runDir: string, key: string): string | null {
+  const state = journalState(runDir, key);
+  if (!state.started || state.sessionId === null) return null;
+  if (state.finished && state.outcome !== null && isFinalOutcome(state.outcome)) return null;
+  return state.sessionId;
+}
+
 /** What the journal knows about a task key: was it started, did it finish, which session. */
 export function journalState(runDir: string, key: string): JournalState {
   const state: JournalState = {
@@ -445,7 +389,7 @@ interface Verdict {
   refusedCommand?: string;
 }
 
-async function worktreeChanged(git: GitRunner, worktree: string, baseHead: string | null) {
+async function worktreeChanged(git: WorkerGit, worktree: string, baseHead: string | null) {
   const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
   if (status.trim() !== "") return true;
   if (baseHead === null) return false;

@@ -1,0 +1,27 @@
+{
+  "name": "@sunset-shift/crew",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@sunset-shift/challenger": "workspace:*",
+    "@sunset-shift/core": "workspace:*",
+    "@sunset-shift/tools": "workspace:*"
+  }
+}

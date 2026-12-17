@@ -25,7 +25,7 @@ retry_mvn() {
       return 0
     fi
     echo "mvn failed on try $try of $max_tries (JAVA_HOME=$jdk, arguments: $*)" >&2
-    if [ "$try" -ge "$max_tries" ]; then
+    if [[ "$try" -ge "$max_tries" ]]; then
       return 1
     fi
     try=$((try + 1))

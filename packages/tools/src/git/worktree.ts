@@ -1,0 +1,345 @@
+/**
+ * Clones and worktrees under `SUNSET_HOME`. A clone is made in `<name>.partial` and renamed when
+ * git has finished, so a kill leaves either no clone or a complete one; a leftover `.partial` is
+ * removed on the next run. One worktree per module and attempt, with a record of its base commit
+ * next to it. A worktree that is dirty, half made or on another commit after a crash is removed and
+ * created again at the recorded base commit (unless the caller asks to keep it).
+ *
+ * Git is called through the runner of `./run.ts`. With `onDirty: "keep"` a worktree that holds
+ * the work of a resumable session is returned as it is instead of being made again.
+ */
+import { lstat, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
+import {
+  assertCloneInHome,
+  assertWorktreeInHome,
+  type CrewEvent,
+  type EnvSource,
+  moduleSlug,
+  sunsetPath,
+} from "@sunset-shift/core";
+import { GitError, type GitRunner } from "./run.js";
+
+const NAME = /^[A-Za-z0-9_.-]+$/;
+const COMMIT = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
+
+function checkName(label: string, value: string): void {
+  if (!NAME.test(value) || value === "." || value === "..")
+    throw new Error(`${label} must match [A-Za-z0-9_.-]+ and not be . or ..`);
+}
+
+export interface WorktreeOptions {
+  run: GitRunner;
+  /** Default: the process environment. */
+  env?: EnvSource;
+  /** Receives one event per step and per failure. */
+  emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void;
+}
+
+const emitter =
+  (options: WorktreeOptions) =>
+  (
+    kind: string,
+    data: Record<string, string | number>,
+    repo?: string,
+    module?: string,
+    attempt?: number,
+  ) =>
+    options.emit({
+      kind,
+      ...(repo === undefined ? {} : { repo }),
+      ...(module === undefined ? {} : { module }),
+      ...(attempt === undefined ? {} : { attempt }),
+      data,
+    });
+
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/** Where the clone of `name` lives. */
+export const clonePath = (name: string, env?: EnvSource): string =>
+  sunsetPath(["clones", name], env);
+
+/**
+ * Clones `url` into `SUNSET_HOME/clones/<name>`. An existing complete clone is kept (and fetched
+ * when `refresh` is set). A `.partial` directory left by a killed run is removed first.
+ */
+export async function ensureClone(
+  input: { name: string; url: string; refresh?: boolean },
+  options: WorktreeOptions,
+): Promise<string> {
+  checkName("clone name", input.name);
+  const target = clonePath(input.name, options.env);
+  const partial = `${target}.partial`;
+  const emit = emitter(options);
+  try {
+    if (await isDirectory(target)) {
+      if (input.refresh === true) {
+        await options.run({ args: ["fetch", "--prune", "origin"], cwd: target, env: {} });
+        emit("clone_refreshed", {}, input.name);
+      } else emit("clone_reused", {}, input.name);
+      return target;
+    }
+    if (await isDirectory(partial)) {
+      assertCloneInHome(partial, options.env);
+      await rm(partial, { recursive: true, force: true });
+      emit("clone_partial_removed", {}, input.name);
+    }
+    await mkdir(dirname(target), { recursive: true });
+    // `--` ends options so a URL can never be read as one.
+    await options.run({ args: ["clone", "--quiet", "--", input.url, partial] });
+    await rename(partial, target);
+    emit("clone_done", {}, input.name);
+    return target;
+  } catch (error) {
+    emit(
+      "clone_failed",
+      { message: error instanceof Error ? error.message : String(error) },
+      input.name,
+    );
+    throw error;
+  }
+}
+
+/** Full commit id of `ref` in `clone`. */
+export async function resolveCommit(clone: string, ref: string, run: GitRunner): Promise<string> {
+  if (ref.startsWith("-")) throw new Error("ref must not start with '-'");
+  const { stdout } = await run({ args: ["rev-parse", "--verify", `${ref}^{commit}`], cwd: clone });
+  const id = stdout.trim();
+  if (!COMMIT.test(id)) throw new Error("git rev-parse did not answer a commit id");
+  return id;
+}
+
+export interface WorktreeRequest {
+  repo: string;
+  /** The real module id, for example `group:artifact`; the directory name is `moduleSlug(module)`. */
+  module: string;
+  attempt: number;
+  /** Full commit id the worktree starts at. A record from an earlier run wins. */
+  baseCommit: string;
+  /**
+   * What to do with a ready worktree that is not clean at its base commit. `recreate` removes it.
+   * `keep` returns it as it is, with `dirty: true`, when its base commit is an ancestor of `HEAD`
+   * or equal to it, so a Tirion session can resume there. A half-made one is made again. A
+   * worktree git reports as broken (exit code other than 1) is moved to `<path>.broken-<n>`, at
+   * most 3 kept, and made again.
+   */
+  onDirty: "recreate" | "keep";
+}
+
+export interface Worktree {
+  path: string;
+  baseCommit: string;
+  /** True when a worktree of an earlier run was removed and made again. */
+  recreated: boolean;
+  /** True when an unclean worktree was kept (`onDirty: "keep"`). */
+  dirty: boolean;
+}
+
+interface Record_ {
+  baseCommit: string;
+  state: "creating" | "ready";
+}
+
+async function readRecord(path: string): Promise<Record_ | undefined> {
+  try {
+    const value: unknown = JSON.parse(await readFile(path, "utf8"));
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      typeof (value as Record_).baseCommit === "string" &&
+      COMMIT.test((value as Record_).baseCommit) &&
+      ((value as Record_).state === "creating" || (value as Record_).state === "ready")
+    )
+      return { baseCommit: (value as Record_).baseCommit, state: (value as Record_).state };
+  } catch {
+    // missing or torn record: treated as no record
+  }
+  return undefined;
+}
+
+async function writeRecord(path: string, record: Record_): Promise<void> {
+  const tmp = `${path}.tmp`;
+  await writeFile(tmp, JSON.stringify(record));
+  await rename(tmp, path);
+}
+
+/** Whether `commit` is an ancestor of `HEAD` in `cwd`, or equal to it. */
+async function isAncestor(run: GitRunner, cwd: string, commit: string): Promise<boolean> {
+  try {
+    // Exit 0: ancestor or equal. Exit 1: not an ancestor, which git reports as a failure.
+    await run({ args: ["merge-base", "--is-ancestor", commit, "HEAD"], cwd });
+    return true;
+  } catch (error) {
+    if (error instanceof GitError && error.exitCode === 1) return false;
+    throw error; // a timeout, a buffer overflow, a lock or a bad object is not an answer
+  }
+}
+
+/** Creates, reuses or recreates the worktree of one module and attempt. */
+export async function prepareWorktree(
+  clone: string,
+  request: WorktreeRequest,
+  options: WorktreeOptions,
+): Promise<Worktree> {
+  checkName("repo", request.repo);
+  if (request.module === "") throw new Error("module must not be empty");
+  if (request.onDirty !== "recreate" && request.onDirty !== "keep")
+    throw new Error('onDirty must be "recreate" or "keep"');
+  if (!Number.isInteger(request.attempt) || request.attempt < 1)
+    throw new Error("attempt must be a positive integer");
+  if (!COMMIT.test(request.baseCommit)) throw new Error("baseCommit must be a full commit id");
+  const emit = emitter(options);
+  const base = sunsetPath(["worktrees", request.repo], options.env);
+  const path = join(base, `${moduleSlug(request.module)}-${request.attempt}`);
+  const recordPath = `${path}.json`;
+  const where = [request.repo, request.module, request.attempt] as const;
+  try {
+    await mkdir(base, { recursive: true });
+    const record = await readRecord(recordPath);
+    const baseCommit = record?.baseCommit ?? request.baseCommit;
+    let recreated = false;
+    if (await isDirectory(path)) {
+      let healthy = false;
+      let resumable = false;
+      let broken: string | undefined;
+      if (record?.state === "ready") {
+        try {
+          const status = await options.run({
+            args: ["status", "--porcelain", "--untracked-files=all"],
+            cwd: path,
+          });
+          const head = await options.run({ args: ["rev-parse", "HEAD"], cwd: path });
+          healthy = status.stdout.trim() === "" && head.stdout.trim() === baseCommit;
+        } catch (error) {
+          if (request.onDirty === "keep") {
+            // Resumable work must survive a git failure that says nothing about its state. Only a
+            // definite answer (git ran and exited with a code other than 1) marks it as broken.
+            if (error instanceof GitError && error.exitCode !== undefined && error.exitCode !== 1) {
+              broken = error.message;
+            } else throw error;
+          }
+          healthy = false;
+        }
+        if (!healthy && broken === undefined && request.onDirty === "keep") {
+          resumable = await isAncestor(options.run, path, baseCommit);
+        }
+      }
+      if (healthy) {
+        emit("worktree_reused", { path }, ...where);
+        return { path, baseCommit, recreated: false, dirty: false };
+      }
+      if (resumable) {
+        emit(
+          "worktree_kept",
+          { path, reason: "dirty, base commit is an ancestor of HEAD" },
+          ...where,
+        );
+        return { path, baseCommit, recreated: false, dirty: true };
+      }
+      if (broken !== undefined) {
+        const asideTo = await setAside(path, options);
+        await options.run({ args: ["worktree", "prune"], cwd: clone });
+        recreated = true;
+        emit("worktree_set_aside", { path, to: asideTo, reason: broken }, ...where);
+      } else {
+        await removeCopy(clone, path, options);
+        recreated = true;
+        emit("worktree_removed", { reason: "dirty or half made" }, ...where);
+      }
+    } else {
+      // A registration without a directory is pruned so the path can be used again.
+      await options.run({ args: ["worktree", "prune"], cwd: clone });
+    }
+    await writeRecord(recordPath, { baseCommit, state: "creating" });
+    await options.run({
+      args: ["worktree", "add", "--detach", "--", path, baseCommit],
+      cwd: clone,
+    });
+    await writeRecord(recordPath, { baseCommit, state: "ready" });
+    emit("worktree_created", { path, baseCommit }, ...where);
+    return { path, baseCommit, recreated, dirty: false };
+  } catch (error) {
+    emit(
+      "worktree_failed",
+      { message: error instanceof Error ? error.message : String(error) },
+      ...where,
+    );
+    throw error;
+  }
+}
+
+const MAX_BROKEN = 3;
+
+/**
+ * Moves a broken worktree to `<path>.broken-<n>` (first free n) below the same parent and keeps at
+ * most {@link MAX_BROKEN} of them; the oldest are removed after the containment check.
+ */
+async function setAside(path: string, options: WorktreeOptions): Promise<string> {
+  assertWorktreeInHome(path, options.env);
+  const parent = dirname(path);
+  const prefix = `${basename(path)}.broken-`;
+  let n = 1;
+  while (await exists(`${path}.broken-${n}`)) n += 1;
+  const target = `${path}.broken-${n}`;
+  assertWorktreeInHome(dirname(target), options.env);
+  await rename(path, target);
+  const kept: { path: string; n: number; mtime: number }[] = [];
+  for (const name of await readdir(parent)) {
+    const suffix = name.slice(prefix.length);
+    if (!name.startsWith(prefix) || !/^[0-9]+$/.test(suffix)) continue;
+    const full = join(parent, name);
+    kept.push({ path: full, n: Number(suffix), mtime: (await lstat(full)).mtimeMs });
+  }
+  // Oldest first; the one just made is never among the removed.
+  kept.sort((a, b) => a.mtime - b.mtime || a.n - b.n);
+  for (const old of kept
+    .filter((k) => k.path !== target)
+    .slice(0, Math.max(0, kept.length - MAX_BROKEN))) {
+    assertWorktreeInHome(old.path, options.env);
+    await rm(old.path, { recursive: true, force: true });
+  }
+  return target;
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await lstat(path); // a dangling link counts: it is checked, and refused, too
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function removeCopy(clone: string, path: string, options: WorktreeOptions): Promise<void> {
+  // Real location, links followed: nothing outside SUNSET_HOME/worktrees is ever deleted.
+  if (await exists(path)) assertWorktreeInHome(path, options.env);
+  try {
+    await options.run({ args: ["worktree", "remove", "--force", "--", path], cwd: clone });
+  } catch {
+    // not registered, or half made: the directory is removed below
+  }
+  await rm(path, { recursive: true, force: true });
+  await options.run({ args: ["worktree", "prune"], cwd: clone });
+}
+
+/** Removes a worktree directory and its registration. Refuses a path outside `SUNSET_HOME/worktrees`. */
+export async function removeWorktree(
+  clone: string,
+  path: string,
+  options: WorktreeOptions,
+): Promise<void> {
+  const emit = emitter(options);
+  try {
+    await removeCopy(clone, path, options);
+    emit("worktree_removed", { path, reason: "requested" });
+  } catch (error) {
+    emit("worktree_failed", { message: error instanceof Error ? error.message : String(error) });
+    throw error;
+  }
+}

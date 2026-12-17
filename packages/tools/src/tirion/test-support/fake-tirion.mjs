@@ -12,7 +12,9 @@ const option = (name) => {
 };
 const prompt = option("--prompt") ?? "";
 const worktree = option("--cd") ?? process.cwd();
-const callsFile = join(dirname(worktree), "fake-calls.jsonl");
+// The worktree is `<dir>/worktrees/<name>`, so the files sit two levels up.
+const testDir = dirname(dirname(worktree));
+const callsFile = join(testDir, "fake-calls.jsonl");
 // A resumed session gets a short reminder instead of the task: it then behaves like `patched`.
 const scenario = prompt.startsWith("The previous run was interrupted.")
   ? "patched"
@@ -34,9 +36,16 @@ for (const name of VALUE_NAMES) {
   const value = process.env[name];
   if (value !== undefined) env[name] = value;
 }
+// What the worktree held when the call started, so a test can see that earlier edits survived.
+let aTxt = null;
+try {
+  aTxt = readFileSync(join(worktree, "a.txt"), "utf8");
+} catch {
+  aTxt = null;
+}
 appendFileSync(
   callsFile,
-  `${JSON.stringify({ argv, envNames, env, cwd: process.cwd(), pid: process.pid })}\n`,
+  `${JSON.stringify({ argv, envNames, env, cwd: process.cwd(), pid: process.pid, aTxt })}\n`,
 );
 
 const resumed = option("--resume");
@@ -72,8 +81,7 @@ function completed({ change = true, cost = 40217 } = {}) {
 // same with the number in `fake-resume-cost`, when that file exists next to the worktree.
 let cancelMicros = scenario === "cancelcost" ? Number(prompt.split(" ")[1] ?? "0") : null;
 try {
-  if (resumed)
-    cancelMicros = Number(readFileSync(join(dirname(worktree), "fake-resume-cost"), "utf8"));
+  if (resumed) cancelMicros = Number(readFileSync(join(testDir, "fake-resume-cost"), "utf8"));
 } catch {
   // no file: the scenario decides
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>com.cyc</groupId><artifactId>cyc</artifactId><version>1</version></parent>
+  <artifactId>b</artifactId>
+  <dependencies>
+    <dependency><groupId>com.cyc</groupId><artifactId>c</artifactId><version>1</version></dependency>
+  </dependencies>
+</project>
