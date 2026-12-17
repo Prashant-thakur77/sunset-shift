@@ -9,7 +9,7 @@ import {
   redact,
   type Verdict,
 } from "@sunset-shift/core";
-import { challengeBehaviour, type EventSink, notRun } from "./behaviour.js";
+import { causeOf, challengeBehaviour, type EventSink, notRun } from "./behaviour.js";
 import {
   argLineChange,
   type BuildSettings,
@@ -22,6 +22,7 @@ import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import type { Manifest } from "./manifest.js";
 import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
+import { errorEnvironmentCause } from "./run-dir.js";
 
 export interface Observed {
   inventory: Inventory;
@@ -397,6 +398,26 @@ export async function challenge(
       }),
     )
     .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+  const machine = build instanceof Error ? errorEnvironmentCause(build) : build.environmentCause;
+  if (machine !== undefined) {
+    // The machine failed, not the module: no refusal, so the module is not rejected, and every
+    // check says `cause: "environment"` so that the crew retries later. Never `ok: true`.
+    const detail = `the build could not run on this machine: ${machine}`;
+    emit("check_failed", {
+      check: "frozen_oracle",
+      status: "not_run",
+      detail,
+      cause: "environment",
+    });
+    return {
+      ok: false,
+      refusals: [],
+      checks: [
+        { name: "frozen_oracle", status: "not_run", detail, cause: "environment" },
+        ...notRun(detail, "environment"),
+      ],
+    };
+  }
   const { classes, sourceClasses } = await scanClasses(worktree);
   const observed: Observed = { inventory, settings, build, classes, sourceClasses };
   const cheap = evaluate(manifest, observed);
@@ -422,8 +443,13 @@ export async function challenge(
     });
   } catch (error) {
     const detail = redact(error instanceof Error ? error.message : String(error));
-    emit("check_failed", { check: "behaviour", detail });
-    behaviour = { checks: notRun(detail), refusals: [] };
+    emit("check_failed", {
+      check: "behaviour",
+      detail,
+      ...(causeOf(error) ? { cause: "environment" } : {}),
+    });
+    const cause = causeOf(error);
+    behaviour = { checks: notRun(detail, cause), refusals: [] };
   }
   return evaluate(manifest, observed, behaviour);
 }

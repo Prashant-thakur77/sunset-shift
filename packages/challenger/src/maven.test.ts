@@ -110,6 +110,7 @@ fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
       expect(Object.keys(seen.env).sort(compareCodeUnits)).toEqual([
         "HOME",
         "JAVA_HOME",
+        "JAVA_TOOL_OPTIONS",
         "LANG",
         "LC_ALL",
         "PATH",

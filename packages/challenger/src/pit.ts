@@ -10,6 +10,7 @@ import { basename, delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { type Check, compareCodeUnits, type Refusal, redact, sunsetHome } from "@sunset-shift/core";
 import { JVM_FLAGS } from "./jvm.js";
+import { environmentCause, errorEnvironmentCause, withRunDir } from "./run-dir.js";
 import { asArray, attr, parseXml, type XmlValue } from "./surefire.js";
 import type { WorkCopy } from "./workcopy.js";
 
@@ -37,7 +38,7 @@ export type MutationCounts = Record<string, Record<string, { killed: number; tot
 
 export type PitBaseline =
   | { status: "ran"; targetClasses: string[]; mutators: string; counts: MutationCounts }
-  | { status: "not_run"; reason: string };
+  | { status: "not_run"; reason: string; cause?: "environment" };
 
 const KILLED = new Set(["KILLED", "TIMED_OUT", "MEMORY_ERROR"]);
 const COUNTED = new Set([...KILLED, "SURVIVED", "NO_COVERAGE"]);
@@ -106,11 +107,20 @@ export function comparePit(
         name: "pit",
         status: "not_run",
         detail: `no PIT score of the old build: ${before?.reason ?? "not recorded"}`,
+        ...(before?.cause === undefined ? {} : { cause: before.cause }),
       },
       refusals: [],
     };
   if (after.status === "not_run")
-    return { check: { name: "pit", status: "not_run", detail: after.reason }, refusals: [] };
+    return {
+      check: {
+        name: "pit",
+        status: "not_run",
+        detail: after.reason,
+        ...(after.cause === undefined ? {} : { cause: after.cause }),
+      },
+      refusals: [],
+    };
   const mutators = new Set(Object.values(before.counts).flatMap((m) => Object.keys(m)));
   const was = score(before.counts, before.targetClasses, mutators);
   const now = score(after.counts, before.targetClasses, mutators);
@@ -183,6 +193,12 @@ export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBa
       status: "not_run",
       reason: "SUNSET_HOME contains a space and PIT 1.17.4 breaks on paths with spaces",
     };
+  // PIT splits --jvmArgs at commas, and the minions' java.io.tmpdir is passed there.
+  if (home.includes(","))
+    return {
+      status: "not_run",
+      reason: "SUNSET_HOME contains a comma and PIT cannot pass it to its minions",
+    };
   if (!options.suiteGreen)
     return {
       status: "not_run",
@@ -226,29 +242,50 @@ export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBa
     "--timestampedReports=false",
     "--threads",
     "1",
-    "--jvmArgs",
-    JVM_FLAGS.join(","),
   ];
   try {
-    await run(join(options.javaHome, "bin", "java"), args, {
-      cwd: copy.dir,
-      env: {
-        PATH: process.env.PATH ?? "",
-        HOME: copy.dir,
-        JAVA_HOME: options.javaHome,
-        TZ: "UTC",
-        LC_ALL: "C.UTF-8",
-      },
-      timeout: PIT_TIMEOUT_MS,
-      killSignal: "SIGKILL",
-      maxBuffer: PIT_MAX_BUFFER,
-    });
+    // PIT's main process and its minions write agent jars to java.io.tmpdir: a directory of this
+    // run below SUNSET_HOME, removed afterwards, also after a failure or a timeout.
+    await withRunDir("pit-runs", (tmp) =>
+      run(
+        join(options.javaHome, "bin", "java"),
+        [
+          `-Djava.io.tmpdir=${tmp}`,
+          ...args,
+          "--jvmArgs",
+          `${JVM_FLAGS.join(",")},-Djava.io.tmpdir=${tmp}`,
+        ],
+        {
+          cwd: copy.dir,
+          env: {
+            PATH: process.env.PATH ?? "",
+            HOME: copy.dir,
+            JAVA_HOME: options.javaHome,
+            TZ: "UTC",
+            LC_ALL: "C.UTF-8",
+            TMPDIR: tmp,
+          },
+          timeout: PIT_TIMEOUT_MS,
+          killSignal: "SIGKILL",
+          maxBuffer: PIT_MAX_BUFFER,
+        },
+      ),
+    );
   } catch (error) {
     const e = error as { stdout?: string; stderr?: string; killed?: boolean };
-    const tail = `${e.stdout ?? ""}${e.stderr ?? ""}`.slice(-600);
+    const all = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+    const cause = e.killed ? undefined : (errorEnvironmentCause(error) ?? environmentCause(all));
+    if (cause !== undefined)
+      return {
+        status: "not_run",
+        cause: "environment",
+        reason: `PIT could not run on this machine (${cause}): ${redact(all.slice(-600))}`,
+      };
     return {
       status: "not_run",
-      reason: e.killed ? `PIT ran past ${PIT_TIMEOUT_MS} ms` : `PIT failed: ${redact(tail)}`,
+      reason: e.killed
+        ? `PIT ran past ${PIT_TIMEOUT_MS} ms`
+        : `PIT failed: ${redact(all.slice(-600))}`,
     };
   }
   const xml = await readFile(join(reportDir, "mutations.xml"), "utf8").catch(() => undefined);

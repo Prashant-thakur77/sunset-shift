@@ -4,10 +4,11 @@
  * reports are deleted first and reports older than the start are ignored.
  */
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
+import { environmentCause, javaToolOptions, withRunDir } from "./run-dir.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
 export interface MavenOptions {
@@ -31,6 +32,8 @@ export interface MavenResult {
   results: TestResults;
   /** Last part of the console output, kept as evidence only. */
   outputTail: string;
+  /** Set when the console shows the machine failed (`Disk quota exceeded` and the like). */
+  environmentCause?: string;
 }
 
 export type MavenRunner = (options: MavenOptions) => Promise<MavenResult>;
@@ -107,14 +110,16 @@ export const runMaven: MavenRunner = async (options) => {
     `-Dmaven.repo.local=${localRepo}`,
     ...options.args,
   ];
-  const runBase = sunsetPath(["maven-runs"]);
-  await mkdir(runBase, { recursive: true });
-  const runDir = await mkdtemp(join(runBase, "run-"));
-  try {
-    return await spawnMaven(options, args, await buildEnv(runDir, options.javaHome));
-  } finally {
-    await rm(runDir, { recursive: true, force: true });
-  }
+  // The run directory goes away after the run, also after a failure or a timeout.
+  return withRunDir("maven-runs", async (runDir) => {
+    const env = await buildEnv(runDir, options.javaHome);
+    // Maven, the JVMs Surefire forks and everything else Maven starts inherit this variable. The
+    // JVM prints a `Picked up` line on stderr; only the console tail sees it, no parser does.
+    return spawnMaven(options, args, {
+      ...env,
+      JAVA_TOOL_OPTIONS: javaToolOptions(env.TMPDIR ?? runDir),
+    });
+  });
 };
 
 /**
@@ -146,6 +151,7 @@ async function spawnMaven(
   const started = Date.now();
   let tail = "";
   let timedOut = false;
+  let machine: string | undefined;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(options.command ?? "mvn", args, {
       cwd: options.cwd,
@@ -155,6 +161,8 @@ async function spawnMaven(
     });
     const keep = (chunk: Buffer) => {
       tail = (tail + chunk.toString("utf8")).slice(-TAIL);
+      // Any phrase lies whole inside some rolling window, so none is missed.
+      machine ??= environmentCause(tail);
     };
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
@@ -183,5 +191,6 @@ async function spawnMaven(
     reportFiles: reports.files,
     results: readSurefireReports(reports.xml),
     outputTail: tail,
+    ...(machine !== undefined && exitCode !== 0 ? { environmentCause: machine } : {}),
   };
 }

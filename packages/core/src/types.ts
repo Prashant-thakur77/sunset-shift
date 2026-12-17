@@ -59,6 +59,11 @@ export interface Check {
   name: string;
   status: VerdictCheckStatus;
   detail: string;
+  /**
+   * Set on a `not_run` check that could not run because of the machine (no space, quota, memory),
+   * not because of the module: the crew retries it later and does not reject the module.
+   */
+  cause?: "environment";
 }
 
 export type Verdict =

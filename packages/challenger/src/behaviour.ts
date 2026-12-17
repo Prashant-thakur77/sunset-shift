@@ -21,6 +21,7 @@ import { sha256, toPosix } from "./inventory.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
 import { comparePit, type PitBaseline, runPit } from "./pit.js";
+import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
 /** The default seed; recorded in the manifest so every run uses the same inputs. */
@@ -156,7 +157,11 @@ export async function captureBehaviour(
     javaHome: options.javaHome,
     localRepo: options.localRepo ?? sunsetPath(["m2"]),
     suiteGreen: options.suiteGreen,
-  }).catch((error: unknown) => ({ status: "not_run" as const, reason: message(error) }));
+  }).catch((error: unknown) => ({
+    status: "not_run" as const,
+    reason: message(error),
+    ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
+  }));
   emit(
     baseline.pit.status === "ran" ? "pit_recorded" : "behaviour_capture_failed",
     baseline.pit.status === "ran"
@@ -168,8 +173,18 @@ export async function captureBehaviour(
 
 export const BEHAVIOUR_CHECKS = ["golden", "pit", "fuzz"] as const;
 
-export const notRun = (detail: string): Check[] =>
-  BEHAVIOUR_CHECKS.map((name) => ({ name, status: "not_run", detail }));
+/** The checks as `not_run`; `cause` marks a machine failure the crew may retry later. */
+export const notRun = (detail: string, cause?: CheckCause): Check[] =>
+  BEHAVIOUR_CHECKS.map((name) => ({
+    name,
+    status: "not_run",
+    detail,
+    ...(cause === undefined ? {} : { cause }),
+  }));
+
+/** `environment` when the error shows the machine failed (quota, space, memory), else nothing. */
+export const causeOf = (error: unknown): CheckCause | undefined =>
+  errorEnvironmentCause(error) === undefined ? undefined : "environment";
 
 /** Top-level class names whose source file changed, was added or removed. */
 export function changedClasses(
@@ -206,8 +221,9 @@ export async function challengeBehaviour(
     copy = await prepareWorkCopy(worktree, "new", copyOptions(options.javaHome, options));
   } catch (error) {
     const reason = message(error);
-    emit("behaviour_not_run", { step: "work_copy", reason });
-    return { checks: notRun(reason), refusals: [] };
+    const cause = causeOf(error);
+    emit("behaviour_not_run", { step: "work_copy", reason, ...(cause ? { cause } : {}) });
+    return { checks: notRun(reason, cause), refusals: [] };
   }
   const harness = options.harness ?? jvmHarness(options.oldJavaHome);
   const now = sideOf(options.javaHome, copy.classesDir, copy.dependencies);
@@ -227,8 +243,9 @@ export async function challengeBehaviour(
       });
     } catch (error) {
       const detail = message(error);
-      checks.push({ name, status: "not_run", detail });
-      emit("check_failed", { check: name, status: "not_run", detail });
+      const cause = causeOf(error);
+      checks.push({ name, status: "not_run", detail, ...(cause ? { cause } : {}) });
+      emit("check_failed", { check: name, status: "not_run", detail, ...(cause ? { cause } : {}) });
     }
   };
   await step("golden", async () => {

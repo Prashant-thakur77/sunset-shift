@@ -11,6 +11,7 @@ import { redact, sunsetPath, systemProgram } from "@sunset-shift/core";
 import { HARNESS_CLASS, HARNESS_SOURCE } from "./harness-source.js";
 import { sha256 } from "./inventory.js";
 import { buildEnv } from "./maven.js";
+import { EnvironmentError, environmentCause, withRunDir } from "./run-dir.js";
 import type { Value } from "./values.js";
 
 const run = promisify(execFile);
@@ -129,13 +130,29 @@ export async function compileHarness(javaHome: string): Promise<string> {
     const source = join(work, `${HARNESS_CLASS}.java`);
     await writeFile(source, HARNESS_SOURCE);
     // One small file: 2 minutes and 4 MiB of compiler messages are ample.
-    await run(
-      join(javaHome, "bin", "javac"),
-      ["-source", "8", "-target", "8", "-nowarn", "-encoding", "UTF-8", "-d", work, source],
-      {
-        timeout: 120_000,
-        maxBuffer: 4 * 1024 * 1024,
-      },
+    // javac is a JVM too: its temporary files go to a run directory, not to /tmp.
+    await withRunDir("harness-runs", (tmp) =>
+      run(
+        join(javaHome, "bin", "javac"),
+        [
+          `-J-Djava.io.tmpdir=${tmp}`,
+          "-source",
+          "8",
+          "-target",
+          "8",
+          "-nowarn",
+          "-encoding",
+          "UTF-8",
+          "-d",
+          work,
+          source,
+        ],
+        {
+          timeout: 120_000,
+          maxBuffer: 4 * 1024 * 1024,
+          env: { ...process.env, TMPDIR: tmp },
+        },
+      ),
     );
     // Another process may have won the race; its directory is identical.
     await rename(work, dir).catch(() => undefined);
@@ -175,10 +192,8 @@ async function runJava(
   args: string[],
   timeoutMs: number,
 ): Promise<{ stdout: string; stderr: string; code: number; isolated: boolean }> {
-  const base = sunsetPath(["harness-runs"]);
-  await mkdir(base, { recursive: true });
-  const runDir = await mkdtemp(join(base, "run-"));
-  try {
+  // The run directory (and so java.io.tmpdir) goes away after the run, also after a failure.
+  return withRunDir("harness-runs", async (runDir) => {
     const env = await buildEnv(runDir, side.javaHome);
     const java = join(side.javaHome, "bin", "java");
     const jvmArgs = [
@@ -209,9 +224,13 @@ async function runJava(
       if (typeof e.code !== "number" || typeof e.stdout !== "string") throw error;
       return { stdout: e.stdout, stderr: e.stderr ?? "", code: e.code, isolated };
     }
-  } finally {
-    await rm(runDir, { recursive: true, force: true });
-  }
+  });
+}
+
+/** Throws an `EnvironmentError` when the harness's stderr shows the machine failed. */
+function throwIfEnvironment(what: string, stderr: string): void {
+  const cause = environmentCause(stderr);
+  if (cause !== undefined) throw new EnvironmentError(cause, `${what}: ${cause}`);
 }
 
 /** The last 800 characters of the harness's stderr, redacted. */
@@ -237,6 +256,7 @@ export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS)
       const file = join(dir, `list-${sha256(classes.join("\n")).slice(0, 16)}.txt`);
       await writeFile(file, `${classes.join("\n")}\n`);
       const out = await runJava(side, dir, ["list", file], 120_000);
+      if (out.code !== 0) throwIfEnvironment(`harness list exited ${out.code}`, out.stderr);
       if (out.code !== 0)
         throw new Error(`harness list exited ${out.code}: ${stderrTail(out.stderr)}`);
       return { rows: parseLines<EntryPoint>(out.stdout), isolated: out.isolated };
@@ -259,6 +279,7 @@ export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS)
           60_000 + left * 200 + callLimitMs * 2,
         );
         isolated &&= out.isolated;
+        if (out.code !== 0) throwIfEnvironment(`harness exited ${out.code}`, out.stderr);
         if (out.code === GUARD_EXIT) throw new Error(guardFailure(out.stdout, out.stderr));
         const got = parseLines<Outcome>(out.stdout);
         rows.push(...got);
