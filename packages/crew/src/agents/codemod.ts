@@ -15,15 +15,19 @@ import {
   attr,
   type ChallengeOptions,
   challenge as challengeModule,
+  challengeTestMigration,
   collectReports,
   findTargetDirs,
   type Manifest,
   type MavenResult,
   type MavenRunner,
+  type MigrationSnapshot,
   parseXml,
   readReactor,
   runMaven,
   scanClassVersions,
+  snapshotForMigration,
+  type TestMigrationOptions,
   toPosix,
 } from "@sunset-shift/challenger";
 import {
@@ -77,7 +81,7 @@ export interface RestoredTestFile {
 }
 
 /** `retry`: the machine failed (disk, memory), not the module; the caller may run it again later. */
-export type CodemodState = "codemod-only" | "migrator" | "parked" | "retry";
+export type CodemodState = "codemod-only" | "awaiting_approval" | "migrator" | "parked" | "retry";
 
 export interface CodemodResult {
   /** SHA-256 of the sorted list of changed paths and their new content hashes. */
@@ -117,6 +121,13 @@ export interface CodemodContext {
   env?: Readonly<Record<string, string | undefined>>;
   runner?: MavenRunner;
   challenge?: (manifest: Manifest, dir: string, options: ChallengeOptions) => Promise<Verdict>;
+  /** The Challenger's `test-migration` mode, used when the pack sets `challengeMode`. */
+  challengeTestMigration?: (
+    before: MigrationSnapshot,
+    manifest: Manifest,
+    dir: string,
+    options: TestMigrationOptions,
+  ) => Promise<Verdict>;
   localRepo?: string;
   offline?: boolean;
   /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
@@ -511,6 +522,10 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     const testBytes = new Map<string, Buffer>();
     for (const path of beforeHashes.keys())
       if (isTestPath(path)) testBytes.set(path, await readFile(join(input.dir, path)));
+    // The junit5 pack changes test files: they are compared method by method, not restored.
+    const testMigration = input.pack.challengeMode === "test-migration";
+    const migrationBefore = testMigration ? await snapshotForMigration(input.dir) : undefined;
+    if (testMigration) emit("test_migration_mode", { pack: input.pack.name });
 
     const empty: Residue = {
       compileErrors: [],
@@ -575,12 +590,9 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     // Build output of the steps is not a change; removing it is local and repeatable.
     for (const target of await findTargetDirs(input.dir))
       await rm(target, { recursive: true, force: true });
-    const restored = await restoreTestFiles(
-      input.dir,
-      testBytes,
-      await snapshotTree(input.dir),
-      beforeHashes,
-    );
+    const restored = testMigration
+      ? []
+      : await restoreTestFiles(input.dir, testBytes, await snapshotTree(input.dir), beforeHashes);
     for (const r of restored) emit("test_file_restored", { file: r.file, change: r.change });
 
     const after = await snapshotTree(input.dir);
@@ -665,11 +677,24 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     emit("challenge_started");
     let verdict: Verdict;
     try {
-      verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
-        ...maven,
-        javaHome: jdkHome(jdk, env),
-        emit: (kind, data) => emit(kind, data),
-      });
+      verdict =
+        migrationBefore === undefined
+          ? await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+              ...maven,
+              javaHome: jdkHome(jdk, env),
+              emit: (kind, data) => emit(kind, data),
+            })
+          : await (ctx.challengeTestMigration ?? challengeTestMigration)(
+              migrationBefore,
+              input.manifest,
+              input.dir,
+              {
+                ...maven,
+                ...(ctx.runner === undefined ? {} : { runner: ctx.runner }),
+                javaHome: jdkHome(jdk, env),
+                emit: (kind, data) => emit(kind, data),
+              },
+            );
     } catch (error) {
       const reason = `the Challenger failed: ${redact(errorText(error), env)}`;
       emit("challenge_failed", { reason });
@@ -683,6 +708,13 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     if (machineCheck !== undefined) {
       const reason = `the machine failed during the check ${machineCheck.name}, not the module; retry later: ${redact(machineCheck.detail, env)}`;
       return { ...base, ...machineFailure(reason, { check: machineCheck.name }), verdict };
+    }
+    if (verdict.ok && verdict.requiresApproval === true) {
+      // test-migration mode: never merged without a person's approval.
+      const reason = "no residue and the Challenger passed; a person must approve the merge";
+      emit("approval_required", { reason, patchHash });
+      emit("module_awaiting_approval", { reason, patchHash });
+      return { ...base, state: "awaiting_approval", reason, verdict };
     }
     if (verdict.ok) {
       const reason = "no residue and the Challenger passed";

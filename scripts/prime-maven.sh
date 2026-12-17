@@ -160,4 +160,32 @@ for fixture in "$root"/packages/crew/fixtures/boot27; do
   fi
   rm -rf "$work"
 done
+# The junit5 recipe pack on JDK 17: the OpenRewrite plugin, rewrite-testing-frameworks, JUnit 4
+# and what the recipe adds (JUnit Jupiter from the fixture's junit-bom 5.14.5). These arguments are
+# the command of recipes/junit5/pack.yml; packages/crew/src/recipes/pack.test.ts checks that they
+# match. PIT reads the test class path before and after (JUnit 4, then JUnit 5), so both builds
+# also fetch the dependency plugin's class path, and the JUnit Platform launcher of 5.14.5 is fetched.
+junit5_rewrite=(
+  org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-testing-frameworks:3.44.0
+  -Drewrite.activeRecipes=org.openrewrite.java.testing.junit5.JUnit4to5Migration
+  # As in stepArgs(): the plugin's POM and version cache below SUNSET_HOME. The fixture is on
+  # Java 17, not above the JDK 17 of the step, so the run compiles.
+  "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
+)
+(cd "$home/prime" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:get" -Dartifact=org.junit.platform:junit-platform-launcher:1.14.5 -Dtransitive=true)
+for fixture in "$root"/packages/crew/fixtures/junit4; do
+  rm -rf "$work"
+  cp -R "$fixture" "$work"
+  git init --quiet "$work"
+  (cd "$work" && retry_mvn "$JAVA17_HOME" test)
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:build-classpath" -Dmdep.includeScope=test "-Dmdep.outputFile=$home/prime/classpath.txt")
+  rm -rf "$work"/target
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "${junit5_rewrite[@]}")
+  rm -rf "$work"/target
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:go-offline")
+  (cd "$work" && retry_mvn "$JAVA17_HOME" test)
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:build-classpath" -Dmdep.includeScope=test "-Dmdep.outputFile=$home/prime/classpath.txt")
+  rm -rf "$work" "$home/prime/classpath.txt"
+done
 echo "Maven repository primed at $repo"

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import {
+  assertNoPackOnlyKeys,
   jdkForClassMajor,
   jdkHome,
   loadPack,
@@ -204,6 +205,75 @@ describe("prime-maven.sh", () => {
     expect(script).not.toMatch(/retry_mvn "\$JAVA17_HOME" "\$\{?rewrite\[@\]/);
     expect(script).toContain("maven-dependency-plugin:3.8.1");
     expect(script).toContain(":go-offline");
+  });
+
+  it("runs the junit5 pack's command on JDK 17 on its fixture", async () => {
+    const pack = await loadPack("junit5");
+    const script = await readFile(join(RECIPES_DIR, "..", "scripts", "prime-maven.sh"), "utf8");
+    for (const arg of pack.codemod[0]?.command.slice(1) ?? [])
+      expect(script).toContain(`  ${arg}\n`);
+    expect(script).toContain("packages/crew/fixtures/junit4");
+    expect(script).toContain(`retry_mvn "$JAVA17_HOME" "$\{junit5_rewrite[@]}"`);
+  });
+});
+
+describe("challengeMode", () => {
+  it("the junit5 pack turns on test-migration mode", async () => {
+    const pack = await loadPack("junit5");
+    expect(pack.challengeMode).toBe("test-migration");
+    expect(pack.codemod).toEqual([
+      {
+        id: "junit4-to-junit5",
+        jdk: 17,
+        command: [
+          "mvn",
+          "org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run",
+          "-Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-testing-frameworks:3.44.0",
+          "-Drewrite.activeRecipes=org.openrewrite.java.testing.junit5.JUnit4to5Migration",
+        ],
+      },
+    ]);
+    expect((await loadPack("java17")).challengeMode).toBeUndefined();
+  });
+
+  it("refuses the field in any other pack, with key and line", async () => {
+    const error = await issuesOf(`${GOOD}challengeMode: test-migration\n`);
+    expect(error.issues).toEqual([
+      expect.objectContaining({
+        key: "challengeMode",
+        line: 12,
+        message: expect.stringContaining("only in recipes/junit5/pack.yml"),
+      }),
+    ]);
+    // A copy named junit5 outside recipes/ is not the junit5 pack either.
+    const copy = await issuesOf(
+      `${GOOD.replace("name: demo", "name: junit5")}challengeMode: test-migration\n`,
+      "junit5",
+    );
+    expect(copy.issues.map((i) => i.key)).toEqual(["challengeMode"]);
+    const bad = await issuesOf(`${GOOD}challengeMode: anything\n`);
+    expect(bad.issues[0]?.message).toContain("must be one of test-migration");
+  });
+
+  it("refuses it in .sunset.yml and in its overrides", () => {
+    expect(() =>
+      assertNoPackOnlyKeys(".sunset.yml", "budget: 3\nchallengeMode: test-migration\n"),
+    ).toThrow("line 2: challengeMode: is set only by recipes/junit5/pack.yml");
+    const nested =
+      "modules:\n  - path: core\n    overrides:\n      challengeMode: test-migration\n";
+    const error = (() => {
+      try {
+        assertNoPackOnlyKeys(".sunset.yml", nested);
+        return undefined;
+      } catch (e) {
+        return e as PackError;
+      }
+    })();
+    expect(error?.issues).toEqual([
+      expect.objectContaining({ key: "modules.0.overrides.challengeMode", line: 4 }),
+    ]);
+    expect(() => assertNoPackOnlyKeys(".sunset.yml", "budget: 3\n")).not.toThrow();
+    expect(() => assertNoPackOnlyKeys(".sunset.yml", "a: [\n")).toThrow(PackError);
   });
 });
 
