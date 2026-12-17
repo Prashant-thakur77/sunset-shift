@@ -106,8 +106,15 @@ pnpm test:java                # the Java recipe tests; needs the JDKs and Maven
 
 ## Tools and models used to build it
 
-- Tirion, running Claude models through the Claude API (Claude Opus 5.5 and Claude Sonnet 5.5).
-- SonarQube Cloud and Gitar on every pull request of this repository.
+Almost all of it was built with the hackathon's own tools:
+
+- **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API
+  (Claude Opus 5.5 and Claude Sonnet 5.5).
+- **SonarQube Cloud** checked every pull request against its quality gate.
+- **Gitar** reviewed every pull request.
+- **Omega** and **Future AGI** are the crew's runtime, memory, traces and evaluations.
+
+Claude Code helped with a small part: the UI and UX of the project website.
 
 ## What does not work yet
 
