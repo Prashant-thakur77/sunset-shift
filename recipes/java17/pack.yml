@@ -1,0 +1,25 @@
+# Java 8 (or 11) to Java 17 on Maven. Versions checked by running the command below on
+# packages/challenger/fixtures/java8-module with JDK 8 and Maven 3.9 (see README.md).
+name: java17
+applies: { build: maven, javaBelow: 17 }
+codemod:
+  # OpenRewrite from the command line: the plugin is never added to the project's POM.
+  - id: upgrade-to-java17
+    # JDK 8, not 17: the plugin compiles the project first, and javax.xml.bind (JAXB) does not
+    # exist on JDK 17, so a project that uses it fails there before the recipe runs.
+    jdk: 8
+    command:
+      - mvn
+      - org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+      - -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
+      - -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17
+guide: guide.md
+checks:
+  classMajor: 61
+  forbiddenImports:
+    - java.util.jar.Pack200
+    - sun.misc.BASE64Encoder
+    - sun.misc.BASE64Decoder
+    - com.sun.image.codec.jpeg
+    - jdk.nashorn
+gitar: gitar/
