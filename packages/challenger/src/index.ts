@@ -5,4 +5,5 @@ export * from "./inventory.js";
 export * from "./java-source.js";
 export * from "./manifest.js";
 export * from "./maven.js";
+export * from "./reactor.js";
 export * from "./surefire.js";

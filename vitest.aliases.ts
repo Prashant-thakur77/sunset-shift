@@ -10,4 +10,10 @@ export const workspaceAliases = [
   },
   { find: "@sunset-shift/core", replacement: src("./packages/core/src/index.ts") },
   { find: "@sunset-shift/saga", replacement: src("./packages/saga/src/index.ts") },
+  {
+    find: "@sunset-shift/challenger",
+    replacement: src("./packages/challenger/src/index.ts"),
+  },
+  { find: "@sunset-shift/tools", replacement: src("./packages/tools/src/index.ts") },
+  { find: "@sunset-shift/crew", replacement: src("./packages/crew/src/index.ts") },
 ];
