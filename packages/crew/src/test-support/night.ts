@@ -40,6 +40,11 @@ export const NIGHT_CONFIG = parseNightly(
 
 export const OK_BUDGET: BudgetStatus = { spentUsd: 0, reservedUsd: 0, capUsd: 100, level: "ok" };
 
+export interface FixtureRemote {
+  has(key: string): Promise<boolean>;
+  post(key: string): Promise<void>;
+}
+
 export interface FixtureOptions {
   home: string;
   repos?: readonly string[];
@@ -52,6 +57,20 @@ export interface FixtureOptions {
   clerk?: (epoch: string) => Promise<unknown>;
   /** Runs at the start of every module, before the agents. */
   onModule?: (repo: string) => Promise<void>;
+  /**
+   * A remote other than the default file one (the chaos driver passes the HTTP fake). `has` asks
+   * whether a write with that key is visible; `post` writes it.
+   */
+  remote?: FixtureRemote;
+  /**
+   * Test only: the gateway's `reconcile` step finds nothing, as if the remote could not be asked.
+   * It exists on this fixture alone; no product module, config or environment variable reaches it.
+   */
+  skipReconcile?: boolean;
+  /** Called at every kill point (`start`, `before`, `accepted`, `recorded`) after `killAt`. */
+  at?: (repo: string, point: string) => Promise<void>;
+  /** Called at the start of the migrator step of every module that got past the characterizer. */
+  onCodemod?: (repo: string) => Promise<void>;
   extraModules?: Record<string, { id: string; dependsOn?: string[] }[]>;
 }
 
@@ -74,8 +93,14 @@ export function nightFixture(f: FixtureOptions): { options: NightOptions; deps: 
   const reports = Object.fromEntries(
     repos.map((r) => [r, fakeReport(r, f.extraModules?.[r] ?? [{ id: "core" }])]),
   );
-  const kill = (repo: string, point: string): void => {
+  const kill = async (repo: string, point: string): Promise<void> => {
     if (f.killAt === `${repo}:${point}`) process.kill(process.pid, "SIGKILL");
+    await f.at?.(repo, point);
+  };
+  const remote: FixtureRemote = f.remote ?? {
+    has: async (key) => remoteKeys(f.home).includes(key),
+    post: async (key) =>
+      appendFileSync(join(f.home, "remote.jsonl"), `${JSON.stringify({ key })}\n`),
   };
   const runDir = join(f.home, "runs", EPOCH);
   const options: NightOptions = {
@@ -113,29 +138,32 @@ export function nightFixture(f: FixtureOptions): { options: NightOptions; deps: 
         lessonSource: () => async () => [],
       },
       characterize: async (repo) => {
-        kill(repo.name, "start");
+        await kill(repo.name, "start");
         await f.onModule?.(repo.name);
         if (repo.name === "o/parked") {
           return { state: "stopped", kind: "tests_failed", reason: "red" };
         }
         return captured;
       },
-      codemod: async () => ({
-        patchHash: "patch-1",
-        changedFiles: [],
-        residue: {
-          compileErrors: [],
-          failingTests: [],
-          dependencyConflicts: [],
-          forbiddenImports: [],
-        },
-        restoredTestFiles: [],
-        classMajors: [61],
-        state: "codemod-only",
-        reason: "ok",
-        verdict: { ok: true, checks: [] },
-        environmentRetries: 0,
-      }),
+      codemod: async (input) => {
+        await f.onCodemod?.(input.repo);
+        return {
+          patchHash: "patch-1",
+          changedFiles: [],
+          residue: {
+            compileErrors: [],
+            failingTests: [],
+            dependencyConflicts: [],
+            forbiddenImports: [],
+          },
+          restoredTestFiles: [],
+          classMajors: [61],
+          state: "codemod-only",
+          reason: "ok",
+          verdict: { ok: true, checks: [] },
+          environmentRetries: 0,
+        };
+      },
       gatekeep: async (input) => {
         const key = effectKey({
           repo: input.repo,
@@ -156,16 +184,17 @@ export function nightFixture(f: FixtureOptions): { options: NightOptions; deps: 
             action: "open_pull_request",
             visibilityWindowMs: 50,
             pollIntervalMs: 10,
-            reconcile: async () => (remoteKeys(f.home).includes(key) ? { key } : undefined),
+            reconcile: async () =>
+              f.skipReconcile !== true && (await remote.has(key)) ? { key } : undefined,
             act: async () => {
-              kill(input.repo, "before");
-              appendFileSync(join(f.home, "remote.jsonl"), `${JSON.stringify({ key })}\n`);
-              kill(input.repo, "accepted");
+              await kill(input.repo, "before");
+              await remote.post(key);
+              await kill(input.repo, "accepted");
               return { key };
             },
           },
         );
-        kill(input.repo, "recorded");
+        await kill(input.repo, "recorded");
         return input.repo === "o/refused"
           ? refusedReport([{ reason: "test_count_dropped", evidence: "3 tests fewer" }])
           : mergedReport();

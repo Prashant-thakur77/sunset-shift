@@ -35,6 +35,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       - run: pnpm check:run-logs
+      - name: Chaos soak, ten kills
+        run: scripts/chaos-soak.sh --kills 10 --seed "$GITHUB_RUN_ID"
 
       - name: SonarQube Cloud scan
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
