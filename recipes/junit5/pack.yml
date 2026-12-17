@@ -1,0 +1,28 @@
+# JUnit 4 to JUnit 5 (Jupiter) on Maven, for modules already on Java 17. The only pack that
+# changes test files, so it turns on the Challenger's test-migration mode; every merge needs a
+# person's approval. Checked on packages/crew/fixtures/junit4 with JDK 17 (see README.md).
+name: junit5
+applies: { build: maven, javaBelow: 18 }
+codemod:
+  # OpenRewrite from the command line: the plugin is never added to the project's POM. The recipe
+  # artifact is downloaded and run, never copied (Moderne Source Available License).
+  - id: junit4-to-junit5
+    jdk: 17
+    command:
+      - mvn
+      - org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+      - -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-testing-frameworks:3.44.0
+      - -Drewrite.activeRecipes=org.openrewrite.java.testing.junit5.JUnit4to5Migration
+guide: guide.md
+checks:
+  classMajor: 61
+  forbiddenImports:
+    - org.junit.Test
+    - org.junit.Assert
+    - org.junit.Before
+    - org.junit.After
+    - org.junit.Ignore
+    - org.junit.Rule
+    - org.junit.runner
+gitar: gitar/
+challengeMode: test-migration

@@ -193,6 +193,38 @@ describe("codemod", () => {
     expect(result.state).toBe("codemod-only");
   });
 
+  it("keeps changed test files for the junit5 pack and needs a person's approval", async () => {
+    const dir = await moduleDir();
+    const events: CrewEvent[] = [];
+    const before: string[] = [];
+    let legacyCalled = false;
+    const ctx: CodemodContext = {
+      epoch: "e1",
+      maxEnvironmentRetries: 2,
+      emit: (e) => events.push(e),
+      env: ENV,
+      runner: fakeRunner({ editTests: true }, []),
+      challenge: async () => {
+        legacyCalled = true;
+        return { ok: true, checks: [] };
+      },
+      challengeTestMigration: async (snapshot) => {
+        before.push(...Object.keys(snapshot.testSources));
+        return { ok: true, checks: [], requiresApproval: true };
+      },
+    };
+    const pack = await loadPack("junit5");
+    const result = await codemod({ repo: "o/r", module: "m", dir, pack, manifest }, ctx);
+    expect(legacyCalled).toBe(false);
+    expect(before).toEqual(["src/test/java/a/ATest.java"]);
+    expect(result.restoredTestFiles).toEqual([]);
+    expect(result.changedFiles).toContain("src/test/java/a/ATest.java");
+    expect(result.state).toBe("awaiting_approval");
+    expect(result.verdict).toMatchObject({ requiresApproval: true });
+    expect(kinds(events)).toContain("test_migration_mode");
+    expect(kinds(events)).toContain("approval_required");
+  });
+
   it("parks a module that does not compile once its test files are restored", async () => {
     const { result, events } = await run({
       editTests: true,

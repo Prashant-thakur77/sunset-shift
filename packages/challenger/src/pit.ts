@@ -100,6 +100,7 @@ const percent = (s: { killed: number; total: number }): number =>
 export function comparePit(
   before: PitBaseline | undefined,
   after: PitBaseline,
+  tolerancePoints: number = SCORE_TOLERANCE_POINTS,
 ): { check: Check; refusals: Refusal[] } {
   if (before === undefined || before.status === "not_run")
     return {
@@ -125,7 +126,7 @@ export function comparePit(
   const was = score(before.counts, before.targetClasses, mutators);
   const now = score(after.counts, before.targetClasses, mutators);
   const raw = `killed ${now.killed} of ${now.total} (${percent(now).toFixed(1)}%), was ${was.killed} of ${was.total} (${percent(was).toFixed(1)}%), mutators ${before.mutators}, classes ${before.targetClasses.join(", ")}`;
-  if (percent(now) + SCORE_TOLERANCE_POINTS < percent(was))
+  if (percent(now) + tolerancePoints < percent(was))
     return {
       check: { name: "pit", status: "failed", detail: raw },
       refusals: [{ reason: "mutation_score_dropped", evidence: raw }],
@@ -147,11 +148,15 @@ export function pitJars(repo: string, dependencies: readonly string[]): string[]
     jar(repo, "org.apache.commons", "commons-text", COMMONS_TEXT_VERSION),
     jar(repo, "org.apache.commons", "commons-lang3", COMMONS_LANG3_VERSION),
   );
-  jars.push(jar(repo, "org.pitest", "pitest-junit5-plugin", PIT_JUNIT5_PLUGIN_VERSION));
   const names = dependencies.map((d) => basename(d));
+  const engine = names.find((n) => n.startsWith("junit-platform-engine-"));
+  // A module with JUnit 4 alone has no JUnit Platform: PIT's own JUnit 4 support runs it, and the
+  // JUnit 5 plugin, which needs the Platform, would stop the coverage run. With the Platform (JUnit
+  // 5, and JUnit 4 through the Vintage engine) the plugin runs every test.
+  if (engine === undefined) return jars;
+  jars.push(jar(repo, "org.pitest", "pitest-junit5-plugin", PIT_JUNIT5_PLUGIN_VERSION));
   if (!names.some((n) => n.startsWith("junit-platform-launcher-"))) {
-    const engine = names.find((n) => n.startsWith("junit-platform-engine-"));
-    const version = engine?.slice("junit-platform-engine-".length, -".jar".length);
+    const version = engine.slice("junit-platform-engine-".length, -".jar".length);
     if (version) jars.push(jar(repo, "org.junit.platform", "junit-platform-launcher", version));
   }
   return jars;

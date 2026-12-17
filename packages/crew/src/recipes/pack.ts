@@ -68,7 +68,17 @@ export interface RecipePack {
   checks: { classMajor: number; forbiddenImports: string[] };
   /** Absolute directory of the review instructions copied into the fork, when the pack has one. */
   gitar?: string;
+  /**
+   * `test-migration` turns on the Challenger's mode of that name. Accepted only in
+   * `recipes/junit5/pack.yml`, never from `.sunset.yml` or any other pack.
+   */
+  challengeMode?: ChallengeMode;
 }
+
+export const CHALLENGE_MODES = ["test-migration"] as const;
+export type ChallengeMode = (typeof CHALLENGE_MODES)[number];
+/** The only pack file that may set `challengeMode`. */
+export const CHALLENGE_MODE_PACK = "junit5";
 
 export interface PackIssue {
   /** Dotted key path, for example `codemod.0.command`. */
@@ -102,7 +112,13 @@ function isImportName(text: string): boolean {
   return parts.every((p) => IDENTIFIER.test(p));
 }
 /** Keys that may be absent, by dotted path. */
-const OPTIONAL = new Set(["gitar", "requires", "applies.javaBelow", "applies.javaAtLeast"]);
+const OPTIONAL = new Set([
+  "gitar",
+  "challengeMode",
+  "requires",
+  "applies.javaBelow",
+  "applies.javaAtLeast",
+]);
 const KNOWN_CLASS_MAJORS = new Set(Object.values(JDK_CLASS_MAJOR));
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -112,14 +128,22 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 function validate(
   value: unknown,
   issue: (path: Path, message: string) => void,
-): Omit<RecipePack, "dir" | "guide" | "gitar"> & { guide?: string; gitar?: string } {
+): Omit<RecipePack, "dir" | "guide" | "gitar"> & {
+  guide?: string;
+  gitar?: string;
+  challengeMode?: ChallengeMode;
+} {
   const out = {
     name: "",
     applies: { build: "maven" as const },
     requires: [] as string[],
     codemod: [] as CodemodStep[],
     checks: { classMajor: 0, forbiddenImports: [] as string[] },
-  } as Omit<RecipePack, "dir" | "guide" | "gitar"> & { guide?: string; gitar?: string };
+  } as Omit<RecipePack, "dir" | "guide" | "gitar"> & {
+    guide?: string;
+    gitar?: string;
+    challengeMode?: ChallengeMode;
+  };
   const closed = (obj: Record<string, unknown>, at: Path, keys: readonly string[]): void => {
     for (const key of Object.keys(obj)) {
       if (!keys.includes(key)) issue([...at, key], `unknown key; allowed: ${keys.join(", ")}`);
@@ -145,7 +169,16 @@ function validate(
     issue([], "the file must be a mapping");
     return out;
   }
-  closed(value, [], ["name", "applies", "requires", "codemod", "guide", "checks", "gitar"]);
+  closed(
+    value,
+    [],
+    ["name", "applies", "requires", "codemod", "guide", "checks", "gitar", "challengeMode"],
+  );
+  if ("challengeMode" in value) {
+    if ((CHALLENGE_MODES as readonly unknown[]).includes(value.challengeMode))
+      out.challengeMode = value.challengeMode as ChallengeMode;
+    else issue(["challengeMode"], `must be one of ${CHALLENGE_MODES.join(", ")}`);
+  }
   if (typeof value.name === "string" && NAME.test(value.name)) out.name = value.name;
   else if ("name" in value) issue(["name"], "must be lower case letters, digits and dashes");
 
@@ -273,6 +306,14 @@ export async function loadPackDir(dir: string): Promise<RecipePack> {
     .pop();
   if (pack.name !== "" && dirName !== undefined && pack.name !== dirName)
     issue(["name"], `must match the directory name ${dirName}`);
+  if (
+    pack.challengeMode !== undefined &&
+    resolve(dir) !== resolve(RECIPES_DIR, CHALLENGE_MODE_PACK)
+  )
+    issue(
+      ["challengeMode"],
+      `is accepted only in recipes/${CHALLENGE_MODE_PACK}/${PACK_FILE}, not in pack ${pack.name || dirName || "?"}`,
+    );
   let guideText = "";
   if (pack.guide !== undefined) {
     try {
@@ -301,7 +342,49 @@ export async function loadPackDir(dir: string): Promise<RecipePack> {
     guide: { path: pack.guide ?? "", text: guideText },
     checks: pack.checks,
     ...(gitar === undefined ? {} : { gitar }),
+    ...(pack.challengeMode === undefined ? {} : { challengeMode: pack.challengeMode }),
   };
+}
+
+/** Keys that only a pack file may hold, never a repository's `.sunset.yml` or its overrides. */
+export const PACK_ONLY_KEYS: readonly string[] = ["challengeMode"];
+
+/**
+ * Refuses a `.sunset.yml` (or an override inside it) that tries to set a pack-only key such as
+ * `challengeMode`, at any depth, naming each key and line. The `.sunset.yml` loader calls this
+ * before its own validation, so the Challenger's `test-migration` mode can only come from the
+ * `junit5` pack.
+ */
+export function assertNoPackOnlyKeys(file: string, text: string): void {
+  const yaml = parseLocatedYaml(text);
+  if (yaml.problems.length > 0) {
+    throw new PackError(
+      file,
+      yaml.problems.map((p) => ({ key: "(syntax)", line: p.line, message: p.message })),
+    );
+  }
+  const issues: PackIssue[] = [];
+  const visit = (value: unknown, path: Path): void => {
+    if (Array.isArray(value)) {
+      value.forEach((v: unknown, i) => {
+        visit(v, [...path, i]);
+      });
+      return;
+    }
+    if (!isRecord(value)) return;
+    for (const [key, child] of Object.entries(value)) {
+      const at = [...path, key];
+      if (PACK_ONLY_KEYS.includes(key))
+        issues.push({
+          key: at.join("."),
+          line: yaml.lineOf(at),
+          message: `is set only by recipes/${CHALLENGE_MODE_PACK}/${PACK_FILE}, never by ${file}`,
+        });
+      visit(child, at);
+    }
+  };
+  visit(yaml.value, []);
+  if (issues.length > 0) throw new PackError(file, issues);
 }
 
 /** Loads `recipes/<name>`. */

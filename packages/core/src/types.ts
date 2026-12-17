@@ -42,6 +42,8 @@ export const REFUSAL_REASONS = [
   "gitar_blocking",
   "release_gate_failed",
   "prompt_injection",
+  "production_file_changed",
+  "test_migration_mismatch",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 
@@ -76,9 +78,21 @@ export type ChallengeMode = "test-migration";
  */
 export const TEST_MIGRATION_MARKER = "sunset-shift:test-migration";
 
+/**
+ * `mode` is set when the Challenger ran in a non-default mode; the Gatekeeper refuses a verdict
+ * whose `mode` differs from the pack's `challengeMode`. `requiresApproval` is set by the
+ * `test-migration` mode: even a passing verdict may merge only after a person approves it. Every
+ * `test-migration` verdict carries both `mode: "test-migration"` and `requiresApproval: true`.
+ */
 export type Verdict =
-  | { ok: true; checks: Check[]; mode?: ChallengeMode }
-  | { ok: false; refusals: Refusal[]; checks: Check[]; mode?: ChallengeMode };
+  | { ok: true; checks: Check[]; mode?: ChallengeMode; requiresApproval?: true }
+  | {
+      ok: false;
+      refusals: Refusal[];
+      checks: Check[];
+      mode?: ChallengeMode;
+      requiresApproval?: true;
+    };
 
 export const AGENT_NAMES = [
   "controller",
