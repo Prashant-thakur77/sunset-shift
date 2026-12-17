@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, statSync } from "node:fs";
+import { chmodSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -44,6 +44,16 @@ describe("ensureStoreKey", () => {
     expect(Buffer.from(first.OMEGA_STORE_KEY ?? "", "base64")).toHaveLength(32);
     expect(statSync(storeKeyFile(first)).mode & 0o777).toBe(0o600);
     expect(approvalStorePath(first)).toBe(join(home, "approvals", "permissions.json"));
+  });
+
+  it("publishes a complete key and leaves no temporary file", () => {
+    const home = scratchDir("key");
+    const env: Record<string, string | undefined> = { SUNSET_HOME: home };
+    ensureStoreKey(env);
+    expect(readFileSync(storeKeyFile(env), "utf8").trim()).toBe(env.OMEGA_STORE_KEY);
+    expect(readdirSync(home).filter((name) => name.startsWith("omega-store.key"))).toEqual([
+      "omega-store.key",
+    ]);
   });
 
   it("refuses a key file others can read, without naming the key", () => {

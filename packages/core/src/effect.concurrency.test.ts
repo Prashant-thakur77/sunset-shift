@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { compareCodeUnits } from "./compare.js";
 import { effectKey } from "./effect.js";
 import {
   type Exit,
@@ -45,7 +46,10 @@ describe.concurrent("two processes calling effect() with one key", () => {
       waitExit(spawnTs("effect-child.ts", args("same-moment", startAt, "normal"))),
     ]);
     expect([a.code, b.code], `${a.stderr}${b.stderr}`).toEqual([0, 0]);
-    expect([sourceOf(a), sourceOf(b)].sort()).toEqual(["ledger", "performed"]);
+    expect([sourceOf(a), sourceOf(b)].map(String).sort(compareCodeUnits)).toEqual([
+      "ledger",
+      "performed",
+    ]);
     expect(remote.posts(keyOf("same-moment"))).toBe(1);
   }, 30_000);
 

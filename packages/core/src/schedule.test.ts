@@ -130,6 +130,57 @@ describe("two ticks for one night", () => {
   }, 120_000);
 });
 
+describe("omega call limits", () => {
+  // A fake omega: `FAKE_MODE` picks which call is slow or which output is huge.
+  const fake = `
+import { readFileSync } from "node:fs";
+const mode = process.env.FAKE_MODE;
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+if (process.argv[2] === "durable-task") {
+  if (mode === "slow-due") sleep(3000);
+  process.stdout.write(JSON.stringify({ receipt: { records: [{ dueReason: "due", nextEpochId: "e1" }], counts: { due: 1, queued: 1, alreadyQueued: 0 } } }));
+} else {
+  if (mode === "slow-drain") sleep(1500);
+  const schedule = JSON.parse(readFileSync("${SCHEDULE_FILE}", "utf8"));
+  const run = { status: "succeeded", metadata: { durableTaskScheduleId: schedule.scheduleId, durableTaskEpochId: "e1", durableTaskScheduleDueState: { nextRunAt: "2026-09-23T22:00:00.000Z" } } };
+  const pad = mode === "big-drain" ? "x".repeat(2.5 * 1024 * 1024) : "";
+  process.stdout.write(JSON.stringify({ pad, worker: { runs: [run] } }));
+}
+`;
+
+  function fakeTick(name: string, mode: string, extra: { commandTimeoutMs?: number } = {}) {
+    const { dir, home } = project(name);
+    const script = join(dir, "fake-omega.mjs");
+    writeFileSync(script, fake);
+    return () =>
+      tick({
+        dir,
+        home,
+        night,
+        now: new Date("2026-09-22T22:05:00Z"),
+        command: { command: process.execPath, args: [script] },
+        env: { ...process.env, FAKE_MODE: mode },
+        ...extra,
+      });
+  }
+
+  it("gives the drain no timeout by default, while the other calls keep theirs", () => {
+    const result = fakeTick("limits-drain", "slow-drain", { commandTimeoutMs: 300 })();
+    expect(result).toMatchObject({ status: "ran", exitCode: 0, runs: [{ status: "succeeded" }] });
+    expect(fakeTick("limits-due", "slow-due", { commandTimeoutMs: 300 })).toThrow("ETIMEDOUT");
+  });
+
+  it("reads a drain that prints more than 2 MiB of JSON completely", () => {
+    const result = fakeTick("limits-big", "big-drain")();
+    expect(result).toMatchObject({
+      status: "ran",
+      exitCode: 0,
+      lastRunAt: "2026-09-23T22:00:00.000Z",
+      runs: [{ epochId: "e1", status: "succeeded" }],
+    });
+  });
+});
+
 describe("tickMain", () => {
   it("prints usage for missing arguments", async () => {
     const lines: string[] = [];

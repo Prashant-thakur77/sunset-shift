@@ -72,7 +72,10 @@ export function runOmega(args: readonly string[], options: OmegaRunOptions): Ome
     cwd: options.cwd,
     env: omegaEnv(options.env ?? process.env, options.home),
     encoding: "utf8",
+    // 120 s suits the short commands; the worker drain passes its own limit (0 = none).
     timeout: options.timeoutMs ?? 120_000,
+    // A worker report over 10 runs can pass the 1 MiB default; 64 MiB bounds memory yet fits any report.
+    maxBuffer: 64 * 1024 * 1024,
   });
   if (run.error !== undefined) {
     throw new Error(`omega ${args[0] ?? ""} could not start: ${run.error.message}`);

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { compareCodeUnits } from "./compare.js";
 import { holderAlive, processStart } from "./effect.js";
 import { epochDate, type NightWindow, nightStart } from "./night.js";
 import { type OmegaCommand, runOmega } from "./omega.js";
@@ -127,6 +128,10 @@ export interface TickOptions {
   now?: Date;
   env?: EnvSource;
   command?: OmegaCommand;
+  /** Time limit for the worker drain in ms; 0 means none (the epoch lease bounds the run). */
+  workerTimeoutMs?: number;
+  /** Time limit in ms for every other omega call; omitted means the runner's own 120 s default. */
+  commandTimeoutMs?: number;
   /** Called after the epoch is queued and before it is drained. */
   afterQueue?: () => void;
 }
@@ -197,10 +202,13 @@ export function tick(options: TickOptions): TickResult {
 }
 
 function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
-  const omega = (args: string[]) =>
+  const omega = (args: string[], timeoutMs?: number) =>
     runOmega(args, {
       cwd: options.dir,
       home: options.home,
+      ...((timeoutMs ?? options.commandTimeoutMs) !== undefined
+        ? { timeoutMs: (timeoutMs ?? options.commandTimeoutMs) as number }
+        : {}),
       ...(options.env !== undefined ? { env: options.env } : {}),
       ...(options.command !== undefined ? { command: options.command } : {}),
     });
@@ -226,7 +234,10 @@ function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
   const records = receipt?.records ?? [];
   options.afterQueue?.();
 
-  const drained = omega(["worker", "--run-store", RUN_STORE, "--max-runs", "10", "--json"]);
+  const drained = omega(
+    ["worker", "--run-store", RUN_STORE, "--max-runs", "10", "--json"],
+    options.workerTimeoutMs ?? 0,
+  );
   if (drained.json === undefined) {
     throw new Error(`omega worker exited ${drained.status}: ${drained.stderr.trim()}`);
   }
@@ -238,7 +249,7 @@ function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
     .filter((run) => run.status === "succeeded")
     .map((run) => run.metadata?.durableTaskScheduleDueState?.nextRunAt)
     .filter((at): at is string => at !== undefined)
-    .sort()
+    .sort(compareCodeUnits)
     .at(-1);
   if (ranUntil !== undefined && ranUntil > (rest.lastRunAt ?? "")) {
     writeFileSync(

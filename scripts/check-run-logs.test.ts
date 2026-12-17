@@ -1,8 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { compareCodeUnits } from "../packages/core/src/compare.js";
 import { sunsetPath } from "../packages/core/src/paths.js";
-import { compareCodeUnits, findJournalWarnings, JOURNAL_WARNING, main } from "./check-run-logs.js";
+import { findJournalWarnings, JOURNAL_WARNING, main } from "./check-run-logs.js";
 
 let dir: string;
 

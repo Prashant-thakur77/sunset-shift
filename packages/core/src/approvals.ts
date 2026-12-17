@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
   FilePermissionStore,
@@ -9,6 +9,7 @@ import {
   type PermissionRequestRecord,
   type PermissionRequestStatus,
 } from "@future-agi/omega-core";
+import { compareCodeUnits } from "./compare.js";
 import { sunsetPath } from "./paths.js";
 import type { AgentName, JsonObject } from "./types.js";
 
@@ -29,11 +30,17 @@ export function ensureStoreKey(env: MutableEnv = process.env): "env" | "file" | 
   const file = storeKeyFile(env);
   let source: "file" | "created" = "file";
   mkdirSync(dirname(file), { recursive: true });
+  // Write the whole key to a private temporary file, then link it into place: the link is an atomic
+  // exclusive create, so a reader never sees a partly written key.
+  const tmp = `${file}.${process.pid}.${randomUUID()}`;
+  writeFileSync(tmp, `${randomBytes(32).toString("base64")}\n`, { flag: "wx", mode: 0o600 });
   try {
-    writeFileSync(file, `${randomBytes(32).toString("base64")}\n`, { flag: "wx", mode: 0o600 });
+    linkSync(tmp, file);
     source = "created";
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+  } finally {
+    unlinkSync(tmp);
   }
   if ((statSync(file).mode & 0o077) !== 0) {
     throw new Error(`OMEGA_STORE_KEY file ${file} must have mode 0600`);
@@ -96,7 +103,7 @@ export async function requestApproval(
     reason: input.reason,
     risk: "high",
     arguments: input.arguments,
-    argumentKeys: Object.keys(input.arguments).sort(),
+    argumentKeys: Object.keys(input.arguments).sort(compareCodeUnits),
     permissions: [
       {
         id: `sunset.${input.action}`,

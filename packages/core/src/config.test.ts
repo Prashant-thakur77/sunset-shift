@@ -1,13 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { compareCodeUnits as byCodeUnit } from "./compare.js";
 import { ConfigError, loadConfig, parseBudget, parseNightly, parseRoster } from "./config.js";
 import { sunsetPath } from "./paths.js";
-
-const byCodeUnit = (a: string, b: string): number => {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
-};
 
 const budget = { nightUsd: 25, repoUsd: 5 };
 const nightly = {
