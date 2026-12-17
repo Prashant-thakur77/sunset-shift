@@ -597,6 +597,24 @@ describe("real runners and defaults", () => {
     expect(errBig).toMatchObject({ exitCode: null, overflow: true });
   });
 
+  it("counts bytes and keeps a multibyte character split over two chunks whole", async () => {
+    const bin = join(dir, "bin-utf8");
+    await mkdir(bin, { recursive: true });
+    const script = join(bin, "split");
+    // "é" is two bytes (0xC3 0xA9), written one byte at a time with a pause between.
+    await writeFile(
+      script,
+      "#!/bin/sh\nprintf '\\303'\nsleep 0.3\nprintf '\\251'\nsleep 0.3\nprintf '\\303'\nsleep 0.3\nprintf '\\251'\n",
+    );
+    await chmod(script, 0o755);
+    const whole = await runCommand(script, [], { timeoutMs: 5000, maxOutputBytes: 4 });
+    expect(whole).toMatchObject({ exitCode: 0, stdout: "éé" });
+    expect(whole.overflow).toBeUndefined();
+    // 4 bytes but only 2 characters: a string-length count would not stop this.
+    const tight = await runCommand(script, [], { timeoutMs: 5000, maxOutputBytes: 3 });
+    expect(tight).toMatchObject({ exitCode: null, overflow: true });
+  });
+
   it("goes through the whole script path with fake tools on PATH", async () => {
     const bin = join(dir, "bin2");
     await mkdir(bin, { recursive: true });

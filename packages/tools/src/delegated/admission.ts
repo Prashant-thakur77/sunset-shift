@@ -157,6 +157,57 @@ export function savedAdmission(
   };
 }
 
+interface AttemptState {
+  /** Attempt number of each identity, the last one started. */
+  attempts: Record<string, number>;
+  /** The identities whose last attempt has settled. */
+  settled: string[];
+}
+
+function attemptFile(omegaDir: string): string {
+  return join(omegaDir, "tirion-admission-attempts.json");
+}
+
+function readAttempts(file: string): AttemptState {
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<AttemptState>;
+    const attempts: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed.attempts ?? {})) {
+      if (typeof value === "number" && Number.isInteger(value) && value > 0) attempts[key] = value;
+    }
+    const settled = Array.isArray(parsed.settled)
+      ? parsed.settled.filter((s): s is string => typeof s === "string")
+      : [];
+    return { attempts, settled };
+  } catch {
+    return { attempts: {}, settled: [] };
+  }
+}
+
+/**
+ * The attempt number of this admission. An attempt that was started and never settled (a crash
+ * between the reservation and the end of the trial) is taken again, so its reservation is reused;
+ * otherwise the next number is written before anything is reserved.
+ */
+function beginAttempt(omegaDir: string, identity: string): number {
+  const file = attemptFile(omegaDir);
+  const state = readAttempts(file);
+  const last = state.attempts[identity] ?? 0;
+  if (last > 0 && !state.settled.includes(identity)) return last;
+  const next = last + 1;
+  state.attempts[identity] = next;
+  state.settled = state.settled.filter((s) => s !== identity);
+  writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
+  return next;
+}
+
+function endAttempt(omegaDir: string, identity: string): void {
+  const file = attemptFile(omegaDir);
+  const state = readAttempts(file);
+  if (!state.settled.includes(identity)) state.settled.push(identity);
+  writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
+}
+
 /** Reads the trial's cost from the sessions the CLI saved since `since`; `undefined` when none. */
 async function trialCostUsd(omegaDir: string, since: string): Promise<number | undefined> {
   const file = join(omegaDir, ".omega", "subagent-sessions.json");
@@ -233,7 +284,7 @@ export async function admitTirion(
     passEnv[name] = value;
   }
 
-  const reservationKey = `admission:${identity}`;
+  const reservationKey = `admission:${identity}#${beginAttempt(stores.dir, identity)}`;
   const reservation = await options.budget.reserve(reservationKey, options.scope, options.maxUsd);
   if ("refused" in reservation) {
     emit("budget_refused", { reason: reservation.refused });
@@ -277,6 +328,7 @@ export async function admitTirion(
   } catch (error) {
     const message = redact(error instanceof Error ? error.message : String(error));
     await options.budget.settle(reservationKey, options.maxUsd, { estimated: true });
+    endAttempt(stores.dir, identity);
     emit("failed", { message, costUsd: options.maxUsd, costEstimated: true });
     throw new AdmissionError(`admission trial failed: ${message}`, []);
   }
@@ -284,6 +336,7 @@ export async function admitTirion(
   const cost = await trialCostUsd(stores.dir, since);
   const costUsd = cost ?? options.maxUsd;
   await options.budget.settle(reservationKey, costUsd, { estimated: cost === undefined });
+  endAttempt(stores.dir, identity);
   emit("settled", { costUsd, costEstimated: cost === undefined });
 
   let kit: OmegaCodeWorkerAdapterKitResult;

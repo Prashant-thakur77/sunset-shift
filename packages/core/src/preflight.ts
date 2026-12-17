@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath } from "node:url";
 import { budgetDir, nightSpentUsd } from "./budget.js";
 import {
@@ -652,6 +653,11 @@ export const runCommand: CommandRunner = (file, args, options) =>
   new Promise((resolvePromise) => {
     let stdout = "";
     let stderr = "";
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    // A decoder keeps a multibyte character that is split over two chunks whole.
+    const outDecoder = new StringDecoder("utf8");
+    const errDecoder = new StringDecoder("utf8");
     let timedOut = false;
     let overflow = false;
     let settled = false;
@@ -659,6 +665,8 @@ export const runCommand: CommandRunner = (file, args, options) =>
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      stdout += outDecoder.end();
+      stderr += errDecoder.end();
       resolvePromise({ exitCode, stdout, stderr, timedOut, ...(overflow ? { overflow } : {}) });
     };
     const limit = options.maxOutputBytes ?? Number.POSITIVE_INFINITY;
@@ -687,8 +695,9 @@ export const runCommand: CommandRunner = (file, args, options) =>
       finish(null);
     };
     child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString("utf8");
-      if (stdout.length > limit) {
+      stdoutBytes += chunk.length;
+      stdout += outDecoder.write(chunk);
+      if (stdoutBytes > limit) {
         overflowed();
         return;
       }
@@ -698,8 +707,9 @@ export const runCommand: CommandRunner = (file, args, options) =>
       }
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
-      if (stderr.length > limit) overflowed();
+      stderrBytes += chunk.length;
+      stderr += errDecoder.write(chunk);
+      if (stderrBytes > limit) overflowed();
     });
     child.on("error", () => finish(null));
     child.on("close", (code) => finish(code));

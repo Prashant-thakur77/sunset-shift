@@ -135,6 +135,44 @@ describe("admitTirion with the real omega CLI", {
     }
   });
 
+  it("reserves again for a second admission with the same identity and is refused when the caps are used", async () => {
+    const { ctx, budget, options } = await setup(3);
+    try {
+      // Not ready, so the kit is never reused and the second call runs a new trial.
+      await admitTirion(ctx, { ...options, maxUsd: 6 });
+      expect(budget.status().spentUsd).toBeCloseTo(6);
+      await expect(admitTirion(ctx, { ...options, maxUsd: 6 })).rejects.toThrow(
+        "refused by the budget",
+      );
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("does not reserve twice after a crash between the reservation and the trial", async () => {
+    const { ctx, budget, options } = await setup(0);
+    try {
+      const identity = admissionIdentity({
+        tirionVersion: options.tirionVersion,
+        promptTemplate: options.promptTemplate,
+        profileArgs: tirionAdmissionArgs(options.timeoutS),
+      });
+      const dir = omegaStores(ctx).dir;
+      mkdirSync(dir, { recursive: true });
+      // The state a crashed run left: attempt 1 started and reserved, never settled.
+      writeFileSync(
+        join(dir, "tirion-admission-attempts.json"),
+        JSON.stringify({ attempts: { [identity]: 1 }, settled: [] }),
+      );
+      const held = await budget.reserve(`admission:${identity}#1`, options.scope, 1);
+      expect("refused" in held).toBe(false);
+      await admitTirion(ctx, options);
+      expect(budget.status().spentUsd).toBeCloseTo(1);
+    } finally {
+      budget.close();
+    }
+  });
+
   it("takes a trial patch from admission to consolidated", async () => {
     const result = await runAdmitTrial({
       base: scratchDir("admit-trial"),
