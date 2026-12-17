@@ -21,12 +21,19 @@ import {
 
 /** A made-up value, built at run time so no scanner mistakes it for a real token. */
 const FAKE_TOKEN = ["fake", "token", "value", "0000"].join("-");
-const ENV = { JAVA8_HOME: "/jdk8", JAVA17_HOME: "/jdk17", GITHUB_TOKEN: FAKE_TOKEN };
+/** A SUNSET_HOME of the tests' own; every module directory is made below its `worktrees`. */
+const TEST_HOME = sunsetPath(["tests", "codemod-home"]);
+const ENV = {
+  JAVA8_HOME: "/jdk8",
+  JAVA17_HOME: "/jdk17",
+  GITHUB_TOKEN: FAKE_TOKEN,
+  SUNSET_HOME: TEST_HOME,
+};
 const manifest = {} as unknown as Manifest;
 const clean = (text: string) => ({ untrusted: true as const, text });
 
 async function moduleDir(): Promise<string> {
-  const base = sunsetPath(["tests", "codemod"]);
+  const base = join(TEST_HOME, "worktrees", "codemod");
   await mkdir(base, { recursive: true });
   const dir = join(await mkdtemp(join(base, "module ")), "java8 module");
   await mkdir(join(dir, "src", "main", "java", "a"), { recursive: true });
@@ -284,9 +291,30 @@ describe("codemod", () => {
 
   it("gives a worktree without a .git of its own one, and leaves an existing one", async () => {
     const dir = await moduleDir();
-    expect(await ensureOwnGitRoot(dir)).toBe(true);
+    expect(await ensureOwnGitRoot(dir, ENV)).toBe(true);
     expect((await stat(join(dir, ".git"))).isDirectory()).toBe(true);
-    expect(await ensureOwnGitRoot(dir)).toBe(false);
+    expect(await ensureOwnGitRoot(dir, ENV)).toBe(false);
+  });
+
+  it("touches nothing and parks when the directory is outside SUNSET_HOME", async () => {
+    const outside = join(await mkdtemp(join(sunsetPath(["tests"]), "outside ")), "module");
+    await mkdir(join(outside, "src", "main"), { recursive: true });
+    await writeFile(join(outside, "pom.xml"), "<source>1.8</source>\n");
+    const events: CrewEvent[] = [];
+    const calls: MavenOptions[] = [];
+    const result = await codemod(
+      { repo: "o/r", module: "m", dir: outside, pack: await loadPack("java17"), manifest },
+      { epoch: "e1", emit: (e) => events.push(e), env: ENV, runner: fakeRunner({}, calls) },
+    );
+    expect(result.state).toBe("parked");
+    expect(result.reason).toContain("not below SUNSET_HOME");
+    expect(result.changedFiles).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(kinds(events)).toEqual(["codemod_started", "module_parked"]);
+    expect(await readFile(join(outside, "pom.xml"), "utf8")).toBe("<source>1.8</source>\n");
+    await expect(stat(join(outside, ".git"))).rejects.toThrow();
+    await expect(ensureOwnGitRoot(outside, ENV)).rejects.toThrow(/not below/);
+    await expect(stat(join(outside, ".git"))).rejects.toThrow();
   });
 
   it("keeps an unexplained build failure and a build that cannot start", async () => {
@@ -323,19 +351,25 @@ describe("codemod", () => {
     expect(kinds(events)).toContain("challenge_failed");
   });
 
-  it("emits codemod_failed and throws when a JDK is not set", async () => {
+  it("emits codemod_failed and throws when the directory cannot be read", async () => {
     const events: CrewEvent[] = [];
     const dir = await moduleDir();
+    await writeFile(join(dir, "plain-file"), "x");
     await expect(
       codemod(
         {
           repo: "o/r",
           module: "m",
-          dir: join(dir, "missing"),
+          dir: join(dir, "plain-file"),
           pack: await loadPack("java17"),
           manifest,
         },
-        { epoch: "e1", emit: (e) => events.push(e), env: {}, runner: fakeRunner({}, []) },
+        {
+          epoch: "e1",
+          emit: (e) => events.push(e),
+          env: { SUNSET_HOME: TEST_HOME },
+          runner: fakeRunner({}, []),
+        },
       ),
     ).rejects.toThrow();
     expect(kinds(events)).toEqual(["codemod_started", "codemod_failed"]);
@@ -351,7 +385,12 @@ describe("codemod", () => {
         pack: await loadPack("java17"),
         manifest,
       },
-      { epoch: "e1", emit: (e) => events.push(e), env: {}, runner: fakeRunner({}, []) },
+      {
+        epoch: "e1",
+        emit: (e) => events.push(e),
+        env: { SUNSET_HOME: TEST_HOME },
+        runner: fakeRunner({}, []),
+      },
     );
     expect(result.state).toBe("parked");
     expect(result.reason).toContain("JAVA8_HOME is not set");

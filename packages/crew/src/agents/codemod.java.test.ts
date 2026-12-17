@@ -24,7 +24,7 @@ const env = (name: string): string => {
 };
 
 async function copy(fixture: string, prefix: string): Promise<string> {
-  const base = sunsetPath(["tests", "codemod java"]);
+  const base = sunsetPath(["worktrees", "tests", "codemod java"]);
   await mkdir(base, { recursive: true });
   const dir = join(await mkdtemp(join(base, `${prefix} `)), "java8 module");
   await cp(fixture, dir, { recursive: true });

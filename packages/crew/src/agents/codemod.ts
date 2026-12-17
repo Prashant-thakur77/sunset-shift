@@ -27,8 +27,10 @@ import {
   toPosix,
 } from "@sunset-shift/challenger";
 import {
+  assertWorktreeInHome,
   type CrewEvent,
   compareCodeUnits,
+  type EnvSource,
   redact,
   sunsetPath,
   type Verdict,
@@ -357,7 +359,11 @@ const gitRunner = createGitRunner({
  * nothing, with a successful exit. A repository of its own in the worktree stops the walk. Returns
  * true when one was created.
  */
-export async function ensureOwnGitRoot(dir: string): Promise<boolean> {
+export async function ensureOwnGitRoot(
+  dir: string,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  assertWorktreeInHome(dir, env);
   try {
     await stat(join(dir, ".git"));
     return false;
@@ -387,11 +393,11 @@ const REWRITE_PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:";
  */
 export function stepArgs(
   command: readonly string[],
-  context: { jdk: number; javaLevel?: number | undefined } = { jdk: Number.POSITIVE_INFINITY },
+  context?: { jdk: number; javaLevel?: number | undefined },
 ): string[] {
   const args = command.slice(1);
   if (!args.some((a) => a.startsWith(REWRITE_PLUGIN))) return args;
-  const migrated = context.javaLevel !== undefined && context.javaLevel > context.jdk;
+  const migrated = context?.javaLevel !== undefined && context.javaLevel > context.jdk;
   return [
     ...args,
     `-Drewrite.pomCacheDirectory=${sunsetPath(["rewrite-cache"])}`,
@@ -442,6 +448,26 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
   };
   emit("codemod_started", { pack: input.pack.name, steps: input.pack.codemod.length });
   try {
+    assertWorktreeInHome(input.dir, env);
+  } catch (error) {
+    const reason = redact(errorText(error), env);
+    emit("module_parked", { reason });
+    return {
+      patchHash: patchHashOf([], new Map()),
+      changedFiles: [],
+      residue: {
+        compileErrors: [],
+        failingTests: [],
+        dependencyConflicts: [],
+        forbiddenImports: [],
+      },
+      restoredTestFiles: [],
+      classMajors: [],
+      state: "parked",
+      reason,
+    };
+  }
+  try {
     const beforeHashes = await snapshotTree(input.dir);
     const testBytes = new Map<string, Buffer>();
     for (const path of beforeHashes.keys())
@@ -453,7 +479,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       dependencyConflicts: [],
       forbiddenImports: [],
     };
-    if (await ensureOwnGitRoot(input.dir)) emit("worktree_git_initialised", { dir: input.dir });
+    if (await ensureOwnGitRoot(input.dir, env))
+      emit("worktree_git_initialised", { dir: input.dir });
     for (const step of input.pack.codemod) {
       const javaLevel = await moduleJavaLevel(input.dir);
       emit("codemod_step_started", { step: step.id, jdk: step.jdk });
