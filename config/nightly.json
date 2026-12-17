@@ -6,5 +6,7 @@
   "maxAttemptsPerModule": 3,
   "maxEnvironmentRetries": 2,
   "parallelModules": 1,
+  "autonomyK": 5,
+  "firstMergeNeedsApproval": true,
   "minLineCoverage": 0.4
 }

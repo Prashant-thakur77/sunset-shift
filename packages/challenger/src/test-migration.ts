@@ -14,11 +14,14 @@
  *   reports, so a parameterized test keeps its count of cases;
  * - the PIT score does not drop at all (see `TEST_MIGRATION_PIT_TOLERANCE`).
  *
- * Every verdict of this mode carries `requiresApproval: true`.
+ * Every verdict of this mode carries `mode: "test-migration"`, so the Gatekeeper accepts it for a
+ * pack whose `challengeMode` is the same, and `requiresApproval: true`, so the crew parks the
+ * module as `awaiting_approval`.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import {
+  type ChallengeMode,
   type Check,
   compareCodeUnits,
   type Refusal,
@@ -48,7 +51,7 @@ import {
 } from "./surefire.js";
 import { prepareWorkCopy } from "./workcopy.js";
 
-export const TEST_MIGRATION_MODE = "test-migration";
+export const TEST_MIGRATION_MODE: ChallengeMode = "test-migration";
 /** The only pack that may turn the mode on. */
 export const TEST_MIGRATION_PACK = "junit5";
 /**
@@ -687,8 +690,8 @@ export function evaluateTestMigration(
     refusals.push(...pit.refusals);
   }
   return refusals.length === 0
-    ? { ok: true, checks, requiresApproval: true }
-    : { ok: false, refusals, checks, requiresApproval: true };
+    ? { ok: true, checks, mode: TEST_MIGRATION_MODE, requiresApproval: true }
+    : { ok: false, refusals, checks, mode: TEST_MIGRATION_MODE, requiresApproval: true };
 }
 
 export interface TestMigrationOptions {

@@ -68,13 +68,31 @@ export interface Check {
   cause?: "environment";
 }
 
+/** The Challenger's mode when it is not the default one (task 021). */
+export type ChallengeMode = "test-migration";
+
 /**
- * `requiresApproval` is set by the Challenger's `test-migration` mode: even a passing verdict may
- * merge only after a person approves it.
+ * The marker the Gatekeeper writes into a pull request body (as an HTML comment) when the
+ * Challenger's verdict ran in `test-migration` mode. `target-templates/.gitar/rules/no-test-edits.md`
+ * names it.
+ */
+export const TEST_MIGRATION_MARKER = "sunset-shift:test-migration";
+
+/**
+ * `mode` is set when the Challenger ran in a non-default mode; the Gatekeeper refuses a verdict
+ * whose `mode` differs from the pack's `challengeMode`. `requiresApproval` is set by the
+ * `test-migration` mode: even a passing verdict may merge only after a person approves it. Every
+ * `test-migration` verdict carries both `mode: "test-migration"` and `requiresApproval: true`.
  */
 export type Verdict =
-  | { ok: true; checks: Check[]; requiresApproval?: true }
-  | { ok: false; refusals: Refusal[]; checks: Check[]; requiresApproval?: true };
+  | { ok: true; checks: Check[]; mode?: ChallengeMode; requiresApproval?: true }
+  | {
+      ok: false;
+      refusals: Refusal[];
+      checks: Check[];
+      mode?: ChallengeMode;
+      requiresApproval?: true;
+    };
 
 export const AGENT_NAMES = [
   "controller",

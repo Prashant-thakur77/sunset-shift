@@ -8,6 +8,7 @@ export const CONFIG_FILES = {
   budget: "budget.json",
   roster: "roster.yml",
   nightly: "nightly.json",
+  gates: "gates.json",
 } as const;
 
 export interface ConfigIssue {
@@ -95,9 +96,87 @@ const nightlySchema = z.strictObject({
   /** Times a module may be put back with `retry` because the machine failed, per night. */
   maxEnvironmentRetries: z.number().int().nonnegative(),
   parallelModules: z.number().int().positive(),
+  /** Passes in a row without a refusal after which a pack step runs without approval. Default 5. */
+  autonomyK: z.number().int().positive().optional(),
+  /** Whether the first merge in a repository always needs approval. Default true. */
+  firstMergeNeedsApproval: z.boolean().optional(),
   /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
   minLineCoverage: z.number().min(0).max(1).default(0.4),
 });
+
+export const GATE_CHECKS = ["challenger", "sonar", "gitar", "release_gate", "vortex"] as const;
+export type GateCheckName = (typeof GATE_CHECKS)[number];
+export const GITAR_KINDS = ["Bug", "Security", "Edge Case", "Performance", "Quality"] as const;
+export const GITAR_VERDICTS = [
+  "Approved",
+  "Approved with suggestions",
+  "Changes requested",
+] as const;
+
+const minutes = z
+  .number()
+  .positive()
+  .max(24 * 60);
+
+const gatesSchema = z.strictObject({
+  /** Checks a merge needs; a check not listed may still run and is reported. */
+  requiredChecks: z.array(z.enum(GATE_CHECKS)).min(1),
+  gitar: z.strictObject({
+    blockingVerdicts: z.array(z.enum(GITAR_VERDICTS)),
+    /** Open findings of these kinds block. */
+    blockingKinds: z.array(z.enum(GITAR_KINDS)),
+    /** Whether a broken rule (a `❌` line) blocks. */
+    brokenRuleBlocks: z.boolean(),
+    timeoutMinutes: minutes,
+  }),
+  sonar: z.strictObject({ timeoutMinutes: minutes }),
+  vortex: z.strictObject({
+    enabled: z.boolean(),
+    /** Why Vortex does not run, reported on every `not_run` vortex check. */
+    disabledReason: z.string().min(1),
+  }),
+});
+
+export type GatesConfig = z.infer<typeof gatesSchema>;
+
+export const DEFAULT_GATES: GatesConfig = {
+  requiredChecks: ["challenger", "sonar", "gitar", "release_gate"],
+  gitar: {
+    blockingVerdicts: ["Changes requested"],
+    blockingKinds: ["Bug", "Security"],
+    brokenRuleBlocks: true,
+    timeoutMinutes: 45,
+  },
+  sonar: { timeoutMinutes: 20 },
+  vortex: {
+    enabled: false,
+    disabledReason: "Vortex is not enabled for this SonarQube organization",
+  },
+};
+
+/** Parses `gates.json`. A required `vortex` check needs Vortex enabled. */
+export function parseGates(text: string, file: string = "gates.json"): GatesConfig {
+  const gates = validate(gatesSchema, parseJson(text, file), file);
+  if (gates.requiredChecks.includes("vortex") && !gates.vortex.enabled) {
+    throw new ConfigError(file, [
+      { field: "requiredChecks", message: "vortex is required but vortex.enabled is false" },
+    ]);
+  }
+  return gates;
+}
+
+/** Loads `<dir>/gates.json`; an absent file gives {@link DEFAULT_GATES}. */
+export async function loadGates(dir: string): Promise<GatesConfig> {
+  const path = join(dir, CONFIG_FILES.gates);
+  let text: string;
+  try {
+    text = await readFile(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return DEFAULT_GATES;
+    throw new ConfigError(path, [{ field: "(file)", message: "cannot be read" }]);
+  }
+  return parseGates(text, path);
+}
 
 export interface BudgetConfig {
   nightUsd: number;
@@ -198,6 +277,23 @@ export function parseBudget(text: string, file: string, env: EnvSource): BudgetC
     ]);
   }
   return { nightUsd, repoUsd };
+}
+
+export const DEFAULT_AUTONOMY_K = 5;
+
+export interface AutonomySettings {
+  k: number;
+  firstMergeNeedsApproval: boolean;
+}
+
+/** `autonomyK` and `firstMergeNeedsApproval` of `nightly.json` with their defaults (5, true). */
+export function autonomySettings(
+  nightly: Pick<NightlyConfig, "autonomyK" | "firstMergeNeedsApproval">,
+): AutonomySettings {
+  return {
+    k: nightly.autonomyK ?? DEFAULT_AUTONOMY_K,
+    firstMergeNeedsApproval: nightly.firstMergeNeedsApproval ?? true,
+  };
 }
 
 export function parseNightly(text: string, file: string = CONFIG_FILES.nightly): NightlyConfig {

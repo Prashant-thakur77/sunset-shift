@@ -294,12 +294,12 @@ describe("test-migration results and verdict", () => {
       { snapshot: snap(OLD), results: { "a#b": ok }, pit: pit(80) },
       { snapshot: snap(NEW), results: { "a#b": ok }, pit: pit(80) },
     );
-    expect(pass).toMatchObject({ ok: true, requiresApproval: true });
+    expect(pass).toMatchObject({ ok: true, mode: "test-migration", requiresApproval: true });
     const drop = evaluateTestMigration(
       { snapshot: snap(OLD), results: { "a#b": ok }, pit: pit(80) },
       { snapshot: snap(NEW), results: { "a#b": ok }, pit: pit(79) },
     );
-    expect(drop).toMatchObject({ ok: false, requiresApproval: true });
+    expect(drop).toMatchObject({ ok: false, mode: "test-migration", requiresApproval: true });
     const noBuild = evaluateTestMigration(
       { snapshot: snap(OLD), results: {} },
       { snapshot: snap(NEW), results: new Error("boom") },
