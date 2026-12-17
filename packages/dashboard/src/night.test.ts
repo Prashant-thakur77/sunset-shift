@@ -44,6 +44,22 @@ describe("the burn-down", () => {
     expect(times).toEqual(times.toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
   });
 
+  it("counts a refused module as left while its retry runs", async () => {
+    const s = makeScratch();
+    const base = [
+      ev("module_queued", 0, "acme/shop", "core"),
+      ev("module_queued", 0, "acme/shop", "web"),
+      ev("module_refused", 10, "acme/shop", "core", undefined, 1),
+      ev("module_started", 15, "acme/shop", "core", undefined, 2),
+    ];
+    writeEvents(s.runDir, base);
+    const running = await buildNightView(EPOCH, sources(s));
+    expect(running.burnDown.at(-1)?.left).toBe(2);
+    writeEvents(s.runDir, [...base, ev("module_merged", 20, "acme/shop", "core", undefined, 2)]);
+    const done = await buildNightView(EPOCH, sources(s));
+    expect(done.burnDown.map((p) => p.left)).toEqual([2, 1]);
+  });
+
   it("never goes below zero", async () => {
     const s = makeScratch();
     writeEvents(s.runDir, [

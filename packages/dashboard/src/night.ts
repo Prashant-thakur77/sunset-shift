@@ -178,6 +178,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
     if (event.attempt !== undefined) entry.attempts = Math.max(entry.attempts, event.attempt);
     if (event.kind === "module_started") {
       entry.state = "running";
+      terminalAt.delete(key);
       if (event.attempt === undefined) entry.attempts += 1;
     }
     const terminal = TERMINAL[event.kind];
