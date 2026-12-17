@@ -56,6 +56,8 @@ const report = await gatekeep(
     base: "main",
     title: "Migrate core",
     body: "Migration of core.",
+    patchSource: "worker",
+    workerSessionId: "worker-session-1",
   },
 );
 ctx.close();

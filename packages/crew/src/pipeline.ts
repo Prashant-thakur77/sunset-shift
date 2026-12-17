@@ -40,6 +40,7 @@ import {
   type GatekeeperInput,
   type GatekeeperReport,
   gatekeep,
+  type PatchSource,
 } from "./agents/gatekeeper.js";
 import {
   type AttemptEvidence,
@@ -86,6 +87,10 @@ export interface ModuleOutcome {
   environmentRetries: number;
   /** Gatekeeper proof receipt of a merge. */
   receipt?: string;
+  /** The Tirion subagent session that wrote the patch; kept so a later night's gate checks it. */
+  workerSessionId?: string;
+  /** Which path wrote the patch; kept with a module carried over so the gate knows it later. */
+  patchSource?: PatchSource;
 }
 
 export interface ModuleInput {
@@ -242,6 +247,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     environmentRetries: input.carried?.environmentRetries ?? 0,
   };
   let patchHash = input.carried?.patchHash;
+  // Set only by a Migrator result; a codemod-only patch has no worker session.
+  let workerSessionId = input.carried?.workerSessionId;
+  // The path that wrote the patch, known from the path the module took; unknown is treated as `worker`.
+  let patchSource: PatchSource | undefined = input.carried?.patchSource;
   let attempts = base.attempts;
   let environmentRetries = base.environmentRetries;
   let flakyReruns = 0;
@@ -323,9 +332,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const finish = (
     state: ModuleEnd,
     reason: string,
-    extra: Partial<ModuleOutcome> & { gate?: string; gitar?: string; keepNight?: boolean } = {},
+    extra: Partial<ModuleOutcome> & {
+      gate?: string;
+      gitar?: string;
+      releaseGate?: string;
+      keepNight?: boolean;
+    } = {},
   ): ModuleOutcome => {
-    const { gate, gitar, keepNight, ...rest } = extra;
+    const { gate, gitar, releaseGate, keepNight, ...rest } = extra;
     // Every parked or refused module is tried again on a later night, unless `carryOver: false`.
     const carryOver = rest.carryOver ?? (state === "parked" || state === "refused");
     // A night is used up by a try. Waiting for a decision or for the budget is not a try.
@@ -337,6 +351,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       attempts,
       environmentRetries,
       ...(patchHash === undefined ? {} : { patchHash }),
+      ...(workerSessionId === undefined ? {} : { workerSessionId }),
+      ...(patchSource === undefined ? {} : { patchSource }),
       state,
       reason,
       ...rest,
@@ -348,6 +364,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       if (outcome.pullRequest !== undefined) data.pullRequest = String(outcome.pullRequest);
       data.gate = gate ?? "unknown";
       data.gitar = gitar ?? "unknown";
+      data.releaseGate = releaseGate ?? "unknown";
       if (outcome.receipt !== undefined) data.receipt = outcome.receipt;
       if (outcome.mergeCommit !== undefined) data.mergeCommit = outcome.mergeCommit;
     } else if (state === "refused") {
@@ -445,6 +462,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         ...(input.pack.challengeMode === undefined
           ? {}
           : { challengeMode: input.pack.challengeMode }),
+        patchSource: patchSource ?? "worker",
+        ...(workerSessionId === undefined ? {} : { workerSessionId }),
       });
       for (const item of report.notRun) {
         emit("check_not_run", { name: item.name, detail: item.reason });
@@ -462,6 +481,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           receipt: report.receiptHash,
           gate: status("sonar"),
           gitar: status("gitar"),
+          releaseGate: status("release_gate"),
         });
       }
       if (report.state === "parked") {
@@ -589,6 +609,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       attempts = result.attempts;
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
+      workerSessionId = result.workerSessionId;
+      patchSource = "worker";
       step("finished", { step: "migrate", state: result.state, attempts });
       if (result.state === "passed") {
         if (result.verdict === undefined) {
@@ -698,9 +720,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       case "parked":
         return park(result.reason);
       case "awaiting_approval":
+        patchSource = "codemod";
         if (result.verdict === undefined) return park("awaiting approval without a verdict");
         return parkForApproval(result.reason, result.verdict);
       case "codemod-only":
+        patchSource = "codemod";
         if (result.verdict?.ok !== true) {
           return park(`codemod-only without an ok verdict: ${result.reason}`);
         }

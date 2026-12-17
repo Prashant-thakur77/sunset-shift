@@ -113,6 +113,8 @@ export interface MigratorResult {
   patchHash?: string;
   verdict?: Verdict;
   injection?: InjectionHit;
+  /** The Omega subagent session of the Tirion run that wrote the passed patch (the release gate's input). */
+  workerSessionId?: string;
 }
 
 export interface MigratorContext {
@@ -666,6 +668,9 @@ export async function migrate(
             patchHash,
           }),
           verdict,
+          ...(outcome.subagentSessionId === undefined
+            ? {}
+            : { workerSessionId: outcome.subagentSessionId }),
         };
       }
       const items = refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env);

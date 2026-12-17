@@ -128,6 +128,15 @@ export interface CodemodContext {
     dir: string,
     options: TestMigrationOptions,
   ) => Promise<Verdict>;
+  /**
+   * The `test-migration` "before" snapshot. Default: the worktree as it is now; the real wiring
+   * gives the base commit's, read through git, so a dirty worktree cannot change it.
+   */
+  migrationBefore?: (input: {
+    repo: string;
+    module: string;
+    dir: string;
+  }) => Promise<MigrationSnapshot>;
   localRepo?: string;
   offline?: boolean;
   /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
@@ -524,7 +533,13 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       if (isTestPath(path)) testBytes.set(path, await readFile(join(input.dir, path)));
     // The junit5 pack changes test files: they are compared method by method, not restored.
     const testMigration = input.pack.challengeMode === "test-migration";
-    const migrationBefore = testMigration ? await snapshotForMigration(input.dir) : undefined;
+    const migrationBefore = testMigration
+      ? await (ctx.migrationBefore ?? ((i) => snapshotForMigration(i.dir)))({
+          repo: input.repo,
+          module: input.module,
+          dir: input.dir,
+        })
+      : undefined;
     if (testMigration) emit("test_migration_mode", { pack: input.pack.name });
 
     const empty: Residue = {

@@ -29,8 +29,11 @@ import {
   type GatekeeperInput,
   gatekeep,
   gitarGateFn,
+  missingRequired,
+  RELEASE_GATE_NOT_APPLICABLE,
   renderReport,
   sonarGateFn,
+  WORKER_WITHOUT_SESSION,
 } from "./gatekeeper.js";
 
 const FIX = join(import.meta.dirname, "../../../tools/src/github/fixtures");
@@ -54,7 +57,13 @@ const input: GatekeeperInput = {
   base: "main",
   title: "Migrate core to Java 17",
   body: "Migration of core.",
+  patchSource: "worker",
+  workerSessionId: "worker-session-1",
 };
+
+/** A patch the codemod wrote alone: no worker session. */
+const { workerSessionId: _noSession, ...withoutSession } = input;
+const codemodOnly: GatekeeperInput = { ...withoutSession, patchSource: "codemod" };
 
 /** Gitar's saved review of pull request 12, served for whatever head the fork has now. */
 function gitarSource(fake: FakeGithub, comment?: (body: string) => string): GitarSource {
@@ -196,6 +205,108 @@ describe("gatekeep", () => {
     const kinds = readEvents(w.ctx.runDir).map((e) => e.kind);
     expect(kinds).toContain("gatekeeper.started");
     expect(kinds).toContain("gatekeeper.merged");
+  });
+
+  it("merges a codemod-only patch with release_gate not_applicable and never calls the gate", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), codemodOnly);
+    expect(report.state).toBe("merged");
+    const gate = report.checks.find((c) => c.name === "release_gate");
+    expect(gate).toEqual({
+      name: "release_gate",
+      status: "not_applicable",
+      detail: "codemod only: no delegated worker patch",
+    });
+    expect(RELEASE_GATE_NOT_APPLICABLE).toBe(gate?.detail);
+    expect(w.calls.release).toEqual([]);
+    expect(report.notRun.map((n) => n.name)).toEqual(["vortex"]);
+    const receipt = readJsonLines(join(w.ctx.runDir, "receipts.jsonl"));
+    expect(JSON.stringify(receipt)).toContain("skipped");
+    expect(readEvents(w.ctx.runDir).map((e) => e.kind)).toContain("gatekeeper.check.release_gate");
+  });
+
+  it("passes the worker session to the release gate of a Migrator patch", async () => {
+    const w = world();
+    const sessions: string[] = [];
+    const report = await gatekeep(
+      w.build({
+        releaseGate: async (_sha, session) => {
+          sessions.push(session);
+          return { consolidated: true, stage: "consolidated" };
+        },
+      }),
+      input,
+    );
+    expect(report.state).toBe("merged");
+    expect(sessions).toEqual(["worker-session-1"]);
+  });
+
+  it("refuses a Migrator patch whose gate is not consolidated", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({ releaseGate: async () => ({ consolidated: false, stage: "rejected" }) }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    expect(w.refusals[0]?.[0]?.reason).toBe("release_gate_failed");
+  });
+
+  it("refuses a worker patch without a session id, and never infers codemod from it", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), { ...withoutSession });
+    expect(report.state).toBe("refused");
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    expect(w.calls.release).toEqual([]);
+    expect(report.checks.find((c) => c.name === "release_gate")).toEqual({
+      name: "release_gate",
+      status: "failed",
+      detail: WORKER_WITHOUT_SESSION,
+    });
+    expect(w.refusals[0]).toEqual([
+      { reason: "release_gate_failed", evidence: "worker patch without a session id" },
+    ]);
+  });
+
+  it("still runs the gate for a codemod patch that has a session id", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), { ...input, patchSource: "codemod" });
+    expect(report.state).toBe("merged");
+    expect(w.calls.release).toEqual([HEAD]);
+    expect(report.checks.find((c) => c.name === "release_gate")?.status).toBe("passed");
+  });
+
+  it("parks a Migrator patch that has no gate result", async () => {
+    const w = world();
+    const { releaseGate: _gone, ...noGate } = w.build();
+    const report = await gatekeep(noGate, input);
+    expect(report.state).toBe("parked");
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+  });
+
+  it("accepts not_applicable only for release_gate of a patch without a worker session", () => {
+    const required = DEFAULT_GATES.requiredChecks;
+    const checks = (gate: "passed" | "not_applicable", other: "passed" | "not_applicable") =>
+      required.map((name) => ({
+        name,
+        status: name === "release_gate" ? gate : other,
+        detail: "d",
+      }));
+    // Codemod only: accepted.
+    expect(missingRequired(required, checks("not_applicable", "passed"), "codemod")).toEqual([]);
+    // A worker patch with not_applicable: refused.
+    expect(missingRequired(required, checks("not_applicable", "passed"), "worker")).toEqual([
+      "release_gate",
+    ]);
+    // not_applicable on any other check: refused, whatever the source.
+    for (const source of ["codemod", "worker"] as const) {
+      expect(missingRequired(required, checks("not_applicable", "not_applicable"), source)).toEqual(
+        source === "worker"
+          ? ["challenger", "sonar", "gitar", "release_gate"]
+          : ["challenger", "sonar", "gitar"],
+      );
+    }
+    expect(missingRequired(required, checks("passed", "passed"), "worker")).toEqual([]);
   });
 
   it("does not merge a green Gitar check with a blocking finding", async () => {

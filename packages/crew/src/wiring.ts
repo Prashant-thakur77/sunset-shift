@@ -7,7 +7,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { challenge, type Manifest } from "@sunset-shift/challenger";
 import {
   appendEvent,
   approvalStorePath,
@@ -39,11 +38,13 @@ import {
   ensureClone,
   GithubClient,
   GithubMergeRemote,
+  type GitRunner,
   prepareWorktree,
   pushTemplates,
   requireAdmitted,
   resolveCommit,
   runAdmitTrial,
+  runTirion,
   SonarApi,
   SonarGate,
   smokeCaps,
@@ -58,6 +59,13 @@ import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
+import {
+  baseSnapshot,
+  type Emit,
+  gatekeeperChallenge,
+  githubGateway,
+  workerReleaseGate,
+} from "./wiring-gates.js";
 
 /** Where the repository root is: three levels above `packages/crew/src`. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -69,6 +77,38 @@ const GH_TIMEOUT_MS = 60_000;
 const GH_MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 /** The main branch the pull requests go to when the roster names none. */
 const DEFAULT_BASE = "main";
+
+/** Limit of the base-commit snapshot's git checkout: a whole repository, so 5 minutes. */
+export const SNAPSHOT_TIMEOUT_MS = 5 * 60_000;
+
+/** What the wiring calls that reaches a service, Maven or Tirion; a test replaces any of them. */
+export interface WiringImpl {
+  characterize: typeof characterize;
+  migrate: typeof migrate;
+  gatekeep: typeof gatekeep;
+  runClerk: typeof runClerk;
+  scout: typeof scout;
+  ensureClone: typeof ensureClone;
+  prepareWorktree: typeof prepareWorktree;
+  resolveCommit: typeof resolveCommit;
+  runAdmitTrial: typeof runAdmitTrial;
+  runTirion: typeof runTirion;
+  runMergeSaga: typeof runMergeSaga;
+}
+
+const REAL_IMPL: WiringImpl = {
+  characterize,
+  migrate,
+  gatekeep,
+  runClerk,
+  scout,
+  ensureClone,
+  prepareWorktree,
+  resolveCommit,
+  runAdmitTrial,
+  runTirion,
+  runMergeSaga,
+};
 
 export interface WiringOptions {
   epoch: string;
@@ -83,6 +123,14 @@ export interface WiringOptions {
   run?: CommandRunner;
   /** `moduleType` by `repo/module`, from the Scout's reports. Default `jar`. */
   moduleTypes?: ReadonlyMap<string, string>;
+  /** The `gh` executable; default the one `systemProgram` finds. */
+  gh?: string;
+  /** Runs git; default the real runner. Tests pass a fake. */
+  git?: GitRunner;
+  /** The calls that need a service, a build or Tirion; default the real ones. Tests pass fakes. */
+  impl?: Partial<WiringImpl>;
+  /** The release gate; default `releaseGate` of `packages/tools`. Tests pass a fake. */
+  releaseGate?: Parameters<typeof workerReleaseGate>[0]["gate"];
 }
 
 export interface RealNight {
@@ -112,7 +160,8 @@ export async function realReports(
   const repoRoot = options.repoRoot ?? REPO_ROOT;
   const runDir = join(options.runsDir ?? join(repoRoot, "runs"), options.epoch);
   const emit = (event: CrewEvent): void => appendEvent(runDir, event, env);
-  const git = createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
+  const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
+  const impl = { ...REAL_IMPL, ...options.impl };
   const doFetch = options.fetch ?? fetch;
   const api = new SonarApi({
     fetch: doFetch as never,
@@ -124,7 +173,7 @@ export async function realReports(
     if (only !== undefined && !only.includes(entry.repo)) continue;
     const [owner, name] = entry.repo.split("/");
     try {
-      const clone = await ensureClone(
+      const clone = await impl.ensureClone(
         { name: `${owner}__${name}`, url: `https://github.com/${entry.repo}.git`, refresh: true },
         {
           run: git,
@@ -138,7 +187,7 @@ export async function realReports(
             }),
         },
       );
-      reports[entry.repo] = await scout(
+      reports[entry.repo] = await impl.scout(
         {
           name: entry.repo,
           path: clone,
@@ -224,7 +273,13 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
   const lessons = new LessonMemory({ emit, env });
   const approvals = storeApprovals(approvalStorePath(env));
   const tirionCommand = env.TIRION_BIN?.trim() || "tirion";
-  const git = createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
+  const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
+  // Reading a commit's files into a folder is a checkout of the whole repository: it gets its own
+  // limit (5 minutes), not the 60 s of an ordinary git call. Its output is a few bytes.
+  const snapshotGit =
+    options.git ??
+    createGitRunner({ env, tokenVariable: "GITHUB_TOKEN", timeoutMs: SNAPSHOT_TIMEOUT_MS });
+  const impl = { ...REAL_IMPL, ...options.impl };
   const modules = new Map<string, ModuleInput>();
   const keyOf = (repo: string, module: string) => `${repo}/${module}`;
   const packFor = (repo: string) => config.roster.repos.find((r) => r.repo === repo);
@@ -241,7 +296,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
   const ensureAdmission = (): Promise<Admission> => {
     admission ??= (async () => {
       event("controller", "tirion_admission_started");
-      const result = await runAdmitTrial({
+      const result = await impl.runAdmitTrial({
         base: sunsetPath(["admit"], env),
         ...smokeCaps(env),
         tirionCommand,
@@ -263,6 +318,18 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     command: tirionCommand,
   };
   const maxUsd = config.budget.repoUsd / (config.nightly.maxAttemptsPerModule * 2);
+
+  /** The module's `test-migration` snapshot: its base commit's, read through git. */
+  const snapshotOf = (input: ModuleInput, emit: Emit) =>
+    baseSnapshot({
+      runDir,
+      module: input.module,
+      git: snapshotGit,
+      repoPath: input.repoPath,
+      baseCommit: input.baseCommit,
+      env,
+      emit,
+    });
 
   const gatekeeperDeps = (
     durable: Parameters<NightDeps["pipeline"]>[0],
@@ -297,7 +364,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         const remote = new GithubMergeRemote({
           repo,
           run: async (args) => {
-            const result = await run(systemProgram("gh"), args, {
+            const result = await run(options.gh ?? systemProgram("gh"), args, {
               timeoutMs: GH_TIMEOUT_MS,
               maxOutputBytes: GH_MAX_OUTPUT_BYTES,
               env: { GH_TOKEN: crewEnv.githubToken },
@@ -309,7 +376,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
             };
           },
         });
-        return runMergeSaga(
+        return impl.runMergeSaga(
           { ...ctx, journal: durable.journal },
           {
             repo,
@@ -329,19 +396,33 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       if (files.length > 0) {
         deps.pushTemplates = () => pushTemplates(ctx, client, input.base, files);
       }
-      if (input.pack.challengeMode === undefined) {
-        deps.challenge = async () => {
-          const file = join(runDir, "manifests", `${moduleSlug(module)}.json`);
-          const stored = JSON.parse(readFileSync(file, "utf8")) as { manifest: Manifest };
-          return challenge(stored.manifest, input.dir, {
-            javaHome: jdkHome(jdkForClassMajor(input.pack.checks.classMajor), env),
-            oldJavaHome: jdkHome(8, env),
-            env,
-            emit: (kind: string, data?: CrewEvent["data"]) =>
-              event("gatekeeper", `challenger.${kind}`, data),
-          });
-        };
-      }
+      const gatekeeperEmit: Emit = (kind, data) => event("gatekeeper", kind, data);
+      const targetJavaHome = jdkHome(jdkForClassMajor(input.pack.checks.classMajor), env);
+      // The Challenger step on the head commit runs in the pack's mode: `test-migration` for the
+      // junit5 pack, the default Challenger otherwise.
+      deps.challenge = gatekeeperChallenge({
+        module,
+        dir: input.dir,
+        runDir,
+        challengeMode: input.pack.challengeMode,
+        before: () => snapshotOf(input, gatekeeperEmit),
+        javaHome: targetJavaHome,
+        oldJavaHome: jdkHome(8, env),
+        env,
+        emit: gatekeeperEmit,
+      });
+      deps.releaseGate = workerReleaseGate({
+        epoch,
+        runDir,
+        repo,
+        module,
+        env,
+        dir: input.dir,
+        baseCommit: input.baseCommit,
+        javaHome: targetJavaHome,
+        emit: gatekeeperEmit,
+        ...(options.releaseGate === undefined ? {} : { gate: options.releaseGate }),
+      });
     }
     return deps;
   };
@@ -354,7 +435,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       const stores = openEffectStores(sunsetPath(["runs", night], env));
       try {
         const records = await listApprovals(approvalStorePath(env));
-        return await runClerk({
+        return await impl.runClerk({
           epoch: night,
           runsRoot: dirname(runDir),
           budgetDir: budgetDir(env),
@@ -384,12 +465,12 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         env,
         emit: (e: Omit<CrewEvent, "ts" | "epoch" | "agent">) => event("controller", e.kind, e.data),
       };
-      const clone = await ensureClone(
+      const clone = await impl.ensureClone(
         { name: `${owner}__${name}`, url: `https://github.com/${m.repo}.git`, refresh: true },
         wtOptions,
       );
-      const baseCommit = await resolveCommit(clone, `origin/${base}`, git);
-      const tree = await prepareWorktree(
+      const baseCommit = await impl.resolveCommit(clone, `origin/${base}`, git);
+      const tree = await impl.prepareWorktree(
         clone,
         { repo: `${owner}__${name}`, module: m.module, attempt: 1, baseCommit, onDirty: "keep" },
         wtOptions,
@@ -419,19 +500,51 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       lessons,
       approvals,
       contexts: {
-        codemod: { env },
+        codemod: {
+          env,
+          migrationBefore: async (i) => {
+            const known = modules.get(keyOf(i.repo, i.module));
+            if (known === undefined) throw new Error(`module ${i.repo}/${i.module} has no input`);
+            return snapshotOf(known, (kind, data) => event("codemod", kind, data));
+          },
+        },
         triage: { env },
       },
       characterize: async (repo, module) => {
         const input = modules.get(keyOf(repo.name, module.id));
         const classMajor = input?.pack.checks.classMajor ?? JDK_CLASS_MAJOR[17];
-        return characterize(repo, module, {
+        return impl.characterize(repo, module, {
           epoch,
           runDir,
           emit,
           memory: createManifestMemory(sunsetPath(["memory", "manifests.json"], env)),
           javaHome: jdkHome(8, env),
           targetClassVersion: classMajor,
+          testKeeper: {
+            clone: repo.path,
+            git,
+            gateway: githubGateway({
+              client: github(repo.name),
+              git,
+              base: packFor(repo.name)?.branch ?? DEFAULT_BASE,
+              emit: (kind, data) => event("characterizer", kind, data),
+            }),
+            // The same effect stores as the other agents: the push and the pull request are journaled.
+            effects: {
+              epoch,
+              agent: "characterizer",
+              runDir,
+              ledger: durable.ledger,
+              claims: durable.claims,
+            },
+            timeoutS: MIGRATOR_TIMEOUT_S,
+            maxUsd,
+            // Tirion is admitted once per night, before its first run, as for the Migrator.
+            run: async (task) => {
+              await ensureAdmission();
+              return impl.runTirion(worker, task);
+            },
+          },
           ...(config.nightly.minLineCoverage === undefined
             ? {}
             : { minLineCoverage: config.nightly.minLineCoverage }),
@@ -439,7 +552,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       },
       migrate: async (input) => {
         const admitted = await ensureAdmission();
-        return migrate(input, {
+        return impl.migrate(input, {
           epoch,
           emit,
           worker,
@@ -457,7 +570,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           ...(env.TIRION_CONFIG_SET === undefined ? {} : { configSet: env.TIRION_CONFIG_SET }),
         });
       },
-      gatekeep: (input) => gatekeep(gatekeeperDeps(durable, input.repo, input.module), input),
+      gatekeep: (input) => impl.gatekeep(gatekeeperDeps(durable, input.repo, input.module), input),
     }),
   };
   return { deps, budget, runDir };

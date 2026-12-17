@@ -18,7 +18,7 @@ import { appendJsonLine, type JsonObject, readJsonLines } from "@sunset-shift/co
 
 export interface ReceiptCheck {
   name: string;
-  status: "passed" | "failed" | "not_run";
+  status: "passed" | "failed" | "not_run" | "not_applicable";
   detail: string;
 }
 
@@ -94,7 +94,7 @@ function recordPromotion(
       independent: true,
     },
     checks: evidence.checks
-      .filter((c) => c.status !== "not_run")
+      .filter((c) => c.status === "passed" || c.status === "failed")
       .map((c) => ({
         id: c.name,
         status: c.status === "passed" ? "passed" : "failed",
@@ -137,8 +137,8 @@ export function mergeReceipt(
     generatedAt,
     checks: evidence.checks.map((c) => ({
       id: c.name,
-      // A check that did not run is `skipped` in the receipt, never `passed`.
-      status: c.status === "not_run" ? "skipped" : c.status,
+      // A check that did not run or does not apply is `skipped` in the receipt, never `passed`.
+      status: c.status === "not_run" || c.status === "not_applicable" ? "skipped" : c.status,
       assertions: [c.detail],
     })),
     metadata: { module: evidence.module, mergeCommit: evidence.mergeCommit },

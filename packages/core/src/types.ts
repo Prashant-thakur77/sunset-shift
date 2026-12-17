@@ -68,6 +68,17 @@ export interface Check {
   cause?: "environment";
 }
 
+/**
+ * A Gatekeeper check's status. `not_applicable` is never `passed`: the check has nothing to look at
+ * (only `release_gate`, for a patch without a delegated worker session).
+ */
+export type GateReportStatus = VerdictCheckStatus | "not_applicable";
+
+/** One check of the Gatekeeper's report. */
+export interface GateReportCheck extends Omit<Check, "status"> {
+  status: GateReportStatus;
+}
+
 /** The Challenger's mode when it is not the default one (task 021). */
 export type ChallengeMode = "test-migration";
 

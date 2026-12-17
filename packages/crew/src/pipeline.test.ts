@@ -139,6 +139,24 @@ describe("runModule: migrate", () => {
     expect(seen).toEqual({ frozenTests: ["src/test/java/FooTest.java"], module: "m" });
   });
 
+  it("gives the Gatekeeper the worker session of a Migrator patch, and none for a codemod-only one", async () => {
+    const sessions: Array<string | undefined> = [];
+    const gatekeep = async (i: { workerSessionId?: string; patchSource: string }) => {
+      sessions.push(`${i.patchSource}:${i.workerSessionId}`);
+      return mergedReport();
+    };
+    const viaMigrator = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ workerSessionId: "worker-9" }),
+      gatekeep,
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), viaMigrator.deps);
+    expect(outcome).toMatchObject({ state: "merged", workerSessionId: "worker-9" });
+    const alone = fakeDeps({ gatekeep });
+    expect((await runModule(moduleInput("o/a", "m"), alone.deps)).state).toBe("merged");
+    expect(sessions).toEqual(["worker:worker-9", "codemod:undefined"]);
+  });
+
   it("parks when the Migrator parks or passes without a verdict", async () => {
     const parked = fakeDeps({
       codemod: async () => needsMigrator(),
