@@ -366,7 +366,8 @@ describe("stdio transport", () => {
       env: {},
       spawnFn: (() => proc) as never,
     });
-    await transport.close();
+    await expect(transport.close()).resolves.toBeUndefined();
+    await expect(transport.request("late", {})).rejects.toThrow("closed");
   });
 
   it("times out a silent server", async () => {

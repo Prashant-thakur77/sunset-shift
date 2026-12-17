@@ -324,6 +324,42 @@ describe("worktree safety", () => {
     expect(events).toContain("worktree_failed");
   });
 
+  it("sets a broken worktree aside on keep, keeps at most 3, and rethrows without an exit code", async () => {
+    const { clone, env, request, path } = await ready();
+    const seen: { kind: string; data?: Record<string, unknown> | undefined }[] = [];
+    const emit = (e: { kind: string; data?: Record<string, unknown> | undefined }): number =>
+      seen.push(e);
+    const broken = new GitError("git status failed: not a git repository", 128);
+    const failing: GitRunner = (call) =>
+      call.args[0] === "status" ? Promise.reject(broken) : real(call);
+    await writeFile(join(path, "work.txt"), "w");
+    const first = await prepareWorktree(clone, request, { run: failing, env, emit });
+    expect(first.recreated).toBe(true);
+    expect(first.dirty).toBe(false);
+    expect(await exists(`${path}.broken-1`)).toBe(true);
+    expect(await exists(join(`${path}.broken-1`, "work.txt"))).toBe(true);
+    expect(await exists(join(path, "work.txt"))).toBe(false);
+    const aside = seen.find((e) => e.kind === "worktree_set_aside");
+    expect(String(aside?.data?.reason)).toContain("not a git repository");
+    for (let i = 0; i < 3; i += 1) {
+      await prepareWorktree(clone, request, { run: failing, env, emit });
+    }
+    const present = await Promise.all([1, 2, 3, 4].map((n) => exists(`${path}.broken-${n}`)));
+    expect(present.filter(Boolean)).toHaveLength(3);
+    expect(await exists(path)).toBe(true);
+    // No exit code: rethrown, nothing moved.
+    const before = present.join();
+    await expect(
+      prepareWorktree(clone, request, {
+        run: (call) => (call.args[0] === "status" ? Promise.reject(timeout) : real(call)),
+        env,
+        emit,
+      }),
+    ).rejects.toThrow("timed out");
+    const after = await Promise.all([1, 2, 3, 4].map((n) => exists(`${path}.broken-${n}`)));
+    expect(after.join()).toBe(before);
+  });
+
   it("treats only exit code 1 of merge-base as 'not an ancestor'", async () => {
     const { clone, env, request, path } = await ready();
     await writeFile(join(path, "work.txt"), "w");
