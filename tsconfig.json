@@ -2,10 +2,12 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@sunset-shift/core": ["./packages/core/src/index.ts"],
       "@sunset-shift/core/test-support": ["./packages/core/src/test-support/harness.ts"],
       "@sunset-shift/report": ["./packages/report/src/index.ts"],
+      "@sunset-shift/dashboard": ["./packages/dashboard/src/index.ts"],
       "@sunset-shift/saga": ["./packages/saga/src/index.ts"],
       "@sunset-shift/challenger": ["./packages/challenger/src/index.ts"],
       "@sunset-shift/tools": ["./packages/tools/src/index.ts"],
@@ -14,9 +16,11 @@
   },
   "include": [
     "packages/*/src/**/*.ts",
+    "packages/dashboard/public/logic.ts",
     "scripts/**/*.ts",
     "vitest.aliases.ts",
     "vitest.config.ts",
     "vitest.java.config.ts"
-  ]
+  ],
+  "exclude": ["packages/dashboard/public/app.ts", "packages/dashboard/src/app.test.ts"]
 }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night Control</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#modules">Skip to the module map</a>
+    <header class="top">
+      <h1>Night Control</h1>
+      <div class="stat"><span class="label">Epoch</span><span class="value" id="epoch">&ndash;</span></div>
+      <div class="stat"><span class="label">Time running</span><span class="value" id="running">&ndash;</span></div>
+      <div class="stat">
+        <span class="label">Budget used</span>
+        <span class="value" id="budget">&ndash;</span>
+        <div class="bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-bar"><span style="width: 0"></span></div>
+      </div>
+      <div class="stat effects" id="effects-stat">
+        <span class="label">Repeated side effects</span>
+        <span class="value" id="effects">0</span>
+      </div>
+      <button type="button" class="theme" id="theme" aria-pressed="false">Switch theme</button>
+      <span class="muted" id="links"></span>
+    </header>
+    <p id="notice" role="alert"></p>
+    <main>
+      <section class="wide" id="modules" aria-labelledby="h-modules">
+        <h2 id="h-modules">Module map</h2>
+        <p class="muted" id="in-progress"></p>
+        <div id="map"></div>
+      </section>
+      <section aria-labelledby="h-log">
+        <h2 id="h-log">Live log</h2>
+        <div id="log" role="log" aria-label="Event log"><div class="spacer" id="spacer"></div></div>
+        <pre id="evidence" aria-live="polite" hidden></pre>
+      </section>
+      <section aria-labelledby="h-dur">
+        <h2 id="h-dur">Durability</h2>
+        <dl class="counters" id="counters"></dl>
+      </section>
+      <section aria-labelledby="h-appr">
+        <h2 id="h-appr">Approval inbox</h2>
+        <p>
+          <label for="token">Approval token</label>
+          <input type="password" id="token" autocomplete="off" />
+        </p>
+        <p class="muted" id="approval-status" role="status"></p>
+        <ul class="plain" id="approvals"></ul>
+      </section>
+      <section aria-labelledby="h-burn">
+        <h2 id="h-burn">Burn-down</h2>
+        <div id="burn"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -13,11 +13,12 @@
     "build": "pnpm -r run build",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/dashboard/tsconfig.dom.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:java": "vitest run --config vitest.java.config.ts",
     "check:run-logs": "tsx scripts/check-run-logs.ts",
+    "dashboard": "tsc -p packages/dashboard/tsconfig.public.json && tsx packages/dashboard/src/cli.ts --runs-dir runs",
     "admit": "tsx scripts/admit.ts",
     "sunset": "tsx packages/crew/src/cli.ts",
     "replay-compare": "tsx scripts/replay-compare.ts"
@@ -26,6 +27,7 @@
     "@biomejs/biome": "2.6.11",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
     "tsx": "4.23.16",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

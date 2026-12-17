@@ -1,5 +1,6 @@
 node_modules/
 dist/
+packages/dashboard/public/*.js
 coverage/
 *.tsbuildinfo
 *.log
