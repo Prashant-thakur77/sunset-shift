@@ -18,10 +18,18 @@ import type { Lesson as TaskLesson } from "../agents/migrator.js";
 
 /** Nights without use after which a lesson expires. */
 export const LESSON_EXPIRY_NIGHTS = 14;
+/**
+ * Nights after which a `candidate` lesson expires. A candidate is never handed out, so it can not
+ * be "used" and the unused-night rule means nothing for it; it gets more time to be proven by a
+ * merged pull request, counted from its creation or its demotion.
+ */
+export const CANDIDATE_EXPIRY_NIGHTS = 60;
+const USE_PROTOCOL = "sunset-shift-lesson-use/v1";
 /** Most lessons one lookup returns. */
 export const MAX_LESSONS_PER_LOOKUP = 3;
 export const LESSON_PROTOCOL = "sunset-shift-lesson/v1";
 const WORKSPACE_ID = "sunset-shift";
+const DEFAULT_ATTEMPT = "1";
 
 export type LessonStatus = "candidate" | "active" | "expired";
 
@@ -171,8 +179,6 @@ export class LessonMemory {
     scope: "workspace",
     workspaceId: WORKSPACE_ID,
   });
-  /** Lessons handed out per module and not yet followed by a merge or a refusal. */
-  private readonly pending = new Map<string, Set<string>>();
 
   constructor(private readonly options: LessonMemoryOptions) {
     this.env = options.env ?? process.env;
@@ -311,9 +317,19 @@ export class LessonMemory {
    * Makes a lesson `active`. The write gate refuses it without a merged pull request whose required
    * checks all passed.
    */
-  async activate(id: string, pr: ProvingPr | undefined, epoch: string): Promise<WriteResult> {
+  async activate(
+    id: string,
+    pr: ProvingPr | undefined,
+    epoch: string,
+    options: { reprove?: boolean } = {},
+  ): Promise<WriteResult> {
     const lesson = (await this.lessons()).find((l) => l.id === id);
     if (lesson === undefined) return { ok: false, reason: `lesson ${id} is not in the store` };
+    if (lesson.status === "expired" && options.reprove !== true) {
+      const reason = "the lesson expired; activating it again needs an explicit reprove";
+      this.event("lesson_write_refused", { epoch, id, reason }, lesson.repo, lesson.module);
+      return { ok: false, reason };
+    }
     if (!proves(pr)) {
       const reason = "active needs the merged pull request whose required checks all passed";
       this.event("lesson_write_refused", { epoch, id, reason }, lesson.repo, lesson.module);
@@ -325,6 +341,8 @@ export class LessonMemory {
         status: "active",
         pr: { ...pr },
         provenEpoch: epoch,
+        // The unused-night count restarts, or the lesson would expire right after activation.
+        lastUsedEpoch: epoch,
         // Omega's own expiry field: none while the lesson is active.
         expiresAt: undefined,
       },
@@ -345,7 +363,8 @@ export class LessonMemory {
     const expired: string[] = [];
     for (const lesson of await this.lessons()) {
       if (lesson.status === "expired") continue;
-      if (nightsBetween(lesson.lastUsedEpoch, epoch, epochs) < LESSON_EXPIRY_NIGHTS) continue;
+      const limit = lesson.status === "candidate" ? CANDIDATE_EXPIRY_NIGHTS : LESSON_EXPIRY_NIGHTS;
+      if (nightsBetween(lesson.lastUsedEpoch, epoch, epochs) < limit) continue;
       await this.patch(
         lesson.id,
         {
@@ -367,7 +386,7 @@ export class LessonMemory {
    */
   async lessonsFor(
     signature: string,
-    use: { epoch: string; repo: string; module: string },
+    use: { epoch: string; repo: string; module: string; attempt?: string },
   ): Promise<Lesson[]> {
     await this.sweep(use.epoch);
     const found = (await this.lessons())
@@ -379,12 +398,9 @@ export class LessonMemory {
           compareCodeUnits(a.id, b.id),
       )
       .slice(0, MAX_LESSONS_PER_LOOKUP);
-    const key = `${use.repo}#${use.module}`;
     for (const lesson of found) {
       await this.patch(lesson.id, { lastUsedEpoch: use.epoch, uses: lesson.uses + 1 });
-      const set = this.pending.get(key) ?? new Set<string>();
-      set.add(lesson.id);
-      this.pending.set(key, set);
+      await this.saveUse(use.repo, use.module, use.attempt ?? DEFAULT_ATTEMPT, lesson.id);
     }
     this.event(
       "lessons_used",
@@ -400,16 +416,52 @@ export class LessonMemory {
     return found;
   }
 
-  /** The module merged: the lessons used in it stay active. */
-  recordMerged(repo: string, module: string): void {
-    this.pending.delete(`${repo}#${module}`);
+  /** Saves one use in the store, keyed by repo, module and attempt; once per lesson. */
+  private async saveUse(
+    repo: string,
+    module: string,
+    attempt: string,
+    lessonId: string,
+  ): Promise<void> {
+    const same = (await this.useRecords(repo, module)).find(
+      (r) => text(r.metadata?.attempt) === attempt && r.content === lessonId,
+    );
+    if (same !== undefined) return;
+    await this.store.put({
+      kind: "procedural",
+      scope: "workspace",
+      workspaceId: WORKSPACE_ID,
+      content: lessonId,
+      tags: ["lesson-use"],
+      importance: 0.1,
+      metadata: { protocol: USE_PROTOCOL, repo, module, attempt },
+    });
+  }
+
+  private async useRecords(repo: string, module: string): Promise<MemoryRecord[]> {
+    return (await this.records()).filter(
+      (r) =>
+        r.metadata?.protocol === USE_PROTOCOL &&
+        text(r.metadata.repo) === repo &&
+        text(r.metadata.module) === module,
+    );
+  }
+
+  /** Reads and deletes the saved uses of a module; returns the lesson ids, sorted, without repeats. */
+  private async takeUses(repo: string, module: string): Promise<string[]> {
+    const records = await this.useRecords(repo, module);
+    for (const record of records) await this.store.delete(record.id);
+    return [...new Set(records.map((r) => r.content))].sort(compareCodeUnits);
+  }
+
+  /** The module merged: the lessons used in it stay active, and their saved uses are cleared. */
+  async recordMerged(repo: string, module: string): Promise<void> {
+    await this.takeUses(repo, module);
   }
 
   /** The module was refused: each lesson used in it goes back to `candidate`, with no proof. */
   async recordRefused(repo: string, module: string, epoch: string): Promise<string[]> {
-    const key = `${repo}#${module}`;
-    const ids = [...(this.pending.get(key) ?? [])].sort(compareCodeUnits);
-    this.pending.delete(key);
+    const ids = await this.takeUses(repo, module);
     for (const id of ids) {
       const lesson = (await this.lessons()).find((l) => l.id === id);
       if (lesson === undefined) continue;
@@ -432,6 +484,7 @@ export class LessonMemory {
     epoch: string;
     repo: string;
     module: string;
+    attempt?: string;
   }): (signature: string) => Promise<TaskLesson[]> {
     return async (signature) =>
       (await this.lessonsFor(signature, use)).map((l) => ({ id: l.id, text: l.fix, active: true }));

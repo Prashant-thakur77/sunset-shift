@@ -69,6 +69,32 @@ function hasFileExtension(token: string): boolean {
   return FILE_EXTENSIONS.has(base.slice(dot + 1));
 }
 
+const isDigit = (ch: string | undefined): boolean => ch !== undefined && ch >= "0" && ch <= "9";
+
+/** Replaces digit runs joined by single dots (`1.2.3`) with `<version>`, in one linear pass. */
+function replaceVersions(line: string): string {
+  let out = "";
+  let i = 0;
+  while (i < line.length) {
+    if (!isDigit(line.charAt(i))) {
+      out += line.charAt(i++);
+      continue;
+    }
+    let end = i;
+    let dots = 0;
+    for (;;) {
+      while (isDigit(line.charAt(end))) end++;
+      if (line.charAt(end) === "." && isDigit(line.charAt(end + 1))) {
+        dots++;
+        end++;
+      } else break;
+    }
+    out += dots > 0 ? "<version>" : line.slice(i, end);
+    i = end;
+  }
+  return out;
+}
+
 function normaliseToken(token: string): string {
   const core = stripEdges(token);
   if (core === "") return token;
@@ -98,7 +124,7 @@ export function normaliseError(text: string): string {
       .join(" ");
     line = line.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<uuid>");
     line = line.replace(/\b[0-9a-f]{7,64}\b/g, (hash) => (/\d/.test(hash) ? "<hash>" : hash));
-    line = line.replace(/\d+(?:\.\d+)+/g, "<version>");
+    line = replaceVersions(line);
     line = line.replace(/<version>-(?:snapshot|release|final|rc\d*|m\d+)/g, "<version>");
     line = line.replace(/\d+/g, "<n>");
     lines.push(line.replace(/\s+/g, " "));

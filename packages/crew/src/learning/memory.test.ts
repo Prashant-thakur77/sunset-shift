@@ -178,7 +178,7 @@ describe("demotion and expiry", () => {
     await proven(memory);
     const use = { epoch: "2026-09-02", repo: "acme/other", module: "orders" };
     await memory.lessonsFor(SIGNATURE, use);
-    memory.recordMerged(use.repo, use.module);
+    await memory.recordMerged(use.repo, use.module);
     expect(await memory.recordRefused(use.repo, use.module, use.epoch)).toEqual([]);
     expect((await memory.lessons())[0]?.status).toBe("active");
   });
@@ -197,6 +197,62 @@ describe("demotion and expiry", () => {
     expect((await memory.lessons())[0]?.status).toBe("expired");
     expect(await memory.lessonsFor(SIGNATURE, { ...use, epoch: epochs[28] ?? "" })).toEqual([]);
     expect(events.some((e) => e.kind === "lesson_expired")).toBe(true);
+  });
+
+  it("activation restarts the unused count", async () => {
+    const epochs = nights(40);
+    const { memory } = open(epochs);
+    const written = await memory.propose(proposal(), E1);
+    if (!written.ok) throw new Error(written.reason);
+    const late = epochs[20] ?? "";
+    const active = await memory.activate(written.lesson.id, PR, late);
+    expect(active.ok && active.lesson.lastUsedEpoch).toBe(late);
+    expect(await memory.sweep(late)).toEqual([]);
+  });
+
+  it("refuses to activate an expired lesson unless reproven explicitly", async () => {
+    const epochs = nights(30);
+    const { memory } = open(epochs);
+    const lesson = await proven(memory);
+    expect(await memory.sweep(epochs[20] ?? "")).toEqual([lesson.id]);
+    const refused = await memory.activate(lesson.id, PR, epochs[21] ?? "");
+    expect(refused.ok).toBe(false);
+    expect((await memory.lessons())[0]?.status).toBe("expired");
+    const again = await memory.activate(lesson.id, PR, epochs[21] ?? "", { reprove: true });
+    expect(again.ok && again.lesson.status).toBe("active");
+  });
+
+  it("a candidate lasts 60 nights, not 14", async () => {
+    const epochs = nights(70);
+    const { memory } = open(epochs);
+    const written = await memory.propose(proposal(), E1);
+    if (!written.ok) throw new Error(written.reason);
+    expect(await memory.sweep(epochs[30] ?? "")).toEqual([]);
+    expect(await memory.sweep(epochs[59] ?? "")).toEqual([]);
+    expect(await memory.sweep(epochs[60] ?? "")).toEqual([written.lesson.id]);
+  });
+
+  it("a refusal after a restart demotes the lesson, and a merge clears the use", async () => {
+    const { dir, memory } = open();
+    const lesson = await proven(memory);
+    const use = { epoch: "2026-09-02", repo: "acme/other", module: "orders", attempt: "2" };
+    await memory.lessonsFor(SIGNATURE, use);
+    const options = {
+      file: join(dir, "lessons.json"),
+      emit: () => undefined,
+      env: {},
+      epochs: () => nights(30),
+    };
+    const restarted = new LessonMemory(options);
+    await restarted.recordMerged(use.repo, use.module);
+    expect(await new LessonMemory(options).recordRefused(use.repo, use.module, use.epoch)).toEqual(
+      [],
+    );
+    await restarted.lessonsFor(SIGNATURE, use);
+    expect(await new LessonMemory(options).recordRefused(use.repo, use.module, use.epoch)).toEqual([
+      lesson.id,
+    ]);
+    expect((await memory.lessons())[0]?.status).toBe("candidate");
   });
 
   it("counts nights the crew ran, not days: a week-long pause is one night", async () => {
