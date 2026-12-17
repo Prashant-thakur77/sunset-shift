@@ -1,12 +1,10 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { workspaceAliases } from "./vitest.aliases.js";
 
 /** Tests that need JDK 8 and 17 and a primed Maven repository (`scripts/prime-maven.sh`). */
 export default defineConfig({
   resolve: {
-    alias: {
-      "@sunset-shift/core": fileURLToPath(new URL("packages/core/src/index.ts", import.meta.url)),
-    },
+    alias: workspaceAliases,
   },
   test: {
     include: ["packages/*/src/**/*.java.test.ts"],

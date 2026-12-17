@@ -13,7 +13,13 @@ describe("compareCodeUnits", () => {
     ]);
   });
 
+  it("orders by code unit, uppercase before lowercase", () => {
+    expect(["b", "a", "B", "A"].sort(compareCodeUnits)).toEqual(["A", "B", "a", "b"]);
+  });
+
   it("returns 0 for equal strings", () => {
     expect(compareCodeUnits("x", "x")).toBe(0);
+    expect(compareCodeUnits("a", "b")).toBe(-1);
+    expect(compareCodeUnits("b", "a")).toBe(1);
   });
 });

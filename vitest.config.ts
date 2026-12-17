@@ -1,11 +1,9 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { workspaceAliases } from "./vitest.aliases.js";
 
 export default defineConfig({
   resolve: {
-    alias: {
-      "@sunset-shift/core": fileURLToPath(new URL("packages/core/src/index.ts", import.meta.url)),
-    },
+    alias: workspaceAliases,
   },
   test: {
     include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts"],

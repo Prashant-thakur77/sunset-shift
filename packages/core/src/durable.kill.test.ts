@@ -6,6 +6,7 @@ import { effectKey } from "./effect.js";
 import { readEvents } from "./events.js";
 import {
   type Exit,
+  KILL_TEST_TIMEOUT_MS,
   killAll,
   type Remote,
   scratchDir,
@@ -76,17 +77,25 @@ describe.concurrent("a four-step workflow killed with SIGKILL", () => {
   for (const step of STEPS) {
     for (const point of POINTS) {
       const id = `s${step}-${point}`;
-      it(`resumes after a kill in step ${step} ${point} the write, one effect per key`, async () => {
-        await killAndResume(id, step, point);
-        for (const s of STEPS) expect(remote.posts(keyOf(id, s)), `step ${s}`).toBe(1);
-        expect(countEffects(join(root, `case ${id}`, "run")).duplicates).toEqual({});
-      }, 60_000);
+      it(
+        `resumes after a kill in step ${step} ${point} the write, one effect per key`,
+        async () => {
+          await killAndResume(id, step, point);
+          for (const s of STEPS) expect(remote.posts(keyOf(id, s)), `step ${s}`).toBe(1);
+          expect(countEffects(join(root, `case ${id}`, "run")).duplicates).toEqual({});
+        },
+        KILL_TEST_TIMEOUT_MS,
+      );
     }
   }
 
-  it("repeats a write when reconcile is stubbed to return undefined", async () => {
-    const id = "stubbed";
-    await killAndResume(id, "2", "accepted", { STUB_RECONCILE: "1" });
-    expect(remote.posts(keyOf(id, "2"))).toBe(2);
-  }, 60_000);
+  it(
+    "repeats a write when reconcile is stubbed to return undefined",
+    async () => {
+      const id = "stubbed";
+      await killAndResume(id, "2", "accepted", { STUB_RECONCILE: "1" });
+      expect(remote.posts(keyOf(id, "2"))).toBe(2);
+    },
+    KILL_TEST_TIMEOUT_MS,
+  );
 });
