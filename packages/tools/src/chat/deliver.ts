@@ -180,7 +180,9 @@ function discordUrl(webhook: string, messageId?: string): string {
   if (messageId === undefined) {
     url.searchParams.set("wait", "true");
   } else {
-    url.pathname = `${url.pathname.replace(/\/+$/, "")}/messages/${encodeURIComponent(messageId)}`;
+    let end = url.pathname.length;
+    while (end > 0 && url.pathname.charCodeAt(end - 1) === 47) end--;
+    url.pathname = `${url.pathname.slice(0, end)}/messages/${encodeURIComponent(messageId)}`;
   }
   return url.toString();
 }

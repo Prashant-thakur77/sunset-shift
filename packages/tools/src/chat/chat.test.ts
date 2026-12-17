@@ -28,7 +28,7 @@ interface Fake {
   close(): Promise<void>;
 }
 
-function fakeChat(): Promise<Fake> {
+function fakeChat(responseDelayMs = 0): Promise<Fake> {
   const hits: Hit[] = [];
   const server = http.createServer((req, res) => {
     const chunks: Buffer[] = [];
@@ -40,8 +40,12 @@ function fakeChat(): Promise<Fake> {
         res.writeHead(200, { "content-type": "application/json" });
         res.end(JSON.stringify({ id: "msg-1" }));
       } else {
-        res.writeHead(200);
-        res.end("ok");
+        const answer = () => {
+          res.writeHead(200);
+          res.end("ok");
+        };
+        if (url === "/response" && responseDelayMs > 0) setTimeout(answer, responseDelayMs);
+        else answer();
       }
     });
   });
@@ -313,7 +317,7 @@ describe("webhook refusals", () => {
 describe("approvals through Slack", () => {
   it("posts buttons, approves once, and a second press changes nothing", async () => {
     const r = await rig();
-    const { url } = await startServer(r);
+    const { server, url } = await startServer(r);
     const id = await requestOne(r);
     const posted = JSON.parse(r.fake.hits[0]?.body ?? "{}") as { blocks: Array<{ type: string }> };
     expect(posted.blocks.map((b) => b.type)).toEqual(["section", "actions"]);
@@ -324,6 +328,7 @@ describe("approvals through Slack", () => {
     const second = await post(url, body, { ts: String(NOW / 1000 + 1) });
     expect(second.status).toBe(200);
     expect(second.text).toContain("already decided");
+    await server.settled();
 
     const all = await listApprovals(r.storePath);
     expect(all).toHaveLength(1);
@@ -358,7 +363,7 @@ describe("approvals through Slack", () => {
 
   it("keeps the decision when the message update fails", async () => {
     const r = await rig();
-    const { url } = await startServer(r);
+    const { server, url } = await startServer(r);
     const id = await requestOne(r);
     const payload = JSON.parse(decodeURIComponent(pressBody(id).slice(8))) as Record<
       string,
@@ -367,8 +372,25 @@ describe("approvals through Slack", () => {
     payload.response_url = "http://127.0.0.1:1/gone";
     const body = `payload=${encodeURIComponent(JSON.stringify(payload))}`;
     expect((await post(url, body)).status).toBe(200);
+    await server.settled();
     expect((await listApprovals(r.storePath))[0]?.status).toBe("approved");
     expect(readEvents(r.ctx.runDir).some((e) => e.kind === "chat.update_failed")).toBe(true);
+  });
+
+  it("answers 200 within 500 ms while a slow response_url is still pending", async () => {
+    const r = await rig();
+    const slow = await fakeChat(2000);
+    cleanups.push(() => slow.close());
+    const { server, url } = await startServer(r);
+    const id = await requestOne(r);
+    const started = Date.now();
+    const res = await post(url, pressBody(id, "U1", "sunset_approve", slow));
+    expect(res.status).toBe(200);
+    expect(Date.now() - started).toBeLessThan(500);
+    expect((await listApprovals(r.storePath))[0]?.status).toBe("approved");
+    await server.settled();
+    expect(slow.hits.filter((h) => h.url === "/response")).toHaveLength(1);
+    expect(readEvents(r.ctx.runDir).some((e) => e.kind === "chat.update_failed")).toBe(false);
   });
 });
 

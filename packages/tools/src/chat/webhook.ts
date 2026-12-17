@@ -64,6 +64,8 @@ export interface WebhookOptions {
 export interface WebhookServer {
   listen(): Promise<{ host: string; port: number }>;
   close(): Promise<void>;
+  /** Resolves when every message update started so far has finished; never rejects. */
+  settled(): Promise<void>;
 }
 
 const slackHost = (url: URL) => url.protocol === "https:" && url.hostname === "hooks.slack.com";
@@ -165,6 +167,8 @@ export function createWebhookServer(options: WebhookOptions): WebhookServer {
     reply(res, status, `refused: ${reason}`, close);
   };
 
+  const pendingUpdates = new Set<Promise<void>>();
+
   async function decide(res: http.ServerResponse, press: ButtonPress): Promise<void> {
     const approved = press.actionId === APPROVE_ACTION;
     const outcome = await decideRequest(ctx, options.storePath, {
@@ -181,9 +185,11 @@ export function createWebhookServer(options: WebhookOptions): WebhookServer {
       reply(res, 200, `already decided (${outcome.request.status}); nothing changed`);
       return;
     }
+    // Slack wants the acknowledgement within about 3 s, so answer now and update the message after.
+    reply(res, 200, approved ? "approved" : "rejected");
     const subject = subjectOf(outcome.request);
     if (subject !== undefined) {
-      const update = await replaceSlackMessage(
+      const task = replaceSlackMessage(
         ctx,
         {
           subject,
@@ -193,11 +199,24 @@ export function createWebhookServer(options: WebhookOptions): WebhookServer {
         },
         press.responseUrl,
         options.chat,
-      );
-      // The decision stands even if the message could not be updated; `chat.failed` says so.
-      if (update.status === "failed") emit("chat.update_failed", { requestId: press.value });
+      )
+        .then((update) => {
+          // The decision stands even if the message could not be updated; `chat.failed` says so.
+          if (update.status === "failed") emit("chat.update_failed", { requestId: press.value });
+        })
+        .catch((error: unknown) => {
+          try {
+            emit("chat.update_failed", {
+              requestId: press.value,
+              error: error instanceof Error ? error.message : "unknown error",
+            });
+          } catch {
+            // nothing more can be reported; the promise must still settle
+          }
+        })
+        .finally(() => pendingUpdates.delete(task));
+      pendingUpdates.add(task);
     }
-    reply(res, 200, approved ? "approved" : "rejected");
   }
 
   async function handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
@@ -282,6 +301,9 @@ export function createWebhookServer(options: WebhookOptions): WebhookServer {
           resolve({ host, port: address.port });
         });
       }),
+    settled: async () => {
+      while (pendingUpdates.size > 0) await Promise.all([...pendingUpdates]);
+    },
     close: () =>
       new Promise((resolve, reject) => {
         if (!server.listening) {
