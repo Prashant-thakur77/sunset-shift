@@ -4,6 +4,7 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 import { createSqliteSideEffectLedger } from "@future-agi/omega-core/harness-os-society-scheduler";
 import { afterEach, describe, expect, it } from "vitest";
+import { compareCodeUnits } from "./compare.js";
 import { durablePaths } from "./durable.js";
 import {
   type CrewContext,
@@ -155,7 +156,7 @@ describe("effect", () => {
       },
     };
     const outcomes = await Promise.all([effect(ctx, spec), effect(ctx, spec)]);
-    expect(outcomes.map((o) => o.source).sort()).toEqual(["ledger", "performed"]);
+    expect(outcomes.map((o) => o.source).sort(compareCodeUnits)).toEqual(["ledger", "performed"]);
     expect(acts).toBe(1);
   });
 
