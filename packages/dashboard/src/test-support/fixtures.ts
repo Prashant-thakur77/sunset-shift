@@ -68,7 +68,7 @@ export function smallNight(): CrewEvent[] {
     }),
     ev("process_killed", 70),
     ev("night_restarted", 75),
-    ev("step_resumed", 76, "acme/api", "db"),
+    ev("controller.resubmitted", 76, "acme/api", "db"),
     ev("effect.reused", 77),
     ev("module_started", 80, "acme/api", "db", undefined, 1),
     ev("module_refused", 120, "acme/api", "db", {
@@ -78,7 +78,11 @@ export function smallNight(): CrewEvent[] {
     ev("module_parked", 130, "acme/api", "auth", { reason: "needs a person" }),
     ev("module_skipped", 140, "acme/api", "docs", { reason: "no code" }),
     ev("module_started", 150, "acme/shop", "web", undefined, 2),
-    ev("heartbeat", 160, "acme/shop", "web", { step: "codemod" }),
+    ev("controller.heartbeat", 160, undefined, undefined, {
+      inProgress: [{ module: "acme/shop/web", step: "codemod" }],
+      spentUsd: 1,
+      timeLeftMs: 1000,
+    }),
   ];
 }
 

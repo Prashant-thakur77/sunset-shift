@@ -136,8 +136,10 @@ describe("GET /api/night/<epoch>", () => {
     const s = makeScratch();
     writeEvents(s.runDir, [
       ev("module_queued", 0, "r", "m"),
-      ev("heartbeat", 5, "r", "m"),
-      ev("night_finished", 9),
+      ev("controller.heartbeat", 5, undefined, undefined, {
+        inProgress: [{ module: "r/m", step: "s" }],
+      }),
+      ev("controller.night_ended", 9, undefined, undefined, { reason: "done" }),
     ]);
     const d = await serve(s);
     const view = JSON.parse((await raw(d, `/api/night/${EPOCH}`)).body);
@@ -445,7 +447,11 @@ describe("a large night", () => {
     }
     for (let i = 0; lines.length < 50_000; i += 1) {
       lines.push(
-        JSON.stringify(ev("heartbeat", 1000 + i, `repo${i % 10}`, `m${i % 200}`, { step: "s" })),
+        JSON.stringify(
+          ev("controller.heartbeat", 1000 + i, undefined, undefined, {
+            inProgress: [{ module: `repo${i % 10}/m${i % 200}`, step: "s" }],
+          }),
+        ),
       );
     }
     writeFileSync(join(s.runDir, "events.jsonl"), `${lines.join("\n")}\n`);

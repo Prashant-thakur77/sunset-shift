@@ -344,8 +344,8 @@ describe("focus survives a refresh", () => {
     source?.emit(2, EVENTS[1]?.event);
     const button = document.querySelector<HTMLButtonElement>('[data-focus="evidence:2"]');
     button?.focus();
-    source?.emit(3, { ...EVENTS[0]?.event, kind: "heartbeat" });
-    source?.emit(4, { ...EVENTS[0]?.event, kind: "heartbeat" });
+    source?.emit(3, { ...EVENTS[0]?.event, kind: "controller.heartbeat" });
+    source?.emit(4, { ...EVENTS[0]?.event, kind: "controller.heartbeat" });
     expect(document.activeElement).toBe(button);
     expect(document.querySelectorAll("#spacer .row")).toHaveLength(3);
   });

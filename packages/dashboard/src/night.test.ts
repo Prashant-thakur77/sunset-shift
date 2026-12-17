@@ -1,3 +1,6 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { JsonValue } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildNightView } from "./night.js";
 import {
@@ -69,5 +72,137 @@ describe("the burn-down", () => {
     ]);
     const view = await buildNightView(EPOCH, sources(s));
     expect(view.burnDown.map((p) => p.left)).toEqual([1, 0]);
+  });
+});
+
+function beat(offset: number, inProgress: JsonValue) {
+  return ev("controller.heartbeat", offset, undefined, undefined, {
+    inProgress,
+    spentUsd: 1,
+    timeLeftMs: 1000,
+  });
+}
+
+describe("crew event kinds", () => {
+  it("shows the first entry that names a known module", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("module_started", 1, "acme", "web", undefined, 1),
+      beat(5, [
+        { module: "acme/unknown", step: "skipped" },
+        { module: "acme/web", step: "x" },
+        { module: "acme/api", step: "y" },
+      ]),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.inProgress).toMatchObject({ repo: "acme", module: "web", step: "x" });
+  });
+
+  it("resolves an owner/name repo with a nested module path", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("module_started", 1, "acme/shop", "services/web", undefined, 1),
+      beat(5, [{ module: "acme/shop/services/web", step: "codemod" }]),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.inProgress).toMatchObject({
+      repo: "acme/shop",
+      module: "services/web",
+      step: "codemod",
+    });
+  });
+
+  it("resolves a heartbeat that comes before the module's first event", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      beat(1, [{ module: "acme/shop/services/web", step: "codemod" }]),
+      ev("module_started", 2, "acme/shop", "services/web", undefined, 1),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.inProgress).toMatchObject({
+      repo: "acme/shop",
+      module: "services/web",
+      step: "codemod",
+    });
+  });
+
+  it("takes a null step when absent", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("module_started", 1, "acme", "web", undefined, 1),
+      beat(5, [null, 3, { module: 4 }, { module: "a/b/c" }, { module: "acme/web" }]),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.inProgress).toMatchObject({ repo: "acme", module: "web", step: null });
+  });
+
+  it("shows none for an empty or malformed inProgress", async () => {
+    for (const bad of [
+      [],
+      "x",
+      null,
+      {},
+      [{ module: "nosplit" }],
+      [{ module: "a/" }],
+      [{ module: "acme/nope" }],
+    ]) {
+      const s = makeScratch();
+      writeEvents(s.runDir, [ev("module_started", 1, "acme", "web", undefined, 1), beat(5, bad)]);
+      const view = await buildNightView(EPOCH, sources(s));
+      expect(view.inProgress).toBeNull();
+    }
+    const s = makeScratch();
+    writeEvents(s.runDir, [ev("controller.heartbeat", 5, undefined, undefined, undefined)]);
+    expect((await buildNightView(EPOCH, sources(s))).inProgress).toBeNull();
+  });
+
+  it("clears the module in progress when the night ends", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("module_started", 1, "acme", "web", undefined, 1),
+      beat(5, [{ module: "acme/web", step: "x" }]),
+      ev("controller.night_ended", 9, undefined, undefined, { reason: "done" }),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.inProgress).toBeNull();
+    expect(view.finished).toBe(true);
+  });
+
+  it("counts resubmitted and already_submitted events as resumes", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("controller.resubmitted", 1, "acme", "a"),
+      ev("controller.resubmitted", 2, "acme", "b"),
+      ev("controller.already_submitted", 3, "acme", "c"),
+      ev("step_resumed", 4, "acme", "d"),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    expect(view.durability.stepsResumed).toBe(3);
+  });
+
+  it("reads a events.jsonl written the way the crew writes it", async () => {
+    const s = makeScratch();
+    const lines = [
+      ev("module_started", 1, "acme", "web", undefined, 1),
+      ev("module_started", 2, "acme", "api", undefined, 1),
+      ev("module_started", 3, "acme", "db", undefined, 1),
+      ev("controller.resubmitted", 4, "acme", "db"),
+      ev("controller.already_submitted", 5, "acme", "api"),
+      ev("module_merged", 10, "acme", "api", { pullRequest: "https://example.test/pr/2" }),
+      ev("module_refused", 11, "acme", "db", { reason: "tests failed" }),
+      beat(12, [{ module: "acme/web", step: "module_started" }]),
+    ];
+    writeFileSync(
+      join(s.runDir, "events.jsonl"),
+      lines.map((e) => `${JSON.stringify(e)}\n`).join(""),
+    );
+    const view = await buildNightView(EPOCH, sources(s));
+    const state = (m: string) => view.modules.find((x) => x.module === m)?.state;
+    expect(state("api")).toBe("merged");
+    expect(state("db")).toBe("refused");
+    expect(state("web")).toBe("running");
+    expect(view.inProgress).toMatchObject({ repo: "acme", module: "web", step: "module_started" });
+    expect(view.durability.stepsResumed).toBe(2);
+    expect(view.finished).toBe(false);
   });
 });

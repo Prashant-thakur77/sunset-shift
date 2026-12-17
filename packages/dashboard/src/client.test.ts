@@ -236,7 +236,7 @@ describe("page logic", () => {
     expect(list[1]).toMatchObject({ state: "running", attempts: 1 });
     applyEvent(list, at("module_refused", "a", "core", { reason: "no" }));
     expect(list[1]).toMatchObject({ state: "refused", reason: "no" });
-    applyEvent(list, at("heartbeat"));
+    applyEvent(list, at("controller.heartbeat"));
     applyEvent(list, at("module_merged", "z", "none"));
     applyEvent(list, { ts: "t", agent: "x", kind: "module_merged" });
     expect(list[1]?.state).toBe("refused");

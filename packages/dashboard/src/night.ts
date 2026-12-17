@@ -6,9 +6,10 @@
  *
  * Event types read, in addition to those in `REPORT_EVENT_TYPES`:
  * - `module_queued`, `module_started`: a module's start; `data.dependsOn` (strings, `repo/module`).
- * - `heartbeat`: the module in progress, `data.step` (string, optional).
- * - `step_resumed`: a step continued after a kill. `effect.reused`: a journal hit.
- * - `night_finished`: the night is over.
+ * - `controller.heartbeat`: `data.inProgress`, entries `{ module: "repo/module", step }`; the first whose key is a known module.
+ * - `controller.resubmitted`, `controller.already_submitted`: a module's run picked up again (resumes).
+ *   `effect.reused`: a journal hit.
+ * - `controller.night_ended`: the night is over.
  * - `data.traceUrl`, `data.sonarUrl`, `data.gitarUrl`: links, shown only when present (http or https).
  */
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -126,6 +127,28 @@ function dependenciesOf(event: CrewEvent): string[] | undefined {
   return value.filter((item): item is string => typeof item === "string");
 }
 
+/**
+ * The module in progress from a heartbeat's `data.inProgress`: the first entry that is an object whose
+ * `module` string is a key (`<repo>/<module>`) of the view's module map. Repos and module paths may
+ * both hold `/`, so the key is looked up, never split. Anything else gives null.
+ */
+function heartbeatModule(
+  list: unknown,
+  modules: ReadonlyMap<string, ModuleEntry>,
+): { repo: string; module: string; step: string | null } | null {
+  if (!Array.isArray(list)) return null;
+  for (const item of list as unknown[]) {
+    if (typeof item !== "object" || item === null) continue;
+    const name: unknown = (item as Record<string, unknown>).module;
+    if (typeof name !== "string") continue;
+    const found = modules.get(name);
+    if (found === undefined) continue;
+    const step: unknown = (item as Record<string, unknown>).step;
+    return { repo: found.repo, module: found.module, step: typeof step === "string" ? step : null };
+  }
+  return null;
+}
+
 export async function buildNightView(epoch: string, sources: NightSources): Promise<NightView> {
   const events = readEvents(runDir(sources.runsDir, epoch));
   const facts = collectFacts(epoch, {
@@ -140,22 +163,19 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
   const links: Links = {};
   // One terminal time per module key: the last one, so a module that ends twice counts once.
   const terminalAt = new Map<string, string>();
-  let inProgress: NightView["inProgress"] = null;
+  // The last heartbeat's entries, resolved after all events: it may precede its modules' events.
+  let beat: { ts: string; entries: unknown } | null = null;
   let resumed = 0;
   let hits = 0;
   let finished = false;
   for (const event of events) {
     linksOf(event, links);
-    if (event.kind === "step_resumed") resumed += 1;
+    if (event.kind === "controller.resubmitted" || event.kind === "controller.already_submitted")
+      resumed += 1;
     else if (event.kind === "effect.reused") hits += 1;
-    else if (event.kind === "night_finished") finished = true;
-    else if (event.kind === "heartbeat" && event.repo !== undefined && event.module !== undefined)
-      inProgress = {
-        repo: event.repo,
-        module: event.module,
-        step: str(event.data, "step") ?? null,
-        ts: event.ts,
-      };
+    else if (event.kind === "controller.night_ended") finished = true;
+    else if (event.kind === "controller.heartbeat")
+      beat = { ts: event.ts, entries: event.data?.inProgress };
     if (event.repo === undefined || event.module === undefined) continue;
     const key = `${event.repo}/${event.module}`;
     let entry = modules.get(key);
@@ -189,6 +209,9 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
       terminalAt.set(key, event.ts);
     }
   }
+  const resolved = beat === null ? null : heartbeatModule(beat.entries, modules);
+  let inProgress: NightView["inProgress"] =
+    beat === null || resolved === null ? null : { ...resolved, ts: beat.ts };
   if (finished) inProgress = null;
   else if (inProgress !== null) {
     const current = modules.get(`${inProgress.repo}/${inProgress.module}`);
