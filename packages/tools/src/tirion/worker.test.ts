@@ -446,7 +446,7 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
         throw new Error("git is gone");
       },
     });
-    expect(outcome).toMatchObject({ kind: "failed", costEstimated: true });
+    expect(outcome).toMatchObject({ kind: "failed", costEstimated: false, costUsd: 0 });
     expect(outcome.evidence).toContain("git is gone");
     expect(events.map((e) => e.kind)).toContain("tirion.error");
   });
@@ -463,10 +463,54 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
       expect(outcome.kind).toBe("failed");
       const state = journalState(s.runDir, KEY);
       expect(state.finishedRuns).toBe(1);
-      expect(state.lastFinished).toMatchObject({ costUsd: 1, costEstimated: true });
+      expect(state.lastFinished).toMatchObject({ costUsd: 0, costEstimated: false });
       expect(state.outcome !== null && isFinalOutcome(state.outcome)).toBe(false);
       expect(ctx.budget.status()).toMatchObject({ reservedUsd: 0 });
-      expect(ctx.budget.status().spentUsd).toBeCloseTo(1, 6);
+      expect(ctx.budget.status().spentUsd).toBe(0);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("charges nothing for ten calls that fail before launch, then the reported cost", async () => {
+    const s = await setup();
+    let broken = true;
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        if (broken) throw new Error("git is gone");
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      for (let i = 0; i < 10; i++) {
+        const outcome = await runTirion(ctx, task(s, "patched"));
+        expect(outcome).toMatchObject({ kind: "failed", costUsd: 0, costEstimated: false });
+      }
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBe(0);
+      expect(calls(s)).toHaveLength(0);
+      expect(journalState(s.runDir, KEY).finishedRuns).toBe(10);
+      broken = false;
+      const good = await runTirion(ctx, task(s, "cancelcost 300000"));
+      expect(good.costUsd).toBeCloseTo(0.3, 6);
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBeCloseTo(0.3, 6);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("charges the reservation once for an error after launch", async () => {
+    const s = await setup();
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        if (args[0] === "status") throw new Error("git died");
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      const outcome = await runTirion(ctx, task(s, "patched"));
+      expect(outcome).toMatchObject({ kind: "failed", costUsd: 1, costEstimated: true });
+      expect(calls(s)).toHaveLength(1);
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBeCloseTo(1, 6);
     } finally {
       ctx.budget.close();
     }
@@ -492,9 +536,18 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
       const { ctx, git } = await crashedBeforeSession(s, home);
       try {
         const outcome = await runTirion(ctx, task(s, "patched"));
-        expect(outcome.kind).toBe("failed");
+        expect(outcome).toMatchObject({
+          kind: "misconfigured",
+          stopNight: false,
+          costUsd: 0,
+          costEstimated: false,
+        });
         expect(outcome.evidence).toContain("not below SUNSET_HOME");
         expect(git).not.toHaveBeenCalled();
+        const again = await runTirion(ctx, task(s, "patched"));
+        expect(again.kind).toBe("misconfigured");
+        expect(nightSpentUsd(s.budgetDir, EPOCH)).toBe(0);
+        expect(journalState(s.runDir, KEY).finishedRuns).toBe(1);
         expect(existsSync(join(s.worktree, "junk.txt"))).toBe(true);
         expect(readEvents(s.runDir).map((e) => e.kind)).toContain("tirion.worktree_refused");
         expect(calls(s)).toHaveLength(0);

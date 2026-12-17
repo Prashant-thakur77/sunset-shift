@@ -162,6 +162,9 @@ export function assertWorktreeInHome(worktree: string, env: EnvSource = process.
   }
 }
 
+/** The worktree is outside `SUNSET_HOME`: a final refusal, not a failure of the worker. */
+class WorktreeRefusedError extends Error {}
+
 export const runGit: GitRunner = (cwd, args) =>
   new Promise((resolvePromise, reject) => {
     execFile(
@@ -697,6 +700,8 @@ export async function runTirion(
   let sessionId: string | null = null;
   let retries = 0;
   let resumed = false;
+  // Whether Tirion was launched in this run; a resumed session was launched by an earlier one.
+  let launched = false;
   try {
     let resumeId: string | undefined;
     // The prompt of the next run: the whole task, or after an interruption a short reminder.
@@ -706,6 +711,7 @@ export async function runTirion(
       resumeId = previous.sessionId;
       sessionId = previous.sessionId;
       resumed = true;
+      launched = true;
       prompt = RESUME_PROMPT;
       emit("resuming", { sessionId: resumeId, after: previous.outcome?.kind ?? "crash" });
     } else if (previous.started) {
@@ -713,10 +719,9 @@ export async function runTirion(
       try {
         assertWorktreeInHome(task.worktree, env);
       } catch (error) {
-        emit("worktree_refused", {
-          message: redact(error instanceof Error ? error.message : String(error), env),
-        });
-        throw error;
+        const refusal = redact(error instanceof Error ? error.message : String(error), env);
+        emit("worktree_refused", { message: refusal });
+        throw new WorktreeRefusedError(refusal);
       }
       await git(task.worktree, ["reset", "--hard", "HEAD"]);
       await git(task.worktree, ["clean", "-ffdx"]);
@@ -731,6 +736,8 @@ export async function runTirion(
         prompt,
         ...(resumeId === undefined ? {} : { resumeSessionId: resumeId }),
       };
+      // From here Tirion may spend money: an error after this point is charged as an estimate.
+      launched = true;
       emit("started", { resume: resumeId ?? null, retry: retries });
       const report = await runOnce(ctx, task, invocation, (id) => {
         sessionId = id;
@@ -784,19 +791,37 @@ export async function runTirion(
   } catch (error) {
     const message = redact(error instanceof Error ? error.message : String(error), env);
     emit("error", { message });
-    // The cost of an interrupted worker is unknown: the whole reservation, as an estimate.
+    if (error instanceof WorktreeRefusedError) {
+      // Refused for good: nothing ran, nothing is charged, and a later call returns this again.
+      const refused = outcome(
+        { kind: "misconfigured", stopNight: false, evidence: `worker error: ${message}` },
+        { sessionId, resumed },
+      );
+      journal(ctx.runDir, task.key, "finished", {
+        sessionId,
+        outcome: refused.kind,
+        settledMicros: 0,
+        result: outcomeRecord(refused, env),
+      });
+      await settleUsd(ctx, runKey, 0, false, sessionId, emit);
+      return finish(refused);
+    }
+    // After a launch the cost of an interrupted worker is unknown: the whole reservation, as an
+    // estimate. Before a launch nothing was spent: settle 0.
+    const charged = launched ? task.maxUsd : 0;
     const failed = outcome(
       { kind: "failed", stopNight: false, evidence: `worker error: ${message}` },
-      { sessionId, retries, resumed, costUsd: task.maxUsd, costEstimated: true },
+      { sessionId, retries, resumed, costUsd: charged, costEstimated: launched },
     );
-    // The run count advances, but the record is not final: a later call runs the task again.
+    // The run count advances so the next run has its own reservation key, but the record is not
+    // final: a later call runs the task again.
     journal(ctx.runDir, task.key, "finished", {
       sessionId,
       outcome: "retry",
-      settledMicros: Math.round(task.maxUsd * 1_000_000),
+      settledMicros: Math.round(charged * 1_000_000),
       result: outcomeRecord({ ...failed, kind: "retry" }, env),
     });
-    await settleUsd(ctx, runKey, task.maxUsd, true, sessionId, emit);
+    await settleUsd(ctx, runKey, charged, launched, sessionId, emit);
     return finish(failed);
   }
 }
