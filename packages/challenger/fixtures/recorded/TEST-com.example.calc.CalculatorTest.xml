@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.calc.CalculatorTest" time="0.061" tests="7" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="1.8"/>
+  </properties>
+  <testcase name="multiplies" classname="com.example.calc.CalculatorTest" time="0.012"/>
+  <testcase name="subtracts" classname="com.example.calc.CalculatorTest" time="0.001"/>
+  <testcase name="dividesByZeroThrows" classname="com.example.calc.CalculatorTest" time="0.002"/>
+  <testcase name="adds" classname="com.example.calc.CalculatorTest" time="0.001"/>
+  <testcase name="evenNumbers(int)[1]" classname="com.example.calc.CalculatorTest" time="0.009"/>
+  <testcase name="evenNumbers(int)[2]" classname="com.example.calc.CalculatorTest" time="0.001"/>
+  <testcase name="evenNumbers(int)[3]" classname="com.example.calc.CalculatorTest" time="0.001"/>
+</testsuite>

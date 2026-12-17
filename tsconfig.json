@@ -1,7 +1,18 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@sunset-shift/core": ["./packages/core/src/index.ts"],
+      "@sunset-shift/core/test-support": ["./packages/core/src/test-support/harness.ts"],
+      "@sunset-shift/saga": ["./packages/saga/src/index.ts"]
+    }
   },
-  "include": ["packages/*/src/**/*.ts", "scripts/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "packages/*/src/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.aliases.ts",
+    "vitest.config.ts",
+    "vitest.java.config.ts"
+  ]
 }

@@ -14,6 +14,11 @@ export function scratchDir(prefix: string): string {
   return mkdtempSync(join(base, `${prefix} `));
 }
 
+/** Test limit, in ms, for a test that starts a few Node processes: on slow CI each takes 13 to 26 s. */
+export const CHILD_PROCESS_TEST_TIMEOUT_MS = 120_000;
+/** Test limit, in ms, for the kill tests, which start a child, kill it and start another. */
+export const KILL_TEST_TIMEOUT_MS = 180_000;
+
 const live = new Set<ChildProcess>();
 
 /** Runs a TypeScript file under tsx in a child process. Arguments are an array; no shell. */
@@ -22,7 +27,7 @@ export function spawnTs(
   args: readonly string[],
   env: Record<string, string> = {},
 ): ChildProcess {
-  const child = spawn(process.execPath, ["--import", "tsx", join(SUPPORT_DIR, file), ...args], {
+  const child = spawn(process.execPath, ["--import", "tsx", resolve(SUPPORT_DIR, file), ...args], {
     cwd: REPO_ROOT,
     env: { ...process.env, ...env },
     stdio: ["pipe", "pipe", "pipe"],
@@ -60,11 +65,62 @@ export function waitExit(child: ChildProcess): Promise<Exit> {
   });
 }
 
+/**
+ * Resolves once the child's stdout has shown `text`, even when it arrives in several chunks.
+ * Rejects at once if the child closes first, naming its exit code or signal and its stderr.
+ */
+export function waitForLine(child: ChildProcess, text: string): Promise<void> {
+  return new Promise((done, fail) => {
+    let stdout = "";
+    let stderr = "";
+    const onOut = (chunk: Buffer): void => {
+      stdout += chunk.toString("utf8");
+      if (stdout.includes(text)) {
+        cleanup();
+        done();
+      }
+    };
+    const onErr = (chunk: Buffer): void => {
+      stderr += chunk.toString("utf8");
+    };
+    const onClose = (code: number | null, signal: NodeJS.Signals | null): void => {
+      cleanup();
+      fail(
+        new Error(
+          `child exited before printing "${text}": code ${String(code)}, signal ${String(signal)}, stderr: ${stderr}`,
+        ),
+      );
+    };
+    const cleanup = (): void => {
+      child.stdout?.off("data", onOut);
+      child.stderr?.off("data", onErr);
+      child.off("close", onClose);
+    };
+    child.stdout?.on("data", onOut);
+    child.stderr?.on("data", onErr);
+    child.once("close", onClose);
+  });
+}
+
 export interface Remote {
   port: number;
   log: string;
   stop(): Promise<void>;
   posts(key: string): number;
+}
+
+/**
+ * Parses the complete lines of the remote's request log. Text after the last newline may be a
+ * write still in progress, so it is ignored. A complete line that is not JSON throws.
+ */
+export function parseCompleteLines(text: string): { method: string; key: string }[] {
+  const end = text.lastIndexOf("\n");
+  if (end < 0) return [];
+  return text
+    .slice(0, end)
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as { method: string; key: string });
 }
 
 /** Starts the fake remote in its own process. */
@@ -91,11 +147,9 @@ export async function startRemote(dir: string, lagMs: number): Promise<Remote> {
       } catch {
         return 0;
       }
-      return text
-        .split("\n")
-        .filter((line) => line !== "")
-        .map((line) => JSON.parse(line) as { method: string; key: string })
-        .filter((entry) => entry.method === "POST" && entry.key === key).length;
+      return parseCompleteLines(text).filter(
+        (entry) => entry.method === "POST" && entry.key === key,
+      ).length;
     },
     stop() {
       return new Promise((done) => {
