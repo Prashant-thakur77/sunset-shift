@@ -111,6 +111,12 @@ export class FakeGithub {
       const pr = this.pulls.find((p) => p.number === Number(rest[0]));
       return pr === undefined ? reply(404, {}) : reply(200, pr);
     }
+    if (kind === "pulls" && rest.length === 1 && m === "PATCH") {
+      const pr = this.pulls.find((p) => p.number === Number(rest[0]));
+      if (pr === undefined) return reply(404, {});
+      pr.body = String(body.body);
+      return write("mark_pull_request", pr);
+    }
     if (kind === "issues" && rest[1] === "comments") {
       const list = this.comments[rest[0] ?? ""] ?? [];
       this.comments[rest[0] ?? ""] = list;

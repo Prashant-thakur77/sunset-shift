@@ -448,6 +448,32 @@ export class GithubClient {
     return result;
   }
 
+  /** Adds a marker comment to the body of a pull request once; found again in the body. */
+  async markBody(
+    ctx: CrewContext,
+    spec: { key: string; prNumber: number; marker: string },
+  ): Promise<{ changed: boolean }> {
+    const { result } = await effect(ctx, {
+      key: spec.key,
+      action: "mark_pull_request",
+      ...this.window(),
+      reconcile: async () => {
+        const pr = await this.pullRequest(spec.prNumber);
+        return pr.body.includes(markerComment(spec.marker))
+          ? { changed: false as boolean }
+          : undefined;
+      },
+      act: async () => {
+        const pr = await this.pullRequest(spec.prNumber);
+        await this.request("PATCH", `/repos/${this.repo}/pulls/${spec.prNumber}`, {
+          body: `${pr.body}\n\n${markerComment(spec.marker)}`,
+        });
+        return { changed: true };
+      },
+    });
+    return result;
+  }
+
   /** Posts a comment once; found again by its marker. */
   async comment(
     ctx: CrewContext,

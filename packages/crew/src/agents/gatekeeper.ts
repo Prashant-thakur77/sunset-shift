@@ -14,6 +14,7 @@ import {
   type GatesConfig,
   type JsonObject,
   type Refusal,
+  TEST_MIGRATION_MARKER,
   type Verdict,
 } from "@sunset-shift/core";
 import {
@@ -46,6 +47,11 @@ export interface GatekeeperGithub {
     ctx: CrewContext,
     spec: { key: string; prNumber: number; body: string; marker: string },
   ): Promise<{ id: number }>;
+  /** Adds the marker as an HTML comment to the pull request body, once. */
+  markBody(
+    ctx: CrewContext,
+    spec: { key: string; prNumber: number; marker: string },
+  ): Promise<{ changed: boolean }>;
   pullRequest(n: number): Promise<{ headSha: string }>;
 }
 
@@ -199,6 +205,7 @@ async function run(
       ...rest,
     }) as GatekeeperReport;
 
+  let markerWritten = false;
   for (let round = 1; round <= maxRounds; round++) {
     headSha = (await deps.github.pullRequest(pr.number)).headSha;
     emit("round", { round, headSha });
@@ -241,6 +248,18 @@ async function run(
     if (deps.challenge === undefined) set("challenger", "not_run", "challenger not configured");
     else {
       const verdict = await deps.challenge(headSha);
+      // Only a verdict that ran in test-migration mode puts the marker into the body, so the
+      // base rule `no-test-edits` lets this pull request through; the checks run again with it.
+      if (verdict.ok && verdict.mode === "test-migration" && !markerWritten) {
+        const marked = await deps.github.markBody(ctx, {
+          key: effectKey({ ...pick(input), action: "mark_test_migration" }),
+          prNumber: pr.number,
+          marker: TEST_MIGRATION_MARKER,
+        });
+        markerWritten = true;
+        emit("test_migration_marked", { prNumber: pr.number, changed: marked.changed });
+        if (marked.changed) continue;
+      }
       if (verdict.ok) set("challenger", "passed", `challenger accepts ${headSha}`);
       else {
         set("challenger", "failed", `${verdict.refusals.length} refusal(s) on ${headSha}`);

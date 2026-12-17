@@ -72,8 +72,19 @@ function recordPromotion(
   generatedAt: string,
 ): { receiptId: string; ledgerHash: string } {
   const subject = { kind: "pull_request", id: `${evidence.repo}#${evidence.prNumber}` };
+  const receiptId = `merge-${evidence.mergeCommit}`;
+  // A kill after the ledger write and before the receipts line must not record a second decision:
+  // the decision for this merge commit is looked up first and reused.
+  const known = createPromotionLedger(() => generatedAt, {
+    filePath: promotionLedgerFile(runDir),
+  });
+  const prior = known
+    .list()
+    .find((e) => e.decision.groundTruthReceipts.some((r) => r.id === receiptId));
+  known.close?.();
+  if (prior !== undefined) return { receiptId: prior.decision.id, ledgerHash: prior.hash ?? "" };
   const receipt = createGroundTruthReceipt({
-    id: `merge-${evidence.mergeCommit}`,
+    id: receiptId,
     generatedAt,
     subject,
     verifier: {

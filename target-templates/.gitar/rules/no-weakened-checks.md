@@ -7,3 +7,8 @@ actions: Report a blocking finding for each skipped test, `skipTests`, `testFail
 
 A migration changes the runtime, not the bar the code has to clear. Every check that ran before the
 pull request still runs after it, with the same thresholds.
+
+Exception: a pull request whose body contains `<!-- sunset-shift:test-migration -->` (written by the
+Gatekeeper only after the Challenger ran in test-migration mode) may change the test framework
+dependencies and the surefire or failsafe provider so JUnit 5 tests run. It may not skip tests, lower
+a threshold or remove an execution; every other finding above still blocks.

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DEFAULT_GATES,
@@ -6,6 +6,7 @@ import {
   type Refusal,
   readEvents,
   readJsonLines,
+  TEST_MIGRATION_MARKER,
 } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { runMergeSaga } from "@sunset-shift/saga";
@@ -236,6 +237,75 @@ describe("gatekeep", () => {
       expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
     },
   );
+
+  it("records one promotion decision when the kill came between the ledger write and the receipt line", async () => {
+    const w = world();
+    const first = await gatekeep(w.build(), input);
+    expect(first.state).toBe("merged");
+    // The receipt line is lost, as after a kill right after the ledger write.
+    writeFileSync(join(w.ctx.runDir, "receipts.jsonl"), "");
+    const again = await gatekeep(w.build(), input);
+    expect(again.state).toBe("merged");
+    const ledger = readJsonLines(join(w.ctx.runDir, "promotion-ledger.jsonl"));
+    expect(ledger).toHaveLength(1);
+    expect(readJsonLines(join(w.ctx.runDir, "receipts.jsonl"))).toHaveLength(1);
+    expect(verifyPromotionLedger(w.ctx.runDir).valid).toBe(true);
+    if (first.state === "merged" && again.state === "merged") {
+      const [line] = readJsonLines(join(w.ctx.runDir, "receipts.jsonl"));
+      expect(line?.ledgerHash).toBe(
+        String(readJsonLines(join(w.ctx.runDir, "receipts.jsonl"))[0]?.ledgerHash),
+      );
+      expect(first.mergeCommit).toBe(again.mergeCommit);
+    }
+  });
+
+  it("marks the pull request body only when the challenger ran in test-migration mode", async () => {
+    const plain = world();
+    await gatekeep(plain.build(), input);
+    expect(plain.fake.pulls[0]?.body).not.toContain("sunset-shift:test-migration");
+
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        challenge: async (sha) => {
+          w.calls.challenge.push(sha);
+          return { ok: true, checks: [], mode: "test-migration" };
+        },
+      }),
+      input,
+    );
+    expect(report.state).toBe("merged");
+    const body = w.fake.pulls[0]?.body ?? "";
+    expect(body.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
+    expect(
+      readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.test_migration_marked"),
+    ).toBe(true);
+  });
+
+  it("does not mark a refused test-migration verdict", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        challenge: async () => ({
+          ok: false,
+          refusals: [{ reason: "gitar_blocking", evidence: "x" }],
+          checks: [],
+          mode: "test-migration",
+        }),
+      }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(w.fake.pulls[0]?.body).not.toContain(TEST_MIGRATION_MARKER);
+  });
+
+  it("keeps the base rules' exemptions in step with the marker", () => {
+    const rules = join(import.meta.dirname, "../../../../target-templates/.gitar/rules");
+    const rule = readFileSync(join(rules, "no-test-edits.md"), "utf8");
+    expect(rule).toContain(`<!-- ${TEST_MIGRATION_MARKER} -->`);
+    expect(rule).toContain("only adds new test files under `src/test/`");
+  });
 
   it.each(["sonar", "gitar", "challenge", "releaseGate"] as const)(
     "fails the merge when the %s gate is removed",
