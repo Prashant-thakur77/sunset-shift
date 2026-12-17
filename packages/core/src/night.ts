@@ -70,6 +70,13 @@ export function epochDate(now: Date, night: NightWindow): string {
   return local.date;
 }
 
+/** The instant the night of an epoch ends: the `end` clock on the epoch's date, or the next date when the night wraps past midnight. */
+export function nightEnd(epoch: string, night: NightWindow): Date {
+  const wraps = parseClock(night.end) <= parseClock(night.start);
+  const endDate = wraps ? shiftDate(epoch, 1) : epoch;
+  return nightStart(endDate, { ...night, start: night.end });
+}
+
 /** The instant the night of an epoch starts, in the configured time zone. */
 export function nightStart(epoch: string, night: NightWindow): Date {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(epoch) || Number.isNaN(Date.parse(`${epoch}T00:00:00Z`))) {

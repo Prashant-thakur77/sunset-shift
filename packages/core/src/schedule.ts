@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { compareCodeUnits } from "./compare.js";
 import { holderAlive, processStart } from "./effect.js";
-import { epochDate, type NightWindow, nightStart } from "./night.js";
+import { appendEvent } from "./events.js";
+import { epochDate, type NightWindow, nightEnd, nightStart } from "./night.js";
 import { type OmegaCommand, runOmega } from "./omega.js";
 import type { EnvSource } from "./paths.js";
-import type { JsonObject } from "./types.js";
+import type { CrewEvent, JsonObject } from "./types.js";
 
 export const SCHEDULE_FILE = "nightly.schedule.json";
 export const SPEC_FILE = "omega.agent.json";
@@ -128,8 +129,13 @@ export interface TickOptions {
   now?: Date;
   env?: EnvSource;
   command?: OmegaCommand;
-  /** Time limit for the worker drain in ms; 0 means none (the epoch lease bounds the run). */
+  /**
+   * Time limit for the worker drain in ms. The drain is always bounded by the end of the epoch's night
+   * window; this can only shorten that limit. Zero, a negative or a non-finite value is an error.
+   */
   workerTimeoutMs?: number;
+  /** Where tick events are appended (`events.jsonl`, `night.log`); defaults to `<dir>/.sunset`. */
+  eventsDir?: string;
   /** Time limit in ms for every other omega call; omitted means the runner's own 120 s default. */
   commandTimeoutMs?: number;
   /** Called after the epoch is queued and before it is drained. */
@@ -141,8 +147,24 @@ export interface TickRun {
   status: string;
 }
 
+export type StopReason = "window_ended" | "worker_timeout";
+
 export type TickResult =
   | { status: "held"; epoch: string; holder: LeaseHolder; message: string }
+  /** No time was left in the night window, so nothing was started. */
+  | { status: "skipped"; epoch: string; message: string }
+  /**
+   * The window ended while the worker was draining; the worker was killed and the lease released. The
+   * durable run stays in the run store and the next night resumes it.
+   */
+  | {
+      status: "cut_short";
+      epoch: string;
+      message: string;
+      windowEnd: string;
+      /** The limit that stopped the worker, or that left no time to start it. */
+      reason: StopReason;
+    }
   | {
       status: "ran";
       epoch: string;
@@ -178,32 +200,102 @@ interface WorkerJson {
 }
 
 /**
+ * The time limit of the worker drain in ms: the time from `now` to the end of the epoch's night window,
+ * shortened to `workerTimeoutMs` when that is smaller. Zero or less means no time is left.
+ */
+export function drainLimitMs(
+  epoch: string,
+  night: NightWindow,
+  now: Date,
+  workerTimeoutMs?: number,
+): number {
+  if (workerTimeoutMs !== undefined && !(Number.isFinite(workerTimeoutMs) && workerTimeoutMs > 0)) {
+    throw new Error("workerTimeoutMs must be a positive number of ms");
+  }
+  const left = nightEnd(epoch, night).getTime() - now.getTime();
+  return Math.ceil(Math.min(left, workerTimeoutMs ?? left));
+}
+
+function emitTick(
+  options: TickOptions,
+  now: Date,
+  epoch: string,
+  kind: string,
+  data: JsonObject,
+): void {
+  const event: CrewEvent = { ts: now.toISOString(), epoch, agent: "controller", kind, data };
+  appendEvent(options.eventsDir ?? join(options.dir, ".sunset"), event);
+}
+
+/**
  * The nightly tick: take the epoch lease, queue the epoch with `omega durable-task due-run` (at most
  * once per night), drain it with `omega worker`, then move `lastRunAt` to the newest succeeded run.
+ *
+ * The drain is bounded by the end of the epoch's night window, not by the lease: the lease only stops
+ * a second tick of the same epoch while this process lives. The limit is the time from now to the end
+ * of the window, or `workerTimeoutMs` when that is shorter. With no time left nothing starts and a
+ * `tick.skipped` event is recorded. When the limit stops the worker it is killed with SIGKILL and its
+ * process group is killed too, so the worker and any children that stayed in its group are gone before
+ * the lease is released; a child that left the group (its own session) is not signalled and may
+ * outlive the worker. A `tick.window_ended` event is emitted, the lease is released and the result has
+ * status `cut_short`; the durable run stays in the run store and the next night resumes it.
+ * Every other failure emits `tick.failed` and is rethrown.
  */
 export function tick(options: TickOptions): TickResult {
   const now = options.now ?? new Date();
   const epoch = epochDate(now, options.night);
+  const startedMono = performance.now();
+  try {
+    return tickEpoch(options, epoch, now, startedMono);
+  } catch (error) {
+    emitTick(options, now, epoch, "tick.failed", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
+}
+
+function tickEpoch(
+  options: TickOptions,
+  epoch: string,
+  now: Date,
+  startedMono: number,
+): TickResult {
+  // Validates workerTimeoutMs before the lease is taken.
+  const limit = drainLimitMs(epoch, options.night, now, options.workerTimeoutMs);
   const lease = leaseFile(options.dir);
   const taken = acquireEpochLease(lease, epoch);
   if (!taken.acquired) {
-    return {
-      status: "held",
-      epoch,
-      holder: taken.holder,
-      message: `epoch ${epoch} is held by pid ${taken.holder.pid} on ${taken.holder.host}`,
-    };
+    const message = `epoch ${epoch} is held by pid ${taken.holder.pid} on ${taken.holder.host}`;
+    emitTick(options, now, epoch, "tick.skipped", { reason: "held", message });
+    return { status: "held", epoch, holder: taken.holder, message };
   }
   try {
-    return runTick(options, epoch, now);
+    const windowEnd = nightEnd(epoch, options.night);
+    if (limit <= 0) {
+      const message = `epoch ${epoch}: the window ended at ${windowEnd.toISOString()}, nothing started`;
+      emitTick(options, now, epoch, "tick.skipped", {
+        reason: "window_ended",
+        windowEnd: windowEnd.toISOString(),
+      });
+      return { status: "skipped", epoch, message };
+    }
+    return runTick(options, epoch, now, windowEnd, startedMono);
   } finally {
     releaseEpochLease(lease, epoch);
   }
 }
 
-function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
-  const omega = (args: string[], timeoutMs?: number) =>
+function runTick(
+  options: TickOptions,
+  epoch: string,
+  now: Date,
+  windowEnd: Date,
+  startedMono: number,
+): TickResult {
+  const omega = (args: string[], timeoutMs?: number, returnOnTimeout = false) =>
     runOmega(args, {
+      returnOnTimeout,
       cwd: options.dir,
       home: options.home,
       ...((timeoutMs ?? options.commandTimeoutMs) !== undefined
@@ -234,10 +326,47 @@ function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
   const records = receipt?.records ?? [];
   options.afterQueue?.();
 
+  // due-run may have taken minutes: the window left is measured on a monotonic clock from the tick's
+  // start, so the drain cannot pass the end of the window. workerTimeoutMs only bounds the worker itself.
+  const windowLeftMs = Math.ceil(
+    windowEnd.getTime() - now.getTime() - (performance.now() - startedMono),
+  );
+  const timeoutMs = options.workerTimeoutMs;
+  const reason: StopReason =
+    timeoutMs !== undefined && timeoutMs < windowLeftMs ? "worker_timeout" : "window_ended";
+  const drainLimitMs = reason === "worker_timeout" ? (timeoutMs as number) : windowLeftMs;
+  const cutShort = (message: string): TickResult => {
+    emitTick(options, new Date(), epoch, "tick.window_ended", {
+      windowEnd: windowEnd.toISOString(),
+      limitMs: drainLimitMs,
+      reason,
+      message,
+    });
+    return {
+      status: "cut_short",
+      epoch,
+      message,
+      windowEnd: windowEnd.toISOString(),
+      reason,
+    };
+  };
+  if (drainLimitMs <= 0) {
+    return cutShort(
+      `epoch ${epoch}: the window ended at ${windowEnd.toISOString()} before the worker could start; the run resumes next night`,
+    );
+  }
   const drained = omega(
     ["worker", "--run-store", RUN_STORE, "--max-runs", "10", "--json"],
-    options.workerTimeoutMs ?? 0,
+    drainLimitMs,
+    true,
   );
+  if (drained.timedOut) {
+    return cutShort(
+      reason === "window_ended"
+        ? `epoch ${epoch}: the window ended at ${windowEnd.toISOString()} while the worker drained; it was killed and the run resumes next night`
+        : `epoch ${epoch}: workerTimeoutMs (${drainLimitMs} ms) stopped the worker before the window ended at ${windowEnd.toISOString()}; it was killed and the run resumes next night`,
+    );
+  }
   if (drained.json === undefined) {
     throw new Error(`omega worker exited ${drained.status}: ${drained.stderr.trim()}`);
   }
@@ -273,6 +402,11 @@ function runTick(options: TickOptions, epoch: string, now: Date): TickResult {
     exitCode: drained.status ?? 1,
     lastRunAt: readSchedule(options.dir).lastRunAt,
   };
+  emitTick(options, new Date(), epoch, "tick.ran", {
+    queued: result.queued,
+    runs: result.runs.length,
+    exitCode: result.exitCode,
+  });
   return {
     status: "ran",
     ...result,
@@ -287,7 +421,8 @@ export interface TickIo {
 
 /**
  * `tick <project dir> <omega home> <nightly.json> [--now <iso>]`. Exits 0 when another crew holds the
- * epoch, saying who; otherwise with the worker's exit code.
+ * epoch, saying who, or when the tick was skipped or cut short by the end of the window; otherwise with
+ * the worker's exit code.
  */
 export async function tickMain(
   args: readonly string[],
@@ -310,5 +445,5 @@ export async function tickMain(
     ...(now !== undefined ? { now: new Date(now) } : {}),
   });
   io.out(`${result.message}\n`);
-  return result.status === "held" ? 0 : result.exitCode;
+  return result.status === "ran" ? result.exitCode : 0;
 }
