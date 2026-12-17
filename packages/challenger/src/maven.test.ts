@@ -1,0 +1,257 @@
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { compareCodeUnits, sunsetHome } from "@sunset-shift/core";
+import { describe, expect, it } from "vitest";
+import { readBuildSettings } from "./build-settings.js";
+import { scanClassVersions } from "./class-version.js";
+import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
+import { runMaven } from "./maven.js";
+import { readSurefireReports } from "./surefire.js";
+import {
+  classBytes,
+  copyFixture,
+  fakeRunner,
+  recordedXml,
+  scratch,
+} from "./test-support/fixture.js";
+
+/** A stand-in `mvn` that writes the recorded reports, then exits or hangs as its arguments say. */
+async function fakeMvn(dir: string): Promise<string> {
+  const xml = await recordedXml();
+  const script = `#!${process.execPath}
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+fs.writeFileSync("args.json", JSON.stringify({ args, javaHome: process.env.JAVA_HOME }));
+fs.mkdirSync("target/surefire-reports", { recursive: true });
+fs.writeFileSync("target/surefire-reports/TEST-a.xml", ${JSON.stringify(xml[0])});
+console.log("Tests run: 999");
+if (args.includes("-Dfake.hang")) setInterval(() => {}, 1000);
+else process.exit(args.includes("-Dfake.fail") ? 1 : 0);
+`;
+  const path = join(dir, "fake mvn.cjs");
+  await writeFile(path, script);
+  await chmod(path, 0o755);
+  return path;
+}
+
+describe("runMaven", () => {
+  it("passes an argument array, JAVA_HOME and the local repository, and reads only fresh XML", async () => {
+    const dir = await copyFixture("maven");
+    await mkdir(join(dir, "sub/target/surefire-reports"), { recursive: true });
+    await writeFile(join(dir, "sub/target/surefire-reports/TEST-stale.xml"), "<testsuite/>");
+    const command = await fakeMvn(await scratch("bin"));
+    const result = await runMaven({
+      cwd: dir,
+      args: ["test"],
+      javaHome: "/jdk 8",
+      timeoutMs: 20_000,
+      localRepo: "/m2 repo",
+      offline: true,
+      command,
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.reportFiles).toEqual(["target/surefire-reports/TEST-a.xml"]);
+    expect(result.results).toEqual(readSurefireReports([(await recordedXml())[0] as string]));
+    expect(result.outputTail).toContain("Tests run: 999");
+    const seen = JSON.parse(await readFile(join(dir, "args.json"), "utf8")) as {
+      args: string[];
+      javaHome: string;
+    };
+    expect(seen).toEqual({
+      args: ["-B", "--no-transfer-progress", "-o", "-Dmaven.repo.local=/m2 repo", "test"],
+      javaHome: "/jdk 8",
+    });
+  });
+
+  it("deletes old class files in every module target directory before the build", async () => {
+    const dir = await copyFixture("maven");
+    await mkdir(join(dir, "sub/target/classes"), { recursive: true });
+    await writeFile(join(dir, "sub/target/classes/Old.class"), classBytes(52));
+    const command = await fakeMvn(await scratch("bin"));
+    await runMaven({ cwd: dir, args: ["test"], javaHome: "/jdk", timeoutMs: 20_000, command });
+    const scan = await scanClassVersions(dir);
+    expect(scan.map((c) => c.file)).not.toContain("sub/target/classes/Old.class");
+  });
+
+  it("passes only an allow list of environment variables, with its own HOME and TMPDIR", async () => {
+    const secrets = {
+      SONAR_TOKEN: "sonar-secret-1",
+      GITHUB_TOKEN: "github-secret-2",
+      MODEL_API_KEY: "model-secret-3",
+      MAVEN_OPTS: "-Dsecret=maven-secret-4",
+    };
+    const saved = Object.fromEntries(Object.keys(secrets).map((k) => [k, process.env[k]]));
+    Object.assign(process.env, secrets);
+    try {
+      const dir = await copyFixture("env");
+      const bin = await scratch("bin");
+      const command = join(bin, "env mvn.cjs");
+      await writeFile(
+        command,
+        `#!${process.execPath}
+const fs = require("node:fs");
+fs.writeFileSync("env.json", JSON.stringify({ env: process.env, home: fs.readdirSync(process.env.HOME) }));
+fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
+`,
+      );
+      await chmod(command, 0o755);
+      const run = () =>
+        runMaven({ cwd: dir, args: ["test"], javaHome: "/jdk 17", timeoutMs: 20_000, command });
+      expect((await run()).exitCode).toBe(0);
+      expect((await run()).exitCode).toBe(0);
+      const seen = JSON.parse(await readFile(join(dir, "env.json"), "utf8")) as {
+        env: Record<string, string>;
+        home: string[];
+      };
+      expect(Object.keys(seen.env).sort(compareCodeUnits)).toEqual([
+        "HOME",
+        "JAVA_HOME",
+        "LANG",
+        "LC_ALL",
+        "PATH",
+        "TMPDIR",
+        "TZ",
+      ]);
+      const text = JSON.stringify(seen);
+      for (const value of Object.values(secrets)) expect(text).not.toContain(value);
+      expect(seen.home).toEqual([]);
+      expect(seen.env.HOME).not.toBe(homedir());
+      expect(seen.env.HOME?.startsWith(sunsetHome())).toBe(true);
+      expect(seen.env.TMPDIR?.startsWith(sunsetHome())).toBe(true);
+      expect(seen.env).toMatchObject({ JAVA_HOME: "/jdk 17", LC_ALL: "C.UTF-8", TZ: "UTC" });
+      expect(seen.env.PATH?.startsWith(join("/jdk 17", "bin"))).toBe(true);
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+
+  it("kills a run that exceeds its time limit", async () => {
+    const dir = await copyFixture("hang");
+    const command = await fakeMvn(await scratch("bin"));
+    const result = await runMaven({
+      cwd: dir,
+      args: ["-Dfake.hang"],
+      javaHome: "/j",
+      timeoutMs: 1500,
+      command,
+    });
+    expect(result.timedOut).toBe(true);
+  });
+
+  it("rejects when Maven cannot start", async () => {
+    const dir = await copyFixture("missing");
+    await expect(
+      runMaven({
+        cwd: dir,
+        args: [],
+        javaHome: "/j",
+        timeoutMs: 1000,
+        command: join(dir, "no-mvn"),
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("manifest", () => {
+  it("locks with a canonical hash and rejects a changed file", async () => {
+    const dir = await copyFixture("lock");
+    const results = readSurefireReports(await recordedXml());
+    const manifest = await captureManifest(dir, {
+      javaHome: "/j",
+      targetClassVersion: 61,
+      runner: fakeRunner(52, results),
+    });
+    const path = join(await scratch("lock"), "manifest.json");
+    const locked = await lockManifest(manifest, path);
+    expect(await loadManifest(path, locked.hash)).toEqual(manifest);
+    await expect(loadManifest(path, "0".repeat(64))).rejects.toThrow("expected hash");
+    const text = await readFile(path, "utf8");
+    const tampered = join(await scratch("lock"), "manifest.json");
+    await writeFile(tampered, text.replace('"assertions": 2', '"assertions": 1'));
+    await expect(loadManifest(tampered)).rejects.toThrow("does not match");
+    await writeFile(tampered, "{}");
+    await expect(loadManifest(tampered)).rejects.toThrow("no hash");
+    expect(canonicalJson({ b: [1, { d: 1, c: undefined }], a: "x" })).toBe(
+      '{"a":"x","b":[1,{"d":1}]}',
+    );
+    expect(() => canonicalJson(Number.NaN)).toThrow("non-finite");
+  });
+
+  it("refuses to capture what cannot be trusted", async () => {
+    const results = readSurefireReports(await recordedXml());
+    const opts = { javaHome: "/j", targetClassVersion: 61 };
+    const dir = await copyFixture("capture");
+    await expect(captureManifest(dir, { ...opts, runner: fakeRunner(52, {}) })).rejects.toThrow(
+      "no test ran",
+    );
+    await expect(
+      captureManifest(dir, { ...opts, runner: fakeRunner(52, results, 1) }),
+    ).rejects.toThrow("no failing test");
+    const failing = { ...results, "C#x": { executed: 1, passed: 0, failed: 1, skipped: 0 } };
+    expect(
+      (await captureManifest(dir, { ...opts, runner: fakeRunner(52, failing, 1) })).failingBefore,
+    ).toEqual(["C#x"]);
+    const timedOut = async () => ({
+      exitCode: null,
+      timedOut: true,
+      durationMs: 1,
+      reportFiles: [],
+      results,
+      outputTail: "",
+    });
+    await expect(captureManifest(dir, { ...opts, runner: timedOut })).rejects.toThrow("timed out");
+    const pom = join(dir, "pom.xml");
+    await writeFile(
+      pom,
+      (await readFile(pom, "utf8")).replace(
+        "<properties>",
+        "<properties><maven.test.skip>true</maven.test.skip>",
+      ),
+    );
+    await expect(
+      captureManifest(dir, { ...opts, runner: fakeRunner(52, results) }),
+    ).rejects.toThrow("maven.test.skip");
+    const bad = await copyFixture("capture-bad");
+    await writeFile(join(bad, "src/test/java/Bad.java"), "class {");
+    await expect(
+      captureManifest(bad, { ...opts, runner: fakeRunner(52, results) }),
+    ).rejects.toThrow("Bad.java");
+  });
+});
+
+describe("build settings and class scan", () => {
+  it("reads modules, surefire skip and a missing POM", async () => {
+    const dir = await scratch("settings");
+    await writeFile(
+      join(dir, "pom.xml"),
+      "<project><modules><module>a</module><module>gone</module></modules><build><testSourceDirectory>t</testSourceDirectory><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><configuration><skip>true</skip><groups>fast</groups></configuration></plugin></plugins></build></project>",
+    );
+    await mkdir(join(dir, "a"));
+    await writeFile(
+      join(dir, "a/pom.xml"),
+      "<project><properties><skipTests>false</skipTests></properties></project>",
+    );
+    const s = await readBuildSettings(dir);
+    expect(s.modules).toEqual(["a", "gone"]);
+    expect(s.flags.map((f) => f.setting)).toEqual(["surefire skip", "pom.xml"]);
+    expect(s.lists).toEqual({ "pom.xml:groups": ["fast"], "pom.xml:testSourceDirectory": ["t"] });
+    await writeFile(join(dir, "pom.xml"), "<notproject/>");
+    await expect(readBuildSettings(dir)).rejects.toThrow("no project");
+  });
+
+  it("skips META-INF/versions and marks non-class files", async () => {
+    const dir = await scratch("classes");
+    await mkdir(join(dir, "target/classes/META-INF/versions/21"), { recursive: true });
+    await writeFile(join(dir, "target/classes/META-INF/versions/21/A.class"), classBytes(65));
+    await writeFile(join(dir, "target/classes/A.class"), classBytes(61));
+    await writeFile(join(dir, "target/classes/B.class"), "text");
+    expect(await scanClassVersions(dir)).toEqual([
+      { file: "target/classes/A.class", major: 61 },
+      { file: "target/classes/B.class", major: -1 },
+    ]);
+  });
+});

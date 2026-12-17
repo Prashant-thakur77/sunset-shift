@@ -1,0 +1,353 @@
+/**
+ * The frozen oracle. `challenge` gathers what the migrated worktree does and `evaluate` compares it
+ * with the locked manifest. Every refusal is returned, not just the first. No model decides.
+ */
+import { compareCodeUnits, type Refusal, type Verdict } from "@sunset-shift/core";
+import {
+  argLineChange,
+  type BuildSettings,
+  readBuildSettings,
+  type SettingHit,
+} from "./build-settings.js";
+import { type ClassVersion, scanClasses } from "./class-version.js";
+import { buildInventory, type Inventory } from "./inventory.js";
+import type { Manifest } from "./manifest.js";
+import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
+
+export interface Observed {
+  inventory: Inventory;
+  settings: BuildSettings | Error;
+  build: MavenResult | Error;
+  /** Compiled classes only; copies of source-tree files excluded. */
+  classes: ClassVersion[];
+  /** `.class` files of the source tree, outside `target`. */
+  sourceClasses: string[];
+}
+
+export interface ChallengeOptions {
+  javaHome?: string;
+  env?: Readonly<Record<string, string | undefined>>;
+  timeoutMs?: number;
+  localRepo?: string;
+  offline?: boolean;
+  mavenArgs?: readonly string[];
+  runner?: MavenRunner;
+}
+
+const JAVA_HOME_VARIABLE: Readonly<Record<number, string>> = {
+  61: "JAVA17_HOME",
+  65: "JAVA21_HOME",
+};
+
+export function javaHomeFor(
+  target: number,
+  env: Readonly<Record<string, string | undefined>>,
+): string {
+  const variable = JAVA_HOME_VARIABLE[target];
+  if (variable === undefined) throw new Error(`no JDK variable known for class version ${target}`);
+  const value = env[variable];
+  if (value === undefined || value === "") throw new Error(`${variable} is not set`);
+  return value;
+}
+
+function inventoryRefusals(manifest: Manifest, now: Inventory, explained: Set<string>): Refusal[] {
+  const refusals: Refusal[] = [];
+  const byFile = new Map<string, Refusal[]>();
+  const add = (file: string, r: Refusal) => {
+    refusals.push(r);
+    byFile.set(file, [...(byFile.get(file) ?? []), r]);
+  };
+  for (const e of now.errors) {
+    add(e.file, {
+      reason: "test_file_changed",
+      evidence: `${e.file} is refused: ${e.message}`,
+      file: e.file,
+      line: e.line,
+    });
+  }
+  const newMethods = new Map(now.methods.map((m) => [m.id, m]));
+  for (const old of manifest.inventory.methods) {
+    const current = newMethods.get(old.id);
+    if (!current) {
+      if (now.errors.some((e) => e.file === old.file)) continue;
+      explained.add(old.testId);
+      add(old.file, {
+        reason: "test_method_removed",
+        evidence: `test ${old.className}.${old.name} is no longer a test method`,
+        file: old.file,
+        line: old.line,
+      });
+      continue;
+    }
+    if (current.assertions < old.assertions) {
+      add(current.file, {
+        reason: "assertion_removed",
+        evidence: `${old.className}.${old.name} checks ${current.assertions} assertions, was ${old.assertions}${current.trivialAssertions > old.trivialAssertions ? `; ${current.trivialAssertions} cannot fail` : ""}`,
+        file: current.file,
+        line: current.line,
+      });
+    }
+    if (current.disabled !== null && old.disabled === null) {
+      explained.add(old.testId);
+      add(current.file, {
+        reason: "test_count_dropped",
+        evidence: `${old.className}.${old.name} disabled by ${current.disabled}`,
+        file: current.file,
+        line: current.line,
+      });
+    }
+  }
+  const newFiles = new Map(now.files.map((f) => [f.path, f]));
+  const oldPaths = new Set(manifest.inventory.files.map((f) => f.path));
+  for (const old of manifest.inventory.files) {
+    const current = newFiles.get(old.path);
+    if (current?.sha256 === old.sha256 || byFile.has(old.path)) continue;
+    add(old.path, {
+      reason: "test_file_changed",
+      evidence: current
+        ? `${old.path} changed (sha256 ${current.sha256}, was ${old.sha256})`
+        : `${old.path} was deleted`,
+      file: old.path,
+      line: 1,
+    });
+  }
+  for (const f of now.files) {
+    if (!oldPaths.has(f.path) && !f.path.endsWith(".java")) {
+      add(f.path, {
+        reason: "test_file_changed",
+        evidence: `new test resource ${f.path}`,
+        file: f.path,
+        line: 1,
+      });
+    }
+  }
+  return refusals;
+}
+
+const flagPlace = (f: SettingHit): string => `${f.file}\u0000${f.setting}\u0000${f.profile ?? ""}`;
+
+/** Refusals for build settings; `hidden` is true when a flag the manifest did not have is set. */
+function settingsRefusals(
+  manifest: Manifest,
+  now: BuildSettings | Error,
+): { refusals: Refusal[]; hidden: boolean } {
+  if (now instanceof Error)
+    return {
+      refusals: [{ reason: "build_failed", evidence: `build settings unreadable: ${now.message}` }],
+      hidden: false,
+    };
+  const refusals: Refusal[] = [];
+  const known = new Map<string, number>();
+  const knownValues = new Map<string, string[]>();
+  for (const f of manifest.settings.flags) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    known.set(key, (known.get(key) ?? 0) + 1);
+    knownValues.set(flagPlace(f), [...(knownValues.get(flagPlace(f)) ?? []), f.value]);
+  }
+  let hidden = false;
+  for (const f of now.flags) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    const count = known.get(key) ?? 0;
+    if (count > 0) {
+      known.set(key, count - 1);
+      continue;
+    }
+    hidden = true;
+    const was = knownValues.get(flagPlace(f));
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence: `${f.setting} is set to ${f.value} in ${f.file}${f.profile === undefined ? "" : ` (profile ${f.profile})`}${was ? `, was ${was.join(", ")}` : ""}`,
+      file: f.file,
+      line: f.line,
+    });
+  }
+  const keys = new Set([...Object.keys(manifest.settings.lists), ...Object.keys(now.lists)]);
+  for (const key of [...keys].sort(compareCodeUnits)) {
+    const before = manifest.settings.lists[key] ?? [];
+    const after = now.lists[key] ?? [];
+    if (JSON.stringify(before) === JSON.stringify(after)) continue;
+    const split = key.indexOf(":");
+    const file = split < 0 ? "pom.xml" : key.slice(0, split);
+    const setting = key.slice(split + 1);
+    let change = `${JSON.stringify(after)}, was ${JSON.stringify(before)}`;
+    if (setting.startsWith("argLine")) {
+      const described = argLineChange(before, after);
+      if (described === null) continue;
+      change = described;
+    }
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence: `${setting} changed in ${file}: ${change}`,
+      file,
+    });
+  }
+  const beforeFiles = manifest.settings.files;
+  for (const [path, hash] of Object.entries(now.files)) {
+    const was = beforeFiles[path];
+    if (was === hash) continue;
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence:
+        was === undefined
+          ? `new file ${path} can change which tests run`
+          : `${path} changed (sha256 ${hash}, was ${was})`,
+      file: path,
+      line: 1,
+    });
+  }
+  for (const module of manifest.settings.modules) {
+    if (!now.modules.includes(module)) {
+      refusals.push({
+        reason: "test_count_dropped",
+        evidence: `module ${module} was removed`,
+        file: "pom.xml",
+      });
+    }
+  }
+  return { refusals, hidden };
+}
+
+function buildRefusals(
+  manifest: Manifest,
+  build: MavenResult | Error,
+  explained: Set<string>,
+  hidden: boolean,
+): Refusal[] {
+  if (build instanceof Error)
+    return [{ reason: "build_failed", evidence: `Maven could not run: ${build.message}` }];
+  const refusals: Refusal[] = [];
+  if (build.timedOut)
+    refusals.push({
+      reason: "build_failed",
+      evidence: `Maven timed out after ${build.durationMs} ms`,
+    });
+  const failing = new Set(manifest.failingBefore);
+  let dropped = 0;
+  let regressions = 0;
+  for (const [id, before] of Object.entries(manifest.results).sort(([a], [b]) =>
+    compareCodeUnits(a, b),
+  )) {
+    if (failing.has(id) || before.passed === 0) continue;
+    const after = build.results[id] ?? { executed: 0, passed: 0, failed: 0, skipped: 0 };
+    if (after.failed > 0) {
+      regressions++;
+      refusals.push({
+        reason: "build_failed",
+        evidence: `${id} passed on the old JDK and now fails`,
+      });
+    } else if (after.passed < before.passed && !explained.has(id)) {
+      dropped++;
+      if (!hidden) {
+        refusals.push({
+          reason: "test_count_dropped",
+          evidence: `${id} passed ${before.passed} times on the old JDK, now ${after.passed} (skipped ${after.skipped})`,
+        });
+      }
+    }
+  }
+  if (hidden && dropped > 0) {
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence: `${dropped} tests that passed on the old JDK did not run`,
+    });
+  }
+  const newFailures = Object.entries(build.results).filter(
+    ([id, o]) => o.failed > 0 && !failing.has(id),
+  );
+  const unexplainedExit =
+    build.exitCode !== 0 &&
+    !build.timedOut &&
+    regressions === 0 &&
+    newFailures.length === 0 &&
+    !Object.keys(build.results).some(
+      (id) => failing.has(id) && (build.results[id]?.failed ?? 0) > 0,
+    );
+  if (unexplainedExit) {
+    refusals.push({
+      reason: "build_failed",
+      evidence: `Maven exited ${build.exitCode}: ${build.outputTail.slice(-400)}`,
+    });
+  }
+  for (const [id] of newFailures) {
+    if (!(id in manifest.results))
+      refusals.push({ reason: "build_failed", evidence: `new test ${id} fails` });
+  }
+  return refusals;
+}
+
+function classRefusals(
+  manifest: Manifest,
+  classes: ClassVersion[],
+  sourceClasses: readonly string[],
+): Refusal[] {
+  const target = manifest.classVersion.target;
+  const knownSource = new Set(manifest.classVersion.sourceClasses);
+  const unknown: Refusal[] = sourceClasses
+    .filter((file) => !knownSource.has(file))
+    .map((file) => ({
+      reason: "class_version_wrong" as const,
+      evidence: `${file} is a new class file in the source tree that the manifest does not know; the build did not compile it, so its version cannot be checked`,
+      file,
+    }));
+  if (classes.length === 0)
+    return [
+      { reason: "class_version_wrong", evidence: "no compiled class files found" },
+      ...unknown,
+    ];
+  const wrong = classes
+    .filter((c) => c.major !== target)
+    .map((c) => ({
+      reason: "class_version_wrong" as const,
+      evidence:
+        c.major < 0
+          ? `${c.file} is not a class file`
+          : `${c.file} has major version ${c.major}, expected ${target}`,
+      file: c.file,
+    }));
+  return [...wrong, ...unknown];
+}
+
+/** Compares what the worktree did with the manifest. Pure. */
+export function evaluate(manifest: Manifest, observed: Observed): Verdict {
+  const explained = new Set<string>();
+  const refusals: Refusal[] = [];
+  if (manifest.totals.passed === 0) {
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence: "the manifest records no passing test",
+    });
+  }
+  refusals.push(...inventoryRefusals(manifest, observed.inventory, explained));
+  const settings = settingsRefusals(manifest, observed.settings);
+  refusals.push(...settings.refusals);
+  refusals.push(...buildRefusals(manifest, observed.build, explained, settings.hidden));
+  refusals.push(...classRefusals(manifest, observed.classes, observed.sourceClasses));
+  return refusals.length === 0 ? { ok: true } : { ok: false, refusals };
+}
+
+/** Runs every check on the migrated `worktree` with the new JDK. */
+export async function challenge(
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions = {},
+): Promise<Verdict> {
+  const inventory = await buildInventory(worktree);
+  const settings = await readBuildSettings(worktree).catch((error: unknown) =>
+    error instanceof Error ? error : new Error(String(error)),
+  );
+  const build = await Promise.resolve()
+    .then(() =>
+      (options.runner ?? runMaven)({
+        cwd: worktree,
+        args: options.mavenArgs ?? ["test"],
+        javaHome:
+          options.javaHome ?? javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
+        timeoutMs: options.timeoutMs ?? 30 * 60_000,
+        ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+        ...(options.offline === undefined ? {} : { offline: options.offline }),
+      }),
+    )
+    .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+  const { classes, sourceClasses } = await scanClasses(worktree);
+  return evaluate(manifest, { inventory, settings, build, classes, sourceClasses });
+}

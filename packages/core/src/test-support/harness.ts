@@ -109,6 +109,20 @@ export interface Remote {
   posts(key: string): number;
 }
 
+/**
+ * Parses the complete lines of the remote's request log. Text after the last newline may be a
+ * write still in progress, so it is ignored. A complete line that is not JSON throws.
+ */
+export function parseCompleteLines(text: string): { method: string; key: string }[] {
+  const end = text.lastIndexOf("\n");
+  if (end < 0) return [];
+  return text
+    .slice(0, end)
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as { method: string; key: string });
+}
+
 /** Starts the fake remote in its own process. */
 export async function startRemote(dir: string, lagMs: number): Promise<Remote> {
   const log = join(dir, "remote-requests.jsonl");
@@ -133,11 +147,9 @@ export async function startRemote(dir: string, lagMs: number): Promise<Remote> {
       } catch {
         return 0;
       }
-      return text
-        .split("\n")
-        .filter((line) => line !== "")
-        .map((line) => JSON.parse(line) as { method: string; key: string })
-        .filter((entry) => entry.method === "POST" && entry.key === key).length;
+      return parseCompleteLines(text).filter(
+        (entry) => entry.method === "POST" && entry.key === key,
+      ).length;
     },
     stop() {
       return new Promise((done) => {
