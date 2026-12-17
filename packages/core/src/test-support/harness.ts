@@ -2,7 +2,11 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createSqliteSideEffectLedger } from "@future-agi/omega-core/harness-os-society-scheduler";
+import { durablePaths } from "../durable.js";
+import { type CrewContext, EffectClaims } from "../effect.js";
 import { sunsetPath } from "../paths.js";
+import type { AgentName } from "../types.js";
 
 export const SUPPORT_DIR = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(SUPPORT_DIR, "..", "..", "..", "..");
@@ -184,4 +188,28 @@ export async function remoteRead(
   if (response.status === 404) return undefined;
   if (response.status !== 200) throw new Error(`remote read failed: ${response.status}`);
   return (await response.json()) as { id: string; key: string; step: string };
+}
+
+/** An effect context over fresh claim and ledger files in `stateDir`; call `close` when done. */
+export function openCrew(
+  stateDir: string,
+  runDir: string,
+  epoch: string,
+  agent: AgentName = "clerk",
+): CrewContext & { close(): void } {
+  mkdirSync(stateDir, { recursive: true });
+  const paths = durablePaths(stateDir);
+  const ledger = createSqliteSideEffectLedger({ databasePath: paths.ledger });
+  const claims = new EffectClaims(paths.claims);
+  return {
+    epoch,
+    agent,
+    runDir,
+    ledger,
+    claims,
+    close() {
+      claims.close();
+      ledger.close();
+    },
+  };
 }

@@ -22,6 +22,7 @@
   "dependencies": {
     "@sunset-shift/challenger": "workspace:*",
     "@sunset-shift/core": "workspace:*",
+    "@sunset-shift/report": "workspace:*",
     "@sunset-shift/tools": "workspace:*"
   }
 }

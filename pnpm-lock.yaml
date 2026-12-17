@@ -234,9 +234,21 @@ importers:
       '@sunset-shift/core':
         specifier: workspace:*
         version: link:../core
+      '@sunset-shift/report':
+        specifier: workspace:*
+        version: link:../report
       '@sunset-shift/tools':
         specifier: workspace:*
         version: link:../tools
+
+  packages/report:
+    dependencies:
+      '@future-agi/ai-evaluation':
+        specifier: 0.2.0
+        version: 0.2.0(@opentelemetry/api@1.10.0)(debug@4.4.3)
+      '@sunset-shift/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/saga:
     dependencies:

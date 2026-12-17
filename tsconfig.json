@@ -5,6 +5,7 @@
     "paths": {
       "@sunset-shift/core": ["./packages/core/src/index.ts"],
       "@sunset-shift/core/test-support": ["./packages/core/src/test-support/harness.ts"],
+      "@sunset-shift/report": ["./packages/report/src/index.ts"],
       "@sunset-shift/saga": ["./packages/saga/src/index.ts"],
       "@sunset-shift/challenger": ["./packages/challenger/src/index.ts"],
       "@sunset-shift/tools": ["./packages/tools/src/index.ts"],
