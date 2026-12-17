@@ -1,0 +1,331 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  DEFAULT_GATES,
+  type GatesConfig,
+  type Refusal,
+  readEvents,
+  readJsonLines,
+} from "@sunset-shift/core";
+import { scratchDir } from "@sunset-shift/core/test-support";
+import { runMergeSaga } from "@sunset-shift/saga";
+import {
+  type GitarSource,
+  GithubClient,
+  parseCheckRuns,
+  parseIssueComments,
+  parseReviewThreads,
+  verifyPromotionLedger,
+  verifyReceipts,
+} from "@sunset-shift/tools";
+import { afterEach, describe, expect, it } from "vitest";
+import { FilePrRemote } from "../../../saga/src/test-support/pr-remote.js";
+import { FakeGithub, KilledError } from "../../../tools/src/test-support/github-fake.js";
+import { testSagaContext } from "../../../tools/src/test-support/saga-context.js";
+import {
+  type GatekeeperDeps,
+  type GatekeeperInput,
+  gatekeep,
+  gitarGateFn,
+  renderReport,
+  sonarGateFn,
+} from "./gatekeeper.js";
+
+const FIX = join(import.meta.dirname, "../../../tools/src/github/fixtures");
+const load = (name: string): unknown => JSON.parse(readFileSync(join(FIX, name), "utf8"));
+const HEAD = "da4f9b83ca480c58dca2a9d865591f8a05326b09";
+const noWait = { sleep: async () => {}, initialDelayMs: 1 };
+
+const open: Array<{ close(): void }> = [];
+afterEach(() => {
+  for (const item of open.splice(0)) item.close();
+});
+
+const input: GatekeeperInput = {
+  repo: "fork/repo",
+  module: "core",
+  patchHash: "p1",
+  branch: "mig",
+  base: "main",
+  title: "Migrate core to Java 17",
+  body: "Migration of core.",
+};
+
+/** Gitar's saved review of pull request 12, served for whatever head the fork has now. */
+function gitarSource(fake: FakeGithub, comment?: (body: string) => string): GitarSource {
+  return {
+    checkRuns: async (sha) =>
+      parseCheckRuns(load("pr12-check-runs.json")).map((r) => ({ ...r, headSha: sha })),
+    issueComments: async () =>
+      parseIssueComments(load("pr12-issue-comments.json")).map((c) => ({
+        ...c,
+        body: comment === undefined ? c.body : comment(c.body),
+      })),
+    reviewThreads: async () => ({
+      ...parseReviewThreads(load("pr12-review-threads.json")),
+      headSha: fake.branches.mig ?? "",
+    }),
+  };
+}
+
+function world(gates: GatesConfig = DEFAULT_GATES) {
+  const dir = scratchDir("gatekeeper");
+  const ctx = testSagaContext(dir);
+  open.push(ctx);
+  const fake = new FakeGithub();
+  fake.branches.mig = HEAD;
+  const remoteFile = join(dir, "remote.json");
+  FilePrRemote.seed(remoteFile, { number: 1, headSha: HEAD });
+  const calls = { challenge: [] as string[], release: [] as string[], sonar: [] as string[] };
+  const refusals: Refusal[][] = [];
+  let kill: (op: string) => boolean = () => false;
+  const build = (over: Partial<GatekeeperDeps> = {}): GatekeeperDeps => {
+    const github = new GithubClient({
+      repo: input.repo,
+      token: "t",
+      fetch: fake.fetch,
+      visibilityWindowMs: 30,
+      pollIntervalMs: 5,
+    });
+    const remote = new FilePrRemote(remoteFile, {
+      onCall: (op, phase) => {
+        if (phase === "after" && kill(op)) throw new KilledError(op);
+      },
+    });
+    return {
+      ctx,
+      github,
+      gates,
+      sonar: async (_n, sha) => {
+        calls.sonar.push(sha);
+        return { status: "passed", detail: `gate OK for ${sha}` };
+      },
+      gitar: gitarGateFn(gitarSource(fake), gates, noWait),
+      challenge: async (sha) => {
+        calls.challenge.push(sha);
+        return { ok: true, checks: [] };
+      },
+      releaseGate: async (sha) => {
+        calls.release.push(sha);
+        return { consolidated: true, stage: "consolidated" };
+      },
+      merge: (m) =>
+        runMergeSaga(
+          ctx,
+          { repo: input.repo, module: input.module, baseBranch: input.base, ...m },
+          remote,
+          { visibilityWindowMs: 30, pollIntervalMs: 5 },
+        ),
+      reattempt: async (_module, evidence) => {
+        refusals.push([...evidence]);
+      },
+      now: () => "2026-12-17T06:00:00.000Z",
+      ...over,
+    };
+  };
+  return {
+    ctx,
+    fake,
+    remoteFile,
+    calls,
+    refusals,
+    build,
+    setKill: (k: (op: string) => boolean) => {
+      kill = k;
+      fake.killAfter = k;
+    },
+  };
+}
+
+describe("gatekeep", () => {
+  it("goes through every gate, merges once and records the receipt", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), input);
+    expect(report.state).toBe("merged");
+    expect(report.notRun).toEqual([
+      { name: "vortex", reason: "Vortex is not enabled for this SonarQube organization" },
+    ]);
+    expect(report.checks.map((c) => `${c.name}:${c.status}`)).toEqual([
+      "sonar:passed",
+      "gitar:passed",
+      "challenger:passed",
+      "release_gate:passed",
+      "vortex:not_run",
+    ]);
+    expect(w.calls.challenge).toEqual([HEAD]);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
+    const comments = w.fake.comments["1"] ?? [];
+    expect(comments).toHaveLength(1);
+    if (report.state !== "merged") return;
+    expect(comments[0]?.body).toContain(report.receiptHash);
+    expect(comments[0]?.body).toContain("Did not run: vortex");
+    const [line] = readJsonLines(join(w.ctx.runDir, "receipts.jsonl"));
+    expect(comments[0]?.body).toContain(String(line?.receiptId));
+    expect(comments[0]?.body).toContain(String(line?.ledgerHash));
+    expect(verifyPromotionLedger(w.ctx.runDir).valid).toBe(true);
+    expect(verifyReceipts(w.ctx.runDir, report.receiptHash)).toEqual({ ok: true });
+    expect(readJsonLines(join(w.ctx.runDir, "receipts.jsonl"))).toHaveLength(1);
+    const kinds = readEvents(w.ctx.runDir).map((e) => e.kind);
+    expect(kinds).toContain("gatekeeper.started");
+    expect(kinds).toContain("gatekeeper.merged");
+  });
+
+  it("does not merge a green Gitar check with a blocking finding", async () => {
+    const w = world();
+    const blocking = (body: string) =>
+      body.replace("<summary>✅ <b>Bug:</b>", "<summary>⚠️ <b>Bug:</b>");
+    const report = await gatekeep(
+      w.build({ gitar: gitarGateFn(gitarSource(w.fake, blocking), DEFAULT_GATES, noWait) }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    expect(w.refusals[0]?.[0]?.reason).toBe("gitar_blocking");
+    expect(w.calls.challenge).toEqual([]);
+  });
+
+  it("sends SonarQube findings back to the Migrator", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        sonar: async () => ({ status: "failed", detail: "ERROR", findings: ["new_bugs 1"] }),
+      }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(w.refusals[0]).toEqual([{ reason: "sonar_gate_failed", evidence: "new_bugs 1" }]);
+  });
+
+  it("stops the merge after a push and runs the checks again on the new head", async () => {
+    const w = world();
+    let pushed = false;
+    const report = await gatekeep(
+      w.build({
+        releaseGate: async (sha) => {
+          w.calls.release.push(sha);
+          if (!pushed) {
+            pushed = true;
+            w.fake.push("mig", "h2");
+            FilePrRemote.update(w.remoteFile, 1, { headSha: "h2" });
+          }
+          return { consolidated: true, stage: "consolidated" };
+        },
+      }),
+      input,
+    );
+    expect(report).toMatchObject({ state: "merged", headSha: "h2" });
+    expect(w.calls.challenge).toEqual([HEAD, "h2"]);
+    expect(w.calls.sonar).toEqual([HEAD, "h2"]);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
+    expect(readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.merge_parked")).toBe(true);
+  });
+
+  it.each(["open_pull_request", "merge", "comment"])(
+    "leaves one pull request, one comment and one merge after a kill after %s",
+    async (op) => {
+      const w = world();
+      w.setKill((o) => o === op);
+      await expect(gatekeep(w.build(), input)).rejects.toThrow(`killed after ${op}`);
+      expect(readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.failed")).toBe(true);
+      w.setKill(() => false);
+      const report = await gatekeep(w.build(), input);
+      expect(report.state).toBe("merged");
+      await gatekeep(w.build(), input);
+      expect(w.fake.pulls).toHaveLength(1);
+      expect(w.fake.comments["1"] ?? []).toHaveLength(1);
+      expect(FilePrRemote.read(w.remoteFile).merges).toBe(1);
+    },
+  );
+
+  it.each(["sonar", "gitar", "challenge", "releaseGate"] as const)(
+    "fails the merge when the %s gate is removed",
+    async (gate) => {
+      const w = world();
+      const report = await gatekeep(w.build({ [gate]: undefined }), input);
+      expect(report.state).toBe("parked");
+      expect(report.notRun.length).toBeGreaterThanOrEqual(2);
+      expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    },
+  );
+
+  it("does not merge when the merge saga is removed", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({ merge: async () => ({ state: "parked", reason: "saga_unavailable" }) }),
+      input,
+    );
+    expect(report).toMatchObject({ state: "parked", reason: "saga_unavailable" });
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+  });
+
+  it("refuses on a challenger refusal, a failed release gate or a failed Vortex", async () => {
+    const a = world();
+    const ref: Refusal = { reason: "build_failed", evidence: "mvn" };
+    expect(
+      (
+        await gatekeep(
+          a.build({ challenge: async () => ({ ok: false, refusals: [ref], checks: [] }) }),
+          input,
+        )
+      ).state,
+    ).toBe("refused");
+    expect(a.refusals[0]).toEqual([ref]);
+    const b = world();
+    await gatekeep(
+      b.build({ releaseGate: async () => ({ consolidated: false, stage: "rejected" }) }),
+      input,
+    );
+    expect(b.refusals[0]?.[0]?.reason).toBe("release_gate_failed");
+    const vortexOn = { ...DEFAULT_GATES, vortex: { enabled: true, disabledReason: "x" } };
+    const c = world(vortexOn);
+    await gatekeep(
+      c.build({ vortex: async () => ({ status: "failed", detail: "unresolved" }) }),
+      input,
+    );
+    expect(c.refusals[0]?.[0]?.reason).toBe("vortex_unresolved");
+    const d = world(vortexOn);
+    const r = await gatekeep(d.build(), input);
+    expect(r.notRun).toEqual([{ name: "vortex", reason: "vortex not configured" }]);
+    const e = world(vortexOn);
+    const merged = await gatekeep(
+      e.build({ vortex: async () => ({ status: "passed", detail: "ok" }) }),
+      input,
+    );
+    expect(merged.state).toBe("merged");
+  });
+
+  it("parks on a gate time limit, never passing", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        sonar: sonarGateFn(
+          {
+            waitFor: async () => ({ status: "parked", reason: "sonar_timeout", detail: "late" }),
+          },
+          DEFAULT_GATES,
+        ),
+      }),
+      input,
+    );
+    expect(report).toMatchObject({ state: "parked", reason: "sonar_timeout" });
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+  });
+
+  it("parks when the head keeps moving, and pushes templates first", async () => {
+    const w = world();
+    let pushedTemplates = 0;
+    const report = await gatekeep(
+      w.build({
+        maxRounds: 1,
+        pushTemplates: async () => {
+          pushedTemplates++;
+        },
+        merge: async () => ({ state: "parked", reason: "head_moved" }),
+      }),
+      input,
+    );
+    expect(report).toMatchObject({ state: "parked", reason: "head_kept_moving" });
+    expect(pushedTemplates).toBe(1);
+    expect(renderReport([])).toContain("Did not run: none");
+  });
+});

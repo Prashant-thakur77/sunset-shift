@@ -1,0 +1,387 @@
+/**
+ * The Gatekeeper: opens the pull request, waits for the SonarQube new-code gate and the Gitar review
+ * of its head commit, then runs the challenger again on that exact commit, the release gate and the
+ * merge saga. The saga merges only when the head is still the checked commit; a moved head runs the
+ * checks again. Findings go back to the Migrator as refusal evidence. Each merge gets an Omega proof
+ * receipt whose hash goes into `runs/<epoch>/receipts.jsonl` and into the pull request.
+ */
+import {
+  appendEvent,
+  type Check,
+  type CrewContext,
+  effectKey,
+  type GateCheckName,
+  type GatesConfig,
+  type JsonObject,
+  type Refusal,
+  type Verdict,
+} from "@sunset-shift/core";
+import {
+  appendReceipt,
+  type GateEmit,
+  type GateResult,
+  type GitarSource,
+  gitarGate,
+  type PollOptions,
+  type SonarGate,
+  verifyPromotionLedger,
+} from "@sunset-shift/tools";
+
+/** The Migrator's entry point (task 013), injected: findings go to it as refusal evidence. */
+export type Reattempt = (module: string, evidence: readonly Refusal[]) => Promise<void>;
+
+export interface GatekeeperGithub {
+  openPullRequest(
+    ctx: CrewContext,
+    spec: {
+      key: string;
+      branch: string;
+      base: string;
+      title: string;
+      body: string;
+      marker: string;
+    },
+  ): Promise<{ number: number; headSha: string }>;
+  comment(
+    ctx: CrewContext,
+    spec: { key: string; prNumber: number; body: string; marker: string },
+  ): Promise<{ id: number }>;
+  pullRequest(n: number): Promise<{ headSha: string }>;
+}
+
+export type MergeOutcome =
+  { state: "merged"; mergeCommit: string } | { state: "parked"; reason: string };
+
+export type GateFn = (prNumber: number, headSha: string, emit: GateEmit) => Promise<GateResult>;
+
+export interface GatekeeperDeps {
+  ctx: CrewContext;
+  github: GatekeeperGithub;
+  gates: GatesConfig;
+  /** Puts the review templates on the fork's base branch; runs before the pull request is opened. */
+  pushTemplates?: () => Promise<unknown>;
+  /** A gate left out is `not_run`; a required one then stops the merge. */
+  sonar?: GateFn;
+  gitar?: GateFn;
+  challenge?: (headSha: string) => Promise<Verdict>;
+  releaseGate?: (headSha: string) => Promise<{ consolidated: boolean; stage: string }>;
+  vortex?: (headSha: string) => Promise<{ status: "passed" | "failed"; detail: string }>;
+  /** The merge saga of task 004 for exactly this head. */
+  merge: (input: { prNumber: number; headSha: string; patchHash: string }) => Promise<MergeOutcome>;
+  reattempt: Reattempt;
+  /** Rounds of checks after the head moved before parking. Default 3. */
+  maxRounds?: number;
+  now?: () => string;
+}
+
+export interface GatekeeperInput {
+  repo: string;
+  module: string;
+  patchHash: string;
+  branch: string;
+  base: string;
+  title: string;
+  body: string;
+}
+
+export type GatekeeperReport = {
+  prNumber: number;
+  headSha: string;
+  checks: Check[];
+  /** Checks that did not run, with their reasons. Always present. */
+  notRun: Array<{ name: string; reason: string }>;
+} & (
+  | { state: "merged"; mergeCommit: string; receiptHash: string }
+  | { state: "refused"; refusals: Refusal[] }
+  | { state: "parked"; reason: string }
+);
+
+const ALL_CHECKS: readonly GateCheckName[] = [
+  "challenger",
+  "sonar",
+  "gitar",
+  "release_gate",
+  "vortex",
+];
+
+export function prMarker(input: GatekeeperInput): string {
+  return `sunset-shift:pr:${effectKey({ ...pick(input), action: "open_pull_request" })}`;
+}
+
+function pick(input: GatekeeperInput) {
+  return { repo: input.repo, module: input.module, patchHash: input.patchHash };
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Lists the checks with their status and, for those that did not run, the reason. */
+export function renderReport(checks: readonly Check[], receiptHash?: string): string {
+  const lines = [
+    "**Sunset Shift gate report**",
+    "",
+    "| check | status | detail |",
+    "|---|---|---|",
+  ];
+  for (const c of checks)
+    lines.push(`| ${c.name} | ${c.status} | ${c.detail.replaceAll("|", "/")} |`);
+  const notRun = checks.filter((c) => c.status === "not_run").map((c) => c.name);
+  lines.push("", `Did not run: ${notRun.length === 0 ? "none" : notRun.join(", ")}`);
+  if (receiptHash !== undefined) lines.push("", `Latest proof receipt hash: \`${receiptHash}\``);
+  return lines.join("\n");
+}
+
+export async function gatekeep(
+  deps: GatekeeperDeps,
+  input: GatekeeperInput,
+): Promise<GatekeeperReport> {
+  const { ctx } = deps;
+  const emit = (kind: string, data: JsonObject = {}) =>
+    appendEvent(ctx.runDir, {
+      ts: new Date().toISOString(),
+      epoch: ctx.epoch,
+      agent: "gatekeeper",
+      kind: `gatekeeper.${kind}`,
+      repo: input.repo,
+      module: input.module,
+      data,
+    });
+  try {
+    return await run(deps, input, emit);
+  } catch (error) {
+    emit("failed", { message: message(error) });
+    throw error;
+  }
+}
+
+async function run(
+  deps: GatekeeperDeps,
+  input: GatekeeperInput,
+  emit: (kind: string, data?: JsonObject) => void,
+): Promise<GatekeeperReport> {
+  const { ctx, gates } = deps;
+  const gateEmit: GateEmit = (kind, data) => emit(kind, data);
+  emit("started", { branch: input.branch, base: input.base });
+  // Recipe 59: the promotion ledger's chain is checked before anything new is recorded.
+  const chain = verifyPromotionLedger(ctx.runDir);
+  if (!chain.valid) {
+    emit("ledger_broken", { reason: chain.reason ?? "unknown" });
+    throw new Error(`promotion ledger chain is broken: ${chain.reason ?? "unknown"}`);
+  }
+
+  if (deps.pushTemplates !== undefined) {
+    await deps.pushTemplates();
+    emit("templates_pushed");
+  }
+  const marker = prMarker(input);
+  const pr = await deps.github.openPullRequest(ctx, {
+    key: effectKey({ ...pick(input), action: "open_pull_request" }),
+    branch: input.branch,
+    base: input.base,
+    title: input.title,
+    body: input.body,
+    marker,
+  });
+  emit("pull_request", { prNumber: pr.number });
+
+  const maxRounds = deps.maxRounds ?? 3;
+  let headSha = pr.headSha;
+  let checks: Check[] = [];
+  const report = (rest: Partial<GatekeeperReport> & { state: GatekeeperReport["state"] }) =>
+    ({
+      prNumber: pr.number,
+      headSha,
+      checks,
+      notRun: checks
+        .filter((c) => c.status === "not_run")
+        .map((c) => ({ name: c.name, reason: c.detail })),
+      ...rest,
+    }) as GatekeeperReport;
+
+  for (let round = 1; round <= maxRounds; round++) {
+    headSha = (await deps.github.pullRequest(pr.number)).headSha;
+    emit("round", { round, headSha });
+    checks = [];
+    const refusals: Refusal[] = [];
+    const set = (name: GateCheckName, status: Check["status"], detail: string) => {
+      checks.push({ name, status, detail });
+      emit(`check.${name}`, { status, detail });
+    };
+
+    // SonarQube and Gitar wait in parallel; each answers only for this head.
+    const [sonar, gitar] = await Promise.all([
+      deps.sonar?.(pr.number, headSha, gateEmit),
+      deps.gitar?.(pr.number, headSha, gateEmit),
+    ]);
+    const parked: string[] = [];
+    for (const [name, result, reason] of [
+      ["sonar", sonar, "sonar_gate_failed"],
+      ["gitar", gitar, "gitar_blocking"],
+    ] as const) {
+      if (result === undefined) set(name, "not_run", "gate not configured");
+      else if (result.status === "passed") set(name, "passed", result.detail);
+      else if (result.status === "parked") {
+        set(name, "not_run", `${result.reason}: ${result.detail}`);
+        parked.push(result.reason);
+      } else {
+        set(name, "failed", result.detail);
+        for (const finding of result.findings) refusals.push({ reason, evidence: finding });
+        if (result.findings.length === 0) refusals.push({ reason, evidence: result.detail });
+      }
+    }
+    if (refusals.length > 0) return refuse(deps, input, emit, report, refusals, checks);
+    const firstParked = parked[0];
+    if (firstParked !== undefined) {
+      emit("parked", { reason: firstParked });
+      return report({ state: "parked", reason: firstParked });
+    }
+
+    // The challenger again, on the exact head commit.
+    if (deps.challenge === undefined) set("challenger", "not_run", "challenger not configured");
+    else {
+      const verdict = await deps.challenge(headSha);
+      if (verdict.ok) set("challenger", "passed", `challenger accepts ${headSha}`);
+      else {
+        set("challenger", "failed", `${verdict.refusals.length} refusal(s) on ${headSha}`);
+        return refuse(deps, input, emit, report, verdict.refusals, checks);
+      }
+    }
+
+    if (deps.releaseGate === undefined)
+      set("release_gate", "not_run", "release gate not configured");
+    else {
+      const gate = await deps.releaseGate(headSha);
+      if (gate.consolidated) set("release_gate", "passed", `release gate ${gate.stage}`);
+      else {
+        set("release_gate", "failed", `release gate stopped at ${gate.stage}`);
+        return refuse(
+          deps,
+          input,
+          emit,
+          report,
+          [{ reason: "release_gate_failed", evidence: `release gate stopped at ${gate.stage}` }],
+          checks,
+        );
+      }
+    }
+
+    if (!gates.vortex.enabled || deps.vortex === undefined) {
+      set(
+        "vortex",
+        "not_run",
+        gates.vortex.enabled ? "vortex not configured" : gates.vortex.disabledReason,
+      );
+    } else {
+      const v = await deps.vortex(headSha);
+      set("vortex", v.status, v.detail);
+      if (v.status === "failed") {
+        return refuse(
+          deps,
+          input,
+          emit,
+          report,
+          [{ reason: "vortex_unresolved", evidence: v.detail }],
+          checks,
+        );
+      }
+    }
+
+    const missing = ALL_CHECKS.filter(
+      (name) =>
+        gates.requiredChecks.includes(name) &&
+        checks.find((c) => c.name === name)?.status !== "passed",
+    );
+    if (missing.length > 0) {
+      emit("parked", { reason: "required_check_not_passed", checks: missing.join(",") });
+      return report({
+        state: "parked",
+        reason: `required_check_not_passed: ${missing.join(", ")}`,
+      });
+    }
+
+    const merged = await deps.merge({
+      prNumber: pr.number,
+      headSha,
+      patchHash: `${input.patchHash}:${headSha}`,
+    });
+    if (merged.state === "parked") {
+      emit("merge_parked", { reason: merged.reason, headSha });
+      if (merged.reason === "head_moved") continue;
+      return report({ state: "parked", reason: merged.reason });
+    }
+
+    const entry = appendReceipt(
+      ctx.runDir,
+      {
+        repo: input.repo,
+        module: input.module,
+        prNumber: pr.number,
+        headSha,
+        mergeCommit: merged.mergeCommit,
+        checks,
+      },
+      (deps.now ?? (() => new Date().toISOString()))(),
+    );
+    emit("receipt", { hash: entry.hash, seq: entry.seq });
+    await deps.github.comment(ctx, {
+      key: effectKey({ ...pick(input), action: `receipt:${merged.mergeCommit}` }),
+      prNumber: pr.number,
+      body: `${renderReport(checks, entry.hash)}\n\nOmega proof receipt: \`${entry.receiptId}\` (ledger hash \`${entry.ledgerHash}\`)`,
+      marker: `sunset-shift:receipt:${pr.number}:${merged.mergeCommit}`,
+    });
+    emit("merged", { mergeCommit: merged.mergeCommit, headSha });
+    return report({ state: "merged", mergeCommit: merged.mergeCommit, receiptHash: entry.hash });
+  }
+  emit("parked", { reason: "head_kept_moving" });
+  return report({ state: "parked", reason: "head_kept_moving" });
+}
+
+async function refuse(
+  deps: GatekeeperDeps,
+  input: GatekeeperInput,
+  emit: (kind: string, data?: JsonObject) => void,
+  report: (rest: { state: "refused"; refusals: Refusal[] }) => GatekeeperReport,
+  refusals: Refusal[],
+  checks: readonly Check[],
+): Promise<GatekeeperReport> {
+  emit("refused", {
+    reasons: [...new Set(refusals.map((r) => r.reason))].join(","),
+    checks: checks.length,
+  });
+  await deps.reattempt(input.module, refusals);
+  emit("reattempt_requested", { refusals: refusals.length });
+  return report({ state: "refused", refusals });
+}
+
+/** The Gitar gate over a GitHub source with the configured time limit. */
+export function gitarGateFn(
+  source: GitarSource,
+  gates: GatesConfig,
+  poll: Omit<PollOptions, "timeoutMs"> = {},
+): GateFn {
+  return (prNumber, headSha, emit) =>
+    gitarGate(
+      source,
+      prNumber,
+      headSha,
+      gates.gitar,
+      { ...poll, timeoutMs: gates.gitar.timeoutMinutes * 60_000 },
+      emit,
+    );
+}
+
+/** The SonarQube gate with the configured time limit. */
+export function sonarGateFn(
+  sonar: Pick<SonarGate, "waitFor">,
+  gates: GatesConfig,
+  poll: Omit<PollOptions, "timeoutMs"> = {},
+): GateFn {
+  return (prNumber, headSha, emit) =>
+    sonar.waitFor(
+      prNumber,
+      headSha,
+      { ...poll, timeoutMs: gates.sonar.timeoutMinutes * 60_000 },
+      emit,
+    );
+}
