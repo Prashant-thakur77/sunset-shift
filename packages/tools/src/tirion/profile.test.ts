@@ -36,6 +36,13 @@ describe("tirionArgs", () => {
     const access = args.indexOf("--access");
     expect(args[access + 1]).toBe("workspace");
   });
+
+  it("adds a hooks document after the existing arguments", () => {
+    const args = tirionArgs({ ...base, configSet: "strong", hooksConfig: "/h/a b/hooks.json" });
+    expect(args.slice(0, -2)).toEqual(tirionArgs({ ...base, configSet: "strong" }));
+    expect(args.slice(-2)).toEqual(["--hooks-config", "/h/a b/hooks.json"]);
+    expect(tirionArgs(base)).not.toContain("--hooks-config");
+  });
 });
 
 describe("invocationProblem", () => {

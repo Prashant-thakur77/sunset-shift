@@ -47,6 +47,8 @@ export interface TirionInvocation {
   resumeSessionId?: string;
   /** The `tirion` executable. */
   command?: string;
+  /** A hooks document added for this launch only, passed as `--hooks-config`. */
+  hooksConfig?: string;
 }
 
 /** The environment handed to the worker: the listed variables that are set, nothing else. */
@@ -79,6 +81,7 @@ export function tirionArgs(invocation: TirionInvocation): string[] {
     invocation.worktree,
   );
   if (invocation.configSet !== undefined) args.push("--config-set", invocation.configSet);
+  if (invocation.hooksConfig !== undefined) args.push("--hooks-config", invocation.hooksConfig);
   return args;
 }
 
