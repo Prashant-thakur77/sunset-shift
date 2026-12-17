@@ -35,6 +35,9 @@ import {
 const FIX = join(import.meta.dirname, "../../../tools/src/github/fixtures");
 const load = (name: string): unknown => JSON.parse(readFileSync(join(FIX, name), "utf8"));
 const HEAD = "da4f9b83ca480c58dca2a9d865591f8a05326b09";
+/** GitHub's `lastEditedAt` of the body edit in the tests; the newer Gitar comment is later. */
+const EDITED_AT = "2998-01-01T00:00:00Z";
+const NEWER = "2999-01-01T00:00:00Z";
 const noWait = { sleep: async () => {}, initialDelayMs: 1 };
 
 const open: Array<{ close(): void }> = [];
@@ -77,6 +80,22 @@ function world(gates: GatesConfig = DEFAULT_GATES) {
   fake.branches.mig = HEAD;
   const remoteFile = join(dir, "remote.json");
   FilePrRemote.seed(remoteFile, { number: 1, headSha: HEAD });
+  // GitHub's GraphQL `lastEditedAt` is faked: it becomes `editedAt` once the body is PATCHed, after
+  // `lag` reads that still answer null (a replica that has not caught up).
+  const graphql = { lastEditedAt: null as string | null, lag: 0, pending: false };
+  const fetchWithGraphql: typeof fake.fetch = async (url, init) => {
+    if (String(url).endsWith("/graphql")) {
+      if (graphql.pending && graphql.lag > 0) graphql.lag--;
+      else if (graphql.pending) {
+        graphql.lastEditedAt = EDITED_AT;
+        graphql.pending = false;
+      }
+      const shown = graphql.pending ? null : graphql.lastEditedAt;
+      return Response.json({ data: { repository: { pullRequest: { lastEditedAt: shown } } } });
+    }
+    if (init?.method === "PATCH") graphql.pending = true;
+    return fake.fetch(url, init);
+  };
   const calls = { challenge: [] as string[], release: [] as string[], sonar: [] as string[] };
   const refusals: Refusal[][] = [];
   let kill: (op: string) => boolean = () => false;
@@ -84,7 +103,7 @@ function world(gates: GatesConfig = DEFAULT_GATES) {
     const github = new GithubClient({
       repo: input.repo,
       token: "t",
-      fetch: fake.fetch,
+      fetch: fetchWithGraphql,
       visibilityWindowMs: 30,
       pollIntervalMs: 5,
     });
@@ -129,6 +148,7 @@ function world(gates: GatesConfig = DEFAULT_GATES) {
     fake,
     remoteFile,
     calls,
+    graphql,
     refusals,
     build,
     setKill: (k: (op: string) => boolean) => {
@@ -265,8 +285,15 @@ describe("gatekeep", () => {
     expect(plain.fake.pulls[0]?.body).not.toContain("sunset-shift:test-migration");
 
     const w = world();
+    const source = gitarSource(w.fake);
+    const newer: GitarSource = {
+      ...source,
+      issueComments: async () =>
+        (await source.issueComments(1)).map((c) => ({ ...c, updatedAt: "2999-01-01T00:00:00Z" })),
+    };
     const report = await gatekeep(
       w.build({
+        gitar: gitarGateFn(newer, DEFAULT_GATES, noWait),
         challenge: async (sha) => {
           w.calls.challenge.push(sha);
           return { ok: true, checks: [], mode: "test-migration" };
@@ -281,6 +308,130 @@ describe("gatekeep", () => {
     expect(
       readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.test_migration_marked"),
     ).toBe(true);
+  });
+
+  it("creates a test-migration pull request with the marker, so Gitar's first review sees it", async () => {
+    const w = world();
+    const report = await gatekeep(w.build(), { ...input, challengeMode: "test-migration" });
+    expect(report.state).toBe("merged");
+    const body = w.fake.pulls[0]?.body ?? "";
+    expect(body.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
+    const events = readEvents(w.ctx.runDir);
+    expect(events.some((e) => e.kind === "gatekeeper.gitar_waits_for_newer")).toBe(false);
+  });
+
+  it("ignores an older Gitar verdict after marking an existing pull request, then accepts a newer one", async () => {
+    const w = world();
+    // A first run leaves an unmarked pull request behind.
+    const first = await gatekeep(
+      w.build({ maxRounds: 1, merge: async () => ({ state: "parked", reason: "head_moved" }) }),
+      input,
+    );
+    expect(first.state).toBe("parked");
+    expect(w.fake.pulls[0]?.body).not.toContain(TEST_MIGRATION_MARKER);
+
+    let t = 0;
+    const clock = {
+      now: () => t,
+      sleep: async (ms: number) => {
+        t += ms;
+      },
+      initialDelayMs: 1,
+      maxDelayMs: 600_000,
+    };
+    const marked = { ...input, challengeMode: "test-migration" as const };
+    const second = await gatekeep(
+      w.build({ gitar: gitarGateFn(gitarSource(w.fake), DEFAULT_GATES, clock) }),
+      marked,
+    );
+    expect(second).toMatchObject({ state: "parked", reason: "gitar_timeout" });
+    expect(w.fake.pulls[0]?.body).toContain(TEST_MIGRATION_MARKER);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    expect(
+      readEvents(w.ctx.runDir).some((e) => e.kind === "gatekeeper.gitar_waits_for_newer"),
+    ).toBe(true);
+
+    const fresh = (body: string) => body;
+    const source = gitarSource(w.fake, fresh);
+    const newer: GitarSource = {
+      ...source,
+      issueComments: async () =>
+        (await source.issueComments(1)).map((c) => ({ ...c, updatedAt: "2999-01-01T00:00:00Z" })),
+    };
+    const third = await gatekeep(
+      w.build({ gitar: gitarGateFn(newer, DEFAULT_GATES, noWait) }),
+      marked,
+    );
+    expect(third.state).toBe("merged");
+    expect(w.fake.pulls[0]?.body?.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
+  });
+
+  it("after a crash that left the marker in the body, still waits for a verdict newer than GitHub's edit time", async () => {
+    const w = world();
+    const first = await gatekeep(
+      w.build({ maxRounds: 1, merge: async () => ({ state: "parked", reason: "head_moved" }) }),
+      input,
+    );
+    expect(first.state).toBe("parked");
+    // The crashed run edited the body (marker present, edit time known to GitHub) but recorded nothing.
+    const pull = w.fake.pulls[0];
+    if (pull === undefined) throw new Error("no pull request");
+    pull.body += `\n\n<!-- ${TEST_MIGRATION_MARKER} -->`;
+    w.graphql.lastEditedAt = EDITED_AT;
+
+    let t = 0;
+    const clock = {
+      now: () => t,
+      sleep: async (ms: number) => {
+        t += ms;
+      },
+      initialDelayMs: 1,
+      maxDelayMs: 600_000,
+    };
+    const marked = { ...input, challengeMode: "test-migration" as const };
+    const second = await gatekeep(
+      w.build({ gitar: gitarGateFn(gitarSource(w.fake), DEFAULT_GATES, clock) }),
+      marked,
+    );
+    expect(second).toMatchObject({ state: "parked", reason: "gitar_timeout" });
+    expect(pull.body.split(`<!-- ${TEST_MIGRATION_MARKER} -->`)).toHaveLength(2);
+    const events = readEvents(w.ctx.runDir);
+    expect(events.some((e) => e.kind === "gatekeeper.gitar_waits_for_newer")).toBe(true);
+  });
+
+  it("waits for GitHub to show the body edit, and fails when it never does", async () => {
+    const w = world();
+    await gatekeep(
+      w.build({ maxRounds: 1, merge: async () => ({ state: "parked", reason: "head_moved" }) }),
+      input,
+    );
+    w.graphql.lag = 2;
+    const source = gitarSource(w.fake);
+    const newer: GitarSource = {
+      ...source,
+      issueComments: async () =>
+        (await source.issueComments(1)).map((c) => ({ ...c, updatedAt: NEWER })),
+    };
+    const marked = { ...input, challengeMode: "test-migration" as const };
+    const ok = await gatekeep(
+      w.build({ editWaitMs: 1, gitar: gitarGateFn(newer, DEFAULT_GATES, noWait) }),
+      marked,
+    );
+    expect(ok.state).toBe("merged");
+
+    const stuck = world();
+    await gatekeep(
+      stuck.build({
+        maxRounds: 1,
+        merge: async () => ({ state: "parked", reason: "head_moved" }),
+      }),
+      input,
+    );
+    stuck.graphql.lag = 100;
+    await expect(gatekeep(stuck.build({ editWaitMs: 1 }), marked)).rejects.toThrow(
+      "no lastEditedAt",
+    );
+    expect(readEvents(stuck.ctx.runDir).some((e) => e.kind === "gatekeeper.failed")).toBe(true);
   });
 
   it("does not mark a refused test-migration verdict", async () => {

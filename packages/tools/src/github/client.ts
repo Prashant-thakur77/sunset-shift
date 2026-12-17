@@ -181,6 +181,19 @@ const REVIEW_THREADS_QUERY = `query($owner: String!, $name: String!, $number: In
   }
 }`;
 
+/** Parses the GraphQL `lastEditedAt` answer: GitHub's own time of the last body or title edit. */
+export function parseLastEditedAt(raw: unknown): string | null {
+  const pr = obj(obj(obj(obj(raw).data).repository).pullRequest);
+  if (!("lastEditedAt" in pr)) throw new Error("GitHub lastEditedAt answer has no pull request");
+  return str(pr.lastEditedAt) ?? null;
+}
+
+const LAST_EDITED_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) { lastEditedAt }
+  }
+}`;
+
 export class GithubClient {
   readonly repo: string;
   readonly owner: string;
@@ -274,6 +287,17 @@ export class GithubClient {
     return parseReviewThreads(
       await this.request("POST", "/graphql", {
         query: REVIEW_THREADS_QUERY,
+        variables: { owner: this.owner, name, number: n },
+      }),
+    );
+  }
+
+  /** When GitHub last saw the body or title edited; `null` when it never was. */
+  async lastEditedAt(n: number): Promise<string | null> {
+    const name = this.repo.slice(this.owner.length + 1);
+    return parseLastEditedAt(
+      await this.request("POST", "/graphql", {
+        query: LAST_EDITED_QUERY,
         variables: { owner: this.owner, name, number: n },
       }),
     );
@@ -453,15 +477,13 @@ export class GithubClient {
     ctx: CrewContext,
     spec: { key: string; prNumber: number; marker: string },
   ): Promise<{ changed: boolean }> {
-    const { result } = await effect(ctx, {
+    const { result } = await effect<{ changed: boolean }>(ctx, {
       key: spec.key,
       action: "mark_pull_request",
       ...this.window(),
       reconcile: async () => {
         const pr = await this.pullRequest(spec.prNumber);
-        return pr.body.includes(markerComment(spec.marker))
-          ? { changed: false as boolean }
-          : undefined;
+        return pr.body.includes(markerComment(spec.marker)) ? { changed: false } : undefined;
       },
       act: async () => {
         const pr = await this.pullRequest(spec.prNumber);

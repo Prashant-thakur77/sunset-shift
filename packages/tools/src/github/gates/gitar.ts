@@ -87,6 +87,8 @@ export interface GitarSnapshot {
   checkRuns: CheckRun[];
   comments: IssueComment[];
   threads: { headSha: string; threads: ReviewThread[] };
+  /** The pull request body was edited at this time: only a comment updated later is a verdict. */
+  notBefore?: string;
 }
 
 export type GitarReading =
@@ -113,6 +115,12 @@ export function readGitar(snapshot: GitarSnapshot): GitarReading {
   // ISO-8601 UTC times compare by code unit; parse to be safe with offsets.
   if (Date.parse(comment.updatedAt) < Date.parse(run.startedAt)) {
     return { state: "no_verdict", why: "Gitar comment predates the head's review" };
+  }
+  if (
+    snapshot.notBefore !== undefined &&
+    !(Date.parse(comment.updatedAt) > Date.parse(snapshot.notBefore))
+  ) {
+    return { state: "no_verdict", why: "Gitar comment predates the pull request body edit" };
   }
   const review = parseGitarComment(comment.body);
   if (review === undefined) return { state: "no_verdict", why: "unknown Gitar comment format" };
@@ -156,6 +164,7 @@ export async function gitarGate(
   config: GatesConfig["gitar"],
   poll: PollOptions,
   emit: GateEmit,
+  notBefore?: string,
 ): Promise<GateResult> {
   emit("gitar.waiting", { prNumber, headSha });
   const reading = await pollWithBackoff<Extract<GitarReading, { state: "verdict" }>>(async () => {
@@ -165,6 +174,7 @@ export async function gitarGate(
         checkRuns: await source.checkRuns(headSha),
         comments: await source.issueComments(prNumber),
         threads: await source.reviewThreads(prNumber),
+        ...(notBefore === undefined ? {} : { notBefore }),
       });
       if (r.state === "verdict") return { done: true, value: r };
       emit("gitar.no_verdict", { prNumber, headSha, why: r.why });

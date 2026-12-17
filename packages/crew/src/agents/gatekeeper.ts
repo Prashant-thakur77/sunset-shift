@@ -7,6 +7,7 @@
  */
 import {
   appendEvent,
+  type ChallengeMode,
   type Check,
   type CrewContext,
   effectKey,
@@ -52,13 +53,21 @@ export interface GatekeeperGithub {
     ctx: CrewContext,
     spec: { key: string; prNumber: number; marker: string },
   ): Promise<{ changed: boolean }>;
+  /** GitHub's own time of the last body or title edit; `null` when never edited. */
+  lastEditedAt(n: number): Promise<string | null>;
   pullRequest(n: number): Promise<{ headSha: string }>;
 }
 
 export type MergeOutcome =
   { state: "merged"; mergeCommit: string } | { state: "parked"; reason: string };
 
-export type GateFn = (prNumber: number, headSha: string, emit: GateEmit) => Promise<GateResult>;
+/** `notBefore`: a verdict counts only when it is newer than this time (the body edit). */
+export type GateFn = (
+  prNumber: number,
+  headSha: string,
+  emit: GateEmit,
+  notBefore?: string,
+) => Promise<GateResult>;
 
 export interface GatekeeperDeps {
   ctx: CrewContext;
@@ -75,6 +84,8 @@ export interface GatekeeperDeps {
   /** The merge saga of task 004 for exactly this head. */
   merge: (input: { prNumber: number; headSha: string; patchHash: string }) => Promise<MergeOutcome>;
   reattempt: Reattempt;
+  /** Pause between reads of `lastEditedAt` while GitHub does not show a just-made edit. Default 1000. */
+  editWaitMs?: number;
   /** Rounds of checks after the head moved before parking. Default 3. */
   maxRounds?: number;
   now?: () => string;
@@ -88,6 +99,12 @@ export interface GatekeeperInput {
   base: string;
   title: string;
   body: string;
+  /**
+   * The challenge mode known before the pull request exists: the pack's `challengeMode` and the
+   * Challenger verdict the Migrator or codemod already produced. `test-migration` puts the marker
+   * into the body when the pull request is created, so Gitar's first review sees it.
+   */
+  challengeMode?: ChallengeMode;
 }
 
 export type GatekeeperReport = {
@@ -186,10 +203,42 @@ async function run(
     branch: input.branch,
     base: input.base,
     title: input.title,
-    body: input.body,
+    body:
+      input.challengeMode === "test-migration"
+        ? `${input.body}\n\n<!-- ${TEST_MIGRATION_MARKER} -->`
+        : input.body,
     marker,
   });
   emit("pull_request", { prNumber: pr.number });
+
+  // GitHub's time of the body edit when the marker was added to an existing pull request: Gitar
+  // verdicts updated at or before it do not count.
+  let notBefore: string | undefined;
+  const ensureMarked = async (): Promise<boolean> => {
+    const marked = await deps.github.markBody(ctx, {
+      key: effectKey({ ...pick(input), action: "mark_test_migration" }),
+      prNumber: pr.number,
+      marker: TEST_MIGRATION_MARKER,
+    });
+    emit("test_migration_marked", { prNumber: pr.number, changed: marked.changed });
+    // GitHub's own edit time, also on a restart that finds the marker already there. `null` means the
+    // body was never edited (created with the marker): no check. Right after our edit GitHub may not
+    // show it yet, so a `null` then is read again (5 reads at most, `editWaitMs` apart).
+    let edited = await deps.github.lastEditedAt(pr.number);
+    for (let i = 0; marked.changed && edited === null && i < 4; i++) {
+      await new Promise<void>((resolve) => setTimeout(resolve, deps.editWaitMs ?? 1000));
+      edited = await deps.github.lastEditedAt(pr.number);
+    }
+    if (marked.changed && edited === null) {
+      throw new Error("GitHub shows no lastEditedAt after the pull request body edit");
+    }
+    notBefore = edited ?? undefined;
+    return marked.changed;
+  };
+  if (input.challengeMode === "test-migration") {
+    await ensureMarked();
+    if (notBefore !== undefined) emit("gitar_waits_for_newer", { notBefore });
+  }
 
   const maxRounds = deps.maxRounds ?? 3;
   let headSha = pr.headSha;
@@ -205,7 +254,7 @@ async function run(
       ...rest,
     }) as GatekeeperReport;
 
-  let markerWritten = false;
+  let markerWritten = input.challengeMode === "test-migration";
   for (let round = 1; round <= maxRounds; round++) {
     headSha = (await deps.github.pullRequest(pr.number)).headSha;
     emit("round", { round, headSha });
@@ -219,7 +268,7 @@ async function run(
     // SonarQube and Gitar wait in parallel; each answers only for this head.
     const [sonar, gitar] = await Promise.all([
       deps.sonar?.(pr.number, headSha, gateEmit),
-      deps.gitar?.(pr.number, headSha, gateEmit),
+      deps.gitar?.(pr.number, headSha, gateEmit, notBefore),
     ]);
     const parked: string[] = [];
     for (const [name, result, reason] of [
@@ -251,14 +300,8 @@ async function run(
       // Only a verdict that ran in test-migration mode puts the marker into the body, so the
       // base rule `no-test-edits` lets this pull request through; the checks run again with it.
       if (verdict.ok && verdict.mode === "test-migration" && !markerWritten) {
-        const marked = await deps.github.markBody(ctx, {
-          key: effectKey({ ...pick(input), action: "mark_test_migration" }),
-          prNumber: pr.number,
-          marker: TEST_MIGRATION_MARKER,
-        });
         markerWritten = true;
-        emit("test_migration_marked", { prNumber: pr.number, changed: marked.changed });
-        if (marked.changed) continue;
+        if (await ensureMarked()) continue;
       }
       if (verdict.ok) set("challenger", "passed", `challenger accepts ${headSha}`);
       else {
@@ -379,7 +422,7 @@ export function gitarGateFn(
   gates: GatesConfig,
   poll: Omit<PollOptions, "timeoutMs"> = {},
 ): GateFn {
-  return (prNumber, headSha, emit) =>
+  return (prNumber, headSha, emit, notBefore) =>
     gitarGate(
       source,
       prNumber,
@@ -387,6 +430,7 @@ export function gitarGateFn(
       gates.gitar,
       { ...poll, timeoutMs: gates.gitar.timeoutMinutes * 60_000 },
       emit,
+      notBefore,
     );
 }
 
