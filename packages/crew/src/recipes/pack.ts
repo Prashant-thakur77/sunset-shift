@@ -4,7 +4,8 @@
  *
  * ```yaml
  * name: java17
- * applies: { build: maven, javaBelow: 17 }
+ * applies: { build: maven, javaBelow: 17 }       # or javaAtLeast: 17 for a pack that needs it
+ * requires: [java17]                              # optional: packs that merged for the module first
  * codemod: [ { id, command: [argv...], jdk } ]
  * guide: guide.md
  * checks: { classMajor: 61, forbiddenImports: [...] }
@@ -33,10 +34,18 @@ export const PACK_FILE = "pack.yml";
 export const PACK_PROGRAMS = ["mvn"] as const;
 export type PackProgram = (typeof PACK_PROGRAMS)[number];
 /** JDKs a step can name, and the variable that holds each one's home. */
-export const JDK_VARIABLES = { 8: "JAVA8_HOME", 17: "JAVA17_HOME" } as const;
+export const JDK_VARIABLES = {
+  8: "JAVA8_HOME",
+  17: "JAVA17_HOME",
+  21: "JAVA21_HOME",
+} as const;
 export type Jdk = keyof typeof JDK_VARIABLES;
 /** Class major version of each JDK. */
-export const JDK_CLASS_MAJOR: Readonly<Record<Jdk, number>> = { 8: 52, 17: 61 };
+export const JDK_CLASS_MAJOR: Readonly<Record<Jdk, number>> = {
+  8: 52,
+  17: 61,
+  21: 65,
+};
 
 export interface CodemodStep {
   id: string;
@@ -49,7 +58,10 @@ export interface RecipePack {
   name: string;
   /** Directory of the pack. */
   dir: string;
-  applies: { build: "maven"; javaBelow: number };
+  /** `javaBelow`: the module's level must be lower. `javaAtLeast`: it must not be lower. At least one is set. */
+  applies: { build: "maven"; javaBelow?: number; javaAtLeast?: number };
+  /** Packs that must have merged for the module before this one is run. */
+  requires: string[];
   codemod: CodemodStep[];
   /** Rules added to the Migrator's prompt. */
   guide: { path: string; text: string };
@@ -89,6 +101,8 @@ function isImportName(text: string): boolean {
   if (parts.at(-1) === "*" && parts.length > 1) parts.pop();
   return parts.every((p) => IDENTIFIER.test(p));
 }
+/** Keys that may be absent, by dotted path. */
+const OPTIONAL = new Set(["gitar", "requires", "applies.javaBelow", "applies.javaAtLeast"]);
 const KNOWN_CLASS_MAJORS = new Set(Object.values(JDK_CLASS_MAJOR));
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -101,7 +115,8 @@ function validate(
 ): Omit<RecipePack, "dir" | "guide" | "gitar"> & { guide?: string; gitar?: string } {
   const out = {
     name: "",
-    applies: { build: "maven" as const, javaBelow: 0 },
+    applies: { build: "maven" as const },
+    requires: [] as string[],
     codemod: [] as CodemodStep[],
     checks: { classMajor: 0, forbiddenImports: [] as string[] },
   } as Omit<RecipePack, "dir" | "guide" | "gitar"> & { guide?: string; gitar?: string };
@@ -110,7 +125,7 @@ function validate(
       if (!keys.includes(key)) issue([...at, key], `unknown key; allowed: ${keys.join(", ")}`);
     }
     for (const key of keys) {
-      if (!(key in obj) && !(at.length === 0 && key === "gitar"))
+      if (!(key in obj) && !OPTIONAL.has([...at, key].join(".")))
         issue([...at, key], "is required");
     }
   };
@@ -130,20 +145,34 @@ function validate(
     issue([], "the file must be a mapping");
     return out;
   }
-  closed(value, [], ["name", "applies", "codemod", "guide", "checks", "gitar"]);
+  closed(value, [], ["name", "applies", "requires", "codemod", "guide", "checks", "gitar"]);
   if (typeof value.name === "string" && NAME.test(value.name)) out.name = value.name;
   else if ("name" in value) issue(["name"], "must be lower case letters, digits and dashes");
 
   const applies = value.applies;
   if (isRecord(applies)) {
-    closed(applies, ["applies"], ["build", "javaBelow"]);
+    closed(applies, ["applies"], ["build", "javaBelow", "javaAtLeast"]);
     if ("build" in applies && applies.build !== "maven")
       issue(["applies", "build"], "must be maven");
-    if (Number.isInteger(applies.javaBelow) && (applies.javaBelow as number) > 8)
-      out.applies.javaBelow = applies.javaBelow as number;
-    else if ("javaBelow" in applies)
-      issue(["applies", "javaBelow"], "must be a whole number above 8");
+    for (const key of ["javaBelow", "javaAtLeast"] as const) {
+      const level = applies[key];
+      if (Number.isInteger(level) && (level as number) > 8) out.applies[key] = level as number;
+      else if (key in applies) issue(["applies", key], "must be a whole number above 8");
+    }
+    if (!("javaBelow" in applies) && !("javaAtLeast" in applies))
+      issue(["applies"], "needs javaBelow or javaAtLeast");
   } else if ("applies" in value) issue(["applies"], "must be a mapping");
+
+  const requires = value.requires;
+  if (Array.isArray(requires)) {
+    requires.forEach((item: unknown, i) => {
+      if (typeof item !== "string" || !NAME.test(item))
+        issue(["requires", i], "must be a pack name");
+      else if (item === out.name) issue(["requires", i], "a pack cannot require itself");
+      else if (out.requires.includes(item)) issue(["requires", i], `duplicate pack ${item}`);
+      else out.requires.push(item);
+    });
+  } else if ("requires" in value) issue(["requires"], "must be a list of pack names");
 
   const codemod = value.codemod;
   if (Array.isArray(codemod) && codemod.length > 0) {
@@ -177,8 +206,8 @@ function validate(
         ok = false;
       }
       const jdk = typeof step.jdk === "string" ? Number(step.jdk) : step.jdk;
-      if (jdk !== 8 && jdk !== 17) {
-        if ("jdk" in step) issue([...at, "jdk"], "must be 8 or 17");
+      if (jdk !== 8 && jdk !== 17 && jdk !== 21) {
+        if ("jdk" in step) issue([...at, "jdk"], "must be 8, 17 or 21");
         ok = false;
       }
       if (ok)
@@ -267,6 +296,7 @@ export async function loadPackDir(dir: string): Promise<RecipePack> {
     name: pack.name,
     dir,
     applies: pack.applies,
+    requires: pack.requires,
     codemod: pack.codemod,
     guide: { path: pack.guide ?? "", text: guideText },
     checks: pack.checks,
@@ -285,14 +315,33 @@ export function packApplies(
   pack: RecipePack,
   module: { build: string; javaLevel: number | null },
 ): boolean {
-  return (
-    module.build === pack.applies.build &&
-    module.javaLevel !== null &&
-    module.javaLevel < pack.applies.javaBelow
-  );
+  return packRefusal(pack, { ...module, merged: pack.requires }) === undefined;
 }
 
-/** JDK home of a step, from `JAVA8_HOME` or `JAVA17_HOME`. The error names the variable only. */
+/**
+ * Why the pack cannot be run for a module, or undefined when it can. `merged` is the list of
+ * packs that already merged for the module.
+ */
+export function packRefusal(
+  pack: RecipePack,
+  module: { build: string; javaLevel: number | null; merged: readonly string[] },
+): string | undefined {
+  if (module.build !== pack.applies.build)
+    return `pack ${pack.name} needs a ${pack.applies.build} build, the module uses ${module.build}`;
+  if (module.javaLevel === null)
+    return `pack ${pack.name} cannot tell the Java level of the module`;
+  const { javaBelow, javaAtLeast } = pack.applies;
+  if (javaBelow !== undefined && module.javaLevel >= javaBelow)
+    return `pack ${pack.name} applies below Java ${javaBelow}, the module is at Java ${module.javaLevel}`;
+  if (javaAtLeast !== undefined && module.javaLevel < javaAtLeast)
+    return `pack ${pack.name} needs Java ${javaAtLeast} already, the module is at Java ${module.javaLevel}`;
+  const missing = pack.requires.filter((r) => !module.merged.includes(r));
+  if (missing.length > 0)
+    return `pack ${pack.name} needs ${missing.join(", ")} to have merged for the module first`;
+  return undefined;
+}
+
+/** JDK home of a step, from `JAVA8_HOME`, `JAVA17_HOME` or `JAVA21_HOME`. The error names the variable only. */
 export function jdkHome(jdk: Jdk, env: Readonly<Record<string, string | undefined>>): string {
   const variable = JDK_VARIABLES[jdk];
   const value = env[variable]?.trim();
@@ -302,6 +351,6 @@ export function jdkHome(jdk: Jdk, env: Readonly<Record<string, string | undefine
 
 /** The JDK that produces a class major version. */
 export function jdkForClassMajor(major: number): Jdk {
-  for (const jdk of [8, 17] as const) if (JDK_CLASS_MAJOR[jdk] === major) return jdk;
+  for (const jdk of [8, 17, 21] as const) if (JDK_CLASS_MAJOR[jdk] === major) return jdk;
   throw new Error(`no JDK known for class version ${major}`);
 }

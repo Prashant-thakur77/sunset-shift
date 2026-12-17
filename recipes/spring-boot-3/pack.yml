@@ -1,0 +1,34 @@
+# Spring Boot 2.x to 3.5 on Maven. Recipe name checked in rewrite-spring 6.37.1 (see README.md).
+name: spring-boot-3
+# Needs Java 17 already, and the java17 pack merged for the module first.
+applies: { build: maven, javaAtLeast: 17 }
+requires: [java17]
+codemod:
+  # OpenRewrite from the command line: the plugin is never added to the project's POM.
+  - id: upgrade-spring-boot-3-5
+    # JDK 17: Spring Boot 3 needs Java 17, and so does the build after the step.
+    jdk: 17
+    command:
+      - mvn
+      - org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+      - -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:6.37.1
+      - -Drewrite.activeRecipes=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+guide: guide.md
+checks:
+  classMajor: 61
+  # Only packages that moved to Jakarta EE. Never a package of the JDK: javax.sql, javax.crypto,
+  # javax.net, javax.security.auth, javax.xml.parsers and the like stay.
+  forbiddenImports:
+    - javax.servlet
+    - javax.persistence
+    - javax.validation
+    - javax.transaction
+    - javax.mail
+    - javax.jms
+    - javax.ws.rs
+    - javax.websocket
+    - javax.annotation.PostConstruct
+    - javax.annotation.PreDestroy
+    - javax.annotation.Resource
+    - javax.annotation.Generated
+gitar: gitar/

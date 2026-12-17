@@ -393,12 +393,16 @@ export async function ensureOwnGitRoot(
 const REWRITE_PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:";
 
 /**
- * Arguments of a step after the executable. For the OpenRewrite plugin two properties are added,
+ * Arguments of a step after the executable. For the OpenRewrite plugin these properties are added,
  * and `scripts/prime-maven.sh` adds the same:
  * - `rewrite.pomCacheDirectory`: the plugin's own cache of POMs and version lists, below SUNSET_HOME.
  *   By default it lives in the user's home, which a sandbox may not allow it to write, and an
  *   offline run then cannot find the versions it needs (for example the JAXB API) and silently
  *   adds nothing.
+ * - `user.home`: recipes such as the Spring Security one unpack type tables into
+ *   `$HOME/.rewrite/classpath` while they run. That folder is outside SUNSET_HOME and a sandbox
+ *   may keep it read-only; the run then fails with a read-only file system error. The Maven
+ *   process gets a home below SUNSET_HOME instead (the local repository is passed explicitly).
  * - `maven.main.skip` and `maven.test.skip`, only when the module's Java level is already above
  *   the JDK of the step (the project was migrated before, and would not compile on that JDK).
  *   Otherwise the run compiles, because in a project with several modules the plugin needs the
@@ -414,6 +418,7 @@ export function stepArgs(
   return [
     ...args,
     `-Drewrite.pomCacheDirectory=${sunsetPath(["rewrite-cache"])}`,
+    `-Duser.home=${sunsetPath(["rewrite-home"])}`,
     ...(migrated ? ["-Dmaven.main.skip=true", "-Dmaven.test.skip=true"] : []),
   ];
 }

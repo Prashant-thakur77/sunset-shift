@@ -63,6 +63,12 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - id: jdk21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - id: jdk8
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -81,7 +87,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/sunset-shift/m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('packages/challenger/fixtures/**/pom.xml', 'scripts/prime-maven.sh') }}
+          key: ${{ runner.os }}-m2-${{ hashFiles('packages/challenger/fixtures/**/pom.xml', 'packages/crew/fixtures/**/pom.xml', 'scripts/prime-maven.sh') }}
           restore-keys: |
             ${{ runner.os }}-m2-
 
@@ -89,6 +95,7 @@ jobs:
         env:
           JAVA8_HOME: ${{ steps.jdk8.outputs.path }}
           JAVA17_HOME: ${{ steps.jdk17.outputs.path }}
+          JAVA21_HOME: ${{ steps.jdk21.outputs.path }}
           SUNSET_HOME: ${{ runner.temp }}/sunset-shift
         run: bash scripts/prime-maven.sh
 
@@ -96,5 +103,6 @@ jobs:
         env:
           JAVA8_HOME: ${{ steps.jdk8.outputs.path }}
           JAVA17_HOME: ${{ steps.jdk17.outputs.path }}
+          JAVA21_HOME: ${{ steps.jdk21.outputs.path }}
           SUNSET_HOME: ${{ runner.temp }}/sunset-shift
         run: pnpm test:java
