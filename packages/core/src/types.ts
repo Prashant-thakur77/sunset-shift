@@ -66,8 +66,19 @@ export interface Check {
   cause?: "environment";
 }
 
+/** The Challenger's mode when it is not the default one (task 021). */
+export type ChallengeMode = "test-migration";
+
+/**
+ * The marker the Gatekeeper writes into a pull request body (as an HTML comment) when the
+ * Challenger's verdict ran in `test-migration` mode. `target-templates/.gitar/rules/no-test-edits.md`
+ * names it.
+ */
+export const TEST_MIGRATION_MARKER = "sunset-shift:test-migration";
+
 export type Verdict =
-  { ok: true; checks: Check[] } | { ok: false; refusals: Refusal[]; checks: Check[] };
+  | { ok: true; checks: Check[]; mode?: ChallengeMode }
+  | { ok: false; refusals: Refusal[]; checks: Check[]; mode?: ChallengeMode };
 
 export const AGENT_NAMES = [
   "controller",

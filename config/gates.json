@@ -1,0 +1,14 @@
+{
+  "requiredChecks": ["challenger", "sonar", "gitar", "release_gate"],
+  "gitar": {
+    "blockingVerdicts": ["Changes requested"],
+    "blockingKinds": ["Bug", "Security"],
+    "brokenRuleBlocks": true,
+    "timeoutMinutes": 45
+  },
+  "sonar": { "timeoutMinutes": 20 },
+  "vortex": {
+    "enabled": false,
+    "disabledReason": "Vortex is not enabled for this SonarQube organization"
+  }
+}

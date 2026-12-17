@@ -1,0 +1,46 @@
+{
+  "total_count": 4,
+  "check_runs": [
+    {
+      "id": 1,
+      "name": "SonarCloud Code Analysis",
+      "node_id": "NODE",
+      "head_sha": "da4f9b83ca480c58dca2a9d865591f8a05326b09",
+      "external_id": "EXT",
+      "url": "URL",
+      "html_url": "URL",
+      "details_url": "URL",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T05:03:08Z",
+      "completed_at": "2026-12-17T05:03:47Z",
+      "output": {
+        "title": "Quality Gate passed",
+        "summary": "Issues",
+        "text": null,
+        "annotations_count": 0
+      },
+      "check_suite": { "id": 1 },
+      "app": { "id": 1, "slug": "sonarqubecloud", "name": "SonarQubeCloud" },
+      "pull_requests": []
+    },
+    {
+      "id": 2,
+      "name": "Gitar",
+      "node_id": "NODE",
+      "head_sha": "da4f9b83ca480c58dca2a9d865591f8a05326b09",
+      "external_id": "EXT",
+      "url": "URL",
+      "html_url": "URL",
+      "details_url": "URL",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T05:00:49Z",
+      "completed_at": "2026-12-17T05:35:57Z",
+      "output": { "title": "", "summary": "", "text": null, "annotations_count": 0 },
+      "check_suite": { "id": 1 },
+      "app": { "id": 2, "slug": "gitar-bot", "name": "Gitar Bot" },
+      "pull_requests": []
+    }
+  ]
+}

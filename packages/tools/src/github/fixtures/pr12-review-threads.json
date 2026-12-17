@@ -1,0 +1,45 @@
+{
+  "data": {
+    "repository": {
+      "pullRequest": {
+        "headRefOid": "da4f9b83ca480c58dca2a9d865591f8a05326b09",
+        "reviewThreads": {
+          "nodes": [
+            {
+              "id": "THREAD_1",
+              "isResolved": true,
+              "isOutdated": true,
+              "path": "packages/tools/src/delegated/admission.ts",
+              "line": null,
+              "comments": {
+                "nodes": [
+                  {
+                    "author": { "login": "gitar-bot" },
+                    "body": "<details>\n<summary>⚠️ <b>Bug:</b> Re-admission with same identity runs a paid trial outside the budget</summary>\n\nThe reservation key stays the same across attempts.\n\n<!-- gitar:closure --><kbd>Resolved</kbd><!-- /gitar:closure -->\n\n<sub><!-- gitar:footer-start -->Was this helpful? React with 👍 / 👎<!-- gitar:footer-end --></sub>\n\n</details>",
+                    "createdAt": "2026-12-17T04:51:42Z"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "THREAD_2",
+              "isResolved": true,
+              "isOutdated": false,
+              "path": "packages/core/src/preflight.ts",
+              "line": 64,
+              "comments": {
+                "nodes": [
+                  {
+                    "author": { "login": "gitar-bot" },
+                    "body": "<details>\n<summary>💡 <b>Edge Case:</b> maxOutputBytes is compared against UTF-16 length, not bytes</summary>\n\nKeep a running byte count.\n\n<sub><!-- gitar:footer-start -->Was this helpful? React with 👍 / 👎<!-- gitar:footer-end --></sub>\n\n</details>",
+                    "createdAt": "2026-12-17T04:51:42Z"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
