@@ -1,0 +1,800 @@
+import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type CaptureOptions, type Manifest, manifestHash } from "@sunset-shift/challenger";
+import {
+  type CrewEvent,
+  createManifestMemory,
+  type ManifestKey,
+  openBudget,
+  sunsetPath,
+} from "@sunset-shift/core";
+import { KILL_TEST_TIMEOUT_MS, killAll, spawnTs, waitExit } from "@sunset-shift/core/test-support";
+import {
+  createGitRunner,
+  type GitRunner,
+  type TirionTask,
+  type WorkerOutcome,
+} from "@sunset-shift/tools";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  type FakeBuild,
+  fakeManifest,
+  fakeMaven,
+  fakeMemory,
+  jacocoXml,
+} from "../test-support/characterizer.js";
+import {
+  agentBody,
+  type CharacterizeResult,
+  type CharacterizerContext,
+  characterize,
+  coverageRatio,
+  firstErrorLine,
+  type PullRequestGateway,
+  parseJacocoReport,
+  patchRefusal,
+  storeManifest,
+  testTreeOf,
+} from "./characterizer.js";
+
+afterAll(() => killAll());
+
+const MODULE = { id: "com.acme:core", path: "." };
+const BASE = "b".repeat(40);
+const KEY: ManifestKey = { repo: "acme-shop", module: MODULE.id, baseCommit: BASE };
+const real = createGitRunner({ allowLocal: true });
+const IDENTITY = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"];
+
+async function scratch(prefix: string): Promise<string> {
+  const base = sunsetPath(["tests", "characterizer"]);
+  await mkdir(base, { recursive: true });
+  return mkdtemp(join(base, `${prefix} `));
+}
+
+interface Setup {
+  ctx: CharacterizerContext;
+  events: CrewEvent[];
+  build: FakeBuild;
+  memory: ReturnType<typeof fakeMemory>;
+  root: string;
+  captures: number;
+}
+
+async function setup(
+  overrides: Partial<CharacterizerContext> = {},
+  coverage = { covered: 9, missed: 1 },
+): Promise<Setup> {
+  const root = await scratch("case");
+  const events: CrewEvent[] = [];
+  const build: FakeBuild = { coverage: () => coverage, calls: [] };
+  const memory = fakeMemory();
+  const state = { captures: 0 };
+  const ctx: CharacterizerContext = {
+    epoch: "e1",
+    runDir: join(root, "runs", "e1"),
+    emit: (e) => events.push(e),
+    memory,
+    javaHome: "/jdk8",
+    targetClassVersion: 61,
+    runner: fakeMaven(build),
+    capture: async () => {
+      state.captures++;
+      return fakeManifest("a");
+    },
+    ...overrides,
+  };
+  return {
+    ctx,
+    events,
+    build,
+    memory,
+    root,
+    get captures() {
+      return state.captures;
+    },
+  };
+}
+
+const repoAt = (root: string, baseCommit = BASE) => ({
+  name: "acme-shop",
+  path: join(root, "repo"),
+  baseCommit,
+});
+
+const kinds = (events: CrewEvent[]): string[] => events.map((e) => e.kind);
+
+function captured(result: CharacterizeResult) {
+  if (result.state !== "captured")
+    throw new Error(`expected captured, got ${JSON.stringify(result)}`);
+  return result;
+}
+
+describe("coverage parsing", () => {
+  it("reads the line counter and lists classes with missed lines", () => {
+    const report = parseJacocoReport(
+      jacocoXml(6, 4, [
+        { name: "com/example/B", missed: 1 },
+        { name: "com/example/A", missed: 3 },
+      ]),
+    );
+    expect(report.covered).toBe(6);
+    expect(report.missed).toBe(4);
+    expect(report.uncovered).toEqual([
+      { name: "com.example.A", missed: 3 },
+      { name: "com.example.B", missed: 1 },
+    ]);
+    expect(coverageRatio(report)).toBeCloseTo(0.6);
+    expect(coverageRatio({ covered: 0, missed: 0 })).toBe(1);
+  });
+
+  it("refuses other DOCTYPEs and reports without a line counter", () => {
+    expect(() => parseJacocoReport('<!DOCTYPE x [<!ENTITY a "b">]><report/>')).toThrow(/DOCTYPE/);
+    expect(() => parseJacocoReport('<report name="x"></report>')).toThrow(/no line counter/);
+    expect(() => parseJacocoReport("<other/>")).toThrow(/no report element/);
+  });
+
+  it("finds the first error line and cuts it", () => {
+    const out = ["[INFO] x", "[ERROR] COMPILATION ERROR :", `[ERROR] ${"x".repeat(900)}`].join(
+      "\n",
+    );
+    expect(firstErrorLine(out, 1)).toHaveLength(500);
+    expect(firstErrorLine("[INFO] nothing", 3)).toBe("Maven exited with code 3");
+  });
+});
+
+describe("patch rules", () => {
+  it("accepts new files under the module's test tree only", () => {
+    const mod = { id: "m", path: "services/api" };
+    expect(testTreeOf(mod)).toBe("services/api/src/test/");
+    expect(testTreeOf({ id: "m", path: "." })).toBe("src/test/");
+    const ok = { status: "A", mode: "100644" };
+    expect(
+      patchRefusal([{ path: "services/api/src/test/java/AT.java", ...ok }], mod),
+    ).toBeUndefined();
+    expect(patchRefusal([{ path: "services/api/pom.xml", ...ok }], mod)).toContain(
+      "services/api/pom.xml",
+    );
+    expect(patchRefusal([{ path: "services/api/src/test/../main/A.java", ...ok }], mod)).toContain(
+      "refused",
+    );
+    expect(
+      patchRefusal([{ path: "services/api/src/test/A.java", status: "M", mode: "100644" }], mod),
+    ).toContain("not a new file");
+    expect(
+      patchRefusal([{ path: "services/api/src/test/A.java", status: "A", mode: "120000" }], mod),
+    ).toContain("regular file");
+  });
+
+  it("takes the body of the agent file", () => {
+    expect(agentBody("---\nname: x\n---\n\nDo it.\n")).toBe("Do it.");
+    expect(agentBody("plain")).toBe("plain");
+  });
+});
+
+describe("manifest capture and lock", () => {
+  it("captures once, stores memory and file, and then only verifies", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    expect(first.created).toBe(true);
+    expect(s.captures).toBe(1);
+    expect(first.hash).toBe(manifestHash(JSON.parse(await readFile(first.path, "utf8")).manifest));
+    expect(first.path).toMatch(/\/runs\/e1\/manifests\/com\.acme_core-[0-9a-f]{10}\.json$/);
+    expect(first.manifest.coverage).toEqual({ covered: 9, missed: 1, minLineCoverage: 0.4 });
+    expect(first.manifest.sonarIssues?.status).toBe("unavailable");
+    expect(Object.isFrozen(first.manifest)).toBe(true);
+    expect(Object.isFrozen(first.manifest.totals)).toBe(true);
+    expect(s.memory.records.get(JSON.stringify([KEY.repo, KEY.module, KEY.baseCommit]))).toEqual([
+      first.hash,
+    ]);
+    const second = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    expect(second.created).toBe(false);
+    expect(second.hash).toBe(first.hash);
+    expect(s.captures).toBe(1);
+    expect(kinds(s.events)).toContain("manifest_stored");
+    expect(kinds(s.events)).toContain("sonar_unavailable");
+  });
+
+  it("records the open SonarQube keys, sorted, and survives an unavailable source", async () => {
+    const issue = (key: string) => ({
+      key,
+      rule: "r",
+      severity: "MAJOR",
+      component: { untrusted: true as const, text: "c" },
+      message: { untrusted: true as const, text: "m" },
+    });
+    const ok = await setup({
+      openIssues: async () => ({ status: "ok", data: [issue("b"), issue("a")] }),
+    });
+    expect(
+      captured(await characterize(repoAt(ok.root), MODULE, ok.ctx)).manifest.sonarIssues,
+    ).toEqual({ status: "ok", keys: ["a", "b"] });
+    const down = await setup({
+      openIssues: async () => ({ status: "unavailable", reason: "no token" }),
+    });
+    expect(
+      captured(await characterize(repoAt(down.root), MODULE, down.ctx)).manifest.sonarIssues,
+    ).toEqual({ status: "unavailable", reason: "no token" });
+    const thrown = await setup({
+      openIssues: async () => {
+        throw new Error("boom");
+      },
+    });
+    expect(
+      captured(await characterize(repoAt(thrown.root), MODULE, thrown.ctx)).manifest.sonarIssues,
+    ).toEqual({ status: "unavailable", reason: "boom" });
+  });
+
+  it("refuses a second capture with another hash, naming both, and accepts the same one", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    const same = captured(
+      await characterize(repoAt(s.root), MODULE, { ...s.ctx, recapture: true }),
+    );
+    expect(same.created).toBe(false);
+    const other: Manifest = fakeManifest("different");
+    const result = await characterize(repoAt(s.root), MODULE, {
+      ...s.ctx,
+      recapture: true,
+      capture: async () => other,
+    });
+    expect(result.state).toBe("stopped");
+    if (result.state !== "stopped") return;
+    expect(result.kind).toBe("manifest_conflict");
+    expect(result.reason).toContain(first.hash);
+    expect(kinds(s.events)).toContain("manifest_conflict");
+    // Neither the file nor the record changed.
+    expect(captured(await characterize(repoAt(s.root), MODULE, s.ctx)).hash).toBe(first.hash);
+  });
+
+  it("stores directly: same hash no-op, other hash an error", async () => {
+    const s = await setup();
+    const a = await storeManifest(s.ctx, MODULE, KEY, fakeManifest("a"));
+    expect(a.created).toBe(true);
+    expect((await storeManifest(s.ctx, MODULE, KEY, fakeManifest("a"))).created).toBe(false);
+    await expect(storeManifest(s.ctx, MODULE, KEY, fakeManifest("b"))).rejects.toThrow(a.hash);
+    const files = await readdir(join(s.ctx.runDir, "manifests"));
+    expect(files).toHaveLength(1);
+  });
+
+  it("stops with manifest_tampered when the file was edited", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    const doc = JSON.parse(await readFile(first.path, "utf8"));
+    doc.manifest.totals.passed = 99;
+    await writeFile(first.path, JSON.stringify(doc));
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(result).toMatchObject({ state: "stopped", kind: "manifest_tampered" });
+    expect(kinds(s.events)).toContain("manifest_tampered");
+  });
+
+  it("stops when the file and its hash were both edited, or the file is gone or not JSON", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    const doc = JSON.parse(await readFile(first.path, "utf8"));
+    doc.manifest.totals.passed = 99;
+    doc.hash = manifestHash(doc.manifest);
+    await writeFile(first.path, JSON.stringify(doc));
+    const consistent = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(consistent).toMatchObject({ state: "stopped", kind: "manifest_tampered" });
+    expect((consistent as { reason: string }).reason).toContain("differs from the stored hash");
+    await writeFile(first.path, "not json");
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "manifest_tampered",
+    });
+    await writeFile(first.path, JSON.stringify({ hash: 1 }));
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "manifest_tampered",
+    });
+    const gone = await setup();
+    const g = captured(await characterize(repoAt(gone.root), MODULE, gone.ctx));
+    await writeFile(g.path, "x");
+    const other = await setup({ memory: gone.memory });
+    expect(await characterize(repoAt(other.root), MODULE, other.ctx)).toMatchObject({
+      kind: "manifest_tampered",
+    });
+  });
+
+  it("stops with manifest_tampered when the memory record was edited", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    const id = JSON.stringify([KEY.repo, KEY.module, KEY.baseCommit]);
+    s.memory.records.set(id, ["f".repeat(64)]);
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "manifest_tampered",
+    });
+    s.memory.records.set(id, [first.hash, "f".repeat(64)]);
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "manifest_tampered",
+    });
+  });
+
+  it("completes a file left without a record instead of capturing again", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    s.memory.records.clear();
+    const again = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    expect(again.hash).toBe(first.hash);
+    expect(s.captures).toBe(1);
+    expect(kinds(s.events)).toContain("manifest_completed");
+    expect(s.memory.records.size).toBe(1);
+  });
+
+  it("finds the manifest of an earlier epoch", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    const next = { ...s.ctx, epoch: "e2", runDir: join(s.root, "runs", "e2") };
+    const again = captured(await characterize(repoAt(s.root), MODULE, next));
+    expect(again.hash).toBe(first.hash);
+    expect(s.captures).toBe(1);
+  });
+
+  it("turns a failed capture into an event and a stopped result", async () => {
+    const s = await setup({
+      capture: async () => {
+        throw new Error("no test ran");
+      },
+    });
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toEqual({
+      state: "stopped",
+      kind: "capture_failed",
+      reason: "no test ran",
+    });
+    expect(kinds(s.events)).toContain("characterize_failed");
+  });
+});
+
+describe("build failures", () => {
+  it("skips a module whose build fails on the old JDK with the first error", async () => {
+    const s = await setup();
+    s.build.exitCode = 1;
+    s.build.outputTail = `[INFO] x\n[ERROR] COMPILATION ERROR :\n[ERROR] ${"e".repeat(700)}\n[ERROR] second`;
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(result).toEqual({ state: "skipped", reason: "e".repeat(500) });
+    expect(s.captures).toBe(0);
+    expect(kinds(s.events)).toContain("module_skipped");
+  });
+
+  it("does not skip on a timeout, a machine failure or a missing report", async () => {
+    const s = await setup({
+      runner: async () => ({
+        exitCode: null,
+        timedOut: true,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "",
+      }),
+    });
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "capture_failed",
+    });
+    const env = await setup({
+      runner: async () => ({
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "",
+        environmentCause: "disk full",
+      }),
+    });
+    expect(await characterize(repoAt(env.root), MODULE, env.ctx)).toMatchObject({
+      kind: "environment",
+      reason: "disk full",
+    });
+    const none = await setup({
+      runner: async () => ({
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "",
+      }),
+    });
+    expect(await characterize(repoAt(none.root), MODULE, none.ctx)).toMatchObject({
+      kind: "coverage_unavailable",
+    });
+  });
+
+  it("runs JaCoCo 0.8.16 from the command line", async () => {
+    const s = await setup();
+    await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(s.build.calls[0]?.args).toContain("org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent");
+    expect(s.build.calls[0]?.args).toContain("org.jacoco:jacoco-maven-plugin:0.8.16:report");
+  });
+
+  it("stops a low-coverage module when no test-keeper is configured", async () => {
+    const s = await setup({}, { covered: 1, missed: 9 });
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({
+      kind: "no_test_keeper",
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The low-coverage path, end to end, with a fake Tirion and a fake pull request gateway.
+
+interface Origin {
+  dir: string;
+  base: string;
+}
+
+async function makeOrigin(root: string): Promise<Origin> {
+  const dir = join(root, "origin repo");
+  await mkdir(join(dir, "src", "main", "java"), { recursive: true });
+  await real({ args: ["init", "--quiet", "-b", "main"], cwd: dir });
+  await writeFile(join(dir, "pom.xml"), "<project/>\n");
+  await writeFile(join(dir, "src", "main", "java", "A.java"), "class A {}\n");
+  await real({ args: ["add", "."], cwd: dir });
+  await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "first"], cwd: dir });
+  const base = (await real({ args: ["rev-parse", "HEAD"], cwd: dir })).stdout.trim();
+  return { dir, base };
+}
+
+class FakeGateway implements PullRequestGateway {
+  opened: { branch: string; worktree: string; title: string }[] = [];
+  private readonly byBranch = new Map<string, string>();
+  statusCalls = 0;
+  state: "open" | "merged" | "closed" = "open";
+  mergeCommit: string | undefined;
+  async open(input: { branch: string; worktree: string; title: string }) {
+    const existing = this.byBranch.get(input.branch);
+    if (existing !== undefined) return { id: existing };
+    this.opened.push(input);
+    const id = `pr-${this.opened.length}`;
+    this.byBranch.set(input.branch, id);
+    return { id };
+  }
+  async status() {
+    this.statusCalls++;
+    return {
+      state: this.state,
+      ...(this.mergeCommit === undefined ? {} : { mergeCommit: this.mergeCommit }),
+    };
+  }
+}
+
+const patched = (evidence = "added tests"): WorkerOutcome => ({
+  kind: "patched",
+  exitCode: 0,
+  sessionId: "s1",
+  evidence,
+  refused: false,
+  stopNight: false,
+  costUsd: 0.1,
+  costEstimated: false,
+  retries: 0,
+  resumed: false,
+});
+
+interface Keeper {
+  s: Setup;
+  origin: Origin;
+  name: string;
+  gateway: FakeGateway;
+  tasks: TirionTask[];
+  git: GitRunner;
+  work: { files: (worktree: string) => Promise<void>; outcome: WorkerOutcome };
+  coverage: { value: { covered: number; missed: number } };
+}
+
+async function keeper(): Promise<Keeper> {
+  const root = await scratch("keeper");
+  // A repository name of its own keeps the worktrees of different tests apart.
+  const name = `acme-${root.split(" ").pop() ?? "x"}`;
+  const origin = await makeOrigin(root);
+  const gateway = new FakeGateway();
+  const tasks: TirionTask[] = [];
+  const coverage = { value: { covered: 1, missed: 9 } };
+  const work: Keeper["work"] = {
+    files: async (worktree) => {
+      const dir = join(worktree, "src", "test", "java");
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "ATest.java"), "class ATest {}\n");
+    },
+    outcome: patched(),
+  };
+  const s = await setup(
+    {
+      testKeeper: {
+        clone: origin.dir,
+        git: real,
+        gateway,
+        timeoutS: 60,
+        maxUsd: 1,
+        run: async (task) => {
+          tasks.push(task);
+          await work.files(task.worktree);
+          return work.outcome;
+        },
+      },
+    },
+    coverage.value,
+  );
+  s.build.coverage = () => coverage.value;
+  s.ctx.runDir = join(root, "runs", "e1");
+  return { s, origin, name, gateway, tasks, git: real, work, coverage };
+}
+
+describe("low coverage, end to end with a fake Tirion", () => {
+  it("writes tests on a branch, opens a pull request, waits for the merge and captures on the merge commit", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const first = await characterize(repo, MODULE, k.s.ctx);
+    expect(first).toEqual({ state: "awaiting_merge", pullRequest: "pr-1" });
+    expect(k.tasks).toHaveLength(1);
+    const prompt = k.tasks[0]?.prompt ?? "";
+    expect(prompt).toContain("Write\ncharacterization tests");
+    expect(prompt).not.toContain("capabilities:");
+    expect(prompt).toContain("module_path: .");
+    expect(k.gateway.opened).toHaveLength(1);
+    expect(k.gateway.opened[0]?.branch).toMatch(
+      /^sunset\/characterize\/com\.acme_core-[0-9a-f]{10}-[0-9a-f]{12}$/,
+    );
+    expect(k.s.captures).toBe(0);
+    // The commit holds the test file and nothing else.
+    const worktree = k.gateway.opened[0]?.worktree ?? "";
+    const changed = (
+      await real({ args: ["diff", "--name-status", k.origin.base, "HEAD"], cwd: worktree })
+    ).stdout;
+    expect(changed.trim()).toBe("A\tsrc/test/java/ATest.java");
+    // A restart before the merge neither runs Tirion nor opens a second pull request.
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
+    expect(k.tasks).toHaveLength(1);
+    expect(k.gateway.opened).toHaveLength(1);
+    // The merge.
+    await real({
+      args: ["merge", "--ff-only", k.gateway.opened[0]?.branch ?? ""],
+      cwd: k.origin.dir,
+    });
+    k.gateway.state = "merged";
+    k.gateway.mergeCommit = (
+      await real({ args: ["rev-parse", "HEAD"], cwd: k.origin.dir })
+    ).stdout.trim();
+    k.coverage.value = { covered: 8, missed: 2 };
+    const done = captured(await characterize(repo, MODULE, k.s.ctx));
+    expect(done.baseCommit).toBe(k.gateway.mergeCommit);
+    expect(done.baseCommit).not.toBe(k.origin.base);
+    expect(done.manifest.coverage?.covered).toBe(8);
+    expect(k.s.captures).toBe(1);
+    expect(kinds(k.s.events)).toEqual(
+      expect.arrayContaining([
+        "test_keeper_started",
+        "tests_passed",
+        "pull_request_opened",
+        "manifest_stored",
+      ]),
+    );
+    // A restart after the capture verifies the stored manifest.
+    expect(captured(await characterize(repo, MODULE, k.s.ctx)).created).toBe(false);
+    expect(k.s.captures).toBe(1);
+  });
+
+  it("polls until the pull request is merged when it may wait", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const sleeps: number[] = [];
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    k.s.ctx.testKeeper = {
+      ...tk,
+      maxWaitMs: 60_000,
+      pollMs: 1,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        if (sleeps.length === 2) {
+          const branch = k.gateway.opened[0]?.branch ?? "";
+          await real({ args: ["merge", "--ff-only", branch], cwd: k.origin.dir });
+          k.gateway.state = "merged";
+          k.gateway.mergeCommit = (
+            await real({ args: ["rev-parse", "HEAD"], cwd: k.origin.dir })
+          ).stdout.trim();
+        }
+      },
+    };
+    const done = captured(await characterize(repo, MODULE, k.s.ctx));
+    expect(sleeps).toEqual([1, 1]);
+    expect(done.baseCommit).toBe(k.gateway.mergeCommit);
+  });
+
+  it("refuses a patch that touches a file outside the test tree and does not use the worktree", async () => {
+    const k = await keeper();
+    k.work.files = async (worktree) => {
+      await mkdir(join(worktree, "src", "test"), { recursive: true });
+      await writeFile(join(worktree, "src", "test", "ATest.java"), "class ATest {}\n");
+      await writeFile(join(worktree, "pom.xml"), "<project>changed</project>\n");
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const result = await characterize(repo, MODULE, k.s.ctx);
+    expect(result).toMatchObject({ state: "stopped", kind: "patch_refused" });
+    expect((result as { reason: string }).reason).toContain("pom.xml");
+    expect(k.gateway.opened).toHaveLength(0);
+    expect(
+      k.s.build.calls.filter(
+        (c) => c.args.includes("test") && !c.args.some((a) => a.endsWith(":report")),
+      ),
+    ).toHaveLength(0);
+    expect(kinds(k.s.events)).toContain("patch_refused");
+  });
+
+  it("refuses new production files, edits of existing tests and symbolic links", async () => {
+    for (const make of [
+      async (w: string) => writeFile(join(w, "src", "main", "java", "New.java"), "class New {}\n"),
+      async (w: string) =>
+        writeFile(join(w, "src", "main", "java", "A.java"), "class A { int x; }\n"),
+      async (w: string) => {
+        await mkdir(join(w, "src", "test"), { recursive: true });
+        await symlink("pom.xml", join(w, "src", "test", "link"));
+      },
+    ]) {
+      const k = await keeper();
+      k.work.files = make;
+      const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+      expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "patch_refused" });
+      expect(k.gateway.opened).toHaveLength(0);
+    }
+  });
+
+  it("stops when Tirion fails, adds nothing, or the new tests fail on the old JDK", async () => {
+    const failed = await keeper();
+    failed.work.outcome = { ...patched(), kind: "failed", evidence: "worker error" };
+    const repo = (k: Keeper) => ({ name: k.name, path: k.origin.dir, baseCommit: k.origin.base });
+    expect(await characterize(repo(failed), MODULE, failed.s.ctx)).toMatchObject({
+      kind: "test_keeper_failed",
+    });
+    const empty = await keeper();
+    empty.work.files = async () => undefined;
+    expect(await characterize(repo(empty), MODULE, empty.s.ctx)).toMatchObject({
+      kind: "test_keeper_failed",
+      reason: "the patch adds no file",
+    });
+    const red = await keeper();
+    const tk = red.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    red.s.ctx.runner = async (options) => {
+      if (options.args.includes("test") && options.args.length === 1)
+        return {
+          exitCode: 1,
+          timedOut: false,
+          durationMs: 1,
+          reportFiles: [],
+          results: {},
+          outputTail: "[ERROR] ATest failed",
+        };
+      return fakeMaven(red.s.build)(options);
+    };
+    const result = await characterize(repo(red), MODULE, red.s.ctx);
+    expect(result).toMatchObject({ kind: "tests_failed" });
+    expect((result as { reason: string }).reason).toContain("ATest failed");
+    expect(red.gateway.opened).toHaveLength(0);
+  });
+
+  it("stops when the pull request is closed or merges without a commit", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    await characterize(repo, MODULE, k.s.ctx);
+    k.gateway.state = "closed";
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({
+      kind: "pull_request_closed",
+    });
+    k.gateway.state = "merged";
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "capture_failed" });
+  });
+
+  it("opens nothing new on a second call, after a crash, or on a new night", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    // The gateway call is idempotent for one branch.
+    const input = { repo: k.name, baseCommit: k.origin.base, worktree: "w", title: "t", body: "b" };
+    const a = await k.gateway.open({ ...input, branch: "x" });
+    expect(await k.gateway.open({ ...input, branch: "x" })).toEqual(a);
+    expect(k.gateway.opened).toHaveLength(1);
+    k.gateway.opened.length = 0;
+    // A crash after the pull request is opened and before the state is written.
+    const real = k.gateway.open.bind(k.gateway);
+    let crash = true;
+    k.gateway.open = async (i) => {
+      const pr = await real(i);
+      if (crash) {
+        crash = false;
+        throw new Error("simulated crash");
+      }
+      return pr;
+    };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "capture_failed" });
+    expect(k.gateway.opened).toHaveLength(1);
+    const again = await characterize(repo, MODULE, k.s.ctx);
+    expect(again).toMatchObject({ state: "awaiting_merge" });
+    expect(k.gateway.opened).toHaveLength(1);
+    // A new night has another epoch and run directory, and the same state.
+    const tasks = k.tasks.length;
+    const night2 = { ...k.s.ctx, epoch: "e2", runDir: join(k.s.root, "runs", "e2") };
+    expect(await characterize(repo, MODULE, night2)).toEqual(again);
+    expect(k.tasks).toHaveLength(tasks);
+    expect(k.gateway.opened).toHaveLength(1);
+  });
+
+  it("runs the test-keeper through runTirion by default and stops on its outcome", async () => {
+    const k = await keeper();
+    const root = await scratch("worker");
+    const budget = openBudget(join(root, "budget"), "e1", { nightUsd: 0.5, repoUsd: 0.5 });
+    try {
+      const tk = k.s.ctx.testKeeper;
+      if (tk === undefined) throw new Error("no keeper");
+      const { run: _seam, ...rest } = tk;
+      k.s.ctx.testKeeper = {
+        ...rest,
+        worker: {
+          epoch: "e1",
+          runDir: k.s.ctx.runDir,
+          budget,
+          vortex: { check: async () => ({ name: "tirion", status: "pass", message: "ready" }) },
+        },
+      };
+      const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+      const result = await characterize(repo, MODULE, k.s.ctx);
+      expect(result).toMatchObject({ kind: "test_keeper_failed" });
+      expect((result as { reason: string }).reason).toContain("budget_refused");
+      expect(k.gateway.opened).toHaveLength(0);
+      const failed = k.s.events.find((e) => e.kind === "test_keeper_failed");
+      expect(failed?.data).toMatchObject({ outcome: "budget_refused" });
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("stops when the test-keeper has neither a worker context nor a run function", async () => {
+    const k = await keeper();
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    const { run: _seam, ...rest } = tk;
+    k.s.ctx.testKeeper = rest;
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "no_test_keeper" });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// A kill in the middle of a capture.
+
+const CHILD = fileURLToPath(new URL("../test-support/characterizer-child.ts", import.meta.url));
+
+describe("kill during capture", () => {
+  it(
+    "leaves one complete manifest after a restart, wherever the kill came",
+    async () => {
+      for (const mode of ["die-in-capture", "die-before-record"]) {
+        const base = await scratch(`kill ${mode}`);
+        const killed = await waitExit(spawnTs(CHILD, [base, mode]));
+        expect(killed.signal, killed.stderr).toBe("SIGKILL");
+        const restarted = await waitExit(spawnTs(CHILD, [base, "normal"]));
+        expect(restarted.code, restarted.stderr).toBe(0);
+        const out = JSON.parse(restarted.stdout.trim().split("\n").pop() ?? "{}");
+        expect(out.state).toBe("captured");
+        const files = await readdir(join(base, "runs", "e1", "manifests"));
+        const complete = files.filter((f) => f.endsWith(".json"));
+        expect(complete).toHaveLength(1);
+        const doc = JSON.parse(
+          await readFile(join(base, "runs", "e1", "manifests", complete[0] ?? ""), "utf8"),
+        );
+        expect(manifestHash(doc.manifest)).toBe(doc.hash);
+        expect(doc.hash).toBe(out.hash);
+        const key = { repo: "acme-shop", module: "com.acme:core", baseCommit: "c".repeat(40) };
+        expect(await createManifestMemory(join(base, "memory.json")).get(key)).toEqual([doc.hash]);
+        // A third start finds it unchanged.
+        const again = await waitExit(spawnTs(CHILD, [base, "normal"]));
+        expect(JSON.parse(again.stdout.trim().split("\n").pop() ?? "{}").hash).toBe(doc.hash);
+      }
+    },
+    KILL_TEST_TIMEOUT_MS,
+  );
+});
+
+// Keep the type used so a signature change in CaptureOptions breaks this file.
+export type _CaptureOptions = CaptureOptions;

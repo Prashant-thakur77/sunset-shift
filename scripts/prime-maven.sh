@@ -49,6 +49,8 @@ for fixture in "$root"/packages/challenger/fixtures/java8-module; do
   rm -rf "$work"
   cp -R "$fixture" "$work"
   (cd "$work" && retry_mvn "$JAVA8_HOME" test)
+  # The Characterizer's line coverage: JaCoCo, run from the command line, never in the POM.
+  (cd "$work" && retry_mvn "$JAVA8_HOME" org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.16:report)
   (cd "$work" && retry_mvn "$JAVA8_HOME" "$dependency_plugin:build-classpath" -Dmdep.includeScope=test "-Dmdep.outputFile=$home/prime/classpath.txt")
   rm -rf "$work/target"
   # The patch fixtures use the same dependencies and plugins with release 17.
