@@ -219,3 +219,44 @@ Tirion: 4 runs in 2 sessions, 4.20M input and 81K output tokens, $1.67.
 | SonarQube | Gate passed, 88.2% coverage on new code, no new issues | |
 
 Tirion: 20 runs in 8 sessions, 16.80M input and 165K output tokens, $7.72. One recipe run was repeated by hand outside the sandbox to confirm the result: 9 tests passed and 1 was skipped.
+
+
+## [#23](https://github.com/Prashant-thakur77/sunset-shift/pull/23) Chat approvals
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, rule | A chat post left no trace the chat service could be asked about, so after a crash the crew could not tell whether an approval request had already been posted | Fixed. Every post carries an `ss:<12 hex>` marker from its `effect()` key. With `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID`, or `DISCORD_BOT_TOKEN`, the reconcile step reads the channel back and finds the marker. Without a bot token it records `chat.reconcile_local_only` |
+| Gitar, edge case | The webhook waited for the `response_url` update, up to 15 s, before answering Slack, so Slack could time out and show the press as failed | Fixed. The webhook answers 200 first and updates the message afterwards |
+| SonarQube | S8786, a slow regular expression in the chat delivery code | Replaced |
+| Own review | A Java test failed now and then: harness input files sat in a shared cache folder that a concurrent compile could delete | Fixed in the product. Input files are written in each run's own folder |
+| SonarQube | Gate passed, 88.3% coverage on new code | |
+
+Tirion: 6 runs in 2 sessions, 4.28M input and 80K output tokens, $1.96.
+
+## [#24](https://github.com/Prashant-thakur77/sunset-shift/pull/24) Night Control dashboard
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The burn-down counted every terminal event, so a module refused once and then merged lowered the count twice | Fixed. One terminal time per module, the last one |
+| Gitar, bug | The 5 s refresh and each new log line rebuilt the tiles and buttons, so keyboard focus fell back to the top of the page | Fixed. The focused control is found again after each redraw |
+| Gitar, bug | `pnpm dashboard` served a page whose `/app.js` had never been built | Fixed. The script builds the browser files first |
+| Gitar, security | No `Host` header check, so a page on another site could read the night data through DNS rebinding | Fixed. Requests whose `Host` is not the loopback name or the configured host get 421 |
+| Gitar, bug | With `--host 0.0.0.0` the new check refused every request | Fixed. A wildcard bind needs an explicit allowed host, or the server refuses to start |
+| Gitar, rule | External writes go through `effect()` | Passed. The approval write uses the gateway |
+| Own review | The dashboard read three event kinds the crew never emits (`heartbeat`, `night_finished`, `step_resumed`) | Fixed. It reads `controller.heartbeat`, `controller.night_ended` and `controller.resubmitted`. The module in progress is found by looking up `repo/module` in the night's modules, never by splitting on `/` |
+| SonarQube | Gate passed, 92.8% coverage on new code | |
+
+Tirion: 7 runs in 4 sessions, 7.91M input and 125K output tokens, $2.80.
+
+## [#25](https://github.com/Prashant-thakur77/sunset-shift/pull/25) Dispatcher, night controller and the `sunset` command
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | Merged modules were planned again every night: the plan read only the skip list and the last night's carry-over | Fixed. A done ledger in `SUNSET_HOME/state/done/<repo>.json`, keyed by repo, module and pack, records merged and skipped modules, and the plan leaves them out |
+| Own review | The release gate could be passed as `not_applicable` by a module whose patch did not come from a codemod | Fixed. `not_applicable` is accepted only for `patchSource: "codemod"`, and a worker patch without a Tirion session id is refused |
+| Own review | The before-snapshot of a module was taken from the working tree, which could hold changes from an earlier attempt | Fixed. The snapshot is restored from the base commit with `git restore --source` |
+| SonarQube | S8707, path traversal through the `--runs-dir` argument | Fixed. The folder must be inside the repository or `SUNSET_HOME` |
+| Test | The controller was killed with SIGKILL at 7 points of a night and started again | Each restart finished the night with every module ending once and no effect repeated |
+| SonarQube | Gate passed, 90.7% coverage on new code | |
+
+Tirion: 11 runs in 6 sessions, 36.02M input and 314K output tokens, $9.14. One session was stopped by the memory limit and resumed.

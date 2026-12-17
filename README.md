@@ -78,6 +78,7 @@ List the repositories in `config/roster.yml`, then:
 NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch 2026-12-20
 pnpm sunset status --epoch 2026-12-20
 pnpm sunset resume --epoch 2026-12-20   # after a crash or a kill
+pnpm dashboard                           # Night Control on http://127.0.0.1:4180
 ```
 
 Budget caps come from `config/budget.json` and the two variables, and the lower one wins. With no
