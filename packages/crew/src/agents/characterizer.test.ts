@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CaptureOptions, type Manifest, manifestHash } from "@sunset-shift/challenger";
 import {
@@ -7,6 +7,7 @@ import {
   createManifestMemory,
   type ManifestKey,
   openBudget,
+  openEffectStores,
   sunsetPath,
 } from "@sunset-shift/core";
 import { KILL_TEST_TIMEOUT_MS, killAll, spawnTs, waitExit } from "@sunset-shift/core/test-support";
@@ -31,14 +32,20 @@ import {
   characterize,
   coverageRatio,
   firstErrorLine,
+  isBuildOutput,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
+  reactorRoots,
   storeManifest,
   testTreeOf,
 } from "./characterizer.js";
 
-afterAll(() => killAll());
+const closers: Array<{ close(): void }> = [];
+afterAll(() => {
+  killAll();
+  for (const item of closers.splice(0)) item.close();
+});
 
 const MODULE = { id: "com.acme:core", path: "." };
 const BASE = "b".repeat(40);
@@ -327,6 +334,26 @@ describe("manifest capture and lock", () => {
     const again = captured(await characterize(repoAt(s.root), MODULE, next));
     expect(again.hash).toBe(first.hash);
     expect(s.captures).toBe(1);
+    expect(again.path).toBe(join(s.root, "runs", "e2", "manifests", basename(first.path)));
+    const stored = JSON.parse(await readFile(again.path, "utf8")) as { manifest: Manifest };
+    expect(manifestHash(stored.manifest)).toBe(first.hash);
+  });
+
+  it("excludes only the build output directory of the module and of its reactor modules", async () => {
+    const root = await scratch("reactor");
+    await mkdir(join(root, "api"), { recursive: true });
+    await writeFile(
+      join(root, "pom.xml"),
+      "<project><modules><module>api</module><module>../out</module></modules></project>",
+    );
+    await writeFile(join(root, "api", "pom.xml"), "<project/>");
+    const roots = await reactorRoots(root, "");
+    expect(roots).toEqual(["", "api"]);
+    expect(isBuildOutput("target/classes/A.class", roots)).toBe(true);
+    expect(isBuildOutput("api/target/classes/A.class", roots)).toBe(true);
+    expect(isBuildOutput("src/test/java/com/acme/target/FooTest.java", roots)).toBe(false);
+    expect(isBuildOutput("api/src/test/java/com/acme/target/FooTest.java", roots)).toBe(false);
+    expect(isBuildOutput("other/target/A.class", roots)).toBe(false);
   });
 
   it("turns a failed capture into an event and a stopped result", async () => {
@@ -440,6 +467,10 @@ class FakeGateway implements PullRequestGateway {
   statusCalls = 0;
   state: "open" | "merged" | "closed" = "open";
   mergeCommit: string | undefined;
+  async find(input: { repo: string; branch: string }) {
+    const id = this.byBranch.get(input.branch);
+    return id === undefined ? undefined : { id };
+  }
   async open(input: { branch: string; worktree: string; title: string }) {
     const existing = this.byBranch.get(input.branch);
     if (existing !== undefined) return { id: existing };
@@ -497,12 +528,21 @@ async function keeper(): Promise<Keeper> {
     },
     outcome: patched(),
   };
+  const { claims, ledger, close } = openEffectStores(join(root, "durable"));
+  closers.push({ close });
   const s = await setup(
     {
       testKeeper: {
         clone: origin.dir,
         git: real,
         gateway,
+        effects: {
+          epoch: "e1",
+          agent: "characterizer",
+          runDir: join(root, "runs", "e1"),
+          ledger,
+          claims,
+        },
         timeoutS: 60,
         maxUsd: 1,
         run: async (task) => {
@@ -717,6 +757,32 @@ describe("low coverage, end to end with a fake Tirion", () => {
     const night2 = { ...k.s.ctx, epoch: "e2", runDir: join(k.s.root, "runs", "e2") };
     expect(await characterize(repo, MODULE, night2)).toEqual(again);
     expect(k.tasks).toHaveLength(tasks);
+    expect(k.gateway.opened).toHaveLength(1);
+  });
+
+  it("leaves one pull request after a crash between the remote write and the journal entry", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const write = k.gateway.open.bind(k.gateway);
+    let crash = true;
+    k.gateway.open = async (i) => {
+      const pr = await write(i);
+      if (crash) {
+        crash = false;
+        throw new Error("killed after the push");
+      }
+      return pr;
+    };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "capture_failed" });
+    expect(
+      await k.gateway.find({ repo: k.name, branch: k.gateway.opened[0]?.branch ?? "" }),
+    ).toEqual({
+      id: "pr-1",
+    });
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
     expect(k.gateway.opened).toHaveLength(1);
   });
 

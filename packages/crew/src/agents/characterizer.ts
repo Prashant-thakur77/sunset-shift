@@ -13,7 +13,7 @@
  * and then runs on the merge commit. A module whose build fails on the old JDK is `skipped`.
  *
  * Every step and every failure emits a `CrewEvent`. The pull request is opened through the
- * injected {@link PullRequestGateway}; the real client (task 014) goes through `effect()`.
+ * injected {@link PullRequestGateway}, inside `effect()` keyed by the branch.
  */
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -33,8 +33,11 @@ import {
   type XmlValue,
 } from "@sunset-shift/challenger";
 import {
+  type CrewContext,
   type CrewEvent,
   compareCodeUnits,
+  effect,
+  effectKey,
   type JsonObject,
   ManifestConflictError,
   type ManifestKey,
@@ -80,10 +83,9 @@ export interface CharacterizeModule {
 }
 
 export interface PullRequestGateway {
-  /**
-   * Pushes the branch of `worktree` and opens a pull request. Idempotent for one branch: a second
-   * call returns the pull request already open for it.
-   */
+  /** The pull request already open for `branch`, or `undefined`. Read only. */
+  find(input: { repo: string; branch: string }): Promise<{ id: string; url?: string } | undefined>;
+  /** Pushes the branch of `worktree` and opens a pull request. Called only through `effect()`. */
   open(input: {
     repo: string;
     branch: string;
@@ -107,6 +109,8 @@ export interface TestKeeperDeps {
   /** A test seam that replaces the default call of `runTirion(worker, task)`. */
   run?: (task: TirionTask) => Promise<WorkerOutcome>;
   gateway: PullRequestGateway;
+  /** Where `effect()` journals the push and the pull request. */
+  effects: CrewContext;
   /** Tirion's own timeout, in seconds. */
   timeoutS: number;
   /** Dollars reserved for the run; a cap comes from the budget config, never from a default. */
@@ -308,6 +312,15 @@ const sameKey = (a: ManifestKey, b: ManifestKey): boolean =>
 const manifestFile = (runDir: string, module: CharacterizeModule): string =>
   join(runDir, "manifests", `${moduleSlug(module.id)}.json`);
 
+/** Copies a file through a temporary name and a rename, so a kill leaves no partial file. */
+async function copyFileAtomic(from: string, to: string): Promise<void> {
+  const text = await readFile(from, "utf8");
+  await mkdir(dirname(to), { recursive: true });
+  const tmp = `${to}.${process.pid}.tmp`;
+  await writeFile(tmp, text);
+  await rename(tmp, to);
+}
+
 /** The file of this epoch first, then those of other epochs, newest name last-resort order. */
 async function candidateFiles(runDir: string, module: CharacterizeModule): Promise<string[]> {
   const own = manifestFile(runDir, module);
@@ -351,6 +364,12 @@ async function loadStored(
       throw new ManifestTamperedError(
         `manifest file hash ${file.hash} differs from the stored hash ${recorded}`,
       );
+    const own = manifestFile(ctx.runDir, module);
+    if (path !== own) {
+      // Keep this night's evidence complete: the verified file is copied into this epoch.
+      await copyFileAtomic(path, own);
+      emit("manifest_copied", { from: path, to: own });
+    }
     return file;
   }
   throw new ManifestTamperedError(`manifest file is missing; memory holds hash ${recorded}`);
@@ -438,15 +457,63 @@ export interface PatchEntry {
   mode: string;
 }
 
-const hasSegment = (path: string, name: string): boolean => path.split("/").includes(name);
+/** The module path relative to the repository root: `""` for the root module, no slash at the end. */
+export function moduleBase(module: CharacterizeModule): string {
+  let base = module.path.replaceAll("\\", "/");
+  if (base === ".") base = "";
+  else if (base.startsWith("./")) base = base.slice(2);
+  while (base.endsWith("/")) base = base.slice(0, -1);
+  return base;
+}
 
 /** The directory every changed path must sit in, with a trailing slash. */
 export function testTreeOf(module: CharacterizeModule): string {
-  const base = module.path
-    .replaceAll("\\", "/")
-    .replace(/^\.\/?/, "")
-    .replace(/\/+$/, "");
+  const base = moduleBase(module);
   return base === "" ? "src/test/" : `${base}/src/test/`;
+}
+
+/** Deepest reactor nesting followed when looking for module roots. */
+const MAX_REACTOR_DEPTH = 8;
+
+/**
+ * Roots of the module and of every reactor module below it (`<module>` entries of `pom.xml`), as
+ * paths from `dir`. Only the build output `target/` directly under one of these is not part of a patch.
+ */
+export async function reactorRoots(dir: string, base: string, depth = 0): Promise<string[]> {
+  const roots = [base];
+  if (depth >= MAX_REACTOR_DEPTH) return roots;
+  let pom: string;
+  try {
+    pom = await readFile(join(dir, base, "pom.xml"), "utf8");
+  } catch {
+    return roots;
+  }
+  const open = "<module>";
+  const close = "</module>";
+  let from = pom.indexOf(open);
+  while (from !== -1) {
+    const end = pom.indexOf(close, from);
+    if (end === -1) break;
+    let name = pom
+      .slice(from + open.length, end)
+      .trim()
+      .replaceAll("\\", "/");
+    while (name.endsWith("/")) name = name.slice(0, -1);
+    const unsafe = name === "" || name.endsWith(".xml") || name.split("/").includes("..");
+    if (!unsafe) {
+      const child = base === "" ? name : `${base}/${name}`;
+      for (const root of await reactorRoots(dir, child, depth + 1)) {
+        if (!roots.includes(root)) roots.push(root);
+      }
+    }
+    from = pom.indexOf(open, end + close.length);
+  }
+  return roots;
+}
+
+/** Whether `path` is inside the `target/` directory of one of `roots`. */
+export function isBuildOutput(path: string, roots: readonly string[]): boolean {
+  return roots.some((root) => path.startsWith(root === "" ? "target/" : `${root}/target/`));
 }
 
 /**
@@ -475,6 +542,7 @@ async function patchEntries(
   git: (args: readonly string[]) => Promise<string>,
   worktree: string,
   baseCommit: string,
+  roots: readonly string[],
 ): Promise<PatchEntry[]> {
   const entries: PatchEntry[] = [];
   // Tracked paths: staged, unstaged and committed changes against the base commit.
@@ -489,12 +557,12 @@ async function patchEntries(
       mode: fields[1] ?? "?",
     });
   }
-  // New files that are not added yet. Build output named `target` is never committed (only the
-  // checked paths are added), so it is not part of the patch.
+  // New files that are not added yet. Build output (`target/` of a module root) is never
+  // committed (only the checked paths are added), so it is not part of the patch.
   for (const path of (await git(["ls-files", "--others", "--exclude-standard", "-z"])).split(
     "\0",
   )) {
-    if (path === "" || hasSegment(path, "target")) continue;
+    if (path === "" || isBuildOutput(path, roots)) continue;
     const info = await lstat(join(worktree, path));
     entries.push({ path, status: "A", mode: info.isFile() ? "100644" : "120000" });
   }
@@ -841,7 +909,13 @@ class Run {
       });
       return stop("test_keeper_failed", reason);
     }
-    const entries = await patchEntries((args) => git(wt.path, args), wt.path, repo.baseCommit);
+    const roots = await reactorRoots(wt.path, moduleBase(module));
+    const entries = await patchEntries(
+      (args) => git(wt.path, args),
+      wt.path,
+      repo.baseCommit,
+      roots,
+    );
     const refusal = patchRefusal(entries, module);
     if (refusal !== undefined) {
       // The worktree is not used: nothing is committed, run or pushed, and it is thrown away so
@@ -856,7 +930,7 @@ class Run {
       }
       return stop("patch_refused", refusal);
     }
-    const files = entries.filter((e) => !hasSegment(e.path, "target")).map((e) => e.path);
+    const files = entries.filter((e) => !isBuildOutput(e.path, roots)).map((e) => e.path);
     if (files.length === 0) {
       emit("test_keeper_failed", { reason: "the patch adds no file" });
       return stop("test_keeper_failed", "the patch adds no file");
@@ -887,13 +961,28 @@ class Run {
         `Add characterization tests for ${module.id}`,
       ]);
     }
-    const pr = await tk.gateway.open({
-      repo: repo.name,
-      branch,
-      baseCommit: repo.baseCommit,
-      worktree: wt.path,
-      title: `Add characterization tests for ${module.id}`,
-      body: `Characterization tests for ${module.id} on the old JDK, so its migration has something to compare against. Test files only.`,
+    // The push and the pull request are external writes: one `effect()` keyed by the branch, whose
+    // reconcile asks the gateway for an existing pull request of that branch.
+    const { result: pr } = await effect<{ id: string; url?: string }>(tk.effects, {
+      key: effectKey({
+        repo: repo.name,
+        module: module.id,
+        patchHash: branch,
+        action: "open_test_keeper_pull_request",
+      }),
+      action: "open_test_keeper_pull_request",
+      reconcile: async () => tk.gateway.find({ repo: repo.name, branch }),
+      act: async () => {
+        const opened = await tk.gateway.open({
+          repo: repo.name,
+          branch,
+          baseCommit: repo.baseCommit,
+          worktree: wt.path,
+          title: `Add characterization tests for ${module.id}`,
+          body: `Characterization tests for ${module.id} on the old JDK, so its migration has something to compare against. Test files only.`,
+        });
+        return { id: opened.id, ...(opened.url === undefined ? {} : { url: opened.url }) };
+      },
     });
     const state: KeeperState = { branch, pullRequest: pr.id };
     await writeState(statePath, state);
