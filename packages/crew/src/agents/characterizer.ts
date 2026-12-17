@@ -459,11 +459,15 @@ export interface PatchEntry {
 
 /** The module path relative to the repository root: `""` for the root module, no slash at the end. */
 export function moduleBase(module: CharacterizeModule): string {
-  let base = module.path.replaceAll("\\", "/");
-  if (base === ".") base = "";
-  else if (base.startsWith("./")) base = base.slice(2);
+  return normalizeModulePath(module.path);
+}
+
+/** Backslashes to `/`, leading `./` (repeated) and trailing slashes removed; `.` becomes `""`. */
+export function normalizeModulePath(path: string): string {
+  let base = path.replaceAll("\\", "/");
+  while (base.startsWith("./")) base = base.slice(2);
   while (base.endsWith("/")) base = base.slice(0, -1);
-  return base;
+  return base === "." ? "" : base;
 }
 
 /** The directory every changed path must sit in, with a trailing slash. */
@@ -494,11 +498,7 @@ export async function reactorRoots(dir: string, base: string, depth = 0): Promis
   while (from !== -1) {
     const end = pom.indexOf(close, from);
     if (end === -1) break;
-    let name = pom
-      .slice(from + open.length, end)
-      .trim()
-      .replaceAll("\\", "/");
-    while (name.endsWith("/")) name = name.slice(0, -1);
+    const name = normalizeModulePath(pom.slice(from + open.length, end).trim());
     const unsafe = name === "" || name.endsWith(".xml") || name.split("/").includes("..");
     if (!unsafe) {
       const child = base === "" ? name : `${base}/${name}`;

@@ -356,6 +356,26 @@ describe("manifest capture and lock", () => {
     expect(isBuildOutput("other/target/A.class", roots)).toBe(false);
   });
 
+  it("normalises reactor module names and follows nested modules", async () => {
+    const root = await scratch("reactor-nested");
+    await mkdir(join(root, "api", "core"), { recursive: true });
+    await writeFile(
+      join(root, "pom.xml"),
+      "<project><modules><module>./api</module><module>.\\web\\</module></modules></project>",
+    );
+    await writeFile(
+      join(root, "api", "pom.xml"),
+      "<project><modules><module>./core/</module></modules></project>",
+    );
+    await writeFile(join(root, "api", "core", "pom.xml"), "<project/>");
+    const roots = await reactorRoots(root, "");
+    expect(roots).toEqual(["", "api", "api/core", "web"]);
+    expect(isBuildOutput("api/target/classes/A.class", roots)).toBe(true);
+    expect(isBuildOutput("api/core/target/A.class", roots)).toBe(true);
+    expect(isBuildOutput("web/target/A.class", roots)).toBe(true);
+    expect(isBuildOutput("./api/target/A.class", roots)).toBe(false);
+  });
+
   it("turns a failed capture into an event and a stopped result", async () => {
     const s = await setup({
       capture: async () => {
