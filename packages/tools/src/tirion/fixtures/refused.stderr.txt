@@ -1,0 +1,5 @@
+tool: shell, cd sub; echo $(date)
+permission: shell, denied under fail-on-ask: This command needs your approval: runs a command whose effect cannot be statically bounded (command/process substitution, ...)
+permission: denied once: the selected --prompt-permission-mode denied this request; choose allow-and-record or auto-approve-ask to allow eligible requests; the permission was applied
+tirion: failed after 18s, 6 tool calls, claude-opus-5-5, 205,867 input and 1,347 output tokens, $0.24, session sess_0000000000000001
+error: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; ...

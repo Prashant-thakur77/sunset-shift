@@ -4,7 +4,8 @@
  * git has written the working copy into `<name>.partial` the process prints `cloning` and waits, so
  * the test can kill it with SIGKILL while the clone is not yet finished.
  */
-import { createGitRunner, ensureClone, type GitRunner } from "../git/worktree.js";
+import { createGitRunner, type GitRunner } from "../git/run.js";
+import { ensureClone } from "../git/worktree.js";
 
 const [origin, name] = process.argv.slice(2);
 if (origin === undefined || name === undefined)

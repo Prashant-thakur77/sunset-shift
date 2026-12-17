@@ -9,6 +9,7 @@
  * docs/deviations.md).
  */
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { systemProgram } from "@sunset-shift/core";
 import {
   type FileCoverage,
   isRecord,
@@ -353,5 +354,9 @@ export function dockerTransport(env: Readonly<Record<string, string | undefined>
     const value = env[name];
     if (value !== undefined) child[name] = value;
   }
-  return createStdioTransport({ command: "docker", args: sonarDockerArgs(), env: child });
+  return createStdioTransport({
+    command: systemProgram("docker"),
+    args: sonarDockerArgs(),
+    env: child,
+  });
 }

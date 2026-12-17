@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_5e6f7a8b9c0d1e2f",
+  "outcome": { "status": "completed" },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "turn_ids": ["turn-1"],
+  "final_text": "All three files carry the new timeout constants.",
+  "stop_reason": "end_turn",
+  "tools": { "calls": 17, "successes": 14, "errors": 3, "denials": 0 },
+  "permissions": { "mode": "fail-on-ask", "auto_approved": 0, "denied": 0 },
+  "usage": {
+    "turn": {
+      "input_tokens": 320476,
+      "output_tokens": 4924,
+      "estimated_usd_micros": 144453,
+      "usd_origin": "local_estimate"
+    },
+    "session": {
+      "input_tokens": 326321,
+      "output_tokens": 5223,
+      "estimated_usd_micros": 144914,
+      "usd_origin": "local_estimate"
+    }
+  },
+  "provider": "anthropic",
+  "configured_model": "claude-sonnet-5-5",
+  "model_steps": 4,
+  "sandbox_degraded": false,
+  "approval_bypass": false
+}

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sunsetPath } from "@sunset-shift/core";
+import { moduleSlug, sunsetPath } from "@sunset-shift/core";
 import {
   KILL_TEST_TIMEOUT_MS,
   killAll,
@@ -10,9 +10,9 @@ import {
   waitForLine,
 } from "@sunset-shift/core/test-support";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createGitRunner } from "./run.js";
 import {
   clonePath,
-  createGitRunner,
   ensureClone,
   prepareWorktree,
   resolveCommit,
@@ -84,7 +84,13 @@ describe("clone and worktree", () => {
 
   it("creates a worktree, reuses a clean one, recreates a dirty one at the recorded base", async () => {
     const clone = clonePath("demo", env);
-    const request = { repo: "demo", module: "core", attempt: 1, baseCommit: commit };
+    const request = {
+      repo: "demo",
+      module: "core",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "recreate",
+    } as const;
     const first = await prepareWorktree(clone, request, options);
     expect(first.recreated).toBe(false);
     expect(await readFile(join(first.path, "a.txt"), "utf8")).toBe("one\n");
@@ -114,7 +120,7 @@ describe("clone and worktree", () => {
     await writeFile(`${dir}.json`, JSON.stringify({ baseCommit: commit, state: "creating" }));
     const made = await prepareWorktree(
       clone,
-      { repo: "demo", module: "half", attempt: 1, baseCommit: commit },
+      { repo: "demo", module: "half", attempt: 1, baseCommit: commit, onDirty: "recreate" },
       options,
     );
     expect(made.recreated).toBe(true);
@@ -122,11 +128,103 @@ describe("clone and worktree", () => {
     expect(await exists(join(made.path, "a.txt"))).toBe(true);
   });
 
+  it("makes a half-made worktree again even when asked to keep", async () => {
+    const clone = clonePath("demo", env);
+    const dir = join(sunsetPath(["worktrees", "demo"], env), "half2-1");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "partial.txt"), "x");
+    await writeFile(`${dir}.json`, JSON.stringify({ baseCommit: commit, state: "creating" }));
+    const made = await prepareWorktree(
+      clone,
+      { repo: "demo", module: "half2", attempt: 1, baseCommit: commit, onDirty: "keep" },
+      options,
+    );
+    expect(made).toMatchObject({ recreated: true, dirty: false });
+    expect(await exists(join(made.path, "partial.txt"))).toBe(false);
+  });
+
+  it("keeps a dirty ready worktree on keep and removes it on recreate", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "keeper",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    } as const;
+    const first = await prepareWorktree(clone, request, options);
+    expect(first.dirty).toBe(false);
+    await writeFile(join(first.path, "a.txt"), "edited\n");
+    await writeFile(join(first.path, "new.txt"), "n");
+    const kept = await prepareWorktree(clone, request, options);
+    expect(kept).toMatchObject({ path: first.path, recreated: false, dirty: true });
+    expect(await readFile(join(kept.path, "a.txt"), "utf8")).toBe("edited\n");
+    expect(events).toContain("worktree_kept");
+
+    // A commit made in the worktree moves HEAD ahead of the base: still kept.
+    await real({ args: ["add", "-A"], cwd: first.path });
+    await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "work"], cwd: first.path });
+    const ahead = await prepareWorktree(clone, request, options);
+    expect(ahead).toMatchObject({ recreated: false, dirty: true });
+    expect(await exists(join(ahead.path, "new.txt"))).toBe(true);
+
+    const fresh = await prepareWorktree(clone, { ...request, onDirty: "recreate" }, options);
+    expect(fresh).toMatchObject({ recreated: true, dirty: false });
+    expect(await readFile(join(fresh.path, "a.txt"), "utf8")).toBe("one\n");
+    expect(await exists(join(fresh.path, "new.txt"))).toBe(false);
+  });
+
+  it("recreates on keep when the base commit is not an ancestor of HEAD", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "moved",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    } as const;
+    const first = await prepareWorktree(clone, request, options);
+    // An unrelated root commit: the base is not in its history.
+    await real({ args: ["checkout", "--quiet", "--orphan", "other"], cwd: first.path });
+    await writeFile(join(first.path, "b.txt"), "b\n");
+    await real({ args: ["add", "-A"], cwd: first.path });
+    await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "other"], cwd: first.path });
+    const again = await prepareWorktree(clone, request, options);
+    expect(again).toMatchObject({ recreated: true, dirty: false });
+    expect(await exists(join(again.path, "b.txt"))).toBe(false);
+  });
+
+  it("names the directory with moduleSlug so a Maven id can be passed", async () => {
+    const clone = clonePath("demo", env);
+    const made = await prepareWorktree(
+      clone,
+      {
+        repo: "demo",
+        module: "org.acme:billing",
+        attempt: 1,
+        baseCommit: commit,
+        onDirty: "recreate",
+      },
+      options,
+    );
+    expect(made.path).toBe(
+      join(sunsetPath(["worktrees", "demo"], env), `${moduleSlug("org.acme:billing")}-1`),
+    );
+    expect(await exists(join(made.path, "a.txt"))).toBe(true);
+  });
+
   it("refuses bad names, attempts and commits, and emits a failure event", async () => {
     const clone = clonePath("demo", env);
-    const ok = { repo: "demo", module: "core", attempt: 1, baseCommit: commit };
-    await expect(prepareWorktree(clone, { ...ok, module: "../x" }, options)).rejects.toThrow(
-      "module",
+    const ok = {
+      repo: "demo",
+      module: "core",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "recreate",
+    } as const;
+    await expect(prepareWorktree(clone, { ...ok, module: "" }, options)).rejects.toThrow("module");
+    await expect(prepareWorktree(clone, { ...ok, onDirty: "x" as never }, options)).rejects.toThrow(
+      "onDirty",
     );
     await expect(prepareWorktree(clone, { ...ok, repo: ".." }, options)).rejects.toThrow("repo");
     await expect(prepareWorktree(clone, { ...ok, attempt: 0 }, options)).rejects.toThrow("attempt");
@@ -177,7 +275,7 @@ describe("a clone that is killed", () => {
       const base = await resolveCommit(path, "HEAD", real);
       const tree = await prepareWorktree(
         path,
-        { repo: "k", module: "core", attempt: 1, baseCommit: base },
+        { repo: "k", module: "core", attempt: 1, baseCommit: base, onDirty: "recreate" },
         options,
       );
       expect(await readFile(join(tree.path, "a.txt"), "utf8")).toBe("one\n");

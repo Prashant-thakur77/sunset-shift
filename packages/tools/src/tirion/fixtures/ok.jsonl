@@ -1,0 +1,13 @@
+{"type":"stream_header","data":{"schema_version":1,"session_id":"sess_0f1e2d3c4b5a6978","provider":"anthropic","model":"claude-sonnet-5-5","permission_mode":"fail-on-ask","session_mode":"build","capabilities":["text_delta","tool_events","turn_routed","cost","session_usage_outcome","run_outcome","terminal_event"]},"ts_unix_ms":1797473994517}
+{"type":"accepted","ts_unix_ms":1797473994530}
+{"type":"started","ts_unix_ms":1797473995961}
+{"type":"tool_call_started","data":{"call_id":"toolu_fixture000000000001","name":"read_slice","arguments":{"path":"a.txt"}},"ts_unix_ms":1797473996226}
+{"type":"tool_call_completed","data":{"call_id":"toolu_fixture000000000001","tool_name":"read_slice","status":"Success","content":{"tool":"read_slice","path":"a.txt","content":"1\thello\n"}},"ts_unix_ms":1797473996300}
+{"type":"tool_call_started","data":{"call_id":"toolu_fixture000000000002","name":"apply_patch","arguments":{"operations":[{"kind":"search_replace","path":"a.txt","search":"hello","replace":"hello\nworld"}]}},"ts_unix_ms":1797473999518}
+{"type":"tool_call_completed","data":{"call_id":"toolu_fixture000000000002","tool_name":"apply_patch","status":"Success","content":{"dry_run":false,"patch_format":"search_replace"}},"ts_unix_ms":1797473999600}
+{"type":"turn_routed","data":{"from":"claude-sonnet-5-5","to":"claude-haiku-5-5","reason":"llm_judge","effort":"low"},"ts_unix_ms":1797473999743}
+{"type":"text_delta","data":"Done. I appended `world` ","ts_unix_ms":1797474002724}
+{"type":"text_delta","data":"to a.txt on a new line after `hello`.","ts_unix_ms":1797474002746}
+{"type":"completed","data":{"response_id":"msg_fixture000000000001","cost":{"input_tokens":42429,"output_tokens":537,"estimated_usd_micros":40217,"usd_origin":"local_estimate"}},"ts_unix_ms":1797474003100}
+{"type":"session_usage","data":{"cost":{"input_tokens":42429,"output_tokens":537,"reasoning_output_tokens":314,"cached_input_tokens":13352,"cache_write_input_tokens":27955,"cache_write_1h_input_tokens":0,"estimated_usd_micros":40217,"usd_origin":"local_estimate"},"cost_scope":"session"},"ts_unix_ms":1797474003122}
+{"type":"run_outcome","data":{"outcome":{"status":"completed"}},"ts_unix_ms":1797474003122}

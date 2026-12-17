@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// A stand-in for `tirion` in tests. The scenario is the first word of the `--prompt` text. Each call
+// appends its arguments and environment names to `fake-calls.jsonl` next to the worktree.
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const argv = process.argv.slice(2);
+const option = (name) => {
+  const at = argv.indexOf(name);
+  return at >= 0 ? argv[at + 1] : undefined;
+};
+const prompt = option("--prompt") ?? "";
+const worktree = option("--cd") ?? process.cwd();
+const callsFile = join(dirname(worktree), "fake-calls.jsonl");
+// A resumed session gets a short reminder instead of the task: it then behaves like `patched`.
+const scenario = prompt.startsWith("The previous run was interrupted.")
+  ? "patched"
+  : (prompt.split(" ")[0] ?? "");
+
+let calls = 0;
+try {
+  calls = readFileSync(callsFile, "utf8")
+    .split("\n")
+    .filter((l) => l !== "").length;
+} catch {
+  calls = 0;
+}
+// Names of every variable, and the values of only those a test needs. None of them is a token.
+const VALUE_NAMES = ["PATH", "TIRION_VORTEX_ORGANIZATION", "JAVA17_HOME"];
+const envNames = Object.keys(process.env);
+const env = {};
+for (const name of VALUE_NAMES) {
+  const value = process.env[name];
+  if (value !== undefined) env[name] = value;
+}
+// What the worktree held when the call started, so a test can see that earlier edits survived.
+let aTxt = null;
+try {
+  aTxt = readFileSync(join(worktree, "a.txt"), "utf8");
+} catch {
+  aTxt = null;
+}
+appendFileSync(
+  callsFile,
+  `${JSON.stringify({ argv, envNames, env, cwd: process.cwd(), pid: process.pid, aTxt })}\n`,
+);
+
+const resumed = option("--resume");
+const session = resumed ?? `sess_fake${String(calls).padStart(12, "0")}`;
+const line = (type, data) =>
+  process.stdout.write(`${JSON.stringify({ type, data, ts_unix_ms: 1 })}\n`);
+const header = (version = 1) =>
+  line("stream_header", {
+    schema_version: version,
+    session_id: session,
+    permission_mode: "fail-on-ask",
+  });
+const usage = (micros) =>
+  line("session_usage", {
+    cost: { estimated_usd_micros: micros, usd_origin: "local_estimate" },
+    cost_scope: "session",
+  });
+const outcome = (status) => line("run_outcome", { outcome: { status } });
+const edit = () => writeFileSync(join(worktree, "a.txt"), `hello\nworld ${calls}\n`);
+const hang = (ms) => setTimeout(() => process.exit(9), ms);
+
+function completed({ change = true, cost = 40217 } = {}) {
+  header();
+  line("tool_call_started", { call_id: "toolu_fake", name: "apply_patch", arguments: {} });
+  if (change) edit();
+  line("mystery_event", { anything: true });
+  line("text_delta", "Done.");
+  if (cost !== null) usage(cost);
+  outcome("completed");
+}
+
+// `cancelcost <micros>` is cancelled after reporting that session cost. A resumed call does the
+// same with the number in `fake-resume-cost`, when that file exists next to the worktree.
+let cancelMicros = scenario === "cancelcost" ? Number(prompt.split(" ")[1] ?? "0") : null;
+try {
+  if (resumed)
+    cancelMicros = Number(readFileSync(join(dirname(worktree), "fake-resume-cost"), "utf8"));
+} catch {
+  // no file: the scenario decides
+}
+if (cancelMicros !== null) {
+  header();
+  usage(cancelMicros);
+  process.exit(130);
+}
+
+switch (scenario) {
+  case "patched":
+  case "env":
+    completed();
+    break;
+  case "nocost":
+    completed({ cost: null });
+    break;
+  case "nochange":
+    completed({ change: false });
+    break;
+  case "torn":
+    completed();
+    process.stdout.write('{"type":"text_del');
+    break;
+  case "badjson":
+    process.stdout.write("this is not json\n");
+    break;
+  case "fail":
+    header();
+    process.stderr.write(
+      "line one\nerror: build broke, token ghp_abcdefghijklmnopqrstuvwxyz0123\n",
+    );
+    process.exit(1);
+    break;
+  case "refused": {
+    header();
+    line("tool_call_started", { call_id: "c1", name: "read_slice", arguments: { path: "a.txt" } });
+    line("tool_call_completed", { call_id: "c1", tool_name: "read_slice", status: "Success" });
+    line("tool_call_started", {
+      call_id: "c2",
+      name: "shell",
+      arguments: { command: "cd sub; echo $(date)" },
+    });
+    const fixtures = join(dirname(dirname(fileURLToPath(import.meta.url))), "fixtures");
+    process.stderr.write(readFileSync(join(fixtures, "refused.stderr.txt"), "utf8"));
+    process.exit(1);
+    break;
+  }
+  case "usage":
+    process.stderr.write("error: unexpected argument\n");
+    process.exit(2);
+    break;
+  case "notfound":
+    process.stderr.write("error: no config set named nope\n");
+    process.exit(3);
+    break;
+  case "flaky":
+    // Exit 75 on the first `n` calls, then succeed. `n` is the second word.
+    if (calls < Number(prompt.split(" ")[1] ?? "0")) {
+      header();
+      process.stderr.write("error: provider unreachable\n");
+      process.exit(75);
+    }
+    completed();
+    break;
+  case "sigint":
+    header();
+    process.exit(130);
+    break;
+  case "timeout": {
+    const fixtures = join(dirname(dirname(fileURLToPath(import.meta.url))), "fixtures");
+    process.stdout.write(readFileSync(join(fixtures, "timeout.jsonl"), "utf8"));
+    process.stderr.write(readFileSync(join(fixtures, "timeout.stderr.txt"), "utf8"));
+    process.exit(143);
+    break;
+  }
+  case "schema2":
+    header(2);
+    hang(20_000);
+    break;
+  case "hang-after-header":
+    header();
+    edit();
+    hang(20_000);
+    break;
+  case "hang-before-header":
+    edit();
+    writeFileSync(join(worktree, "junk.txt"), "half-done\n");
+    hang(20_000);
+    break;
+  default:
+    process.stderr.write(`fake tirion: unknown scenario ${scenario}\n`);
+    process.exit(2);
+}
