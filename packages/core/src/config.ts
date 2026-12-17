@@ -96,6 +96,10 @@ const nightlySchema = z.strictObject({
   /** Times a module may be put back with `retry` because the machine failed, per night. */
   maxEnvironmentRetries: z.number().int().nonnegative(),
   parallelModules: z.number().int().positive(),
+  /** Passes in a row without a refusal after which a pack step runs without approval. Default 5. */
+  autonomyK: z.number().int().positive().optional(),
+  /** Whether the first merge in a repository always needs approval. Default true. */
+  firstMergeNeedsApproval: z.boolean().optional(),
   /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
   minLineCoverage: z.number().min(0).max(1).default(0.4),
 });
@@ -273,6 +277,23 @@ export function parseBudget(text: string, file: string, env: EnvSource): BudgetC
     ]);
   }
   return { nightUsd, repoUsd };
+}
+
+export const DEFAULT_AUTONOMY_K = 5;
+
+export interface AutonomySettings {
+  k: number;
+  firstMergeNeedsApproval: boolean;
+}
+
+/** `autonomyK` and `firstMergeNeedsApproval` of `nightly.json` with their defaults (5, true). */
+export function autonomySettings(
+  nightly: Pick<NightlyConfig, "autonomyK" | "firstMergeNeedsApproval">,
+): AutonomySettings {
+  return {
+    k: nightly.autonomyK ?? DEFAULT_AUTONOMY_K,
+    firstMergeNeedsApproval: nightly.firstMergeNeedsApproval ?? true,
+  };
 }
 
 export function parseNightly(text: string, file: string = CONFIG_FILES.nightly): NightlyConfig {
