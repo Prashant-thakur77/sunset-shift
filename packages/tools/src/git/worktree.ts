@@ -8,8 +8,8 @@
  * Git is called through the runner of `./run.ts`. With `onDirty: "keep"` a worktree that holds
  * the work of a resumable session is returned as it is instead of being made again.
  */
-import { lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { lstat, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import {
   assertCloneInHome,
   assertWorktreeInHome,
@@ -125,7 +125,9 @@ export interface WorktreeRequest {
   /**
    * What to do with a ready worktree that is not clean at its base commit. `recreate` removes it.
    * `keep` returns it as it is, with `dirty: true`, when its base commit is an ancestor of `HEAD`
-   * or equal to it, so a Tirion session can resume there. A half-made one is made again.
+   * or equal to it, so a Tirion session can resume there. A half-made one is made again. A
+   * worktree git reports as broken (exit code other than 1) is moved to `<path>.broken-<n>`, at
+   * most 3 kept, and made again.
    */
   onDirty: "recreate" | "keep";
 }
@@ -205,6 +207,7 @@ export async function prepareWorktree(
     if (await isDirectory(path)) {
       let healthy = false;
       let resumable = false;
+      let broken: string | undefined;
       if (record?.state === "ready") {
         try {
           const status = await options.run({
@@ -213,14 +216,18 @@ export async function prepareWorktree(
           });
           const head = await options.run({ args: ["rev-parse", "HEAD"], cwd: path });
           healthy = status.stdout.trim() === "" && head.stdout.trim() === baseCommit;
-          if (!healthy && request.onDirty === "keep") {
-            resumable = await isAncestor(options.run, path, baseCommit);
-          }
         } catch (error) {
-          // Resumable work must survive a git failure that says nothing about its state.
-          if (request.onDirty === "keep") throw error;
+          if (request.onDirty === "keep") {
+            // Resumable work must survive a git failure that says nothing about its state. Only a
+            // definite answer (git ran and exited with a code other than 1) marks it as broken.
+            if (error instanceof GitError && error.exitCode !== undefined && error.exitCode !== 1) {
+              broken = error.message;
+            } else throw error;
+          }
           healthy = false;
-          resumable = false;
+        }
+        if (!healthy && broken === undefined && request.onDirty === "keep") {
+          resumable = await isAncestor(options.run, path, baseCommit);
         }
       }
       if (healthy) {
@@ -235,9 +242,16 @@ export async function prepareWorktree(
         );
         return { path, baseCommit, recreated: false, dirty: true };
       }
-      await removeCopy(clone, path, options);
-      recreated = true;
-      emit("worktree_removed", { reason: "dirty or half made" }, ...where);
+      if (broken !== undefined) {
+        const asideTo = await setAside(path, options);
+        await options.run({ args: ["worktree", "prune"], cwd: clone });
+        recreated = true;
+        emit("worktree_set_aside", { path, to: asideTo, reason: broken }, ...where);
+      } else {
+        await removeCopy(clone, path, options);
+        recreated = true;
+        emit("worktree_removed", { reason: "dirty or half made" }, ...where);
+      }
     } else {
       // A registration without a directory is pruned so the path can be used again.
       await options.run({ args: ["worktree", "prune"], cwd: clone });
@@ -258,6 +272,39 @@ export async function prepareWorktree(
     );
     throw error;
   }
+}
+
+const MAX_BROKEN = 3;
+
+/**
+ * Moves a broken worktree to `<path>.broken-<n>` (first free n) below the same parent and keeps at
+ * most {@link MAX_BROKEN} of them; the oldest are removed after the containment check.
+ */
+async function setAside(path: string, options: WorktreeOptions): Promise<string> {
+  assertWorktreeInHome(path, options.env);
+  const parent = dirname(path);
+  const prefix = `${basename(path)}.broken-`;
+  let n = 1;
+  while (await exists(`${path}.broken-${n}`)) n += 1;
+  const target = `${path}.broken-${n}`;
+  assertWorktreeInHome(dirname(target), options.env);
+  await rename(path, target);
+  const kept: { path: string; n: number; mtime: number }[] = [];
+  for (const name of await readdir(parent)) {
+    const suffix = name.slice(prefix.length);
+    if (!name.startsWith(prefix) || !/^[0-9]+$/.test(suffix)) continue;
+    const full = join(parent, name);
+    kept.push({ path: full, n: Number(suffix), mtime: (await lstat(full)).mtimeMs });
+  }
+  // Oldest first; the one just made is never among the removed.
+  kept.sort((a, b) => a.mtime - b.mtime || a.n - b.n);
+  for (const old of kept
+    .filter((k) => k.path !== target)
+    .slice(0, Math.max(0, kept.length - MAX_BROKEN))) {
+    assertWorktreeInHome(old.path, options.env);
+    await rm(old.path, { recursive: true, force: true });
+  }
+  return target;
 }
 
 async function exists(path: string): Promise<boolean> {
