@@ -1,0 +1,32 @@
+[
+  {
+    "url": "URL",
+    "html_url": "URL",
+    "issue_url": "URL",
+    "id": 1,
+    "node_id": "NODE",
+    "user": { "login": "gitar-bot[bot]", "id": 1, "type": "Bot" },
+    "created_at": "2026-12-17T05:01:40Z",
+    "updated_at": "2026-12-17T05:01:40Z",
+    "author_association": "NONE",
+    "body": "<details>\n<summary><b>Code Review</b> <kbd>✅ Approved</kbd> <kbd>🔴 High risk</kbd> <kbd>2 closed / 2 findings</kbd></summary>\n\nAdds Tirion worker admission and a release gate.\n\n<details>\n<summary><kbd>✅ 2 closed</kbd></summary>\n\n<details>\n<summary>✅ <b>Bug:</b> Re-admission with same identity runs a paid trial outside the budget</summary>\n\n> <kbd>📄 packages/tools/src/delegated/admission.ts:236-243</kbd>\n> The reservation key stays the same across attempts.\n\n</details>\n\n<details>\n<summary>✅ <b>Edge Case:</b> maxOutputBytes is compared against UTF-16 length, not bytes</summary>\n\n> <kbd>📄 packages/core/src/preflight.ts:59-63</kbd>\n> Keep a running byte count.\n\n</details>\n\n</details>\n\n</details>\n\n<details>\n<summary><b>Verification</b> <kbd>Rules 1/1 met</kbd> <kbd>Dependencies 1/1 checked</kbd></summary>\n\n<details>\n<summary><b>Rules</b> <kbd>1 passed</kbd> <kbd>1 not applicable</kbd></summary>\n\n<dl>\n<dd>\n\n✅ External writes go through effect() (idempotency)\n\n</dd>\n</dl>\n\n\n\n</details>\n\n</details>\n\n<sub>Was this helpful? React with 👍 / 👎 | [Gitar](https://gitar.ai)</sub>\n\n<!-- gitar-dashboard-repost:ID:ID -->",
+    "reactions": { "total_count": 0 },
+    "performed_via_github_app": { "slug": "gitar-bot" },
+    "minimized": null
+  },
+  {
+    "url": "URL",
+    "html_url": "URL",
+    "issue_url": "URL",
+    "id": 2,
+    "node_id": "NODE",
+    "user": { "login": "sonarqubecloud[bot]", "id": 2, "type": "Bot" },
+    "created_at": "2026-12-17T05:03:49Z",
+    "updated_at": "2026-12-17T05:03:49Z",
+    "body": "## Quality Gate Passed",
+    "author_association": "NONE",
+    "reactions": { "total_count": 0 },
+    "performed_via_github_app": { "slug": "sonarqubecloud" },
+    "minimized": null
+  }
+]
