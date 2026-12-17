@@ -65,6 +65,30 @@ public class Leak {
 }
 `;
 
+SOURCES["Pool.java"] = `package demo;
+public class Pool {
+  static java.util.concurrent.ExecutorService pool;
+  static synchronized java.util.concurrent.ExecutorService pool() {
+    if (pool == null) pool = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+      public Thread newThread(Runnable r) { Thread t = new Thread(r); t.setDaemon(true); return t; }
+    });
+    return pool;
+  }
+  public static String start() throws Exception {
+    return pool().submit(new java.util.concurrent.Callable<String>() {
+      public String call() { return "ready"; }
+    }).get();
+  }
+  public static String write(final String path) throws Exception {
+    return pool().submit(new java.util.concurrent.Callable<String>() {
+      public String call() {
+        try { new java.io.FileWriter(path).close(); return "wrote"; } catch (Throwable e) { return "caught"; }
+      }
+    }).get();
+  }
+}
+`;
+
 const env = (name: string): string => {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -137,6 +161,39 @@ describe("harness security manager", () => {
       expect(by.get("start")?.r).toBe('"started"');
       expect(by.get("finish")?.refused).toBeUndefined();
       expect(by.get("finish")?.r).toBe('"finished"');
+      const exists = await stat(target).then(
+        () => true,
+        () => false,
+      );
+      expect(exists).toBe(false);
+    });
+
+    it(`refuses work handed to an executor made by an earlier call on ${jdk}`, async () => {
+      const old = env("JAVA8_HOME");
+      const javaHome = env(jdk);
+      const dir = join(await scratch(`guard-pool-${jdk}`), "target module");
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      await mkdir(src, { recursive: true });
+      await mkdir(classes, { recursive: true });
+      const files = Object.keys(SOURCES).map((f) => join(src, f));
+      for (const [name, text] of Object.entries(SOURCES)) await writeFile(join(src, name), text);
+      // Five small classes: 2 minutes and 1 MiB of compiler output are ample.
+      await run(join(old, "bin", "javac"), ["-d", classes, ...files], {
+        timeout: 120_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const target = join(dir, "pooled.txt");
+      // Call 1 makes the executor; call 2 hands it work that writes a file.
+      const result = await jvmHarness(old).call({ javaHome, classpath: [classes] }, [
+        { key: "start", id: "demo.Pool#start()", args: [] },
+        { key: "write", id: "demo.Pool#write(java.lang.String)", args: [target] },
+      ]);
+      const by = new Map(result.rows.map((o) => [o.k, o]));
+      expect(by.get("start")?.r).toBe('"ready"');
+      expect(by.get("start")?.refused).toBeUndefined();
+      expect(by.get("write")?.refused).toBe(`java.io.FilePermission ${target} write`);
+      expect(result.rows.some((o) => o.refused_ambiguous !== undefined)).toBe(false);
       const exists = await stat(target).then(
         () => true,
         () => false,

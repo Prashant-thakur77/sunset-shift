@@ -11,7 +11,13 @@ import { redact, sunsetPath, systemProgram } from "@sunset-shift/core";
 import { HARNESS_CLASS, HARNESS_SOURCE } from "./harness-source.js";
 import { sha256 } from "./inventory.js";
 import { buildEnv } from "./maven.js";
-import { EnvironmentError, environmentCause, withRunDir } from "./run-dir.js";
+import {
+  confirmEnvironmentCause,
+  EnvironmentError,
+  environmentCause,
+  type MachineProbe,
+  withRunDir,
+} from "./run-dir.js";
 import type { Value } from "./values.js";
 
 const run = promisify(execFile);
@@ -57,6 +63,11 @@ export interface Outcome {
   error?: string;
   /** The permission the harness's security manager refused during the call. */
   refused?: string;
+  /**
+   * A thread outside the call's group was refused while the call ran. `jvmHarness` resolves it by
+   * running the call again alone, so callers of `HarnessRunner.call` never see it.
+   */
+  refused_ambiguous?: string;
 }
 
 export interface JvmSide {
@@ -83,6 +94,7 @@ export function outcomeText(o: Outcome | undefined): string {
   if (o.missing) return "method missing";
   if (o.timeout) return "timeout";
   if (o.refused !== undefined) return `refused ${o.refused}`;
+  if (o.refused_ambiguous !== undefined) return `refused ${o.refused_ambiguous}`;
   if (o.error !== undefined) return `bad input: ${o.error}`;
   if (o.x !== undefined)
     return o.msg === undefined ? `throws ${o.x}` : `throws ${o.x}: ${JSON.stringify(o.msg)}`;
@@ -227,9 +239,20 @@ async function runJava(
   });
 }
 
-/** Throws an `EnvironmentError` when the harness's stderr shows the machine failed. */
-function throwIfEnvironment(what: string, stderr: string): void {
-  const cause = environmentCause(stderr);
+/**
+ * Throws an `EnvironmentError` when the harness's stderr names a machine failure and a probe of the
+ * machine confirms it. The target's code can print the same words, so text alone proves nothing.
+ */
+async function throwIfEnvironment(
+  what: string,
+  stderr: string,
+  probe: MachineProbe | undefined,
+): Promise<void> {
+  const phrase = environmentCause(stderr);
+  if (phrase === undefined) return;
+  const cause = await withRunDir("harness-runs", (dir) =>
+    confirmEnvironmentCause(phrase, dir, probe),
+  );
   if (cause !== undefined) throw new EnvironmentError(cause, `${what}: ${cause}`);
 }
 
@@ -249,45 +272,73 @@ export function guardFailure(stdout: string, stderr: string): string {
 }
 
 /** The real runner: compiles the harness on `harnessJavaHome` (the old JDK) and runs it. */
-export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS): HarnessRunner {
+export function jvmHarness(
+  harnessJavaHome: string,
+  callLimitMs = CALL_LIMIT_MS,
+  probe?: MachineProbe,
+): HarnessRunner {
   return {
     async list(side, classes) {
       const dir = await compileHarness(harnessJavaHome);
       const file = join(dir, `list-${sha256(classes.join("\n")).slice(0, 16)}.txt`);
       await writeFile(file, `${classes.join("\n")}\n`);
       const out = await runJava(side, dir, ["list", file], 120_000);
-      if (out.code !== 0) throwIfEnvironment(`harness list exited ${out.code}`, out.stderr);
+      if (out.code !== 0)
+        await throwIfEnvironment(`harness list exited ${out.code}`, out.stderr, probe);
       if (out.code !== 0)
         throw new Error(`harness list exited ${out.code}: ${stderrTail(out.stderr)}`);
       return { rows: parseLines<EntryPoint>(out.stdout), isolated: out.isolated };
     },
     async call(side, calls) {
-      const dir = await compileHarness(harnessJavaHome);
-      const text = calls.map((c) => `${c.key}\t${c.id}\t${JSON.stringify(c.args)}`).join("\n");
-      const file = join(dir, `calls-${sha256(text).slice(0, 16)}.txt`);
-      await writeFile(file, `${text}\n`);
+      const first = await runCalls(side, calls);
       const rows: Outcome[] = [];
-      let isolated = true;
-      for (let restarts = 0; rows.length < calls.length; restarts++) {
-        if (restarts > MAX_RESTARTS)
-          throw new Error(`more than ${MAX_RESTARTS} calls ran past ${callLimitMs} ms`);
-        const left = calls.length - rows.length;
-        const out = await runJava(
-          side,
-          dir,
-          ["call", file, String(rows.length), String(callLimitMs)],
-          60_000 + left * 200 + callLimitMs * 2,
-        );
-        isolated &&= out.isolated;
-        if (out.code !== 0) throwIfEnvironment(`harness exited ${out.code}`, out.stderr);
-        if (out.code === GUARD_EXIT) throw new Error(guardFailure(out.stdout, out.stderr));
-        const got = parseLines<Outcome>(out.stdout);
-        rows.push(...got);
-        if (out.code === 0) break;
-        if (out.code !== 3 || got.at(-1)?.timeout !== true)
-          throw new Error(`harness exited ${out.code}: ${stderrTail(out.stderr)}`);
+      let isolated = first.isolated;
+      for (const row of first.rows) {
+        const call = calls.find((c) => c.key === row.k);
+        if (row.refused_ambiguous === undefined || call === undefined) {
+          rows.push(row);
+          continue;
+        }
+        // Decided alone, in a fresh harness JVM: refused there means the call's own work (handed
+        // to a pool of an earlier call) was refused; not refused means a leftover thread of another
+        // call was, and the call keeps its first result.
+        const alone = await runCalls(side, [call]);
+        isolated &&= alone.isolated;
+        const decided = alone.rows[0];
+        const refusal = decided?.refused ?? decided?.refused_ambiguous;
+        const { refused_ambiguous: _, ...kept } = row;
+        rows.push(refusal === undefined ? kept : { k: row.k, refused: refusal });
       }
       return { rows, isolated };
     },
   };
+
+  async function runCalls(side: JvmSide, calls: readonly Call[]): Promise<HarnessResult<Outcome>> {
+    const dir = await compileHarness(harnessJavaHome);
+    const text = calls.map((c) => `${c.key}\t${c.id}\t${JSON.stringify(c.args)}`).join("\n");
+    const file = join(dir, `calls-${sha256(text).slice(0, 16)}.txt`);
+    await writeFile(file, `${text}\n`);
+    const rows: Outcome[] = [];
+    let isolated = true;
+    for (let restarts = 0; rows.length < calls.length; restarts++) {
+      if (restarts > MAX_RESTARTS)
+        throw new Error(`more than ${MAX_RESTARTS} calls ran past ${callLimitMs} ms`);
+      const left = calls.length - rows.length;
+      const out = await runJava(
+        side,
+        dir,
+        ["call", file, String(rows.length), String(callLimitMs)],
+        60_000 + left * 200 + callLimitMs * 2,
+      );
+      isolated &&= out.isolated;
+      if (out.code !== 0) await throwIfEnvironment(`harness exited ${out.code}`, out.stderr, probe);
+      if (out.code === GUARD_EXIT) throw new Error(guardFailure(out.stdout, out.stderr));
+      const got = parseLines<Outcome>(out.stdout);
+      rows.push(...got);
+      if (out.code === 0) break;
+      if (out.code !== 3 || got.at(-1)?.timeout !== true)
+        throw new Error(`harness exited ${out.code}: ${stderrTail(out.stderr)}`);
+    }
+    return { rows, isolated };
+  }
 }

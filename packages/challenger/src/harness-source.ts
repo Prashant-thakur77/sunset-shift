@@ -9,7 +9,9 @@
  * Before the first call it installs a security manager (`Guard`) that refuses target code starting
  * processes, writing or deleting files, reading files outside the JDK and the class path, sockets,
  * `exit` and replacing the manager. A call that ran into a refusal prints `refused` with the
- * permission, even when the target caught the `SecurityException`. When the manager cannot be
+ * permission, even when the target caught the `SecurityException`. A refusal of a thread outside
+ * the running call's thread group (a pooled thread, or one left over from another call) adds
+ * `refused_ambiguous` to the running call's line; the caller then runs that call again alone. When the manager cannot be
  * installed it prints a `guard` line and exits with status 4 before any target code runs. On JDK
  * 9 and later the JVM must be started with `-Djava.security.manager=allow`.
  */
@@ -27,6 +29,8 @@ public final class SunsetHarness {
       "java.lang.ClassCastException", "java.lang.NegativeArraySizeException",
       "java.lang.ArrayStoreException", "java.lang.NumberFormatException"));
   private static final PrintStream OUT;
+  /** The group of the call that is running, or null between calls. Read by pooled threads. */
+  static volatile CallGroup running;
   static {
     try {
       OUT = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
@@ -157,6 +161,7 @@ public final class SunsetHarness {
         }
       }, "sunset-call");
       t.setDaemon(true);
+      running = group;
       t.start();
       t.join(limitMs);
       if (t.isAlive()) {
@@ -164,8 +169,16 @@ public final class SunsetHarness {
         OUT.flush();
         Runtime.getRuntime().halt(3);
       }
+      running = null;
       String refused = group.refused.get();
-      OUT.println(refused == null ? result[0] : "{\"k\":" + quote(key) + ",\"refused\":" + quote(refused) + "}");
+      String ambiguous = group.ambiguous.get();
+      if (refused != null) OUT.println("{\"k\":" + quote(key) + ",\"refused\":" + quote(refused) + "}");
+      else if (ambiguous != null) {
+        // A thread outside this call's group was refused while it ran: pooled work of this call or
+        // a leftover of another. The caller decides by running this entry point again alone.
+        String r = result[0];
+        OUT.println(r.substring(0, r.length() - 1) + ",\"refused_ambiguous\":" + quote(ambiguous) + "}");
+      } else OUT.println(result[0]);
     }
   }
 
@@ -402,12 +415,18 @@ public final class SunsetHarness {
       if (Thread.currentThread() == harness) return;
       String refused = refusal(p);
       if (refused == null) return;
+      CallGroup own = null;
       for (ThreadGroup g = Thread.currentThread().getThreadGroup(); g != null; g = g.getParent()) {
         if (g instanceof CallGroup) {
-          ((CallGroup) g).refused.compareAndSet(null, refused);
+          own = (CallGroup) g;
+          own.refused.compareAndSet(null, refused);
           break;
         }
       }
+      // A thread outside the running call's group may do that call's work (an executor made by an
+      // earlier call) or be a leftover of another call: the running call is marked ambiguous.
+      CallGroup current = running;
+      if (current != null && current != own) current.ambiguous.compareAndSet(null, refused);
       throw new SecurityException("refused by the check harness: " + refused);
     }
 
@@ -420,6 +439,9 @@ public final class SunsetHarness {
   /** One thread group per call; it holds the refusals of the call's threads and their children. */
   static final class CallGroup extends ThreadGroup {
     final java.util.concurrent.atomic.AtomicReference<String> refused =
+        new java.util.concurrent.atomic.AtomicReference<String>();
+    /** A refusal of a thread outside this group while this call was running. */
+    final java.util.concurrent.atomic.AtomicReference<String> ambiguous =
         new java.util.concurrent.atomic.AtomicReference<String>();
 
     CallGroup() {

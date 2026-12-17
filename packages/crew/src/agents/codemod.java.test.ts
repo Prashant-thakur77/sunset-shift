@@ -32,7 +32,7 @@ async function copy(fixture: string, prefix: string): Promise<string> {
 }
 
 function context(events: CrewEvent[]): CodemodContext {
-  return { epoch: "java-test", emit: (e) => events.push(e), ...maven };
+  return { epoch: "java-test", emit: (e) => events.push(e), maxEnvironmentRetries: 2, ...maven };
 }
 
 async function runTwice(dir: string, pack: RecipePack, manifest: Manifest) {

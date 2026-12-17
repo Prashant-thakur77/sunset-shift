@@ -102,13 +102,19 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
   };
 }
 
-async function run(b: Behaviour, verdict: Verdict = { ok: true, checks: [] }, dir?: string) {
+async function run(
+  b: Behaviour,
+  verdict: Verdict = { ok: true, checks: [] },
+  dir?: string,
+  environmentRetries?: number,
+) {
   const target = dir ?? (await moduleDir());
   const events: CrewEvent[] = [];
   const calls: MavenOptions[] = [];
   const challenged: string[] = [];
   const ctx: CodemodContext = {
     epoch: "e1",
+    maxEnvironmentRetries: 2,
     emit: (e) => events.push(e),
     env: ENV,
     runner: fakeRunner(b, calls),
@@ -121,7 +127,15 @@ async function run(b: Behaviour, verdict: Verdict = { ok: true, checks: [] }, di
   };
   const pack = await loadPack("java17");
   const result = await codemod(
-    { repo: "o/r", module: "m", dir: target, pack, manifest, attempt: 1 },
+    {
+      repo: "o/r",
+      module: "m",
+      dir: target,
+      pack,
+      manifest,
+      attempt: 1,
+      ...(environmentRetries === undefined ? {} : { environmentRetries }),
+    },
     ctx,
   );
   return { result, events, calls, challenged, dir: target };
@@ -304,7 +318,13 @@ describe("codemod", () => {
     const calls: MavenOptions[] = [];
     const result = await codemod(
       { repo: "o/r", module: "m", dir: outside, pack: await loadPack("java17"), manifest },
-      { epoch: "e1", emit: (e) => events.push(e), env: ENV, runner: fakeRunner({}, calls) },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: (e) => events.push(e),
+        env: ENV,
+        runner: fakeRunner({}, calls),
+      },
     );
     expect(result.state).toBe("parked");
     expect(result.reason).toContain("not below SUNSET_HOME");
@@ -343,6 +363,7 @@ describe("codemod", () => {
       { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
       {
         epoch: "e1",
+        maxEnvironmentRetries: 2,
         emit: (e) => events.push(e),
         env: ENV,
         runner: fakeRunner({}, []),
@@ -371,6 +392,29 @@ describe("codemod", () => {
     expect(result.reason).toContain("Disk quota exceeded");
     expect(kinds(events)).toContain("module_retry");
     expect(kinds(events)).not.toContain("module_parked");
+    expect(result.environmentRetries).toBe(1);
+  });
+
+  it("parks with reason environment at the third environment retry of the night", async () => {
+    const machine: Verdict = {
+      ok: false,
+      refusals: [],
+      checks: [{ name: "pit", status: "not_run", detail: "No space", cause: "environment" }],
+    };
+    let retries: number | undefined;
+    const states: string[] = [];
+    for (let night = 0; night < 3; night++) {
+      const { result } = await run({}, machine, undefined, retries);
+      states.push(result.state);
+      retries = result.environmentRetries;
+    }
+    expect(states).toEqual(["retry", "retry", "parked"]);
+    expect(retries).toBe(2);
+    const third = await run({}, machine, undefined, 2);
+    expect(third.result.reason).toMatch(/^environment: /);
+    const parked = third.events.find((e) => e.kind === "module_parked");
+    expect(parked?.data).toMatchObject({ cause: "environment", environmentRetries: 2 });
+    expect(kinds(third.events)).not.toContain("module_retry");
   });
 
   it("still hands to the migrator when a refusal comes with a machine failure", async () => {
@@ -392,6 +436,7 @@ describe("codemod", () => {
       { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
       {
         epoch: "e1",
+        maxEnvironmentRetries: 2,
         emit: (e) => events.push(e),
         env: ENV,
         runner: fakeRunner({}, []),
@@ -411,6 +456,7 @@ describe("codemod", () => {
       { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
       {
         epoch: "e1",
+        maxEnvironmentRetries: 2,
         emit: (e) => events.push(e),
         env: ENV,
         runner: async () => ({
@@ -443,6 +489,7 @@ describe("codemod", () => {
         },
         {
           epoch: "e1",
+          maxEnvironmentRetries: 2,
           emit: (e) => events.push(e),
           env: { SUNSET_HOME: TEST_HOME },
           runner: fakeRunner({}, []),
@@ -464,6 +511,7 @@ describe("codemod", () => {
       },
       {
         epoch: "e1",
+        maxEnvironmentRetries: 2,
         emit: (e) => events.push(e),
         env: { SUNSET_HOME: TEST_HOME },
         runner: fakeRunner({}, []),

@@ -7,7 +7,8 @@
  * failure or a timeout. One left behind by a killed run is found by the next run, which removes
  * every directory of the same area whose process no longer exists.
  */
-import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { freemem } from "node:os";
 import { join } from "node:path";
 import { sunsetPath } from "@sunset-shift/core";
 
@@ -96,6 +97,58 @@ const ERRNO_TEXTS: Record<string, (typeof ENVIRONMENT_TEXTS)[number]> = {
 export function environmentCause(text: string): (typeof ENVIRONMENT_TEXTS)[number] | undefined {
   const lower = text.toLowerCase();
   return ENVIRONMENT_TEXTS.find((t) => lower.includes(t.toLowerCase()));
+}
+
+/** Size of the probe file that checks whether the disk still takes writes: 1 MiB. */
+export const PROBE_FILE_BYTES = 1024 * 1024;
+
+/**
+ * Free memory below which a memory phrase in the output is believed. A Maven JVM with Surefire's
+ * forked test JVM needs about 512 MiB to start; with less free than this, the machine, not the
+ * module, could not give the build its memory. With more, the phrase is the module's own output.
+ */
+export const MIN_FREE_MEMORY_BYTES = 512 * 1024 * 1024;
+
+/** Asks the machine itself whether a phrase in a build's output is true. Injectable for tests. */
+export interface MachineProbe {
+  /** Writes a file of `bytes` at `path` and removes it; rejects with the error of the write. */
+  writeProbe(path: string, bytes: number): Promise<void>;
+  /** Free memory in bytes, as `os.freemem()`. */
+  freeMemory(): number;
+}
+
+export const machineProbe: MachineProbe = {
+  async writeProbe(path, bytes) {
+    try {
+      await writeFile(path, Buffer.alloc(bytes));
+    } finally {
+      await rm(path, { force: true });
+    }
+  },
+  freeMemory: freemem,
+};
+
+/**
+ * Confirms on the machine the trouble a build's output names. Text alone proves nothing: a
+ * module's test can print the same words. A space phrase is confirmed only when writing a 1 MiB
+ * probe file into `dir` (the run's temporary directory) fails with `EDQUOT` or `ENOSPC`; a memory
+ * phrase only when free memory is below `MIN_FREE_MEMORY_BYTES`. Returns the confirmed cause, or
+ * undefined when the machine is fine.
+ */
+export async function confirmEnvironmentCause(
+  phrase: (typeof ENVIRONMENT_TEXTS)[number],
+  dir: string,
+  probe: MachineProbe = machineProbe,
+): Promise<(typeof ENVIRONMENT_TEXTS)[number] | undefined> {
+  if (phrase === "Cannot allocate memory")
+    return probe.freeMemory() < MIN_FREE_MEMORY_BYTES ? phrase : undefined;
+  try {
+    await probe.writeProbe(join(dir, `sunset-space-probe-${process.pid}`), PROBE_FILE_BYTES);
+    return undefined;
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code;
+    return code === "EDQUOT" || code === "ENOSPC" ? ERRNO_TEXTS[code] : undefined;
+  }
 }
 
 /** An error that says the machine, not the module, failed. */

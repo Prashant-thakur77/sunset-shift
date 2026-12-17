@@ -92,6 +92,8 @@ const nightlySchema = z.strictObject({
   end: clock,
   maxModulesPerNight: z.number().int().positive(),
   maxAttemptsPerModule: z.number().int().positive(),
+  /** Times a module may be put back with `retry` because the machine failed, per night. */
+  maxEnvironmentRetries: z.number().int().nonnegative(),
   parallelModules: z.number().int().positive(),
 });
 

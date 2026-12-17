@@ -300,14 +300,7 @@ function classRefusals(
   sourceClasses: readonly string[],
 ): Refusal[] {
   const target = manifest.classVersion.target;
-  const knownSource = new Set(manifest.classVersion.sourceClasses);
-  const unknown: Refusal[] = sourceClasses
-    .filter((file) => !knownSource.has(file))
-    .map((file) => ({
-      reason: "class_version_wrong" as const,
-      evidence: `${file} is a new class file in the source tree that the manifest does not know; the build did not compile it, so its version cannot be checked`,
-      file,
-    }));
+  const unknown = sourceClassRefusals(manifest, sourceClasses);
   if (classes.length === 0)
     return [
       { reason: "class_version_wrong", evidence: "no compiled class files found" },
@@ -324,6 +317,39 @@ function classRefusals(
       file: c.file,
     }));
   return [...wrong, ...unknown];
+}
+
+/** Class files in the source tree that the manifest does not know; needs no build. */
+function sourceClassRefusals(manifest: Manifest, sourceClasses: readonly string[]): Refusal[] {
+  const knownSource = new Set(manifest.classVersion.sourceClasses);
+  return sourceClasses
+    .filter((file) => !knownSource.has(file))
+    .map((file) => ({
+      reason: "class_version_wrong" as const,
+      evidence: `${file} is a new class file in the source tree that the manifest does not know; the build did not compile it, so its version cannot be checked`,
+      file,
+    }));
+}
+
+/**
+ * The refusals that need no build: the manifest's own count, the test inventory, the build
+ * settings (argLine included) and new class files of the source tree. They still count when the
+ * machine could not run the build.
+ */
+export function refusalsWithoutBuild(
+  manifest: Manifest,
+  observed: Pick<Observed, "inventory" | "settings" | "sourceClasses">,
+): Refusal[] {
+  const refusals: Refusal[] = [];
+  if (manifest.totals.passed === 0)
+    refusals.push({
+      reason: "test_count_dropped",
+      evidence: "the manifest records no passing test",
+    });
+  refusals.push(...inventoryRefusals(manifest, observed.inventory, new Set<string>()));
+  refusals.push(...settingsRefusals(manifest, observed.settings).refusals);
+  refusals.push(...sourceClassRefusals(manifest, observed.sourceClasses));
+  return refusals;
 }
 
 export interface BehaviourResult {
@@ -400,9 +426,32 @@ export async function challenge(
     .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
   const machine = build instanceof Error ? errorEnvironmentCause(build) : build.environmentCause;
   if (machine !== undefined) {
-    // The machine failed, not the module: no refusal, so the module is not rejected, and every
-    // check says `cause: "environment"` so that the crew retries later. Never `ok: true`.
+    // The machine failed (confirmed by `runMaven`'s probe, or an errno of the run itself). Every
+    // check that needs no build still runs, and a refusal from one of them always wins: the
+    // module is refused, not retried. Only without a refusal does every check say
+    // `cause: "environment"`, so that the crew retries later. Never `ok: true`.
     const detail = `the build could not run on this machine: ${machine}`;
+    const { sourceClasses } = await scanClasses(worktree);
+    const refusals = refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses });
+    if (refusals.length > 0) {
+      emit("check_failed", {
+        check: "frozen_oracle",
+        refusals: refusals.length,
+        machine: detail,
+      });
+      return {
+        ok: false,
+        refusals,
+        checks: [
+          {
+            name: "frozen_oracle",
+            status: "failed",
+            detail: `${refusals.length} refusals from the checks that need no build; ${detail}`,
+          },
+          ...notRun("not run because the frozen oracle refused the patch"),
+        ],
+      };
+    }
     emit("check_failed", {
       check: "frozen_oracle",
       status: "not_run",

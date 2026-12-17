@@ -8,7 +8,14 @@ import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
-import { ENVIRONMENT_TEXTS, environmentCause, javaToolOptions, withRunDir } from "./run-dir.js";
+import {
+  confirmEnvironmentCause,
+  ENVIRONMENT_TEXTS,
+  environmentCause,
+  javaToolOptions,
+  type MachineProbe,
+  withRunDir,
+} from "./run-dir.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
 export interface MavenOptions {
@@ -24,6 +31,8 @@ export interface MavenOptions {
   command?: string;
   /** Characters of console output kept in `outputTail`, default 8000. */
   tailChars?: number;
+  /** Confirms a machine failure the console names; default the real disk and memory. */
+  probe?: MachineProbe;
 }
 
 export interface MavenResult {
@@ -34,7 +43,10 @@ export interface MavenResult {
   results: TestResults;
   /** Last part of the console output, kept as evidence only. */
   outputTail: string;
-  /** Set when the console shows the machine failed (`Disk quota exceeded` and the like). */
+  /**
+   * Set when the build failed, the console names a machine failure (`Disk quota exceeded` and the
+   * like) and a probe of the machine confirmed it. A phrase alone is a normal build failure.
+   */
   environmentCause?: string;
 }
 
@@ -154,7 +166,7 @@ async function spawnMaven(
   const started = Date.now();
   let tail = "";
   let timedOut = false;
-  let machine: string | undefined;
+  let machine: (typeof ENVIRONMENT_TEXTS)[number] | undefined;
   let scan = "";
   const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
@@ -194,6 +206,11 @@ async function spawnMaven(
     });
   });
   const reports = await collectReports(options.cwd, started);
+  // The phrase may be a test's own output: only the machine itself can confirm it.
+  const confirmed =
+    machine !== undefined && exitCode !== 0
+      ? await confirmEnvironmentCause(machine, env.TMPDIR ?? options.cwd, options.probe)
+      : undefined;
   return {
     exitCode,
     timedOut,
@@ -201,6 +218,6 @@ async function spawnMaven(
     reportFiles: reports.files,
     results: readSurefireReports(reports.xml),
     outputTail: tail,
-    ...(machine !== undefined && exitCode !== 0 ? { environmentCause: machine } : {}),
+    ...(confirmed === undefined ? {} : { environmentCause: confirmed }),
   };
 }

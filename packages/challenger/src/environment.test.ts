@@ -13,19 +13,41 @@ import { type MavenResult, runMaven } from "./maven.js";
 import { runPit } from "./pit.js";
 import { recordingSink } from "./recording-sink.js";
 import {
+  confirmEnvironmentCause,
   ENVIRONMENT_TEXTS,
   EnvironmentError,
   environmentCause,
   errorEnvironmentCause,
   javaToolOptions,
+  type MachineProbe,
+  MIN_FREE_MEMORY_BYTES,
+  machineProbe,
+  PROBE_FILE_BYTES,
   pidAlive,
   sweepStaleRunDirs,
   withRunDir,
 } from "./run-dir.js";
 import { readSurefireReports } from "./surefire.js";
-import { copyFixture, fakeRunner, recordedXml, scratch } from "./test-support/fixture.js";
+import {
+  applyPatch,
+  copyFixture,
+  fakeRunner,
+  recordedXml,
+  scratch,
+} from "./test-support/fixture.js";
 
 const { emit } = recordingSink();
+
+/** A machine that is out of memory and of the disk space `text` names. */
+const brokenFor = (text: string): MachineProbe => ({
+  writeProbe: async () => {
+    const code = text === "Disk quota exceeded" ? "EDQUOT" : "ENOSPC";
+    throw Object.assign(new Error("write failed"), { code });
+  },
+  freeMemory: () => 0,
+});
+/** A machine with room for everything. */
+const fine: MachineProbe = { writeProbe: async () => {}, freeMemory: () => 64 * 1024 ** 3 };
 
 async function script(dir: string, name: string, body: string): Promise<string> {
   const path = join(dir, name);
@@ -93,6 +115,109 @@ describe("environment causes", () => {
   });
 });
 
+describe("confirming a machine failure on the machine", () => {
+  it("is a normal build failure when a test prints the phrase while the disk is fine", async () => {
+    const bin = await scratch("bin");
+    const fails = await script(
+      bin,
+      "mvn-test-prints",
+      'echo "[ERROR] CalculatorTest: java.io.IOException: No space left on device"\nexit 1',
+    );
+    const failed = await runMaven({
+      cwd: await copyFixture("env-maven"),
+      args: ["test"],
+      javaHome: "/jdk",
+      timeoutMs: 20_000,
+      command: fails,
+      probe: fine,
+    });
+    expect(failed.exitCode).toBe(1);
+    expect(failed.environmentCause).toBeUndefined();
+  });
+
+  it("confirms space only by EDQUOT or ENOSPC and memory only below the limit", async () => {
+    const failing = (code: string): MachineProbe => ({
+      ...fine,
+      writeProbe: async () => {
+        throw Object.assign(new Error("w"), { code });
+      },
+    });
+    expect(await confirmEnvironmentCause("No space left on device", "/d", failing("EDQUOT"))).toBe(
+      "Disk quota exceeded",
+    );
+    expect(await confirmEnvironmentCause("Disk quota exceeded", "/d", failing("ENOSPC"))).toBe(
+      "No space left on device",
+    );
+    expect(
+      await confirmEnvironmentCause("Disk quota exceeded", "/d", failing("EACCES")),
+    ).toBeUndefined();
+    expect(await confirmEnvironmentCause("No space left on device", "/d", fine)).toBeUndefined();
+    const memory = (free: number): MachineProbe => ({ ...fine, freeMemory: () => free });
+    expect(
+      await confirmEnvironmentCause("Cannot allocate memory", "/d", memory(MIN_FREE_MEMORY_BYTES)),
+    ).toBeUndefined();
+    expect(
+      await confirmEnvironmentCause(
+        "Cannot allocate memory",
+        "/d",
+        memory(MIN_FREE_MEMORY_BYTES - 1),
+      ),
+    ).toBe("Cannot allocate memory");
+  });
+
+  it("writes a 1 MiB probe file in the given directory and removes it", async () => {
+    const dir = await scratch("probe");
+    const path = join(dir, "probe");
+    let size = -1;
+    await machineProbe.writeProbe(path, PROBE_FILE_BYTES);
+    await expect(stat(path)).rejects.toThrow();
+    const watching: MachineProbe = {
+      ...machineProbe,
+      writeProbe: async (p, bytes) => {
+        await machineProbe.writeProbe(p, bytes);
+        size = bytes;
+      },
+    };
+    expect(await confirmEnvironmentCause("No space left on device", dir, watching)).toBeUndefined();
+    expect(size).toBe(1024 * 1024);
+    expect(await readdir(dir)).toEqual([]);
+    expect(machineProbe.freeMemory()).toBeGreaterThan(0);
+  });
+
+  it("gives the deletion refusal, not a retry, when a test was deleted and the machine failed", async () => {
+    const results = readSurefireReports(await recordedXml());
+    const manifest = await captureManifest(await copyFixture("env-base"), {
+      emit,
+      javaHome: "/jdk8",
+      targetClassVersion: 61,
+      runner: fakeRunner(52, results),
+    });
+    const dir = await copyFixture("env-deleted");
+    await applyPatch(dir, "method-removed");
+    const sink = recordingSink();
+    const verdict = await challenge(manifest, dir, {
+      emit: sink.emit,
+      javaHome: "/jdk17",
+      runner: async (): Promise<MavenResult> => ({
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "No space left on device",
+        environmentCause: "No space left on device",
+      }),
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.ok ? [] : verdict.refusals.map((r) => r.reason)).toContain(
+      "test_method_removed",
+    );
+    expect(verdict.checks.some((c) => c.cause === "environment")).toBe(false);
+    expect(verdict.checks[0]?.status).toBe("failed");
+    expect(verdict.checks[0]?.detail).toContain("No space left on device");
+  });
+});
+
 describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
   it("is a Maven result with an environment cause, only when the build failed", async () => {
     const bin = await scratch("bin");
@@ -104,6 +229,7 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
       javaHome: "/jdk",
       timeoutMs: 20_000,
       command: fails,
+      probe: brokenFor(text),
     });
     expect(failed.environmentCause).toBe(text);
     const passes = await script(bin, "mvn-pass", `echo "${text}"\nexit 0`);
@@ -113,6 +239,7 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
       javaHome: "/jdk",
       timeoutMs: 20_000,
       command: passes,
+      probe: brokenFor(text),
     });
     expect(passed.environmentCause).toBeUndefined();
   });
@@ -128,6 +255,7 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
       timeoutMs: 20_000,
       command: fails,
       tailChars: 3,
+      probe: brokenFor(text),
     });
     expect(failed.environmentCause).toBe(text);
     expect(failed.outputTail.length).toBeLessThanOrEqual(3);
@@ -178,10 +306,30 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
     );
     await script(join(jdk, "bin"), "java", `echo "${text}" >&2\nexit 1`);
     const side = { javaHome: jdk, classpath: ["/c"] };
-    await expect(jvmHarness(jdk).list(side, ["p.A"])).rejects.toMatchObject({
+    await expect(
+      jvmHarness(jdk, undefined, brokenFor(text)).list(side, ["p.A"]),
+    ).rejects.toMatchObject({
       name: "EnvironmentError",
       message: expect.stringContaining(text),
     });
+  });
+
+  it("is a plain harness failure when the target prints the text and the machine is fine", async () => {
+    const jdk = join(await scratch("jdk"), "fake jdk");
+    await mkdir(join(jdk, "bin"), { recursive: true });
+    await script(
+      join(jdk, "bin"),
+      "javac",
+      'out=""\nwhile [ $# -gt 0 ]; do [ "$1" = "-d" ] && out="$2"; shift; done\ntouch "$out/SunsetHarness.class"',
+    );
+    await script(join(jdk, "bin"), "java", `echo "${text}" >&2\nexit 1`);
+    const side = { javaHome: jdk, classpath: ["/c"] };
+    const error = await jvmHarness(jdk, undefined, fine)
+      .list(side, ["p.A"])
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(EnvironmentError);
+    expect((error as Error).message).toContain("harness list exited 1");
   });
 
   it("is a PIT not_run with cause environment", async () => {
