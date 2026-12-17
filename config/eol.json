@@ -1,0 +1,61 @@
+{
+  "source": "endoflife.date",
+  "retrieved": "2026-12-17",
+  "entries": [
+    {
+      "product": "Oracle JDK",
+      "cycle": "8",
+      "support": "premier support",
+      "endOfLife": "2022-03-31"
+    },
+    {
+      "product": "Oracle JDK",
+      "cycle": "8",
+      "support": "extended support",
+      "endOfLife": "2030-12-31"
+    },
+    {
+      "product": "Oracle JDK",
+      "cycle": "11",
+      "support": "premier support",
+      "endOfLife": "2023-09-30"
+    },
+    {
+      "product": "Oracle JDK",
+      "cycle": "11",
+      "support": "extended support",
+      "endOfLife": "2032-01-31"
+    },
+    { "product": "Eclipse Temurin", "cycle": "8", "support": "support", "endOfLife": "2032-12-31" },
+    {
+      "product": "Eclipse Temurin",
+      "cycle": "11",
+      "support": "support",
+      "endOfLife": "2032-01-31"
+    },
+    {
+      "product": "Eclipse Temurin",
+      "cycle": "17",
+      "support": "support",
+      "endOfLife": "2029-01-31"
+    },
+    { "product": "Node.js", "cycle": "18", "support": "support", "endOfLife": "2025-04-30" },
+    { "product": "Node.js", "cycle": "20", "support": "support", "endOfLife": "2026-04-30" },
+    { "product": "Node.js", "cycle": "22", "support": "support", "endOfLife": "2027-04-30" },
+    { "product": "Python", "cycle": "3.9", "support": "support", "endOfLife": "2025-10-31" },
+    { "product": "Python", "cycle": "3.10", "support": "support", "endOfLife": "2026-10-01" },
+    { "product": "Python", "cycle": "3.12", "support": "support", "endOfLife": "2028-10-31" },
+    {
+      "product": "Spring Boot",
+      "cycle": "2.7",
+      "support": "OSS support",
+      "endOfLife": "2023-06-30"
+    },
+    {
+      "product": "Spring Boot",
+      "cycle": "3.5",
+      "support": "OSS support",
+      "endOfLife": "2026-06-30"
+    }
+  ]
+}
