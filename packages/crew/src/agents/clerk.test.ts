@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readEvents } from "@sunset-shift/core";
 import { openCrew } from "@sunset-shift/core/test-support";
@@ -55,6 +55,8 @@ describe("runClerk", () => {
     const { night, base } = await nightContext();
     const bad = await runClerk({ ...base, rephrase: async () => "All good, 99 merged." });
     expect(bad.summary.source).toBe("template");
+    // A saved report is reused; a damaged one is ignored, so the second run renders afresh.
+    writeFileSync(join(night.runDir, "report.saved.json"), "{");
     const good = await runClerk({ ...base, rephrase: async (line) => `Morning. ${line}` });
     expect(good.summary.source).toBe("model");
     const kinds = readEvents(night.runDir).map((e) => e.kind);
@@ -86,6 +88,57 @@ describe("runClerk", () => {
       expect(first.email?.status).toBe("sent");
       expect(second.email).toMatchObject({ status: "sent", source: "ledger" });
       expect(sent).toHaveLength(1);
+    } finally {
+      crew.close();
+    }
+  });
+
+  it("reuses the first report and sends one email after a restart", async () => {
+    const { night, base } = await nightContext();
+    const crew = openCrew(night.stateDir, night.runDir, EPOCH);
+    const sent: Mail[] = [];
+    const email = {
+      crew,
+      transport: {
+        async send(mail: Mail) {
+          sent.push(mail);
+        },
+      },
+    };
+    let calls = 0;
+    const changing = {
+      async evaluate() {
+        calls += 1;
+        return { eval_results: [{ output: calls % 2 === 0 ? 0.5 : 0.9 }] };
+      },
+    };
+    let phrases = 0;
+    const rephrase = async (line: string) => {
+      phrases += 1;
+      return `Take ${phrases}. ${line}`;
+    };
+    try {
+      const env = {
+        SMTP_HOST: "h",
+        SMTP_PORT: "25",
+        SMTP_FROM: "a@example.org",
+        SMTP_TO: "b@example.org",
+      };
+      const first = await runClerk({ ...base, env, evalClient: changing, rephrase, email });
+      const html = readFileSync(first.html, "utf8");
+      const callsAfterFirst = calls;
+      expect(callsAfterFirst).toBeGreaterThan(0);
+      const second = await runClerk({ ...base, env, evalClient: changing, rephrase, email });
+      expect(phrases).toBe(1);
+      expect(calls).toBe(callsAfterFirst);
+      expect(second.summary).toEqual(first.summary);
+      expect(readFileSync(second.html, "utf8")).toBe(html);
+      expect(second.email).toMatchObject({ status: "sent", source: "ledger" });
+      expect(sent).toHaveLength(1);
+      expect(readEvents(night.runDir).map((e) => e.kind)).toContain("clerk.report_reused");
+      writeFileSync(join(night.runDir, "report.saved.json"), "{");
+      await runClerk({ ...base, env, evalClient: changing, rephrase });
+      expect(phrases).toBe(2);
     } finally {
       crew.close();
     }

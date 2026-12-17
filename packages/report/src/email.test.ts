@@ -173,7 +173,7 @@ describe("sendReport", () => {
     }
   });
 
-  it("sends once however often it is called, and again for a changed report", async () => {
+  it("sends once however often it is called, and not again for a changed report", async () => {
     const night = makeNight();
     const crew = openCrew(night.stateDir, night.runDir, EPOCH);
     const { transport, sent } = counting();
@@ -185,7 +185,7 @@ describe("sendReport", () => {
       expect(sent).toHaveLength(1);
       expect(sent[0]).toMatchObject({ from: "crew@example.org", to: "me@example.org" });
       await sendReport(crew, { ...report, hash: "h2" }, { env, transport });
-      expect(sent).toHaveLength(2);
+      expect(sent).toHaveLength(1);
     } finally {
       crew.close();
     }

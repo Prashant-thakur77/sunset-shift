@@ -1,6 +1,6 @@
 /**
  * The sunrise email. Sent over SMTP with STARTTLS required, through `effect()` so a restart never
- * sends a second mail: the key is the epoch and the report hash. SMTP cannot be asked whether a mail
+ * sends a second mail: the key is the epoch alone; the report hash is kept as data in the record. SMTP cannot be asked whether a mail
  * was accepted, so the trace `reconcile` reads is `email-sent.jsonl` in the run directory, written
  * the moment the server accepts the mail. A kill between that acceptance and that line is the one
  * window left, and it is recorded in `docs/deviations.md`.
@@ -271,7 +271,8 @@ export async function sendReport(
   const key = effectKey({
     repo: "report",
     module: mail.epoch,
-    patchHash: mail.hash,
+    // One sunrise mail per epoch. The report changes between runs, so its hash is data, not key.
+    patchHash: "sunrise",
     action: "send_email",
   });
   const messageId = `<${key.slice(0, 40)}@sunset-shift.local>`;
@@ -281,7 +282,11 @@ export async function sendReport(
     action: "send_email",
     reconcile: async () => {
       const row = readJsonLines(sentFile).find((r) => r.key === key);
-      return row === undefined ? undefined : { messageId };
+      if (row === undefined) return undefined;
+      return {
+        messageId,
+        reportHash: typeof row.reportHash === "string" ? row.reportHash : mail.hash,
+      };
     },
     act: async () => {
       await transport.send({
@@ -292,9 +297,14 @@ export async function sendReport(
         html: mail.html,
         messageId,
       });
-      appendJsonLine(sentFile, { ts: new Date().toISOString(), key, messageId });
+      appendJsonLine(sentFile, {
+        ts: new Date().toISOString(),
+        key,
+        messageId,
+        reportHash: mail.hash,
+      });
       options.onSent?.();
-      return { messageId };
+      return { messageId, reportHash: mail.hash };
     },
   });
   return { status: "sent", source: outcome.source, messageId };

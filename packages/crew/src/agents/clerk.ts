@@ -3,7 +3,7 @@
  * `report.chat.txt` in `runs/<epoch>/`, each through a temporary file and a rename. Every step and
  * every failure emits a `CrewEvent`. Chat delivery is task 018; the email goes through `effect()`.
  */
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   appendEvent,
@@ -18,6 +18,7 @@ import {
   collectFacts,
   type EmailOutcome,
   type EvalClient,
+  type EvalResult,
   type MailTransport,
   type NightFacts,
   type RenderedReport,
@@ -59,6 +60,33 @@ function writeAtomic(path: string, contents: string): void {
   renameSync(temporary, path);
 }
 
+/** The first rendered report of an epoch, kept so a restart reuses it. */
+interface SavedReport {
+  rendered: RenderedReport;
+  facts: NightFacts;
+  summary: SummaryChoice;
+  evals: readonly EvalResult[];
+}
+
+const SAVED_FILE = "report.saved.json";
+
+/** Reads the saved report; a missing or damaged file means there is none. */
+function readSaved(path: string): SavedReport | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null) return undefined;
+  const { rendered, facts, summary, evals } = value as Partial<SavedReport>;
+  const strings = [rendered?.html, rendered?.text, rendered?.chat, rendered?.hash];
+  if (!strings.every((s) => typeof s === "string")) return undefined;
+  if (typeof facts !== "object" || facts === null) return undefined;
+  if (typeof summary?.line !== "string" || !Array.isArray(evals)) return undefined;
+  return value as SavedReport;
+}
+
 export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
   const dir = join(ctx.runsRoot, ctx.epoch);
   const emit = (event: CrewEvent) => appendEvent(dir, event, ctx.env);
@@ -80,21 +108,30 @@ export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
       ...(ctx.capUsd === undefined ? {} : { capUsd: ctx.capUsd }),
       ...(ctx.approvals === undefined ? {} : { approvals: ctx.approvals }),
     };
-    const base = collectFacts(ctx.epoch, sources);
-    step("clerk.facts_collected");
-    const evals = await runEvals(base, {
-      epoch: ctx.epoch,
-      emit,
-      ...(ctx.env === undefined ? {} : { env: ctx.env }),
-      ...(ctx.evalClient === undefined ? {} : { client: ctx.evalClient }),
-    });
-    const facts = collectFacts(ctx.epoch, { ...sources, evals });
-    const summary = await chooseSummary(facts, ctx.rephrase);
-    step(summary.rejected === undefined ? "clerk.summary_chosen" : "clerk.summary_rejected", {
-      source: summary.source,
-      ...(summary.rejected === undefined ? {} : { reason: summary.rejected }),
-    });
-    const rendered: RenderedReport = renderAll(facts, summary.line);
+    const savedPath = join(dir, SAVED_FILE);
+    let saved = readSaved(savedPath);
+    if (saved === undefined) {
+      const base = collectFacts(ctx.epoch, sources);
+      step("clerk.facts_collected");
+      const evals = await runEvals(base, {
+        epoch: ctx.epoch,
+        emit,
+        ...(ctx.env === undefined ? {} : { env: ctx.env }),
+        ...(ctx.evalClient === undefined ? {} : { client: ctx.evalClient }),
+      });
+      const facts = collectFacts(ctx.epoch, { ...sources, evals });
+      const chosen = await chooseSummary(facts, ctx.rephrase);
+      step(chosen.rejected === undefined ? "clerk.summary_chosen" : "clerk.summary_rejected", {
+        source: chosen.source,
+        ...(chosen.rejected === undefined ? {} : { reason: chosen.rejected }),
+      });
+      saved = { rendered: renderAll(facts, chosen.line), facts, summary: chosen, evals };
+      // Saved before the three files, so a restart finds the first report whatever was written.
+      writeAtomic(savedPath, JSON.stringify(saved));
+    } else {
+      step("clerk.report_reused", { hash: saved.rendered.hash });
+    }
+    const { rendered, facts, summary } = saved;
     const paths = {
       html: join(dir, "report.html"),
       text: join(dir, "report.txt"),
