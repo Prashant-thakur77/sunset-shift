@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { compareCodeUnits } from "../packages/core/src/compare.js";
 
 export const JOURNAL_WARNING = "OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT";
 
@@ -19,12 +20,6 @@ async function listFiles(dir: string): Promise<string[]> {
     else if (entry.isFile()) files.push(full);
   }
   return files.sort(compareCodeUnits);
-}
-
-/** Orders strings by UTF-16 code unit, independent of the locale. */
-export function compareCodeUnits(a: string, b: string): number {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
 }
 
 /** Files under `dir` that contain the journal warning. A missing directory has none. */

@@ -1,7 +1,7 @@
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { sunsetHome } from "@sunset-shift/core";
+import { compareCodeUnits, sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { readBuildSettings } from "./build-settings.js";
 import { scanClassVersions } from "./class-version.js";
@@ -64,6 +64,16 @@ describe("runMaven", () => {
     });
   });
 
+  it("deletes old class files in every module target directory before the build", async () => {
+    const dir = await copyFixture("maven");
+    await mkdir(join(dir, "sub/target/classes"), { recursive: true });
+    await writeFile(join(dir, "sub/target/classes/Old.class"), classBytes(52));
+    const command = await fakeMvn(await scratch("bin"));
+    await runMaven({ cwd: dir, args: ["test"], javaHome: "/jdk", timeoutMs: 20_000, command });
+    const scan = await scanClassVersions(dir);
+    expect(scan.map((c) => c.file)).not.toContain("sub/target/classes/Old.class");
+  });
+
   it("passes only an allow list of environment variables, with its own HOME and TMPDIR", async () => {
     const secrets = {
       SONAR_TOKEN: "sonar-secret-1",
@@ -94,7 +104,7 @@ fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
         env: Record<string, string>;
         home: string[];
       };
-      expect(Object.keys(seen.env).sort()).toEqual([
+      expect(Object.keys(seen.env).sort(compareCodeUnits)).toEqual([
         "HOME",
         "JAVA_HOME",
         "LANG",

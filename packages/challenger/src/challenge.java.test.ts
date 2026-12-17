@@ -3,7 +3,7 @@
  * `scripts/prime-maven.sh`. Maven runs offline. Fixture paths contain spaces.
  */
 import { join } from "node:path";
-import { sunsetPath, type Verdict } from "@sunset-shift/core";
+import { compareCodeUnits, sunsetPath, type Verdict } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { challenge } from "./challenge.js";
 import { captureManifest, loadManifest, lockManifest, type Manifest } from "./manifest.js";
@@ -17,7 +17,7 @@ const env = (name: string): string => {
 };
 const maven = { localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
 const reasons = (v: Verdict): string[] =>
-  v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort();
+  v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort(compareCodeUnits);
 
 let manifest: Manifest;
 

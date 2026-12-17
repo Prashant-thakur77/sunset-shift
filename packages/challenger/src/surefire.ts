@@ -70,7 +70,10 @@ export type TestResults = Record<string, TestOutcome>;
 
 /** `adds(int)[2]` and `adds()` both become `adds`. */
 export function methodName(name: string): string {
-  return name.replace(/[([].*$/s, "").trim();
+  const paren = name.indexOf("(");
+  const bracket = name.indexOf("[");
+  const cut = paren === -1 ? bracket : bracket === -1 ? paren : Math.min(paren, bracket);
+  return (cut === -1 ? name : name.slice(0, cut)).trim();
 }
 
 export function readSurefireXml(xml: string, into: TestResults = {}): TestResults {

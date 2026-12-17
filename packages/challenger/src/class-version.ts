@@ -4,6 +4,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
+import { compareCodeUnits } from "@sunset-shift/core";
 import { sha256, toPosix } from "./inventory.js";
 
 export const JAVA_MAJOR: Readonly<Record<number, number>> = { 8: 52, 11: 55, 17: 61, 21: 65 };
@@ -73,8 +74,8 @@ export async function scanClasses(root: string): Promise<ClassScan> {
     classes.push({ file, major });
   }
   return {
-    classes: classes.sort((a, b) => a.file.localeCompare(b.file)),
-    sourceClasses: [...source.keys()].sort(),
+    classes: classes.sort((a, b) => compareCodeUnits(a.file, b.file)),
+    sourceClasses: [...source.keys()].sort(compareCodeUnits),
   };
 }
 

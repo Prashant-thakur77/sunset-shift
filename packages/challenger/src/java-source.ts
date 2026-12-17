@@ -80,7 +80,26 @@ function lineAt(source: string, offset: number): number {
   return line;
 }
 
-const GAP = /^(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*$/;
+/** True when `text` holds only whitespace and comments. Single linear scan, no backtracking. */
+export function isGap(text: string): boolean {
+  let i = 0;
+  while (i < text.length) {
+    if (/\s/.test(text.charAt(i))) {
+      i++;
+    } else if (text.startsWith("//", i)) {
+      const end = text.indexOf("\n", i);
+      if (end === -1) return true;
+      i = end + 1;
+    } else if (text.startsWith("/*", i)) {
+      const end = text.indexOf("*/", i + 2);
+      if (end === -1) return false;
+      i = end + 2;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
 
 /** Parses `source` completely or throws `JavaParseError`. Returns tokens in source order. */
 export function tokenize(source: string, parser: (text: string) => unknown = javaParse): Token[] {
@@ -113,7 +132,7 @@ export function tokenize(source: string, parser: (text: string) => unknown = jav
         lineAt(source, t.startOffset),
       );
     }
-    if (!GAP.test(source.slice(cursor, t.startOffset))) {
+    if (!isGap(source.slice(cursor, t.startOffset))) {
       throw new JavaParseError(
         "not parsed completely: text outside the syntax tree",
         lineAt(source, cursor),
@@ -127,7 +146,7 @@ export function tokenize(source: string, parser: (text: string) => unknown = jav
     });
     cursor = t.startOffset + t.image.length;
   }
-  if (!GAP.test(source.slice(cursor))) {
+  if (!isGap(source.slice(cursor))) {
     throw new JavaParseError(
       "not parsed completely: text after the syntax tree",
       lineAt(source, cursor),

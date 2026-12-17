@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { compareCodeUnits } from "@sunset-shift/core";
 import {
   type Annotation,
   type JavaClass,
@@ -350,7 +351,7 @@ export async function buildInventory(
   const inventory: Inventory = { files: [], methods: [], errors: [] };
   const paths: string[] = [];
   for (const root of testRoots) await walk(join(moduleDir, root), paths);
-  paths.sort();
+  paths.sort(compareCodeUnits);
   for (const full of paths) {
     const path = toPosix(relative(moduleDir, full));
     const bytes = await readFile(full);

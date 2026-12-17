@@ -8,6 +8,7 @@
  */
 import { readFile, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { compareCodeUnits } from "@sunset-shift/core";
 import { sha256, toPosix } from "./inventory.js";
 import { asArray, parseXml, type XmlNode, type XmlValue } from "./surefire.js";
 
@@ -233,7 +234,7 @@ export async function readBuildSettings(
     const suffix = profile === undefined ? "" : ` (profile ${profile})`;
     const addList = (name: string, value: string) => {
       const key = `${rel}:${name}${suffix}`;
-      settings.lists[key] = [...(settings.lists[key] ?? []), value].sort();
+      settings.lists[key] = [...(settings.lists[key] ?? []), value].sort(compareCodeUnits);
     };
     const addFlag = (setting: string, value: string, needle: string) => {
       settings.flags.push({
@@ -355,8 +356,8 @@ export async function readBuildSettings(
     if (content !== undefined) settings.files[relPath(path)] = sha256(content);
   }
   settings.files = Object.fromEntries(
-    Object.entries(settings.files).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    Object.entries(settings.files).sort(([a], [b]) => compareCodeUnits(a, b)),
   );
-  settings.modules = [...new Set(settings.modules)].sort();
+  settings.modules = [...new Set(settings.modules)].sort(compareCodeUnits);
   return settings;
 }

@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Verdict } from "@sunset-shift/core";
+import { compareCodeUnits, type Verdict } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { challenge, evaluate, javaHomeFor } from "./challenge.js";
 import { captureManifest, type Manifest } from "./manifest.js";
@@ -18,7 +18,7 @@ let baseline: TestResults;
 let manifest: Manifest;
 
 const reasons = (v: Verdict): string[] =>
-  v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort();
+  v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort(compareCodeUnits);
 const clone = (r: TestResults): TestResults => JSON.parse(JSON.stringify(r)) as TestResults;
 
 function afterResults(name: string): TestResults {

@@ -4,6 +4,7 @@
  * not match the content.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { compareCodeUnits } from "@sunset-shift/core";
 import { type BuildSettings, hidesAllTests, readBuildSettings } from "./build-settings.js";
 import { scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
@@ -50,7 +51,7 @@ export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   const entries = Object.entries(value as Record<string, unknown>)
     .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(([a], [b]) => compareCodeUnits(a, b));
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
 }
 
@@ -92,7 +93,7 @@ export async function captureManifest(
   const failingBefore = Object.entries(run.results)
     .filter(([, o]) => o.failed > 0)
     .map(([id]) => id)
-    .sort();
+    .sort(compareCodeUnits);
   if (totals.executed === 0) throw new Error("cannot capture: no test ran on the old JDK");
   if (run.exitCode !== 0 && failingBefore.length === 0) {
     throw new Error(

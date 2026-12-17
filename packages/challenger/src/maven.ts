@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
-import { sunsetPath } from "@sunset-shift/core";
+import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
@@ -61,8 +61,8 @@ export async function collectReports(
 ): Promise<{ files: string[]; xml: string[] }> {
   const files: string[] = [];
   const xml: string[] = [];
-  for (const dir of (await findReportDirs(root)).sort()) {
-    for (const name of (await readdir(dir)).sort()) {
+  for (const dir of (await findReportDirs(root)).sort(compareCodeUnits)) {
+    for (const name of (await readdir(dir)).sort(compareCodeUnits)) {
       if (!/^TEST-.*\.xml$/.test(name)) continue;
       const full = join(dir, name);
       if ((await stat(full)).mtimeMs + 2000 < since) continue;
@@ -73,11 +73,32 @@ export async function collectReports(
   return { files, xml };
 }
 
+/** Every `target` directory below `root` (root and sub-modules), not descending into one. */
+export async function findTargetDirs(
+  root: string,
+  out: string[] = [],
+  dir = root,
+): Promise<string[]> {
+  let entries: import("node:fs").Dirent[];
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || SKIP.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.name === "target") out.push(full);
+    else await findTargetDirs(root, out, full);
+  }
+  return out;
+}
+
 export const runMaven: MavenRunner = async (options) => {
-  // Stale reports or class files from an earlier build must never count.
-  for (const dir of await findReportDirs(options.cwd))
+  // Stale reports or class files from an earlier build, in any module, must never count. This
+  // removes local build output only, not a write to a remote, so it does not go through effect().
+  for (const dir of await findTargetDirs(options.cwd))
     await rm(dir, { recursive: true, force: true });
-  await rm(join(options.cwd, "target"), { recursive: true, force: true });
   const localRepo = options.localRepo ?? sunsetPath(["m2"]);
   const args = [
     "-B",

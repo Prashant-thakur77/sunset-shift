@@ -2,7 +2,7 @@
  * The frozen oracle. `challenge` gathers what the migrated worktree does and `evaluate` compares it
  * with the locked manifest. Every refusal is returned, not just the first. No model decides.
  */
-import type { Refusal, Verdict } from "@sunset-shift/core";
+import { compareCodeUnits, type Refusal, type Verdict } from "@sunset-shift/core";
 import {
   argLineChange,
   type BuildSettings,
@@ -162,7 +162,7 @@ function settingsRefusals(
     });
   }
   const keys = new Set([...Object.keys(manifest.settings.lists), ...Object.keys(now.lists)]);
-  for (const key of [...keys].sort()) {
+  for (const key of [...keys].sort(compareCodeUnits)) {
     const before = manifest.settings.lists[key] ?? [];
     const after = now.lists[key] ?? [];
     if (JSON.stringify(before) === JSON.stringify(after)) continue;
@@ -225,7 +225,7 @@ function buildRefusals(
   let dropped = 0;
   let regressions = 0;
   for (const [id, before] of Object.entries(manifest.results).sort(([a], [b]) =>
-    a.localeCompare(b),
+    compareCodeUnits(a, b),
   )) {
     if (failing.has(id) || before.passed === 0) continue;
     const after = build.results[id] ?? { executed: 0, passed: 0, failed: 0, skipped: 0 };
