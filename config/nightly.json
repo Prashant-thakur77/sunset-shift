@@ -5,5 +5,6 @@
   "maxModulesPerNight": 20,
   "maxAttemptsPerModule": 3,
   "maxEnvironmentRetries": 2,
-  "parallelModules": 1
+  "parallelModules": 1,
+  "minLineCoverage": 0.4
 }
