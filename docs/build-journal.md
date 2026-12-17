@@ -73,3 +73,43 @@ Tirion: 5 runs, 3.81M input and 65K output tokens, $1.77.
 | Local run | A test read a log line while another process was still writing it | Fixed |
 
 Tirion: 6 runs, 6.57M input and 151K output tokens, $5.06. One more run died when the laptop ran out of memory; its cost was not recorded.
+
+## [#8](https://github.com/Prashant-thakur77/sunset-shift/pull/8) Supervised Tirion worker
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A crash between a non-final `finished` line and the settlement left the budget reservation open | Fixed. Each run has its own reservation key, and a restart settles the open one |
+| Gitar, bug | A worker that kept failing was charged its whole reservation again on every call | Fixed. A run is charged once |
+| Gitar, quality | Resetting and cleaning the worktree did not go through `effect()` | Not changed in code. Worktrees are disposable copies under `SUNSET_HOME`, not external writes; `AGENTS.md` and the review rules now say so, and the reviewer closed it |
+| Gitar, security | The fake Tirion of the tests wrote the worker's environment values to a file | Fixed. It writes the names of all variables and the values of three that are not secrets |
+| SonarQube | S4036: a program was started by name through `PATH` | Fixed. System programs are looked up only in fixed directories, never through `PATH` |
+| SonarQube | Gate passed, 91.3% coverage on new code | |
+| Real run | One task through the real Tirion: patched, exit 0, $0.085, journaled and settled | |
+
+Tirion: 5 sessions, 7.74M input and 116K output tokens, $5.22.
+
+## [#9](https://github.com/Prashant-thakur77/sunset-shift/pull/9) Scout
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | No error listener on the MCP child's stdin, so an `EPIPE` could end the process | Fixed. A dead MCP server makes that part of the report `unavailable` |
+| Gitar, edge case | A passing git failure in `keep` mode deleted a worktree that held resumable work | Fixed. The worktree is kept and the error reported |
+| Gitar, edge case | `keep` mode never replaced a worktree that git reports as broken | Fixed. A broken worktree is set aside and a new one made |
+| Own review | Module paths from POM files could leave the repository | Refused: `..`, absolute paths and links that leave it |
+| SonarQube | S8786 (slow regular expression) and S2699 (test without assertion) | Fixed |
+| SonarQube | Gate passed, 90.8% coverage on new code | |
+
+Tirion: 6 sessions, 6.39M input and 122K output tokens, $2.73.
+
+## [#11](https://github.com/Prashant-thakur77/sunset-shift/pull/11) Recipe packs and the Java 17 codemod step
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Local run | OpenRewrite skipped files ignored by the surrounding git repository, and a second run on a migrated project failed to compile on JDK 8 | Fixed. A copy gets its own `.git`; compilation is skipped only when the module is already above the step's JDK |
+| Local run | The recipe has to run on JDK 8: `javax.xml.bind` does not exist on JDK 17 | The step runs on JDK 8 and the build after it on JDK 17. Recorded in `docs/deviations.md` |
+| Negative result | The recipe leaves `InaccessibleObjectException` (reflection on `String.value`) and the removed `Pack200` | Reported as residue for the Migrator; the fixture keeps both on purpose |
+| Gitar, security | `codemod()` changed and deleted files without checking that its directory is a worktree under `SUNSET_HOME` | Fixed, with a test that a directory outside it is left untouched |
+| SonarQube | S7737: an object literal as a parameter default | Fixed |
+| SonarQube | Gate passed, 90.5% coverage on new code | |
+
+Tirion: 5 sessions, 6.96M input and 110K output tokens, $3.65.
