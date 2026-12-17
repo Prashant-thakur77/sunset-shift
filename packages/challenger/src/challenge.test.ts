@@ -66,7 +66,14 @@ describe("challenge with recorded Surefire XML", () => {
 
   it("gives exactly the expected reason for each patch case", async () => {
     const cases = await patchCases();
-    expect(Object.keys(cases)).toHaveLength(9);
+    expect(Object.keys(cases)).toHaveLength(12);
+    // The behaviour patches need a JVM (challenge.java.test.ts). Here the frozen oracle must
+    // accept them, and the behaviour checks are reported as not run, never as passed.
+    const behaviour = new Set([
+      "golden-output-changed",
+      "mutation-score-dropped",
+      "fuzz-counterexample",
+    ]);
     for (const [name, patch] of Object.entries(cases)) {
       const dir = await copyFixture(name);
       await applyPatch(dir, name);
@@ -75,7 +82,11 @@ describe("challenge with recorded Surefire XML", () => {
         javaHome: "/jdk17",
         runner: fakeRunner(major, afterResults(name)),
       });
-      expect({ name, reasons: reasons(verdict) }).toEqual({ name, reasons: patch.expect });
+      const expected = behaviour.has(name) ? [] : patch.expect;
+      expect({ name, reasons: reasons(verdict) }).toEqual({ name, reasons: expected });
+      expect(verdict.checks.filter((c) => c.name !== "frozen_oracle").map((c) => c.status)).toEqual(
+        ["not_run", "not_run", "not_run"],
+      );
       if (!verdict.ok)
         for (const r of verdict.refusals) expect(r.evidence.length).toBeGreaterThan(0);
     }
@@ -175,7 +186,7 @@ describe("review findings", () => {
       SUREFIRE,
       `${SUREFIRE}<configuration><argLine>--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</argLine></configuration>`,
     );
-    expect(await run(manifest, dir)).toEqual({ ok: true });
+    expect(await run(manifest, dir)).toMatchObject({ ok: true });
     await editPom(dir, "--enable-native-access", "-Dgroups=fast --enable-native-access");
     const v = await run(manifest, dir);
     expect(reasons(v)).toEqual(["test_count_dropped"]);
@@ -205,7 +216,7 @@ describe("review findings", () => {
       `${SUREFIRE}<configuration><testFailureIgnore>\${it.ignore.off}</testFailureIgnore></configuration>`,
     );
     await editPom(dir, "<it.ignore>true", "<it.ignore.off>false</it.ignore.off><it.ignore>true");
-    expect(await run(m, dir)).toEqual({ ok: true });
+    expect(await run(m, dir)).toMatchObject({ ok: true });
     await editPom(dir, "<it.ignore.off>false", "<it.ignore.off>true");
     const changed = await run(m, dir);
     expect(reasons(changed)).toEqual(["test_count_dropped"]);
@@ -246,7 +257,7 @@ describe("review findings", () => {
     await writeFile(join(dir, "src/main/resources/data/Old.class"), classBytes(50));
     await mkdir(join(dir, "target/classes/data"), { recursive: true });
     await writeFile(join(dir, "target/classes/data/Old.class"), classBytes(50));
-    expect(await run(m, dir)).toEqual({ ok: true });
+    expect(await run(m, dir)).toMatchObject({ ok: true });
     await writeFile(join(dir, "src/main/resources/data/New.class"), classBytes(52));
     const v = await run(m, dir);
     expect(v.ok ? [] : v.refusals).toEqual([
@@ -285,7 +296,7 @@ describe("evaluate", () => {
     const failing = clone(baseline);
     failing[id] = { executed: 1, passed: 0, failed: 1, skipped: 0 };
     const m: Manifest = { ...manifest, results: failing, failingBefore: [id] };
-    expect(evaluate(m, await observed(failing, 1))).toEqual({ ok: true });
+    expect(evaluate(m, await observed(failing, 1))).toMatchObject({ ok: true });
   });
 
   it("refuses a regression, a runtime skip, an unexplained exit and a timeout", async () => {

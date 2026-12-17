@@ -1,0 +1,232 @@
+/**
+ * Runs the check harness on a JDK with explicit limits: `-Xmx512m`, headless, UTC, en_US, UTF-8,
+ * a limit per call inside the harness and one for the process, a fresh temporary directory as
+ * working directory and HOME, and no network when `unshare --net` works on this machine.
+ */
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, rename, rm, stat, writeFile } from "node:fs/promises";
+import { delimiter, dirname, join } from "node:path";
+import { promisify } from "node:util";
+import { redact, sunsetPath } from "@sunset-shift/core";
+import { HARNESS_CLASS, HARNESS_SOURCE } from "./harness-source.js";
+import { sha256 } from "./inventory.js";
+import { buildEnv } from "./maven.js";
+import type { Value } from "./values.js";
+
+const run = promisify(execFile);
+
+export const JVM_FLAGS = [
+  "-Xmx512m",
+  "-Djava.awt.headless=true",
+  "-Duser.timezone=UTC",
+  "-Duser.language=en",
+  "-Duser.country=US",
+  "-Dfile.encoding=UTF-8",
+] as const;
+
+/** Limit of one call inside the harness. */
+export const CALL_LIMIT_MS = 5_000;
+/** Restarts after timed-out calls before the run gives up; each restart costs a JVM start. */
+export const MAX_RESTARTS = 20;
+/**
+ * Harness output: one short JSON line per call, a few thousand calls per module. 64 MiB is far
+ * above that and still bounds memory if target code prints without end.
+ */
+const HARNESS_MAX_BUFFER = 64 * 1024 * 1024;
+
+export interface EntryPoint {
+  id: string;
+  params: string[];
+}
+
+export interface Call {
+  key: string;
+  id: string;
+  args: Value[];
+}
+
+/** One call's outcome as printed by the harness. */
+export interface Outcome {
+  k: string;
+  r?: string;
+  x?: string;
+  msg?: string | null;
+  timeout?: boolean;
+  missing?: boolean;
+  error?: string;
+}
+
+export interface JvmSide {
+  javaHome: string;
+  /** Class path entries: module classes first, then its dependencies. */
+  classpath: string[];
+}
+
+export interface HarnessResult<T> {
+  rows: T[];
+  /** False when `unshare --net` was not available and the network was not cut. */
+  isolated: boolean;
+}
+
+/** Runs the harness. Injected in tests, which need no JDK. */
+export interface HarnessRunner {
+  list(side: JvmSide, classes: readonly string[]): Promise<HarnessResult<EntryPoint>>;
+  call(side: JvmSide, calls: readonly Call[]): Promise<HarnessResult<Outcome>>;
+}
+
+/** Canonical text of an outcome, the unit of comparison. */
+export function outcomeText(o: Outcome | undefined): string {
+  if (o === undefined) return "no result";
+  if (o.missing) return "method missing";
+  if (o.timeout) return "timeout";
+  if (o.error !== undefined) return `bad input: ${o.error}`;
+  if (o.x !== undefined)
+    return o.msg === undefined ? `throws ${o.x}` : `throws ${o.x}: ${JSON.stringify(o.msg)}`;
+  return `returns ${o.r ?? "?"}`;
+}
+
+let networkCut: Promise<boolean> | undefined;
+
+/** Whether `unshare --net --map-root-user` works here. Found out once per process. */
+export function canCutNetwork(): Promise<boolean> {
+  networkCut ??= run("unshare", ["--net", "--map-root-user", "true"], {
+    // A probe that starts and ends at once; 10 s and 64 KiB are generous.
+    timeout: 10_000,
+    maxBuffer: 64 * 1024,
+  }).then(
+    () => true,
+    () => false,
+  );
+  return networkCut;
+}
+
+/** Compiles the harness once on the old JDK, below `SUNSET_HOME/harness/<source hash>`. */
+export async function compileHarness(javaHome: string): Promise<string> {
+  const dir = sunsetPath(["harness", sha256(HARNESS_SOURCE).slice(0, 16)]);
+  const done = join(dir, `${HARNESS_CLASS}.class`);
+  // An empty class file is the leftover of an interrupted compile: it is compiled again.
+  if (
+    await stat(done).then(
+      (s) => s.size > 0,
+      () => false,
+    )
+  )
+    return dir;
+  await rm(dir, { recursive: true, force: true });
+  // Compile in a private directory and rename it into place, so that a parallel process never
+  // sees a half-written class file at the final path.
+  await mkdir(dirname(dir), { recursive: true });
+  const work = await mkdtemp(`${dir}.tmp-`);
+  try {
+    const source = join(work, `${HARNESS_CLASS}.java`);
+    await writeFile(source, HARNESS_SOURCE);
+    // One small file: 2 minutes and 4 MiB of compiler messages are ample.
+    await run(
+      join(javaHome, "bin", "javac"),
+      ["-source", "8", "-target", "8", "-nowarn", "-encoding", "UTF-8", "-d", work, source],
+      {
+        timeout: 120_000,
+        maxBuffer: 4 * 1024 * 1024,
+      },
+    );
+    // Another process may have won the race; its directory is identical.
+    await rename(work, dir).catch(() => undefined);
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+  return dir;
+}
+
+async function runJava(
+  side: JvmSide,
+  harnessDir: string,
+  args: string[],
+  timeoutMs: number,
+): Promise<{ stdout: string; stderr: string; code: number; isolated: boolean }> {
+  const base = sunsetPath(["harness-runs"]);
+  await mkdir(base, { recursive: true });
+  const runDir = await mkdtemp(join(base, "run-"));
+  try {
+    const env = await buildEnv(runDir, side.javaHome);
+    const java = join(side.javaHome, "bin", "java");
+    const jvmArgs = [
+      ...JVM_FLAGS,
+      `-Djava.io.tmpdir=${env.TMPDIR}`,
+      "-cp",
+      [harnessDir, ...side.classpath].join(delimiter),
+      HARNESS_CLASS,
+      ...args,
+    ];
+    const isolated = await canCutNetwork();
+    const [command, commandArgs] = isolated
+      ? ["unshare", ["--net", "--map-root-user", java, ...jvmArgs]]
+      : [java, jvmArgs];
+    try {
+      const { stdout, stderr } = await run(command, commandArgs, {
+        cwd: env.TMPDIR,
+        env,
+        timeout: timeoutMs,
+        killSignal: "SIGKILL",
+        maxBuffer: HARNESS_MAX_BUFFER,
+      });
+      return { stdout, stderr, code: 0, isolated };
+    } catch (error) {
+      const e = error as { stdout?: string; stderr?: string; code?: unknown; killed?: boolean };
+      if (e.killed) throw new Error(`harness ran past its process limit of ${timeoutMs} ms`);
+      if (typeof e.code !== "number" || typeof e.stdout !== "string") throw error;
+      return { stdout: e.stdout, stderr: e.stderr ?? "", code: e.code, isolated };
+    }
+  } finally {
+    await rm(runDir, { recursive: true, force: true });
+  }
+}
+
+/** The last 800 characters of the harness's stderr, redacted. */
+export const stderrTail = (stderr: string): string => redact(stderr.trim().slice(-800));
+
+const parseLines = <T>(stdout: string): T[] =>
+  stdout
+    .split("\n")
+    .filter((l) => l.startsWith("{"))
+    .map((l) => JSON.parse(l) as T);
+
+/** The real runner: compiles the harness on `harnessJavaHome` (the old JDK) and runs it. */
+export function jvmHarness(harnessJavaHome: string, callLimitMs = CALL_LIMIT_MS): HarnessRunner {
+  return {
+    async list(side, classes) {
+      const dir = await compileHarness(harnessJavaHome);
+      const file = join(dir, `list-${sha256(classes.join("\n")).slice(0, 16)}.txt`);
+      await writeFile(file, `${classes.join("\n")}\n`);
+      const out = await runJava(side, dir, ["list", file], 120_000);
+      if (out.code !== 0)
+        throw new Error(`harness list exited ${out.code}: ${stderrTail(out.stderr)}`);
+      return { rows: parseLines<EntryPoint>(out.stdout), isolated: out.isolated };
+    },
+    async call(side, calls) {
+      const dir = await compileHarness(harnessJavaHome);
+      const text = calls.map((c) => `${c.key}\t${c.id}\t${JSON.stringify(c.args)}`).join("\n");
+      const file = join(dir, `calls-${sha256(text).slice(0, 16)}.txt`);
+      await writeFile(file, `${text}\n`);
+      const rows: Outcome[] = [];
+      let isolated = true;
+      for (let restarts = 0; rows.length < calls.length; restarts++) {
+        if (restarts > MAX_RESTARTS)
+          throw new Error(`more than ${MAX_RESTARTS} calls ran past ${callLimitMs} ms`);
+        const left = calls.length - rows.length;
+        const out = await runJava(
+          side,
+          dir,
+          ["call", file, String(rows.length), String(callLimitMs)],
+          60_000 + left * 200 + callLimitMs * 2,
+        );
+        isolated &&= out.isolated;
+        const got = parseLines<Outcome>(out.stdout);
+        rows.push(...got);
+        if (out.code === 0) break;
+        if (out.code !== 3 || got.at(-1)?.timeout !== true)
+          throw new Error(`harness exited ${out.code}: ${stderrTail(out.stderr)}`);
+      }
+      return { rows, isolated };
+    },
+  };
+}

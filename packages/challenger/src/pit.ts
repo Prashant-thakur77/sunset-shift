@@ -1,0 +1,262 @@
+/**
+ * PIT mutation score per module, before and after, with the same mutators and target classes.
+ * PIT 1.17.4 is the last release that runs on Java 8, so both sides use it. Releases before 1.18.1
+ * break on paths with spaces, so PIT runs in a work copy below `SUNSET_HOME/pit/`; when
+ * `SUNSET_HOME` itself has a space the check is `not_run`. It is never shown as passed then.
+ */
+import { execFile } from "node:child_process";
+import { access, readdir, readFile } from "node:fs/promises";
+import { basename, delimiter, join } from "node:path";
+import { promisify } from "node:util";
+import { type Check, compareCodeUnits, type Refusal, redact, sunsetHome } from "@sunset-shift/core";
+import { JVM_FLAGS } from "./jvm.js";
+import { asArray, attr, parseXml, type XmlValue } from "./surefire.js";
+import type { WorkCopy } from "./workcopy.js";
+
+const run = promisify(execFile);
+
+export const PIT_VERSION = "1.17.4";
+export const PIT_JUNIT5_PLUGIN_VERSION = "1.2.3";
+export const COMMONS_TEXT_VERSION = "1.12.0";
+export const COMMONS_LANG3_VERSION = "3.14.0";
+/** Jars before the plugin that stay off the module's PIT class path: PIT jars and libraries. */
+const PIT_OWN_JARS = 5;
+export const PIT_MUTATORS = "DEFAULTS";
+/**
+ * Old and new compilers emit slightly different byte code (string concatenation, switch, lambdas),
+ * so the same source gives slightly different mutant sets. A drop of up to 2 percentage points is
+ * that noise; anything larger is a weaker test suite.
+ */
+export const SCORE_TOLERANCE_POINTS = 2;
+/** A PIT run of one module; 30 minutes is far above a leaf module's run. */
+const PIT_TIMEOUT_MS = 30 * 60_000;
+/** PIT logs progress per mutant; 16 MiB keeps the tail of a large module's log. */
+const PIT_MAX_BUFFER = 16 * 1024 * 1024;
+
+export type MutationCounts = Record<string, Record<string, { killed: number; total: number }>>;
+
+export type PitBaseline =
+  | { status: "ran"; targetClasses: string[]; mutators: string; counts: MutationCounts }
+  | { status: "not_run"; reason: string };
+
+const KILLED = new Set(["KILLED", "TIMED_OUT", "MEMORY_ERROR"]);
+const COUNTED = new Set([...KILLED, "SURVIVED", "NO_COVERAGE"]);
+
+const text = (node: XmlValue | undefined, name: string): string => {
+  if (node === undefined || typeof node === "string" || Array.isArray(node)) return "";
+  const v = node[name];
+  return typeof v === "string" ? v : "";
+};
+
+/** Killed and total per mutated class and mutator. TIMED_OUT counts as killed, NO_COVERAGE not. */
+export function parseMutations(xml: string): MutationCounts {
+  const root = parseXml(xml).mutations;
+  const counts: MutationCounts = {};
+  const list =
+    root === undefined || typeof root === "string" || Array.isArray(root)
+      ? []
+      : asArray(root.mutation);
+  for (const m of list) {
+    const status = attr(m, "status") ?? "";
+    if (!COUNTED.has(status)) continue;
+    const cls = text(m, "mutatedClass");
+    const mutator = text(m, "mutator");
+    const byMutator = counts[cls] ?? {};
+    counts[cls] = byMutator;
+    const entry = byMutator[mutator] ?? { killed: 0, total: 0 };
+    byMutator[mutator] = entry;
+    entry.total++;
+    if (KILLED.has(status)) entry.killed++;
+  }
+  return counts;
+}
+
+const topLevel = (cls: string): string => cls.split("$")[0] ?? cls;
+
+/** Killed and total over classes of `targets` and the given mutators. */
+export function score(
+  counts: MutationCounts,
+  targets: readonly string[],
+  mutators: ReadonlySet<string>,
+): { killed: number; total: number } {
+  const wanted = new Set(targets);
+  let killed = 0;
+  let total = 0;
+  for (const [cls, byMutator] of Object.entries(counts)) {
+    if (!wanted.has(topLevel(cls))) continue;
+    for (const [mutator, c] of Object.entries(byMutator)) {
+      if (!mutators.has(mutator)) continue;
+      killed += c.killed;
+      total += c.total;
+    }
+  }
+  return { killed, total };
+}
+
+const percent = (s: { killed: number; total: number }): number =>
+  s.total === 0 ? 100 : (100 * s.killed) / s.total;
+
+export function comparePit(
+  before: PitBaseline | undefined,
+  after: PitBaseline,
+): { check: Check; refusals: Refusal[] } {
+  if (before === undefined || before.status === "not_run")
+    return {
+      check: {
+        name: "pit",
+        status: "not_run",
+        detail: `no PIT score of the old build: ${before?.reason ?? "not recorded"}`,
+      },
+      refusals: [],
+    };
+  if (after.status === "not_run")
+    return { check: { name: "pit", status: "not_run", detail: after.reason }, refusals: [] };
+  const mutators = new Set(Object.values(before.counts).flatMap((m) => Object.keys(m)));
+  const was = score(before.counts, before.targetClasses, mutators);
+  const now = score(after.counts, before.targetClasses, mutators);
+  const raw = `killed ${now.killed} of ${now.total} (${percent(now).toFixed(1)}%), was ${was.killed} of ${was.total} (${percent(was).toFixed(1)}%), mutators ${before.mutators}, classes ${before.targetClasses.join(", ")}`;
+  if (percent(now) + SCORE_TOLERANCE_POINTS < percent(was))
+    return {
+      check: { name: "pit", status: "failed", detail: raw },
+      refusals: [{ reason: "mutation_score_dropped", evidence: raw }],
+    };
+  return { check: { name: "pit", status: "passed", detail: raw }, refusals: [] };
+}
+
+const jar = (repo: string, group: string, artifact: string, version: string): string =>
+  join(repo, ...group.split("."), artifact, version, `${artifact}-${version}.jar`);
+
+/** The JARs PIT needs from the local repository, given the module's test class path. */
+export function pitJars(repo: string, dependencies: readonly string[]): string[] {
+  const jars = ["pitest", "pitest-entry", "pitest-command-line"].map((a) =>
+    jar(repo, "org.pitest", a, PIT_VERSION),
+  );
+  // PIT's own dependencies (pitest-entry needs commons-text, which needs commons-lang3), in the
+  // versions their POMs name; they come after the three PIT jars and before the plugin.
+  jars.push(
+    jar(repo, "org.apache.commons", "commons-text", COMMONS_TEXT_VERSION),
+    jar(repo, "org.apache.commons", "commons-lang3", COMMONS_LANG3_VERSION),
+  );
+  jars.push(jar(repo, "org.pitest", "pitest-junit5-plugin", PIT_JUNIT5_PLUGIN_VERSION));
+  const names = dependencies.map((d) => basename(d));
+  if (!names.some((n) => n.startsWith("junit-platform-launcher-"))) {
+    const engine = names.find((n) => n.startsWith("junit-platform-engine-"));
+    const version = engine?.slice("junit-platform-engine-".length, -".jar".length);
+    if (version) jars.push(jar(repo, "org.junit.platform", "junit-platform-launcher", version));
+  }
+  return jars;
+}
+
+/** Top-level classes of the module's main output, the PIT target classes. */
+export async function topLevelClasses(classesDir: string): Promise<string[]> {
+  const out = new Set<string>();
+  const visit = async (dir: string, prefix: string): Promise<void> => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) await visit(join(dir, e.name), `${prefix}${e.name}.`);
+      else if (
+        e.name.endsWith(".class") &&
+        e.name !== "module-info.class" &&
+        e.name !== "package-info.class"
+      )
+        out.add(prefix + topLevel(e.name.slice(0, -".class".length)));
+    }
+  };
+  await visit(classesDir, "");
+  return [...out].sort(compareCodeUnits);
+}
+
+export interface PitOptions {
+  javaHome: string;
+  localRepo: string;
+  /** Default: the top-level classes of the work copy. */
+  targetClasses?: readonly string[];
+  /** False when the module's tests did not all pass on this JDK. */
+  suiteGreen: boolean;
+  home?: string;
+}
+
+/** Runs PIT in the work copy. Every reason it cannot run becomes a `not_run` baseline. */
+export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBaseline> {
+  const home = options.home ?? sunsetHome();
+  if (home.includes(" "))
+    return {
+      status: "not_run",
+      reason: "SUNSET_HOME contains a space and PIT 1.17.4 breaks on paths with spaces",
+    };
+  if (!options.suiteGreen)
+    return {
+      status: "not_run",
+      reason: "PIT needs a green suite and not every frozen test passes on the old JDK",
+    };
+  const jars = pitJars(options.localRepo, copy.dependencies);
+  for (const j of jars) {
+    if (
+      !(await access(j).then(
+        () => true,
+        () => false,
+      ))
+    )
+      return {
+        status: "not_run",
+        reason: `${basename(j)} is not in the local Maven repository; run scripts/prime-maven.sh`,
+      };
+  }
+  const targetClasses = options.targetClasses ?? (await topLevelClasses(copy.classesDir));
+  if (targetClasses.length === 0)
+    return { status: "not_run", reason: "the module has no classes to mutate" };
+  const classPath = [copy.testClassesDir, copy.classesDir, ...copy.dependencies];
+  const reportDir = join(copy.dir, "pit-reports");
+  const args = [
+    ...JVM_FLAGS,
+    "-cp",
+    [...jars, ...classPath].join(delimiter),
+    "org.pitest.mutationtest.commandline.MutationCoverageReport",
+    "--reportDir",
+    reportDir,
+    "--targetClasses",
+    targetClasses.map((c) => `${c}*`).join(","),
+    "--sourceDirs",
+    join(copy.dir, "src", "main", "java"),
+    "--classPath",
+    [...classPath, ...jars.slice(PIT_OWN_JARS)].join(","),
+    "--mutators",
+    PIT_MUTATORS,
+    "--outputFormats",
+    "XML",
+    "--timestampedReports=false",
+    "--threads",
+    "1",
+    "--jvmArgs",
+    JVM_FLAGS.join(","),
+  ];
+  try {
+    await run(join(options.javaHome, "bin", "java"), args, {
+      cwd: copy.dir,
+      env: {
+        PATH: process.env.PATH ?? "",
+        HOME: copy.dir,
+        JAVA_HOME: options.javaHome,
+        TZ: "UTC",
+        LC_ALL: "C.UTF-8",
+      },
+      timeout: PIT_TIMEOUT_MS,
+      killSignal: "SIGKILL",
+      maxBuffer: PIT_MAX_BUFFER,
+    });
+  } catch (error) {
+    const e = error as { stdout?: string; stderr?: string; killed?: boolean };
+    const tail = `${e.stdout ?? ""}${e.stderr ?? ""}`.slice(-600);
+    return {
+      status: "not_run",
+      reason: e.killed ? `PIT ran past ${PIT_TIMEOUT_MS} ms` : `PIT failed: ${redact(tail)}`,
+    };
+  }
+  const xml = await readFile(join(reportDir, "mutations.xml"), "utf8").catch(() => undefined);
+  if (xml === undefined) return { status: "not_run", reason: "PIT wrote no mutations.xml" };
+  return {
+    status: "ran",
+    targetClasses: [...targetClasses],
+    mutators: PIT_MUTATORS,
+    counts: parseMutations(xml),
+  };
+}

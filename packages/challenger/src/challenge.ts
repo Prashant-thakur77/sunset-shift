@@ -2,7 +2,14 @@
  * The frozen oracle. `challenge` gathers what the migrated worktree does and `evaluate` compares it
  * with the locked manifest. Every refusal is returned, not just the first. No model decides.
  */
-import { compareCodeUnits, type Refusal, type Verdict } from "@sunset-shift/core";
+import {
+  type Check,
+  compareCodeUnits,
+  type Refusal,
+  redact,
+  type Verdict,
+} from "@sunset-shift/core";
+import { challengeBehaviour, type EventSink, notRun } from "./behaviour.js";
 import {
   argLineChange,
   type BuildSettings,
@@ -10,7 +17,9 @@ import {
   type SettingHit,
 } from "./build-settings.js";
 import { type ClassVersion, scanClasses } from "./class-version.js";
+import type { ProposeInputs } from "./fuzz.js";
 import { buildInventory, type Inventory } from "./inventory.js";
+import type { HarnessRunner } from "./jvm.js";
 import type { Manifest } from "./manifest.js";
 import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
 
@@ -32,9 +41,18 @@ export interface ChallengeOptions {
   offline?: boolean;
   mavenArgs?: readonly string[];
   runner?: MavenRunner;
+  /** JDK of the old build, for the harness and the fuzz check; default from the manifest. */
+  oldJavaHome?: string;
+  /** `false` runs only the frozen oracle. */
+  behaviour?: boolean;
+  harness?: HarnessRunner;
+  /** A model may propose fuzz inputs; it never decides a result. */
+  proposeInputs?: ProposeInputs;
+  emit?: EventSink;
 }
 
 const JAVA_HOME_VARIABLE: Readonly<Record<number, string>> = {
+  52: "JAVA8_HOME",
   61: "JAVA17_HOME",
   65: "JAVA21_HOME",
 };
@@ -307,8 +325,20 @@ function classRefusals(
   return [...wrong, ...unknown];
 }
 
-/** Compares what the worktree did with the manifest. Pure. */
-export function evaluate(manifest: Manifest, observed: Observed): Verdict {
+export interface BehaviourResult {
+  checks: Check[];
+  refusals: Refusal[];
+}
+
+/**
+ * Compares what the worktree did with the manifest. Pure. The behaviour checks count only when
+ * the frozen oracle passed; otherwise they are `not_run` with that reason.
+ */
+export function evaluate(
+  manifest: Manifest,
+  observed: Observed,
+  behaviour?: BehaviourResult,
+): Verdict {
   const explained = new Set<string>();
   const refusals: Refusal[] = [];
   if (manifest.totals.passed === 0) {
@@ -322,7 +352,24 @@ export function evaluate(manifest: Manifest, observed: Observed): Verdict {
   refusals.push(...settings.refusals);
   refusals.push(...buildRefusals(manifest, observed.build, explained, settings.hidden));
   refusals.push(...classRefusals(manifest, observed.classes, observed.sourceClasses));
-  return refusals.length === 0 ? { ok: true } : { ok: false, refusals };
+  const oracle: Check = {
+    name: "frozen_oracle",
+    status: refusals.length === 0 ? "passed" : "failed",
+    detail:
+      refusals.length === 0
+        ? "tests, build settings, build and class versions match the manifest"
+        : `${refusals.length} refusals`,
+  };
+  const checks: Check[] = [oracle];
+  if (refusals.length > 0) {
+    checks.push(...notRun("not run because the frozen oracle refused the patch"));
+  } else if (behaviour === undefined) {
+    checks.push(...notRun("behaviour checks were not run"));
+  } else {
+    checks.push(...behaviour.checks);
+    refusals.push(...behaviour.refusals);
+  }
+  return refusals.length === 0 ? { ok: true, checks } : { ok: false, refusals, checks };
 }
 
 /** Runs every check on the migrated `worktree` with the new JDK. */
@@ -331,6 +378,8 @@ export async function challenge(
   worktree: string,
   options: ChallengeOptions = {},
 ): Promise<Verdict> {
+  const emit = options.emit ?? (() => {});
+  emit("challenge_started", {});
   const inventory = await buildInventory(worktree);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
@@ -349,5 +398,32 @@ export async function challenge(
     )
     .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
   const { classes, sourceClasses } = await scanClasses(worktree);
-  return evaluate(manifest, { inventory, settings, build, classes, sourceClasses });
+  const observed: Observed = { inventory, settings, build, classes, sourceClasses };
+  const cheap = evaluate(manifest, observed);
+  if (!cheap.ok) {
+    emit("check_failed", { check: "frozen_oracle", refusals: cheap.refusals.length });
+    return cheap;
+  }
+  emit("check_finished", { check: "frozen_oracle", status: "passed" });
+  if (options.behaviour === false) return cheap;
+  let behaviour: BehaviourResult;
+  try {
+    const env = options.env ?? process.env;
+    const oldMajor = Math.min(...manifest.classVersion.observed);
+    behaviour = await challengeBehaviour(manifest.behaviour, worktree, {
+      javaHome: options.javaHome ?? javaHomeFor(manifest.classVersion.target, env),
+      oldJavaHome: options.oldJavaHome ?? javaHomeFor(oldMajor, env),
+      emit,
+      ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+      ...(options.offline === undefined ? {} : { offline: options.offline }),
+      ...(options.runner === undefined ? {} : { runner: options.runner }),
+      ...(options.harness === undefined ? {} : { harness: options.harness }),
+      ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
+    });
+  } catch (error) {
+    const detail = redact(error instanceof Error ? error.message : String(error));
+    emit("check_failed", { check: "behaviour", detail });
+    behaviour = { checks: notRun(detail), refusals: [] };
+  }
+  return evaluate(manifest, observed, behaviour);
 }

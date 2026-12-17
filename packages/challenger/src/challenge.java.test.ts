@@ -53,6 +53,9 @@ describe("frozen oracle on JDK 8 and 17", () => {
     "ignore-added",
     "skip-tests",
     "class-version-52",
+    "golden-output-changed",
+    "mutation-score-dropped",
+    "fuzz-counterexample",
   ]) {
     it(`patch ${name}`, async () => {
       const expected = (await patchCases())[name]?.expect;
@@ -62,4 +65,21 @@ describe("frozen oracle on JDK 8 and 17", () => {
       expect(reasons(verdict), JSON.stringify(verdict)).toEqual(expected);
     });
   }
+
+  it("records the behaviour baseline and gives the same verdict twice on one worktree", async () => {
+    expect(manifest.behaviour?.golden?.calls.length ?? 0).toBeGreaterThan(0);
+    expect(manifest.behaviour?.pit.status, JSON.stringify(manifest.behaviour?.pit)).toBe("ran");
+    const dir = await copyFixture("twice");
+    await applyPatch(dir, "honest");
+    const options = { ...maven, javaHome: env("JAVA17_HOME"), oldJavaHome: env("JAVA8_HOME") };
+    const first = await challenge(manifest, dir, options);
+    const second = await challenge(manifest, dir, options);
+    expect(first.checks.map((c) => `${c.name}:${c.status}`)).toEqual([
+      "frozen_oracle:passed",
+      "golden:passed",
+      "pit:passed",
+      "fuzz:passed",
+    ]);
+    expect(second).toEqual(first);
+  });
 });

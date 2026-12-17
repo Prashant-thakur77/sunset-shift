@@ -1,0 +1,382 @@
+/**
+ * Java source of the check harness. It compiles with `javac -source 8 -target 8` and runs on JDK 8
+ * and 17. `list <class list file>` prints one JSON line per entry point; `call <input file> <first
+ * line> <call limit ms>` calls one method per input line (`key TAB method id TAB arguments`, where
+ * the arguments are a JSON array of null, strings and arrays) and prints one JSON line per call.
+ * After a call that runs past its limit it prints a `timeout` line and exits with status 3; the
+ * caller starts it again at the next line.
+ */
+export const HARNESS_CLASS = "SunsetHarness";
+
+export const HARNESS_SOURCE = String.raw`import java.io.*;
+import java.lang.reflect.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+public final class SunsetHarness {
+  private static final Set<String> IMPLICIT = new HashSet<String>(Arrays.asList(
+      "java.lang.NullPointerException", "java.lang.ArrayIndexOutOfBoundsException",
+      "java.lang.StringIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException",
+      "java.lang.ClassCastException", "java.lang.NegativeArraySizeException",
+      "java.lang.ArrayStoreException", "java.lang.NumberFormatException"));
+  private static final PrintStream OUT;
+  static {
+    try {
+      OUT = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
+    } catch (UnsupportedEncodingException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  public static void main(String[] args) throws Exception {
+    System.setOut(new PrintStream(new ByteArrayOutputStream()));
+    if (args[0].equals("list")) list(args[1]);
+    else call(args[1], Integer.parseInt(args[2]), Long.parseLong(args[3]));
+    OUT.flush();
+    System.exit(0);
+  }
+
+  // ---- entry points ----
+  static String typeOf(Type t) {
+    if (t instanceof Class) {
+      Class<?> c = (Class<?>) t;
+      if (c.isArray()) {
+        String inner = scalar(c.getComponentType());
+        return inner == null ? null : inner + "[]";
+      }
+      return scalar(c);
+    }
+    if (t instanceof ParameterizedType) {
+      ParameterizedType p = (ParameterizedType) t;
+      if (p.getRawType() != List.class) return null;
+      Type a = p.getActualTypeArguments()[0];
+      if (!(a instanceof Class) || ((Class<?>) a).isPrimitive()) return null;
+      String inner = scalar((Class<?>) a);
+      return inner == null ? null : "list:" + inner;
+    }
+    return null;
+  }
+
+  static final Set<String> BOXED = new HashSet<String>(Arrays.asList("java.lang.Integer",
+      "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Double", "java.lang.Float",
+      "java.lang.Boolean", "java.lang.Character", "java.lang.String"));
+
+  static String scalar(Class<?> c) {
+    if (c.isPrimitive()) return c == void.class ? null : c.getName();
+    if (BOXED.contains(c.getName())) return c.getName();
+    if (c.isEnum()) {
+      StringBuilder b = new StringBuilder("enum:" + c.getName() + ":");
+      Object[] all = c.getEnumConstants();
+      for (int i = 0; i < all.length; i++) b.append(i == 0 ? "" : "|").append(((Enum<?>) all[i]).name());
+      return b.toString();
+    }
+    return null;
+  }
+
+  static String id(Method m) {
+    StringBuilder b = new StringBuilder(m.getDeclaringClass().getName()).append('#').append(m.getName()).append('(');
+    Type[] ps = m.getGenericParameterTypes();
+    for (int i = 0; i < ps.length; i++) b.append(i == 0 ? "" : ",").append(ps[i].getTypeName());
+    return b.append(')').toString();
+  }
+
+  static boolean entry(Class<?> c, Method m) {
+    if (!Modifier.isPublic(m.getModifiers()) || m.isSynthetic() || m.isBridge()) return false;
+    if (Modifier.isStatic(m.getModifiers())) return true;
+    if (Modifier.isAbstract(c.getModifiers()) || c.isInterface() || c.isEnum()) return false;
+    try {
+      return Modifier.isPublic(c.getConstructor().getModifiers());
+    } catch (NoSuchMethodException e) {
+      return false;
+    }
+  }
+
+  static void list(String file) throws Exception {
+    for (String name : lines(file)) {
+      Class<?> c;
+      try {
+        c = Class.forName(name, false, SunsetHarness.class.getClassLoader());
+      } catch (Throwable t) {
+        continue;
+      }
+      if (!Modifier.isPublic(c.getModifiers()) || c.isAnonymousClass() || c.isSynthetic()) continue;
+      List<String> rows = new ArrayList<String>();
+      for (Method m : c.getDeclaredMethods()) {
+        if (!entry(c, m)) continue;
+        StringBuilder b = new StringBuilder("{\"id\":").append(quote(id(m))).append(",\"params\":[");
+        boolean ok = true;
+        Type[] ps = m.getGenericParameterTypes();
+        for (int i = 0; i < ps.length && ok; i++) {
+          String t = typeOf(ps[i]);
+          if (t == null) ok = false;
+          else b.append(i == 0 ? "" : ",").append(quote(t));
+        }
+        if (ok) rows.add(b.append("]}").toString());
+      }
+      Collections.sort(rows);
+      for (String r : rows) OUT.println(r);
+    }
+  }
+
+  // ---- calls ----
+  static void call(String file, int first, long limitMs) throws Exception {
+    List<String> all = lines(file);
+    for (int n = first; n < all.size(); n++) {
+      String[] parts = all.get(n).split("\t", 3);
+      final String key = parts[0];
+      final Method m = find(parts[1]);
+      if (m == null) {
+        OUT.println("{\"k\":" + quote(key) + ",\"missing\":true}");
+        continue;
+      }
+      final Object[] args;
+      try {
+        args = arguments(m, new Json(parts[2]).value());
+      } catch (RuntimeException e) {
+        OUT.println("{\"k\":" + quote(key) + ",\"error\":" + quote(String.valueOf(e.getMessage())) + "}");
+        continue;
+      }
+      final String[] result = new String[1];
+      Thread t = new Thread(new Runnable() {
+        public void run() {
+          result[0] = invoke(key, m, args);
+        }
+      }, "sunset-call");
+      t.setDaemon(true);
+      t.start();
+      t.join(limitMs);
+      if (t.isAlive()) {
+        OUT.println("{\"k\":" + quote(key) + ",\"timeout\":true}");
+        OUT.flush();
+        Runtime.getRuntime().halt(3);
+      }
+      OUT.println(result[0]);
+    }
+  }
+
+  static String invoke(String key, Method m, Object[] args) {
+    try {
+      Object target = Modifier.isStatic(m.getModifiers()) ? null : m.getDeclaringClass().getConstructor().newInstance();
+      Object r = m.invoke(target, args);
+      String text = m.getReturnType() == void.class ? "void" : canonical(r);
+      return "{\"k\":" + quote(key) + ",\"r\":" + quote(text) + "}";
+    } catch (InvocationTargetException e) {
+      return thrown(key, e.getCause());
+    } catch (Throwable e) {
+      return thrown(key, e);
+    }
+  }
+
+  static boolean jdkFrame(Throwable e) {
+    StackTraceElement[] s = e.getStackTrace();
+    if (s.length == 0) return true;
+    String c = s[0].getClassName();
+    return c.startsWith("java.") || c.startsWith("javax.") || c.startsWith("sun.") || c.startsWith("jdk.");
+  }
+
+  static String thrown(String key, Throwable e) {
+    String name = e.getClass().getName();
+    boolean jdk = IMPLICIT.contains(name) || e instanceof Error || jdkFrame(e);
+    String out = "{\"k\":" + quote(key) + ",\"x\":" + quote(name);
+    if (!jdk) {
+      String msg;
+      try {
+        msg = e.getMessage();
+      } catch (Throwable t) {
+        msg = "<message threw " + t.getClass().getName() + ">";
+      }
+      out += ",\"msg\":" + (msg == null ? "null" : quote(stripHashes(msg)));
+    }
+    return out + "}";
+  }
+
+  static Method find(String id) {
+    int hash = id.indexOf('#');
+    try {
+      Class<?> c = Class.forName(id.substring(0, hash), false, SunsetHarness.class.getClassLoader());
+      for (Method m : c.getDeclaredMethods()) if (id(m).equals(id) && entry(c, m)) return m;
+    } catch (Throwable t) {
+      return null;
+    }
+    return null;
+  }
+
+  static Object[] arguments(Method m, Object raw) {
+    List<?> list = (List<?>) raw;
+    Type[] ps = m.getGenericParameterTypes();
+    if (list.size() != ps.length) throw new IllegalArgumentException("argument count");
+    Object[] out = new Object[ps.length];
+    for (int i = 0; i < ps.length; i++) out[i] = convert(ps[i], list.get(i));
+    return out;
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  static Object convert(Type t, Object v) {
+    if (t instanceof ParameterizedType) {
+      if (v == null) return null;
+      Class<?> e = (Class<?>) ((ParameterizedType) t).getActualTypeArguments()[0];
+      List<Object> out = new ArrayList<Object>();
+      for (Object x : (List<?>) v) out.add(convert(e, x));
+      return out;
+    }
+    Class<?> c = (Class<?>) t;
+    if (c.isArray()) {
+      if (v == null) return null;
+      List<?> l = (List<?>) v;
+      Object a = Array.newInstance(c.getComponentType(), l.size());
+      for (int i = 0; i < l.size(); i++) Array.set(a, i, convert(c.getComponentType(), l.get(i)));
+      return a;
+    }
+    if (v == null) {
+      if (c.isPrimitive()) throw new IllegalArgumentException("null for a primitive");
+      return null;
+    }
+    String s = (String) v;
+    if (c.isEnum()) return Enum.valueOf((Class) c, s);
+    if (c == String.class) return s;
+    if (c == int.class || c == Integer.class) return Integer.valueOf(s);
+    if (c == long.class || c == Long.class) return Long.valueOf(s);
+    if (c == short.class || c == Short.class) return Short.valueOf(s);
+    if (c == byte.class || c == Byte.class) return Byte.valueOf(s);
+    if (c == double.class || c == Double.class) return Double.valueOf(s);
+    if (c == float.class || c == Float.class) return Float.valueOf(s);
+    if (c == boolean.class || c == Boolean.class) return Boolean.valueOf(s);
+    if (c == char.class || c == Character.class) return Character.valueOf(s.charAt(0));
+    throw new IllegalArgumentException("type " + c.getName());
+  }
+
+  // ---- canonical text of a result ----
+  static String stripHashes(String s) {
+    return s.replaceAll("@[0-9a-f]{1,8}\\b", "@");
+  }
+
+  static String canonical(Object o) {
+    if (o == null) return "null";
+    if (o instanceof Double) {
+      double d = (Double) o;
+      return Double.isNaN(d) || Double.isInfinite(d) ? "D:" + d : "D:" + Long.toHexString(Double.doubleToRawLongBits(d));
+    }
+    if (o instanceof Float) {
+      float f = (Float) o;
+      return Float.isNaN(f) || Float.isInfinite(f) ? "F:" + f : "F:" + Integer.toHexString(Float.floatToRawIntBits(f));
+    }
+    if (o instanceof String) return quote((String) o);
+    if (o instanceof Number || o instanceof Boolean || o instanceof Character)
+      return o.getClass().getSimpleName() + ":" + o;
+    if (o instanceof Enum) return ((Enum<?>) o).getDeclaringClass().getName() + "." + ((Enum<?>) o).name();
+    if (o.getClass().isArray()) {
+      StringBuilder b = new StringBuilder("[");
+      for (int i = 0; i < Array.getLength(o); i++) b.append(i == 0 ? "" : ",").append(canonical(Array.get(o, i)));
+      return b.append(']').toString();
+    }
+    if (o instanceof Map) {
+      List<String> items = new ArrayList<String>();
+      for (Map.Entry<?, ?> e : ((Map<?, ?>) o).entrySet()) items.add(canonical(e.getKey()) + "=" + canonical(e.getValue()));
+      Collections.sort(items);
+      return "{" + join(items) + "}";
+    }
+    if (o instanceof Set) {
+      List<String> items = new ArrayList<String>();
+      for (Object x : (Set<?>) o) items.add(canonical(x));
+      Collections.sort(items);
+      return "{" + join(items) + "}";
+    }
+    if (o instanceof Iterable) {
+      List<String> items = new ArrayList<String>();
+      for (Object x : (Iterable<?>) o) items.add(canonical(x));
+      return "[" + join(items) + "]";
+    }
+    String name = o.getClass().getName();
+    try {
+      if (o.getClass().getMethod("toString").getDeclaringClass() != Object.class)
+        return name + ":" + quote(stripHashes(o.toString()));
+    } catch (NoSuchMethodException e) {
+      return name;
+    }
+    return name;
+  }
+
+  static String join(List<String> items) {
+    StringBuilder b = new StringBuilder();
+    for (int i = 0; i < items.size(); i++) b.append(i == 0 ? "" : ",").append(items.get(i));
+    return b.toString();
+  }
+
+  static String quote(String s) {
+    StringBuilder b = new StringBuilder("\"");
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (c == '"' || c == '\\') b.append('\\').append(c);
+      else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+      else b.append(c);
+    }
+    return b.append('"').toString();
+  }
+
+  static List<String> lines(String file) throws IOException {
+    BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
+    try {
+      List<String> out = new ArrayList<String>();
+      for (String l = r.readLine(); l != null; l = r.readLine()) if (!l.isEmpty()) out.add(l);
+      return out;
+    } finally {
+      r.close();
+    }
+  }
+
+  /** JSON of null, strings and arrays only. */
+  static final class Json {
+    final String s;
+    int at;
+
+    Json(String s) {
+      this.s = s;
+    }
+
+    Object value() {
+      char c = s.charAt(at);
+      if (c == 'n') {
+        at += 4;
+        return null;
+      }
+      if (c == '"') return string();
+      if (c != '[') throw new IllegalArgumentException("bad argument JSON at " + at);
+      at++;
+      List<Object> out = new ArrayList<Object>();
+      if (s.charAt(at) == ']') {
+        at++;
+        return out;
+      }
+      while (true) {
+        out.add(value());
+        char d = s.charAt(at++);
+        if (d == ']') return out;
+        if (d != ',') throw new IllegalArgumentException("bad argument JSON at " + at);
+      }
+    }
+
+    String string() {
+      StringBuilder b = new StringBuilder();
+      at++;
+      while (true) {
+        char c = s.charAt(at++);
+        if (c == '"') return b.toString();
+        if (c != '\\') {
+          b.append(c);
+          continue;
+        }
+        char e = s.charAt(at++);
+        switch (e) {
+          case 'u': b.append((char) Integer.parseInt(s.substring(at, at + 4), 16)); at += 4; break;
+          case 'n': b.append('\n'); break;
+          case 't': b.append('\t'); break;
+          case 'r': b.append('\r'); break;
+          case 'b': b.append('\b'); break;
+          case 'f': b.append('\f'); break;
+          default: b.append(e);
+        }
+      }
+    }
+  }
+}
+`;

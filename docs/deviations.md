@@ -33,4 +33,5 @@ Where the installed tools differ from the build plan, and what is used instead.
 | 008: Java parser | `java-parser` 3.0.1 (Chevrotain, the parser of prettier-plugin-java) covers Java 8 to 21 and throws on a syntax error; `@lezer/java` recovers from errors silently | `java-parser`. Its tokens must also cover every character that is not whitespace or a comment |
 | 008: XML entity expansion limited | Surefire reports and POMs need no DTD | Any `<!DOCTYPE` or `<!ENTITY` is refused before parsing; `processEntities: false` and only the five predefined entities and character references are decoded |
 | 008: patch fixtures | No diff tool is guaranteed in tests | `fixtures/patches.json`: search and replace edits, each must match exactly once |
+| 009: jqwik properties | Its user guide asks that AI agents do not use it | The seeded generator of `golden.ts` with shrinking, run against both builds |
 | 008: `@sunset-shift/core` in tests | Its `exports` point at `dist/` | Root `tsconfig.json` `paths` and a Vitest alias map it to `packages/core/src/index.ts`; the package build uses `dist/` |

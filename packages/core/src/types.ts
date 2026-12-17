@@ -52,7 +52,17 @@ export interface Refusal {
   line?: number;
 }
 
-export type Verdict = { ok: true } | { ok: false; refusals: Refusal[] };
+export type VerdictCheckStatus = "passed" | "failed" | "not_run";
+
+/** One check of a verdict; `not_run` is never shown as passed, and `detail` says why. */
+export interface Check {
+  name: string;
+  status: VerdictCheckStatus;
+  detail: string;
+}
+
+export type Verdict =
+  { ok: true; checks: Check[] } | { ok: false; refusals: Refusal[]; checks: Check[] };
 
 export const AGENT_NAMES = [
   "controller",
