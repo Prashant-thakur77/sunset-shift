@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { join } from "node:path";
+import { realpathSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
 import {
   FileSubagentSessionStore,
   type SubagentSessionRecord,
@@ -19,6 +20,9 @@ import {
   readJsonLines,
   redact,
   runCommand,
+  SYSTEM_PROGRAM_PATH,
+  sunsetHome,
+  systemProgram,
 } from "@sunset-shift/core";
 import {
   invocationProblem,
@@ -122,20 +126,46 @@ export const GIT_SAFE_ARGS = [
   "core.fsmonitor=false",
 ] as const;
 
-/** The environment of a git call: `PATH` and `HOME` from the crew, no prompts, no system config. */
+/**
+ * The environment of a git call: the fixed system `PATH`, `HOME` from the crew, no prompts, no
+ * system config.
+ */
 export function gitEnv(source: EnvSource = process.env): Record<string, string> {
-  const env: Record<string, string> = { GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1" };
-  for (const name of ["PATH", "HOME"] as const) {
-    const value = source[name];
-    if (value !== undefined && value !== "") env[name] = value;
-  }
+  const env: Record<string, string> = {
+    PATH: SYSTEM_PROGRAM_PATH,
+    GIT_TERMINAL_PROMPT: "0",
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  const home = source.HOME;
+  if (home !== undefined && home !== "") env.HOME = home;
   return env;
+}
+
+/**
+ * Throws unless `worktree` is below `SUNSET_HOME`, comparing real paths: a worktree is only reset
+ * or cleaned when it is a disposable copy inside the crew's own directory.
+ */
+export function assertWorktreeInHome(worktree: string, env: EnvSource = process.env): void {
+  let real: string;
+  let home: string;
+  try {
+    real = realpathSync(worktree);
+    home = realpathSync(sunsetHome(env));
+  } catch (error) {
+    throw new Error(
+      `refusing to reset or clean ${worktree}: its real path cannot be resolved (${error instanceof Error ? error.message : String(error)})`,
+    );
+  }
+  const rel = relative(home, real);
+  if (rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute(rel)) {
+    throw new Error(`refusing to reset or clean ${worktree}: it is not below SUNSET_HOME`);
+  }
 }
 
 export const runGit: GitRunner = (cwd, args) =>
   new Promise((resolvePromise, reject) => {
     execFile(
-      "git",
+      systemProgram("git"),
       [...GIT_SAFE_ARGS, "-C", cwd, ...args],
       {
         timeout: GIT_TIMEOUT_MS,
@@ -197,6 +227,8 @@ interface JournalState {
   baseHead: string | null;
   /** The outcome of the last `finished` record, when it holds a whole one. */
   outcome: WorkerOutcome | null;
+  /** The outcome of the last `finished` record, even when a later run has started since. */
+  lastFinished: WorkerOutcome | null;
   /** How many `finished` records the key holds: each one was a run with its own reservation. */
   finishedRuns: number;
   /** Micro-dollars settled by the finished runs, per session id. */
@@ -294,6 +326,7 @@ export function journalState(runDir: string, key: string): JournalState {
     sessionId: null,
     baseHead: null,
     outcome: null,
+    lastFinished: null,
     finishedRuns: 0,
     settledMicros: new Map(),
   };
@@ -313,6 +346,7 @@ export function journalState(runDir: string, key: string): JournalState {
     if (record.state === "finished") {
       state.finished = true;
       state.outcome = parseOutcome(record.result);
+      state.lastFinished = state.outcome;
       state.finishedRuns++;
       if (typeof record.sessionId === "string" && typeof record.settledMicros === "number") {
         const earlier = state.settledMicros.get(record.sessionId) ?? 0;
@@ -605,6 +639,15 @@ export async function runTirion(
     return finish(stored);
   }
 
+  if (previous.lastFinished !== null && previous.finishedRuns > 0) {
+    // The last finished run may have crashed between its `finished` line and its settlement: settle
+    // its reservation from the record before a new one is reserved. Settling twice is harmless.
+    const last = previous.lastFinished;
+    const lastKey = reservationKey(task.key, previous.finishedRuns - 1);
+    emit("settling_previous", { reservation: lastKey, outcome: last.kind });
+    await settleUsd(ctx, lastKey, last.costUsd, last.costEstimated, last.sessionId, emit);
+  }
+
   const base: TirionInvocation = {
     prompt: task.prompt,
     worktree: task.worktree,
@@ -667,6 +710,14 @@ export async function runTirion(
       emit("resuming", { sessionId: resumeId, after: previous.outcome?.kind ?? "crash" });
     } else if (previous.started) {
       // Killed before Tirion named its session: whatever it wrote is unknown; start clean.
+      try {
+        assertWorktreeInHome(task.worktree, env);
+      } catch (error) {
+        emit("worktree_refused", {
+          message: redact(error instanceof Error ? error.message : String(error), env),
+        });
+        throw error;
+      }
       await git(task.worktree, ["reset", "--hard", "HEAD"]);
       await git(task.worktree, ["clean", "-ffdx"]);
       emit("worktree_cleaned", { reason: "a previous run ended before reporting its session" });
@@ -734,13 +785,19 @@ export async function runTirion(
     const message = redact(error instanceof Error ? error.message : String(error), env);
     emit("error", { message });
     // The cost of an interrupted worker is unknown: the whole reservation, as an estimate.
-    await settleUsd(ctx, runKey, task.maxUsd, true, sessionId, emit);
-    return finish(
-      outcome(
-        { kind: "failed", stopNight: false, evidence: `worker error: ${message}` },
-        { sessionId, retries, resumed, costUsd: task.maxUsd, costEstimated: true },
-      ),
+    const failed = outcome(
+      { kind: "failed", stopNight: false, evidence: `worker error: ${message}` },
+      { sessionId, retries, resumed, costUsd: task.maxUsd, costEstimated: true },
     );
+    // The run count advances, but the record is not final: a later call runs the task again.
+    journal(ctx.runDir, task.key, "finished", {
+      sessionId,
+      outcome: "retry",
+      settledMicros: Math.round(task.maxUsd * 1_000_000),
+      result: outcomeRecord({ ...failed, kind: "retry" }, env),
+    });
+    await settleUsd(ctx, runKey, task.maxUsd, true, sessionId, emit);
+    return finish(failed);
   }
 }
 

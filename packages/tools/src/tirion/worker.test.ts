@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -8,6 +16,7 @@ import {
   nightSpentUsd,
   openBudget,
   readEvents,
+  systemProgram,
 } from "@sunset-shift/core";
 import {
   CHILD_PROCESS_TEST_TIMEOUT_MS,
@@ -20,12 +29,15 @@ import {
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MAX_TASK_BYTES } from "./profile.js";
 import {
+  assertWorktreeInHome,
   gitEnv,
+  isFinalOutcome,
   journalState,
   parseOutcome,
   RESUME_PROMPT,
   runGit,
   runTirion,
+  sessionJournalFile,
   type TirionTask,
   type TirionWorkerContext,
   vortexGate,
@@ -97,6 +109,7 @@ function task(s: Setup, prompt: string, extra: Partial<TirionTask> = {}): Tirion
 
 interface Call {
   argv: string[];
+  envNames: string[];
   env: Record<string, string>;
   pid: number;
 }
@@ -310,11 +323,14 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     vi.stubEnv("JAVA17_HOME", "/opt/jdk17");
     const { s, outcome } = await run("env");
     expect(outcome.kind).toBe("patched");
-    const env = calls(s)[0]?.env ?? {};
-    console.log("worker environment:", Object.keys(env).sort(compareCodeUnits));
+    const first = calls(s)[0];
+    const env = first?.env ?? {};
+    const names = first?.envNames ?? [];
+    console.log("worker environment:", [...names].sort(compareCodeUnits));
     for (const name of ["SONAR_TOKEN", "GITHUB_TOKEN", "FI_SECRET_KEY", "SLACK_SIGNING_SECRET"]) {
-      expect(env[name]).toBeUndefined();
+      expect(names).not.toContain(name);
     }
+    expect(Object.keys(env).every((n) => names.includes(n))).toBe(true);
     expect(JSON.stringify(env)).not.toContain("secret-");
     expect(env.TIRION_VORTEX_ORGANIZATION).toBe("acme");
     expect(env.JAVA17_HOME).toBe("/opt/jdk17");
@@ -371,7 +387,7 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     );
     // Read the file itself, without runGit's overrides. One tiny read: 60 s and 1 MiB are ample.
     const stored = execFileSync(
-      "git",
+      systemProgram("git"),
       ["config", "--file", join(s.worktree, ".git", "config"), "--get", "core.fsmonitor"],
       { timeout: 60_000, maxBuffer: 1024 * 1024, encoding: "utf8" },
     );
@@ -379,13 +395,18 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
   });
 
   it("gives git only PATH and HOME from the crew, no prompts and no system config", () => {
-    expect(gitEnv({ PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", GIT_DIR: "/evil" })).toEqual({
-      PATH: "/bin",
+    const fixed = "/usr/bin:/usr/local/bin:/opt/homebrew/bin:/bin";
+    expect(gitEnv({ PATH: "/evil", HOME: "/h", GITHUB_TOKEN: "x", GIT_DIR: "/evil" })).toEqual({
+      PATH: fixed,
       HOME: "/h",
       GIT_TERMINAL_PROMPT: "0",
       GIT_CONFIG_NOSYSTEM: "1",
     });
-    expect(gitEnv({})).toEqual({ GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1" });
+    expect(gitEnv({})).toEqual({
+      PATH: fixed,
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_NOSYSTEM: "1",
+    });
   });
 
   it("answers a finished task from the journal without running Tirion again", async () => {
@@ -428,6 +449,77 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     expect(outcome).toMatchObject({ kind: "failed", costEstimated: true });
     expect(outcome.evidence).toContain("git is gone");
     expect(events.map((e) => e.kind)).toContain("tirion.error");
+  });
+
+  it("journals a finished record that is not final when the worker fails", async () => {
+    const s = await setup();
+    const ctx = context(s, {
+      git: async () => {
+        throw new Error("git is gone");
+      },
+    });
+    try {
+      const outcome = await runTirion(ctx, task(s, "patched"));
+      expect(outcome.kind).toBe("failed");
+      const state = journalState(s.runDir, KEY);
+      expect(state.finishedRuns).toBe(1);
+      expect(state.lastFinished).toMatchObject({ costUsd: 1, costEstimated: true });
+      expect(state.outcome !== null && isFinalOutcome(state.outcome)).toBe(false);
+      expect(ctx.budget.status()).toMatchObject({ reservedUsd: 0 });
+      expect(ctx.budget.status().spentUsd).toBeCloseTo(1, 6);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  describe("worktree below SUNSET_HOME", () => {
+    async function crashedBeforeSession(s: Setup, home: string) {
+      mkdirSync(s.runDir, { recursive: true });
+      appendFileSync(
+        sessionJournalFile(s.runDir),
+        `${JSON.stringify({ key: KEY, state: "starting", baseHead: "x", ts: "2026-09-22T00:00:00Z" })}\n`,
+      );
+      writeFileSync(join(s.worktree, "junk.txt"), "half-done\n");
+      const git = vi.fn(async () => "");
+      const ctx = context(s, { git, env: { ...process.env, SUNSET_HOME: home } });
+      return { ctx, git };
+    }
+
+    it("refuses to reset or clean a worktree outside it", async () => {
+      const s = await setup();
+      const home = join(s.dir, "home");
+      mkdirSync(home);
+      const { ctx, git } = await crashedBeforeSession(s, home);
+      try {
+        const outcome = await runTirion(ctx, task(s, "patched"));
+        expect(outcome.kind).toBe("failed");
+        expect(outcome.evidence).toContain("not below SUNSET_HOME");
+        expect(git).not.toHaveBeenCalled();
+        expect(existsSync(join(s.worktree, "junk.txt"))).toBe(true);
+        expect(readEvents(s.runDir).map((e) => e.kind)).toContain("tirion.worktree_refused");
+        expect(calls(s)).toHaveLength(0);
+      } finally {
+        ctx.budget.close();
+      }
+    });
+
+    it("compares real paths: a link inside it to a worktree outside it is refused", async () => {
+      const s = await setup();
+      const home = join(s.dir, "home");
+      mkdirSync(home);
+      const link = join(home, "link");
+      symlinkSync(s.worktree, link);
+      expect(() => assertWorktreeInHome(link, { SUNSET_HOME: home })).toThrow(/not below/);
+    });
+
+    it("accepts a worktree inside it and refuses the home itself or a missing path", async () => {
+      const s = await setup();
+      expect(() => assertWorktreeInHome(s.worktree, { SUNSET_HOME: s.dir })).not.toThrow();
+      expect(() => assertWorktreeInHome(s.dir, { SUNSET_HOME: s.dir })).toThrow(/not below/);
+      expect(() => assertWorktreeInHome(join(s.dir, "nope"), { SUNSET_HOME: s.dir })).toThrow(
+        /cannot be resolved/,
+      );
+    });
   });
 });
 
@@ -578,6 +670,31 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
       }
     },
   );
+
+  it("a kill between a non-final finished line and its settlement is settled by the next call", async () => {
+    const s = await setup();
+    await killDuring(
+      s,
+      "cancelcost 50000",
+      () => existsSync(join(s.dir, "runs", "paused-before-settle")),
+      "before-settle",
+    );
+    const state = journalState(s.runDir, KEY);
+    expect(state).toMatchObject({ finishedRuns: 1 });
+    expect(state.outcome).toMatchObject({ kind: "cancelled", costUsd: 0.05 });
+
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "cancelcost 50000"));
+      expect(outcome).toMatchObject({ kind: "patched", resumed: true });
+      expect(ctx.budget.status()).toMatchObject({ reservedUsd: 0 });
+      // The night is charged the reported cost of the session, once.
+      expect(ctx.budget.status().spentUsd).toBeCloseTo(0.05, 6);
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBeCloseTo(0.05, 6);
+    } finally {
+      ctx.budget.close();
+    }
+  });
 
   it("a kill before the session id was reported starts fresh in a clean worktree", async () => {
     const s = await setup();

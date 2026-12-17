@@ -9,5 +9,9 @@ The order inside `effect()` is ledger lookup, reconcile, act, commit. Each `act`
 remote can be asked about: a branch name, a marker in the pull request body or a comment marker.
 
 - No direct `fetch`, Octokit, SMTP or webhook call outside an `effect()` `act` or `reconcile`.
+- Writes that leave the machine (pushes, pull requests, comments, messages, changes on a service)
+  go through `effect()`. A worktree below `SUNSET_HOME` is a disposable local copy: creating,
+  resetting, cleaning and building in it are repeatable and are not external writes. They must still
+  be safe to repeat after a crash, stay inside `SUNSET_HOME` and leave a `CrewEvent`.
 - No secret values in logs, events, fixtures or errors. Name the variable instead.
 - Every agent step emits a `CrewEvent` with `ts`, `epoch`, `agent` and `kind`.

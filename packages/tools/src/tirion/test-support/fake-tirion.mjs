@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A stand-in for `tirion` in tests. The scenario is the first word of the `--prompt` text. Each call
-// appends its arguments and environment to `fake-calls.jsonl` next to the worktree.
+// appends its arguments and environment names to `fake-calls.jsonl` next to the worktree.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,9 +26,17 @@ try {
 } catch {
   calls = 0;
 }
+// Names of every variable, and the values of only those a test needs. None of them is a token.
+const VALUE_NAMES = ["PATH", "TIRION_VORTEX_ORGANIZATION", "JAVA17_HOME"];
+const envNames = Object.keys(process.env);
+const env = {};
+for (const name of VALUE_NAMES) {
+  const value = process.env[name];
+  if (value !== undefined) env[name] = value;
+}
 appendFileSync(
   callsFile,
-  `${JSON.stringify({ argv, env: process.env, cwd: process.cwd(), pid: process.pid })}\n`,
+  `${JSON.stringify({ argv, envNames, env, cwd: process.cwd(), pid: process.pid })}\n`,
 );
 
 const resumed = option("--resume");
