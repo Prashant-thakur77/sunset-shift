@@ -1,6 +1,7 @@
 export * from "./agents/characterizer.js";
 export * from "./agents/clerk.js";
 export * from "./agents/codemod.js";
+export * from "./agents/dispatcher.js";
 export * from "./agents/gatekeeper.js";
 export * from "./agents/order.js";
 export * from "./agents/scout.js";
@@ -9,4 +10,5 @@ export * from "./learning/autonomy.js";
 export * from "./learning/false-positive.js";
 export * from "./learning/memory.js";
 export * from "./learning/signature.js";
+export * from "./pipeline.js";
 export * from "./recipes/pack.js";

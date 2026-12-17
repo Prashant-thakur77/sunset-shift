@@ -96,6 +96,7 @@ export type Verdict =
 
 export const AGENT_NAMES = [
   "controller",
+  "pipeline",
   "scout",
   "characterizer",
   "codemod",

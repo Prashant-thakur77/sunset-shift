@@ -75,6 +75,12 @@ export interface MigratorModule {
   manifest: Manifest;
   /** Text from the repository (README, comments, commit messages) for the task file. */
   repoTexts: readonly RepoText[];
+  /**
+   * Set when the module is sent back after the Gatekeeper refused a patch this module already
+   * passed. `round` (1, 2, ...) keeps its journal and task files apart from the earlier round;
+   * `attempts` earlier attempts count against the limit, and `evidence` reaches the next task file.
+   */
+  retryFrom?: { round: number; attempts: number; patchHash: string; evidence: AttemptEvidence[] };
 }
 
 /** Why an earlier attempt of the module did not pass. */
@@ -396,8 +402,10 @@ export async function migrate(
 ): Promise<MigratorResult> {
   const env = ctx.env ?? ctx.worker.env ?? process.env;
   const runDir = ctx.worker.runDir;
-  const key = `${input.repo}:${input.module}`;
-  const slug = moduleSlug(input.repo, input.module);
+  const journalModule =
+    input.retryFrom === undefined ? input.module : `${input.module}#r${input.retryFrom.round}`;
+  const key = `${input.repo}:${journalModule}`;
+  const slug = moduleSlug(input.repo, journalModule);
   const moduleDir = join(runDir, "migrator", slug);
   const limit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
   let currentAttempt: number | undefined;
@@ -480,6 +488,19 @@ export async function migrate(
       text: residueLines(input.residue).join("\n"),
     };
     let environmentRetries = state.environmentRetries;
+    if (input.retryFrom !== undefined) {
+      // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
+      const { attempts: before, patchHash, evidence: earlier } = input.retryFrom;
+      const seed: CountedAttempt[] = [];
+      for (let n = 1; n <= before; n++) {
+        seed.push(
+          n === before
+            ? { attempt: n, patchHash, evidence: earlier }
+            : { attempt: n, patchHash: "", evidence: [] },
+        );
+      }
+      state.counted = [...seed, ...state.counted];
+    }
 
     for (;;) {
       const counted = state.counted;

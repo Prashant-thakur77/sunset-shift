@@ -1,0 +1,663 @@
+import { join } from "node:path";
+import { appendEvent, type CrewEvent, type Refusal, resolveApproval } from "@sunset-shift/core";
+import { scratchDir } from "@sunset-shift/core/test-support";
+import { collectFacts } from "@sunset-shift/report";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { TriageContext } from "./agents/triage.js";
+import { type ModuleOutcome, runModule, storeApprovals } from "./pipeline.js";
+import {
+  codemodResult,
+  EPOCH,
+  fakeDeps,
+  mergedReport,
+  migrated,
+  migratedWithoutVerdict,
+  moduleInput,
+  needsMigrator,
+  OK,
+  refusedReport,
+} from "./test-support/pipeline.js";
+
+afterEach(() => vi.unstubAllEnvs());
+
+const REFUSAL: Refusal = { reason: "test_count_dropped", evidence: "3 tests fewer" };
+
+function home(): string {
+  const dir = scratchDir("pipeline");
+  vi.stubEnv("SUNSET_HOME", dir);
+  return dir;
+}
+
+const kinds = (events: CrewEvent[]): string[] => events.map((e) => e.kind);
+
+describe("runModule: characterize", () => {
+  it("ends skipped, parked for a merge and parked for a stop", async () => {
+    const skipped = fakeDeps({
+      characterize: async () => ({ state: "skipped", reason: "build fails on the old JDK" }),
+    });
+    const a = await runModule(moduleInput("o/a", "m"), skipped.deps);
+    expect(a).toMatchObject({ state: "skipped", reason: "build fails on the old JDK" });
+
+    const waiting = fakeDeps({
+      characterize: async () => ({ state: "awaiting_merge", pullRequest: "12" }),
+    });
+    const b = await runModule(moduleInput("o/a", "m"), waiting.deps);
+    expect(b).toMatchObject({ state: "parked", awaiting: "merge", carryOver: true });
+
+    const stopped = fakeDeps({
+      characterize: async () => ({ state: "stopped", kind: "tests_failed", reason: "red" }),
+    });
+    const c = await runModule(moduleInput("o/a", "m"), stopped.deps);
+    expect(c).toMatchObject({ state: "parked", carryOver: true, nightsCarried: 0 });
+    expect(c.reason).toMatch(/^tests_failed/);
+
+    const budget = fakeDeps({
+      characterize: async () => ({
+        state: "stopped",
+        kind: "test_keeper_failed",
+        reason: "the budget refused the run",
+      }),
+    });
+    const d = await runModule(moduleInput("o/a", "m"), budget.deps);
+    expect(d).toMatchObject({ state: "parked", awaiting: "budget", carryOver: true });
+  });
+});
+
+describe("runModule: codemod", () => {
+  it("merges a codemod-only module", async () => {
+    const { deps, calls, events } = fakeDeps();
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({
+      state: "merged",
+      pullRequest: 7,
+      mergeCommit: "merge-sha",
+      patchHash: "patch-1",
+      carryOver: false,
+    });
+    expect(calls).toEqual(["characterize", "codemod", "gatekeep"]);
+    expect(kinds(events)).toContain("check_not_run");
+    for (const e of events) expect(e.agent).toBe("pipeline");
+  });
+
+  it("parks codemod-only without an ok verdict, parked codemod, and a missing verdict", async () => {
+    const bad = fakeDeps({
+      codemod: async () =>
+        codemodResult({ verdict: { ok: false, refusals: [REFUSAL], checks: [] } }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), bad.deps)).state).toBe("parked");
+    const parked = fakeDeps({
+      codemod: async () => codemodResult({ state: "parked", reason: "x" }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), parked.deps)).reason).toBe("x");
+    const none = fakeDeps({
+      codemod: async () => codemodResult({ state: "awaiting_approval" }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), none.deps)).state).toBe("parked");
+  });
+
+  it("reruns the codemod on retry with its environment count, then parks when it never ends", async () => {
+    const counts: (number | undefined)[] = [];
+    let n = 0;
+    const { deps } = fakeDeps({
+      codemod: async (i) => {
+        counts.push(i.environmentRetries);
+        n++;
+        return n < 3 ? codemodResult({ state: "retry", environmentRetries: n }) : codemodResult();
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(counts).toEqual([0, 1, 2]);
+
+    const forever = fakeDeps({
+      codemod: async () => codemodResult({ state: "retry", environmentRetries: 1 }),
+    });
+    const parked = await runModule(moduleInput("o/a", "m"), forever.deps);
+    expect(parked.state).toBe("parked");
+    expect(parked.reason).toMatch(/^environment/);
+  });
+});
+
+describe("runModule: migrate", () => {
+  it("goes to the Gatekeeper when the Migrator passes", async () => {
+    const { deps, calls } = fakeDeps({ codemod: async () => needsMigrator() });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({ state: "merged", patchHash: "patch-2", attempts: 1 });
+    expect(calls).toEqual(["characterize", "migrate", "gatekeep"]);
+  });
+
+  it("passes frozen tests and the module to the Migrator", async () => {
+    let seen: { frozenTests: readonly string[]; module: string } | undefined;
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async (i) => {
+        seen = { frozenTests: i.frozenTests, module: i.module };
+        return migrated();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(seen).toEqual({ frozenTests: ["src/test/java/FooTest.java"], module: "m" });
+  });
+
+  it("parks when the Migrator parks or passes without a verdict", async () => {
+    const parked = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ state: "parked", reason: "attempt_limit: 3 of 3" }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), parked.deps)).reason).toBe(
+      "attempt_limit: 3 of 3",
+    );
+    const noVerdict = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migratedWithoutVerdict(),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), noVerdict.deps)).state).toBe("parked");
+  });
+
+  it("reruns on retry within the counts, and parks past them", async () => {
+    let n = 0;
+    const ok = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => {
+        n++;
+        return n < 2 ? migrated({ state: "retry", environmentRetries: 1 }) : migrated();
+      },
+    });
+    expect((await runModule(moduleInput("o/a", "m"), ok.deps)).state).toBe("merged");
+    const spent = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ state: "retry", environmentRetries: 3 }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), spent.deps)).reason).toMatch(/^environment/);
+    const endless = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ state: "retry", environmentRetries: 0 }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), endless.deps)).reason).toBe(
+      "migrator retry limit reached",
+    );
+    const budget = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () =>
+        migrated({ state: "retry", reason: "tirion budget_refused; not counted" }),
+    });
+    expect(await runModule(moduleInput("o/a", "m"), budget.deps)).toMatchObject({
+      state: "parked",
+      awaiting: "budget",
+      carryOver: true,
+    });
+  });
+});
+
+describe("runModule: gatekeeper and triage", () => {
+  const migratorDeps = {
+    codemod: async () => needsMigrator(),
+  };
+
+  it("refuses when triage parks a refusal, and records the refusal", async () => {
+    const refused: string[] = [];
+    const { deps, events } = fakeDeps({
+      gatekeep: async () => refusedReport([REFUSAL]),
+      lessons: {
+        recordMerged: async () => undefined,
+        recordRefused: async (repo, module) => {
+          refused.push(`${repo}/${module}`);
+          return [];
+        },
+        lessonSource: () => async () => [],
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({ state: "refused", carryOver: true });
+    expect(outcome.refusals).toEqual([REFUSAL]);
+    expect(refused).toEqual(["o/a/m"]);
+    expect(kinds(events)).toContain("triage_followed");
+  });
+
+  it("sends the module back to the Migrator on gate findings, within the attempt limit", async () => {
+    const sonar: Refusal = { reason: "sonar_gate_failed", evidence: "1 new bug" };
+    const reports = [refusedReport([sonar]), mergedReport()];
+    const retries: unknown[] = [];
+    const { deps } = fakeDeps({
+      ...migratorDeps,
+      gatekeep: async () => reports.shift() ?? mergedReport(),
+      migrate: async (i) => {
+        retries.push(i.retryFrom);
+        return migrated({
+          attempts: (i.retryFrom?.attempts ?? 0) + 1,
+          patchHash: `p${retries.length}`,
+        });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(retries[1]).toMatchObject({
+      round: 1,
+      attempts: 1,
+      evidence: [{ reason: "sonar_gate_failed", evidence: "1 new bug", kind: "refused" }],
+    });
+
+    const limited = fakeDeps({
+      ...migratorDeps,
+      gatekeep: async () => refusedReport([sonar]),
+      migrate: async () => migrated({ attempts: 3 }),
+    });
+    const end = await runModule(moduleInput("o/a", "m"), limited.deps);
+    expect(end.state).toBe("refused");
+    expect(end.reason).toMatch(/^attempt_limit/);
+
+    // After an approval the module was not migrated tonight, so it cannot be sent back.
+    const carried: ModuleOutcome = {
+      repo: "o/a",
+      module: "m",
+      state: "parked",
+      reason: "approval",
+      carryOver: true,
+      awaiting: "approval",
+      patchHash: "p1",
+      verdict: OK,
+      attempts: 1,
+      refusals: [],
+      environmentRetries: 0,
+    };
+    const inline = fakeDeps({
+      gatekeep: async () => refusedReport([sonar]),
+      approvals: { state: async () => "approved", request: async () => undefined },
+    });
+    const parked = await runModule(moduleInput("o/a", "m", { carried }), inline.deps);
+    expect(parked.state).toBe("parked");
+    expect(parked.reason).toMatch(/cannot send back/);
+  });
+
+  it("reruns once as flaky and follows retry", async () => {
+    const decide = (action: "rerun_flaky" | "retry") =>
+      vi.fn(async () => ({ action, source: "rule" as const, rule: "r", reason: "r" }));
+    let flaky = 0;
+    const first = fakeDeps({
+      triage: decide("rerun_flaky"),
+      gatekeep: async () => (flaky++ === 0 ? refusedReport([REFUSAL]) : mergedReport()),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), first.deps)).state).toBe("merged");
+
+    const twice = fakeDeps({
+      triage: decide("rerun_flaky"),
+      gatekeep: async () => refusedReport([REFUSAL]),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), twice.deps)).reason).toMatch(
+      /^flaky_rerun_spent/,
+    );
+
+    let again = 0;
+    const retry = fakeDeps({
+      triage: decide("retry"),
+      gatekeep: async () => (again++ === 0 ? refusedReport([REFUSAL]) : mergedReport()),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), retry.deps)).state).toBe("merged");
+
+    const spent = fakeDeps({
+      triage: decide("retry"),
+      gatekeep: async () => refusedReport([REFUSAL]),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), spent.deps)).reason).toMatch(/^environment/);
+  });
+
+  it("parks, not refuses, when triage parks for the budget", async () => {
+    const { deps } = fakeDeps({
+      triage: async () => ({
+        action: "park",
+        source: "rule",
+        rule: "budget_refused",
+        reason: "the budget refused the work",
+      }),
+      gatekeep: async () => refusedReport([REFUSAL]),
+    });
+    expect(await runModule(moduleInput("o/a", "m"), deps)).toMatchObject({
+      state: "parked",
+      awaiting: "budget",
+      carryOver: true,
+    });
+  });
+
+  it("parks with awaiting merge when the Gatekeeper parks", async () => {
+    const { deps } = fakeDeps({
+      gatekeep: async () => ({
+        prNumber: 9,
+        headSha: "s",
+        checks: [],
+        notRun: [],
+        state: "parked",
+        reason: "sonar did not answer",
+      }),
+    });
+    expect(await runModule(moduleInput("o/a", "m"), deps)).toMatchObject({
+      state: "parked",
+      awaiting: "merge",
+      carryOver: true,
+      pullRequest: 9,
+    });
+  });
+
+  it("uses the real triage by default and parks an unknown refusal as refused", async () => {
+    const ctx: Omit<TriageContext, "epoch" | "emit"> = {};
+    const { deps } = fakeDeps({
+      gatekeep: async () => refusedReport([REFUSAL]),
+      contexts: { triage: ctx },
+    });
+    expect((await runModule(moduleInput("o/a", "m"), deps)).state).toBe("refused");
+  });
+
+  it("passes the pack's challenge mode to the Gatekeeper", async () => {
+    let mode: string | undefined;
+    const { deps } = fakeDeps({
+      gatekeep: async (i) => {
+        mode = i.challengeMode;
+        return mergedReport();
+      },
+    });
+    const input = moduleInput("o/a", "m");
+    await runModule({ ...input, pack: { ...input.pack, challengeMode: "test-migration" } }, deps);
+    expect(mode).toBe("test-migration");
+  });
+});
+
+describe("runModule: budget", () => {
+  it("parks before characterize when the budget is past its soft stop", async () => {
+    const { deps, calls } = fakeDeps({
+      budget: { status: () => ({ spentUsd: 8, reservedUsd: 0, capUsd: 10, level: "soft_stop" }) },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "budget", carryOver: true });
+    expect(calls).toEqual([]);
+  });
+
+  it("goes on while the budget is ok", async () => {
+    const { deps } = fakeDeps({
+      budget: { status: () => ({ spentUsd: 1, reservedUsd: 0, capUsd: 10, level: "ok" }) },
+    });
+    expect((await runModule(moduleInput("o/a", "m"), deps)).state).toBe("merged");
+  });
+});
+
+describe("runModule: approval", () => {
+  const needsApproval = {
+    autonomy: {
+      approval: () => ({ needed: true as const, reason: "first_merge" as const }),
+      recordPass: () => true,
+      recordRefusal: () => undefined,
+      recordMerge: () => undefined,
+    },
+  };
+
+  async function pending(store: string): Promise<string> {
+    const { listApprovals } = await import("@sunset-shift/core");
+    const [record] = await listApprovals(store, { status: "pending" });
+    if (record === undefined) throw new Error("no pending approval");
+    return record.id;
+  }
+
+  it("parks before the merge, files one request, and merges on the next night once granted", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    expect(parked).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
+    expect(parked.verdict).toEqual(OK);
+    expect(first.calls).not.toContain("gatekeep");
+    // A restart files no second request.
+    await runModule(moduleInput("o/a", "m"), first.deps);
+    const { listApprovals } = await import("@sunset-shift/core");
+    expect(await listApprovals(store, {})).toHaveLength(1);
+
+    // Still undecided: parked again without new agent calls.
+    const waiting = fakeDeps({ ...needsApproval, approvals });
+    const still = await runModule(moduleInput("o/a", "m", { carried: parked }), waiting.deps);
+    expect(still).toMatchObject({ state: "parked", awaiting: "approval" });
+    expect(waiting.calls).toEqual([]);
+
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const next = fakeDeps({ ...needsApproval, approvals });
+    const merged = await runModule(moduleInput("o/a", "m", { carried: parked }), next.deps);
+    expect(merged.state).toBe("merged");
+    expect(next.calls).toEqual(["gatekeep"]);
+  });
+
+  it("ends refused when the approval is denied", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    await resolveApproval(store, await pending(store), { approved: false, reviewerId: "p" });
+    const next = fakeDeps({ ...needsApproval, approvals });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried: parked }), next.deps);
+    expect(outcome.state).toBe("refused");
+    expect(outcome.reason).toMatch(/^approval_denied/);
+    expect(next.calls).toEqual([]);
+  });
+
+  it("files the request again when it is not on file", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const carried: ModuleOutcome = {
+      repo: "o/a",
+      module: "m",
+      state: "parked",
+      reason: "approval: x",
+      carryOver: true,
+      awaiting: "approval",
+      patchHash: "p1",
+      verdict: OK,
+      attempts: 0,
+      refusals: [],
+      environmentRetries: 0,
+    };
+    const { deps } = fakeDeps({ approvals: storeApprovals(store) });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried }), deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "approval" });
+    expect((await pending(store)).length).toBeGreaterThan(0);
+  });
+
+  it("parks a test-migration module for approval and keeps its verdict", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const verdict = { ...OK, mode: "test-migration" as const, requiresApproval: true as const };
+    const { deps, calls } = fakeDeps({
+      approvals: storeApprovals(store),
+      codemod: async () => codemodResult({ state: "awaiting_approval", verdict }),
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
+    expect(outcome.verdict).toEqual(verdict);
+    expect(calls).not.toContain("gatekeep");
+  });
+});
+
+describe("runModule: errors", () => {
+  it("parks with the first line of the error, redacted, and never throws", async () => {
+    const { deps, events } = fakeDeps({
+      codemod: async () => {
+        throw new Error("boom with ghp_abcdefghijklmnopqrstuvwxyz0123456789AB\nsecond line");
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("parked");
+    expect(outcome.reason).toMatch(/^error: boom with /);
+    expect(outcome.reason).not.toContain("ghp_");
+    expect(outcome.reason).not.toContain("second line");
+    expect(kinds(events)).toEqual(expect.arrayContaining(["module_error", "module_parked"]));
+  });
+
+  it("parks when an agent context is missing and when the event sink fails", async () => {
+    const { deps } = fakeDeps();
+    const { characterize: _real, ...bare } = deps;
+    const outcome = await runModule(moduleInput("o/a", "m"), bare);
+    expect(outcome.reason).toBe("error: the characterizer context is not configured");
+
+    let n = 0;
+    const failing = fakeDeps({
+      emit: () => {
+        if (n++ > 0) throw new Error("disk full");
+      },
+    });
+    const sinkFailed = await runModule(moduleInput("o/a", "m"), failing.deps);
+    expect(sinkFailed).toMatchObject({ state: "parked", reason: "error: disk full" });
+  });
+
+  it("parks a lessons failure without stopping the module", async () => {
+    const { deps, events } = fakeDeps({
+      lessons: {
+        recordMerged: async () => {
+          throw new Error("memory down");
+        },
+        recordRefused: async () => [],
+        lessonSource: () => async () => [],
+      },
+    });
+    expect((await runModule(moduleInput("o/a", "m"), deps)).state).toBe("merged");
+    expect(kinds(events)).toContain("lessons_failed");
+  });
+});
+
+describe("carry-over of parked and refused modules", () => {
+  const earlier = (extra: Partial<ModuleOutcome> = {}): ModuleOutcome => ({
+    repo: "o/a",
+    module: "m",
+    state: "refused",
+    reason: "x",
+    carryOver: true,
+    nightsCarried: 1,
+    attempts: 0,
+    refusals: [],
+    environmentRetries: 0,
+    ...extra,
+  });
+  const decide = (rule: string) => async () => ({
+    action: "park" as const,
+    source: "rule" as const,
+    rule,
+    reason: rule,
+  });
+
+  it("counts the nights: a try uses one, a fresh failure starts at 0", async () => {
+    const failing = { gatekeep: async () => refusedReport([REFUSAL]) };
+    const fresh = await runModule(moduleInput("o/a", "m"), fakeDeps(failing).deps);
+    expect(fresh).toMatchObject({ state: "refused", carryOver: true, nightsCarried: 0 });
+    const again = await runModule(
+      moduleInput("o/a", "m", { carried: earlier() }),
+      fakeDeps(failing).deps,
+    );
+    expect(again.nightsCarried).toBe(2);
+  });
+
+  it("does not use up a night while waiting for a decision or for the budget", async () => {
+    const dir = home();
+    const approvals = storeApprovals(join(dir, "approvals", "permissions.json"));
+    const first = fakeDeps({
+      approvals,
+      autonomy: {
+        approval: () => ({ needed: true, reason: "first_merge" }),
+        recordPass: () => true,
+        recordRefusal: () => undefined,
+        recordMerge: () => undefined,
+      },
+    });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    const waiting = { ...parked, nightsCarried: 2 };
+    const still = await runModule(
+      moduleInput("o/a", "m", { carried: waiting }),
+      fakeDeps({ approvals }).deps,
+    );
+    expect(still).toMatchObject({ awaiting: "approval", nightsCarried: 2 });
+    const budget = fakeDeps({
+      budget: { status: () => ({ spentUsd: 9, reservedUsd: 0, capUsd: 10, level: "hard_stop" }) },
+    });
+    const held = await runModule(moduleInput("o/a", "m", { carried: earlier() }), budget.deps);
+    expect(held).toMatchObject({ awaiting: "budget", nightsCarried: 1 });
+  });
+
+  it("never carries over an injection or permission refusal, or a denied approval", async () => {
+    for (const rule of ["injection_hit", "permission_refused"]) {
+      const { deps } = fakeDeps({
+        triage: decide(rule),
+        gatekeep: async () => refusedReport([REFUSAL]),
+      });
+      expect(await runModule(moduleInput("o/a", "m"), deps)).toMatchObject({
+        state: "parked",
+        carryOver: false,
+      });
+    }
+    const injected = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () =>
+        migrated({ state: "parked", reason: "prompt_injection: x at README.md:2" }),
+    });
+    expect(await runModule(moduleInput("o/a", "m"), injected.deps)).toMatchObject({
+      state: "parked",
+      carryOver: false,
+    });
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const asked = fakeDeps({
+      approvals,
+      autonomy: {
+        approval: () => ({ needed: true, reason: "first_merge" }),
+        recordPass: () => true,
+        recordRefusal: () => undefined,
+        recordMerge: () => undefined,
+      },
+    });
+    const parked = await runModule(moduleInput("o/a", "m"), asked.deps);
+    const { listApprovals } = await import("@sunset-shift/core");
+    const [request] = await listApprovals(store, { status: "pending" });
+    await resolveApproval(store, request?.id ?? "", { approved: false, reviewerId: "p" });
+    const denied = await runModule(
+      moduleInput("o/a", "m", { carried: parked }),
+      fakeDeps({ approvals }).deps,
+    );
+    expect(denied).toMatchObject({ state: "refused", carryOver: false });
+  });
+});
+
+describe("events the Clerk reads", () => {
+  it("gives facts for a merged, a refused and a parked module", async () => {
+    const dir = scratchDir("pipeline-facts");
+    const runsRoot = join(dir, "runs");
+    const sink = (e: CrewEvent) => appendEvent(join(runsRoot, EPOCH), e);
+    const merged = fakeDeps({ emit: sink });
+    await runModule(moduleInput("o/a", "merged-m"), merged.deps);
+    const refused = fakeDeps({ emit: sink, gatekeep: async () => refusedReport([REFUSAL]) });
+    await runModule(moduleInput("o/b", "refused-m"), refused.deps);
+    const parked = fakeDeps({
+      emit: sink,
+      budget: { status: () => ({ spentUsd: 9, reservedUsd: 0, capUsd: 10, level: "hard_stop" }) },
+    });
+    await runModule(moduleInput("o/c", "parked-m"), parked.deps);
+    const skipped = fakeDeps({
+      emit: sink,
+      characterize: async () => ({ state: "skipped", reason: "nothing to migrate" }),
+    });
+    await runModule(moduleInput("o/d", "skipped-m"), skipped.deps);
+
+    const facts = collectFacts(EPOCH, {
+      runsRoot,
+      budgetDir: join(dir, "budget"),
+      eolFile: join(dir, "eol.json"),
+    });
+    expect(facts.counts.merged.value).toBe(1);
+    expect(facts.counts.refused.value).toBe(1);
+    expect(facts.counts.parked.value).toBe(1);
+    expect(facts.counts.skipped.value).toBe(1);
+    expect(facts.merged[0]).toMatchObject({
+      pullRequest: { value: "7" },
+      gate: { value: "passed" },
+      gitar: { value: "passed" },
+      receipt: { value: "receipt-1" },
+    });
+    expect(facts.refused[0]?.reason.value).toMatch(/test_count_dropped/);
+    expect(facts.refused[0]?.evidence.value).toBe("test_count_dropped: 3 tests fewer");
+    expect(facts.needsPerson[0]?.reason.value).toMatch(/^budget: hard_stop/);
+    expect(facts.notRun.map((n) => n.name.value)).toContain("vortex");
+  });
+});
