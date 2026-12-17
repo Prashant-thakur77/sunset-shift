@@ -62,7 +62,7 @@ describe("loadConfig", () => {
     await writeConfig({});
     const config = await loadConfig(dir, {});
     expect(config.budget).toEqual(budget);
-    expect(config.nightly).toEqual(nightly);
+    expect(config.nightly).toEqual({ ...nightly, minLineCoverage: 0.4 });
     expect(config.roster.repos).toEqual([
       {
         repo: "example-org/billing-service",
@@ -92,6 +92,16 @@ describe("loadConfig", () => {
     expect(error).toBeInstanceOf(ConfigError);
     expect((error as ConfigError).file).toBe(join(dir, "nightly.json"));
     expect((error as ConfigError).field).toBe("parallelModules");
+  });
+
+  it("defaults minLineCoverage to 0.4 and keeps it between 0 and 1", () => {
+    expect(parseNightly(JSON.stringify(nightly)).minLineCoverage).toBe(0.4);
+    expect(parseNightly(JSON.stringify({ ...nightly, minLineCoverage: 0.6 })).minLineCoverage).toBe(
+      0.6,
+    );
+    expect(() => parseNightly(JSON.stringify({ ...nightly, minLineCoverage: 1.5 }))).toThrow(
+      /minLineCoverage/,
+    );
   });
 
   it("requires a whole, non-negative maxEnvironmentRetries", () => {

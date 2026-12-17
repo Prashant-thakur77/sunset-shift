@@ -99,6 +99,8 @@ const nightlySchema = z.strictObject({
   autonomyK: z.number().int().positive().optional(),
   /** Whether the first merge in a repository always needs approval. Default true. */
   firstMergeNeedsApproval: z.boolean().optional(),
+  /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
+  minLineCoverage: z.number().min(0).max(1).default(0.4),
 });
 
 export interface BudgetConfig {

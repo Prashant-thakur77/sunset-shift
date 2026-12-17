@@ -28,6 +28,10 @@ export interface Manifest {
   classVersion: { observed: number[]; target: number; sourceClasses: string[] };
   /** Golden outputs, PIT numbers, seed and old classes of the old build. */
   behaviour?: BehaviourBaseline;
+  /** Line coverage on the old JDK, recorded by the Characterizer. */
+  coverage?: { covered: number; missed: number; minLineCoverage: number };
+  /** Keys of the SonarQube issues open at the base commit, or why they could not be read. */
+  sonarIssues?: { status: "ok"; keys: string[] } | { status: "unavailable"; reason: string };
 }
 
 export interface LockedManifest {
