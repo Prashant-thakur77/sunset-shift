@@ -1,0 +1,732 @@
+/**
+ * The night controller: one epoch from the lease to the carry-over.
+ *
+ * Every module is one Omega durable run, keyed by epoch, repository and module (`submitIfAbsent`),
+ * drained by `DurableRunWorker`s over the durable run store of `runs/<epoch>/`. The run's agent has
+ * one tool, `run_module`, which calls `runModule`; a small local model provider asks for that tool
+ * once and then answers, as recipe 40 stage 4 does with its own tool and model. The tool stores the
+ * module's `ModuleOutcome` before it returns, so a restart reads an ended module back and never runs
+ * it again. See `docs/deviations.md`, 016.
+ *
+ * The night ends at no work left, at the hard budget stop (100%) or at the end of the night window,
+ * whichever comes first. At the soft stop (80%) nothing new is submitted and running modules finish.
+ * At a hard stop or the end time the abort signal is raised: the pipeline sees it at its next budget
+ * checkpoint, and the module stays carried over.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import {
+  type AgentSpec,
+  acquireEpochLease,
+  appendEvent,
+  type Budget,
+  type BudgetConfig,
+  type BudgetStatus,
+  budgetDir,
+  type CrewEvent,
+  compareCodeUnits,
+  type Durable,
+  DurableRunController,
+  type DurableRunRecord,
+  DurableRunWorker,
+  type EnvSource,
+  type JsonObject,
+  leaseFile,
+  type ModelProvider,
+  type NightlyConfig,
+  nightEnd,
+  nightStart,
+  OmegaRuntime,
+  openBudget,
+  openDurable,
+  ProviderRegistry,
+  type RosterConfig,
+  releaseEpochLease,
+  sunsetHome,
+  sunsetPath,
+  ToolRegistry,
+  tool,
+} from "@sunset-shift/core";
+import {
+  type DispatcherDeps,
+  dependencyGate,
+  type NightPlan,
+  type PlannedModule,
+  plan,
+  saveCarryOver,
+} from "./agents/dispatcher.js";
+import type { ScoutReport } from "./agents/scout.js";
+import {
+  type ModuleEnd,
+  type ModuleInput,
+  type ModuleOutcome,
+  type PipelineDeps,
+  runModule,
+} from "./pipeline.js";
+
+export const HEARTBEAT_INTERVAL_MS = 60_000;
+/** Time between looks at the budget, the clock and the run store. */
+export const DEFAULT_POLL_MS = 1_000;
+/** A run `running` for longer than this without a heartbeat is taken back from a dead process. */
+export const DEFAULT_RECOVER_STALE_MS = 120_000;
+/** After an abort, how long running modules get to reach a checkpoint before the night moves on. */
+export const DEFAULT_GRACE_MS = 5 * 60_000;
+
+export type NightEndReason = "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error";
+
+export interface NightOptions {
+  /** `YYYY-MM-DD`, the date of the night. */
+  epoch: string;
+  roster: RosterConfig;
+  nightly: NightlyConfig;
+  /** Caps from `config/budget.json`, already merged with the environment (the lower wins). */
+  budget: BudgetConfig;
+  /** The Scout's report of each repository. */
+  reports: Readonly<Record<string, ScoutReport>>;
+  /** Only these repositories (`owner/name`). */
+  repos?: readonly string[];
+  /** Skip waiting for the start time. Nothing else changes. */
+  compressed?: boolean;
+  env?: EnvSource;
+}
+
+/** What the pipeline needs besides what the controller supplies (`emit`, `budget`, `now`). */
+export type NightPipelineDeps = Omit<PipelineDeps, "emit" | "budget" | "now">;
+
+export interface NightDeps {
+  lessons: DispatcherDeps["lessons"];
+  approvals: DispatcherDeps["approvals"];
+  /** The pipeline's agents and contexts; it gets the open durable stores. */
+  pipeline: (durable: Durable) => NightPipelineDeps;
+  /** The worktree, branch and pack of a planned module. */
+  moduleInput: (module: PlannedModule) => ModuleInput | Promise<ModuleInput>;
+  /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
+  clerk: (epoch: string) => Promise<unknown>;
+  /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
+  budget?: Pick<Budget, "status"> & Partial<Pick<Budget, "close">>;
+  openDurable?: typeof openDurable;
+  /** The clock; tests pass a fake one. */
+  now?: () => Date;
+  /** Interval of `controller.heartbeat`, default 60 s. */
+  heartbeatMs?: number;
+  pollMs?: number;
+  recoverStaleAfterMs?: number;
+  graceMs?: number;
+  /** Also receives every event, after it is written. */
+  onEvent?: (event: CrewEvent) => void;
+}
+
+export interface NightCounts {
+  merged: number;
+  refused: number;
+  parked: number;
+  skipped: number;
+  /** Running when the night ended, stopped at a checkpoint. */
+  stopped: number;
+  /** Planned but never started. */
+  notStarted: number;
+}
+
+export type NightResult =
+  | { status: "held"; epoch: string; holder: { pid: number; host: string } }
+  | {
+      status: "finished";
+      epoch: string;
+      reason: NightEndReason;
+      counts: NightCounts;
+      /** Modules the plan itself carried over or retired before the night began. */
+      planCarried: number;
+      carryOverPath: string | undefined;
+      outcomes: ModuleOutcome[];
+    };
+
+const MODEL_ID = "sunset-module-driver";
+const TOOL_NAME = "run_module";
+const KEY_META = "moduleKey";
+/** Runs per module: a run Omega cannot resume after a kill is followed by a new one. */
+const MAX_RUN_ATTEMPTS = 3;
+
+/** The key of a module's durable run: epoch, repository and module. */
+export function moduleRunKey(epoch: string, repo: string, module: string): string {
+  return createHash("sha256")
+    .update(JSON.stringify([epoch, repo, module]))
+    .digest("hex");
+}
+
+function outcomeFile(dir: string, key: string): string {
+  return join(dir, "outcomes", `${key}.json`);
+}
+
+function writeOutcome(dir: string, key: string, outcome: ModuleOutcome): void {
+  const file = outcomeFile(dir, key);
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(outcome));
+  renameSync(tmp, file);
+}
+
+function readOutcome(dir: string, key: string): ModuleOutcome | undefined {
+  const file = outcomeFile(dir, key);
+  if (!existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as ModuleOutcome;
+  } catch {
+    // A torn file cannot happen with the rename; anything unreadable counts as not ended.
+    return undefined;
+  }
+}
+
+/** A local model provider that asks for `run_module` with the run's input as the key, then answers. */
+function driverModel(): ModelProvider {
+  return {
+    id: MODEL_ID,
+    supports: ["text"],
+    async generate(request) {
+      if (request.messages.at(-1)?.role === "tool") return { content: "module ended" };
+      const user = request.messages.findLast((m) => m.role === "user");
+      const key = typeof user?.content === "string" ? user.content : "";
+      return {
+        content: "",
+        toolCalls: [{ id: "call_run_module", name: TOOL_NAME, arguments: { key } }],
+      };
+    },
+  };
+}
+
+const AGENT: AgentSpec = {
+  id: "sunset-module",
+  name: "Sunset module run",
+  instructions: "Call run_module with the key you are given.",
+  model: MODEL_ID,
+  tools: [TOOL_NAME],
+};
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function describe(error: unknown): string {
+  return (error instanceof Error ? error.message : String(error)).split("\n", 1)[0] ?? "";
+}
+
+const TERMINAL_RUN = new Set(["succeeded", "failed", "cancelled"]);
+
+function emptyCounts(): NightCounts {
+  return { merged: 0, refused: 0, parked: 0, skipped: 0, stopped: 0, notStarted: 0 };
+}
+
+/** Runs the night of one epoch. See the file comment. */
+export async function runNight(options: NightOptions, deps: NightDeps): Promise<NightResult> {
+  const { epoch } = options;
+  const env = options.env ?? process.env;
+  const now = deps.now ?? (() => new Date());
+  const heartbeatMs = deps.heartbeatMs ?? HEARTBEAT_INTERVAL_MS;
+  const pollMs = deps.pollMs ?? DEFAULT_POLL_MS;
+  const graceMs = deps.graceMs ?? DEFAULT_GRACE_MS;
+  const dir = sunsetPath(["runs", epoch], env);
+  mkdirSync(dir, { recursive: true });
+
+  const progress = new Map<string, string>();
+  let budgetHandle: Pick<Budget, "status"> | undefined;
+  const emit = (event: CrewEvent): void => {
+    if (event.repo !== undefined && event.module !== undefined) {
+      progress.set(`${event.repo}/${event.module}`, event.kind);
+    }
+    try {
+      appendEvent(dir, event, env);
+    } catch (error) {
+      // The event log itself failed; stderr is the only place left to say so.
+      process.stderr.write(`controller: cannot write event ${event.kind}: ${describe(error)}\n`);
+    }
+    deps.onEvent?.(event);
+  };
+  const log = (kind: string, data?: JsonObject, repo?: string, module?: string): void =>
+    emit({
+      ts: now().toISOString(),
+      epoch,
+      agent: "controller",
+      kind,
+      ...(repo === undefined ? {} : { repo }),
+      ...(module === undefined ? {} : { module }),
+      ...(data === undefined ? {} : { data }),
+    });
+
+  const windowEnd = nightEnd(epoch, options.nightly);
+  const timeLeftMs = () => Math.max(0, windowEnd.getTime() - now().getTime());
+
+  // 1. The lease.
+  const leasePath = leaseFile(sunsetHome(env));
+  let taken: ReturnType<typeof acquireEpochLease>;
+  try {
+    taken = acquireEpochLease(leasePath, epoch);
+  } catch (error) {
+    log("controller.failed", { step: "lease", message: describe(error) });
+    return finishedError();
+  }
+  if (!taken.acquired) {
+    log("controller.held", { pid: taken.holder.pid, host: taken.holder.host });
+    return { status: "held", epoch, holder: taken.holder };
+  }
+
+  const beat = (): void => {
+    const inProgress: JsonObject[] = [...progress.entries()]
+      .filter(([key]) => running.has(key))
+      .map(([key, step]) => ({ module: key, step }));
+    log("controller.heartbeat", {
+      inProgress,
+      spentUsd: budgetHandle?.status().spentUsd ?? 0,
+      timeLeftMs: timeLeftMs(),
+    });
+  };
+  const running = new Set<string>();
+  const timer = setInterval(() => {
+    try {
+      beat();
+    } catch (error) {
+      log("controller.heartbeat_failed", { message: describe(error) });
+    }
+  }, heartbeatMs);
+
+  let reason: NightEndReason = "no_work";
+  let nightPlan: NightPlan | undefined;
+  const counts = emptyCounts();
+  const outcomes: ModuleOutcome[] = [];
+  const carry: ModuleOutcome[] = [];
+  let carryOverPath: string | undefined;
+  let durable: Durable | undefined;
+  let ownBudget: Budget | undefined;
+
+  try {
+    try {
+      // Wait for the start of the night; `compressed` skips only this wait.
+      if (options.compressed !== true) {
+        const start = nightStart(epoch, options.nightly);
+        while (now().getTime() < start.getTime() && now().getTime() < windowEnd.getTime()) {
+          await sleep(pollMs);
+        }
+      }
+
+      // 2. The stores and the plan.
+      durable = await (deps.openDurable ?? openDurable)(dir, `night-${epoch}`);
+      let budget = deps.budget;
+      if (budget === undefined) {
+        ownBudget = openBudget(budgetDir(env), epoch, {
+          nightUsd: options.budget.nightUsd,
+          repoUsd: options.budget.repoUsd,
+        });
+        budget = ownBudget;
+      }
+      budgetHandle = budget;
+      const roster =
+        options.repos === undefined
+          ? options.roster
+          : {
+              ...options.roster,
+              repos: options.roster.repos.filter((r) => options.repos?.includes(r.repo)),
+            };
+      nightPlan = await plan(
+        {
+          epoch,
+          roster,
+          reports: options.reports,
+          budget: budget.status(),
+          maxModulesPerNight: options.nightly.maxModulesPerNight,
+        },
+        { emit, lessons: deps.lessons, approvals: deps.approvals, env, now },
+      );
+      log("controller.planned", {
+        modules: nightPlan.modules.length,
+        carriedOver: nightPlan.carriedOver.length,
+        retired: nightPlan.retired.length,
+      });
+
+      reason = await drive(nightPlan, durable, budget, counts, outcomes, carry, running);
+    } catch (error) {
+      reason = "error";
+      log("controller.failed", { step: "night", message: describe(error) });
+    }
+
+    // 6. The carry-over, the night's end event, the Clerk, the lease.
+    if (nightPlan !== undefined) {
+      try {
+        carryOverPath = saveCarryOver(
+          epoch,
+          [...nightPlan.carriedOver, ...nightPlan.retired, ...carry],
+          env,
+        );
+        log("controller.carry_over_saved", {
+          path: carryOverPath,
+          modules: carry.length + nightPlan.carriedOver.length,
+        });
+      } catch (error) {
+        reason = "error";
+        log("controller.failed", { step: "carry_over", message: describe(error) });
+      }
+    }
+    log("controller.night_ended", { reason, ...counts });
+  } finally {
+    clearInterval(timer);
+    closeQuietly(durable);
+    if (ownBudget !== undefined) closeQuietly(ownBudget);
+  }
+  try {
+    await deps.clerk(epoch);
+  } catch (error) {
+    log("controller.failed", { step: "clerk", message: describe(error) });
+  }
+  try {
+    releaseEpochLease(leasePath, epoch);
+  } catch (error) {
+    log("controller.failed", { step: "release_lease", message: describe(error) });
+  }
+  return {
+    status: "finished",
+    epoch,
+    reason,
+    counts,
+    planCarried: (nightPlan?.carriedOver.length ?? 0) + (nightPlan?.retired.length ?? 0),
+    carryOverPath,
+    outcomes,
+  };
+
+  function finishedError(): NightResult {
+    return {
+      status: "finished",
+      epoch,
+      reason: "error",
+      counts: emptyCounts(),
+      planCarried: 0,
+      carryOverPath: undefined,
+      outcomes: [],
+    };
+  }
+
+  function closeQuietly(handle: { close?: () => void } | undefined): void {
+    try {
+      handle?.close?.();
+    } catch (error) {
+      log("controller.failed", { step: "close", message: describe(error) });
+    }
+  }
+
+  /** The scheduling loop: submit, watch, stop. Fills `counts`, `outcomes` and `carry`. */
+  async function drive(
+    nightPlan: NightPlan,
+    durable: Durable,
+    budget: Pick<Budget, "status">,
+    counts: NightCounts,
+    outcomes: ModuleOutcome[],
+    carry: ModuleOutcome[],
+    running: Set<string>,
+  ): Promise<NightEndReason> {
+    const abort = new AbortController();
+    const parallel = Math.max(1, options.nightly.parallelModules);
+    const modules = nightPlan.modules;
+    const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
+      moduleRunKey(epoch, m.repo, m.module);
+    const byKey = new Map(modules.map((m) => [keyOf(m), m]));
+    const ended = new Map<string, ModuleOutcome>();
+    const stopped = new Set<string>();
+    const outcomeStates = new Map<string, Map<string, ModuleEnd>>();
+    const setState = (repo: string, module: string, state: ModuleEnd) => {
+      const map = outcomeStates.get(repo) ?? new Map<string, ModuleEnd>();
+      map.set(module, state);
+      outcomeStates.set(repo, map);
+    };
+    for (const s of nightPlan.skipped) setState(s.repo, s.module, "skipped");
+    for (const o of [...nightPlan.carriedOver, ...nightPlan.retired]) {
+      setState(o.repo, o.module, o.state);
+    }
+
+    // The budget the pipeline sees: at an abort it reports a hard stop, which is the checkpoint.
+    const gate: Pick<Budget, "status"> = {
+      status: (): BudgetStatus =>
+        abort.signal.aborted ? { ...budget.status(), level: "hard_stop" } : budget.status(),
+    };
+    const pipelineDeps: PipelineDeps = {
+      ...deps.pipeline(durable),
+      emit: (event) => {
+        emit(event);
+      },
+      budget: gate,
+      now,
+    };
+
+    // The Omega side: one tool that runs a module, one local model that calls it.
+    const tools = new ToolRegistry();
+    tools.register(
+      tool({
+        name: TOOL_NAME,
+        description: "Runs one module of tonight's plan to its end state.",
+        inputSchema: { key: "string" },
+        execute: async ({ key: call }: { key: string }) => {
+          // The argument is `<module key>:<attempt>`; the attempt keeps Omega's tool journal apart.
+          const key = call.split(":", 1)[0] ?? "";
+          const planned = byKey.get(key);
+          if (planned === undefined) return { state: "unknown" };
+          const name = `${planned.repo}/${planned.module}`;
+          const stored = readOutcome(dir, key);
+          if (stored !== undefined) return { state: stored.state };
+          running.add(name);
+          try {
+            let outcome: ModuleOutcome;
+            try {
+              const input = await deps.moduleInput(planned);
+              outcome = await runModule(
+                {
+                  ...input,
+                  ...(input.carried === undefined && planned.carried !== undefined
+                    ? { carried: planned.carried }
+                    : {}),
+                },
+                pipelineDeps,
+              );
+            } catch (error) {
+              log(
+                "module_parked",
+                { reason: `error: ${describe(error)}` },
+                planned.repo,
+                planned.module,
+              );
+              outcome = failedOutcome(planned, `error: ${describe(error)}`);
+            }
+            if (abort.signal.aborted && outcome.awaiting === "budget") {
+              stopped.add(key);
+              log("controller.module_stopped", { at: "checkpoint" }, planned.repo, planned.module);
+              return { state: "stopped" };
+            }
+            writeOutcome(dir, key, outcome);
+            return { state: outcome.state };
+          } finally {
+            running.delete(name);
+          }
+        },
+      }),
+    );
+    const runtime = new OmegaRuntime({
+      tools,
+      providers: new ProviderRegistry().register(driverModel()),
+      maxTurns: 2,
+      toolTimeoutMs: Math.max(60_000, timeLeftMs() + graceMs),
+    });
+    const controller = new DurableRunController({ runtime, store: durable.runs });
+    const recoverStaleAfterMs = deps.recoverStaleAfterMs ?? DEFAULT_RECOVER_STALE_MS;
+
+    let draining = true;
+    const workers = Array.from({ length: parallel }, (_, index) =>
+      (async () => {
+        const worker = new DurableRunWorker({
+          controller,
+          workerId: `night-${epoch}-${process.pid}-${index}`,
+          recoverStaleAfterMs,
+        });
+        while (draining) {
+          try {
+            if ((await worker.runOnce()) === undefined) await sleep(pollMs);
+          } catch (error) {
+            log("controller.worker_failed", { worker: index, message: describe(error) });
+            await sleep(pollMs);
+          }
+        }
+      })(),
+    );
+
+    const attemptOf = (r: DurableRunRecord): number => {
+      const n = r.metadata?.attempt;
+      return typeof n === "number" ? n : 1;
+    };
+    /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
+    const submit = (m: PlannedModule, attempt: number) => {
+      const key = keyOf(m);
+      return controller.submitIfAbsent(
+        AGENT,
+        { input: `${key}:${attempt}` },
+        (existing) =>
+          existing.some((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt),
+        { metadata: { [KEY_META]: key, attempt, repo: m.repo, module: m.module, epoch } },
+      );
+    };
+
+    const record = (m: PlannedModule, outcome: ModuleOutcome): void => {
+      ended.set(keyOf(m), outcome);
+      setState(m.repo, m.module, outcome.state);
+    };
+
+    const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
+      if (end === "budget_stop" || end === "window_end") {
+        abort.abort();
+        log("controller.abort", { reason: end });
+        const deadline = Date.now() + graceMs;
+        while (running.size > 0 && Date.now() < deadline) await sleep(Math.min(pollMs, 50));
+        if (running.size > 0) {
+          log("controller.grace_expired", { modules: [...running].sort(compareCodeUnits) });
+        }
+      }
+      draining = false;
+      const settled = Promise.all(workers);
+      const waited = await Promise.race([
+        settled.then(() => true),
+        sleep(
+          end === "budget_stop" || end === "window_end" ? graceMs : Math.max(graceMs, pollMs * 4),
+        ).then(() => false),
+      ]);
+      if (!waited) log("controller.workers_abandoned");
+      // Sort every module into an end state, a stop or never started.
+      const level = budget.status().level;
+      for (const m of modules) {
+        const key = keyOf(m);
+        const done = ended.get(key) ?? readOutcome(dir, key);
+        if (done !== undefined) {
+          ended.set(key, done);
+          outcomes.push(done);
+          counts[done.state] += 1;
+          if (done.carryOver) carry.push(done);
+          continue;
+        }
+        const base = m.carried ?? failedOutcome(m, "");
+        const hadRun = runsByKey.has(key);
+        if (stopped.has(key) || (hadRun && running.has(`${m.repo}/${m.module}`))) {
+          counts.stopped += 1;
+          carry.push({ ...base, state: "parked", reason: `stopped at ${end}`, carryOver: true });
+        } else {
+          counts.notStarted += 1;
+          const why = hadRun ? `queued, not started: ${end}` : `not started: ${end}`;
+          carry.push({
+            ...base,
+            state: "parked",
+            reason: why,
+            carryOver: true,
+            ...(end === "budget_stop" || end === "soft_stop" || level !== "ok"
+              ? { awaiting: "budget" as const }
+              : {}),
+          });
+        }
+      }
+      return end;
+    };
+
+    let runsByKey = new Map<string, DurableRunRecord>();
+    // Set after a round with nothing running and nothing to do but wait: a dependency cycle. The next
+    // round parks what is left through the gate, which says `dependency <name> waiting`.
+    let idleRound = false;
+    // 3 to 5. The loop.
+    for (;;) {
+      const records = await durable.runs.list();
+      runsByKey = new Map();
+      for (const r of records) {
+        const key = r.metadata?.[KEY_META];
+        if (typeof key !== "string" || !byKey.has(key)) continue;
+        const seen = runsByKey.get(key);
+        if (seen === undefined || attemptOf(r) >= attemptOf(seen)) runsByKey.set(key, r);
+      }
+      let inflight = 0;
+      for (const m of modules) {
+        const key = keyOf(m);
+        if (ended.has(key) || stopped.has(key)) continue;
+        const stored = readOutcome(dir, key);
+        if (stored !== undefined) {
+          record(m, stored);
+          continue;
+        }
+        const run = runsByKey.get(key);
+        if (run === undefined) continue;
+        if (TERMINAL_RUN.has(run.status) && attemptOf(run) < MAX_RUN_ATTEMPTS) {
+          // Omega will not run a tool step again whose journal says it started (its effect is
+          // indeterminate to Omega). `runModule` is safe to repeat (`effect()` and the outcome store),
+          // so the module gets a new run with the next attempt number.
+          log(
+            "controller.resubmitted",
+            {
+              attempt: attemptOf(run) + 1,
+              status: run.status,
+              ...(run.error === undefined ? {} : { error: run.error.split("\n", 1)[0] ?? "" }),
+            },
+            m.repo,
+            m.module,
+          );
+          await submit(m, attemptOf(run) + 1);
+          inflight += 1;
+        } else if (TERMINAL_RUN.has(run.status)) {
+          // The run ended without an outcome after every attempt.
+          const failure = failedOutcome(
+            m,
+            `error: run ${run.status} without an outcome${run.error === undefined ? "" : ` (${run.error.split("\n", 1)[0]})`}`,
+          );
+          log("module_parked", { reason: failure.reason }, m.repo, m.module);
+          writeOutcome(dir, key, failure);
+          record(m, failure);
+        } else {
+          inflight += 1;
+        }
+      }
+
+      const status = budget.status();
+      if (status.level === "hard_stop") return finalize("budget_stop");
+      if (now().getTime() >= windowEnd.getTime()) return finalize("window_end");
+      const soft = status.level === "soft_stop";
+
+      let acted = false;
+      let waiting = false;
+      const forceGate = idleRound;
+      idleRound = false;
+      for (const m of modules) {
+        const key = keyOf(m);
+        if (ended.has(key) || stopped.has(key) || runsByKey.has(key)) continue;
+        const states = outcomeStates.get(m.repo) ?? new Map<string, ModuleEnd>();
+        const pendingDep = m.dependsOn.some(
+          (dep) =>
+            !states.has(dep) &&
+            modules.some((o) => o.repo === m.repo && o.module === dep && !ended.has(keyOf(o))),
+        );
+        if (pendingDep && !forceGate) {
+          waiting = true;
+          continue;
+        }
+        const verdict = dependencyGate(m, states);
+        if (!verdict.run) {
+          log("module_parked", { reason: verdict.outcome.reason }, m.repo, m.module);
+          writeOutcome(dir, key, verdict.outcome);
+          record(m, verdict.outcome);
+          acted = true;
+          continue;
+        }
+        if (soft || inflight >= parallel) continue;
+        const created = await submit(m, 1);
+        log(
+          created === undefined ? "controller.already_submitted" : "controller.submitted",
+          {},
+          m.repo,
+          m.module,
+        );
+        inflight += 1;
+        acted = true;
+      }
+
+      const unended = modules.filter((m) => !ended.has(keyOf(m)));
+      if (unended.length === 0) return finalize("no_work");
+      if (inflight === 0 && !acted) {
+        if (soft) return finalize("soft_stop");
+        if (!waiting) return finalize("no_work");
+        idleRound = true;
+        continue;
+      }
+      await sleep(pollMs);
+    }
+  }
+
+  function failedOutcome(
+    m: Pick<PlannedModule, "repo" | "module" | "carried">,
+    reasonText: string,
+  ): ModuleOutcome {
+    return {
+      repo: m.repo,
+      module: m.module,
+      state: "parked",
+      reason: reasonText,
+      carryOver: true,
+      attempts: m.carried?.attempts ?? 0,
+      refusals: [],
+      environmentRetries: m.carried?.environmentRetries ?? 0,
+      ...(m.carried?.nightsCarried === undefined ? {} : { nightsCarried: m.carried.nightsCarried }),
+    };
+  }
+}
