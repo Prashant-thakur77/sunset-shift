@@ -221,6 +221,10 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      '@future-agi/omega':
+        specifier: 1.4.2
+        version: 1.4.2
 
   packages/saga:
     dependencies:
@@ -528,6 +532,16 @@ packages:
   '@future-agi/omega-studio-protocol@1.4.2':
     resolution: {integrity: sha512-Gt6FMhc1t19e9UyShWoj2PFQ6IlL/eY1AFW+Jp8oPWnHrMHxu+9wTQXSsw+d7Rdmx99lvsSM4C2Hj7kSIF9QcA==}
     engines: {node: '>=22.18.0'}
+
+  '@future-agi/omega@1.4.2':
+    resolution: {integrity: sha512-QD7XLvjxhZiHevbU4zrbsHFjL6l4PPPB4/1pf78PSqRvufl5peiZdWAcn5O/ZT8ufH9EnuhkykD5ULBlyqBq6A==}
+    engines: {node: '>=22.18.0'}
+    hasBin: true
+    peerDependencies:
+      playwright: 1.65.1
+    peerDependenciesMeta:
+      playwright:
+        optional: true
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -1317,6 +1331,8 @@ snapshots:
   '@future-agi/omega-studio-protocol@1.4.2':
     dependencies:
       '@future-agi/omega-core': 1.4.2
+
+  '@future-agi/omega@1.4.2': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 

@@ -4,8 +4,17 @@ import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type BudgetConfig, parseBudget, parseRoster } from "./config.js";
+import { budgetDir, nightSpentUsd } from "./budget.js";
+import {
+  type BudgetConfig,
+  CONFIG_FILES,
+  parseBudget,
+  parseNightly,
+  parseRoster,
+} from "./config.js";
+import { epochDate } from "./night.js";
 import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
+import { redact } from "./redact.js";
 
 export type CheckName =
   "toolchain" | "disk" | "tirion" | "sonarqube" | "gitar" | "journal" | "budget";
@@ -94,30 +103,7 @@ export const MIN_REMAINING_USD = 1;
 export const DEFAULT_TIMEOUT_MS = 20_000;
 const MIN_NODE = [22, 18, 0] as const;
 
-const SECRET_VARIABLES = [
-  "MODEL_API_KEY",
-  "TIRION_VORTEX_TOKEN",
-  "SONAR_TOKEN",
-  "GITHUB_TOKEN",
-  "FI_API_KEY",
-  "FI_SECRET_KEY",
-  "SLACK_WEBHOOK_URL",
-  "DISCORD_WEBHOOK_URL",
-  "SLACK_SIGNING_SECRET",
-  "SMTP_PASSWORD",
-] as const;
-
-/** Replace every secret value found in `text` with the name of its variable. */
-export function redact(text: string, env: EnvSource): string {
-  let out = text;
-  for (const name of SECRET_VARIABLES) {
-    const value = env[name]?.trim();
-    if (value !== undefined && value.length >= 4) {
-      out = out.split(value).join(`<${name}>`);
-    }
-  }
-  return out;
-}
+export { redact };
 
 function pass(name: CheckName, message: string): CheckResult {
   return { name, status: "pass", message };
@@ -530,7 +516,7 @@ export async function checkBudget(deps: PreflightDeps): Promise<CheckResult> {
     return fail(
       "budget",
       "tonight's spending could not be read",
-      "check the spend files under SUNSET_HOME",
+      "check config/nightly.json and the budget ledger under SUNSET_HOME/budget",
     );
   }
   const remaining = budget.nightUsd - spent;
@@ -712,10 +698,6 @@ export const fetchJson: HttpRunner = async (url, options) => {
   }
 };
 
-export function localDate(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
-
 export function defaultDeps(
   env: EnvSource = process.env,
   root: string = resolve(fileURLToPath(new URL("../../..", import.meta.url))),
@@ -740,18 +722,10 @@ export function defaultDeps(
       await rm(probe, { force: true });
     },
     spentTonight: async () => {
-      const file = sunsetPath(["spend", `${localDate()}.json`], env);
-      let text: string;
-      try {
-        text = await readFile(file, "utf8");
-      } catch {
-        return 0;
-      }
-      const usd = field(JSON.parse(text) as unknown, "usd");
-      if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) {
-        throw new Error("invalid spend file");
-      }
-      return usd;
+      // The same ledger `openBudget` writes: spent plus open reservations of tonight's epoch.
+      const nightlyFile = join(root, "config", CONFIG_FILES.nightly);
+      const night = parseNightly(await readFile(nightlyFile, "utf8"), nightlyFile);
+      return nightSpentUsd(budgetDir(env), epochDate(new Date(), night));
     },
     timeoutMs: DEFAULT_TIMEOUT_MS,
     minRemainingUsd: MIN_REMAINING_USD,
