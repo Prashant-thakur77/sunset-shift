@@ -471,6 +471,8 @@ export class LessonMemory {
           status: "candidate",
           pr: undefined,
           provenEpoch: undefined,
+          // The candidate expiry count restarts at the demotion.
+          lastUsedEpoch: epoch,
         },
         { tags: [`signature:${lesson.signature}`, `pack:${lesson.pack}`, "status:candidate"] },
       );

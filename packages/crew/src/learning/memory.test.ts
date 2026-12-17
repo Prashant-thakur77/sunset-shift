@@ -173,6 +173,18 @@ describe("demotion and expiry", () => {
     expect(events.some((e) => e.kind === "lesson_demoted")).toBe(true);
   });
 
+  it("a lesson demoted late still gets its full 60 nights", async () => {
+    const epochs = nights(100);
+    const { memory } = open(epochs);
+    const lesson = await proven(memory);
+    const use = { epoch: epochs[0] ?? "", repo: "acme/other", module: "orders" };
+    await memory.lessonsFor(SIGNATURE, use);
+    const demoted = epochs[30] ?? "";
+    expect(await memory.recordRefused(use.repo, use.module, demoted)).toEqual([lesson.id]);
+    expect(await memory.sweep(epochs[89] ?? "")).toEqual([]);
+    expect(await memory.sweep(epochs[90] ?? "")).toEqual([lesson.id]);
+  });
+
   it("a lesson used in a module that merged stays active", async () => {
     const { memory } = open();
     await proven(memory);
