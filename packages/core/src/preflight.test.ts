@@ -570,6 +570,51 @@ describe("real runners and defaults", () => {
     expect((await runCommand(join(bin, "absent"), [], { timeoutMs: 100 })).exitCode).toBeNull();
   });
 
+  it("runs in a directory with only the given environment and stops past the output limit", async () => {
+    const bin = join(dir, "bin-env");
+    await mkdir(bin, { recursive: true });
+    const script = join(bin, "env-tool");
+    await writeFile(script, '#!/bin/sh\npwd\necho "$FAKE_VAR:x$HOME"\n');
+    await chmod(script, 0o755);
+    const r = await runCommand(script, [], {
+      timeoutMs: 5000,
+      cwd: bin,
+      env: { FAKE_VAR: "v" },
+      replaceEnv: true,
+      maxOutputBytes: 4096,
+    });
+    expect(r.stdout).toBe(`${bin}\nv:x\n`);
+    expect(r.overflow).toBeUndefined();
+    const loud = join(bin, "loud");
+    await writeFile(loud, "#!/bin/sh\nhead -c 100000 /dev/zero\nhead -c 100000 /dev/zero >&2\n");
+    await chmod(loud, 0o755);
+    const big = await runCommand(loud, [], { timeoutMs: 5000, maxOutputBytes: 10 });
+    expect(big).toMatchObject({ exitCode: null, overflow: true });
+    const errOnly = join(bin, "err");
+    await writeFile(errOnly, "#!/bin/sh\nhead -c 100000 /dev/zero >&2\n");
+    await chmod(errOnly, 0o755);
+    const errBig = await runCommand(errOnly, [], { timeoutMs: 5000, maxOutputBytes: 10 });
+    expect(errBig).toMatchObject({ exitCode: null, overflow: true });
+  });
+
+  it("counts bytes and keeps a multibyte character split over two chunks whole", async () => {
+    const bin = join(dir, "bin-utf8");
+    await mkdir(bin, { recursive: true });
+    const script = join(bin, "split");
+    // "é" is two bytes (0xC3 0xA9), written one byte at a time with a pause between.
+    await writeFile(
+      script,
+      "#!/bin/sh\nprintf '\\303'\nsleep 0.3\nprintf '\\251'\nsleep 0.3\nprintf '\\303'\nsleep 0.3\nprintf '\\251'\n",
+    );
+    await chmod(script, 0o755);
+    const whole = await runCommand(script, [], { timeoutMs: 5000, maxOutputBytes: 4 });
+    expect(whole).toMatchObject({ exitCode: 0, stdout: "éé" });
+    expect(whole.overflow).toBeUndefined();
+    // 4 bytes but only 2 characters: a string-length count would not stop this.
+    const tight = await runCommand(script, [], { timeoutMs: 5000, maxOutputBytes: 3 });
+    expect(tight).toMatchObject({ exitCode: null, overflow: true });
+  });
+
   it("goes through the whole script path with fake tools on PATH", async () => {
     const bin = join(dir, "bin2");
     await mkdir(bin, { recursive: true });

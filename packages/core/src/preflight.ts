@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath } from "node:url";
 import { budgetDir, nightSpentUsd } from "./budget.js";
 import {
@@ -50,8 +51,17 @@ export interface CommandOptions {
    * and the result reports exit code 0.
    */
   until?: (stdout: string) => boolean;
-  /** Added to the inherited environment. */
+  /** Added to the inherited environment, or the whole environment with `replaceEnv`. */
   env?: Readonly<Record<string, string>>;
+  /** Use `env` alone, inheriting nothing from this process. */
+  replaceEnv?: boolean;
+  /** Working directory of the child. Default: this process's. */
+  cwd?: string;
+  /**
+   * Per-stream limit in bytes. Past it the child is killed and the result reports exit code
+   * `null` with `overflow: true`. Default: unlimited, for the short preflight probes.
+   */
+  maxOutputBytes?: number;
 }
 
 export interface CommandResult {
@@ -60,6 +70,8 @@ export interface CommandResult {
   stdout: string;
   stderr: string;
   timedOut: boolean;
+  /** True when an output stream passed `maxOutputBytes` and the child was stopped. */
+  overflow?: boolean;
 }
 
 export type CommandRunner = (
@@ -641,16 +653,26 @@ export const runCommand: CommandRunner = (file, args, options) =>
   new Promise((resolvePromise) => {
     let stdout = "";
     let stderr = "";
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    // A decoder keeps a multibyte character that is split over two chunks whole.
+    const outDecoder = new StringDecoder("utf8");
+    const errDecoder = new StringDecoder("utf8");
     let timedOut = false;
+    let overflow = false;
     let settled = false;
     const finish = (exitCode: number | null) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolvePromise({ exitCode, stdout, stderr, timedOut });
+      stdout += outDecoder.end();
+      stderr += errDecoder.end();
+      resolvePromise({ exitCode, stdout, stderr, timedOut, ...(overflow ? { overflow } : {}) });
     };
+    const limit = options.maxOutputBytes ?? Number.POSITIVE_INFINITY;
     const child = spawn(file, [...args], {
-      env: { ...process.env, ...options.env },
+      env: options.replaceEnv === true ? { ...options.env } : { ...process.env, ...options.env },
+      ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
       stdio: ["pipe", "pipe", "pipe"],
       // Its own process group, so the whole tree can be stopped.
       detached: true,
@@ -667,15 +689,27 @@ export const runCommand: CommandRunner = (file, args, options) =>
       killGroup();
       finish(null);
     }, options.timeoutMs);
+    const overflowed = () => {
+      overflow = true;
+      killGroup();
+      finish(null);
+    };
     child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString("utf8");
+      stdoutBytes += chunk.length;
+      stdout += outDecoder.write(chunk);
+      if (stdoutBytes > limit) {
+        overflowed();
+        return;
+      }
       if (options.until?.(stdout) === true) {
         killGroup();
         finish(0);
       }
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
+      stderrBytes += chunk.length;
+      stderr += errDecoder.write(chunk);
+      if (stderrBytes > limit) overflowed();
     });
     child.on("error", () => finish(null));
     child.on("close", (code) => finish(code));
