@@ -1,0 +1,268 @@
+/**
+ * Parsing of Tirion's headless output. Field names come from real runs of tirion 0.5.0.983, kept as
+ * fixtures in `fixtures/`: `--format jsonl` (one event per line) and `--format result-json`.
+ */
+
+/** The stream schema this parser reads. Another version means the installed Tirion is not the one tested. */
+export const TIRION_SCHEMA_VERSION = 1;
+
+/** The longest stream line kept in memory; a longer one cannot be an event this parser reads. */
+export const MAX_LINE_CHARS = 4 * 1024 * 1024;
+
+export interface TirionCost {
+  /** Estimated cost in micro-dollars, `null` when Tirion could not price the run. */
+  estimatedUsdMicros: number | null;
+  /** `data.cost_scope` of `session_usage`, such as `session`. */
+  scope: string | null;
+}
+
+export interface TirionStreamSummary {
+  schemaVersion: number | null;
+  sessionId: string | null;
+  /** `data.outcome.status` of the last `run_outcome` line, such as `completed` or `cancelled`. */
+  outcomeStatus: string | null;
+  cost: TirionCost | null;
+  /** The final text, joined from `text_delta` lines. */
+  text: string;
+  toolCalls: number;
+  /** The last `tool_call_started` with no `tool_call_completed`: the call a refusal stopped. */
+  openToolCall: TirionToolCall | null;
+  /** Lines that were not JSON objects, a torn last line not included. */
+  invalidLines: number;
+  /** Lines read as events, unknown types included. */
+  events: number;
+}
+
+export interface TirionToolCall {
+  name: string;
+  /** `arguments.command` when it is a string, else the arguments as JSON. */
+  command: string;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function field(value: unknown, ...path: string[]): unknown {
+  let current: unknown = value;
+  for (const key of path) {
+    if (!isObject(current)) return undefined;
+    current = current[key];
+  }
+  return current;
+}
+
+function readCost(data: unknown, costKey: string): TirionCost | null {
+  const cost = field(data, costKey);
+  if (!isObject(cost)) return null;
+  const micros = cost.estimated_usd_micros;
+  const scope = field(data, "cost_scope");
+  return {
+    estimatedUsdMicros:
+      typeof micros === "number" && Number.isFinite(micros) && micros >= 0 ? micros : null,
+    scope: typeof scope === "string" ? scope : null,
+  };
+}
+
+/**
+ * Reads a `--format jsonl` stream chunk by chunk, so the session id is known as soon as the first
+ * line arrives. Unknown line types are skipped; a torn last line is tolerated.
+ */
+export class TirionStreamParser {
+  private buffer = "";
+  /** Started tool calls not yet completed, by `call_id`, in start order. */
+  private readonly open = new Map<string, TirionToolCall>();
+  private readonly summary: TirionStreamSummary = {
+    schemaVersion: null,
+    sessionId: null,
+    outcomeStatus: null,
+    cost: null,
+    text: "",
+    toolCalls: 0,
+    openToolCall: null,
+    invalidLines: 0,
+    events: 0,
+  };
+
+  constructor(private readonly onHeader?: (sessionId: string, schemaVersion: number) => void) {}
+
+  push(chunk: string): void {
+    this.buffer += chunk;
+    let newline = this.buffer.indexOf("\n");
+    while (newline >= 0) {
+      this.line(this.buffer.slice(0, newline));
+      this.buffer = this.buffer.slice(newline + 1);
+      newline = this.buffer.indexOf("\n");
+    }
+    // A line this long is no event we read; drop it rather than grow without bound.
+    if (this.buffer.length > MAX_LINE_CHARS) {
+      this.buffer = "";
+      this.summary.invalidLines++;
+    }
+  }
+
+  /** Ends the stream. A last line without a newline is read when it parses and ignored otherwise. */
+  finish(): TirionStreamSummary {
+    const rest = this.buffer;
+    this.buffer = "";
+    if (rest.trim() !== "") this.line(rest, true);
+    const open = [...this.open.values()];
+    const openToolCall = open.at(-1);
+    return {
+      ...this.summary,
+      openToolCall: openToolCall === undefined ? null : { ...openToolCall },
+      cost: this.summary.cost === null ? null : { ...this.summary.cost },
+    };
+  }
+
+  private line(text: string, last = false): void {
+    if (text.trim() === "") return;
+    let value: unknown;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      if (!last) this.summary.invalidLines++;
+      return;
+    }
+    if (!isObject(value) || typeof value.type !== "string") {
+      this.summary.invalidLines++;
+      return;
+    }
+    this.summary.events++;
+    this.event(value.type, value.data);
+  }
+
+  private event(type: string, data: unknown): void {
+    const s = this.summary;
+    switch (type) {
+      case "stream_header": {
+        const version = field(data, "schema_version");
+        const session = field(data, "session_id");
+        if (typeof version === "number") s.schemaVersion = version;
+        if (typeof session === "string" && session !== "" && s.sessionId === null) {
+          s.sessionId = session;
+          this.onHeader?.(session, s.schemaVersion ?? -1);
+        }
+        return;
+      }
+      case "text_delta":
+        if (typeof data === "string") s.text += data;
+        return;
+      case "tool_call_started": {
+        s.toolCalls++;
+        const id = field(data, "call_id");
+        const name = field(data, "name");
+        const args = field(data, "arguments");
+        const command = field(args, "command");
+        if (typeof id === "string") {
+          this.open.delete(id);
+          this.open.set(id, {
+            name: typeof name === "string" ? name : "unknown",
+            command: typeof command === "string" ? command : JSON.stringify(args ?? null),
+          });
+        }
+        return;
+      }
+      case "tool_call_completed": {
+        const id = field(data, "call_id");
+        if (typeof id === "string") this.open.delete(id);
+        return;
+      }
+      case "session_usage":
+        s.cost = readCost(data, "cost") ?? s.cost;
+        return;
+      case "run_outcome": {
+        const status = field(data, "outcome", "status");
+        if (typeof status === "string") s.outcomeStatus = status;
+        return;
+      }
+      default:
+        // `turn_routed`, `completed` and any later type: nothing to keep.
+        return;
+    }
+  }
+}
+
+export interface TirionRefusal {
+  tool: string;
+  reason: string;
+}
+
+const REFUSAL_PREFIX = "permission: ";
+const REFUSAL_MIDDLE = ", denied under fail-on-ask: ";
+
+/**
+ * Finds `permission: <tool>, denied under fail-on-ask: <reason>` in stderr. The following
+ * `permission: denied once: ...` line is the same refusal, not a second one.
+ */
+export function parseRefusal(stderr: string): TirionRefusal | null {
+  for (const raw of stderr.split("\n")) {
+    const line = raw.trim();
+    if (!line.startsWith(REFUSAL_PREFIX)) continue;
+    const middle = line.indexOf(REFUSAL_MIDDLE);
+    if (middle < 0) continue;
+    return {
+      tool: line.slice(REFUSAL_PREFIX.length, middle).trim(),
+      reason: line.slice(middle + REFUSAL_MIDDLE.length).trim(),
+    };
+  }
+  return null;
+}
+
+/** Parses a whole `--format jsonl` stream. */
+export function parseTirionStream(text: string): TirionStreamSummary {
+  const parser = new TirionStreamParser();
+  parser.push(text);
+  return parser.finish();
+}
+
+/** The fields read from a `--format result-json` document. */
+export interface TirionResultJson {
+  schemaVersion: number;
+  sessionId: string;
+  outcomeStatus: string;
+  exitCode: number;
+  finalText: string | null;
+  cost: TirionCost | null;
+  error: string | null;
+}
+
+export type ParseResult<T> = { ok: true; value: T } | { ok: false; reason: string };
+
+/** Parses and validates a `--format result-json` document. */
+export function parseTirionResultJson(text: string): ParseResult<TirionResultJson> {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: "result is not valid JSON" };
+  }
+  if (!isObject(value)) return { ok: false, reason: "result is not a JSON object" };
+  const version = value.schema_version;
+  if (version !== TIRION_SCHEMA_VERSION) {
+    return { ok: false, reason: `unsupported schema_version ${JSON.stringify(version ?? null)}` };
+  }
+  const sessionId = value.session_id;
+  const status = field(value, "outcome", "status");
+  const exitCode = value.exit_code;
+  if (typeof sessionId !== "string" || sessionId === "") {
+    return { ok: false, reason: "result has no session_id" };
+  }
+  if (typeof status !== "string") return { ok: false, reason: "result has no outcome.status" };
+  if (typeof exitCode !== "number") return { ok: false, reason: "result has no exit_code" };
+  const usage = field(value, "usage");
+  const cost = readCost(usage, "session");
+  return {
+    ok: true,
+    value: {
+      schemaVersion: version,
+      sessionId,
+      outcomeStatus: status,
+      exitCode,
+      finalText: typeof value.final_text === "string" ? value.final_text : null,
+      cost:
+        cost === null ? null : { estimatedUsdMicros: cost.estimatedUsdMicros, scope: "session" },
+      error: typeof value.error === "string" ? value.error : null,
+    },
+  };
+}

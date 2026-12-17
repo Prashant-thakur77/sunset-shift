@@ -1,0 +1,8 @@
+{"type":"stream_header","data":{"schema_version":1,"session_id":"sess_a1b2c3d4e5f60718","provider":"anthropic","model":"claude-sonnet-5-5","permission_mode":"fail-on-ask","session_mode":"build","capabilities":["text_delta","cost","run_outcome"]},"ts_unix_ms":1797474000000}
+{"type":"accepted","ts_unix_ms":1797474000010}
+{"type":"started","ts_unix_ms":1797474000500}
+{"type":"text_delta","data":"Looking at the build ","ts_unix_ms":1797474009000}
+{"type":"service_recovery","data":{"recovery":{"operation_id":"fixture-op-1","service":"provider","operation":"completion","state":"cancelled","last_action":"stop","attempts":0,"delay_ms":0,"next_action":"none"}},"ts_unix_ms":1797474010259}
+{"type":"cancelled","data":{"turn_cost":{"input_tokens":13386,"output_tokens":4,"reasoning_output_tokens":null,"estimated_usd_micros":14064,"usd_origin":"local_estimate"}},"ts_unix_ms":1797474010500}
+{"type":"session_usage","data":{"cost":{"input_tokens":13386,"output_tokens":4,"reasoning_output_tokens":null,"cached_input_tokens":8099,"cache_write_input_tokens":5283,"cache_write_1h_input_tokens":0,"estimated_usd_micros":14064,"usd_origin":"local_estimate","pricing_coverage_unknown":true,"unpriced_provider_cost_exposure_usd_micros":1292818,"unpriced_provider_cost_exposure_attempts":1},"cost_scope":"session"},"ts_unix_ms":1797474010579}
+{"type":"run_outcome","data":{"outcome":{"status":"cancelled"}},"ts_unix_ms":1797474010579}
