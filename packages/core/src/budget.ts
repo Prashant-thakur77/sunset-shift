@@ -54,6 +54,11 @@ export interface Budget {
   settle(key: string, actualUsd: number, usage: JsonObject): Promise<void>;
   status(): BudgetStatus;
   close(): void;
+  /**
+   * Lowers the cap of one repository for this process (a repository's `.sunset.yml`). A value at or
+   * above the ledger's own cap changes nothing: a cap is never raised.
+   */
+  limitRepo?(repo: string, usd: number): void;
 }
 
 export interface BudgetOptions {
@@ -114,6 +119,7 @@ class SqliteBudget implements Budget {
   private readonly night: number;
   private readonly repo: number;
   private readonly soft: number;
+  private readonly repoCaps = new Map<string, number>();
   private readonly start = processStart(process.pid);
   private readonly host = hostname();
 
@@ -126,6 +132,13 @@ class SqliteBudget implements Budget {
     this.night = capMicros(caps.nightUsd);
     this.repo = capMicros(caps.repoUsd);
     this.soft = Math.floor(this.night * SOFT_STOP_RATIO);
+  }
+
+  limitRepo(repo: string, usd: number): void {
+    if (!Number.isFinite(usd) || usd <= 0) {
+      throw new Error("a repository cap must be a positive number of dollars");
+    }
+    this.repoCaps.set(repo, Math.min(this.repo, capMicros(usd)));
   }
 
   async reserve(
@@ -153,7 +166,8 @@ class SqliteBudget implements Budget {
         if (night >= this.night) return { refused: "night_cap" as const };
         if (!started && night >= this.soft) return { refused: "soft_stop" as const };
         if (night + micros > this.night) return { refused: "night_cap" as const };
-        if (repo + micros > this.repo) return { refused: "repo_cap" as const };
+        if (repo + micros > (this.repoCaps.get(scope.repo) ?? this.repo))
+          return { refused: "repo_cap" as const };
         db.prepare(
           "INSERT INTO reservations (key, repo, module, max_micros, pid, host, proc_start, reserved_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         ).run(

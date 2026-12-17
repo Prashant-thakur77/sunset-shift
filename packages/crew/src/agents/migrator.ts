@@ -81,6 +81,8 @@ export interface MigratorModule {
    * `attempts` earlier attempts count against the limit, and `evidence` reaches the next task file.
    */
   retryFrom?: { round: number; attempts: number; patchHash: string; evidence: AttemptEvidence[] };
+  /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
+  maxAttempts?: number;
 }
 
 /** Why an earlier attempt of the module did not pass. */
@@ -409,7 +411,8 @@ export async function migrate(
   const key = `${input.repo}:${journalModule}`;
   const slug = moduleSlug(input.repo, journalModule);
   const moduleDir = join(runDir, "migrator", slug);
-  const limit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
+  const ctxLimit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
+  const limit = Math.min(ctxLimit, input.maxAttempts ?? ctxLimit);
   let currentAttempt: number | undefined;
   const emit = (kind: string, data: JsonObject = {}) =>
     ctx.emit({
