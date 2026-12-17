@@ -18,6 +18,9 @@ export const ENV_VARIABLES = [
   "SLACK_WEBHOOK_URL",
   "DISCORD_WEBHOOK_URL",
   "SLACK_SIGNING_SECRET",
+  "SLACK_BOT_TOKEN",
+  "SLACK_CHANNEL_ID",
+  "DISCORD_BOT_TOKEN",
   "SMTP_HOST",
   "SMTP_PORT",
   "SMTP_USER",
@@ -93,6 +96,11 @@ export interface CrewEnv {
   slackWebhookUrl?: string;
   discordWebhookUrl?: string;
   slackSigningSecret?: string;
+  /** With `slackChannelId`: lets `reconcile` read the channel history for a post's marker. */
+  slackBotToken?: string;
+  slackChannelId?: string;
+  /** Lets `reconcile` read the Discord channel for a post's marker. */
+  discordBotToken?: string;
   smtp?: SmtpEnv;
   omegaToolJournalDir?: string;
 }
@@ -228,6 +236,12 @@ export function readEnv(source: EnvSource = process.env): CrewEnv {
   if (discordWebhookUrl !== undefined) env.discordWebhookUrl = discordWebhookUrl;
   const slackSigningSecret = r.optional("SLACK_SIGNING_SECRET");
   if (slackSigningSecret !== undefined) env.slackSigningSecret = slackSigningSecret;
+  const slackBotToken = r.optional("SLACK_BOT_TOKEN");
+  if (slackBotToken !== undefined) env.slackBotToken = slackBotToken;
+  const slackChannelId = r.optional("SLACK_CHANNEL_ID");
+  if (slackChannelId !== undefined) env.slackChannelId = slackChannelId;
+  const discordBotToken = r.optional("DISCORD_BOT_TOKEN");
+  if (discordBotToken !== undefined) env.discordBotToken = discordBotToken;
   const journalDir = r.optional("OMEGA_TOOL_JOURNAL_DIR");
   if (journalDir !== undefined) env.omegaToolJournalDir = journalDir;
   // NIGHT_BUDGET_USD and REPO_BUDGET_USD are read by loadConfig, which merges them
