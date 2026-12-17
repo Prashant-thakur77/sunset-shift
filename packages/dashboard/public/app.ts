@@ -15,6 +15,7 @@ import {
   type LogRow,
   type ModuleView,
   moduleKey,
+  parseEpoch,
   relatedKeys,
   replayDelayMs,
   replayState,
@@ -65,6 +66,62 @@ function byId<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 
+/** The API path of a night. Only a value shaped `YYYY-MM-DD` is ever passed in; it is encoded as well. */
+function nightPath(epoch: string, suffix = ""): string {
+  return `/api/night/${encodeURIComponent(epoch)}${suffix}`;
+}
+
+interface Keyed<T> {
+  items: readonly T[];
+  keyOf: (item: T) => string;
+  make: (item: T) => HTMLElement;
+  update: (node: HTMLElement, item: T) => void;
+}
+
+/**
+ * Brings the children of `parent` in line with `items`, in place: a node with the same key is kept
+ * and updated, a new one is made, a missing one is removed. A node already at its place is not moved,
+ * so a focused button keeps focus. `parent` must hold only keyed children.
+ */
+function syncKeyed<T>(parent: HTMLElement, spec: Keyed<T>): void {
+  const existing = new Map<string, HTMLElement>();
+  for (const child of Array.from(parent.children))
+    if (child instanceof HTMLElement && child.dataset.key !== undefined)
+      existing.set(child.dataset.key, child);
+  let cursor: Element | null = parent.firstElementChild;
+  for (const item of spec.items) {
+    const key = spec.keyOf(item);
+    let node = existing.get(key);
+    if (node === undefined) {
+      node = spec.make(item);
+      node.dataset.key = key;
+    }
+    existing.delete(key);
+    spec.update(node, item);
+    if (node === cursor) cursor = cursor.nextElementSibling;
+    else parent.insertBefore(node, cursor);
+  }
+  for (const stale of existing.values()) stale.remove();
+}
+
+/**
+ * Runs a redraw and, if the focused control was replaced meanwhile, puts focus back on its
+ * replacement (the node with the same `data-focus` id).
+ */
+function keepFocus(redraw: () => void): void {
+  const active = document.activeElement;
+  const id = active instanceof HTMLElement ? active.dataset.focus : undefined;
+  redraw();
+  if (id === undefined) return;
+  const now = document.activeElement;
+  if (now instanceof HTMLElement && now.dataset.focus === id) return;
+  for (const candidate of Array.from(document.querySelectorAll<HTMLElement>("[data-focus]")))
+    if (candidate.dataset.focus === id) {
+      candidate.focus();
+      return;
+    }
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
@@ -74,6 +131,7 @@ async function getJson<T>(path: string): Promise<T> {
 const replay = replayState(location.search);
 let token = ""; // kept in memory only
 let night: NightJson | null = null;
+let currentEpoch: string | null = null; // validated, never taken from a response
 let modules: ModuleView[] = [];
 const rows: LogRow[] = [];
 let following = true;
@@ -100,15 +158,23 @@ function renderHeader(): void {
   if (fill instanceof HTMLElement) fill.style.width = `${fraction * 100}%`;
   byId("effects").textContent = String(night.durability.stepsRunAgain);
   byId("effects-stat").classList.toggle("nonzero", night.durability.stepsRunAgain > 0);
-  const links = byId("links");
-  links.replaceChildren();
-  for (const [name, url] of Object.entries(night.links)) {
-    if (url === undefined) continue;
-    const a = el("a", name);
-    a.href = url;
-    a.rel = "noreferrer noopener";
-    links.append(a, " ");
-  }
+  const present = Object.entries(night.links).filter(
+    (entry): entry is [string, string] => entry[1] !== undefined,
+  );
+  syncKeyed(byId("links"), {
+    items: present,
+    keyOf: ([name]) => name,
+    make: ([name]) => {
+      const a = el("a", name);
+      a.rel = "noreferrer noopener";
+      a.style.marginRight = "0.5rem";
+      a.dataset.focus = `link:${name}`;
+      return a;
+    },
+    update: (node, [, url]) => {
+      if (node instanceof HTMLAnchorElement && node.getAttribute("href") !== url) node.href = url;
+    },
+  });
 }
 
 function renderClock(): void {
@@ -117,45 +183,63 @@ function renderClock(): void {
   byId("running").textContent = formatDuration(end - Date.parse(night.startedAt));
 }
 
+const tiles = new Map<string, HTMLElement>();
+
+function light(key: string, on: boolean): void {
+  for (const other of relatedKeys(modules, key)) tiles.get(other)?.classList.toggle("related", on);
+}
+
+function makeTile(m: ModuleView): HTMLElement {
+  const key = moduleKey(m.repo, m.module);
+  const tile = el("button", undefined, "tile");
+  tile.type = "button";
+  tile.dataset.focus = `tile:${key}`;
+  tile.append(el("span", m.module), el("span", undefined, "state"), el("span", undefined, "muted"));
+  for (const on of ["mouseenter", "focus"]) tile.addEventListener(on, () => light(key, true));
+  for (const off of ["mouseleave", "blur"]) tile.addEventListener(off, () => light(key, false));
+  tiles.set(key, tile);
+  return tile;
+}
+
+function updateTile(tile: HTMLElement, m: ModuleView): void {
+  const key = moduleKey(m.repo, m.module);
+  tile.className = `tile ${m.state}${tile.classList.contains("related") ? " related" : ""}`;
+  const state = tile.children[1];
+  const icon = el("span", STATE_ICON[m.state], "icon");
+  icon.setAttribute("aria-hidden", "true");
+  state?.replaceChildren(icon, ` ${STATE_LABEL[m.state]}`);
+  const detail = [
+    m.reason ?? "",
+    m.attempts > 0 ? `attempts ${m.attempts}` : "",
+    m.dependencies.length > 0 ? `needs ${m.dependencies.length}` : "",
+  ].filter((t) => t !== "");
+  const muted = tile.children[2];
+  if (muted !== undefined) muted.textContent = detail.join(" · ");
+  tile.title = `${key}: ${STATE_LABEL[m.state]}${m.dependencies.length > 0 ? `; needs ${m.dependencies.join(", ")}` : ""}`;
+}
+
 function renderMap(): void {
-  const map = byId("map");
-  map.replaceChildren();
-  const tiles = new Map<string, HTMLElement>();
-  const light = (key: string, on: boolean) => {
-    for (const other of relatedKeys(modules, key))
-      tiles.get(other)?.classList.toggle("related", on);
-  };
-  for (const [repo, list] of groupByRepo(modules)) {
-    const group = el("div", undefined, "repo");
-    group.append(el("h3", repo));
-    const grid = el("div", undefined, "tiles");
-    for (const m of list) {
-      const key = moduleKey(m.repo, m.module);
-      const tile = el("button", undefined, `tile ${m.state}`);
-      tile.type = "button";
-      const icon = el("span", STATE_ICON[m.state], "icon");
-      icon.setAttribute("aria-hidden", "true");
-      tile.append(
-        el("span", m.module),
-        el("span", undefined, "state"),
-        el("span", undefined, "muted"),
-      );
-      tile.children[1]?.replaceChildren(icon, ` ${STATE_LABEL[m.state]}`);
-      const detail = [
-        m.reason ?? "",
-        m.attempts > 0 ? `attempts ${m.attempts}` : "",
-        m.dependencies.length > 0 ? `needs ${m.dependencies.length}` : "",
-      ].filter((t) => t !== "");
-      if (tile.children[2] !== undefined) tile.children[2].textContent = detail.join(" · ");
-      tile.title = `${key}: ${STATE_LABEL[m.state]}${m.dependencies.length > 0 ? `; needs ${m.dependencies.join(", ")}` : ""}`;
-      for (const on of ["mouseenter", "focus"]) tile.addEventListener(on, () => light(key, true));
-      for (const off of ["mouseleave", "blur"]) tile.addEventListener(off, () => light(key, false));
-      tiles.set(key, tile);
-      grid.append(tile);
-    }
-    group.append(grid);
-    map.append(group);
-  }
+  const live = new Set(modules.map((m) => moduleKey(m.repo, m.module)));
+  for (const key of Array.from(tiles.keys())) if (!live.has(key)) tiles.delete(key);
+  syncKeyed(byId("map"), {
+    items: groupByRepo(modules),
+    keyOf: ([repo]) => repo,
+    make: ([repo]) => {
+      const group = el("div", undefined, "repo");
+      group.append(el("h3", repo), el("div", undefined, "tiles"));
+      return group;
+    },
+    update: (group, [, list]) => {
+      const grid = group.querySelector<HTMLElement>(".tiles");
+      if (grid === null) return;
+      syncKeyed(grid, {
+        items: list,
+        keyOf: (m) => moduleKey(m.repo, m.module),
+        make: makeTile,
+        update: updateTile,
+      });
+    },
+  });
 }
 
 function renderProgress(): void {
@@ -188,31 +272,48 @@ async function decide(id: string, decision: "approve" | "reject"): Promise<void>
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ decision }),
   });
-  byId("approvals").prepend(
-    el("li", response.ok ? `Sent: ${decision}` : `Refused (${response.status})`),
-  );
+  byId("approval-status").textContent = response.ok
+    ? `Sent: ${decision}`
+    : `Refused (${response.status})`;
   if (response.ok) await refresh();
 }
 
-function renderApprovals(): void {
-  const list = byId("approvals");
-  list.replaceChildren();
-  const pending = night?.approvals ?? [];
-  if (pending.length === 0) list.append(el("li", "Nothing waits for a person.", "muted"));
-  for (const a of pending) {
-    const item = el("li");
-    item.append(el("strong", `${a.action} ${a.repo ?? ""}/${a.module ?? ""}`), el("div", a.reason));
-    const actions = el("div", undefined, "actions");
-    for (const decision of ["approve", "reject"] as const) {
-      const button = el("button", decision === "approve" ? "Approve" : "Reject");
-      button.type = "button";
-      button.disabled = token === "" || replay.replay;
-      button.addEventListener("click", () => void decide(a.id, decision));
-      actions.append(button);
-    }
-    item.append(actions);
-    list.append(item);
+type Approval = NightJson["approvals"][number];
+
+function makeApproval(a: Approval): HTMLElement {
+  const item = el("li");
+  item.append(el("strong"), el("div"));
+  const actions = el("div", undefined, "actions");
+  for (const decision of ["approve", "reject"] as const) {
+    const button = el("button", decision === "approve" ? "Approve" : "Reject");
+    button.type = "button";
+    button.dataset.focus = `${decision}:${a.id}`;
+    button.addEventListener("click", () => void decide(a.id, decision));
+    actions.append(button);
   }
+  item.append(actions);
+  return item;
+}
+
+function updateApproval(item: HTMLElement, a: Approval): void {
+  const [title, reason, actions] = Array.from(item.children);
+  if (title !== undefined) title.textContent = `${a.action} ${a.repo ?? ""}/${a.module ?? ""}`;
+  if (reason !== undefined) reason.textContent = a.reason;
+  for (const button of Array.from(actions?.children ?? []))
+    if (button instanceof HTMLButtonElement) button.disabled = token === "" || replay.replay;
+}
+
+function renderApprovals(): void {
+  const pending = night?.approvals ?? [];
+  const empty = "__none__";
+  syncKeyed<Approval | null>(byId("approvals"), {
+    items: pending.length === 0 ? [null] : pending,
+    keyOf: (a) => (a === null ? empty : a.id),
+    make: (a) => (a === null ? el("li", "Nothing waits for a person.", "muted") : makeApproval(a)),
+    update: (item, a) => {
+      if (a !== null) updateApproval(item, a);
+    },
+  });
 }
 
 function renderBurn(): void {
@@ -265,33 +366,41 @@ function renderBurn(): void {
   host.append(svg);
 }
 
+function makeRow(row: LogRow): HTMLElement {
+  const line = el("div", describeEvent(row.event), "row");
+  if (isRefusal(row.event)) {
+    line.classList.add("refusal");
+    line.textContent = `\u2716 REFUSED ${describeEvent(row.event)}`;
+    const button = el("button", "Evidence");
+    button.type = "button";
+    button.dataset.focus = `evidence:${row.id}`;
+    button.addEventListener("click", () => {
+      const target = byId("evidence");
+      target.hidden = false;
+      showEvidence(target, row.event);
+    });
+    line.append(button);
+  }
+  return line;
+}
+
 function renderLog(): void {
   const box = byId("log");
   const spacer = byId("spacer");
   spacer.style.height = `${rows.length * ROW_HEIGHT}px`;
   const { start, end } = windowRange(box.scrollTop, box.clientHeight, ROW_HEIGHT, rows.length);
-  // Only the visible rows and a margin exist in the DOM.
-  const fragment = document.createDocumentFragment();
-  for (let i = start; i < end; i += 1) {
-    const row = rows[i];
-    if (row === undefined) continue;
-    const line = el("div", describeEvent(row.event), "row");
-    line.style.top = `${i * ROW_HEIGHT}px`;
-    if (isRefusal(row.event)) {
-      line.classList.add("refusal");
-      line.textContent = `\u2716 REFUSED ${describeEvent(row.event)}`;
-      const button = el("button", "Evidence");
-      button.type = "button";
-      button.addEventListener("click", () => {
-        const target = byId("evidence");
-        target.hidden = false;
-        showEvidence(target, row.event);
-      });
-      line.append(button);
-    }
-    fragment.append(line);
-  }
-  spacer.replaceChildren(fragment);
+  // Only the visible rows and a margin exist in the DOM, keyed by log line number.
+  const visible = rows.slice(start, end).map((row, offset) => ({ row, index: start + offset }));
+  keepFocus(() =>
+    syncKeyed(spacer, {
+      items: visible,
+      keyOf: ({ row }) => String(row.id),
+      make: ({ row }) => makeRow(row),
+      update: (node, { index }) => {
+        node.style.top = `${index * ROW_HEIGHT}px`;
+      },
+    }),
+  );
 }
 
 function addRow(row: LogRow): void {
@@ -305,20 +414,23 @@ function addRow(row: LogRow): void {
 
 async function refresh(): Promise<void> {
   if (night === null) return;
-  const fresh = await getJson<NightJson>(`/api/night/${night.epoch}`);
+  if (currentEpoch === null) return;
+  const fresh = await getJson<NightJson>(nightPath(currentEpoch));
   night = fresh;
   if (!replay.replay) modules = fresh.modules;
   renderAll();
 }
 
 function renderAll(): void {
-  renderHeader();
-  renderClock();
-  renderMap();
-  renderProgress();
-  renderCounters();
-  renderApprovals();
-  renderBurn();
+  keepFocus(() => {
+    renderHeader();
+    renderClock();
+    renderMap();
+    renderProgress();
+    renderCounters();
+    renderApprovals();
+    renderBurn();
+  });
 }
 
 function wait(ms: number): Promise<void> {
@@ -326,7 +438,7 @@ function wait(ms: number): Promise<void> {
 }
 
 async function play(epoch: string): Promise<void> {
-  const log = await getJson<{ events: LogRow[] }>(`/api/night/${epoch}/log`);
+  const log = await getJson<{ events: LogRow[] }>(nightPath(epoch, "/log"));
   modules = modules.map((m) => ({ ...m, state: "queued", reason: null, attempts: 0 }));
   let previous: string | null = null;
   for (const row of log.events) {
@@ -335,13 +447,13 @@ async function play(epoch: string): Promise<void> {
     clockEnd = Date.parse(row.event.ts);
     applyEvent(modules, row.event as LogEvent);
     addRow(row);
-    renderMap();
+    keepFocus(renderMap);
     renderClock();
   }
 }
 
 function follow(epoch: string): void {
-  const source = new EventSource(`/api/night/${epoch}/events`);
+  const source = new EventSource(nightPath(epoch, "/events"));
   source.onmessage = (message: MessageEvent<string>) => {
     addRow({ id: Number(message.lastEventId), event: JSON.parse(message.data) as LogEvent });
   };
@@ -361,19 +473,24 @@ async function start(): Promise<void> {
   });
   byId<HTMLInputElement>("token").addEventListener("input", (e) => {
     token = (e.target as HTMLInputElement).value;
-    renderApprovals();
+    keepFocus(renderApprovals);
   });
   const box = byId("log");
   box.addEventListener("scroll", () => {
     following = box.scrollTop + box.clientHeight >= box.scrollHeight - ROW_HEIGHT;
     renderLog();
   });
-  const epoch = replay.epoch ?? (await getJson<{ epochs: string[] }>("/api/nights")).epochs[0];
-  if (epoch === undefined) {
+  if (replay.epochError !== null) byId("notice").textContent = replay.epochError;
+  // The epoch is the validated one from the address or, failing that, the newest listed night.
+  const epoch =
+    replay.epoch ??
+    parseEpoch((await getJson<{ epochs: string[] }>("/api/nights")).epochs[0] ?? null);
+  if (epoch === null) {
     byId("epoch").textContent = "no nights yet";
     return;
   }
-  night = await getJson<NightJson>(`/api/night/${epoch}`);
+  currentEpoch = epoch;
+  night = await getJson<NightJson>(nightPath(epoch));
   modules = night.modules;
   renderAll();
   if (replay.replay) {

@@ -147,29 +147,46 @@ export function windowRange(
 export interface ReplayState {
   replay: boolean;
   speed: number;
+  /** The validated epoch (`YYYY-MM-DD`), or null when absent or invalid. */
   epoch: string | null;
+  /** A visible message when the epoch in the URL was refused, else null. */
+  epochError: string | null;
   /** The text of the fixed label, or "" outside a replay. */
   label: string;
 }
+export const MAX_REPLAY_SPEED = 600;
+const EPOCH_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+const SPEED_SHAPE = /^\d{1,4}$/;
 
-export const DEFAULT_REPLAY_SPEED = 60;
-export const MAX_REPLAY_SPEED = 3600;
+/** The epoch from a URL, only when it has the strict shape `YYYY-MM-DD`; otherwise null. */
+export function parseEpoch(value: string | null): string | null {
+  return value !== null && EPOCH_SHAPE.test(value) ? value : null;
+}
+
+/** The replay speed: an integer from 1 to 600, otherwise 1. */
+export function parseSpeed(value: string | null): number {
+  if (value === null || !SPEED_SHAPE.test(value)) return 1;
+  const n = Number(value);
+  return n >= 1 && n <= MAX_REPLAY_SPEED ? n : 1;
+}
 
 /**
  * Decides whether the page is a replay. Any `speed` or `replay` parameter makes it one: an
- * unusable speed falls back to 60, and no parameter value turns the label off.
+ * unusable speed becomes 1, and no parameter value turns the label off. An `epoch` that is not
+ * `YYYY-MM-DD` means "no epoch" and sets `epochError`.
  */
 export function replayState(search: string): ReplayState {
   const params = new URLSearchParams(search);
-  const epoch = params.get("epoch");
+  const raw = params.get("epoch");
+  const epoch = parseEpoch(raw);
+  const epochError =
+    raw !== null && epoch === null
+      ? "The epoch in the address is not a date (YYYY-MM-DD); it was ignored."
+      : null;
   const replay = params.has("speed") || params.has("replay");
-  if (!replay) return { replay: false, speed: 1, epoch, label: "" };
-  const parsed = Number(params.get("speed"));
-  const speed =
-    Number.isFinite(parsed) && parsed >= 1
-      ? Math.min(parsed, MAX_REPLAY_SPEED)
-      : DEFAULT_REPLAY_SPEED;
-  return { replay: true, speed, epoch, label: `REPLAY \u00D7${speed}` };
+  if (!replay) return { replay: false, speed: 1, epoch, epochError, label: "" };
+  const speed = parseSpeed(params.get("speed"));
+  return { replay: true, speed, epoch, epochError, label: `REPLAY \u00D7${speed}` };
 }
 
 /** How long to wait before showing an event, given the time since the previous one and the speed. */

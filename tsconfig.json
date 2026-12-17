@@ -2,6 +2,7 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@sunset-shift/core": ["./packages/core/src/index.ts"],
       "@sunset-shift/core/test-support": ["./packages/core/src/test-support/harness.ts"],
@@ -20,5 +21,6 @@
     "vitest.aliases.ts",
     "vitest.config.ts",
     "vitest.java.config.ts"
-  ]
+  ],
+  "exclude": ["packages/dashboard/public/app.ts", "packages/dashboard/src/app.test.ts"]
 }

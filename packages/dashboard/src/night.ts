@@ -138,7 +138,8 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
 
   const modules = new Map<string, ModuleEntry>();
   const links: Links = {};
-  const terminalAt: string[] = [];
+  // One terminal time per module key: the last one, so a module that ends twice counts once.
+  const terminalAt = new Map<string, string>();
   let inProgress: NightView["inProgress"] = null;
   let resumed = 0;
   let hits = 0;
@@ -184,7 +185,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
       entry.state = terminal;
       entry.reason = str(event.data, "reason") ?? null;
       entry.pullRequest = str(event.data, "pullRequest") ?? entry.pullRequest;
-      terminalAt.push(event.ts);
+      terminalAt.set(key, event.ts);
     }
   }
   if (finished) inProgress = null;
@@ -201,8 +202,9 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
   const total = list.length;
   const burn: NightView["burnDown"] = [];
   if (first !== null) burn.push({ ts: first, left: total });
-  terminalAt.forEach((ts, i) => {
-    burn.push({ ts, left: total - (i + 1) });
+  const endTimes = [...terminalAt.values()].toSorted(compareCodeUnits);
+  endTimes.forEach((ts, i) => {
+    burn.push({ ts, left: Math.max(0, total - (i + 1)) });
   });
 
   let approvals: NightView["approvals"] = [];

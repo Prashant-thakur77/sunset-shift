@@ -14,13 +14,15 @@ import {
   isRefusal,
   type LogEvent,
   type ModuleView,
+  parseEpoch,
   parseHex,
+  parseSpeed,
   relatedKeys,
   replayDelayMs,
   replayState,
   showEvidence,
   windowRange,
-} from "../public/logic.js";
+} from "../public/logic.ts";
 
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const css = readFileSync(join(PUBLIC, "style.css"), "utf8");
@@ -95,7 +97,7 @@ describe("the replay label", () => {
       epoch: "2026-12-01",
       label: "REPLAY \u00D760",
     });
-    expect(replayState("?replay=1").label).toBe("REPLAY \u00D760");
+    expect(replayState("?replay=1").label).toBe("REPLAY \u00D71");
   });
 
   it("is off for a live page", () => {
@@ -116,8 +118,25 @@ describe("the replay label", () => {
       expect(replayState(query).replay, query).toBe(true);
       expect(replayState(query).label, query).toMatch(/^REPLAY \u00D7\d+/);
     }
-    expect(replayState("?speed=abc").speed).toBe(60);
-    expect(replayState("?speed=99999").speed).toBe(3600);
+    expect(replayState("?speed=abc").speed).toBe(1);
+    expect(replayState("?speed=99999").speed).toBe(1);
+  });
+
+  it("accepts only whole speeds from 1 to 600", () => {
+    expect(parseSpeed("1")).toBe(1);
+    expect(parseSpeed("600")).toBe(600);
+    for (const bad of ["601", "0", "1.5", "-3", "1e2", " 5", "", "abc", null])
+      expect(parseSpeed(bad), String(bad)).toBe(1);
+  });
+
+  it("accepts only an epoch shaped YYYY-MM-DD", () => {
+    expect(parseEpoch("2026-12-01")).toBe("2026-12-01");
+    for (const bad of ["../x", "%2e%2e", "2026-12-01/", "2026-12-011", "x2026-12-01", "", null])
+      expect(parseEpoch(bad), String(bad)).toBeNull();
+    expect(replayState("?epoch=..%2F..").epoch).toBeNull();
+    expect(replayState("?epoch=..%2F..").epochError).toMatch(/epoch/);
+    expect(replayState("?epoch=2026-12-01").epochError).toBeNull();
+    expect(replayState("").epochError).toBeNull();
   });
 
   it("is drawn by the page and its style cannot be switched off", () => {

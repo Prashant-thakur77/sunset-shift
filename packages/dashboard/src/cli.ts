@@ -3,23 +3,27 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { parseBudget } from "@sunset-shift/core";
-import { startDashboard } from "./server.js";
+import { type Dashboard, startDashboard } from "./server.js";
 
 /** The same default as `dashboardPort` in `config/nightly.json` (task 018). */
 export const DEFAULT_PORT = 4180;
 
 /** The night cap from `config/budget.json` and `NIGHT_BUDGET_USD`, or undefined when neither sets it. */
-function nightCap(): number | undefined {
+function nightCap(env: NodeJS.ProcessEnv): number | undefined {
   try {
     const file = resolve("config", "budget.json");
-    return parseBudget(readFileSync(file, "utf8"), file, process.env).nightUsd;
+    return parseBudget(readFileSync(file, "utf8"), file, env).nightUsd;
   } catch (error) {
     console.error(`budget cap not shown: ${error instanceof Error ? error.message : "unreadable"}`);
     return undefined;
   }
 }
 
-export async function main(argv: readonly string[]): Promise<number> {
+/** Parses the arguments and starts the server. Returns the exit code and the running dashboard, if any. */
+export async function launch(
+  argv: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<{ code: number; dashboard?: Dashboard }> {
   const { values } = parseArgs({
     args: [...argv],
     options: {
@@ -30,14 +34,14 @@ export async function main(argv: readonly string[]): Promise<number> {
       "eol-file": { type: "string" },
     },
   });
-  const port = Number(values.port);
+  const port = /^\d{1,5}$/.test(values.port ?? "") ? Number(values.port) : Number.NaN;
   if (!Number.isInteger(port) || port < 0 || port > 65_535) {
     console.error("--port must be an integer from 0 to 65535");
-    return 2;
+    return { code: 2 };
   }
-  const cap = nightCap();
+  const cap = nightCap(env);
   // The token is read from the environment; only the variable's name is ever printed.
-  const token = process.env.DASHBOARD_APPROVAL_TOKEN;
+  const token = env.DASHBOARD_APPROVAL_TOKEN;
   const dashboard = await startDashboard({
     runsDir: resolve(values["runs-dir"] ?? "runs"),
     host: values.host ?? "127.0.0.1",
@@ -50,18 +54,34 @@ export async function main(argv: readonly string[]): Promise<number> {
   console.log(`Night Control at ${dashboard.url}`);
   if (token === undefined || token === "")
     console.log("approvals are off: set DASHBOARD_APPROVAL_TOKEN to enable them");
-  return 0;
+  return { code: 0, dashboard };
 }
 
-const entry = process.argv[1];
-if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
-  main(process.argv.slice(2)).then(
-    (code) => {
-      if (code !== 0) process.exitCode = code;
-    },
-    (error: unknown) => {
-      console.error(error instanceof Error ? error.message : "dashboard failed");
-      process.exitCode = 1;
-    },
-  );
+export async function main(
+  argv: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<number> {
+  return (await launch(argv, env)).code;
 }
+
+/**
+ * Runs `main` when `metaUrl` is the file Node was started with, and turns every failure into a
+ * message and an exit code. The file's top level is one call to this function.
+ */
+export async function runIfEntry(
+  metaUrl: string,
+  argv: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<void> {
+  const entry = argv[1];
+  if (entry === undefined || metaUrl !== pathToFileURL(entry).href) return;
+  try {
+    const code = await main(argv.slice(2), env);
+    if (code !== 0) process.exitCode = code;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "dashboard failed");
+    process.exitCode = 1;
+  }
+}
+
+void runIfEntry(import.meta.url, process.argv);

@@ -25,6 +25,7 @@
       <button type="button" class="theme" id="theme" aria-pressed="false">Switch theme</button>
       <span class="muted" id="links"></span>
     </header>
+    <p id="notice" role="alert"></p>
     <main>
       <section class="wide" id="modules" aria-labelledby="h-modules">
         <h2 id="h-modules">Module map</h2>
@@ -33,7 +34,7 @@
       </section>
       <section aria-labelledby="h-log">
         <h2 id="h-log">Live log</h2>
-        <div id="log" tabindex="0" role="log" aria-label="Event log"><div class="spacer" id="spacer"></div></div>
+        <div id="log" role="log" aria-label="Event log"><div class="spacer" id="spacer"></div></div>
         <pre id="evidence" aria-live="polite" hidden></pre>
       </section>
       <section aria-labelledby="h-dur">
@@ -46,6 +47,7 @@
           <label for="token">Approval token</label>
           <input type="password" id="token" autocomplete="off" />
         </p>
+        <p class="muted" id="approval-status" role="status"></p>
         <ul class="plain" id="approvals"></ul>
       </section>
       <section aria-labelledby="h-burn">

@@ -458,3 +458,104 @@ describe("a large night", () => {
     expect(elapsed).toBeLessThan(2_000);
   });
 });
+
+describe("epoch validation", () => {
+  it("refuses `../` and `%2e%2e` as an epoch", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, smallNight());
+    const d = await serve(s);
+    for (const epoch of [
+      "../",
+      "..",
+      "%2e%2e",
+      "%2e%2e%2f",
+      "..%2f..",
+      "2026-12-18%2f..",
+      "2026-12-1",
+    ]) {
+      for (const suffix of ["", "/log", "/events"]) {
+        const res = await raw(d, `/api/night/${epoch}${suffix}`);
+        expect(res.status, `${epoch}${suffix}`).toBe(404);
+      }
+    }
+  });
+});
+
+describe("Host and Origin checks", () => {
+  function withHeaders(
+    d: Dashboard,
+    headers: Record<string, string | undefined>,
+    path = "/api/nights",
+    method = "GET",
+  ): Promise<number> {
+    const clean = Object.fromEntries(
+      Object.entries(headers).filter((e): e is [string, string] => e[1] !== undefined),
+    );
+    return new Promise((done, fail) => {
+      const req = request({ host: d.host, port: d.port, path, method, headers: clean }, (res) => {
+        res.resume();
+        res.on("end", () => done(res.statusCode ?? 0));
+      });
+      req.on("error", fail);
+      req.end();
+    });
+  }
+
+  it("answers the loopback names and the configured host with the bound port", async () => {
+    const d = await serve(makeScratch());
+    for (const name of ["127.0.0.1", "localhost", "[::1]", "LOCALHOST"])
+      expect(await withHeaders(d, { Host: `${name}:${d.port}` }), name).toBe(200);
+  });
+
+  it("answers the configured host", async () => {
+    const d = await serve(makeScratch(), { host: "127.0.0.1" });
+    expect(await withHeaders(d, { Host: `127.0.0.1:${d.port}` })).toBe(200);
+  });
+
+  it("refuses a foreign host, a wrong port and a port-less host with 421", async () => {
+    const d = await serve(makeScratch());
+    expect(await withHeaders(d, { Host: "evil.example.test" })).toBe(421);
+    expect(await withHeaders(d, { Host: `evil.example.test:${d.port}` })).toBe(421);
+    expect(await withHeaders(d, { Host: `127.0.0.1:${d.port + 1}` })).toBe(421);
+    expect(await withHeaders(d, { Host: "localhost" })).toBe(421);
+  });
+
+  it("refuses an Origin that is not the same origin with 403", async () => {
+    const d = await serve(makeScratch());
+    const host = `127.0.0.1:${d.port}`;
+    expect(await withHeaders(d, { Host: host, Origin: "http://evil.example.test" })).toBe(403);
+    expect(await withHeaders(d, { Host: host, Origin: "null" })).toBe(403);
+    expect(await withHeaders(d, { Host: host, Origin: `http://localhost:${d.port}` })).toBe(403);
+    expect(await withHeaders(d, { Host: host, Origin: `http://${host}` })).toBe(200);
+  });
+
+  it("refuses a cross-origin approval before it reads the token", async () => {
+    const d = await serve(makeScratch(), { approvalToken: TOKEN });
+    const status = await withHeaders(
+      d,
+      {
+        Host: `127.0.0.1:${d.port}`,
+        Origin: "http://evil.example.test",
+        Authorization: `Bearer ${TOKEN}`,
+      },
+      "/api/approvals/x",
+      "POST",
+    );
+    expect(status).toBe(403);
+  });
+});
+
+describe("a missing browser build", () => {
+  it("names the build command instead of a bare 404", async () => {
+    const s = makeScratch();
+    const publicDir = join(s.root, "public-empty");
+    mkdirSync(publicDir);
+    const d = await serve(s, { publicDir });
+    for (const path of ["/app.js", "/logic.js"]) {
+      const res = await raw(d, path);
+      expect(res.status).toBe(404);
+      expect(res.body).toContain("tsc -p packages/dashboard/tsconfig.public.json");
+    }
+    expect((await raw(d, "/other.js")).body).not.toContain("tsc -p");
+  });
+});

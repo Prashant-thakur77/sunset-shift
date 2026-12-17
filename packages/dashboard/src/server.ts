@@ -65,6 +65,9 @@ export interface Dashboard {
 const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
 const DEFAULT_EOL = fileURLToPath(new URL("../../../config/eol.json", import.meta.url));
 
+/** Browser files that `tsc -p tsconfig.public.json` writes; a fresh checkout lacks them. */
+const BROWSER_BUILD_FILES = new Set(["/app.js", "/logic.js"]);
+
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -342,12 +345,51 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
     }
     if (path.startsWith("/api/")) return sendJson(res, 404, { error: "not found" });
     const file = resolvePublic(publicDir, path);
-    if (file === null) return sendJson(res, 404, { error: "not found" });
+    if (file === null) {
+      if (BROWSER_BUILD_FILES.has(path)) {
+        record(undefined, "dashboard_browser_files_missing", { path });
+        return send(
+          res,
+          404,
+          `${path} is not built. Run: tsc -p packages/dashboard/tsconfig.public.json (or pnpm build)\n`,
+          "text/plain; charset=utf-8",
+        );
+      }
+      return sendJson(res, 404, { error: "not found" });
+    }
     const type = CONTENT_TYPES[file.slice(file.lastIndexOf("."))] ?? "application/octet-stream";
     send(res, 200, readFileSync(file), type, { "Cache-Control": "no-cache" });
   }
 
+  let boundPort = options.port;
+  /** The `Host` values this server answers to: loopback names and the configured host, each with the bound port. */
+  const allowedHosts = (): Set<string> =>
+    new Set([
+      `127.0.0.1:${boundPort}`,
+      `localhost:${boundPort}`,
+      `[::1]:${boundPort}`,
+      `${host.includes(":") && !host.startsWith("[") ? `[${host}]` : host}:${boundPort}`,
+    ]);
+
+  /** Refuses a foreign `Host` (DNS rebinding) or a cross-origin `Origin`. Returns true when it answered. */
+  const refuseForeign = (req: IncomingMessage, res: ServerResponse): boolean => {
+    const given = req.headers.host?.toLowerCase();
+    if (given === undefined || !allowedHosts().has(given)) {
+      record(undefined, "dashboard_request_refused", { reason: "bad_host" });
+      sendJson(res, 421, { error: "misdirected request" });
+      return true;
+    }
+    const origin = req.headers.origin;
+    if (origin !== undefined && origin.toLowerCase() !== `http://${given}`) {
+      record(undefined, "dashboard_request_refused", { reason: "bad_origin" });
+      sendJson(res, 403, { error: "cross-origin request refused" });
+      return true;
+    }
+    return false;
+  };
+
   const server: Server = createServer((req, res) => {
+    if (refuseForeign(req, res)) return;
     route(req, res).catch(() => {
       record(undefined, "dashboard_request_failed", { method: req.method ?? "", path: "api" });
       if (!res.headersSent) sendJson(res, 500, { error: "internal error" });
@@ -359,6 +401,7 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
     server.listen(options.port, host, done);
   });
   const port = (server.address() as AddressInfo).port;
+  boundPort = port;
   return {
     port,
     host,
