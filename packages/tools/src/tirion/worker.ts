@@ -57,6 +57,11 @@ export interface WorkerOutcome {
   retries: number;
   /** The first run continued a session saved before a crash. */
   resumed: boolean;
+  /**
+   * The Omega subagent session of the last run, in {@link subagentSessionFile}; absent when no run
+   * started. `omega delegated-work from-subagent` reads it.
+   */
+  subagentSessionId?: string;
 }
 
 export interface TirionTask {
@@ -203,11 +208,12 @@ function isObject(value: JsonValue | undefined): value is JsonObject {
 export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null {
   if (!isObject(value)) return null;
   const { kind, exitCode, sessionId, evidence, refused, refusedCommand, stopNight } = value;
-  const { costUsd, costEstimated, retries, resumed } = value;
+  const { costUsd, costEstimated, retries, resumed, subagentSessionId } = value;
   if (typeof kind !== "string" || !OUTCOME_KINDS.some((k) => k === kind)) return null;
   if (exitCode !== null && typeof exitCode !== "number") return null;
   if (sessionId !== null && typeof sessionId !== "string") return null;
   if (refusedCommand !== undefined && typeof refusedCommand !== "string") return null;
+  if (subagentSessionId !== undefined && typeof subagentSessionId !== "string") return null;
   if (
     typeof evidence !== "string" ||
     typeof refused !== "boolean" ||
@@ -231,6 +237,7 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
     costEstimated,
     retries,
     resumed,
+    ...(subagentSessionId === undefined ? {} : { subagentSessionId }),
   };
 }
 
@@ -250,6 +257,9 @@ function outcomeRecord(outcome: WorkerOutcome, env: EnvSource): JsonObject {
     costEstimated: outcome.costEstimated,
     retries: outcome.retries,
     resumed: outcome.resumed,
+    ...(outcome.subagentSessionId === undefined
+      ? {}
+      : { subagentSessionId: outcome.subagentSessionId }),
   };
 }
 
@@ -323,6 +333,12 @@ interface RunReport {
   stderr: string;
   error: string | undefined;
   schemaMismatch: boolean;
+  subagentSessionId: string | undefined;
+}
+
+/** The `FileSubagentSessionStore` every Tirion run of a night writes its session to. */
+export function subagentSessionFile(runDir: string): string {
+  return join(runDir, "tirion-subagent-sessions.json");
 }
 
 async function runOnce(
@@ -333,7 +349,7 @@ async function runOnce(
 ): Promise<RunReport> {
   const env = ctx.env ?? process.env;
   const supervisor = new SubagentSupervisor({
-    store: new FileSubagentSessionStore(join(ctx.runDir, "tirion-subagent-sessions.json")),
+    store: new FileSubagentSessionStore(subagentSessionFile(ctx.runDir)),
     supervisorId: SUPERVISOR_ID,
   });
   let sessionId: string | undefined;
@@ -367,6 +383,7 @@ async function runOnce(
       stderr: done.result?.stderr ?? "",
       error: done.error,
       schemaMismatch,
+      subagentSessionId: started.id,
     };
   } finally {
     supervisor.dispose();
@@ -720,6 +737,9 @@ export async function runTirion(
         resumed,
         costUsd,
         costEstimated,
+        ...(report.subagentSessionId === undefined
+          ? {}
+          : { subagentSessionId: report.subagentSessionId }),
       });
       // The whole outcome is journaled before settling, so a crash after this line is answered
       // from the journal instead of running and paying for the task again.

@@ -17,7 +17,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:java": "vitest run --config vitest.java.config.ts",
-    "check:run-logs": "tsx scripts/check-run-logs.ts"
+    "check:run-logs": "tsx scripts/check-run-logs.ts",
+    "admit": "tsx scripts/admit.ts",
+    "replay-compare": "tsx scripts/replay-compare.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

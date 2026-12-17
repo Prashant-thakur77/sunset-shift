@@ -249,6 +249,9 @@ importers:
 
   packages/tools:
     dependencies:
+      '@future-agi/omega-code-worker-adapter':
+        specifier: 1.4.2
+        version: 1.4.2
       '@future-agi/omega-core':
         specifier: 1.4.2
         version: 1.4.2
