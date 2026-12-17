@@ -175,3 +175,47 @@ Tirion: 4 runs in 3 sessions, 4.94M input and 75K output tokens, $3.60, plus $0.
 | SonarQube | Gate passed, 92.8% coverage on new code | |
 
 Tirion: 6 runs in 4 sessions, 8.45M input and 99K output tokens, $2.88.
+
+## [#17](https://github.com/Prashant-thakur77/sunset-shift/pull/17) Gatekeeper
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The test-migration marker was written into the pull request body only after the Gitar gate, so Gitar's first review never saw it, and a body edit makes no new check run | Fixed. The marker comes from the pack's `challengeMode` and is in the body when the pull request is created |
+| Own review | When the marker has to be added to an existing pull request, an earlier Gitar verdict could still be read as current | A verdict counts only if its comment is newer than GitHub's `lastEditedAt` for the body. This holds after a crash and with clock skew |
+| Own review | A late-marking fallback after the gates was still there | Removed. A verdict whose mode differs from the pack's is refused as `challenge_mode_mismatch`, and nothing is edited |
+| SonarQube | Gate passed, 93.0% coverage on new code, no new issues | |
+
+Tirion: 9 runs in 5 sessions, 11.46M input and 125K output tokens, $5.63.
+
+## [#18](https://github.com/Prashant-thakur77/sunset-shift/pull/18) Triage, failure memory and autonomy
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A lesson expired right after it was activated, and an expired lesson could be activated again | Fixed. Activation restarts the unused count, an expired lesson must be proven again, and candidates have their own 60-night limit |
+| Gitar, bug | Which module used which lesson was kept only in memory, so a refusal after a restart did not demote the lesson | Fixed. Each use is saved in the store, with a test on a new store instance |
+| Gitar, bug | A demotion did not restart the candidate's 60 nights | Fixed, with a test |
+| SonarQube | S8786, a slow regular expression in the failure signature | Replaced with string code |
+| SonarQube | Gate passed, 94.2% coverage on new code | |
+
+Tirion: 4 runs in 4 sessions, 3.24M input and 61K output tokens, $1.45.
+
+## [#20](https://github.com/Prashant-thakur77/sunset-shift/pull/20) Clerk and the sunrise report
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The email's `effect()` key used the report hash, which changes between Clerk runs (a rephrased summary, new evaluation scores), so a restart could send a second email | Fixed. The key is the epoch, and the first report of the night is saved and reused on a restart, with a test using stubs that answer differently on each call |
+| SonarQube | Gate passed, 93.8% coverage on new code, no new issues | |
+
+Tirion: 4 runs in 2 sessions, 4.20M input and 81K output tokens, $1.67.
+
+## [#21](https://github.com/Prashant-thakur77/sunset-shift/pull/21) JUnit 5 pack and the test-migration mode
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | The test-plugin allow-list matched plugins by `artifactId` only, so a same-named plugin from another group was dropped before the POMs were compared | Fixed. Plugins match on `groupId:artifactId`, executions bound outside the test phases are refused, and plugin dependencies must be known JUnit 5 provider coordinates |
+| Gitar, security | An attribute on `groupId` or `phase` parsed to a node that read as "not set", which reopened the same hole | Fixed. A value that is not plain text (attributes, children, a repeated element) is refused |
+| Own review | This repository's review rule treated the crew's own test fixtures as frozen tests | The rule now allows changes to `packages/**/fixtures/**` when the pull request is not a migration of a target repository |
+| Own review | After #17 merged, the verdict carried both `mode` and `requiresApproval` | Both kept. A test-migration verdict carries `mode: "test-migration"`, so the Gatekeeper accepts it |
+| SonarQube | Gate passed, 88.2% coverage on new code, no new issues | |
+
+Tirion: 20 runs in 8 sessions, 16.80M input and 165K output tokens, $7.72. One recipe run was repeated by hand outside the sandbox to confirm the result: 9 tests passed and 1 was skipped.
