@@ -1,0 +1,105 @@
+/**
+ * End to end on real JDKs: needs JAVA8_HOME, JAVA17_HOME, `mvn` and a Maven repository primed by
+ * `scripts/prime-maven.sh` (OpenRewrite plugin, rewrite-migrate-java and what the fixtures need).
+ * Maven runs offline. Fixture paths contain spaces.
+ */
+import { cp, mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { captureManifest, type Manifest, runMaven } from "@sunset-shift/challenger";
+import { type CrewEvent, sunsetPath } from "@sunset-shift/core";
+import { describe, expect, it } from "vitest";
+import { loadPack, type RecipePack } from "../recipes/pack.js";
+import { type CodemodContext, codemod } from "./codemod.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CHALLENGER_FIXTURE = join(HERE, "..", "..", "..", "challenger", "fixtures", "java8-module");
+const JAXB_FIXTURE = join(HERE, "..", "..", "fixtures", "java8-jaxb");
+const maven = { localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
+
+const env = (name: string): string => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+};
+
+async function copy(fixture: string, prefix: string): Promise<string> {
+  const base = sunsetPath(["tests", "codemod java"]);
+  await mkdir(base, { recursive: true });
+  const dir = join(await mkdtemp(join(base, `${prefix} `)), "java8 module");
+  await cp(fixture, dir, { recursive: true });
+  return dir;
+}
+
+function context(events: CrewEvent[]): CodemodContext {
+  return { epoch: "java-test", emit: (e) => events.push(e), ...maven };
+}
+
+async function runTwice(dir: string, pack: RecipePack, manifest: Manifest) {
+  const events: CrewEvent[] = [];
+  const input = { repo: "fixtures", module: "m", dir, pack, manifest };
+  const first = await codemod(input, context(events));
+  const second = await codemod(input, context(events));
+  return { first, second, events };
+}
+
+describe("java17 codemod on JDK 8, build on JDK 17", () => {
+  it("brings the 008 fixture to class version 61 with no model call", async () => {
+    const pack = await loadPack("java17");
+    const dir = await copy(CHALLENGER_FIXTURE, "java8-module");
+    const manifest = await captureManifest(dir, {
+      ...maven,
+      javaHome: env("JAVA8_HOME"),
+      targetClassVersion: 61,
+    });
+    const { first, second, events } = await runTwice(dir, pack, manifest);
+    expect(first.state, JSON.stringify(first)).toBe("codemod-only");
+    expect(first.changedFiles).toEqual(["pom.xml"]);
+    expect(first.classMajors).toEqual([61]);
+    expect(first.restoredTestFiles).toEqual([]);
+    expect(await readFile(join(dir, "pom.xml"), "utf8")).not.toContain("rewrite-maven-plugin");
+    expect(second.changedFiles).toEqual([]);
+    expect(second.state).toBe("codemod-only");
+    expect(events.filter((e) => e.kind === "module_codemod_only")).toHaveLength(2);
+  });
+
+  it("leaves a residue for the JAXB and reflection fixture", async () => {
+    const pack = await loadPack("java17");
+    const dir = await copy(JAXB_FIXTURE, "java8-jaxb");
+    const green = await runMaven({
+      ...maven,
+      cwd: dir,
+      args: ["test"],
+      javaHome: env("JAVA8_HOME"),
+    });
+    expect(green.exitCode, green.outputTail).toBe(0);
+    expect(Object.values(green.results).reduce((n, o) => n + o.passed, 0)).toBe(3);
+
+    // The residue never reaches the Challenger, so the manifest is not read.
+    const { first, second } = await runTwice(dir, pack, {} as unknown as Manifest);
+    expect(first.state, JSON.stringify(first)).toBe("migrator");
+    // The codemod adds the JAXB API and runtime by itself: the marshalling test passes.
+    const xmlPoms =
+      (await readFile(join(dir, "pom.xml"), "utf8")) +
+      (await readFile(join(dir, "xml", "pom.xml"), "utf8"));
+    expect(first.changedFiles).toEqual(["pom.xml", "xml/pom.xml"]);
+    expect(xmlPoms).toContain("jakarta.xml.bind-api");
+    expect(xmlPoms).toContain("<version>2.3.3</version>");
+    expect(xmlPoms).toContain("jaxb-runtime");
+    expect(xmlPoms).toContain("<version>2.3.9</version>");
+    expect(first.residue.failingTests.map((t) => t.id)).toEqual([
+      "com.example.xml.CharsTest#readsTheBackingArray",
+    ]);
+    expect(first.residue.failingTests[0]?.message.text).toContain("InaccessibleObjectException");
+    const packer = "archive/src/main/java/com/example/archive/Packer.java";
+    expect(first.residue.compileErrors.length).toBeGreaterThan(0);
+    for (const error of first.residue.compileErrors) {
+      expect(error.file).toBe(packer);
+      expect(error.line).toBeGreaterThan(0);
+    }
+    expect(first.residue.forbiddenImports).toEqual([
+      { file: packer, line: 9, import: "java.util.jar.Pack200" },
+    ]);
+    expect(second.changedFiles).toEqual([]);
+  });
+});

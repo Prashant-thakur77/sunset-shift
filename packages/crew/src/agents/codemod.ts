@@ -1,0 +1,608 @@
+/**
+ * The Codemod agent runs the steps of a recipe pack in a module's worktree, undoes what they did
+ * to test files, then compiles and tests on the new JDK. What is left is returned as data (the
+ * residue), never as a block of log text. A module with no residue that the Challenger accepts is
+ * `codemod-only` and never reaches a model.
+ *
+ * The worktree is a disposable local copy below SUNSET_HOME: the steps, the build and the
+ * restoring of test files are local and repeatable, so none of them goes through `effect()`.
+ */
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, relative } from "node:path";
+import {
+  asArray,
+  attr,
+  type ChallengeOptions,
+  challenge as challengeModule,
+  collectReports,
+  findTargetDirs,
+  type Manifest,
+  type MavenResult,
+  type MavenRunner,
+  parseXml,
+  readReactor,
+  runMaven,
+  scanClassVersions,
+  toPosix,
+} from "@sunset-shift/challenger";
+import {
+  type CrewEvent,
+  compareCodeUnits,
+  redact,
+  sunsetPath,
+  type Verdict,
+} from "@sunset-shift/core";
+import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
+import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+
+export interface CompileError {
+  file: string;
+  line: number;
+  message: Untrusted;
+}
+
+export interface FailingTest {
+  /** `binaryClassName#method`, as Surefire reports it. */
+  id: string;
+  message: Untrusted;
+}
+
+export interface DependencyConflict {
+  kind: "unresolved" | "convergence" | "upper-bound";
+  message: Untrusted;
+}
+
+export interface ForbiddenImport {
+  file: string;
+  line: number;
+  import: string;
+}
+
+export interface Residue {
+  compileErrors: CompileError[];
+  failingTests: FailingTest[];
+  dependencyConflicts: DependencyConflict[];
+  /** Imports named in the pack's `checks.forbiddenImports`. */
+  forbiddenImports: ForbiddenImport[];
+  /** Set when the build failed and none of the lists above explains why. */
+  unexplainedFailure?: Untrusted;
+}
+
+export interface RestoredTestFile {
+  file: string;
+  change: "modified" | "added" | "deleted";
+}
+
+export type CodemodState = "codemod-only" | "migrator" | "parked";
+
+export interface CodemodResult {
+  /** SHA-256 of the sorted list of changed paths and their new content hashes. */
+  patchHash: string;
+  changedFiles: string[];
+  residue: Residue;
+  /** Test files the codemod changed, restored before anything was compared. */
+  restoredTestFiles: RestoredTestFile[];
+  /** Class major versions the build produced. */
+  classMajors: number[];
+  state: CodemodState;
+  reason: string;
+  verdict?: Verdict;
+}
+
+export interface CodemodInput {
+  repo: string;
+  module: string;
+  /** Worktree of the module, below SUNSET_HOME. */
+  dir: string;
+  pack: RecipePack;
+  /** Locked manifest of the module, for the Challenger. */
+  manifest: Manifest;
+  attempt?: number;
+}
+
+export interface CodemodContext {
+  epoch: string;
+  emit: (event: CrewEvent) => void;
+  env?: Readonly<Record<string, string | undefined>>;
+  runner?: MavenRunner;
+  challenge?: (manifest: Manifest, dir: string, options: ChallengeOptions) => Promise<Verdict>;
+  localRepo?: string;
+  offline?: boolean;
+  /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
+  timeoutMs?: number;
+  now?: () => Date;
+}
+
+/** Console output kept from the build: enough for some hundred compiler messages. */
+export const BUILD_TAIL_CHARS = 64_000;
+/** Console output kept from a codemod step: only the end is evidence of a failure. */
+export const STEP_TAIL_CHARS = 8_000;
+export const DEFAULT_TIMEOUT_MS = 30 * 60_000;
+/** Each residue text is cut to this length. */
+export const MAX_TEXT = 500;
+/** Each residue list is cut to this many entries. */
+export const MAX_ITEMS = 50;
+
+const SKIP_DIRS = new Set([".git", "node_modules", "target"]);
+
+const isTestPath = (path: string): boolean =>
+  path.startsWith("src/test/") || path.includes("/src/test/");
+
+const sha256 = (data: string | Uint8Array): string =>
+  createHash("sha256").update(data).digest("hex");
+
+/** Path to content hash of every file below `root`, build output and VCS data excluded. */
+export async function snapshotTree(root: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const visit = async (dir: string): Promise<void> => {
+    const entries = await readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!SKIP_DIRS.has(entry.name)) await visit(full);
+      } else if (entry.isFile()) {
+        out.set(toPosix(relative(root, full)), sha256(await readFile(full)));
+      }
+    }
+  };
+  await visit(root);
+  return out;
+}
+
+/** Paths whose content differs between two snapshots, sorted by code unit. */
+export function diffSnapshots(before: Map<string, string>, after: Map<string, string>): string[] {
+  const paths = new Set([...before.keys(), ...after.keys()]);
+  return [...paths].filter((p) => before.get(p) !== after.get(p)).sort(compareCodeUnits);
+}
+
+export function patchHashOf(changed: readonly string[], after: Map<string, string>): string {
+  return sha256(changed.map((p) => `${p}\t${after.get(p) ?? "deleted"}\n`).join(""));
+}
+
+function shorten(text: string): string {
+  const flat = text.trim();
+  return flat.length <= MAX_TEXT ? flat : `${flat.slice(0, MAX_TEXT - 1)}…`;
+}
+
+type Clean = (text: string) => Untrusted;
+
+/** A path from the compiler, relative to the module when it lies inside. */
+function modulePath(dir: string, file: string): string {
+  const rel = isAbsolute(file) ? relative(dir, file) : file;
+  return toPosix(rel.startsWith("..") ? file : rel);
+}
+
+/**
+ * Compiler messages of the form `[ERROR] <file>.java:[line,col] message`, with the indented
+ * `symbol:` and `location:` lines that follow joined to the message. Repeats are dropped.
+ */
+export function parseCompileErrors(output: string, dir: string, clean: Clean): CompileError[] {
+  const found: { file: string; line: number; text: string }[] = [];
+  const seen = new Set<string>();
+  let current: { file: string; line: number; text: string } | undefined;
+  for (const raw of output.split("\n")) {
+    const line = raw.trimEnd();
+    if (!line.startsWith("[ERROR] ")) {
+      current = undefined;
+      continue;
+    }
+    const body = line.slice("[ERROR] ".length);
+    const at = body.indexOf(".java:[");
+    if (at > 0) {
+      const close = body.indexOf("]", at);
+      const position = body.slice(at + ".java:[".length, close === -1 ? undefined : close);
+      const lineNo = Number(position.split(",")[0]);
+      if (close !== -1 && Number.isInteger(lineNo) && lineNo > 0) {
+        const file = modulePath(dir, body.slice(0, at + ".java".length));
+        const text = body.slice(close + 1).trim();
+        const key = `${file}\t${lineNo}\t${text}`;
+        if (seen.has(key)) current = undefined;
+        else {
+          seen.add(key);
+          current = { file, line: lineNo, text };
+          found.push(current);
+        }
+        continue;
+      }
+    }
+    if (current !== undefined && body.startsWith("  ")) current.text += `; ${body.trim()}`;
+    else current = undefined;
+  }
+  return found
+    .slice(0, MAX_ITEMS)
+    .map((e) => ({ file: e.file, line: e.line, message: clean(e.text) }));
+}
+
+const CONFLICTS: readonly { marker: string; kind: DependencyConflict["kind"] }[] = [
+  { marker: "Could not resolve dependencies", kind: "unresolved" },
+  { marker: "Failed to collect dependencies", kind: "unresolved" },
+  { marker: "could not be resolved", kind: "unresolved" },
+  { marker: "Failed to download", kind: "unresolved" },
+  { marker: "Dependency convergence error", kind: "convergence" },
+  { marker: "Require upper bound dependencies error", kind: "upper-bound" },
+];
+
+export function parseDependencyConflicts(output: string, clean: Clean): DependencyConflict[] {
+  const out: DependencyConflict[] = [];
+  const seen = new Set<string>();
+  for (const raw of output.split("\n")) {
+    const line = raw.trim();
+    const hit = CONFLICTS.find((c) => line.includes(c.marker));
+    if (hit === undefined) continue;
+    const text =
+      line.startsWith("[ERROR]") || line.startsWith("[WARNING]")
+        ? line.slice(line.indexOf("]") + 1).trim()
+        : line;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    out.push({ kind: hit.kind, message: clean(text) });
+  }
+  return out.slice(0, MAX_ITEMS);
+}
+
+/** Failed and errored test cases of the Surefire reports below `dir`, with their messages. */
+export function parseFailingTests(xmls: readonly string[], clean: Clean): FailingTest[] {
+  const byId = new Map<string, string>();
+  for (const xml of xmls) {
+    let root: ReturnType<typeof parseXml>;
+    try {
+      root = parseXml(xml);
+    } catch {
+      continue;
+    }
+    const suites = [...asArray(root.testsuite)];
+    for (const group of asArray(root.testsuites))
+      if (typeof group === "object" && !Array.isArray(group))
+        suites.push(...asArray(group.testsuite));
+    for (const suite of suites) {
+      if (typeof suite !== "object" || Array.isArray(suite)) continue;
+      for (const testcase of asArray(suite.testcase)) {
+        if (typeof testcase !== "object" || Array.isArray(testcase)) continue;
+        const problem = asArray(testcase.failure)[0] ?? asArray(testcase.error)[0];
+        if (problem === undefined) continue;
+        const className = attr(testcase, "classname") ?? attr(suite, "name") ?? "(unknown)";
+        const name = attr(testcase, "name") ?? "(unknown)";
+        const type = attr(problem, "type");
+        const message = attr(problem, "message") ?? "";
+        const text = [type, message].filter((t) => t !== undefined && t !== "").join(": ");
+        const id = `${className}#${name}`;
+        if (!byId.has(id)) byId.set(id, text || "failed without a message");
+      }
+    }
+  }
+  return [...byId.entries()]
+    .sort((a, b) => compareCodeUnits(a[0], b[0]))
+    .slice(0, MAX_ITEMS)
+    .map(([id, text]) => ({ id, message: clean(text) }));
+}
+
+/** Imports of `.java` files below `root` that match one of `forbidden` (a name or its prefix). */
+export async function findForbiddenImports(
+  root: string,
+  forbidden: readonly string[],
+): Promise<ForbiddenImport[]> {
+  if (forbidden.length === 0) return [];
+  const prefixes = forbidden.map((f) => (f.endsWith(".*") ? f.slice(0, -2) : f));
+  const out: ForbiddenImport[] = [];
+  const snapshot = await snapshotTree(root);
+  for (const file of [...snapshot.keys()].sort(compareCodeUnits)) {
+    if (!file.endsWith(".java")) continue;
+    const lines = (await readFile(join(root, file), "utf8")).split("\n");
+    lines.forEach((text, i) => {
+      const trimmed = text.trim();
+      if (!trimmed.startsWith("import ")) return;
+      let name = trimmed.slice("import ".length).trim();
+      if (name.startsWith("static ")) name = name.slice("static ".length).trim();
+      const semi = name.indexOf(";");
+      if (semi !== -1) name = name.slice(0, semi).trim();
+      if (prefixes.some((p) => name === p || name.startsWith(`${p}.`)))
+        out.push({ file, line: i + 1, import: name });
+    });
+  }
+  return out.slice(0, MAX_ITEMS);
+}
+
+export const residueIsEmpty = (r: Residue): boolean =>
+  r.compileErrors.length === 0 &&
+  r.failingTests.length === 0 &&
+  r.dependencyConflicts.length === 0 &&
+  r.forbiddenImports.length === 0 &&
+  r.unexplainedFailure === undefined;
+
+/** Restores test files to `before`; returns what was undone. */
+async function restoreTestFiles(
+  dir: string,
+  before: Map<string, Buffer>,
+  after: Map<string, string>,
+  beforeHashes: Map<string, string>,
+): Promise<RestoredTestFile[]> {
+  const restored: RestoredTestFile[] = [];
+  const paths = new Set([...beforeHashes.keys(), ...after.keys()]);
+  for (const path of [...paths].filter(isTestPath).sort(compareCodeUnits)) {
+    const was = beforeHashes.get(path);
+    const now = after.get(path);
+    if (was === now) continue;
+    const full = join(dir, path);
+    const bytes = before.get(path);
+    if (bytes === undefined) {
+      await rm(full, { force: true });
+      restored.push({ file: path, change: "added" });
+    } else {
+      await mkdir(dirname(full), { recursive: true });
+      await writeFile(full, bytes);
+      restored.push({ file: path, change: now === undefined ? "deleted" : "modified" });
+    }
+  }
+  return restored;
+}
+
+const errorText = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+/** `git init` of an empty directory takes milliseconds; 30 s is a generous limit. */
+const GIT_INIT_TIMEOUT_MS = 30_000;
+/** `git init --quiet` prints nothing on success; 64 KiB holds any error message. */
+const GIT_INIT_MAX_BUFFER = 64 * 1024;
+/** Reads the same limits as the shared runner uses for its other calls. */
+const gitRunner = createGitRunner({
+  timeoutMs: GIT_INIT_TIMEOUT_MS,
+  maxBuffer: GIT_INIT_MAX_BUFFER,
+});
+
+/**
+ * OpenRewrite finds the Git repository of a project by walking up from it and skips every file that
+ * repository ignores. A worktree below SUNSET_HOME that has no `.git` of its own, inside a checkout
+ * that ignores SUNSET_HOME, would then have all its sources skipped and the recipe would change
+ * nothing, with a successful exit. A repository of its own in the worktree stops the walk. Returns
+ * true when one was created.
+ */
+export async function ensureOwnGitRoot(dir: string): Promise<boolean> {
+  try {
+    await stat(join(dir, ".git"));
+    return false;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  await gitRunner({
+    args: ["init", "--quiet", "--initial-branch=main", dir],
+    env: { GIT_CONFIG_GLOBAL: "/dev/null" },
+  });
+  return true;
+}
+
+const REWRITE_PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:";
+
+/**
+ * Arguments of a step after the executable. For the OpenRewrite plugin two properties are added,
+ * and `scripts/prime-maven.sh` adds the same:
+ * - `rewrite.pomCacheDirectory`: the plugin's own cache of POMs and version lists, below SUNSET_HOME.
+ *   By default it lives in the user's home, which a sandbox may not allow it to write, and an
+ *   offline run then cannot find the versions it needs (for example the JAXB API) and silently
+ *   adds nothing.
+ * - `maven.main.skip` and `maven.test.skip`, only when the module's Java level is already above
+ *   the JDK of the step (the project was migrated before, and would not compile on that JDK).
+ *   Otherwise the run compiles, because in a project with several modules the plugin needs the
+ *   compiled classes of the other modules to know their types.
+ */
+export function stepArgs(
+  command: readonly string[],
+  context: { jdk: number; javaLevel?: number | undefined } = { jdk: Number.POSITIVE_INFINITY },
+): string[] {
+  const args = command.slice(1);
+  if (!args.some((a) => a.startsWith(REWRITE_PLUGIN))) return args;
+  const migrated = context.javaLevel !== undefined && context.javaLevel > context.jdk;
+  return [
+    ...args,
+    `-Drewrite.pomCacheDirectory=${sunsetPath(["rewrite-cache"])}`,
+    ...(migrated ? ["-Dmaven.main.skip=true", "-Dmaven.test.skip=true"] : []),
+  ];
+}
+
+/**
+ * The lowest Java level of the modules under `dir`, or undefined when none is known or the POMs
+ * cannot be read. The lowest is the safe one: skipping compilation needs every module migrated.
+ */
+export async function moduleJavaLevel(dir: string): Promise<number | undefined> {
+  try {
+    const levels = (await readReactor(dir)).modules.flatMap((m) =>
+      m.java === undefined ? [] : [m.java.level],
+    );
+    return levels.length === 0 ? undefined : Math.min(...levels);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Marker lines of a Maven run that is no success even with exit code 0: a plugin that could not resolve something. */
+function resolutionProblem(output: string): boolean {
+  return CONFLICTS.some((c) => c.kind === "unresolved" && output.includes(c.marker));
+}
+
+export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise<CodemodResult> {
+  const env = ctx.env ?? process.env;
+  const clean: Clean = (text) => untrusted(shorten(redact(text, env)));
+  const emit = (kind: string, data?: CrewEvent["data"]): void =>
+    ctx.emit({
+      ts: (ctx.now?.() ?? new Date()).toISOString(),
+      epoch: ctx.epoch,
+      agent: "codemod",
+      kind,
+      repo: input.repo,
+      module: input.module,
+      ...(input.attempt === undefined ? {} : { attempt: input.attempt }),
+      ...(data === undefined ? {} : { data }),
+    });
+  const runner = ctx.runner ?? runMaven;
+  const maven = {
+    cwd: input.dir,
+    timeoutMs: ctx.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    ...(ctx.localRepo === undefined ? {} : { localRepo: ctx.localRepo }),
+    ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),
+  };
+  emit("codemod_started", { pack: input.pack.name, steps: input.pack.codemod.length });
+  try {
+    const beforeHashes = await snapshotTree(input.dir);
+    const testBytes = new Map<string, Buffer>();
+    for (const path of beforeHashes.keys())
+      if (isTestPath(path)) testBytes.set(path, await readFile(join(input.dir, path)));
+
+    const empty: Residue = {
+      compileErrors: [],
+      failingTests: [],
+      dependencyConflicts: [],
+      forbiddenImports: [],
+    };
+    if (await ensureOwnGitRoot(input.dir)) emit("worktree_git_initialised", { dir: input.dir });
+    for (const step of input.pack.codemod) {
+      const javaLevel = await moduleJavaLevel(input.dir);
+      emit("codemod_step_started", { step: step.id, jdk: step.jdk });
+      let run: MavenResult | undefined;
+      let failure: string | undefined;
+      try {
+        run = await runner({
+          ...maven,
+          args: stepArgs(step.command, { jdk: step.jdk, javaLevel }),
+          javaHome: jdkHome(step.jdk, env),
+          tailChars: STEP_TAIL_CHARS,
+        });
+        if (run.timedOut) failure = `timed out after ${maven.timeoutMs} ms`;
+        else if (run.exitCode !== 0) failure = `exited with ${String(run.exitCode)}`;
+        else if (resolutionProblem(run.outputTail))
+          failure = "the plugin reported a resolution problem";
+      } catch (error) {
+        failure = errorText(error);
+      }
+      if (failure !== undefined) {
+        const tail = run === undefined ? "" : run.outputTail.slice(-MAX_TEXT).trim();
+        const reason = `codemod step ${step.id} failed: ${failure}${tail === "" ? "" : `; end of Maven's output: ${tail}`}`;
+        emit("codemod_step_failed", {
+          step: step.id,
+          reason: redact(failure, env),
+          ...(run === undefined ? {} : { output: { ...clean(run.outputTail.slice(-MAX_TEXT)) } }),
+        });
+        emit("module_parked", { reason: redact(reason, env) });
+        return {
+          patchHash: patchHashOf([], beforeHashes),
+          changedFiles: [],
+          residue: empty,
+          restoredTestFiles: [],
+          classMajors: [],
+          state: "parked",
+          reason: redact(reason, env),
+        };
+      }
+      emit("codemod_step_done", { step: step.id, durationMs: run?.durationMs ?? 0 });
+    }
+
+    // Build output of the steps is not a change; removing it is local and repeatable.
+    for (const target of await findTargetDirs(input.dir))
+      await rm(target, { recursive: true, force: true });
+    const restored = await restoreTestFiles(
+      input.dir,
+      testBytes,
+      await snapshotTree(input.dir),
+      beforeHashes,
+    );
+    for (const r of restored) emit("test_file_restored", { file: r.file, change: r.change });
+
+    const after = await snapshotTree(input.dir);
+    const changedFiles = diffSnapshots(beforeHashes, after);
+    const patchHash = patchHashOf(changedFiles, after);
+    emit("codemod_patch", { patchHash, changedFiles });
+
+    const jdk = jdkForClassMajor(input.pack.checks.classMajor);
+    emit("build_started", { jdk });
+    let build: MavenResult | Error;
+    try {
+      build = await runner({
+        ...maven,
+        args: ["--fail-at-end", "test"],
+        javaHome: jdkHome(jdk, env),
+        tailChars: BUILD_TAIL_CHARS,
+      });
+    } catch (error) {
+      build = error instanceof Error ? error : new Error(String(error));
+    }
+    const residue: Residue = { ...empty };
+    if (build instanceof Error) {
+      residue.unexplainedFailure = clean(`the build could not start: ${build.message}`);
+      emit("build_failed", { reason: redact(build.message, env) });
+    } else {
+      residue.compileErrors = parseCompileErrors(build.outputTail, input.dir, clean);
+      residue.dependencyConflicts = parseDependencyConflicts(build.outputTail, clean);
+      residue.failingTests = parseFailingTests((await collectReports(input.dir)).xml, clean);
+      emit("build_done", {
+        exitCode: build.exitCode,
+        timedOut: build.timedOut,
+        durationMs: build.durationMs,
+      });
+      const explained =
+        residue.compileErrors.length +
+          residue.failingTests.length +
+          residue.dependencyConflicts.length >
+        0;
+      if ((build.timedOut || build.exitCode !== 0) && !explained) {
+        residue.unexplainedFailure = clean(
+          build.timedOut
+            ? `the build timed out after ${maven.timeoutMs} ms`
+            : build.outputTail.slice(-MAX_TEXT),
+        );
+        emit("build_failed", { exitCode: build.exitCode, timedOut: build.timedOut });
+      }
+    }
+    residue.forbiddenImports = await findForbiddenImports(
+      input.dir,
+      input.pack.checks.forbiddenImports,
+    );
+    const classMajors = [...new Set((await scanClassVersions(input.dir)).map((c) => c.major))].sort(
+      (a, b) => a - b,
+    );
+    const counts = {
+      compileErrors: residue.compileErrors.length,
+      failingTests: residue.failingTests.length,
+      dependencyConflicts: residue.dependencyConflicts.length,
+      forbiddenImports: residue.forbiddenImports.length,
+      unexplained: residue.unexplainedFailure !== undefined,
+    };
+    emit("residue", { ...counts, classMajors });
+
+    const base = { patchHash, changedFiles, residue, restoredTestFiles: restored, classMajors };
+    if (restored.length > 0 && residue.compileErrors.length > 0) {
+      const reason = `the codemod changed ${restored.length} test file(s); with them restored the module does not compile`;
+      emit("module_parked", { reason, restored: restored.map((r) => r.file) });
+      return { ...base, state: "parked", reason };
+    }
+    if (!residueIsEmpty(residue)) {
+      const reason = "the codemod left a residue";
+      emit("handed_to_migrator", { reason, ...counts });
+      return { ...base, state: "migrator", reason };
+    }
+    emit("challenge_started");
+    let verdict: Verdict;
+    try {
+      verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+        ...maven,
+        javaHome: jdkHome(jdk, env),
+      });
+    } catch (error) {
+      const reason = `the Challenger failed: ${redact(errorText(error), env)}`;
+      emit("challenge_failed", { reason });
+      return { ...base, state: "migrator", reason };
+    }
+    if (verdict.ok) {
+      const reason = "no residue and the Challenger passed";
+      emit("module_codemod_only", { reason, patchHash });
+      return { ...base, state: "codemod-only", reason, verdict };
+    }
+    const reason = "the Challenger refused the codemod's output";
+    emit("challenge_refused", {
+      reasons: [...new Set(verdict.refusals.map((r) => r.reason))].sort(compareCodeUnits),
+    });
+    emit("handed_to_migrator", { reason });
+    return { ...base, state: "migrator", reason, verdict };
+  } catch (error) {
+    emit("codemod_failed", { reason: redact(errorText(error), env) });
+    throw error;
+  }
+}

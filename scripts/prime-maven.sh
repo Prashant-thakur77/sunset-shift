@@ -42,4 +42,41 @@ for fixture in "$root"/packages/challenger/fixtures/java8-module; do
   (cd "$work" && retry_mvn "$JAVA17_HOME" -Dmaven.compiler.release=17 test)
   rm -rf "$work"
 done
+# The java17 recipe pack: the OpenRewrite plugin and recipe artifact, and what the recipe adds to
+# the fixtures (JAXB API and runtime). The recipe runs on JDK 8: the plugin compiles the project
+# first, and javax.xml.bind does not exist on JDK 17. `test` then runs on JDK 17 on the result.
+# These arguments are the command of recipes/java17/pack.yml;
+# packages/crew/src/recipes/pack.test.ts checks that they match.
+rewrite=(
+  org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
+  -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17
+  # The same extra arguments as stepArgs() in packages/crew/src/agents/codemod.ts: the plugin's POM and
+  # version cache below SUNSET_HOME (this is what lets the offline run find the JAXB versions). The
+  # fixtures are unmigrated (Java level 8, not above the JDK 8 of the step), so the run compiles;
+  # stepArgs() skips compilation only for a module whose level is above the step's JDK.
+  "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
+)
+# Pinned, so that the goal below resolves the same artifacts on every run.
+dependency_plugin=org.apache.maven.plugins:maven-dependency-plugin:3.8.1
+for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb; do
+  rm -rf "$work"
+  cp -R "$fixture" "$work"
+  # A repository of its own: OpenRewrite skips what the repository above SUNSET_HOME ignores.
+  git init --quiet "$work"
+  (cd "$work" && retry_mvn "$JAVA8_HOME" test)
+  rm -rf "$work"/target "$work"/*/target
+  (cd "$work" && retry_mvn "$JAVA8_HOME" "${rewrite[@]}")
+  rm -rf "$work"/target "$work"/*/target
+  # Resolves every dependency and plugin of the migrated project, so that the build below, which
+  # can fail before it needs them, leaves nothing out. Only real download failures are retried.
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:go-offline")
+  # The JAXB fixture still fails on JDK 17 after the codemod (reflection and Pack200), by design.
+  # This build is not retried and its status does not end the script; it only fetches what it needs.
+  if ! (cd "$work" && JAVA_HOME="$JAVA17_HOME" PATH="$JAVA17_HOME/bin:$PATH" \
+    mvn -B --no-transfer-progress "-Dmaven.repo.local=$repo" --fail-at-end test); then
+    echo "JDK 17 build of $(basename "$fixture") after the codemod failed (expected for java8-jaxb)"
+  fi
+  rm -rf "$work"
+done
 echo "Maven repository primed at $repo"
