@@ -4,11 +4,14 @@
  * - the approval request post is keyed by the request id;
  * - the message update is keyed by the request id and the decision.
  *
- * Neither service can be asked whether a message arrived, so the trace `reconcile` reads is
- * `chat-posts.jsonl` below `SUNSET_HOME/chat`, written the moment the service accepts the message. A
- * kill between that acceptance and that line is the one window left; see `docs/deviations.md`.
+ * Every message carries a marker (`ss:` and 12 hex digits of the key's hash; see `remote.ts`). With a
+ * bot token (`SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID`, or `DISCORD_BOT_TOKEN`) `reconcile` asks the
+ * service for a message with that marker. Without one, the trace is `chat-posts.jsonl` below
+ * `SUNSET_HOME/chat`, written the moment the service accepts the message; a kill between that
+ * acceptance and that line is the window left, and `chat.reconcile_local_only` says so once per
+ * channel and night. See `docs/deviations.md`.
  */
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   appendEvent,
   appendJsonLine,
@@ -17,10 +20,21 @@ import {
   effect,
   effectKey,
   listApprovals,
+  readEvents,
   readJsonLines,
   sunsetPath,
 } from "@sunset-shift/core";
 import { type ChatFetch, sendJson } from "./http.js";
+import {
+  DISCORD_API,
+  discordMessageHasMarker,
+  discordWithMarker,
+  findDiscordByMarker,
+  findSlackByMarker,
+  markerBlock,
+  markerOf,
+  SLACK_API,
+} from "./remote.js";
 import { approvalButtons, escapeSlack, type SlackBlock, sectionBlock } from "./slack.js";
 
 export const CHANNELS = ["slack", "discord"] as const;
@@ -36,6 +50,11 @@ export interface ChatConfig {
   discordWebhookUrl?: string;
   /** With it, Slack messages carry buttons; without it they show the command. */
   slackSigningSecret?: string;
+  /** `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_ID`: both make Slack posts remotely reconcilable. */
+  slackBotToken?: string;
+  slackChannelId?: string;
+  /** `DISCORD_BOT_TOKEN`: makes Discord posts remotely reconcilable. */
+  discordBotToken?: string;
   /** From `nightly.json` `dashboardPort`. */
   dashboardPort?: number;
 }
@@ -52,7 +71,13 @@ export function chatConfigFromEnv(
   const slack = get("SLACK_WEBHOOK_URL");
   const discord = get("DISCORD_WEBHOOK_URL");
   const secret = get("SLACK_SIGNING_SECRET");
+  const slackBotToken = get("SLACK_BOT_TOKEN");
+  const slackChannelId = get("SLACK_CHANNEL_ID");
+  const discordBotToken = get("DISCORD_BOT_TOKEN");
   return {
+    ...(slackBotToken === undefined ? {} : { slackBotToken }),
+    ...(slackChannelId === undefined ? {} : { slackChannelId }),
+    ...(discordBotToken === undefined ? {} : { discordBotToken }),
     ...(slack === undefined ? {} : { slackWebhookUrl: slack }),
     ...(discord === undefined ? {} : { discordWebhookUrl: discord }),
     ...(secret === undefined ? {} : { slackSigningSecret: secret }),
@@ -66,6 +91,8 @@ export interface ChatOptions {
   traceDir?: string;
   env?: EnvSource;
   fetchImpl?: ChatFetch;
+  /** Where the bot-token reads go; a test points them at a fake. Default the real services. */
+  apiBases?: { slack?: string; discord?: string };
   /** Called right after a post is traced; a test throws here to simulate a crash. */
   onPosted?: () => void;
 }
@@ -114,6 +141,43 @@ function configured(config: ChatConfig): Channel[] {
   return channels;
 }
 
+/** The remote search of a post for `marker`, or `undefined` when no bot token is configured. */
+function remoteFor(
+  options: ChatOptions,
+  channel: Channel,
+  marker: string,
+): PostSpec["remote"] | undefined {
+  const { config } = options;
+  if (channel === "slack") {
+    const { slackBotToken: token, slackChannelId: channelId } = config;
+    if (token === undefined || channelId === undefined) return undefined;
+    return (since) =>
+      findSlackByMarker(
+        {
+          token,
+          channel: channelId,
+          base: options.apiBases?.slack ?? SLACK_API,
+          ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+        },
+        marker,
+        since,
+      );
+  }
+  const { discordBotToken: token, discordWebhookUrl: webhookUrl } = config;
+  if (token === undefined || webhookUrl === undefined) return undefined;
+  return (since) =>
+    findDiscordByMarker(
+      {
+        token,
+        webhookUrl,
+        base: options.apiBases?.discord ?? DISCORD_API,
+        ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+      },
+      marker,
+      since,
+    );
+}
+
 interface PostSpec {
   key: string;
   action: string;
@@ -121,6 +185,38 @@ interface PostSpec {
   kind: string;
   requestId?: string;
   send: () => Promise<string>;
+  /**
+   * Asks the service for the message of this key; the message id when it is there. Set only when a bot
+   * token is configured. `sinceMs` is the intent time, or `since` when the spec names one.
+   */
+  remote?: (sinceMs: number) => Promise<string | undefined>;
+  /** Where the remote search starts, when it is not the intent time (an edit looks for an older message). */
+  since?: number;
+}
+
+/**
+ * The time the effect was first meant to happen, kept in `chat-intents.jsonl` so that a restart after a
+ * crash searches from the first attempt and not from its own start.
+ */
+function intentTime(options: ChatOptions, key: string): number {
+  const file = join(dirname(traceFile(options)), "chat-intents.jsonl");
+  const known = readJsonLines(file).find((r) => r.key === key);
+  if (known !== undefined && typeof known.at === "number") return known.at;
+  const at = Date.now();
+  appendJsonLine(file, { key, at });
+  return at;
+}
+
+/** `chat.reconcile_local_only`, once per channel and night: this channel cannot ask the remote. */
+function noteLocalOnly(
+  ctx: CrewContext,
+  channel: Channel,
+  where: { repo?: string; module?: string },
+): void {
+  const said = readEvents(ctx.runDir).some(
+    (e) => e.kind === "chat.reconcile_local_only" && e.data?.channel === channel,
+  );
+  if (!said) emitChat(ctx, "chat.reconcile_local_only", { channel }, where);
 }
 
 /** The one place a post is made: through `effect()`, traced, with its events. */
@@ -132,16 +228,38 @@ async function tracedPost(
 ): Promise<ChatPostResult> {
   const file = traceFile(options);
   try {
+    const intent = intentTime(options, spec.key);
     const outcome = await effect(ctx, {
       key: spec.key,
       action: spec.action,
       reconcile: async () => {
         const row = readJsonLines(file).find((r) => r.key === spec.key);
-        if (row === undefined) return undefined;
-        return {
-          channel: spec.channel,
-          messageId: typeof row.messageId === "string" ? row.messageId : "",
-        };
+        if (row !== undefined) {
+          return {
+            channel: spec.channel,
+            messageId: typeof row.messageId === "string" ? row.messageId : "",
+          };
+        }
+        if (spec.remote === undefined) {
+          noteLocalOnly(ctx, spec.channel, where);
+          return undefined;
+        }
+        try {
+          const messageId = await spec.remote(spec.since ?? intent);
+          return messageId === undefined ? undefined : { channel: spec.channel, messageId };
+        } catch (error) {
+          // A failed read must not stop the night; the local ledger above is all that is left.
+          emitChat(
+            ctx,
+            "chat.reconcile_remote_failed",
+            {
+              channel: spec.channel,
+              error: error instanceof Error ? error.message : "unknown error",
+            },
+            where,
+          );
+          return undefined;
+        }
       },
       act: async () => {
         const messageId = await spec.send();
@@ -191,8 +309,12 @@ async function postDiscord(
   options: ChatOptions,
   webhook: string,
   content: string,
+  marker: string,
 ): Promise<string> {
-  const body = { content: content.slice(0, DISCORD_MAX_CONTENT), allowed_mentions: { parse: [] } };
+  const body = {
+    content: discordWithMarker(content, marker, DISCORD_MAX_CONTENT),
+    allowed_mentions: { parse: [] },
+  };
   const reply = await sendJson("discord", "POST", discordUrl(webhook), body, options.fetchImpl);
   try {
     const parsed: unknown = JSON.parse(reply.text);
@@ -209,8 +331,10 @@ async function postSlack(
   webhook: string,
   text: string,
   blocks: SlackBlock[],
+  marker: string,
 ): Promise<string> {
-  await sendJson("slack", "POST", webhook, { text, blocks }, options.fetchImpl);
+  const withMarker = [...blocks, markerBlock(marker)];
+  await sendJson("slack", "POST", webhook, { text, blocks: withMarker }, options.fetchImpl);
   // An incoming webhook answers `ok` and names no message; updates go through `response_url`.
   return "";
 }
@@ -230,12 +354,18 @@ export async function deliverReport(
       patchHash: channel,
       action: "post_report",
     });
+    const marker = markerOf(key);
+    const remote = remoteFor(options, channel, marker);
     const send = async () =>
       channel === "slack"
-        ? postSlack(options, config.slackWebhookUrl ?? "", escapeSlack(report), [
-            sectionBlock(escapeSlack(report)),
-          ])
-        : postDiscord(options, config.discordWebhookUrl ?? "", report);
+        ? postSlack(
+            options,
+            config.slackWebhookUrl ?? "",
+            escapeSlack(report),
+            [sectionBlock(escapeSlack(report))],
+            marker,
+          )
+        : postDiscord(options, config.discordWebhookUrl ?? "", report, marker);
     results.push(
       await tracedPost(ctx, options, {
         key,
@@ -243,6 +373,7 @@ export async function deliverReport(
         channel,
         kind: "report_posted",
         send,
+        ...(remote === undefined ? {} : { remote }),
       }),
     );
   }
@@ -294,12 +425,15 @@ export async function postApprovalRequest(
       patchHash: subject.requestId,
       action,
     });
+    const marker = markerOf(key);
+    const remote = remoteFor(options, channel, marker);
     const send = async () => {
       if (channel === "discord") {
         return postDiscord(
           options,
           config.discordWebhookUrl ?? "",
           approvalCommandText(subject, config, storePath),
+          marker,
         );
       }
       const buttons = config.slackSigningSecret !== undefined;
@@ -309,13 +443,21 @@ export async function postApprovalRequest(
           : approvalCommandText(subject, config, storePath),
       );
       const blocks = [sectionBlock(text), ...(buttons ? [approvalButtons(subject.requestId)] : [])];
-      return postSlack(options, config.slackWebhookUrl ?? "", text, blocks);
+      return postSlack(options, config.slackWebhookUrl ?? "", text, blocks, marker);
     };
     results.push(
       await tracedPost(
         ctx,
         options,
-        { key, action, channel, kind: "approval_requested", requestId: subject.requestId, send },
+        {
+          key,
+          action,
+          channel,
+          kind: "approval_requested",
+          requestId: subject.requestId,
+          send,
+          ...(remote === undefined ? {} : { remote }),
+        },
         where,
       ),
     );
@@ -358,6 +500,16 @@ export async function replaceSlackMessage(
     action,
   });
   const text = decisionLine(note, "slack");
+  const marker = markerOf(key);
+  const remote = remoteFor(options, "slack", marker);
+  // The message to find is the one posted for this request, so the search starts at that post.
+  const posted = readJsonLines(traceFile(options)).find(
+    (r) =>
+      r.channel === "slack" &&
+      r.kind === "approval_requested" &&
+      r.requestId === note.subject.requestId,
+  );
+  const postedAt = typeof posted?.ts === "string" ? Date.parse(posted.ts) : Number.NaN;
   return tracedPost(
     ctx,
     options,
@@ -367,12 +519,14 @@ export async function replaceSlackMessage(
       channel: "slack",
       kind: "message_updated",
       requestId: note.subject.requestId,
+      ...(remote === undefined ? {} : { remote }),
+      since: Number.isNaN(postedAt) ? 0 : postedAt,
       send: async () => {
         await sendJson(
           "slack",
           "POST",
           responseUrl,
-          { replace_original: true, text, blocks: [sectionBlock(text)] },
+          { replace_original: true, text, blocks: [sectionBlock(text), markerBlock(marker)] },
           options.fetchImpl,
         );
         return "";
@@ -396,6 +550,7 @@ export async function editDiscordMessage(
     patchHash: `${note.subject.requestId}:${note.decision}`,
     action,
   });
+  const marker = markerOf(key);
   return tracedPost(
     ctx,
     options,
@@ -405,8 +560,21 @@ export async function editDiscordMessage(
       channel: "discord",
       kind: "message_updated",
       requestId: note.subject.requestId,
+      // Reading one message of a webhook needs no token: has the edit already landed?
+      remote: async () =>
+        (await discordMessageHasMarker(
+          discordUrl(options.config.discordWebhookUrl ?? "", messageId),
+          marker,
+          options.fetchImpl,
+        ))
+          ? messageId
+          : undefined,
       send: async () => {
-        const content = decisionLine(note, "discord").slice(0, DISCORD_MAX_CONTENT);
+        const content = discordWithMarker(
+          decisionLine(note, "discord"),
+          marker,
+          DISCORD_MAX_CONTENT,
+        );
         await sendJson(
           "discord",
           "PATCH",

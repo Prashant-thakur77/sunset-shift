@@ -33,6 +33,44 @@ async function readCapped(response: Response, maxBytes: number): Promise<string>
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/**
+ * A history read returns up to 100 messages; 1 MiB is far more than that and still bounds memory.
+ */
+export const CHAT_READ_MAX_BYTES = 1024 * 1024;
+
+/**
+ * One GET that answers JSON. Same limits as `sendJson`: 15 s, a capped reply, a 2xx status. An error
+ * names the channel and the status only, never the URL (a webhook URL is a secret).
+ */
+export async function getJson(
+  channel: string,
+  url: string,
+  headers: Record<string, string>,
+  fetchImpl: ChatFetch = fetch,
+): Promise<unknown> {
+  let response: Response;
+  let text: string;
+  try {
+    response = await fetchImpl(url, {
+      method: "GET",
+      headers,
+      signal: AbortSignal.timeout(CHAT_REQUEST_TIMEOUT_MS),
+    });
+    text = await readCapped(response, CHAT_READ_MAX_BYTES);
+  } catch (error) {
+    const why = error instanceof Error && error.name === "TimeoutError" ? "timed out" : "failed";
+    throw new Error(`${channel} GET ${why}`);
+  }
+  if (response.status < 200 || response.status > 299) {
+    throw new Error(`${channel} GET was answered with status ${response.status}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${channel} GET did not answer JSON`);
+  }
+}
+
 /** Sends `body` as JSON. Throws on a network error, a timeout, an oversized reply or a non-2xx status. */
 export async function sendJson(
   channel: string,

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
 import { listApprovals, readEvents, resolveApproval } from "@sunset-shift/core";
@@ -10,6 +10,8 @@ import {
   type ChatOptions,
   chatConfigFromEnv,
   deliverReport,
+  replaceSlackMessage,
+  subjectOf,
   syncDiscordDecisions,
 } from "./deliver.js";
 import { slackSignature, verifySlackSignature } from "./slack.js";
@@ -30,15 +32,52 @@ interface Fake {
 
 function fakeChat(responseDelayMs = 0): Promise<Fake> {
   const hits: Hit[] = [];
+  const slackMessages: Array<Record<string, unknown>> = [];
+  const discordMessages: Array<Record<string, unknown>> = [];
   const server = http.createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
       const url = req.url ?? "";
-      hits.push({ method: req.method ?? "", url, body: Buffer.concat(chunks).toString("utf8") });
-      if (req.method === "POST" && url.includes("wait=true")) {
+      const body = Buffer.concat(chunks).toString("utf8");
+      hits.push({ method: req.method ?? "", url, body });
+      const json = (value: unknown) => {
         res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ id: "msg-1" }));
+        res.end(JSON.stringify(value));
+      };
+      const parsed = (): Record<string, unknown> => {
+        try {
+          return JSON.parse(body) as Record<string, unknown>;
+        } catch {
+          return {};
+        }
+      };
+      const discordId = /^\/hook\/messages\/([^/?]+)$/.exec(url)?.[1];
+      if (req.method === "POST" && url === "/slack") {
+        slackMessages.push({ ts: String(Date.now() / 1000), ...parsed() });
+        res.writeHead(200);
+        res.end("ok");
+      } else if (req.method === "POST" && url === "/response") {
+        const last = slackMessages[slackMessages.length - 1];
+        if (last !== undefined) Object.assign(last, parsed());
+        res.writeHead(200);
+        res.end("ok");
+      } else if (req.method === "POST" && url.includes("wait=true")) {
+        const id = `msg-${discordMessages.length + 1}`;
+        discordMessages.push({ id, timestamp: new Date().toISOString(), ...parsed() });
+        json({ id });
+      } else if (req.method === "PATCH" && discordId !== undefined) {
+        const found = discordMessages.find((m) => m.id === discordId);
+        if (found !== undefined) Object.assign(found, parsed());
+        json({ id: discordId });
+      } else if (req.method === "GET" && url.startsWith("/api/conversations.history")) {
+        json({ ok: true, messages: [...slackMessages].reverse() });
+      } else if (req.method === "GET" && url === "/hook") {
+        json({ id: "hook-1", channel_id: "chan-1" });
+      } else if (req.method === "GET" && url.startsWith("/dapi/channels/chan-1/messages")) {
+        json([...discordMessages].reverse());
+      } else if (req.method === "GET" && discordId !== undefined) {
+        json(discordMessages.find((m) => m.id === discordId) ?? {});
       } else {
         const answer = () => {
           res.writeHead(200);
@@ -320,7 +359,7 @@ describe("approvals through Slack", () => {
     const { server, url } = await startServer(r);
     const id = await requestOne(r);
     const posted = JSON.parse(r.fake.hits[0]?.body ?? "{}") as { blocks: Array<{ type: string }> };
-    expect(posted.blocks.map((b) => b.type)).toEqual(["section", "actions"]);
+    expect(posted.blocks.map((b) => b.type)).toEqual(["section", "actions", "context"]);
 
     const body = pressBody(id, "U1", "sunset_approve", r.fake);
     const first = await post(url, body);
@@ -451,7 +490,7 @@ describe("Discord", () => {
     };
     expect(body.text).toContain("omega permissions approve");
     expect(body.text).toContain("http://127.0.0.1:4180/");
-    expect(body.blocks.map((b) => b.type)).toEqual(["section"]);
+    expect(body.blocks.map((b) => b.type)).toEqual(["section", "context"]);
   });
 });
 
@@ -503,6 +542,146 @@ describe("report delivery", () => {
     expect(out.map((x) => x.status)).toEqual(["failed", "posted"]);
     expect(await deliverReport(r.ctx, "report", r.chat({}))).toEqual([]);
     expect(readEvents(r.ctx.runDir).some((e) => e.kind === "chat.not_configured")).toBe(true);
+  });
+});
+
+describe("remote reconcile by marker", () => {
+  const bot = (r: Rig, extra: Partial<ChatConfig> = {}): ChatConfig => ({
+    slackWebhookUrl: `${r.fake.url}/slack`,
+    slackSigningSecret: SECRET,
+    slackBotToken: "xoxb-test",
+    slackChannelId: "C1",
+    discordWebhookUrl: `${r.fake.url}/hook`,
+    discordBotToken: "discord-test",
+    ...extra,
+  });
+  const bases = (r: Rig) => ({ apiBases: { slack: r.fake.url, discord: `${r.fake.url}/dapi` } });
+  const wipeTrace = (r: Rig, keep: (row: Record<string, unknown>) => boolean) => {
+    const file = join(r.dir, "chat", "chat-posts.jsonl");
+    const rows = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((line) => line !== "" && keep(JSON.parse(line) as Record<string, unknown>));
+    writeFileSync(file, rows.map((row) => `${row}\n`).join(""));
+  };
+
+  it("puts a marker on every post", async () => {
+    const r = await rig();
+    await deliverReport(r.ctx, "report", r.chat(bot(r), bases(r)));
+    const slack = JSON.parse(r.fake.hits.find((h) => h.url === "/slack")?.body ?? "{}") as {
+      blocks: Array<{ type: string }>;
+    };
+    expect(slack.blocks.at(-1)).toMatchObject({
+      type: "context",
+      elements: [{ text: expect.stringMatching(/^ss:[0-9a-f]{12}$/) }],
+    });
+    const discord = r.fake.hits.find((h) => h.url === "/hook?wait=true");
+    expect((JSON.parse(discord?.body ?? "{}") as { content: string }).content).toMatch(
+      /^report\n-# ss:[0-9a-f]{12}$/,
+    );
+  });
+
+  it("finds a Slack and a Discord post by its marker after a crash and does not post again", async () => {
+    const r = await rig();
+    const crashing = r.chat(bot(r), {
+      ...bases(r),
+      onPosted: () => {
+        throw new Error("killed");
+      },
+    });
+    const first = await deliverReport(r.ctx, "report", crashing);
+    expect(first.map((x) => x.status)).toEqual(["failed", "failed"]);
+    wipeTrace(r, () => false);
+
+    r.ctx.close();
+    const restarted = testSagaContext(r.dir);
+    cleanups.push(() => restarted.close());
+    const second = await deliverReport(restarted, "report", r.chat(bot(r), bases(r)));
+    expect(second.map((x) => [x.status, x.source])).toEqual([
+      ["posted", "reconciled"],
+      ["posted", "reconciled"],
+    ]);
+    expect(r.fake.hits.filter((h) => h.method === "POST")).toHaveLength(2);
+  });
+
+  it("does not apply a Discord edit that already landed", async () => {
+    const r = await rig();
+    let crash = false;
+    const config: ChatConfig = { discordWebhookUrl: `${r.fake.url}/hook` };
+    const options = r.chat(config, {
+      onPosted: () => {
+        if (crash) throw new Error("killed");
+      },
+    });
+    const id = await requestOne(r, config);
+    await resolveApproval(r.storePath, id, { approved: true, reviewerId: "ops" });
+    crash = true;
+    const first = await syncDiscordDecisions(r.ctx, r.storePath, options);
+    expect(first[0]?.status).toBe("failed");
+    wipeTrace(r, (row) => row.kind === "approval_requested");
+    crash = false;
+    const second = await syncDiscordDecisions(r.ctx, r.storePath, options);
+    expect(second[0]).toMatchObject({ status: "posted", source: "reconciled" });
+    expect(r.fake.hits.filter((h) => h.method === "PATCH")).toHaveLength(1);
+  });
+
+  it("does not apply a Slack message update that already landed", async () => {
+    const r = await rig();
+    const config = bot(r);
+    delete config.discordWebhookUrl;
+    delete config.discordBotToken;
+    const id = await requestOne(r, config);
+    const stored = (await listApprovals(r.storePath))[0];
+    const subject = stored === undefined ? undefined : subjectOf(stored);
+    if (subject === undefined) throw new Error("no subject");
+    const note = { subject, decision: "approved" as const, by: "U1", at: "2027-01-01T00:00:00Z" };
+    expect(id).toBe(subject.requestId);
+    const crashing = r.chat(config, {
+      ...bases(r),
+      onPosted: () => {
+        throw new Error("killed");
+      },
+    });
+    const url = `${r.fake.url}/response`;
+    expect((await replaceSlackMessage(r.ctx, note, url, crashing)).status).toBe("failed");
+    wipeTrace(r, (row) => row.kind === "approval_requested");
+    const again = await replaceSlackMessage(r.ctx, note, url, r.chat(config, bases(r)));
+    expect(again).toMatchObject({ status: "posted", source: "reconciled" });
+    expect(r.fake.hits.filter((h) => h.url === "/response")).toHaveLength(1);
+  });
+
+  it("falls back to the local ledger when the remote read fails", async () => {
+    const r = await rig();
+    const config: ChatConfig = {
+      slackWebhookUrl: `${r.fake.url}/slack`,
+      slackBotToken: "t",
+      slackChannelId: "C1",
+    };
+    const out = await deliverReport(
+      r.ctx,
+      "report",
+      r.chat(config, { apiBases: { slack: "http://127.0.0.1:1" } }),
+    );
+    expect(out[0]?.status).toBe("posted");
+    expect(readEvents(r.ctx.runDir).some((e) => e.kind === "chat.reconcile_remote_failed")).toBe(
+      true,
+    );
+  });
+
+  it("says once per channel and night that only the local ledger is read", async () => {
+    const r = await rig();
+    const config: ChatConfig = {
+      slackWebhookUrl: `${r.fake.url}/slack`,
+      discordWebhookUrl: `${r.fake.url}/hook`,
+    };
+    await deliverReport(r.ctx, "report", r.chat(config));
+    await requestOne(r, config);
+    const said = readEvents(r.ctx.runDir)
+      .filter((e) => e.kind === "chat.reconcile_local_only")
+      .map((e) => e.data?.channel);
+    expect(said.slice().sort((a, b) => (a === b ? 0 : String(a) < String(b) ? -1 : 1))).toEqual([
+      "discord",
+      "slack",
+    ]);
   });
 });
 
