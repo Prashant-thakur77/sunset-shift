@@ -2,10 +2,10 @@
  * The JVM runner and PIT runner against a fake JDK: `bin/javac` and `bin/java` are small bash
  * scripts, so these tests need no JDK and no network.
  */
-import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { jvmHarness } from "./jvm.js";
+import { compileHarness, jvmHarness } from "./jvm.js";
 import {
   COMMONS_LANG3_VERSION,
   COMMONS_TEXT_VERSION,
@@ -18,8 +18,7 @@ import { scratch } from "./test-support/fixture.js";
 
 /**
  * Per-call limit for the fake JVM. The fake `spin` answers `timeout` and exits 3 by itself, so the
- * timeout case does not depend on this limit; a generous one keeps ordinary calls from timing out
- * on a loaded machine.
+ * timeout case does not depend on this limit; ordinary calls just need one that never fires.
  */
 const CALL_LIMIT_MS = 5000;
 
@@ -92,6 +91,35 @@ describe("JVM harness runner", () => {
     await expect(harness.call(side, [{ key: "d", id: "p.A#crash()", args: [] }])).rejects.toThrow(
       "harness exited 7",
     );
+  });
+});
+
+describe("harness input files", () => {
+  it("keeps no input file in the shared harness directory", async () => {
+    const javaHome = await fakeJdk();
+    const harness = jvmHarness(javaHome, CALL_LIMIT_MS);
+    const side = { javaHome, classpath: ["/classes"] };
+    await harness.list(side, ["p.A"]);
+    await harness.call(side, [{ key: "a", id: "p.A#f(int)", args: ["1"] }]);
+    const dir = await compileHarness(javaHome);
+    const names = await readdir(dir);
+    expect(names.filter((n) => n.startsWith("list-") || n.startsWith("calls-"))).toEqual([]);
+  });
+
+  it("still returns every row when the harness directory is rebuilt between calls", async () => {
+    const javaHome = await fakeJdk();
+    const harness = jvmHarness(javaHome, CALL_LIMIT_MS);
+    const side = { javaHome, classpath: ["/classes"] };
+    const calls = [
+      { key: "a", id: "p.A#f(int)", args: ["1"] },
+      { key: "b", id: "p.A#f(int)", args: ["2"] },
+    ];
+    expect((await harness.call(side, calls)).rows).toHaveLength(2);
+    // A concurrent compile that finds an empty class file removes and rebuilds the directory.
+    const dir = await compileHarness(javaHome);
+    await writeFile(join(dir, "SunsetHarness.class"), "");
+    await compileHarness(javaHome);
+    expect((await harness.call(side, calls)).rows).toHaveLength(2);
   });
 });
 
