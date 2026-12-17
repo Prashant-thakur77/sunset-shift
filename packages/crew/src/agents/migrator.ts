@@ -1,0 +1,725 @@
+/**
+ * The Migrator hands what the Codemod left (the residue) to Tirion, one attempt at a time, and asks
+ * the Challenger after each attempt. A refusal becomes evidence in the next task file.
+ *
+ * Attempt state is durable: `migrator-attempts.jsonl` in the run directory records each attempt's
+ * start, Tirion's outcome, the patch hash and the verdict, and `runTirion`'s own session journal
+ * answers a finished Tirion task from its record. A restart continues where it stopped and never
+ * runs Tirion again for an attempt whose outcome is recorded.
+ *
+ * The worktree is a disposable local copy below SUNSET_HOME: restoring frozen tests and writing
+ * task files are local and repeatable, so none of them goes through `effect()`.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  type ChallengeOptions,
+  challenge as challengeModule,
+  type Manifest,
+} from "@sunset-shift/challenger";
+import {
+  appendJsonLine,
+  type CrewEvent,
+  compareCodeUnits,
+  type EnvSource,
+  type JsonObject,
+  type JsonValue,
+  type Refusal,
+  readJsonLines,
+  redact,
+  type Verdict,
+} from "@sunset-shift/core";
+import {
+  type Admission,
+  aiEvaluationClient,
+  dataBlock,
+  frozenHookScript,
+  frozenHooksDocument,
+  frozenListText,
+  type InjectionHit,
+  type PromptInjectionClient,
+  type RepoText,
+  requireAdmitted,
+  runGit,
+  runTirion,
+  scanUntrusted,
+  type TirionWorkerContext,
+  type WorkerGit,
+  type WorkerOutcome,
+} from "@sunset-shift/tools";
+import type { RecipePack } from "../recipes/pack.js";
+import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
+
+/** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
+export interface Lesson {
+  id: string;
+  text: string;
+  active: boolean;
+}
+
+export type LessonSource = (signature: string) => Promise<Lesson[]>;
+
+export interface MigratorModule {
+  repo: string;
+  module: string;
+  /** Worktree of the module, below SUNSET_HOME. */
+  dir: string;
+  goal: string;
+  pack: Pick<RecipePack, "name" | "guide">;
+  residue: Residue;
+  /** Frozen test paths, relative to the worktree. */
+  frozenTests: readonly string[];
+  /** Locked manifest of the module, for the Challenger. */
+  manifest: Manifest;
+  /** Text from the repository (README, comments, commit messages) for the task file. */
+  repoTexts: readonly RepoText[];
+}
+
+/** Why an earlier attempt of the module did not pass. */
+export interface AttemptEvidence {
+  attempt: number;
+  kind: "refused" | "tirion_failed";
+  reason: string;
+  evidence: string;
+  file?: string;
+  line?: number;
+}
+
+export interface TaskAttempt {
+  number: number;
+  limit: number;
+  /** Body of `.tirion/agents/migrator.md`, without its front matter. */
+  agentBody: string;
+  lessons: readonly Lesson[];
+  evidence: readonly AttemptEvidence[];
+}
+
+export type MigratorState = "passed" | "parked" | "retry";
+
+export interface MigratorResult {
+  state: MigratorState;
+  reason: string;
+  /** Attempts counted against the limit. */
+  attempts: number;
+  environmentRetries: number;
+  patchHash?: string;
+  verdict?: Verdict;
+  injection?: InjectionHit;
+}
+
+export interface MigratorContext {
+  epoch: string;
+  emit: (event: CrewEvent) => void;
+  /** Context of `runTirion`; its `runDir` also holds the migrator's journal and task files. */
+  worker: TirionWorkerContext;
+  admission: Pick<Admission, "kit">;
+  lessons: LessonSource;
+  /** `maxAttemptsPerModule` of `config/nightly.json`. */
+  maxAttemptsPerModule: number;
+  /** `maxEnvironmentRetries` of `config/nightly.json`, shared with the Codemod. */
+  maxEnvironmentRetries: number;
+  /** Tirion's `--timeout` per attempt, in seconds. */
+  timeoutS: number;
+  /** Most dollars one attempt may reserve. */
+  maxUsd: number;
+  configSet?: string;
+  env?: EnvSource;
+  challenge?: (manifest: Manifest, dir: string, options: ChallengeOptions) => Promise<Verdict>;
+  challengeOptions?: Omit<ChallengeOptions, "emit">;
+  /** Default: the `@future-agi/ai-evaluation` client when both FI keys are set. */
+  injectionClient?: PromptInjectionClient;
+  /** The agent file; default `.tirion/agents/migrator.md` of this repository. */
+  agentFile?: string;
+  git?: WorkerGit;
+  /** The frozen-path hook script; `null` runs without the hook. Default: the built guard. */
+  hookScript?: string | null;
+}
+
+export const DEFAULT_MAX_ATTEMPTS = 3;
+export const MAX_LESSONS = 3;
+export const AGENT_FILE = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../../../.tirion/agents/migrator.md",
+);
+
+/** The agent file's body: what follows the closing `---` of its front matter. */
+export function agentBody(text: string): string {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  if (lines[0] !== "---") return text.trim();
+  const end = lines.indexOf("---", 1);
+  return (end < 0 ? text : lines.slice(end + 1).join("\n")).trim();
+}
+
+/** The failure signature lessons are looked up by: the pack and the kinds of residue. */
+export function failureSignature(pack: string, residue: Residue): string {
+  const kinds: string[] = [];
+  if (residue.compileErrors.length > 0) kinds.push("compile");
+  if (residue.failingTests.length > 0) kinds.push("tests");
+  if (residue.dependencyConflicts.length > 0) kinds.push("dependencies");
+  if (residue.forbiddenImports.length > 0) kinds.push("forbidden-imports");
+  if (residue.unexplainedFailure !== undefined) kinds.push("unexplained");
+  return `${pack}:${kinds.join(",")}`;
+}
+
+/** Residue as lines of text, in a fixed order. */
+export function residueLines(residue: Residue): string[] {
+  const out: string[] = [];
+  const sorted = (items: string[]) => items.sort(compareCodeUnits);
+  out.push(
+    ...sorted(
+      residue.compileErrors.map((e) => `compile error ${e.file}:${e.line}: ${e.message.text}`),
+    ),
+    ...sorted(residue.failingTests.map((t) => `failing test ${t.id}: ${t.message.text}`)),
+    ...sorted(residue.dependencyConflicts.map((d) => `dependency ${d.kind}: ${d.message.text}`)),
+    ...sorted(
+      residue.forbiddenImports.map((f) => `forbidden import ${f.file}:${f.line}: ${f.import}`),
+    ),
+  );
+  if (residue.unexplainedFailure !== undefined) {
+    out.push(`unexplained failure: ${residue.unexplainedFailure.text}`);
+  }
+  return out;
+}
+
+const byCode = (a: RepoText, b: RepoText): number =>
+  compareCodeUnits(a.source, b.source) ||
+  (a.line ?? 0) - (b.line ?? 0) ||
+  compareCodeUnits(a.text, b.text);
+
+function evidenceLine(e: AttemptEvidence): string {
+  const at = e.file === undefined ? "" : ` (${e.file}${e.line === undefined ? "" : `:${e.line}`})`;
+  return `attempt ${e.attempt}: ${e.kind} ${e.reason}${at}: ${e.evidence}`;
+}
+
+function sortEvidence(items: readonly AttemptEvidence[]): AttemptEvidence[] {
+  return [...items].sort(
+    (a, b) => a.attempt - b.attempt || compareCodeUnits(evidenceLine(a), evidenceLine(b)),
+  );
+}
+
+/** Lessons for a task: active only, sorted by id, at most {@link MAX_LESSONS}. */
+export function pickLessons(lessons: readonly Lesson[]): Lesson[] {
+  return lessons
+    .filter((l) => l.active)
+    .sort((a, b) => compareCodeUnits(a.id, b.id))
+    .slice(0, MAX_LESSONS);
+}
+
+/**
+ * The Tirion task file of one attempt: the agent body, then goal, module, residue, guide, frozen
+ * tests, lessons, refusal evidence and repository text, in that order. No timestamps; every list
+ * sorted; a trailing newline. Repository text must have passed the injection guard.
+ */
+export function buildTask(module: MigratorModule, attempt: TaskAttempt): string {
+  const parts: string[] = [attempt.agentBody.trim(), ""];
+  const section = (title: string, body: string) =>
+    parts.push(`## ${title}`, "", body.trimEnd(), "");
+  section("Goal", module.goal);
+  section(
+    "Inputs",
+    [
+      `- module_path: ${module.module}`,
+      `- pack: ${module.pack.name}`,
+      `- attempt: ${attempt.number} of ${attempt.limit}`,
+    ].join("\n"),
+  );
+  const residue = residueLines(module.residue);
+  section(
+    "Residue",
+    residue.length === 0 ? "None." : dataBlock("build output", residue.join("\n")),
+  );
+  const guide = module.pack.guide.text.trim();
+  section(`Guide (${module.pack.guide.path || "none"})`, guide === "" ? "None." : guide);
+  const frozen = [...new Set(module.frozenTests)].sort(compareCodeUnits);
+  section("Frozen tests", frozen.length === 0 ? "None." : frozen.map((p) => `- ${p}`).join("\n"));
+  const lessons = pickLessons(attempt.lessons);
+  section(
+    "Lessons",
+    lessons.length === 0 ? "None." : lessons.map((l) => `- ${l.text.trim()}`).join("\n"),
+  );
+  const evidence = sortEvidence(attempt.evidence);
+  section(
+    "refusal_evidence",
+    evidence.length === 0
+      ? "None."
+      : dataBlock("earlier attempts", evidence.map(evidenceLine).join("\n")),
+  );
+  const texts = [...module.repoTexts].sort(byCode);
+  section(
+    "Repository text",
+    texts.length === 0
+      ? "None."
+      : texts
+          .map((t) => dataBlock(t.line === undefined ? t.source : `${t.source}:${t.line}`, t.text))
+          .join("\n"),
+  );
+  return `${parts.join("\n").trimEnd()}\n`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Journal
+
+export function attemptJournalFile(runDir: string): string {
+  return join(runDir, "migrator-attempts.jsonl");
+}
+
+/** A directory name for a module: readable part plus a short hash, so two keys never share one. */
+export function moduleSlug(repo: string, module: string): string {
+  const key = `${repo}:${module}`;
+  const readable = key.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
+  return `${readable}-${createHash("sha256").update(key).digest("hex").slice(0, 12)}`;
+}
+
+interface CountedAttempt {
+  attempt: number;
+  patchHash: string;
+  evidence: AttemptEvidence[];
+}
+
+interface ModuleJournal {
+  counted: CountedAttempt[];
+  /** Attempts whose Tirion run was started; the worktree then holds that attempt's work. */
+  started: Set<number>;
+  environmentRetries: number;
+  final: MigratorResult | null;
+}
+
+function isObject(value: JsonValue | undefined): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
+  if (!Array.isArray(value)) return [];
+  const out: AttemptEvidence[] = [];
+  for (const item of value) {
+    if (!isObject(item)) continue;
+    const { attempt, kind, reason, evidence, file, line } = item;
+    if (typeof attempt !== "number" || typeof reason !== "string" || typeof evidence !== "string")
+      continue;
+    if (kind !== "refused" && kind !== "tirion_failed") continue;
+    out.push({
+      attempt,
+      kind,
+      reason,
+      evidence,
+      ...(typeof file === "string" ? { file } : {}),
+      ...(typeof line === "number" ? { line } : {}),
+    });
+  }
+  return out;
+}
+
+export function readModuleJournal(runDir: string, key: string): ModuleJournal {
+  const state: ModuleJournal = {
+    counted: [],
+    started: new Set(),
+    environmentRetries: 0,
+    final: null,
+  };
+  for (const record of readJsonLines(attemptJournalFile(runDir))) {
+    if (record.key !== key) continue;
+    if (record.state === "attempt_started" && typeof record.attempt === "number") {
+      state.started.add(record.attempt);
+    }
+    if (record.state === "attempt_counted" && typeof record.attempt === "number") {
+      if (state.counted.some((c) => c.attempt === record.attempt)) continue;
+      state.counted.push({
+        attempt: record.attempt,
+        patchHash: typeof record.patchHash === "string" ? record.patchHash : "",
+        evidence: parseEvidence(record.evidence),
+      });
+    }
+    if (record.state === "environment_retry") state.environmentRetries++;
+    if (record.state === "final" && (record.result === "passed" || record.result === "parked")) {
+      state.final = {
+        state: record.result,
+        reason: typeof record.reason === "string" ? record.reason : "",
+        attempts: typeof record.attempts === "number" ? record.attempts : 0,
+        environmentRetries: state.environmentRetries,
+        ...(typeof record.patchHash === "string" ? { patchHash: record.patchHash } : {}),
+      };
+    }
+  }
+  return state;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function evidenceRecord(e: AttemptEvidence): JsonObject {
+  return {
+    attempt: e.attempt,
+    kind: e.kind,
+    reason: e.reason,
+    evidence: e.evidence,
+    ...(e.file === undefined ? {} : { file: e.file }),
+    ...(e.line === undefined ? {} : { line: e.line }),
+  };
+}
+
+function refusalEvidence(
+  attempt: number,
+  refusals: readonly Refusal[],
+  env: EnvSource,
+): AttemptEvidence[] {
+  return refusals.map((r) => ({
+    attempt,
+    kind: "refused" as const,
+    reason: r.reason,
+    evidence: redact(r.evidence, env),
+    ...(r.file === undefined ? {} : { file: r.file }),
+    ...(r.line === undefined ? {} : { line: r.line }),
+  }));
+}
+
+/** Writes `text` to `file` unless it already holds exactly that. Local and repeatable. */
+function writeIfChanged(file: string, text: string): void {
+  mkdirSync(dirname(file), { recursive: true });
+  if (existsSync(file) && readFileSync(file, "utf8") === text) return;
+  writeFileSync(file, text);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The agent
+
+/**
+ * Runs attempts until the Challenger passes the module, the limit is reached, two attempts give the
+ * same patch, or something parks it. `retry` means: call again later with the same input (Tirion
+ * asked for a retry, the budget refused, or the machine failed the check); it counts no attempt.
+ */
+export async function migrate(
+  input: MigratorModule,
+  ctx: MigratorContext,
+): Promise<MigratorResult> {
+  const env = ctx.env ?? ctx.worker.env ?? process.env;
+  const runDir = ctx.worker.runDir;
+  const key = `${input.repo}:${input.module}`;
+  const slug = moduleSlug(input.repo, input.module);
+  const moduleDir = join(runDir, "migrator", slug);
+  const limit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
+  let currentAttempt: number | undefined;
+  const emit = (kind: string, data: JsonObject = {}) =>
+    ctx.emit({
+      ts: new Date().toISOString(),
+      epoch: ctx.epoch,
+      agent: "migrator",
+      kind,
+      repo: input.repo,
+      module: input.module,
+      ...(currentAttempt === undefined ? {} : { attempt: currentAttempt }),
+      data,
+    });
+  const journal = (state: string, data: JsonObject = {}) =>
+    appendJsonLine(attemptJournalFile(runDir), {
+      ...data,
+      key,
+      state,
+      ts: new Date().toISOString(),
+    });
+  const finish = (result: MigratorResult): MigratorResult => {
+    if (result.state !== "retry") {
+      journal("final", {
+        result: result.state,
+        reason: result.reason,
+        attempts: result.attempts,
+        ...(result.patchHash === undefined ? {} : { patchHash: result.patchHash }),
+      });
+    }
+    emit(`module_${result.state}`, {
+      reason: result.reason,
+      attempts: result.attempts,
+      environmentRetries: result.environmentRetries,
+      ...(result.patchHash === undefined ? {} : { patchHash: result.patchHash }),
+    });
+    return result;
+  };
+
+  emit("migrator_started", { limit });
+  try {
+    const state = readModuleJournal(runDir, key);
+    if (state.final !== null) {
+      emit("migrator_reused", { state: state.final.state, reason: state.final.reason });
+      return state.final;
+    }
+    try {
+      requireAdmitted(ctx.admission);
+    } catch (error) {
+      emit("admission_refused", { reason: redact(errorText(error), env) });
+      throw error;
+    }
+
+    // The base the patch hash is measured from: taken once, before the first attempt.
+    const baseFile = join(moduleDir, "base.json");
+    if (!existsSync(baseFile)) {
+      const snapshot = await snapshotTree(input.dir);
+      writeIfChanged(baseFile, `${JSON.stringify(Object.fromEntries(snapshot))}\n`);
+      emit("base_recorded", { files: snapshot.size });
+    }
+    const base = new Map(
+      Object.entries(JSON.parse(readFileSync(baseFile, "utf8")) as Record<string, string>),
+    );
+
+    const agentText = readFileSync(ctx.agentFile ?? AGENT_FILE, "utf8");
+    const signature = failureSignature(input.pack.name, input.residue);
+    let lessons: Lesson[] = [];
+    try {
+      lessons = pickLessons(await ctx.lessons(signature));
+      emit("lessons_loaded", { signature, lessons: lessons.map((l) => l.id) });
+    } catch (error) {
+      emit("lessons_unavailable", { signature, reason: redact(errorText(error), env) });
+    }
+
+    const injectionClient = ctx.injectionClient ?? aiEvaluationClient(env);
+    const hooksConfig = prepareHook(input, ctx, moduleDir, emit);
+    const git = ctx.git ?? runGit;
+    const residueText: RepoText = {
+      source: "build output",
+      text: residueLines(input.residue).join("\n"),
+    };
+    let environmentRetries = state.environmentRetries;
+
+    for (;;) {
+      const counted = state.counted;
+      const attempts = counted.length;
+      if (attempts >= limit) {
+        return finish({
+          state: "parked",
+          reason: `attempt_limit: ${attempts} of ${limit} attempts made`,
+          attempts,
+          environmentRetries,
+        });
+      }
+      const number = attempts + 1;
+      currentAttempt = number;
+      const evidence = counted.flatMap((c) => c.evidence);
+      const scan = await scanUntrusted(
+        [
+          ...input.repoTexts,
+          residueText,
+          { source: "challenger evidence", text: evidence.map(evidenceLine).join("\n") },
+        ],
+        {
+          emit,
+          env,
+          ...(injectionClient === undefined ? {} : { client: injectionClient }),
+        },
+      );
+      if (!scan.ok) {
+        return {
+          ...finish({
+            state: "parked",
+            reason: `prompt_injection: ${scan.hit.rule} at ${scan.hit.where}: ${scan.hit.excerpt}`,
+            attempts,
+            environmentRetries,
+          }),
+          injection: scan.hit,
+        };
+      }
+      const prompt = buildTask(input, {
+        number,
+        limit,
+        agentBody: agentBody(agentText),
+        lessons,
+        evidence,
+      });
+      const taskFile = join(moduleDir, `attempt-${number}.md`);
+      writeIfChanged(taskFile, prompt);
+      emit("task_written", { file: taskFile, bytes: Buffer.byteLength(prompt, "utf8") });
+
+      // Only before a fresh attempt: after a restart the worktree holds the started attempt's work,
+      // which the Challenger must see as it is.
+      if (state.started.has(number)) {
+        emit("attempt_resumed", {});
+      } else {
+        if (number > 1) await restoreFrozen(input, git, emit, env);
+        journal("attempt_started", { attempt: number });
+        state.started.add(number);
+        emit("attempt_started", {});
+      }
+      const outcome = await runTirion(ctx.worker, {
+        repo: input.repo,
+        module: input.module,
+        attempt: number,
+        key: `${key}:${number}`,
+        prompt,
+        worktree: input.dir,
+        timeoutS: ctx.timeoutS,
+        maxUsd: ctx.maxUsd,
+        ...(ctx.configSet === undefined ? {} : { configSet: ctx.configSet }),
+        ...(hooksConfig === undefined ? {} : { hooksConfig }),
+      });
+      journal("tirion_finished", { attempt: number, outcome: outcome.kind });
+      emit("tirion_outcome", { outcome: outcome.kind, evidence: redact(outcome.evidence, env) });
+
+      const stop = notCounted(outcome);
+      if (stop !== undefined) {
+        return finish({ ...stop, attempts, environmentRetries });
+      }
+      const after = await snapshotTree(input.dir);
+      const patchHash = patchHashOf(diffSnapshots(base, after), after);
+      emit("attempt_patch", { patchHash, outcome: outcome.kind });
+
+      const repeated = counted.find((c) => c.patchHash === patchHash);
+      if (outcome.kind === "failed" || repeated !== undefined) {
+        const item: AttemptEvidence[] =
+          outcome.kind === "failed"
+            ? [
+                {
+                  attempt: number,
+                  kind: "tirion_failed",
+                  reason: "tirion",
+                  evidence: redact(outcome.evidence, env),
+                },
+              ]
+            : [];
+        journal("attempt_counted", {
+          attempt: number,
+          patchHash,
+          outcome: outcome.kind,
+          evidence: item.map(evidenceRecord),
+        });
+        counted.push({ attempt: number, patchHash, evidence: item });
+        if (repeated !== undefined) {
+          return finish({
+            state: "parked",
+            reason: `same_patch: attempt ${number} gave the patch of attempt ${repeated.attempt}`,
+            attempts: counted.length,
+            environmentRetries,
+            patchHash,
+          });
+        }
+        emit("attempt_failed", { reason: "tirion failed" });
+        continue;
+      }
+
+      emit("challenge_started", { patchHash });
+      let verdict: Verdict;
+      try {
+        verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+          ...(ctx.challengeOptions ?? {}),
+          emit: (kind, data) => emit(kind, data ?? {}),
+        });
+      } catch (error) {
+        const reason = `the Challenger failed: ${redact(errorText(error), env)}`;
+        emit("challenge_failed", { reason });
+        verdict = {
+          ok: false,
+          refusals: [],
+          checks: [{ name: "challenger", status: "not_run", detail: reason, cause: "environment" }],
+        };
+      }
+      const refused = !verdict.ok && verdict.refusals.length > 0;
+      const machine = refused ? undefined : verdict.checks.find((c) => c.cause === "environment");
+      if (machine !== undefined) {
+        environmentRetries++;
+        journal("environment_retry", { attempt: number, check: machine.name });
+        emit("challenge_environment", { check: machine.name, detail: redact(machine.detail, env) });
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}`,
+            attempts,
+            environmentRetries,
+            patchHash,
+          });
+        }
+        return finish({
+          state: "retry",
+          reason: `the machine failed during the check ${machine.name}, not the module; retry later`,
+          attempts,
+          environmentRetries,
+          patchHash,
+        });
+      }
+      if (verdict.ok) {
+        journal("attempt_counted", { attempt: number, patchHash, outcome: "passed", evidence: [] });
+        return {
+          ...finish({
+            state: "passed",
+            reason: "the Challenger passed the patch",
+            attempts: attempts + 1,
+            environmentRetries,
+            patchHash,
+          }),
+          verdict,
+        };
+      }
+      const items = refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env);
+      journal("attempt_counted", {
+        attempt: number,
+        patchHash,
+        outcome: "refused",
+        evidence: items.map(evidenceRecord),
+      });
+      counted.push({ attempt: number, patchHash, evidence: items });
+      emit("challenge_refused", {
+        reasons: [...new Set(items.map((i) => i.reason))].sort(compareCodeUnits),
+      });
+    }
+  } catch (error) {
+    emit("migrator_failed", { reason: redact(errorText(error), env) });
+    throw error;
+  }
+}
+
+/** A Tirion outcome that does not count as an attempt, as the module's result; else `undefined`. */
+function notCounted(outcome: WorkerOutcome): Pick<MigratorResult, "state" | "reason"> | undefined {
+  switch (outcome.kind) {
+    case "patched":
+    case "failed":
+      return undefined;
+    case "retry":
+    case "cancelled":
+    case "budget_refused":
+      return { state: "retry", reason: `tirion ${outcome.kind}; not counted as an attempt` };
+    default:
+      return { state: "parked", reason: `tirion_${outcome.kind}: ${outcome.evidence}` };
+  }
+}
+
+/** Writes the frozen list and hooks document; `undefined` when the hook cannot run. */
+function prepareHook(
+  input: MigratorModule,
+  ctx: MigratorContext,
+  moduleDir: string,
+  emit: (kind: string, data?: JsonObject) => void,
+): string | undefined {
+  const script = ctx.hookScript === undefined ? frozenHookScript() : ctx.hookScript;
+  if (script === null || script === undefined) {
+    // The Challenger's hash check of the frozen tests still refuses a patch that changes one.
+    emit("frozen_hook_unavailable", {
+      reason: script === null ? "disabled" : "guard script not built",
+    });
+    return undefined;
+  }
+  const listFile = join(moduleDir, "frozen-paths.txt");
+  writeIfChanged(listFile, frozenListText(input.frozenTests));
+  const hooksFile = join(moduleDir, "hooks.json");
+  writeIfChanged(
+    hooksFile,
+    `${JSON.stringify(frozenHooksDocument(script, listFile, input.dir), null, 2)}\n`,
+  );
+  emit("frozen_hook_ready", { hooksConfig: hooksFile, frozen: input.frozenTests.length });
+  return hooksFile;
+}
+
+/** Puts the frozen tests back as committed before the next attempt. Local and repeatable. */
+async function restoreFrozen(
+  input: MigratorModule,
+  git: WorkerGit,
+  emit: (kind: string, data?: JsonObject) => void,
+  env: EnvSource,
+): Promise<void> {
+  const paths = [...new Set(input.frozenTests)].sort(compareCodeUnits);
+  if (paths.length === 0) return;
+  try {
+    await git(input.dir, ["checkout", "HEAD", "--", ...paths]);
+    emit("frozen_tests_restored", { files: paths.length });
+  } catch (error) {
+    emit("frozen_restore_failed", { reason: redact(errorText(error), env) });
+    throw error;
+  }
+}
