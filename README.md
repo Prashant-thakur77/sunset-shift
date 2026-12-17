@@ -1,46 +1,126 @@
 # Sunset Shift
 
-**Under construction.** Sunset Shift is planned as a crew of agents that migrates repositories off
-end-of-life runtimes overnight, one module at a time, merging only what independent checks accept.
-The plan is in `docs/plans/build.md` and the remaining work in `tasks/`.
+Sunset Shift is a crew of agents that moves code off end-of-life runtimes overnight, one module at a
+time, and merges only what independent checks accept.
 
-## What exists now
+The first target is Java 8 to Java 17, with packs for Java 21, JUnit 5 and Spring Boot 3. You clock
+out with a nightly budget. In the morning there is a report of what merged, what was refused and
+why, and what is waiting for a person.
 
-- `packages/core`: shared types, and loading and validation of the config files and environment
-  variables.
-- `config/`: `budget.json`, `roster.yml` and `nightly.json`.
-- `scripts/check-run-logs.ts`: fails if a log under `runs/` contains
-  `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`.
-- CI on pull requests and `main`: lint, typecheck, tests with coverage and a SonarQube Cloud scan.
-- Review rules for Gitar in `.gitar/`.
+## How a night works
 
-No agent, migration or night run exists yet.
+```mermaid
+flowchart LR
+  R[roster.yml] --> D[Dispatcher]
+  D --> S[Scout] --> C[Characterizer] --> M[Codemod]
+  M -->|residue| T[Migrator + Tirion]
+  M -->|nothing left| G
+  T --> G[Gatekeeper]
+  G -->|every check passes| MAIN[(merge to main)]
+  G -->|refused| TR[Triage]
+  TR -->|retry with evidence| T
+  TR -->|park| K[Clerk: sunrise report]
+  MAIN --> K
+```
 
-## Install
+| Agent | What it does |
+|---|---|
+| Scout | Reads a repository without building it: build system, Java level, modules, dependencies, tests and SonarQube issues. |
+| Dispatcher | Plans the night: which modules run and in which order, within the module and budget limits. |
+| Characterizer | Records how the old code behaves before anything changes: test inventory, golden outputs, mutation score. |
+| Codemod | Runs the recipe pack's mechanical changes, then compiles and tests on the new JDK. What is left is the residue. |
+| Migrator | Hands the residue to Tirion, one attempt at a time. A refusal becomes evidence for the next attempt. |
+| Challenger | Checks each attempt against the frozen tests and the recorded behaviour. |
+| Gatekeeper | Opens the pull request, waits for SonarQube and Gitar on that exact commit, checks again, then merges through the merge saga. |
+| Triage | Decides what a refusal means: retry with evidence, rerun once as flaky, or park. |
+| Clerk | Writes the sunrise report (HTML, text and chat) from the night's stores. |
 
-Requires Node 22.18+ and pnpm 12.
+## What decides a merge
+
+A module merges only when all of these accept the same commit:
+
+1. **SonarQube** quality gate on new code: coverage and new issues. The crew cannot change the gate.
+2. **Gitar** review of the pull request. A blocking finding stops the merge.
+3. **Frozen oracle**: the original tests, frozen before the change. A patch that edits or weakens
+   them is refused.
+4. **Behaviour checks**: recorded inputs replayed against the old and the new code.
+5. **Release gate**: for a patch Tirion wrote, the repository's tests run again on the target JDK at
+   that commit. A codemod-only patch has no Tirion session, so the gate is recorded as not
+   applicable, never as passed.
+
+The first merge into a repository, and any change the crew has not yet earned the right to merge
+alone, also waits for a yes from a person in chat.
+
+Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
+five checks decide a merge, not six. See `docs/deviations.md`.
+
+## Built to survive a kill
+
+Every external write (pull requests, comments, merges, chat posts, email) goes through one effect
+gateway, `packages/core/src/effect.ts`. It journals the intent, asks the remote whether the write
+already happened, and only then acts. A crew killed with SIGKILL at any step starts again from its
+journal without repeating a write. The kill tests (`*.kill.test.ts`) kill real child processes at
+each step and count writes in the fake remote's own log.
+
+## Run it
+
+Requires Node 22.18+ and pnpm 12. The Java packs also need JDK 8 and 17 and Maven.
 
 ```sh
 pnpm install --frozen-lockfile
-cp .env.example .env   # then fill in the values
+cp .env.example .env          # fill in the keys you have
+scripts/preflight.sh          # checks tools, keys and caps, and says what is missing
 ```
 
-## Budget caps
-
-Each cap has two sources: `nightUsd` and `repoUsd` in `config/budget.json`, and the
-`NIGHT_BUDGET_USD` and `REPO_BUDGET_USD` environment variables. When both set a cap, the lower one
-wins. When neither does, loading the config fails with an error naming the file field and the
-variable. There is no default.
-
-## Test
+List the repositories in `config/roster.yml`, then:
 
 ```sh
-pnpm lint
-pnpm typecheck
-pnpm test:coverage
+NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch 2026-12-20
+pnpm sunset status --epoch 2026-12-20
+pnpm sunset resume --epoch 2026-12-20   # after a crash or a kill
 ```
 
-See `AGENTS.md` for conventions.
+Budget caps come from `config/budget.json` and the two variables, and the lower one wins. With no
+cap set, the crew refuses to start. Logs and the sunrise report go to `runs/<epoch>/`.
+
+To work on the crew itself:
+
+```sh
+pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build
+pnpm test:java                # the Java recipe tests; needs the JDKs and Maven
+```
+
+## How each service is used
+
+- **Tirion** writes the migration patches for what the codemods leave, in a sandbox with no network
+  and only the environment it needs (`packages/tools/src/tirion/`). Tirion also wrote the code of
+  this repository, one task at a time (`tasks/`, `docs/build-journal.md`).
+- **SonarQube Cloud** scans every pull request in CI. The Gatekeeper reads the gate and the issues
+  through its API (`packages/crew/src/agents/gatekeeper.ts`).
+- **Gitar** reviews every pull request, here and on migrated repositories, with the rules in
+  `.gitar/`.
+- **Omega** (`@future-agi/*`) gives the durable workflow, the tool journal and memory
+  (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`).
+- **Future AGI** receives traces and evaluations (`packages/core/src/tracing.ts`,
+  `packages/report/src/evals.ts`).
+
+## Tools and models used to build it
+
+- Tirion, running Claude models through the Claude API (Claude Opus 5.5 and Claude Sonnet 5.5).
+- SonarQube Cloud and Gitar on every pull request of this repository.
+
+## What does not work yet
+
+- Vortex is not available for this organization (see above).
+- Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
+- The MigrationBench benchmark has not been run yet (`tasks/024-evaluation.md`).
+- No full unattended night on real repositories has been logged in `runs/` yet.
+
+## How it was built
+
+Each feature landed through a pull request that SonarQube and Gitar checked. What each check found,
+and how it was fixed, is in `docs/build-journal.md`. Where the installed tools differ from the plan
+is in `docs/deviations.md`.
 
 ## Licence
 
