@@ -8,7 +8,7 @@ import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
-import { environmentCause, javaToolOptions, withRunDir } from "./run-dir.js";
+import { ENVIRONMENT_TEXTS, environmentCause, javaToolOptions, withRunDir } from "./run-dir.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
 export interface MavenOptions {
@@ -22,6 +22,8 @@ export interface MavenOptions {
   offline?: boolean;
   /** Maven executable, default `mvn` on PATH. */
   command?: string;
+  /** Characters of console output kept in `outputTail`, default 8000. */
+  tailChars?: number;
 }
 
 export interface MavenResult {
@@ -39,6 +41,7 @@ export interface MavenResult {
 export type MavenRunner = (options: MavenOptions) => Promise<MavenResult>;
 
 const TAIL = 8000;
+const MAX_PHRASE = Math.max(...ENVIRONMENT_TEXTS.map((t) => t.length));
 const SKIP = new Set([".git", "node_modules", "src"]);
 
 async function findReportDirs(root: string, out: string[] = [], dir = root): Promise<string[]> {
@@ -152,6 +155,8 @@ async function spawnMaven(
   let tail = "";
   let timedOut = false;
   let machine: string | undefined;
+  let scan = "";
+  const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(options.command ?? "mvn", args, {
       cwd: options.cwd,
@@ -160,9 +165,14 @@ async function spawnMaven(
       stdio: ["ignore", "pipe", "pipe"],
     });
     const keep = (chunk: Buffer) => {
-      tail = (tail + chunk.toString("utf8")).slice(-TAIL);
-      // Any phrase lies whole inside some rolling window, so none is missed.
-      machine ??= environmentCause(tail);
+      const text = chunk.toString("utf8");
+      tail = (tail + text).slice(-keepChars);
+      // The detection has its own window, independent of `tailChars`: the end of the previous
+      // text, one character short of the longest phrase, plus the new text. Any phrase lies whole
+      // inside such a string, so none is missed, however small `tailChars` is.
+      const seen = scan + text;
+      machine ??= environmentCause(seen);
+      scan = seen.slice(-(MAX_PHRASE - 1));
     };
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);

@@ -117,6 +117,22 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
     expect(passed.environmentCause).toBeUndefined();
   });
 
+  it("finds the text with a tail shorter than the phrase", async () => {
+    const bin = await scratch("bin");
+    const fails = await script(bin, "mvn-short", `echo "${text}" >&2\nexit 1`);
+    const dir = await copyFixture("env-maven");
+    const failed = await runMaven({
+      cwd: dir,
+      args: ["test"],
+      javaHome: "/jdk",
+      timeoutMs: 20_000,
+      command: fails,
+      tailChars: 3,
+    });
+    expect(failed.environmentCause).toBe(text);
+    expect(failed.outputTail.length).toBeLessThanOrEqual(3);
+  });
+
   it("makes challenge() answer not_run with cause environment and no refusal", async () => {
     const results = readSurefireReports(await recordedXml());
     const manifest = await captureManifest(await copyFixture("env-base"), {
