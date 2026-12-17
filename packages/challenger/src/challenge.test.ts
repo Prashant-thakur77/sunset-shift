@@ -4,6 +4,7 @@ import { compareCodeUnits, type Verdict } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { challenge, evaluate, javaHomeFor } from "./challenge.js";
 import { captureManifest, type Manifest } from "./manifest.js";
+import { recordingSink } from "./recording-sink.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 import {
   applyPatch,
@@ -15,6 +16,8 @@ import {
 } from "./test-support/fixture.js";
 
 let baseline: TestResults;
+const { emit } = recordingSink();
+
 let manifest: Manifest;
 
 const reasons = (v: Verdict): string[] =>
@@ -46,6 +49,7 @@ beforeAll(async () => {
   baseline = readSurefireReports(await recordedXml());
   const dir = await copyFixture("baseline");
   manifest = await captureManifest(dir, {
+    emit,
     javaHome: "/jdk8",
     targetClassVersion: 61,
     runner: fakeRunner(52, baseline),
@@ -66,16 +70,28 @@ describe("challenge with recorded Surefire XML", () => {
 
   it("gives exactly the expected reason for each patch case", async () => {
     const cases = await patchCases();
-    expect(Object.keys(cases)).toHaveLength(9);
+    expect(Object.keys(cases)).toHaveLength(12);
+    // The behaviour patches need a JVM (challenge.java.test.ts). Here the frozen oracle must
+    // accept them, and the behaviour checks are reported as not run, never as passed.
+    const behaviour = new Set([
+      "golden-output-changed",
+      "mutation-score-dropped",
+      "fuzz-counterexample",
+    ]);
     for (const [name, patch] of Object.entries(cases)) {
       const dir = await copyFixture(name);
       await applyPatch(dir, name);
       const major = name === "class-version-52" ? 52 : 61;
       const verdict = await challenge(manifest, dir, {
+        emit,
         javaHome: "/jdk17",
         runner: fakeRunner(major, afterResults(name)),
       });
-      expect({ name, reasons: reasons(verdict) }).toEqual({ name, reasons: patch.expect });
+      const expected = behaviour.has(name) ? [] : patch.expect;
+      expect({ name, reasons: reasons(verdict) }).toEqual({ name, reasons: expected });
+      expect(verdict.checks.filter((c) => c.name !== "frozen_oracle").map((c) => c.status)).toEqual(
+        ["not_run", "not_run", "not_run"],
+      );
       if (!verdict.ok)
         for (const r of verdict.refusals) expect(r.evidence.length).toBeGreaterThan(0);
     }
@@ -85,6 +101,7 @@ describe("challenge with recorded Surefire XML", () => {
     const dir = await copyFixture("line");
     await applyPatch(dir, "method-removed");
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, afterResults("method-removed")),
     });
@@ -102,6 +119,7 @@ describe("challenge with recorded Surefire XML", () => {
     const path = join(dir, "src/test/java/com/example/calc/CalculatorTest.java");
     await writeFile(path, `${await readFile(path, "utf8")}\nclass Broken {`);
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, baseline),
     });
@@ -115,7 +133,11 @@ describe("challenge with recorded Surefire XML", () => {
     await rm(join(dir, "src/test/java/com/example/calc/LegacyCalculatorTest.java"));
     const r = clone(baseline);
     for (const k of Object.keys(r)) if (k.includes("Legacy")) delete r[k];
-    const v = await challenge(manifest, dir, { javaHome: "/jdk17", runner: fakeRunner(61, r) });
+    const v = await challenge(manifest, dir, {
+      emit,
+      javaHome: "/jdk17",
+      runner: fakeRunner(61, r),
+    });
     expect(reasons(v)).toEqual(["test_file_changed", "test_method_removed"]);
   });
 
@@ -137,6 +159,7 @@ describe("challenge with recorded Surefire XML", () => {
       settings: { ...manifest.settings, modules: ["core"] },
     };
     const v = await challenge(withModule, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, baseline),
     });
@@ -163,7 +186,7 @@ const SUREFIRE = "<version>3.7.0</version>";
 
 describe("review findings", () => {
   const run = (m: Manifest, dir: string) =>
-    challenge(m, dir, { javaHome: "/jdk17", runner: fakeRunner(61, baseline) });
+    challenge(m, dir, { emit, javaHome: "/jdk17", runner: fakeRunner(61, baseline) });
   const evidence = (v: Verdict): string =>
     v.ok ? "" : v.refusals.map((r) => r.evidence).join("\n");
 
@@ -175,7 +198,7 @@ describe("review findings", () => {
       SUREFIRE,
       `${SUREFIRE}<configuration><argLine>--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</argLine></configuration>`,
     );
-    expect(await run(manifest, dir)).toEqual({ ok: true });
+    expect(await run(manifest, dir)).toMatchObject({ ok: true });
     await editPom(dir, "--enable-native-access", "-Dgroups=fast --enable-native-access");
     const v = await run(manifest, dir);
     expect(reasons(v)).toEqual(["test_count_dropped"]);
@@ -190,6 +213,7 @@ describe("review findings", () => {
     await editPom(before, "<properties>", flags);
     await editPom(before, "</build>", profile);
     const m = await captureManifest(before, {
+      emit,
       javaHome: "/jdk8",
       targetClassVersion: 61,
       runner: fakeRunner(52, baseline),
@@ -205,7 +229,7 @@ describe("review findings", () => {
       `${SUREFIRE}<configuration><testFailureIgnore>\${it.ignore.off}</testFailureIgnore></configuration>`,
     );
     await editPom(dir, "<it.ignore>true", "<it.ignore.off>false</it.ignore.off><it.ignore>true");
-    expect(await run(m, dir)).toEqual({ ok: true });
+    expect(await run(m, dir)).toMatchObject({ ok: true });
     await editPom(dir, "<it.ignore.off>false", "<it.ignore.off>true");
     const changed = await run(m, dir);
     expect(reasons(changed)).toEqual(["test_count_dropped"]);
@@ -235,6 +259,7 @@ describe("review findings", () => {
     await mkdir(join(before, "src/main/resources/data"), { recursive: true });
     await writeFile(join(before, "src/main/resources/data/Old.class"), classBytes(50));
     const m = await captureManifest(before, {
+      emit,
       javaHome: "/jdk8",
       targetClassVersion: 61,
       runner: fakeRunner(52, baseline),
@@ -246,7 +271,7 @@ describe("review findings", () => {
     await writeFile(join(dir, "src/main/resources/data/Old.class"), classBytes(50));
     await mkdir(join(dir, "target/classes/data"), { recursive: true });
     await writeFile(join(dir, "target/classes/data/Old.class"), classBytes(50));
-    expect(await run(m, dir)).toEqual({ ok: true });
+    expect(await run(m, dir)).toMatchObject({ ok: true });
     await writeFile(join(dir, "src/main/resources/data/New.class"), classBytes(52));
     const v = await run(m, dir);
     expect(v.ok ? [] : v.refusals).toEqual([
@@ -285,7 +310,7 @@ describe("evaluate", () => {
     const failing = clone(baseline);
     failing[id] = { executed: 1, passed: 0, failed: 1, skipped: 0 };
     const m: Manifest = { ...manifest, results: failing, failingBefore: [id] };
-    expect(evaluate(m, await observed(failing, 1))).toEqual({ ok: true });
+    expect(evaluate(m, await observed(failing, 1))).toMatchObject({ ok: true });
   });
 
   it("refuses a regression, a runtime skip, an unexplained exit and a timeout", async () => {
@@ -328,6 +353,7 @@ describe("evaluate", () => {
   it("turns a runner error into build_failed", async () => {
     const dir = await copyFixture("throws");
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/x",
       runner: () => Promise.reject(new Error("no mvn")),
     });

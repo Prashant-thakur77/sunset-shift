@@ -753,6 +753,7 @@ describe("real runners and defaults", () => {
         ...night,
         maxModulesPerNight: 1,
         maxAttemptsPerModule: 1,
+        maxEnvironmentRetries: 2,
         parallelModules: 1,
       }),
     );

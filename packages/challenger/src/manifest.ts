@@ -4,10 +4,12 @@
  * not match the content.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { compareCodeUnits } from "@sunset-shift/core";
+import { compareCodeUnits, redact } from "@sunset-shift/core";
+import { type BehaviourBaseline, captureBehaviour, type EventSink } from "./behaviour.js";
 import { type BuildSettings, hidesAllTests, readBuildSettings } from "./build-settings.js";
 import { scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
+import type { HarnessRunner } from "./jvm.js";
 import { type MavenRunner, runMaven } from "./maven.js";
 import type { TestOutcome, TestResults } from "./surefire.js";
 
@@ -24,6 +26,8 @@ export interface Manifest {
    * files of the source tree (test data); they are never checked, but a new one is refused.
    */
   classVersion: { observed: number[]; target: number; sourceClasses: string[] };
+  /** Golden outputs, PIT numbers, seed and old classes of the old build. */
+  behaviour?: BehaviourBaseline;
 }
 
 export interface LockedManifest {
@@ -40,6 +44,9 @@ export interface CaptureOptions {
   offline?: boolean;
   mavenArgs?: readonly string[];
   runner?: MavenRunner;
+  /** `false` skips the behaviour baseline; default records it with `DEFAULT_SEED`. */
+  behaviour?: false | { seed?: number; harness?: HarnessRunner };
+  emit: EventSink;
 }
 
 export function canonicalJson(value: unknown): string {
@@ -73,6 +80,23 @@ export async function captureManifest(
   moduleDir: string,
   options: CaptureOptions,
 ): Promise<Manifest> {
+  const { emit } = options;
+  emit("capture_started", {});
+  try {
+    return await capture(moduleDir, options, emit);
+  } catch (error) {
+    emit("capture_failed", {
+      reason: redact(error instanceof Error ? error.message : String(error)),
+    });
+    throw error;
+  }
+}
+
+async function capture(
+  moduleDir: string,
+  options: CaptureOptions,
+  emit: EventSink,
+): Promise<Manifest> {
   const inventory = await buildInventory(moduleDir);
   const firstError = inventory.errors[0];
   if (firstError)
@@ -94,7 +118,13 @@ export async function captureManifest(
     .filter(([, o]) => o.failed > 0)
     .map(([id]) => id)
     .sort(compareCodeUnits);
-  if (totals.executed === 0) throw new Error("cannot capture: no test ran on the old JDK");
+  if (totals.executed === 0) {
+    // A missing offline dependency looks like a missing test; Maven's own words tell them apart.
+    const tail = redact(run.outputTail.slice(-1500)).trim();
+    throw new Error(
+      `cannot capture: no test ran on the old JDK${tail === "" ? "" : `; end of Maven output:\n${tail}`}`,
+    );
+  }
   if (run.exitCode !== 0 && failingBefore.length === 0) {
     throw new Error(
       `cannot capture: Maven exited ${run.exitCode} on the old JDK with no failing test`,
@@ -102,7 +132,24 @@ export async function captureManifest(
   }
   const scan = await scanClasses(moduleDir);
   const observed = [...new Set(scan.classes.map((c) => c.major))].sort((a, b) => a - b);
+  const behaviour =
+    options.behaviour === false
+      ? undefined
+      : await captureBehaviour(moduleDir, {
+          javaHome: options.javaHome,
+          suiteGreen: run.exitCode === 0 && failingBefore.length === 0,
+          emit,
+          ...(options.behaviour?.seed === undefined ? {} : { seed: options.behaviour.seed }),
+          ...(options.behaviour?.harness === undefined
+            ? {}
+            : { harness: options.behaviour.harness }),
+          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+          ...(options.offline === undefined ? {} : { offline: options.offline }),
+          ...(options.runner === undefined ? {} : { runner: options.runner }),
+        });
+  emit("manifest_captured", { tests: totals.executed });
   return {
+    ...(behaviour === undefined ? {} : { behaviour }),
     formatVersion: 1,
     inventory,
     settings,

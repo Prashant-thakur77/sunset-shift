@@ -12,6 +12,7 @@ const nightly = {
   end: "05:00",
   maxModulesPerNight: 20,
   maxAttemptsPerModule: 3,
+  maxEnvironmentRetries: 2,
   parallelModules: 1,
 };
 const roster = `repos:
@@ -84,6 +85,15 @@ describe("loadConfig", () => {
     expect(error).toBeInstanceOf(ConfigError);
     expect((error as ConfigError).file).toBe(join(dir, "nightly.json"));
     expect((error as ConfigError).field).toBe("parallelModules");
+  });
+
+  it("requires a whole, non-negative maxEnvironmentRetries", () => {
+    const { maxEnvironmentRetries: _, ...without } = nightly;
+    expect(() => parseNightly(JSON.stringify(without))).toThrow(/maxEnvironmentRetries/);
+    expect(() => parseNightly(JSON.stringify({ ...nightly, maxEnvironmentRetries: -1 }))).toThrow(
+      /maxEnvironmentRetries/,
+    );
+    expect(parseNightly(JSON.stringify(nightly)).maxEnvironmentRetries).toBe(2);
   });
 
   it("names a file that cannot be read", async () => {

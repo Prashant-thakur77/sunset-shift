@@ -4,10 +4,18 @@
  * reports are deleted first and reports older than the start are ignored.
  */
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
+import {
+  confirmEnvironmentCause,
+  ENVIRONMENT_TEXTS,
+  environmentCause,
+  javaToolOptions,
+  type MachineProbe,
+  withRunDir,
+} from "./run-dir.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
 export interface MavenOptions {
@@ -23,6 +31,8 @@ export interface MavenOptions {
   command?: string;
   /** Characters of console output kept in `outputTail`, default 8000. */
   tailChars?: number;
+  /** Confirms a machine failure the console names; default the real disk and memory. */
+  probe?: MachineProbe;
 }
 
 export interface MavenResult {
@@ -33,11 +43,17 @@ export interface MavenResult {
   results: TestResults;
   /** Last part of the console output, kept as evidence only. */
   outputTail: string;
+  /**
+   * Set when the build failed, the console names a machine failure (`Disk quota exceeded` and the
+   * like) and a probe of the machine confirmed it. A phrase alone is a normal build failure.
+   */
+  environmentCause?: string;
 }
 
 export type MavenRunner = (options: MavenOptions) => Promise<MavenResult>;
 
 const TAIL = 8000;
+const MAX_PHRASE = Math.max(...ENVIRONMENT_TEXTS.map((t) => t.length));
 const SKIP = new Set([".git", "node_modules", "src"]);
 
 async function findReportDirs(root: string, out: string[] = [], dir = root): Promise<string[]> {
@@ -109,14 +125,16 @@ export const runMaven: MavenRunner = async (options) => {
     `-Dmaven.repo.local=${localRepo}`,
     ...options.args,
   ];
-  const runBase = sunsetPath(["maven-runs"]);
-  await mkdir(runBase, { recursive: true });
-  const runDir = await mkdtemp(join(runBase, "run-"));
-  try {
-    return await spawnMaven(options, args, await buildEnv(runDir, options.javaHome));
-  } finally {
-    await rm(runDir, { recursive: true, force: true });
-  }
+  // The run directory goes away after the run, also after a failure or a timeout.
+  return withRunDir("maven-runs", async (runDir) => {
+    const env = await buildEnv(runDir, options.javaHome);
+    // Maven, the JVMs Surefire forks and everything else Maven starts inherit this variable. The
+    // JVM prints a `Picked up` line on stderr; only the console tail sees it, no parser does.
+    return spawnMaven(options, args, {
+      ...env,
+      JAVA_TOOL_OPTIONS: javaToolOptions(env.TMPDIR ?? runDir),
+    });
+  });
 };
 
 /**
@@ -148,6 +166,8 @@ async function spawnMaven(
   const started = Date.now();
   let tail = "";
   let timedOut = false;
+  let machine: (typeof ENVIRONMENT_TEXTS)[number] | undefined;
+  let scan = "";
   const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(options.command ?? "mvn", args, {
@@ -157,7 +177,14 @@ async function spawnMaven(
       stdio: ["ignore", "pipe", "pipe"],
     });
     const keep = (chunk: Buffer) => {
-      tail = (tail + chunk.toString("utf8")).slice(-keepChars);
+      const text = chunk.toString("utf8");
+      tail = (tail + text).slice(-keepChars);
+      // The detection has its own window, independent of `tailChars`: the end of the previous
+      // text, one character short of the longest phrase, plus the new text. Any phrase lies whole
+      // inside such a string, so none is missed, however small `tailChars` is.
+      const seen = scan + text;
+      machine ??= environmentCause(seen);
+      scan = seen.slice(-(MAX_PHRASE - 1));
     };
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
@@ -179,6 +206,11 @@ async function spawnMaven(
     });
   });
   const reports = await collectReports(options.cwd, started);
+  // The phrase may be a test's own output: only the machine itself can confirm it.
+  const confirmed =
+    machine !== undefined && exitCode !== 0
+      ? await confirmEnvironmentCause(machine, env.TMPDIR ?? options.cwd, options.probe)
+      : undefined;
   return {
     exitCode,
     timedOut,
@@ -186,5 +218,6 @@ async function spawnMaven(
     reportFiles: reports.files,
     results: readSurefireReports(reports.xml),
     outputTail: tail,
+    ...(confirmed === undefined ? {} : { environmentCause: confirmed }),
   };
 }

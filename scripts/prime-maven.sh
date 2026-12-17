@@ -33,15 +33,37 @@ retry_mvn() {
   done
 }
 
+# The behaviour checks: PIT 1.17.4 (the last release on Java 8) with its JUnit 5 plugin, the
+# pinned dependency plugin that reads the test class path, and the JUnit Platform launcher in the
+# version the fixture's JUnit 5.13.4 needs.
+dependency_plugin="org.apache.maven.plugins:maven-dependency-plugin:3.8.1"
+artifacts=(
+  "org.pitest:pitest:1.17.4"
+  "org.pitest:pitest-entry:1.17.4"
+  "org.pitest:pitest-command-line:1.17.4"
+  "org.pitest:pitest-junit5-plugin:1.2.3"
+  "org.junit.platform:junit-platform-launcher:1.13.4"
+)
+
 for fixture in "$root"/packages/challenger/fixtures/java8-module; do
   rm -rf "$work"
   cp -R "$fixture" "$work"
   (cd "$work" && retry_mvn "$JAVA8_HOME" test)
+  (cd "$work" && retry_mvn "$JAVA8_HOME" "$dependency_plugin:build-classpath" -Dmdep.includeScope=test "-Dmdep.outputFile=$home/prime/classpath.txt")
   rm -rf "$work/target"
   # The patch fixtures use the same dependencies and plugins with release 17.
   (cd "$work" && retry_mvn "$JAVA17_HOME" -Dmaven.compiler.release=17 test)
+  (cd "$work" && retry_mvn "$JAVA17_HOME" -Dmaven.compiler.release=17 "$dependency_plugin:build-classpath" -Dmdep.includeScope=test "-Dmdep.outputFile=$home/prime/classpath.txt")
   rm -rf "$work"
 done
+
+for jdk in "$JAVA8_HOME" "$JAVA17_HOME"; do
+  for artifact in "${artifacts[@]}"; do
+    (cd "$home/prime" && retry_mvn "$jdk" "$dependency_plugin:get" "-Dartifact=$artifact" -Dtransitive=true)
+  done
+done
+rm -f "$home/prime/classpath.txt"
+
 # The java17 recipe pack: the OpenRewrite plugin and recipe artifact, and what the recipe adds to
 # the fixtures (JAXB API and runtime). The recipe runs on JDK 8: the plugin compiles the project
 # first, and javax.xml.bind does not exist on JDK 17. `test` then runs on JDK 17 on the result.
@@ -57,8 +79,6 @@ rewrite=(
   # stepArgs() skips compilation only for a module whose level is above the step's JDK.
   "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
 )
-# Pinned, so that the goal below resolves the same artifacts on every run.
-dependency_plugin=org.apache.maven.plugins:maven-dependency-plugin:3.8.1
 for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb; do
   rm -rf "$work"
   cp -R "$fixture" "$work"
