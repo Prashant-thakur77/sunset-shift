@@ -21,6 +21,8 @@ export interface MavenOptions {
   offline?: boolean;
   /** Maven executable, default `mvn` on PATH. */
   command?: string;
+  /** Characters of console output kept in `outputTail`, default 8000. */
+  tailChars?: number;
 }
 
 export interface MavenResult {
@@ -146,6 +148,7 @@ async function spawnMaven(
   const started = Date.now();
   let tail = "";
   let timedOut = false;
+  const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(options.command ?? "mvn", args, {
       cwd: options.cwd,
@@ -154,7 +157,7 @@ async function spawnMaven(
       stdio: ["ignore", "pipe", "pipe"],
     });
     const keep = (chunk: Buffer) => {
-      tail = (tail + chunk.toString("utf8")).slice(-TAIL);
+      tail = (tail + chunk.toString("utf8")).slice(-keepChars);
     };
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
