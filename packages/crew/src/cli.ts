@@ -7,7 +7,7 @@
  * when another process holds the lease, 1 on an error.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
@@ -22,6 +22,7 @@ import {
   nightSpentUsd,
   readJsonLines,
   redact,
+  sunsetHome,
   sunsetPath,
 } from "@sunset-shift/core";
 import { loadCarryOver } from "./agents/dispatcher.js";
@@ -144,8 +145,27 @@ const stdio: CliIo = {
   err: (text) => process.stderr.write(text),
 };
 
-function runsRootOf(command: { runsDir?: string }, repoRoot: string): string {
-  return resolve(command.runsDir ?? join(repoRoot, "runs"));
+/** Whether `target` is `root` or below it, by `path.relative`. */
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
+
+/**
+ * The runs folder: `--runs-dir` resolved, accepted only inside the repository root or `SUNSET_HOME`;
+ * every path below it is built from this value and a checked epoch.
+ */
+function runsRootOf(
+  command: { runsDir?: string },
+  repoRoot: string,
+  env: EnvSource = process.env,
+): string {
+  if (command.runsDir === undefined) return resolve(join(repoRoot, "runs"));
+  const dir = resolve(command.runsDir);
+  if (!isInside(resolve(repoRoot), dir) && !isInside(resolve(sunsetHome(env)), dir)) {
+    throw new UsageError("--runs-dir must be inside the repository root or SUNSET_HOME");
+  }
+  return dir;
 }
 
 async function startReal(
@@ -200,7 +220,7 @@ async function night(
   io: CliIo,
 ): Promise<number> {
   const config = await (hooks.loadConfig ?? loadConfig)(join(repoRoot, "config"), env);
-  const runsRoot = runsRootOf(command, repoRoot);
+  const runsRoot = runsRootOf(command, repoRoot, env);
   if (command.chaos !== undefined) {
     // Recorded first. Task 023 adds the faults; until then the seed changes nothing.
     appendEvent(
@@ -227,14 +247,13 @@ async function night(
 
 function latestEpoch(runsRoot: string): string | undefined {
   if (!existsSync(runsRoot)) return undefined;
-  return readdirSync(runsRoot)
-    .filter((name) => EPOCH.test(name))
-    .sort(compareCodeUnits)
-    .at(-1);
+  const names = readdirSync(runsRoot).filter((name) => EPOCH.test(name));
+  const latest = names.toSorted(compareCodeUnits).at(-1);
+  return latest === undefined ? undefined : checkEpoch(latest);
 }
 
 function readOutcomes(epoch: string, env: EnvSource): ModuleOutcome[] {
-  const dir = sunsetPath(["runs", epoch, "outcomes"], env);
+  const dir = sunsetPath(["runs", checkEpoch(epoch), "outcomes"], env);
   if (!existsSync(dir)) return [];
   const out: ModuleOutcome[] = [];
   for (const name of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
@@ -280,12 +299,13 @@ function status(
   repoRoot: string,
   io: CliIo,
 ): number {
-  const runsRoot = runsRootOf(command, repoRoot);
-  const epoch = command.epoch ?? latestEpoch(runsRoot);
-  if (epoch === undefined) {
+  const runsRoot = runsRootOf(command, repoRoot, env);
+  const found = command.epoch ?? latestEpoch(runsRoot);
+  if (found === undefined) {
     io.err("no epoch found: there is no run yet\n");
     return EXIT_ERROR;
   }
+  const epoch = checkEpoch(found);
   const outcomes = readOutcomes(epoch, env);
   const beat = lastHeartbeat(join(runsRoot, epoch));
   const done = new Set(outcomes.map((o) => `${o.repo}/${o.module}`));
@@ -327,6 +347,7 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   let command: Command;
   try {
     command = parseCommand(argv);
+    runsRootOf(command, repoRoot, env);
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
     return EXIT_ERROR;

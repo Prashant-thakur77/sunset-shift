@@ -51,9 +51,11 @@ import {
 import {
   type DispatcherDeps,
   dependencyGate,
+  doneEntryOf,
   type NightPlan,
   type PlannedModule,
   plan,
+  recordDone,
   saveCarryOver,
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
@@ -433,6 +435,23 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       outcomeStates.set(repo, map);
     };
     for (const s of nightPlan.skipped) setState(s.repo, s.module, "skipped");
+    for (const d of nightPlan.done) setState(d.repo, d.module, d.state);
+    /** Writes the ledger entry of a module that ended merged or skipped; safe to repeat. */
+    const markDone = (m: PlannedModule, outcome: ModuleOutcome): void => {
+      const entry = doneEntryOf(epoch, m.packs[0] ?? "", outcome);
+      if (entry === undefined) return;
+      try {
+        recordDone(entry, env);
+        log("controller.done_recorded", { state: entry.state, pack: entry.pack }, m.repo, m.module);
+      } catch (error) {
+        log(
+          "controller.failed",
+          { step: "done_ledger", message: describe(error) },
+          m.repo,
+          m.module,
+        );
+      }
+    };
     for (const o of [...nightPlan.carriedOver, ...nightPlan.retired]) {
       setState(o.repo, o.module, o.state);
     }
@@ -469,8 +488,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           running.add(name);
           try {
             let outcome: ModuleOutcome;
+            let lastBase: string | undefined;
             try {
               const input = await deps.moduleInput(planned);
+              lastBase = input.baseCommit;
               outcome = await runModule(
                 {
                   ...input,
@@ -494,7 +515,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
               log("controller.module_stopped", { at: "checkpoint" }, planned.repo, planned.module);
               return { state: "stopped" };
             }
+            outcome = {
+              ...outcome,
+              pack: outcome.pack ?? planned.packs[0] ?? "",
+              ...(outcome.baseCommit === undefined && lastBase !== undefined
+                ? { baseCommit: lastBase }
+                : {}),
+            };
             writeOutcome(dir, key, outcome);
+            markDone(planned, outcome);
             return { state: outcome.state };
           } finally {
             running.delete(name);
@@ -549,6 +578,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     const record = (m: PlannedModule, outcome: ModuleOutcome): void => {
       ended.set(keyOf(m), outcome);
       setState(m.repo, m.module, outcome.state);
+      // A stored outcome from before a restart reaches the ledger here.
+      markDone(m, outcome);
     };
 
     const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
@@ -577,6 +608,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         const done = ended.get(key) ?? readOutcome(dir, key);
         if (done !== undefined) {
           ended.set(key, done);
+          markDone(m, done);
           outcomes.push(done);
           counts[done.state] += 1;
           if (done.carryOver) carry.push(done);

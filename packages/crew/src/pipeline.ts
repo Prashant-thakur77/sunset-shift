@@ -89,6 +89,9 @@ export interface ModuleOutcome {
   receipt?: string;
   /** The Tirion subagent session that wrote the patch; kept so a later night's gate checks it. */
   workerSessionId?: string;
+  /** The recipe pack and the base commit the module ran with; set by the night controller. */
+  pack?: string;
+  baseCommit?: string;
   /** Which path wrote the patch; kept with a module carried over so the gate knows it later. */
   patchSource?: PatchSource;
 }

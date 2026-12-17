@@ -22,7 +22,9 @@
  * repository name in code unit order. Inside a repository modules follow the Scout's leaf-first
  * order (`orderModules`). A module awaiting approval is planned only once its approval is decided.
  * A module whose dependency ended refused or parked is parked itself (`dependency <name> <state>`).
- * `skipModules` of the roster are left out. At most `maxModulesPerNight` modules are planned; the
+ * `skipModules` of the roster are left out, and so is a module the done ledger (`recordDone`) holds
+ * for the repository, module and first pack; its end state seeds the dependants.
+ * At most `maxModulesPerNight` modules are planned; the
  * rest are carried over with reason `night_limit`. A module carried over `MAX_CARRY_NIGHTS` times
  * is retired (see there).
  */
@@ -128,6 +130,8 @@ export interface NightPlan {
    */
   retired: ModuleOutcome[];
   skipped: { repo: string; module: string; reason: string }[];
+  /** Modules left out because an earlier night finished them for the same pack. */
+  done: { repo: string; module: string; state: "merged" | "skipped" }[];
 }
 
 const round6 = (value: number): number => Math.round(value * 1e6) / 1e6;
@@ -183,6 +187,90 @@ export function loadCarryOver(epoch: string, env: EnvSource = process.env): Modu
   } catch {
     return [];
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Done ledger: modules that ended `merged` or `skipped`, kept across all nights
+
+export interface DoneEntry {
+  repo: string;
+  module: string;
+  pack: string;
+  state: "merged" | "skipped";
+  epoch: string;
+  pullRequest?: number;
+  mergeCommit?: string;
+  baseCommit?: string;
+}
+
+/** A file name for `owner/name`: every character outside `[A-Za-z0-9._-]` becomes `_`. */
+function repoSlug(repo: string): string {
+  return repo.replaceAll("/", "__").replaceAll(/[^A-Za-z0-9._-]/g, "_");
+}
+
+export function doneFile(repo: string, env: EnvSource = process.env): string {
+  return sunsetPath(["state", "done", `${repoSlug(repo)}.json`], env);
+}
+
+function isDoneEntry(value: unknown): value is DoneEntry {
+  if (typeof value !== "object" || value === null) return false;
+  const o = value as Record<string, unknown>;
+  return (
+    typeof o.repo === "string" &&
+    typeof o.module === "string" &&
+    typeof o.pack === "string" &&
+    typeof o.epoch === "string" &&
+    (o.state === "merged" || o.state === "skipped")
+  );
+}
+
+/** The finished modules of a repository; none when the file is missing or damaged. */
+export function loadDone(repo: string, env: EnvSource = process.env): DoneEntry[] {
+  const file = doneFile(repo, env);
+  if (!existsSync(file)) return [];
+  try {
+    const data = JSON.parse(readFileSync(file, "utf8")) as { entries?: unknown };
+    return Array.isArray(data.entries) ? data.entries.filter(isDoneEntry) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Adds an entry to the ledger of its repository, through a temporary file and a rename. An entry
+ * for the same module and pack is replaced, so a repeat after a crash changes nothing.
+ */
+export function recordDone(entry: DoneEntry, env: EnvSource = process.env): string {
+  const file = doneFile(entry.repo, env);
+  mkdirSync(dirname(file), { recursive: true });
+  const entries = loadDone(entry.repo, env).filter(
+    (e) => !(e.module === entry.module && e.pack === entry.pack),
+  );
+  entries.push(entry);
+  entries.sort((a, b) => compareCodeUnits(a.module, b.module) || compareCodeUnits(a.pack, b.pack));
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify({ version: 1, entries }, null, 2)}\n`);
+  renameSync(tmp, file);
+  return file;
+}
+
+/** The ledger entry of a module that ended `merged` or `skipped`; none for any other end. */
+export function doneEntryOf(
+  epoch: string,
+  pack: string,
+  outcome: ModuleOutcome,
+): DoneEntry | undefined {
+  if (outcome.state !== "merged" && outcome.state !== "skipped") return undefined;
+  return {
+    repo: outcome.repo,
+    module: outcome.module,
+    pack: outcome.pack ?? pack,
+    state: outcome.state,
+    epoch,
+    ...(outcome.pullRequest === undefined ? {} : { pullRequest: outcome.pullRequest }),
+    ...(outcome.mergeCommit === undefined ? {} : { mergeCommit: outcome.mergeCommit }),
+    ...(outcome.baseCommit === undefined ? {} : { baseCommit: outcome.baseCommit }),
+  };
 }
 
 /** The last epoch before `epoch` that has a carry-over file. */
@@ -324,6 +412,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     carriedOver: [],
     retired: [],
     skipped: [],
+    done: [],
   };
 
   // Which carried modules may run: one awaiting approval only once that is decided.
@@ -357,6 +446,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     }
   }
 
+  const doneStates = new Map<string, Map<string, ModuleEnd>>();
   const candidates: { score: RepoScore; modules: PlannedModule[] }[] = [];
   for (const entry of input.roster.repos) {
     const report = input.reports[entry.repo];
@@ -367,6 +457,14 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     }
     const skip = new Set(entry.skipModules ?? []);
     const modules: PlannedModule[] = [];
+    // The pack a module runs with is the first of the roster entry (see `realNight`).
+    const pack = entry.packs[0] ?? "";
+    const finished = new Map(
+      loadDone(entry.repo, env)
+        // An entry of this very epoch is a night in progress: a resume still reads its outcome.
+        .filter((e) => e.pack === pack && e.epoch !== input.epoch)
+        .map((e) => [e.module, e] as const),
+    );
     const byId = new Map(report.modules.map((m) => [m.id, m]));
     for (const id of report.order) {
       const meta = byId.get(id);
@@ -374,6 +472,30 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
       if (skip.has(meta.id) || skip.has(meta.path)) {
         result.skipped.push({ repo: entry.repo, module: id, reason: "skipModules" });
         emit("dispatcher.skipped", { reason: "skipModules" }, entry.repo, id);
+        continue;
+      }
+      const finishedBefore = finished.get(id);
+      if (finishedBefore !== undefined) {
+        result.done.push({ repo: entry.repo, module: id, state: finishedBefore.state });
+        const seeded = doneStates.get(entry.repo) ?? new Map<string, ModuleEnd>();
+        seeded.set(id, finishedBefore.state);
+        doneStates.set(entry.repo, seeded);
+        emit(
+          "dispatcher.done",
+          {
+            state: finishedBefore.state,
+            pack,
+            epoch: finishedBefore.epoch,
+            ...(finishedBefore.pullRequest === undefined
+              ? {}
+              : { pullRequest: finishedBefore.pullRequest }),
+            ...(finishedBefore.mergeCommit === undefined
+              ? {}
+              : { mergeCommit: finishedBefore.mergeCommit }),
+          },
+          entry.repo,
+          id,
+        );
         continue;
       }
       const prior = carriedBy.get(JSON.stringify([entry.repo, id]));
@@ -432,7 +554,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
   for (const { modules } of candidates) {
     for (const m of modules) {
       const key = JSON.stringify([m.repo, m.module]);
-      const map = ended.get(m.repo) ?? new Map<string, ModuleEnd>();
+      const map = ended.get(m.repo) ?? new Map<string, ModuleEnd>(doneStates.get(m.repo));
       // Modules the roster leaves out have nothing for the crew to migrate.
       for (const dep of m.dependsOn) {
         if (skippedIds.has(JSON.stringify([m.repo, dep]))) map.set(dep, "skipped");
@@ -505,6 +627,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     carriedOver: result.carriedOver.length,
     retired: result.retired.length,
     skipped: result.skipped.length,
+    done: result.done.length,
     repos: result.scores.map((s) => s.repo),
   });
   return result;

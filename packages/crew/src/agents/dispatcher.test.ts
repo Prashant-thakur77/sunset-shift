@@ -17,10 +17,13 @@ import {
   type DispatcherDeps,
   type DispatchInput,
   dependencyGate,
+  doneEntryOf,
   loadCarryOver,
+  loadDone,
   MAX_CARRY_NIGHTS,
   plan,
   previousCarryEpoch,
+  recordDone,
   saveCarryOver,
 } from "./dispatcher.js";
 
@@ -411,5 +414,82 @@ describe("a night over three fixture repositories", () => {
     const second = await runModule(moduleInput("o/refused", "b"), pd);
     expect(first).toMatchObject({ state: "parked", reason: "error: maven died" });
     expect(second.state).toBe("merged");
+  });
+});
+
+describe("done ledger", () => {
+  const one = (packs: string) => roster(`repos:\n  - repo: o/x\n    packs: [${packs}]\n`);
+  const modules = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `m${i}` }));
+  const run = (env: Record<string, string>, extra: Partial<DispatchInput>, deps = setup()) =>
+    plan(
+      input({
+        roster: one("java17"),
+        reports: { "o/x": fakeReport("o/x", modules(1)) },
+        ...extra,
+      }),
+      { ...deps.deps, env },
+    );
+
+  it("leaves a merged module out on the next night and starts its dependant", async () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    const reports = {
+      "o/x": fakeReport("o/x", [{ id: "lib" }, { id: "app", dependsOn: ["lib"] }]),
+    };
+    recordDone(
+      { repo: "o/x", module: "lib", pack: "java17", state: "merged", epoch: "2026-09-21" },
+      env,
+    );
+    const s = setup();
+    const result = await run(env, { reports, epoch: "2026-09-22", carryOver: [] }, s);
+    expect(result.modules.map((m) => m.module)).toEqual(["app"]);
+    expect(result.carriedOver).toEqual([]);
+    expect(result.done).toEqual([{ repo: "o/x", module: "lib", state: "merged" }]);
+    expect(s.events.filter((e) => e.kind === "dispatcher.done").map((e) => e.module)).toEqual([
+      "lib",
+    ]);
+  });
+
+  it("gives every module a turn over enough nights under the night limit", async () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    const reports = { "o/x": fakeReport("o/x", modules(5)) };
+    const seen: string[] = [];
+    for (let night = 1; night <= 3; night++) {
+      const epoch = `2026-09-0${night}`;
+      const result = await run(env, { reports, epoch, maxModulesPerNight: 2, carryOver: [] });
+      expect(result.modules.length).toBeLessThanOrEqual(2);
+      for (const m of result.modules) {
+        seen.push(m.module);
+        const entry = doneEntryOf(epoch, "java17", {
+          ...outcome("o/x", m.module),
+          state: "merged",
+          carryOver: false,
+        });
+        if (entry !== undefined) recordDone(entry, env);
+      }
+    }
+    expect(seen).toEqual(["m0", "m1", "m2", "m3", "m4"]);
+  });
+
+  it("plans a module done for one pack under another pack", async () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    recordDone(
+      { repo: "o/x", module: "m0", pack: "java17", state: "merged", epoch: "2026-09-21" },
+      env,
+    );
+    const result = await run(env, { roster: one("junit5"), epoch: "2026-09-22", carryOver: [] });
+    expect(result.modules.map((m) => m.module)).toEqual(["m0"]);
+    expect(result.done).toEqual([]);
+  });
+
+  it("keeps a repeated entry once and takes only merged or skipped outcomes", () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    const merged = { ...outcome("o/x", "m0"), state: "merged" as const, pullRequest: 7 };
+    const entry = doneEntryOf("2026-09-21", "java17", merged);
+    expect(entry).toMatchObject({ state: "merged", pullRequest: 7, pack: "java17" });
+    if (entry === undefined) throw new Error("no entry");
+    recordDone(entry, env);
+    recordDone(entry, env);
+    expect(loadDone("o/x", env)).toHaveLength(1);
+    expect(doneEntryOf("e", "p", outcome("o/x", "m0"))).toBeUndefined();
   });
 });

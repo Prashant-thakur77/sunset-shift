@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type CrewEvent, openDurable } from "@sunset-shift/core";
 import { resetToolJournalDefaultsForTests, scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { carryOverFile, loadCarryOver, plan } from "./agents/dispatcher.js";
+import { carryOverFile, doneFile, loadCarryOver, loadDone, plan } from "./agents/dispatcher.js";
 import { runNight } from "./night.js";
 import { EPOCH, nightFixture, OK_BUDGET, REPOS } from "./test-support/night.js";
 
@@ -57,6 +57,23 @@ describe("runNight", () => {
     const second = finished(await runNight(again.options, again.deps));
     expect(calls).toEqual([]);
     expect(second.counts).toMatchObject({ merged: 1, refused: 1, parked: 1 });
+  }, 60_000);
+
+  it("records a merged module in the done ledger again after a restart", async () => {
+    const home = scratchDir("night done");
+    const first = nightFixture({ home });
+    finished(await runNight(first.options, first.deps));
+    const before = loadDone("o/merged", first.options.env);
+    expect(before).toMatchObject([
+      { module: "core", state: "merged", pack: "java17", epoch: EPOCH },
+    ]);
+    // The process died between the merge and the ledger write: the ledger is gone, the outcome stays.
+    writeFileSync(doneFile("o/merged", first.options.env), '{"version":1,"entries":[]}');
+    expect(loadDone("o/merged", first.options.env)).toEqual([]);
+    resetToolJournalDefaultsForTests();
+    const again = nightFixture({ home });
+    finished(await runNight(again.options, again.deps));
+    expect(loadDone("o/merged", again.options.env)).toEqual(before);
   }, 60_000);
 
   it("returns held when another live process holds the epoch", async () => {

@@ -1,5 +1,5 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { type CrewConfig, parseNightly, parseRoster, sunsetPath } from "@sunset-shift/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { saveCarryOver } from "./agents/dispatcher.js";
@@ -209,6 +209,51 @@ describe("main night and resume", () => {
     );
     expect(code).toBe(1);
     expect(err.join("")).toContain("nightly cap is not set");
+  });
+});
+
+describe("path checks", () => {
+  const never = hooks({
+    start: async () => {
+      throw new Error("must not start");
+    },
+  });
+
+  it.each([
+    ["a relative path that leaves both roots", relative(process.cwd(), "/etc")],
+    ["an absolute path outside both roots", "/etc"],
+  ])("refuses --runs-dir with %s", async (_name, dir) => {
+    for (const argv of [
+      ["night", "--epoch", EPOCH, "--runs-dir", dir],
+      ["status", "--runs-dir", dir],
+    ]) {
+      err = [];
+      expect(await main(argv, never)).toBe(1);
+      expect(err.join("")).toContain("--runs-dir");
+    }
+  });
+
+  it("refuses an epoch with a path in it", async () => {
+    for (const cmd of ["night", "status"]) {
+      err = [];
+      expect(await main([cmd, "--epoch", "2026-12-17/../x"], never)).toBe(1);
+      expect(err.join("")).toContain("--epoch");
+    }
+  });
+
+  it("accepts a runs dir inside the repository root", async () => {
+    let root = "";
+    const code = await main(
+      ["night", "--epoch", EPOCH, "--runs-dir", join(home, "deeper", "runs")],
+      hooks({
+        start: async (_c, _cfg, dir) => {
+          root = dir;
+          return finished("no_work");
+        },
+      }),
+    );
+    expect(code).toBe(0);
+    expect(root).toBe(join(home, "deeper", "runs"));
   });
 });
 
