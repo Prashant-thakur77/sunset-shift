@@ -204,14 +204,25 @@ export async function securityManagerFlags(javaHome: string): Promise<string[]> 
 /** Status with which the harness exits when it cannot install its security manager. */
 export const GUARD_EXIT = 4;
 
+/** What one harness run reads: a mode, its input text, and the arguments after the input file. */
+interface HarnessInput {
+  mode: "list" | "call";
+  text: string;
+  rest?: string[];
+}
+
 async function runJava(
   side: JvmSide,
   harnessDir: string,
-  args: string[],
+  input: HarnessInput,
   timeoutMs: number,
 ): Promise<{ stdout: string; stderr: string; code: number; isolated: boolean }> {
-  // The run directory (and so java.io.tmpdir) goes away after the run, also after a failure.
+  // The run directory (and so java.io.tmpdir) goes away after the run, also after a failure. The
+  // input file lives there too: the harness directory is shared and holds only the compiled class.
   return withRunDir("harness-runs", async (runDir) => {
+    const inputFile = join(runDir, "input.txt");
+    await writeFile(inputFile, `${input.text}\n`);
+    const args = [input.mode, inputFile, ...(input.rest ?? [])];
     const env = await buildEnv(runDir, side.javaHome);
     const java = join(side.javaHome, "bin", "java");
     const jvmArgs = [
@@ -286,9 +297,7 @@ export function jvmHarness(
   return {
     async list(side, classes) {
       const dir = await compileHarness(harnessJavaHome);
-      const file = join(dir, `list-${sha256(classes.join("\n")).slice(0, 16)}.txt`);
-      await writeFile(file, `${classes.join("\n")}\n`);
-      const out = await runJava(side, dir, ["list", file], 120_000);
+      const out = await runJava(side, dir, { mode: "list", text: classes.join("\n") }, 120_000);
       if (out.code !== 0)
         await throwIfEnvironment(`harness list exited ${out.code}`, out.stderr, probe);
       if (out.code !== 0)
@@ -328,8 +337,6 @@ export function jvmHarness(
   async function runCalls(side: JvmSide, calls: readonly Call[]): Promise<HarnessResult<Outcome>> {
     const dir = await compileHarness(harnessJavaHome);
     const text = calls.map((c) => `${c.key}\t${c.id}\t${JSON.stringify(c.args)}`).join("\n");
-    const file = join(dir, `calls-${sha256(text).slice(0, 16)}.txt`);
-    await writeFile(file, `${text}\n`);
     const rows: Outcome[] = [];
     let isolated = true;
     for (let restarts = 0; rows.length < calls.length; restarts++) {
@@ -339,7 +346,8 @@ export function jvmHarness(
       const out = await runJava(
         side,
         dir,
-        ["call", file, String(rows.length), String(callLimitMs)],
+        // Each run, a restart included, writes the input again into its own run directory.
+        { mode: "call", text, rest: [String(rows.length), String(callLimitMs)] },
         60_000 + left * 200 + callLimitMs * 2,
       );
       isolated &&= out.isolated;
