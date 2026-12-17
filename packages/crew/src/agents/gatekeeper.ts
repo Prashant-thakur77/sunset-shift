@@ -8,10 +8,11 @@
 import {
   appendEvent,
   type ChallengeMode,
-  type Check,
   type CrewContext,
   effectKey,
   type GateCheckName,
+  type GateReportCheck,
+  type GateReportStatus,
   type GatesConfig,
   type JsonObject,
   type Refusal,
@@ -79,7 +80,11 @@ export interface GatekeeperDeps {
   sonar?: GateFn;
   gitar?: GateFn;
   challenge?: (headSha: string) => Promise<Verdict>;
-  releaseGate?: (headSha: string) => Promise<{ consolidated: boolean; stage: string }>;
+  /** Runs for a patch with a worker session; `sessionId` is that session. */
+  releaseGate?: (
+    headSha: string,
+    sessionId: string,
+  ) => Promise<{ consolidated: boolean; stage: string }>;
   vortex?: (headSha: string) => Promise<{ status: "passed" | "failed"; detail: string }>;
   /** The merge saga of task 004 for exactly this head. */
   merge: (input: { prNumber: number; headSha: string; patchHash: string }) => Promise<MergeOutcome>;
@@ -105,12 +110,46 @@ export interface GatekeeperInput {
    * into the body when the pull request is created, so Gitar's first review sees it.
    */
   challengeMode?: ChallengeMode;
+  /**
+   * Where the patch came from, a fact the pipeline knows from the path the module took. Only a
+   * `codemod` patch may have `release_gate` `not_applicable`.
+   */
+  patchSource: PatchSource;
+  /**
+   * The Omega subagent session of the Tirion run that wrote the patch, set by the pipeline from the
+   * Migrator's result. A `worker` patch must have one; the release gate dependency gets this id.
+   */
+  workerSessionId?: string;
 }
 
+export type PatchSource = "codemod" | "worker";
+
+/** The reason recorded for a worker patch that has no session id. */
+export const WORKER_WITHOUT_SESSION = "worker patch without a session id";
+
+/** The reason recorded for `release_gate` on a patch without a delegated worker. */
+export const RELEASE_GATE_NOT_APPLICABLE = "codemod only: no delegated worker patch";
+
+/**
+ * The required checks that did not pass. `not_applicable` counts as passed only for `release_gate`
+ * and only when the patch came from the codemod; any other use of it is missing.
+ */
+export function missingRequired(
+  required: readonly GateCheckName[],
+  checks: readonly GateReportCheck[],
+  patchSource: PatchSource,
+): GateCheckName[] {
+  return ALL_CHECKS.filter((name) => {
+    if (!required.includes(name)) return false;
+    const status = checks.find((c) => c.name === name)?.status;
+    if (status === "passed") return false;
+    return !(name === "release_gate" && status === "not_applicable" && patchSource === "codemod");
+  });
+}
 export type GatekeeperReport = {
   prNumber: number;
   headSha: string;
-  checks: Check[];
+  checks: GateReportCheck[];
   /** Checks that did not run, with their reasons. Always present. */
   notRun: Array<{ name: string; reason: string }>;
 } & (
@@ -140,7 +179,7 @@ function message(error: unknown): string {
 }
 
 /** Lists the checks with their status and, for those that did not run, the reason. */
-export function renderReport(checks: readonly Check[], receiptHash?: string): string {
+export function renderReport(checks: readonly GateReportCheck[], receiptHash?: string): string {
   const lines = [
     "**Sunset Shift gate report**",
     "",
@@ -242,7 +281,7 @@ async function run(
 
   const maxRounds = deps.maxRounds ?? 3;
   let headSha = pr.headSha;
-  let checks: Check[] = [];
+  let checks: GateReportCheck[] = [];
   const report = (rest: Partial<GatekeeperReport> & { state: GatekeeperReport["state"] }) =>
     ({
       prNumber: pr.number,
@@ -259,7 +298,7 @@ async function run(
     emit("round", { round, headSha });
     checks = [];
     const refusals: Refusal[] = [];
-    const set = (name: GateCheckName, status: Check["status"], detail: string) => {
+    const set = (name: GateCheckName, status: GateReportStatus, detail: string) => {
       checks.push({ name, status, detail });
       emit(`check.${name}`, { status, detail });
     };
@@ -313,10 +352,27 @@ async function run(
       }
     }
 
-    if (deps.releaseGate === undefined)
+    if (input.patchSource === "worker" && input.workerSessionId === undefined) {
+      // A worker patch always has a session; without one the gate cannot be run and nothing is inferred.
+      set("release_gate", "failed", WORKER_WITHOUT_SESSION);
+      return refuse(
+        deps,
+        input,
+        emit,
+        report,
+        [{ reason: "release_gate_failed", evidence: WORKER_WITHOUT_SESSION }],
+        checks,
+      );
+    }
+    const sessionId = input.workerSessionId;
+    if (sessionId === undefined) {
+      // Only the codemod can get here: the codemod alone wrote the patch, so there is no delegated
+      // worker and nothing for this gate to check.
+      set("release_gate", "not_applicable", RELEASE_GATE_NOT_APPLICABLE);
+    } else if (deps.releaseGate === undefined)
       set("release_gate", "not_run", "release gate not configured");
     else {
-      const gate = await deps.releaseGate(headSha);
+      const gate = await deps.releaseGate(headSha, sessionId);
       if (gate.consolidated) set("release_gate", "passed", `release gate ${gate.stage}`);
       else {
         set("release_gate", "failed", `release gate stopped at ${gate.stage}`);
@@ -352,11 +408,7 @@ async function run(
       }
     }
 
-    const missing = ALL_CHECKS.filter(
-      (name) =>
-        gates.requiredChecks.includes(name) &&
-        checks.find((c) => c.name === name)?.status !== "passed",
-    );
+    const missing = missingRequired(gates.requiredChecks, checks, input.patchSource);
     if (missing.length > 0) {
       emit("parked", { reason: "required_check_not_passed", checks: missing.join(",") });
       return report({
@@ -408,7 +460,7 @@ async function refuse(
   emit: (kind: string, data?: JsonObject) => void,
   report: (rest: { state: "refused"; refusals: Refusal[] }) => GatekeeperReport,
   refusals: Refusal[],
-  checks: readonly Check[],
+  checks: readonly GateReportCheck[],
 ): Promise<GatekeeperReport> {
   emit("refused", {
     reasons: [...new Set(refusals.map((r) => r.reason))].join(","),

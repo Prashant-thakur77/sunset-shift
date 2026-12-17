@@ -20,6 +20,7 @@
     "check:run-logs": "tsx scripts/check-run-logs.ts",
     "dashboard": "tsc -p packages/dashboard/tsconfig.public.json && tsx packages/dashboard/src/cli.ts --runs-dir runs",
     "admit": "tsx scripts/admit.ts",
+    "sunset": "tsx packages/crew/src/cli.ts",
     "replay-compare": "tsx scripts/replay-compare.ts"
   },
   "devDependencies": {

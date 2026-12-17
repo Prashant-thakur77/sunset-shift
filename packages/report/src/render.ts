@@ -106,6 +106,13 @@ export async function chooseSummary(
 
 const none = (lines: string[], empty: string): string[] => (lines.length === 0 ? [empty] : lines);
 
+/** `not_applicable` and `not_run` are shown as such, never as passed. */
+function releaseGateText(status: string): string {
+  if (status === "not_applicable") return "not applicable (codemod only, no worker patch)";
+  if (status === "not_run") return "not run";
+  return status;
+}
+
 function evalLine(e: EvalFact): string {
   const score = e.score.value;
   return score === null
@@ -139,7 +146,7 @@ export function buildReport(facts: NightFacts, summary: string): Report {
       lines: none(
         facts.merged.map(
           (m) =>
-            `${m.repo.value}/${m.module.value}: pull request ${m.pullRequest.value ?? "not recorded"}, gate ${m.gate.value}, Gitar ${m.gitar.value}, receipt ${m.receipt.value ?? "none"}.`,
+            `${m.repo.value}/${m.module.value}: pull request ${m.pullRequest.value ?? "not recorded"}, gate ${m.gate.value}, Gitar ${m.gitar.value}, release gate ${releaseGateText(m.releaseGate.value)}, receipt ${m.receipt.value ?? "none"}.`,
         ),
         "Nothing was merged.",
       ),

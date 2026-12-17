@@ -14,6 +14,7 @@ export * from "./omega.js";
 export * from "./paths.js";
 export * from "./preflight.js";
 export * from "./program.js";
+export * from "./runs.js";
 export * from "./schedule.js";
 export * from "./tracing.js";
 export * from "./types.js";

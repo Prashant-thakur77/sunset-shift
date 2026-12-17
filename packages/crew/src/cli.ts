@@ -1,0 +1,368 @@
+#!/usr/bin/env node
+/**
+ * The `sunset` command: `night`, `resume` and `status`. There is no option that switches off a check,
+ * a gate or the budget: `parseArgs` runs in strict mode, so an unknown flag is an error.
+ *
+ * Exit codes of `night` and `resume`: 0 when the night ended normally (any mix of end states), 3
+ * when another process holds the lease, 1 on an error.
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  appendEvent,
+  budgetDir,
+  budgetFile,
+  type CrewConfig,
+  type CrewEvent,
+  compareCodeUnits,
+  type EnvSource,
+  loadConfig,
+  nightSpentUsd,
+  readJsonLines,
+  redact,
+  sunsetHome,
+  sunsetPath,
+} from "@sunset-shift/core";
+import { loadCarryOver } from "./agents/dispatcher.js";
+import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
+import type { ModuleOutcome } from "./pipeline.js";
+import { realNight, realReports, type WiringOptions } from "./wiring.js";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
+
+export const EXIT_OK = 0;
+export const EXIT_ERROR = 1;
+export const EXIT_HELD = 3;
+
+export type Command =
+  | {
+      name: "night" | "resume";
+      epoch: string;
+      repos?: string[];
+      compressed: boolean;
+      chaos?: string;
+      runsDir?: string;
+    }
+  | { name: "status"; epoch?: string; runsDir?: string };
+
+export class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+const USAGE = [
+  "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <seed>] [--runs-dir <dir>]",
+  "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--runs-dir <dir>]",
+  "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
+].join("\n");
+
+function checkEpoch(value: string): string {
+  if (!EPOCH.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+    throw new UsageError("--epoch must be a date, YYYY-MM-DD");
+  }
+  return value;
+}
+
+/** Parses the command line; unknown flags and missing values are a {@link UsageError}. */
+export function parseCommand(argv: readonly string[]): Command {
+  let parsed: ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>;
+  try {
+    parsed = parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: true });
+  } catch (error) {
+    throw new UsageError(
+      error instanceof Error ? (error.message.split("\n", 1)[0] ?? "") : "bad arguments",
+    );
+  }
+  const { values, positionals } = parsed;
+  const [name, ...rest] = positionals;
+  if (rest.length > 0) throw new UsageError(`unexpected argument: ${rest[0] ?? ""}`);
+  const runsDir = values["runs-dir"];
+  const epoch = values.epoch;
+  if (name === "status") {
+    if (values.compressed === true || values.chaos !== undefined || values.repos !== undefined) {
+      throw new UsageError("status takes only --epoch and --runs-dir");
+    }
+    return {
+      name,
+      ...(epoch === undefined ? {} : { epoch: checkEpoch(epoch) }),
+      ...(runsDir === undefined ? {} : { runsDir }),
+    };
+  }
+  if (name === "night" || name === "resume") {
+    if (epoch === undefined) throw new UsageError(`${name} needs --epoch`);
+    if (name === "resume" && values.chaos !== undefined) {
+      throw new UsageError("resume takes no --chaos");
+    }
+    const repos = values.repos
+      ?.split(",")
+      .map((r) => r.trim())
+      .filter((r) => r !== "");
+    return {
+      name,
+      epoch: checkEpoch(epoch),
+      compressed: values.compressed === true,
+      ...(repos === undefined || repos.length === 0 ? {} : { repos }),
+      ...(values.chaos === undefined ? {} : { chaos: values.chaos }),
+      ...(runsDir === undefined ? {} : { runsDir }),
+    };
+  }
+  throw new UsageError(name === undefined ? "no command" : `unknown command: ${name}`);
+}
+
+const OPTIONS = {
+  epoch: { type: "string" },
+  repos: { type: "string" },
+  compressed: { type: "boolean" },
+  chaos: { type: "string" },
+  "runs-dir": { type: "string" },
+} as const;
+
+export interface CliIo {
+  out: (text: string) => void;
+  err: (text: string) => void;
+}
+
+/** Replaceable parts, for tests: everything that would reach the network or start work. */
+export interface CliHooks {
+  env?: EnvSource;
+  repoRoot?: string;
+  io?: CliIo;
+  loadConfig?: (dir: string, env: EnvSource) => Promise<CrewConfig>;
+  start?: (
+    command: Extract<Command, { name: "night" | "resume" }>,
+    config: CrewConfig,
+    runsRoot: string,
+  ) => Promise<NightResult>;
+}
+
+const stdio: CliIo = {
+  out: (text) => process.stdout.write(text),
+  err: (text) => process.stderr.write(text),
+};
+
+/** Whether `target` is `root` or below it, by `path.relative`. */
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
+
+/**
+ * The runs folder: `--runs-dir` resolved, accepted only inside the repository root or `SUNSET_HOME`;
+ * every path below it is built from this value and a checked epoch.
+ */
+function runsRootOf(
+  command: { runsDir?: string },
+  repoRoot: string,
+  env: EnvSource = process.env,
+): string {
+  if (command.runsDir === undefined) return resolve(join(repoRoot, "runs"));
+  const dir = resolve(command.runsDir);
+  if (!isInside(resolve(repoRoot), dir) && !isInside(resolve(sunsetHome(env)), dir)) {
+    throw new UsageError("--runs-dir must be inside the repository root or SUNSET_HOME");
+  }
+  return dir;
+}
+
+async function startReal(
+  command: Extract<Command, { name: "night" | "resume" }>,
+  config: CrewConfig,
+  runsRoot: string,
+  env: EnvSource,
+  repoRoot: string,
+): Promise<NightResult> {
+  const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot };
+  const runDir = join(runsRoot, command.epoch);
+  const reports = await realReports(env, config, wiring, command.repos);
+  const real = realNight(env, config, wiring);
+  try {
+    const deps: NightDeps = {
+      ...real.deps,
+      // The controller's own log stays under SUNSET_HOME; this copy is the one in the runs folder.
+      onEvent: (event: CrewEvent) => appendEvent(runDir, event, env),
+    };
+    const options: NightOptions = {
+      epoch: command.epoch,
+      roster: config.roster,
+      nightly: config.nightly,
+      budget: config.budget,
+      reports,
+      compressed: command.compressed,
+      env,
+      ...(command.repos === undefined ? {} : { repos: command.repos }),
+    };
+    return await runNight(options, deps);
+  } finally {
+    real.budget.close();
+  }
+}
+
+function summary(result: NightResult): string {
+  if (result.status === "held") {
+    return `night ${result.epoch}: lease held by pid ${result.holder.pid} on ${result.holder.host}`;
+  }
+  const c = result.counts;
+  return (
+    `night ${result.epoch}: ${result.reason}; merged ${c.merged}, refused ${c.refused}, ` +
+    `parked ${c.parked}, skipped ${c.skipped}, stopped ${c.stopped}, not started ${c.notStarted}`
+  );
+}
+
+async function night(
+  command: Extract<Command, { name: "night" | "resume" }>,
+  hooks: CliHooks,
+  env: EnvSource,
+  repoRoot: string,
+  io: CliIo,
+): Promise<number> {
+  const config = await (hooks.loadConfig ?? loadConfig)(join(repoRoot, "config"), env);
+  const runsRoot = runsRootOf(command, repoRoot, env);
+  if (command.chaos !== undefined) {
+    // Recorded first. Task 023 adds the faults; until then the seed changes nothing.
+    appendEvent(
+      join(runsRoot, command.epoch),
+      {
+        ts: new Date().toISOString(),
+        epoch: command.epoch,
+        agent: "controller",
+        kind: "controller.chaos_seed",
+        data: { seed: command.chaos, faults: "none: task 023 adds them" },
+      },
+      env,
+    );
+  }
+  const result = await (hooks.start ?? ((c, cfg, root) => startReal(c, cfg, root, env, repoRoot)))(
+    command,
+    config,
+    runsRoot,
+  );
+  io.out(`${summary(result)}\n`);
+  if (result.status === "held") return EXIT_HELD;
+  return result.reason === "error" ? EXIT_ERROR : EXIT_OK;
+}
+
+function latestEpoch(runsRoot: string): string | undefined {
+  if (!existsSync(runsRoot)) return undefined;
+  const names = readdirSync(runsRoot).filter((name) => EPOCH.test(name));
+  const latest = names.toSorted(compareCodeUnits).at(-1);
+  return latest === undefined ? undefined : checkEpoch(latest);
+}
+
+function readOutcomes(epoch: string, env: EnvSource): ModuleOutcome[] {
+  const dir = sunsetPath(["runs", checkEpoch(epoch), "outcomes"], env);
+  if (!existsSync(dir)) return [];
+  const out: ModuleOutcome[] = [];
+  for (const name of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    try {
+      out.push(JSON.parse(readFileSync(join(dir, name), "utf8")) as ModuleOutcome);
+    } catch {
+      // an unreadable file is not an end state
+    }
+  }
+  return out.sort(
+    (a, b) => compareCodeUnits(a.repo, b.repo) || compareCodeUnits(a.module, b.module),
+  );
+}
+
+interface Heartbeat {
+  inProgress: { module: string; step: string }[];
+  spentUsd: number | undefined;
+  ts: string;
+}
+
+function lastHeartbeat(runDir: string): Heartbeat | undefined {
+  const events = readJsonLines<CrewEvent>(join(runDir, "events.jsonl"));
+  const beat = events.findLast((e) => e.kind === "controller.heartbeat");
+  if (beat === undefined) return undefined;
+  const data = beat.data ?? {};
+  const list = Array.isArray(data.inProgress) ? data.inProgress : [];
+  const inProgress = list.flatMap((item) => {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) return [];
+    const { module, step } = item as Record<string, unknown>;
+    return typeof module === "string" ? [{ module, step: String(step ?? "") }] : [];
+  });
+  return {
+    inProgress,
+    spentUsd: typeof data.spentUsd === "number" ? data.spentUsd : undefined,
+    ts: beat.ts,
+  };
+}
+
+/** Prints the state of an epoch from stored files only; it starts nothing. */
+function status(
+  command: Extract<Command, { name: "status" }>,
+  env: EnvSource,
+  repoRoot: string,
+  io: CliIo,
+): number {
+  const runsRoot = runsRootOf(command, repoRoot, env);
+  const found = command.epoch ?? latestEpoch(runsRoot);
+  if (found === undefined) {
+    io.err("no epoch found: there is no run yet\n");
+    return EXIT_ERROR;
+  }
+  const epoch = checkEpoch(found);
+  const outcomes = readOutcomes(epoch, env);
+  const beat = lastHeartbeat(join(runsRoot, epoch));
+  const done = new Set(outcomes.map((o) => `${o.repo}/${o.module}`));
+  const lines = [`epoch ${epoch}`, "modules:"];
+  if (outcomes.length === 0) lines.push("  none ended");
+  for (const o of outcomes) lines.push(`  ${o.repo}/${o.module}: ${o.state} (${o.reason})`);
+  lines.push("in progress (last heartbeat):");
+  const running = (beat?.inProgress ?? []).filter((p) => !done.has(p.module));
+  if (running.length === 0) lines.push("  none");
+  for (const p of running) lines.push(`  ${p.module}: ${p.step}`);
+  let spent = beat?.spentUsd;
+  try {
+    if (existsSync(budgetFile(budgetDir(env), epoch))) spent = nightSpentUsd(budgetDir(env), epoch);
+  } catch {
+    // The ledger cannot be read: the heartbeat's figure, if any, is the one left.
+  }
+  lines.push(`budget spent: ${spent === undefined ? "unknown" : `$${spent.toFixed(2)}`}`);
+  lines.push("carry-over:");
+  const carried = loadCarryOver(epoch, env);
+  if (carried.length === 0) lines.push("  none");
+  for (const o of carried) {
+    lines.push(
+      `  ${o.repo}/${o.module}: ${o.retired === true ? "retired" : o.state} (${o.reason})`,
+    );
+  }
+  io.out(`${lines.join("\n")}\n`);
+  return EXIT_OK;
+}
+
+/** Runs the command line and returns the exit code. Output and errors are redacted. */
+export async function main(argv: readonly string[], hooks: CliHooks = {}): Promise<number> {
+  const env = hooks.env ?? process.env;
+  const raw = hooks.io ?? stdio;
+  const io: CliIo = {
+    out: (text) => raw.out(redact(text, env)),
+    err: (text) => raw.err(redact(text, env)),
+  };
+  const repoRoot = hooks.repoRoot ?? REPO_ROOT;
+  let command: Command;
+  try {
+    command = parseCommand(argv);
+    runsRootOf(command, repoRoot, env);
+  } catch (error) {
+    io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
+    return EXIT_ERROR;
+  }
+  try {
+    return command.name === "status"
+      ? status(command, env, repoRoot, io)
+      : await night(command, hooks, env, repoRoot, io);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    io.err(`sunset ${command.name}: ${message.split("\n", 1)[0] ?? ""}\n`);
+    return EXIT_ERROR;
+  }
+}
+
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await main(process.argv.slice(2));
+}

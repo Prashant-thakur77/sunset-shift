@@ -99,11 +99,14 @@ describe("harness input files", () => {
     const javaHome = await fakeJdk();
     const harness = jvmHarness(javaHome, CALL_LIMIT_MS);
     const side = { javaHome, classpath: ["/classes"] };
+    const isInput = (n: string) => n.startsWith("list-") || n.startsWith("calls-");
+    // An older SUNSET_HOME may already hold input files, so compare against the earlier listing.
+    const dir = await compileHarness(javaHome);
+    const before = new Set((await readdir(dir)).filter(isInput));
     await harness.list(side, ["p.A"]);
     await harness.call(side, [{ key: "a", id: "p.A#f(int)", args: ["1"] }]);
-    const dir = await compileHarness(javaHome);
-    const names = await readdir(dir);
-    expect(names.filter((n) => n.startsWith("list-") || n.startsWith("calls-"))).toEqual([]);
+    const after = await readdir(join(await compileHarness(javaHome)));
+    expect(after.filter((n) => isInput(n) && !before.has(n))).toEqual([]);
   });
 
   it("still returns every row when the harness directory is rebuilt between calls", async () => {

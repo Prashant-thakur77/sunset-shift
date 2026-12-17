@@ -88,6 +88,8 @@ export interface MergedFact extends ModuleId {
   pullRequest: Fact<string | null>;
   gate: Fact<string>;
   gitar: Fact<string>;
+  /** `passed`, `not_applicable` (no delegated worker patch), `failed`, `not_run` or `unknown`. */
+  releaseGate: Fact<string>;
   receipt: Fact<string | null>;
 }
 
@@ -358,6 +360,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
         pullRequest: { value: text(data, "pullRequest") ?? null, source: src },
         gate: { value: text(data, "gate") ?? "unknown", source: src },
         gitar: { value: text(data, "gitar") ?? "unknown", source: src },
+        releaseGate: { value: text(data, "releaseGate") ?? "unknown", source: src },
         receipt: {
           value: receipt,
           source: receipts.has(key) ? `${rel}/receipts.jsonl#${event.repo}/${event.module}` : src,

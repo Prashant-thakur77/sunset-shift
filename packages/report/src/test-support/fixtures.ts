@@ -74,9 +74,14 @@ export async function fullNight(night: Night): Promise<void> {
       pullRequest: "acme/shop#12",
       gate: "passed",
       gitar: "no findings",
+      releaseGate: "passed",
       receipt: "r-1",
     }),
-    event("module_merged", "acme/shop", "web", { pullRequest: "acme/shop#13", gate: "passed" }),
+    event("module_merged", "acme/shop", "web", {
+      pullRequest: "acme/shop#13",
+      gate: "passed",
+      releaseGate: "not_applicable",
+    }),
     event("module_refused", "acme/shop", "<b>legacy</b>", {
       reason: "assertion_removed",
       evidence: "FooTest.java:40 lost an assertEquals",

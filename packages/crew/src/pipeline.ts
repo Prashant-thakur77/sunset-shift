@@ -1,0 +1,763 @@
+/**
+ * The module pipeline: one module from its start to an end state (`merged`, `refused`, `parked` or
+ * `skipped`), always with a reason. Order: characterize, codemod, migrate, gatekeep, with triage
+ * after a refusal. Every agent is an injected function in {@link PipelineDeps}; the real one is the
+ * default, built from `deps.contexts`.
+ *
+ * No error ends a module without a state: a thrown error parks the module with `error: <first
+ * line, redacted>` and is never rethrown, so one module never stops another.
+ *
+ * Every step emits a `CrewEvent` (agent `pipeline` or the agent's own), the failure paths too. The
+ * end of a module is one event of the kinds the Clerk reads (`REPORT_EVENT_TYPES`).
+ */
+import type { Manifest } from "@sunset-shift/challenger";
+import {
+  type AutonomySettings,
+  approvalStorePath,
+  autonomySettings,
+  type Budget,
+  type CrewEvent,
+  effectKey,
+  type JsonObject,
+  listApprovals,
+  type NightlyConfig,
+  type Refusal,
+  redact,
+  requestApproval,
+  type Verdict,
+} from "@sunset-shift/core";
+import type { RepoText } from "@sunset-shift/tools";
+import {
+  type CharacterizeModule,
+  type CharacterizeRepo,
+  type CharacterizeResult,
+  type CharacterizerContext,
+  characterize,
+} from "./agents/characterizer.js";
+import { type CodemodContext, type CodemodResult, codemod } from "./agents/codemod.js";
+import {
+  type GatekeeperDeps,
+  type GatekeeperInput,
+  type GatekeeperReport,
+  gatekeep,
+  type PatchSource,
+} from "./agents/gatekeeper.js";
+import {
+  type AttemptEvidence,
+  type MigratorContext,
+  type MigratorModule,
+  type MigratorResult,
+  migrate,
+} from "./agents/migrator.js";
+import { type Decision, type Failure, type TriageContext, triage } from "./agents/triage.js";
+import { Autonomy } from "./learning/autonomy.js";
+import type { LessonMemory } from "./learning/memory.js";
+import type { RecipePack } from "./recipes/pack.js";
+
+export type Awaiting = "approval" | "merge" | "budget";
+export type ModuleEnd = "merged" | "refused" | "parked" | "skipped";
+
+export interface ModuleOutcome {
+  repo: string;
+  module: string;
+  state: ModuleEnd;
+  reason: string;
+  /** Whether the next night picks the module up again. */
+  carryOver: boolean;
+  /**
+   * Retries already made on later nights: 0 for a failure of the night the module first ran. The
+   * Dispatcher retires the module at `MAX_CARRY_NIGHTS`.
+   */
+  nightsCarried?: number;
+  /**
+   * Set by the Dispatcher when the module used up its nights: it is no longer planned. The record
+   * stays in the carry-over file so that it is not planned again later.
+   */
+  retired?: boolean;
+  /** What a parked module waits for. */
+  awaiting?: Awaiting;
+  pullRequest?: number;
+  mergeCommit?: string;
+  patchHash?: string;
+  /** Migrator attempts counted against the limit. */
+  attempts: number;
+  refusals: Refusal[];
+  /** Kept with a module that awaits approval, so the next night goes straight to the Gatekeeper. */
+  verdict?: Verdict;
+  environmentRetries: number;
+  /** Gatekeeper proof receipt of a merge. */
+  receipt?: string;
+  /** The Tirion subagent session that wrote the patch; kept so a later night's gate checks it. */
+  workerSessionId?: string;
+  /** The recipe pack and the base commit the module ran with; set by the night controller. */
+  pack?: string;
+  baseCommit?: string;
+  /** Which path wrote the patch; kept with a module carried over so the gate knows it later. */
+  patchSource?: PatchSource;
+}
+
+export interface ModuleInput {
+  epoch: string;
+  /** `owner/name`. */
+  repo: string;
+  /** Module id. */
+  module: string;
+  /** Path of the module from the repository root; `.` for the root. */
+  modulePath: string;
+  /** Checkout of the repository at `baseCommit`. */
+  repoPath: string;
+  baseCommit: string;
+  /** Worktree of the module, below SUNSET_HOME. */
+  dir: string;
+  pack: RecipePack;
+  /** Base branch of the pull request. */
+  base: string;
+  /** Branch the pull request is opened from. */
+  branch: string;
+  /** Kind of module (for example its packaging); autonomy is earned per pack step and kind. */
+  moduleType: string;
+  /** Frozen test paths, relative to the worktree; they reach the Migrator's frozen-path hook. */
+  frozenTests: readonly string[];
+  repoTexts?: readonly RepoText[];
+  goal?: string;
+  /** The module's outcome of an earlier night, when it was carried over. */
+  carried?: ModuleOutcome;
+}
+
+export const APPROVAL_ACTION = "merge";
+export type ApprovalState = "approved" | "denied" | "pending" | "none";
+
+/** The approval request key of a module's patch: restarts and later nights find the same request. */
+export function approvalKey(repo: string, module: string, patchHash: string): string {
+  return effectKey({ repo, module, patchHash, action: "approve_merge" });
+}
+
+/** The decision on the request with `key`: `none` when it was never filed or has expired. */
+export async function approvalState(storePath: string, key: string): Promise<ApprovalState> {
+  const mine = (await listApprovals(storePath, { toolName: APPROVAL_ACTION })).filter(
+    (record) => record.callId === key,
+  );
+  if (mine.some((record) => record.status === "approved")) return "approved";
+  if (mine.some((record) => record.status === "pending")) return "pending";
+  if (mine.some((record) => record.status === "rejected")) return "denied";
+  return "none";
+}
+
+/** Approvals as the pipeline and the Dispatcher use them; the default is the store under SUNSET_HOME. */
+export interface ApprovalPort {
+  state(key: string): Promise<ApprovalState>;
+  request(input: {
+    key: string;
+    epoch: string;
+    repo: string;
+    module: string;
+    reason: string;
+    patchHash: string;
+  }): Promise<void>;
+}
+
+export function storeApprovals(storePath: string = approvalStorePath()): ApprovalPort {
+  return {
+    state: (key) => approvalState(storePath, key),
+    request: async (input) => {
+      await requestApproval(storePath, {
+        key: input.key,
+        epoch: input.epoch,
+        agent: "controller",
+        repo: input.repo,
+        module: input.module,
+        action: APPROVAL_ACTION,
+        reason: input.reason,
+        arguments: { patchHash: input.patchHash },
+      });
+    },
+  };
+}
+
+/** What each real agent needs besides the module; `epoch` and `emit` come from the pipeline. */
+export interface AgentContexts {
+  characterizer: Omit<CharacterizerContext, "epoch" | "emit">;
+  codemod: Omit<CodemodContext, "epoch" | "emit" | "maxEnvironmentRetries">;
+  migrator: Omit<
+    MigratorContext,
+    "epoch" | "emit" | "maxAttemptsPerModule" | "maxEnvironmentRetries" | "lessons"
+  > &
+    Partial<Pick<MigratorContext, "lessons">>;
+  triage: Omit<TriageContext, "epoch" | "emit">;
+}
+
+export interface PipelineDeps {
+  nightly: Pick<
+    NightlyConfig,
+    "maxAttemptsPerModule" | "maxEnvironmentRetries" | "autonomyK" | "firstMergeNeedsApproval"
+  >;
+  /** Receives every event. */
+  emit: (event: CrewEvent) => void;
+  /** Asked before each step that spends on Tirion; anything but `ok` parks the module. */
+  budget?: Pick<Budget, "status">;
+  contexts?: Partial<AgentContexts>;
+  gatekeeper?: GatekeeperDeps;
+  /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
+  lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
+  autonomy?: Pick<Autonomy, "approval" | "recordPass" | "recordRefusal" | "recordMerge">;
+  approvals?: ApprovalPort;
+  now?: () => Date;
+  // The agents. Each one defaults to the real agent over `contexts`.
+  characterize?: (
+    repo: CharacterizeRepo,
+    module: CharacterizeModule,
+  ) => Promise<CharacterizeResult>;
+  codemod?: (input: Parameters<typeof codemod>[0]) => Promise<CodemodResult>;
+  migrate?: (input: MigratorModule) => Promise<MigratorResult>;
+  gatekeep?: (input: GatekeeperInput) => Promise<GatekeeperReport>;
+  triage?: (failure: Failure) => Promise<Decision>;
+}
+
+/** Triage rules whose refusal is never carried over: only a person can resolve it. */
+const NEEDS_PERSON_RULES: ReadonlySet<string> = new Set(["injection_hit", "permission_refused"]);
+
+/** Triage rules whose `park` is not a refusal of the module's work. */
+const PARK_RULES: ReadonlySet<string> = new Set([
+  "injection_hit",
+  "budget_refused",
+  "permission_refused",
+  "exit_75_retries_spent",
+  "environment_retries_spent",
+]);
+
+const REASON_LIMIT = 300;
+
+function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function missing(what: string): never {
+  throw new Error(`${what} is not configured`);
+}
+
+/** Moves one module from its start to an end state. Never throws. */
+export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise<ModuleOutcome> {
+  const { nightly } = deps;
+  const base = {
+    repo: input.repo,
+    module: input.module,
+    attempts: input.carried?.attempts ?? 0,
+    refusals: [] as Refusal[],
+    environmentRetries: input.carried?.environmentRetries ?? 0,
+  };
+  let patchHash = input.carried?.patchHash;
+  // Set only by a Migrator result; a codemod-only patch has no worker session.
+  let workerSessionId = input.carried?.workerSessionId;
+  // The path that wrote the patch, known from the path the module took; unknown is treated as `worker`.
+  let patchSource: PatchSource | undefined = input.carried?.patchSource;
+  let attempts = base.attempts;
+  let environmentRetries = base.environmentRetries;
+  let flakyReruns = 0;
+
+  const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
+    deps.emit({
+      ts: (deps.now?.() ?? new Date()).toISOString(),
+      epoch: input.epoch,
+      agent,
+      kind,
+      repo: input.repo,
+      module: input.module,
+      ...(data === undefined ? {} : { data }),
+    });
+  const emit = emitFor("pipeline");
+  const sink = (event: CrewEvent): void => deps.emit(event);
+
+  const autonomy =
+    deps.autonomy ??
+    new Autonomy({
+      ...(autonomySettings(nightly) satisfies AutonomySettings),
+      epoch: input.epoch,
+      emit: sink,
+    });
+  const approvals = deps.approvals ?? storeApprovals();
+
+  // Real agents over the contexts, unless a fake was injected.
+  const doCharacterize =
+    deps.characterize ??
+    ((repo: CharacterizeRepo, module: CharacterizeModule) =>
+      characterize(repo, module, {
+        ...(deps.contexts?.characterizer ?? missing("the characterizer context")),
+        epoch: input.epoch,
+        emit: sink,
+      }));
+  const doCodemod =
+    deps.codemod ??
+    ((i: Parameters<typeof codemod>[0]) =>
+      codemod(i, {
+        ...(deps.contexts?.codemod ?? missing("the codemod context")),
+        epoch: input.epoch,
+        emit: sink,
+        maxEnvironmentRetries: nightly.maxEnvironmentRetries,
+      }));
+  const doMigrate =
+    deps.migrate ??
+    ((i: MigratorModule) => {
+      const ctx = deps.contexts?.migrator ?? missing("the migrator context");
+      const lessons =
+        deps.lessons?.lessonSource({
+          epoch: input.epoch,
+          repo: input.repo,
+          module: input.module,
+        }) ??
+        ctx.lessons ??
+        (async () => []);
+      return migrate(i, {
+        ...ctx,
+        lessons,
+        epoch: input.epoch,
+        emit: sink,
+        maxAttemptsPerModule: nightly.maxAttemptsPerModule,
+        maxEnvironmentRetries: nightly.maxEnvironmentRetries,
+      });
+    });
+  const doGatekeep =
+    deps.gatekeep ??
+    ((i: GatekeeperInput) => gatekeep(deps.gatekeeper ?? missing("the gatekeeper"), i));
+  const doTriage =
+    deps.triage ??
+    ((f: Failure) =>
+      triage(f, {
+        ...(deps.contexts?.triage ?? {}),
+        epoch: input.epoch,
+        emit: sink,
+      }));
+
+  /** Ends the module: one event of a kind the Clerk reads, then the outcome. */
+  const finish = (
+    state: ModuleEnd,
+    reason: string,
+    extra: Partial<ModuleOutcome> & {
+      gate?: string;
+      gitar?: string;
+      releaseGate?: string;
+      keepNight?: boolean;
+    } = {},
+  ): ModuleOutcome => {
+    const { gate, gitar, releaseGate, keepNight, ...rest } = extra;
+    // Every parked or refused module is tried again on a later night, unless `carryOver: false`.
+    const carryOver = rest.carryOver ?? (state === "parked" || state === "refused");
+    // A night is used up by a try. Waiting for a decision or for the budget is not a try.
+    const prior = input.carried?.nightsCarried ?? 0;
+    const waiting = keepNight === true || rest.awaiting === "budget";
+    const nightsCarried = input.carried === undefined ? 0 : waiting ? prior : prior + 1;
+    const outcome: ModuleOutcome = {
+      ...base,
+      attempts,
+      environmentRetries,
+      ...(patchHash === undefined ? {} : { patchHash }),
+      ...(workerSessionId === undefined ? {} : { workerSessionId }),
+      ...(patchSource === undefined ? {} : { patchSource }),
+      state,
+      reason,
+      ...rest,
+      carryOver,
+      nightsCarried,
+    };
+    const data: JsonObject = { reason };
+    if (state === "merged") {
+      if (outcome.pullRequest !== undefined) data.pullRequest = String(outcome.pullRequest);
+      data.gate = gate ?? "unknown";
+      data.gitar = gitar ?? "unknown";
+      data.releaseGate = releaseGate ?? "unknown";
+      if (outcome.receipt !== undefined) data.receipt = outcome.receipt;
+      if (outcome.mergeCommit !== undefined) data.mergeCommit = outcome.mergeCommit;
+    } else if (state === "refused") {
+      // The Clerk shows the refusal reasons; the outcome keeps the full reason text.
+      if (outcome.refusals.length > 0) {
+        data.reason = [...new Set(outcome.refusals.map((r) => r.reason))].join(", ");
+        data.detail = reason;
+      }
+      data.evidence = outcome.refusals.map((r) => `${r.reason}: ${r.evidence}`).join("; ");
+    } else if (state === "parked") {
+      if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
+      data.carryOver = outcome.carryOver;
+    }
+    data.attempts = outcome.attempts;
+    emit(`module_${state}`, data);
+    return outcome;
+  };
+
+  const park = (
+    reason: string,
+    extra: Partial<ModuleOutcome> & { keepNight?: boolean } = {},
+  ): ModuleOutcome => finish("parked", reason, extra);
+
+  const parkForBudget = (reason: string): ModuleOutcome =>
+    park(reason, { awaiting: "budget", carryOver: true });
+
+  /** The budget's answer before a step that spends: `undefined` when the step may run. */
+  const budgetStop = (step: string): ModuleOutcome | undefined => {
+    if (deps.budget === undefined) return undefined;
+    const status = deps.budget.status();
+    emit("budget_checked", { step, level: status.level, spentUsd: status.spentUsd });
+    return status.level === "ok"
+      ? undefined
+      : parkForBudget(`budget: ${status.level} before ${step}`);
+  };
+
+  const step = (name: string, data?: JsonObject): void => emit(`step_${name}`, data);
+
+  const parkForApproval = async (why: string, verdict: Verdict): Promise<ModuleOutcome> => {
+    const hash = patchHash ?? "";
+    const key = approvalKey(input.repo, input.module, hash);
+    await approvals.request({
+      key,
+      epoch: input.epoch,
+      repo: input.repo,
+      module: input.module,
+      reason: why,
+      patchHash: hash,
+    });
+    emit("approval_requested", { key, reason: why, patchHash: hash });
+    return park(`approval: ${why}`, {
+      awaiting: "approval",
+      carryOver: true,
+      verdict,
+      keepNight: true,
+    });
+  };
+
+  const lessonsMerged = async (): Promise<void> => {
+    try {
+      await deps.lessons?.recordMerged(input.repo, input.module);
+    } catch (error) {
+      emit("lessons_failed", { reason: redact(firstLine(describe(error))) });
+    }
+  };
+  const lessonsRefused = async (): Promise<void> => {
+    try {
+      await deps.lessons?.recordRefused(input.repo, input.module, input.epoch);
+    } catch (error) {
+      emit("lessons_failed", { reason: redact(firstLine(describe(error))) });
+    }
+  };
+
+  // Module state kept for sending a module back to the Migrator.
+  let manifest: Manifest | undefined;
+  let residue: CodemodResult["residue"] | undefined;
+  let round = 0;
+
+  const stepKey = { pack: input.pack.name, step: "merge", moduleType: input.moduleType };
+  const maxLoops = nightly.maxAttemptsPerModule + nightly.maxEnvironmentRetries + 3;
+
+  /** Gatekeeper, then triage after a refusal, until the module ends. */
+  const gate = async (): Promise<ModuleOutcome> => {
+    for (let loop = 0; loop < maxLoops; loop++) {
+      step("started", { step: "gatekeep", loop });
+      const hash = patchHash ?? "";
+      const report = await doGatekeep({
+        repo: input.repo,
+        module: input.module,
+        patchHash: hash,
+        branch: input.branch,
+        base: input.base,
+        title: `Migrate ${input.module} with ${input.pack.name}`,
+        body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
+        ...(input.pack.challengeMode === undefined
+          ? {}
+          : { challengeMode: input.pack.challengeMode }),
+        patchSource: patchSource ?? "worker",
+        ...(workerSessionId === undefined ? {} : { workerSessionId }),
+      });
+      for (const item of report.notRun) {
+        emit("check_not_run", { name: item.name, detail: item.reason });
+      }
+      step("finished", { step: "gatekeep", state: report.state });
+      if (report.state === "merged") {
+        autonomy.recordMerge(input.repo);
+        autonomy.recordPass(stepKey);
+        await lessonsMerged();
+        const status = (name: string): string =>
+          report.checks.find((c) => c.name === name)?.status ?? "not_run";
+        return finish("merged", "merged after every check passed", {
+          pullRequest: report.prNumber,
+          mergeCommit: report.mergeCommit,
+          receipt: report.receiptHash,
+          gate: status("sonar"),
+          gitar: status("gitar"),
+          releaseGate: status("release_gate"),
+        });
+      }
+      if (report.state === "parked") {
+        return park(report.reason, {
+          pullRequest: report.prNumber,
+          awaiting: "merge",
+          carryOver: true,
+        });
+      }
+
+      // Refused.
+      const refusals = report.refusals;
+      autonomy.recordRefusal(stepKey);
+      await lessonsRefused();
+      const reasons = refusals.map((r) => r.reason);
+      const decision = await doTriage({
+        repo: input.repo,
+        module: input.module,
+        attempt: attempts,
+        summary: refusals.map((r) => `${r.reason}: ${r.evidence}`).join("\n"),
+        sonarGateFailed: reasons.includes("sonar_gate_failed"),
+        gitarBlocking: reasons.includes("gitar_blocking"),
+        findings: refusals.map((r) => r.evidence),
+        flakyReruns,
+        environmentRetries,
+        maxEnvironmentRetries: nightly.maxEnvironmentRetries,
+      });
+      emit("triage_followed", { action: decision.action, rule: decision.rule });
+      const refused = (reason: string): ModuleOutcome =>
+        finish("refused", reason, { refusals, pullRequest: report.prNumber });
+      switch (decision.action) {
+        case "reprompt": {
+          if (attempts >= nightly.maxAttemptsPerModule) {
+            return refused(
+              `attempt_limit: ${attempts} of ${nightly.maxAttemptsPerModule} attempts made`,
+            );
+          }
+          if (manifest === undefined || residue === undefined) {
+            return park("cannot send back to the Migrator: the module was not migrated tonight", {
+              refusals,
+              pullRequest: report.prNumber,
+            });
+          }
+          round++;
+          const evidence: AttemptEvidence[] = refusals.map((r) => ({
+            attempt: attempts,
+            kind: "refused",
+            reason: r.reason,
+            evidence: r.evidence,
+            ...(r.file === undefined ? {} : { file: r.file }),
+            ...(r.line === undefined ? {} : { line: r.line }),
+          }));
+          const sent = await migrateLoop({
+            round,
+            attempts,
+            patchHash: hash,
+            evidence,
+          });
+          if ("end" in sent) return sent.end;
+          break;
+        }
+        case "rerun_flaky":
+          if (flakyReruns >= 1) return refused("flaky_rerun_spent: the flaky rerun failed again");
+          flakyReruns++;
+          emit("flaky_rerun", { flakyReruns });
+          break;
+        case "retry":
+          if (environmentRetries >= nightly.maxEnvironmentRetries) {
+            return park("environment: retries are spent", { refusals });
+          }
+          environmentRetries++;
+          break;
+        default:
+          if (PARK_RULES.has(decision.rule)) {
+            return park(`${decision.rule}: ${decision.reason}`, {
+              refusals,
+              pullRequest: report.prNumber,
+              ...(decision.rule === "budget_refused"
+                ? { awaiting: "budget" as const, carryOver: true }
+                : {}),
+              // Injection and permission refusals need a person.
+              ...(NEEDS_PERSON_RULES.has(decision.rule) ? { carryOver: false } : {}),
+            });
+          }
+          return refused(`${decision.rule}: ${decision.reason}`);
+      }
+    }
+    return park(`gatekeeper loop limit: ${maxLoops} rounds`);
+  };
+
+  /** The merge step: autonomy first, unless a person already approved this patch. */
+  const mergeStep = async (verdict: Verdict, approved: boolean): Promise<ModuleOutcome> => {
+    if (!approved) {
+      const decision = autonomy.approval(stepKey, input.repo);
+      if (decision.needed) {
+        return parkForApproval(`merge needs a person (${decision.reason})`, verdict);
+      }
+    }
+    return gate();
+  };
+
+  /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */
+  const migrateLoop = async (
+    retryFrom?: MigratorModule["retryFrom"],
+  ): Promise<{ verdict: Verdict } | { end: ModuleOutcome }> => {
+    if (manifest === undefined || residue === undefined) missing("the module's manifest");
+    for (let i = 0; i <= nightly.maxEnvironmentRetries + nightly.maxAttemptsPerModule; i++) {
+      const stop = budgetStop("migrate");
+      if (stop !== undefined) return { end: stop };
+      step("started", { step: "migrate", run: i });
+      const result = await doMigrate({
+        repo: input.repo,
+        module: input.module,
+        dir: input.dir,
+        goal:
+          input.goal ??
+          `Make the module build and pass its tests with the ${input.pack.name} pack.`,
+        pack: input.pack,
+        residue,
+        frozenTests: input.frozenTests,
+        manifest,
+        repoTexts: input.repoTexts ?? [],
+        ...(retryFrom === undefined ? {} : { retryFrom }),
+      });
+      attempts = result.attempts;
+      environmentRetries = Math.max(environmentRetries, result.environmentRetries);
+      if (result.patchHash !== undefined) patchHash = result.patchHash;
+      workerSessionId = result.workerSessionId;
+      patchSource = "worker";
+      step("finished", { step: "migrate", state: result.state, attempts });
+      if (result.state === "passed") {
+        if (result.verdict === undefined) {
+          return { end: park("the Migrator passed the module without a verdict") };
+        }
+        return { verdict: result.verdict };
+      }
+      if (result.state === "parked") {
+        // An injection found in the repository's text needs a person, not another night.
+        const injected =
+          result.injection !== undefined || result.reason.startsWith("prompt_injection");
+        return { end: park(result.reason, injected ? { carryOver: false } : {}) };
+      }
+      // retry
+      if (/budget_refused/.test(result.reason)) {
+        return { end: parkForBudget(`budget: ${firstLine(result.reason)}`) };
+      }
+      if (environmentRetries > nightly.maxEnvironmentRetries) {
+        return {
+          end: park(
+            `environment: ${environmentRetries} retries, more than ${nightly.maxEnvironmentRetries}`,
+          ),
+        };
+      }
+    }
+    return { end: park("migrator retry limit reached") };
+  };
+
+  const run = async (): Promise<ModuleOutcome> => {
+    emit("module_started", { pack: input.pack.name, carried: input.carried !== undefined });
+
+    // A module carried over while it waited for a person goes on from that decision.
+    const carried = input.carried;
+    if (
+      carried?.awaiting === "approval" &&
+      carried.verdict !== undefined &&
+      patchHash !== undefined
+    ) {
+      const state = await approvals.state(approvalKey(input.repo, input.module, patchHash));
+      emit("approval_checked", { state });
+      if (state === "approved") return mergeStep(carried.verdict, true);
+      if (state === "denied") {
+        return finish("refused", "approval_denied: a person refused the merge", {
+          refusals: carried.refusals,
+          // The person decided: there is nothing to try again.
+          carryOver: false,
+        });
+      }
+      if (state === "pending") {
+        return park(carried.reason, {
+          awaiting: "approval",
+          carryOver: true,
+          verdict: carried.verdict,
+          keepNight: true,
+        });
+      }
+      return parkForApproval("approval was not on file", carried.verdict);
+    }
+
+    // 1. characterize
+    const stopBefore = budgetStop("characterize");
+    if (stopBefore !== undefined) return stopBefore;
+    step("started", { step: "characterize" });
+    const captured = await doCharacterize(
+      { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
+      { id: input.module, path: input.modulePath },
+    );
+    step("finished", { step: "characterize", state: captured.state });
+    if (captured.state === "skipped") return finish("skipped", captured.reason);
+    if (captured.state === "awaiting_merge") {
+      return park(`awaiting merge of test pull request ${captured.pullRequest}`, {
+        awaiting: "merge",
+        carryOver: true,
+      });
+    }
+    if (captured.state === "stopped") {
+      const budget = /budget/i.test(`${captured.kind} ${captured.reason}`);
+      return park(
+        `${captured.kind}: ${captured.reason}`,
+        budget ? { awaiting: "budget", carryOver: true } : {},
+      );
+    }
+    manifest = captured.manifest as unknown as Manifest;
+
+    // 2. codemod
+    let result: CodemodResult | undefined;
+    for (let i = 0; i <= nightly.maxEnvironmentRetries; i++) {
+      step("started", { step: "codemod", run: i });
+      result = await doCodemod({
+        repo: input.repo,
+        module: input.module,
+        dir: input.dir,
+        pack: input.pack,
+        manifest,
+        environmentRetries,
+      });
+      environmentRetries = result.environmentRetries;
+      patchHash = result.patchHash;
+      step("finished", { step: "codemod", state: result.state });
+      if (result.state !== "retry") break;
+    }
+    if (result === undefined || result.state === "retry") {
+      return park(`environment: codemod still failing after ${environmentRetries} retries`);
+    }
+    residue = result.residue;
+    switch (result.state) {
+      case "parked":
+        return park(result.reason);
+      case "awaiting_approval":
+        patchSource = "codemod";
+        if (result.verdict === undefined) return park("awaiting approval without a verdict");
+        return parkForApproval(result.reason, result.verdict);
+      case "codemod-only":
+        patchSource = "codemod";
+        if (result.verdict?.ok !== true) {
+          return park(`codemod-only without an ok verdict: ${result.reason}`);
+        }
+        return mergeStep(result.verdict, false);
+      default: {
+        // 3. migrate
+        const migrated = await migrateLoop();
+        if ("end" in migrated) return migrated.end;
+        return mergeStep(migrated.verdict, false);
+      }
+    }
+  };
+
+  try {
+    return await run();
+  } catch (error) {
+    const reason = `error: ${redact(firstLine(describe(error))).slice(0, REASON_LIMIT)}`;
+    try {
+      emit("module_error", { reason });
+      return park(reason);
+    } catch {
+      // The sink itself failed; the module still ends parked.
+      return {
+        ...base,
+        attempts,
+        environmentRetries,
+        state: "parked",
+        reason,
+        carryOver: true,
+      };
+    }
+  }
+}

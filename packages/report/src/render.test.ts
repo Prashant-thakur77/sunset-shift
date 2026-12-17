@@ -87,6 +87,20 @@ describe("the report", () => {
     expect(text).toContain("Nothing was merged.");
   });
 
+  it("shows a release gate that did not apply as such, never as passed", async () => {
+    const facts = await factsOf(true);
+    const gates = Object.fromEntries(
+      facts.merged.map((m) => [m.module.value, m.releaseGate.value]),
+    );
+    expect(gates).toEqual({ core: "passed", web: "not_applicable" });
+    const { text } = renderAll(facts, templateSummary(facts));
+    const web = text.split("\n").find((l) => l.includes("acme/shop/web:")) ?? "";
+    expect(web).toContain("release gate not applicable");
+    expect(web).not.toContain("release gate passed");
+    const core = text.split("\n").find((l) => l.includes("acme/shop/core:")) ?? "";
+    expect(core).toContain("release gate passed");
+  });
+
   it("shows text from a repository as text", async () => {
     const facts = await factsOf(true);
     const { html, text } = renderAll(facts, templateSummary(facts));
