@@ -9,6 +9,7 @@ export const CONFIG_FILES = {
   roster: "roster.yml",
   nightly: "nightly.json",
   gates: "gates.json",
+  approvers: "approvers.json",
 } as const;
 
 export interface ConfigIssue {
@@ -102,7 +103,42 @@ const nightlySchema = z.strictObject({
   firstMergeNeedsApproval: z.boolean().optional(),
   /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
   minLineCoverage: z.number().min(0).max(1).default(0.4),
+  /** Port of the Night Control dashboard (task 019), linked from approval messages. Default 4180. */
+  dashboardPort: z.number().int().min(1).max(65535).optional(),
 });
+
+export const DEFAULT_DASHBOARD_PORT = 4180;
+
+/** The ids that may press Approve or Reject in chat. Empty by default: nobody may. */
+const approversSchema = z.strictObject({
+  slack: z.array(z.string().min(1)).default([]),
+  discord: z.array(z.string().min(1)).default([]),
+});
+
+export type ApproversConfig = z.infer<typeof approversSchema>;
+
+export const DEFAULT_APPROVERS: ApproversConfig = { slack: [], discord: [] };
+
+/** Parses `approvers.json`. */
+export function parseApprovers(
+  text: string,
+  file: string = CONFIG_FILES.approvers,
+): ApproversConfig {
+  return validate(approversSchema, parseJson(text, file), file);
+}
+
+/** Loads `<dir>/approvers.json`; an absent file gives {@link DEFAULT_APPROVERS}. */
+export async function loadApprovers(dir: string): Promise<ApproversConfig> {
+  const path = join(dir, CONFIG_FILES.approvers);
+  let text: string;
+  try {
+    text = await readFile(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return DEFAULT_APPROVERS;
+    throw new ConfigError(path, [{ field: "(file)", message: "cannot be read" }]);
+  }
+  return parseApprovers(text, path);
+}
 
 export const GATE_CHECKS = ["challenger", "sonar", "gitar", "release_gate", "vortex"] as const;
 export type GateCheckName = (typeof GATE_CHECKS)[number];
