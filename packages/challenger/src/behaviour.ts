@@ -55,7 +55,7 @@ export interface BehaviourOptions {
   runner?: MavenRunner;
   /** Harness runner; default the real JVM harness compiled on the old JDK. */
   harness?: HarnessRunner;
-  emit?: EventSink;
+  emit: EventSink;
 }
 
 const message = (error: unknown): string =>
@@ -100,7 +100,7 @@ export async function captureBehaviour(
   moduleDir: string,
   options: BehaviourOptions & { javaHome: string; seed?: number; suiteGreen: boolean },
 ): Promise<BehaviourBaseline> {
-  const emit = options.emit ?? (() => {});
+  const { emit } = options;
   const seed = options.seed ?? DEFAULT_SEED;
   const sources = await fileHashes(join(moduleDir, "src", "main", "java"));
   emit("behaviour_capture_started", { seed });
@@ -196,7 +196,7 @@ export async function challengeBehaviour(
   worktree: string,
   options: ChallengeBehaviourOptions,
 ): Promise<{ checks: Check[]; refusals: Refusal[] }> {
-  const emit = options.emit ?? (() => {});
+  const { emit } = options;
   if (baseline === undefined) {
     emit("behaviour_not_run", { reason: "no baseline" });
     return { checks: notRun("the manifest has no behaviour baseline"), refusals: [] };

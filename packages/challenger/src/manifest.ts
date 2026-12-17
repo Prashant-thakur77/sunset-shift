@@ -46,7 +46,7 @@ export interface CaptureOptions {
   runner?: MavenRunner;
   /** `false` skips the behaviour baseline; default records it with `DEFAULT_SEED`. */
   behaviour?: false | { seed?: number; harness?: HarnessRunner };
-  emit?: EventSink;
+  emit: EventSink;
 }
 
 export function canonicalJson(value: unknown): string {
@@ -80,7 +80,7 @@ export async function captureManifest(
   moduleDir: string,
   options: CaptureOptions,
 ): Promise<Manifest> {
-  const emit = options.emit ?? (() => {});
+  const { emit } = options;
   emit("capture_started", {});
   try {
     return await capture(moduleDir, options, emit);

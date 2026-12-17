@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { challenge } from "./challenge.js";
 import { captureManifest, loadManifest, lockManifest, type Manifest } from "./manifest.js";
 import { runMaven } from "./maven.js";
+import { recordingSink } from "./recording-sink.js";
 import { applyPatch, copyFixture, patchCases, scratch } from "./test-support/fixture.js";
 
 const env = (name: string): string => {
@@ -15,7 +16,8 @@ const env = (name: string): string => {
   if (!value) throw new Error(`${name} is not set`);
   return value;
 };
-const maven = { localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
+const { emit } = recordingSink();
+const maven = { emit, localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
 const reasons = (v: Verdict): string[] =>
   v.ok ? [] : [...new Set(v.refusals.map((r) => r.reason))].sort(compareCodeUnits);
 

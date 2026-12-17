@@ -9,6 +9,7 @@ import { compareGolden, recordGolden } from "./golden.js";
 import { guardFailure, jdkMajor, outcomeText, securityManagerFlags } from "./jvm.js";
 import { captureManifest } from "./manifest.js";
 import { comparePit, parseMutations, pitJars, runPit } from "./pit.js";
+import { recordingSink } from "./recording-sink.js";
 import { scratch } from "./test-support/fixture.js";
 import {
   classFile,
@@ -314,7 +315,7 @@ describe("behaviour checks end to end with a fake JVM", () => {
 
   it("is not run without a baseline, a work copy or intact old classes", async () => {
     const dir = await moduleDir("none");
-    const opts = { javaHome: "/jdk17", oldJavaHome: "/jdk8", runner: classpathRunner };
+    const opts = { emit, javaHome: "/jdk17", oldJavaHome: "/jdk8", runner: classpathRunner };
     expect(
       (await challengeBehaviour(undefined, dir, opts)).checks.every((c) => c.status === "not_run"),
     ).toBe(true);
@@ -442,6 +443,8 @@ describe("PIT", () => {
     );
   });
 });
+
+const { emit } = recordingSink();
 
 describe("captureManifest", () => {
   it("adds the redacted end of Maven's output when no test ran", async () => {

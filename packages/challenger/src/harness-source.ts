@@ -150,7 +150,8 @@ public final class SunsetHarness {
         continue;
       }
       final String[] result = new String[1];
-      Thread t = new Thread(new Runnable() {
+      final CallGroup group = new CallGroup();
+      Thread t = new Thread(group, new Runnable() {
         public void run() {
           result[0] = invoke(key, m, args);
         }
@@ -163,7 +164,7 @@ public final class SunsetHarness {
         OUT.flush();
         Runtime.getRuntime().halt(3);
       }
-      String refused = Guard.REFUSED.getAndSet(null);
+      String refused = group.refused.get();
       OUT.println(refused == null ? result[0] : "{\"k\":" + quote(key) + ",\"refused\":" + quote(refused) + "}");
     }
   }
@@ -344,8 +345,6 @@ public final class SunsetHarness {
    * noted, so a target that catches the SecurityException is still marked.
    */
   static final class Guard extends SecurityManager {
-    static final java.util.concurrent.atomic.AtomicReference<String> REFUSED =
-        new java.util.concurrent.atomic.AtomicReference<String>();
     final Thread harness = Thread.currentThread();
     final List<String> readable = new ArrayList<String>();
 
@@ -362,7 +361,6 @@ public final class SunsetHarness {
         // Load what a decision needs before the guard is in place.
         g.refusal(new FilePermission("/", "read"));
         g.refusal(new java.net.SocketPermission("localhost", "connect"));
-        REFUSED.set(null);
         System.setSecurityManager(g);
         return System.getSecurityManager() == g ? null : "the security manager did not stay installed";
       } catch (Throwable t) {
@@ -404,13 +402,28 @@ public final class SunsetHarness {
       if (Thread.currentThread() == harness) return;
       String refused = refusal(p);
       if (refused == null) return;
-      REFUSED.compareAndSet(null, refused);
+      for (ThreadGroup g = Thread.currentThread().getThreadGroup(); g != null; g = g.getParent()) {
+        if (g instanceof CallGroup) {
+          ((CallGroup) g).refused.compareAndSet(null, refused);
+          break;
+        }
+      }
       throw new SecurityException("refused by the check harness: " + refused);
     }
 
     @Override
     public void checkPermission(java.security.Permission p, Object context) {
       checkPermission(p);
+    }
+  }
+
+  /** One thread group per call; it holds the refusals of the call's threads and their children. */
+  static final class CallGroup extends ThreadGroup {
+    final java.util.concurrent.atomic.AtomicReference<String> refused =
+        new java.util.concurrent.atomic.AtomicReference<String>();
+
+    CallGroup() {
+      super("sunset-call-group");
     }
   }
 

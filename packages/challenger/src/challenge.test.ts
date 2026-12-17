@@ -4,6 +4,7 @@ import { compareCodeUnits, type Verdict } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { challenge, evaluate, javaHomeFor } from "./challenge.js";
 import { captureManifest, type Manifest } from "./manifest.js";
+import { recordingSink } from "./recording-sink.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 import {
   applyPatch,
@@ -15,6 +16,8 @@ import {
 } from "./test-support/fixture.js";
 
 let baseline: TestResults;
+const { emit } = recordingSink();
+
 let manifest: Manifest;
 
 const reasons = (v: Verdict): string[] =>
@@ -46,6 +49,7 @@ beforeAll(async () => {
   baseline = readSurefireReports(await recordedXml());
   const dir = await copyFixture("baseline");
   manifest = await captureManifest(dir, {
+    emit,
     javaHome: "/jdk8",
     targetClassVersion: 61,
     runner: fakeRunner(52, baseline),
@@ -79,6 +83,7 @@ describe("challenge with recorded Surefire XML", () => {
       await applyPatch(dir, name);
       const major = name === "class-version-52" ? 52 : 61;
       const verdict = await challenge(manifest, dir, {
+        emit,
         javaHome: "/jdk17",
         runner: fakeRunner(major, afterResults(name)),
       });
@@ -96,6 +101,7 @@ describe("challenge with recorded Surefire XML", () => {
     const dir = await copyFixture("line");
     await applyPatch(dir, "method-removed");
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, afterResults("method-removed")),
     });
@@ -113,6 +119,7 @@ describe("challenge with recorded Surefire XML", () => {
     const path = join(dir, "src/test/java/com/example/calc/CalculatorTest.java");
     await writeFile(path, `${await readFile(path, "utf8")}\nclass Broken {`);
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, baseline),
     });
@@ -126,7 +133,11 @@ describe("challenge with recorded Surefire XML", () => {
     await rm(join(dir, "src/test/java/com/example/calc/LegacyCalculatorTest.java"));
     const r = clone(baseline);
     for (const k of Object.keys(r)) if (k.includes("Legacy")) delete r[k];
-    const v = await challenge(manifest, dir, { javaHome: "/jdk17", runner: fakeRunner(61, r) });
+    const v = await challenge(manifest, dir, {
+      emit,
+      javaHome: "/jdk17",
+      runner: fakeRunner(61, r),
+    });
     expect(reasons(v)).toEqual(["test_file_changed", "test_method_removed"]);
   });
 
@@ -148,6 +159,7 @@ describe("challenge with recorded Surefire XML", () => {
       settings: { ...manifest.settings, modules: ["core"] },
     };
     const v = await challenge(withModule, dir, {
+      emit,
       javaHome: "/jdk17",
       runner: fakeRunner(61, baseline),
     });
@@ -174,7 +186,7 @@ const SUREFIRE = "<version>3.7.0</version>";
 
 describe("review findings", () => {
   const run = (m: Manifest, dir: string) =>
-    challenge(m, dir, { javaHome: "/jdk17", runner: fakeRunner(61, baseline) });
+    challenge(m, dir, { emit, javaHome: "/jdk17", runner: fakeRunner(61, baseline) });
   const evidence = (v: Verdict): string =>
     v.ok ? "" : v.refusals.map((r) => r.evidence).join("\n");
 
@@ -201,6 +213,7 @@ describe("review findings", () => {
     await editPom(before, "<properties>", flags);
     await editPom(before, "</build>", profile);
     const m = await captureManifest(before, {
+      emit,
       javaHome: "/jdk8",
       targetClassVersion: 61,
       runner: fakeRunner(52, baseline),
@@ -246,6 +259,7 @@ describe("review findings", () => {
     await mkdir(join(before, "src/main/resources/data"), { recursive: true });
     await writeFile(join(before, "src/main/resources/data/Old.class"), classBytes(50));
     const m = await captureManifest(before, {
+      emit,
       javaHome: "/jdk8",
       targetClassVersion: 61,
       runner: fakeRunner(52, baseline),
@@ -339,6 +353,7 @@ describe("evaluate", () => {
   it("turns a runner error into build_failed", async () => {
     const dir = await copyFixture("throws");
     const v = await challenge(manifest, dir, {
+      emit,
       javaHome: "/x",
       runner: () => Promise.reject(new Error("no mvn")),
     });

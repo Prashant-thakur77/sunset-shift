@@ -48,7 +48,7 @@ export interface ChallengeOptions {
   harness?: HarnessRunner;
   /** A model may propose fuzz inputs; it never decides a result. */
   proposeInputs?: ProposeInputs;
-  emit?: EventSink;
+  emit: EventSink;
 }
 
 const JAVA_HOME_VARIABLE: Readonly<Record<number, string>> = {
@@ -376,9 +376,9 @@ export function evaluate(
 export async function challenge(
   manifest: Manifest,
   worktree: string,
-  options: ChallengeOptions = {},
+  options: ChallengeOptions,
 ): Promise<Verdict> {
-  const emit = options.emit ?? (() => {});
+  const { emit } = options;
   emit("challenge_started", {});
   const inventory = await buildInventory(worktree);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>

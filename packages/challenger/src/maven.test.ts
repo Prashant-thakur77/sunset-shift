@@ -7,6 +7,7 @@ import { readBuildSettings } from "./build-settings.js";
 import { scanClassVersions } from "./class-version.js";
 import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
 import { runMaven } from "./maven.js";
+import { recordingSink } from "./recording-sink.js";
 import { readSurefireReports } from "./surefire.js";
 import {
   classBytes,
@@ -15,6 +16,8 @@ import {
   recordedXml,
   scratch,
 } from "./test-support/fixture.js";
+
+const { emit } = recordingSink();
 
 /** A stand-in `mvn` that writes the recorded reports, then exits or hangs as its arguments say. */
 async function fakeMvn(dir: string): Promise<string> {
@@ -161,6 +164,7 @@ describe("manifest", () => {
     const dir = await copyFixture("lock");
     const results = readSurefireReports(await recordedXml());
     const manifest = await captureManifest(dir, {
+      emit,
       javaHome: "/j",
       targetClassVersion: 61,
       runner: fakeRunner(52, results),
@@ -183,7 +187,7 @@ describe("manifest", () => {
 
   it("refuses to capture what cannot be trusted", async () => {
     const results = readSurefireReports(await recordedXml());
-    const opts = { javaHome: "/j", targetClassVersion: 61 };
+    const opts = { emit, javaHome: "/j", targetClassVersion: 61 };
     const dir = await copyFixture("capture");
     await expect(captureManifest(dir, { ...opts, runner: fakeRunner(52, {}) })).rejects.toThrow(
       "no test ran",

@@ -37,6 +37,34 @@ public class Hidden {
 `,
 };
 
+SOURCES["Leak.java"] = `package demo;
+public class Leak {
+  static final java.util.concurrent.CountDownLatch GO = new java.util.concurrent.CountDownLatch(1);
+  static final java.util.concurrent.CountDownLatch DONE = new java.util.concurrent.CountDownLatch(1);
+  public static String start(final String path) {
+    Thread t = new Thread(new Runnable() {
+      public void run() {
+        try {
+          GO.await();
+          new java.io.FileWriter(path).close();
+        } catch (Throwable e) {
+          // the refusal is what the test looks for
+        } finally {
+          DONE.countDown();
+        }
+      }
+    });
+    t.setDaemon(true);
+    t.start();
+    return "started";
+  }
+  public static String finish() throws Exception {
+    GO.countDown();
+    return DONE.await(30, java.util.concurrent.TimeUnit.SECONDS) ? "finished" : "stuck";
+  }
+}
+`;
+
 const env = (name: string): string => {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -77,6 +105,38 @@ describe("harness security manager", () => {
       expect(by.get("exit")?.refused).toBe("java.lang.RuntimePermission exitVM.7");
       expect(by.get("twice")?.r).toBe("Integer:4");
       expect(by.get("methods")?.r).toBe("Integer:1");
+      const exists = await stat(target).then(
+        () => true,
+        () => false,
+      );
+      expect(exists).toBe(false);
+    });
+
+    it(`blames a refusal by a thread left over from an earlier call on no later call on ${jdk}`, async () => {
+      const old = env("JAVA8_HOME");
+      const javaHome = env(jdk);
+      const dir = join(await scratch(`guard-leak-${jdk}`), "target module");
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      await mkdir(src, { recursive: true });
+      await mkdir(classes, { recursive: true });
+      const files = Object.keys(SOURCES).map((f) => join(src, f));
+      for (const [name, text] of Object.entries(SOURCES)) await writeFile(join(src, name), text);
+      // Four small classes: 2 minutes and 1 MiB of compiler output are ample.
+      await run(join(old, "bin", "javac"), ["-d", classes, ...files], {
+        timeout: 120_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const target = join(dir, "leaked.txt");
+      // The second call releases the leftover thread and waits until it has been refused.
+      const result = await jvmHarness(old).call({ javaHome, classpath: [classes] }, [
+        { key: "start", id: "demo.Leak#start(java.lang.String)", args: [target] },
+        { key: "finish", id: "demo.Leak#finish()", args: [] },
+      ]);
+      const by = new Map(result.rows.map((o) => [o.k, o]));
+      expect(by.get("start")?.r).toBe('"started"');
+      expect(by.get("finish")?.refused).toBeUndefined();
+      expect(by.get("finish")?.r).toBe('"finished"');
       const exists = await stat(target).then(
         () => true,
         () => false,
