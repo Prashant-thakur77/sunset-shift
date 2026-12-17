@@ -79,6 +79,8 @@ export interface TirionTask {
   maxUsd: number;
   /** Tirion's `--config-set`, which picks the model. */
   configSet?: string;
+  /** A hooks document for this launch (`--hooks-config`), such as the frozen-path guard. */
+  hooksConfig?: string;
 }
 
 /** Runs git in a worktree. */
@@ -617,6 +619,7 @@ export async function runTirion(
     worktree: task.worktree,
     timeoutS: task.timeoutS,
     ...(task.configSet === undefined ? {} : { configSet: task.configSet }),
+    ...(task.hooksConfig === undefined ? {} : { hooksConfig: task.hooksConfig }),
     ...(ctx.command === undefined ? {} : { command: ctx.command }),
   };
   const problem = invocationProblem(base);

@@ -43,6 +43,7 @@ const TIMEOUT: CommandResult = { exitCode: null, stdout: "", stderr: "", timedOu
 
 const JAVA8 = 'openjdk version "1.8.0_432"';
 const JAVA17 = 'openjdk version "17.0.13"';
+const JAVA21 = 'openjdk version "21.0.13"';
 
 function goodRun(overrides: (file: string, args: readonly string[]) => CommandResult | undefined) {
   const run: CommandRunner = async (file, args, _options) => {
@@ -54,7 +55,8 @@ function goodRun(overrides: (file: string, args: readonly string[]) => CommandRe
         `Filesystem 1K-blocks Used Available Use% Mounted\n/dev/x 1 1 ${50 * GB} 1% /`,
       );
     if (file === "stat") return done(0, "ext2/ext3\n");
-    if (file.endsWith("/bin/java")) return done(0, "", file.includes("j8") ? JAVA8 : JAVA17);
+    if (file.endsWith("/bin/java"))
+      return done(0, "", file.includes("j8") ? JAVA8 : file.includes("j21") ? JAVA21 : JAVA17);
     if (file === "docker" && args[0] === "run") {
       const answer = {
         jsonrpc: "2.0",
@@ -151,6 +153,53 @@ describe("toolchain", () => {
     expect(sdk.status).toBe("pass");
     const none = await checkToolchain(deps({ env: {} }));
     expect(none.message).toContain("JDK 8, JDK 17");
+  });
+
+  it("needs JDK 21 only when a roster pack needs it", async () => {
+    const roster = (packs: string) => async (path: string) =>
+      path.endsWith("roster.yml")
+        ? `repos:\n  - repo: acme/billing\n    packs: ${packs}\n`
+        : '{"nightUsd":null,"repoUsd":null}';
+    const without = await checkToolchain(deps({ readText: roster("[java17]") }));
+    expect(without.status).toBe("pass");
+    expect(without.message).not.toContain("JDK 21");
+
+    const missing = await checkToolchain(deps({ readText: roster("[java17, java21]") }));
+    expect(missing.status).toBe("fail");
+    expect(missing.message).toBe("missing: JDK 21");
+    expect(missing.fix).toContain("JAVA21_HOME");
+
+    const wrong = await checkToolchain(
+      deps({ env: { ...jdkEnv, JAVA21_HOME: "/j17" }, readText: roster("[java21]") }),
+    );
+    expect(wrong.message).toContain("JDK 21");
+
+    const found = await checkToolchain(
+      deps({ env: { ...jdkEnv, JAVA21_HOME: "/j21" }, readText: roster("[java21]") }),
+    );
+    expect(found.status).toBe("pass");
+    expect(found.message).toContain("JDK 21");
+
+    const sdk = await checkToolchain(
+      deps({
+        env: { SDKMAN_DIR: "/sdk" },
+        readText: roster("[java21]"),
+        listDir: async (p) =>
+          p === "/sdk/candidates/java" ? ["8.0.432-tem", "17.0.13-tem", "21.0.13-tem"] : [],
+      }),
+    );
+    expect(sdk.status).toBe("pass");
+  });
+
+  it("does not fail the toolchain for an unreadable roster", async () => {
+    const r = await checkToolchain(
+      deps({
+        readText: async () => {
+          throw new Error("gone");
+        },
+      }),
+    );
+    expect(r.status).toBe("pass");
   });
 
   it("accepts a newer node and treats garbage as too old", async () => {

@@ -173,20 +173,44 @@ const TOOL_PROBES: readonly ToolProbe[] = [
   { label: "Maven", file: "mvn", args: ["-version"], fix: "install Maven, or sdk install maven" },
 ];
 
-async function findJdk(deps: PreflightDeps, major: 8 | 17): Promise<boolean> {
-  const variable = major === 8 ? "JAVA8_HOME" : "JAVA17_HOME";
+type JdkMajor = 8 | 17 | 21;
+
+/** Pattern of the `java -version` line of each JDK. */
+const JDK_VERSION: Readonly<Record<JdkMajor, RegExp>> = {
+  8: /version "1\.8\./,
+  17: /version "17[."]/,
+  21: /version "21[."]/,
+};
+
+const JDK_INSTALL: Readonly<Record<JdkMajor, string>> = {
+  8: "8.0.432-tem",
+  17: "17.0.13-tem",
+  21: "21.0.13-tem",
+};
+
+/** Whether the roster names a pack that needs JDK 21. An unreadable roster is the Gitar check's business. */
+async function rosterNeedsJdk21(deps: PreflightDeps): Promise<boolean> {
+  try {
+    const roster = parseRoster(await deps.readText(join(deps.configDir, "roster.yml")));
+    return roster.repos.some((r) => r.packs.includes("java21"));
+  } catch {
+    return false;
+  }
+}
+
+async function findJdk(deps: PreflightDeps, major: JdkMajor): Promise<boolean> {
+  const variable = `JAVA${major}_HOME`;
   const fromEnv = deps.env[variable]?.trim();
   if (fromEnv !== undefined && fromEnv !== "") {
     const r = await deps.run(join(fromEnv, "bin", "java"), ["-version"], {
       timeoutMs: deps.timeoutMs,
     });
     const text = `${r.stderr}\n${r.stdout}`;
-    const pattern = major === 8 ? /version "1\.8\./ : /version "17[."]/;
-    return ok(r) && pattern.test(text);
+    return ok(r) && JDK_VERSION[major].test(text);
   }
   const sdkman = deps.env.SDKMAN_DIR?.trim() || join(deps.home, ".sdkman");
   const names = await deps.listDir(join(sdkman, "candidates", "java"));
-  const prefix = major === 8 ? "8." : "17.";
+  const prefix = `${major}.`;
   return names.some((n) => n.startsWith(prefix));
 }
 
@@ -206,18 +230,23 @@ export async function checkToolchain(deps: PreflightDeps): Promise<CheckResult> 
       fixes.push(probe.fix);
     }
   }
-  for (const major of [8, 17] as const) {
+  const needs21 = await rosterNeedsJdk21(deps);
+  const majors: readonly JdkMajor[] = needs21 ? [8, 17, 21] : [8, 17];
+  for (const major of majors) {
     if (!(await findJdk(deps, major))) {
       missing.push(`JDK ${major}`);
-      fixes.push(
-        `sdk install java ${major === 8 ? "8.0.432-tem" : "17.0.13-tem"}, or set JAVA${major}_HOME`,
-      );
+      fixes.push(`sdk install java ${JDK_INSTALL[major]}, or set JAVA${major}_HOME`);
     }
   }
   if (missing.length > 0) {
     return fail("toolchain", `missing: ${missing.join(", ")}`, fixes.join("; "));
   }
-  return pass("toolchain", "Node, git, gh, jq, Docker, Maven, JDK 8 and JDK 17 found");
+  return pass(
+    "toolchain",
+    needs21
+      ? "Node, git, gh, jq, Docker, Maven, JDK 8, JDK 17 and JDK 21 found"
+      : "Node, git, gh, jq, Docker, Maven, JDK 8 and JDK 17 found",
+  );
 }
 
 // disk

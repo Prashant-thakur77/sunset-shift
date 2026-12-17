@@ -16,7 +16,7 @@ const worktree = option("--cd") ?? process.cwd();
 const testDir = dirname(dirname(worktree));
 const callsFile = join(testDir, "fake-calls.jsonl");
 // A resumed session gets a short reminder instead of the task: it then behaves like `patched`.
-const scenario = prompt.startsWith("The previous run was interrupted.")
+let scenario = prompt.startsWith("The previous run was interrupted.")
   ? "patched"
   : (prompt.split(" ")[0] ?? "");
 
@@ -27,6 +27,14 @@ try {
     .filter((l) => l !== "").length;
 } catch {
   calls = 0;
+}
+// A task file starts with the agent's instructions, not a scenario word: `fake-script.json` next to
+// the worktree then names the scenario of each call in turn, the last one repeating.
+try {
+  const script = JSON.parse(readFileSync(join(testDir, "fake-script.json"), "utf8"));
+  scenario = script[Math.min(calls, script.length - 1)];
+} catch {
+  // no script: the prompt decides
 }
 // Names of every variable, and the values of only those a test needs. None of them is a token.
 const VALUE_NAMES = ["PATH", "TIRION_VORTEX_ORGANIZATION", "JAVA17_HOME"];
@@ -95,6 +103,29 @@ switch (scenario) {
   case "patched":
   case "env":
     completed();
+    break;
+  case "delete-assertion": {
+    // The bad first try: drops every assertion line of the frozen test.
+    const test = join(worktree, "src/test/java/FooTest.java");
+    const kept = readFileSync(test, "utf8")
+      .split("\n")
+      .filter((l) => !l.includes("assert"));
+    writeFileSync(test, kept.join("\n"));
+    completed({ change: false });
+    break;
+  }
+  case "migrate":
+    // The real work: production code only.
+    writeFileSync(
+      join(worktree, "src/main/java/Foo.java"),
+      `class Foo { /* migrated ${calls} */ }\n`,
+    );
+    completed({ change: false });
+    break;
+  case "migrate-same":
+    // The same change every time, so two attempts give one patch hash.
+    writeFileSync(join(worktree, "src/main/java/Foo.java"), "class Foo { /* same */ }\n");
+    completed({ change: false });
     break;
   case "nocost":
     completed({ cost: null });

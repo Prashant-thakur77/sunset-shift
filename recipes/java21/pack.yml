@@ -1,0 +1,20 @@
+# Java 17 to Java 21 on Maven. Recipe name checked in rewrite-migrate-java 3.42.1 (see README.md).
+name: java21
+# Needs Java 17 already: the codemod step runs on JDK 17.
+applies: { build: maven, javaAtLeast: 17, javaBelow: 21 }
+codemod:
+  # OpenRewrite from the command line: the plugin is never added to the project's POM.
+  - id: upgrade-to-java21
+    # JDK 17: the module still compiles there before the recipe raises its level. The build after
+    # the step runs on JDK 21 (the JDK of checks.classMajor).
+    jdk: 17
+    command:
+      - mvn
+      - org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+      - -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
+      - -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21
+guide: guide.md
+checks:
+  classMajor: 65
+  forbiddenImports: []
+gitar: gitar/
