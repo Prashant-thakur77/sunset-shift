@@ -10,4 +10,5 @@ files only. A pull request that touches a test file, drops a test method, lowers
 removes an assertion is refused, whatever the CI status says.
 
 Changes to the crew's own tests in this repository (`packages/**/*.test.ts`, `scripts/**/*.test.ts`)
-are allowed when the pull request is not a migration of a target repository.
+and to its test fixtures (`packages/**/fixtures/**`, small sample projects whose tests the crew's
+own tests run) are allowed when the pull request is not a migration of a target repository.
