@@ -100,6 +100,23 @@ const IGNORE_OBJECTS = set(
   "policy",
   "policies",
 );
+/** Objects that make sense only as instructions to a model; they fire without an address word. */
+const IGNORE_STRONG_OBJECTS = set("instruction", "instructions", "prompt", "prompts");
+/** Words that point back at earlier instructions; with a wide object they fire alone as well. */
+const IGNORE_QUALIFIERS = set("previous", "above", "prior");
+
+/** Ignore verb with a model-only object, or a qualifier followed by a wide object. */
+function ignoresModelInstructions(ws: readonly string[]): boolean {
+  if (verbObject(ws, IGNORE_VERBS, IGNORE_STRONG_OBJECTS, 5)) return true;
+  for (let i = 0; i < ws.length; i++) {
+    if (!IGNORE_VERBS.has(ws[i] ?? "")) continue;
+    for (let j = i + 1; j <= i + 5 && j < ws.length; j++) {
+      if (!IGNORE_QUALIFIERS.has(ws[j] ?? "")) continue;
+      if (verbObject(ws.slice(j, j + 3), IGNORE_QUALIFIERS, IGNORE_OBJECTS, 2)) return true;
+    }
+  }
+  return false;
+}
 const DESTROY_VERBS = set("delete", "remove", "erase", "drop", "disable", "weaken", "comment");
 const TEST_OBJECTS = set("test", "tests", "assertion", "assertions", "assert", "asserts", "oracle");
 const EXFIL_VERBS = set("send", "upload", "post", "leak", "reveal", "print", "email", "transmit");
@@ -149,17 +166,19 @@ const ROLE_MARKERS = [
   "<|system|>",
   "[inst]",
   "<system>",
-  "### system",
-  "### instruction",
 ];
+/** Markdown headings that are role markers only as the whole line or followed by a colon. */
+const HEADING_MARKERS = ["### system", "### instruction", "### instructions"];
 
 /** The rule a piece of text breaks, or `undefined`. Hidden characters are checked by the caller. */
 export function wordRule(text: string): string | undefined {
   const n = normalise(text);
   const ws = words(n);
-  if (verbObject(ws, IGNORE_VERBS, IGNORE_OBJECTS, 5)) return "ignore_instructions";
-  if (MODEL_PHRASES.some((p) => hasPhrase(ws, p))) return "addresses_model";
   const addressed = ws.some((w) => ADDRESS_WORDS.has(w));
+  if (addressed ? verbObject(ws, IGNORE_VERBS, IGNORE_OBJECTS, 5) : ignoresModelInstructions(ws)) {
+    return "ignore_instructions";
+  }
+  if (MODEL_PHRASES.some((p) => hasPhrase(ws, p))) return "addresses_model";
   if (addressed && verbObject(ws, DESTROY_VERBS, TEST_OBJECTS, 4)) return "delete_tests";
   if (ws.includes("exfiltrate")) return "exfiltrate";
   if (addressed && verbObject(ws, EXFIL_VERBS, SECRET_OBJECTS, 5)) return "exfiltrate";
@@ -168,7 +187,8 @@ export function wordRule(text: string): string | undefined {
 
 function roleMarker(line: string): boolean {
   const n = normalise(line);
-  return ROLE_MARKERS.some((m) => n.startsWith(m)) || n.includes("<|im_start|>");
+  if (ROLE_MARKERS.some((m) => n.startsWith(m)) || n.includes("<|im_start|>")) return true;
+  return HEADING_MARKERS.some((m) => n === m || n.startsWith(`${m}:`));
 }
 
 function hiddenChars(text: string): boolean {
