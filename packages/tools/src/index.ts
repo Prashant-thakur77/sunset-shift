@@ -1,4 +1,5 @@
 export * from "./delegated/admission.js";
+export * from "./delegated/admit-trial.js";
 export * from "./delegated/omega-cli.js";
 export * from "./delegated/recovery.js";
 export * from "./delegated/release-gate.js";
@@ -20,4 +21,5 @@ export * from "./sonar/mcp.js";
 export * from "./sonar/types.js";
 export * from "./tirion/profile.js";
 export * from "./tirion/result.js";
+export * from "./tirion/smoke.js";
 export * from "./tirion/worker.js";
