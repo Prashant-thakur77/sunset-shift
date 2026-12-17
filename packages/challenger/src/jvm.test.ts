@@ -16,6 +16,13 @@ import {
 } from "./pit.js";
 import { scratch } from "./test-support/fixture.js";
 
+/**
+ * Per-call limit for the fake JVM. The fake `spin` answers `timeout` and exits 3 by itself, so the
+ * timeout case does not depend on this limit; a generous one keeps ordinary calls from timing out
+ * on a loaded machine.
+ */
+const CALL_LIMIT_MS = 5000;
+
 const JAVAC = `#!/usr/bin/env bash
 out=""
 while [ $# -gt 0 ]; do
@@ -70,7 +77,7 @@ async function fakeJdk(): Promise<string> {
 describe("JVM harness runner", () => {
   it("lists, calls and restarts after a timed-out call", async () => {
     const javaHome = await fakeJdk();
-    const harness = jvmHarness(javaHome, 100);
+    const harness = jvmHarness(javaHome, CALL_LIMIT_MS);
     const side = { javaHome, classpath: ["/classes"] };
     const listed = await harness.list(side, ["p.A"]);
     expect(listed.rows).toEqual([{ id: "p.A#f(int)", params: ["int"] }]);
@@ -91,7 +98,7 @@ describe("JVM harness runner", () => {
 describe("alone reruns", () => {
   it("caps reruns per batch and names the cause", async () => {
     const javaHome = await fakeJdk();
-    const harness = jvmHarness(javaHome, 100);
+    const harness = jvmHarness(javaHome, CALL_LIMIT_MS);
     const side = { javaHome, classpath: ["/classes"] };
     const mk = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ key: `k${i}`, id: "p.A#amb(int)", args: ["1"] }));
