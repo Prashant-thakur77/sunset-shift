@@ -7,6 +7,7 @@ export * from "./effect.js";
 export * from "./env.js";
 export * from "./eol.js";
 export * from "./events.js";
+export * from "./manifest-memory.js";
 export * from "./night.js";
 export * from "./omega.js";
 export * from "./paths.js";
