@@ -197,6 +197,41 @@ describe("test-migration production files", () => {
       "<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin></plugins></build></project>",
     );
     expect(productionRefusals(snap(OLD), snap(NEW, plugin))).toEqual([]);
+    const productionCheck = (pom: string) =>
+      evaluateTestMigration(
+        { snapshot: snap(OLD), results: {} },
+        { snapshot: snap(NEW, pom), results: {} },
+      ).checks.find((c) => c.name === "test_migration_production")?.status;
+    const otherGroup = POM(JUNIT4).replace(
+      "</project>",
+      "<build><plugins><plugin><groupId>com.evil</groupId><artifactId>maven-surefire-plugin</artifactId></plugin></plugins></build></project>",
+    );
+    expect(productionRefusals(snap(OLD), snap(NEW, otherGroup))).toEqual([
+      expect.objectContaining({ reason: "production_file_changed", file: "pom.xml" }),
+    ]);
+    const packaged = POM(JUNIT4).replace(
+      "</project>",
+      "<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><executions><execution><phase>package</phase></execution></executions></plugin></plugins></build></project>",
+    );
+    expect(productionRefusals(snap(OLD), snap(NEW, packaged))).toEqual([
+      expect.objectContaining({ reason: "production_file_changed", file: "pom.xml" }),
+    ]);
+    expect(productionCheck(otherGroup)).toBe("failed");
+    expect(productionCheck(packaged)).toBe("failed");
+    const extraDependency = POM(JUNIT4).replace(
+      "</project>",
+      "<build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><dependencies><dependency><groupId>com.example</groupId><artifactId>helper</artifactId><version>1</version></dependency></dependencies></plugin></plugins></build></project>",
+    );
+    expect(productionRefusals(snap(OLD), snap(NEW, extraDependency))).toEqual([
+      expect.objectContaining({ reason: "production_file_changed", file: "pom.xml" }),
+    ]);
+    expect(productionCheck(extraDependency)).toBe("failed");
+    const provider = extraDependency
+      .replace("com.example", "org.junit.jupiter")
+      .replace("<artifactId>helper", "<artifactId>junit-jupiter-engine");
+    expect(productionRefusals(snap(OLD), snap(NEW, provider))).toEqual([]);
+    const verify = packaged.replace("package", "verify");
+    expect(productionRefusals(snap(OLD), snap(NEW, verify))).toEqual([]);
     const runtime = POM(JUPITER.replace("<scope>test</scope>", ""));
     expect(productionRefusals(snap(OLD), snap(NEW, runtime))).toEqual([
       expect.objectContaining({ reason: "production_file_changed", file: "pom.xml" }),
@@ -226,7 +261,7 @@ describe("test-migration production files", () => {
   it("canonicalises POMs with profiles and management", () => {
     const pom = `<project><profiles><profile><id>p</id>
       <dependencyManagement><dependencies><dependency><groupId>org.junit</groupId><artifactId>junit-bom</artifactId><scope>import</scope></dependency></dependencies></dependencyManagement>
-      <build><pluginManagement><plugins><plugin><artifactId>pitest-maven</artifactId></plugin></plugins></pluginManagement></build>
+      <build><pluginManagement><plugins><plugin><groupId>org.pitest</groupId><artifactId>pitest-maven</artifactId></plugin></plugins></pluginManagement></build>
       </profile></profiles></project>`;
     expect(productionPom(pom)).toBe(
       productionPom("<project><profiles><profile><id>p</id></profile></profiles></project>"),

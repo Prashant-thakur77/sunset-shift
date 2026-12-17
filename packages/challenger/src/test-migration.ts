@@ -60,9 +60,32 @@ export const TEST_MIGRATION_PIT_TOLERANCE = 0;
 
 /** Plugins whose configuration only concerns tests. */
 export const TEST_PLUGINS: ReadonlySet<string> = new Set([
-  "maven-surefire-plugin",
-  "maven-failsafe-plugin",
-  "pitest-maven",
+  "org.apache.maven.plugins:maven-surefire-plugin",
+  "org.apache.maven.plugins:maven-failsafe-plugin",
+  "org.pitest:pitest-maven",
+]);
+
+/** Plugin groups Maven assumes when `groupId` is missing: only for the two Apache plugins. */
+const DEFAULT_PLUGIN_GROUP = "org.apache.maven.plugins";
+
+/** Dependencies a test plugin may carry (JUnit 5 providers), by full `groupId:artifactId`. */
+export const TEST_PLUGIN_DEPENDENCIES: ReadonlySet<string> = new Set([
+  "org.apache.maven.surefire:surefire-junit-platform",
+  "org.junit.jupiter:junit-jupiter-engine",
+  "org.junit.vintage:junit-vintage-engine",
+  "org.junit.platform:junit-platform-launcher",
+  "org.junit.platform:junit-platform-engine",
+  "org.pitest:pitest-junit5-plugin",
+]);
+
+/** Phases in which a test plugin may run without reaching the production build. */
+export const TEST_PHASES: ReadonlySet<string> = new Set([
+  "test-compile",
+  "process-test-classes",
+  "test",
+  "integration-test",
+  "post-integration-test",
+  "verify",
 ]);
 
 export interface MigrationSnapshot {
@@ -142,7 +165,29 @@ const testDependency = (d: XmlValue): boolean =>
   (leaf(d, "groupId") === "org.junit" &&
     leaf(d, "artifactId") === "junit-bom" &&
     leaf(d, "scope") === "import");
-const testPlugin = (p: XmlValue): boolean => TEST_PLUGINS.has(leaf(p, "artifactId"));
+/**
+ * True for an allowed test plugin (by `groupId:artifactId`) whose executions bind only to test
+ * phases and whose dependencies are JUnit 5 providers. Any other plugin, including one that is
+ * allowed by name but unsafe, stays in the compared POM and so shows up as a production change.
+ */
+const testPlugin = (p: XmlValue): boolean => {
+  const artifactId = leaf(p, "artifactId");
+  const groupId =
+    leaf(p, "groupId") ||
+    (artifactId === "maven-surefire-plugin" || artifactId === "maven-failsafe-plugin"
+      ? DEFAULT_PLUGIN_GROUP
+      : "");
+  if (!TEST_PLUGINS.has(`${groupId}:${artifactId}`) || !isNode(p)) return false;
+  const executions = isNode(p.executions) ? asArray(p.executions.execution) : [];
+  for (const execution of executions) {
+    const phase = leaf(execution, "phase");
+    if (phase !== "" && !TEST_PHASES.has(phase)) return false;
+  }
+  const dependencies = isNode(p.dependencies) ? asArray(p.dependencies.dependency) : [];
+  return dependencies.every((d) =>
+    TEST_PLUGIN_DEPENDENCIES.has(`${leaf(d, "groupId")}:${leaf(d, "artifactId")}`),
+  );
+};
 
 /** The POM without test-scoped dependencies and test plugins, as canonical JSON. */
 export function productionPom(xml: string): string {
