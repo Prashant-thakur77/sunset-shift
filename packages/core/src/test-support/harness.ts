@@ -14,6 +14,11 @@ export function scratchDir(prefix: string): string {
   return mkdtempSync(join(base, `${prefix} `));
 }
 
+/** Test limit, in ms, for a test that starts a few Node processes: on slow CI each takes 13 to 26 s. */
+export const CHILD_PROCESS_TEST_TIMEOUT_MS = 120_000;
+/** Test limit, in ms, for the kill tests, which start a child, kill it and start another. */
+export const KILL_TEST_TIMEOUT_MS = 180_000;
+
 const live = new Set<ChildProcess>();
 
 /** Runs a TypeScript file under tsx in a child process. Arguments are an array; no shell. */
@@ -57,6 +62,43 @@ export function waitExit(child: ChildProcess): Promise<Exit> {
   child.stdin?.end();
   return new Promise((done) => {
     child.once("close", (code, signal) => done({ code, signal, stdout, stderr }));
+  });
+}
+
+/**
+ * Resolves once the child's stdout has shown `text`, even when it arrives in several chunks.
+ * Rejects at once if the child closes first, naming its exit code or signal and its stderr.
+ */
+export function waitForLine(child: ChildProcess, text: string): Promise<void> {
+  return new Promise((done, fail) => {
+    let stdout = "";
+    let stderr = "";
+    const onOut = (chunk: Buffer): void => {
+      stdout += chunk.toString("utf8");
+      if (stdout.includes(text)) {
+        cleanup();
+        done();
+      }
+    };
+    const onErr = (chunk: Buffer): void => {
+      stderr += chunk.toString("utf8");
+    };
+    const onClose = (code: number | null, signal: NodeJS.Signals | null): void => {
+      cleanup();
+      fail(
+        new Error(
+          `child exited before printing "${text}": code ${String(code)}, signal ${String(signal)}, stderr: ${stderr}`,
+        ),
+      );
+    };
+    const cleanup = (): void => {
+      child.stdout?.off("data", onOut);
+      child.stderr?.off("data", onErr);
+      child.off("close", onClose);
+    };
+    child.stdout?.on("data", onOut);
+    child.stderr?.on("data", onErr);
+    child.once("close", onClose);
   });
 }
 
