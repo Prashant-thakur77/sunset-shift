@@ -284,3 +284,35 @@ Tirion: 3 runs in 2 sessions, 2.83M input and 43K output tokens, $1.03.
 | SonarQube | Gate passed, 92.3% coverage on new code, 0 new issues | |
 
 Tirion: 2 runs in 2 sessions, 5.33M input and 44K output tokens, $1.35.
+
+## [#30](https://github.com/Prashant-thakur77/sunset-shift/pull/30) Plain night log and the morning report
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | Writing the plain night log could throw after the event was already saved, so a retry would save it twice | Fixed. The plain-log write is best-effort and records `plain_log_failed` instead of failing the event |
+| Gitar, bug | The queued count added every `controller.planned` event, so a restarted night counted its modules twice | Fixed. The report takes the largest plan, not the sum |
+| Gitar, bug | A merged module was counted toward every pack the repository moved | Fixed. Merges are counted per pack |
+| Gitar, bug | The log-order check accepted any single step backwards as a midnight wrap | Fixed. Only an evening-to-morning wrap is accepted |
+| Own review | The plain-log guard test found event kinds with no plain line: the chaos kinds, `overrides_applied` and `dispatcher.repo_parked` | Fixed. Each has a plain line or is on the quiet list |
+| Own review | CI could not find the golden `night-shift.log` because `*.log` is ignored | Fixed. The golden log is tracked with a `.gitignore` exception |
+| Own review | After #28 merged, the branch conflicted with main and CI did not run | Rebased. One push went out before the rebased suite had finished; its failing test was fixed in the next commit |
+| SonarQube | Gate passed, 94.7% coverage on new code, 0 new issues | |
+
+Tirion: 4 runs in 3 sessions, 14.02M input and 129K output tokens, $3.38.
+
+## [#29](https://github.com/Prashant-thakur77/sunset-shift/pull/29) Evaluation harness: seeded sample, three arms and the oracle
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | With `--from-night`, the crew arm read its outcomes from the cell's empty home, so the needs-a-person, state and finding counts came out empty | Fixed. Outcomes are read from the night being read back |
+| Gitar, security | The fake crew pushed with plain `git push`, outside `effect()`, and with the default remote base could reach github.com | Fixed. Fake mode refuses any remote that is not a local path, and the push goes to the validated remote |
+| Gitar, bug | Tirion's spend was recorded as $0 when the diff step failed, so the run's hard cost cap undercounted | Fixed. The infrastructure failure keeps the cost |
+| Gitar, quality | The harmless-patch and empty-patch oracle tests passed even when the patch never applied | Fixed. Those tests assert that the oracle reported no error |
+| Gitar, security | pytest 8.3.4 has a published CVE | Upgraded to 9.0.3 |
+| Gitar, later rounds | Oracle inputs, paths and arguments were not validated, oracle stderr and errors could carry secrets, and remote URLs could carry credentials | Fixed over three rounds: one path check for every evaluation input, stderr and `oracle.json` errors redacted, URL credentials redacted and refused |
+| SonarQube | Gate failed twice on the security rating: the night's child process got a `PATH` that included a writable folder (rule S4036) | Fixed. Node starts tsx by its absolute path, and the child `PATH` holds only the fixed system folders |
+| Own review | The real MigrationBench scorer needs Docker, which Tirion's sandbox does not have, so "the oracle wrote no report" could not be reproduced there | Tested with a stand-in scorer; the real scorer runs outside the sandbox |
+| Own review | After #30 merged, the branch conflicted in `docs/deviations.md` | Rebased, both sets of notes kept, 1,348 tests and the Python evaluation tests passed again |
+| SonarQube | Gate passed, 94.6% coverage on new code, 0 new issues | |
+
+Tirion: 8 runs in 6 sessions, 16.11M input and 164K output tokens, $4.33.

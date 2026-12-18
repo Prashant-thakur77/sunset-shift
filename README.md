@@ -62,6 +62,18 @@ already happened, and only then acts. A crew killed with SIGKILL at any step sta
 journal without repeating a write. The kill tests (`*.kill.test.ts`) kill real child processes at
 each step and count writes in the fake remote's own log.
 
+To try it yourself, with no keys and no network (the remote and Tirion are local stand-ins):
+
+```sh
+scripts/judge-kill.sh --seed 12                       # kill mid-write, restart, count repeats
+scripts/chaos-soak.sh --kills 3 --seed 12 --without-reconcile   # the control: repeats appear
+scripts/chaos-soak.sh --kills 20 --seed 7             # many kills, one CSV line per kill
+```
+
+Seed 12 kills the crew after the remote accepted a pull request and before the crew recorded it. On
+restart the crew asks the remote, finds the pull request already open and does not open a second
+one. `JUDGES.md` walks through the output.
+
 ## Run it
 
 Requires Node 22.18+ and pnpm 12. The Java packs also need JDK 8 and 17 and Maven.
@@ -90,6 +102,26 @@ To work on the crew itself:
 pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build
 pnpm test:java                # the Java recipe tests; needs the JDKs and Maven
 ```
+
+## The night log and the morning report
+
+Each night writes `runs/<epoch>/night-shift.log`, one plain line per step in the form
+`HH:MM agent message`, beside `events.jsonl`, which holds every event. `pnpm check:run-logs` checks
+that every line has a time, that the times run in order with at most one wrap from evening into
+morning, and that no secret appears in it.
+
+At sunrise the Clerk writes `report.html` and `report.txt` in the same folder: what needs you first,
+the night in five lines, what merged and which checks it passed, what the checks caught, what went
+wrong, progress against end of life, and what the night cost.
+
+## Measuring it
+
+`eval/` holds the benchmark. `eval/sample.py` draws 30 held-out and 6 development repositories from
+MigrationBench's selected Java 8 set with a published seed (`eval/samples/`), leaving out any whose
+licence does not allow forking. `eval/run_all.sh` runs the arms on the same checkouts, time limits
+and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift.
+MigrationBench's own evaluator scores every arm, so the crew never grades itself. The evaluator
+needs Docker. Results go to `results/`, including the measure where Sunset Shift does worst.
 
 ## How each service is used
 
@@ -121,7 +153,8 @@ Claude Code helped with a small part: the UI and UX of the project website.
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- The MigrationBench benchmark has not been run yet (`tasks/024-evaluation.md`).
+- The harness is built, but the MigrationBench benchmark has not been run yet
+  (`tasks/024-evaluation.md`).
 - No full unattended night on real repositories has been logged in `runs/` yet.
 
 ## How it was built
