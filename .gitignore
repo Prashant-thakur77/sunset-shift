@@ -15,5 +15,9 @@ vendor-docs/
 .scannerwork/
 target/
 __pycache__/
+eval/runs/
+.pytest_cache/
+.coverage
+coverage-python.xml
 .venv/
 .DS_Store

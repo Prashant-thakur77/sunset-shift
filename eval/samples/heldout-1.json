@@ -1,0 +1,218 @@
+{
+  "dataset": "AmazonScience/migration-bench-java-selected",
+  "excluded_by_licence": 0,
+  "revision": "9ef0d9cefc1382fa5d639452a155b6137f55bbff",
+  "rows": [
+    {
+      "base_commit": "5487e074da2f9489fa2d8c653f037c0969bb2a68",
+      "license": "MIT",
+      "num_loc": 205231,
+      "num_test_cases": 1269,
+      "repo": "anba/es6draft"
+    },
+    {
+      "base_commit": "ea07617589bf68bd006851744b6e5613f6d4c5cc",
+      "license": "Apache-2.0",
+      "num_loc": 7849,
+      "num_test_cases": 44,
+      "repo": "ysdhb/sqlMask"
+    },
+    {
+      "base_commit": "33803e564b81f145d7333350a87537966320186d",
+      "license": "Apache-2.0",
+      "num_loc": 78654,
+      "num_test_cases": 4,
+      "repo": "NaluKit/nalu"
+    },
+    {
+      "base_commit": "6dd9a19ed7da4f70a5043d37585e25a978e3bbbc",
+      "license": "Apache-2.0",
+      "num_loc": 11414,
+      "num_test_cases": 21,
+      "repo": "fabric8io/vertx-maven-plugin"
+    },
+    {
+      "base_commit": "135c2e3cd761b73f786607eee9c2ff7185ca92ce",
+      "license": "Apache-2.0",
+      "num_loc": 8348,
+      "num_test_cases": 13,
+      "repo": "ainilili/ratel"
+    },
+    {
+      "base_commit": "a03105ee1f98f8c5878f4e3c4d03c8732c6384bd",
+      "license": "Apache-2.0",
+      "num_loc": 25870,
+      "num_test_cases": 32,
+      "repo": "spotify/apollo"
+    },
+    {
+      "base_commit": "940c6e722ebb63e04bab04ea57f95fa634c78d10",
+      "license": "Apache-2.0",
+      "num_loc": 14453,
+      "num_test_cases": 28,
+      "repo": "rapid7/armor"
+    },
+    {
+      "base_commit": "c7ae0d1e6ae8dce62af5b981b1bbe3dc45c01c27",
+      "license": "MIT",
+      "num_loc": 132439,
+      "num_test_cases": 4,
+      "repo": "sco0ter/babbler"
+    },
+    {
+      "base_commit": "026afeb542f8e06eaa6f10fc4ed5b816e7014ad3",
+      "license": "Apache-2.0",
+      "num_loc": 6954,
+      "num_test_cases": 1,
+      "repo": "mesosphere/mesos-rxjava"
+    },
+    {
+      "base_commit": "d0b1089d22f26ae3dca3701c6da6073a1fc4a3e4",
+      "license": "Apache-2.0",
+      "num_loc": 3480,
+      "num_test_cases": 287,
+      "repo": "cryptid-org/cryptid-java"
+    },
+    {
+      "base_commit": "c113642308637e8836b2abaf3514b3aa285800b7",
+      "license": "Apache-2.0",
+      "num_loc": 417,
+      "num_test_cases": 5,
+      "repo": "TaoZhuGongBoy/enumstatemachine"
+    },
+    {
+      "base_commit": "fbaed97d2d4a3618d209805346909d460d1f620d",
+      "license": "Apache-2.0",
+      "num_loc": 8566,
+      "num_test_cases": 158,
+      "repo": "skyCloud-CN/jdbcTemplatePlus"
+    },
+    {
+      "base_commit": "8bb27b695219979d0da44b13b927c320885d26d9",
+      "license": "MIT",
+      "num_loc": 563,
+      "num_test_cases": 1,
+      "repo": "DickChesterwood/fleetman-webapp"
+    },
+    {
+      "base_commit": "af775bab85e873e839c0e36f71c9dfcb830b54b2",
+      "license": "Apache-2.0",
+      "num_loc": 5064,
+      "num_test_cases": 43,
+      "repo": "monitorjbl/excel-streaming-reader"
+    },
+    {
+      "base_commit": "a4d687bb84d948fd182cb16ec765874625a175b2",
+      "license": "Apache-2.0",
+      "num_loc": 2766,
+      "num_test_cases": 33,
+      "repo": "planetlevel/jot"
+    },
+    {
+      "base_commit": "4973285e49b48be7b10818fae530159c55af267a",
+      "license": "Apache-2.0",
+      "num_loc": 614,
+      "num_test_cases": 1,
+      "repo": "284885166/spring-boot-hashids"
+    },
+    {
+      "base_commit": "0a4121d19cfe884c44c7eeab221b82e6ee241e22",
+      "license": "Apache-2.0",
+      "num_loc": 10055,
+      "num_test_cases": 2,
+      "repo": "quarkusio/qute"
+    },
+    {
+      "base_commit": "ffda5d0f7020fbc84f8bdc9ef43486cd1dec434f",
+      "license": "Apache-2.0",
+      "num_loc": 1671,
+      "num_test_cases": 18,
+      "repo": "fhnw-imvs/fhnw-verneauth"
+    },
+    {
+      "base_commit": "f8107837ccf7ce3167bdf3bd854eef7c37e726a6",
+      "license": "Apache-2.0",
+      "num_loc": 22214,
+      "num_test_cases": 1,
+      "repo": "diennea/blazingcache"
+    },
+    {
+      "base_commit": "95bef3baf140d53d4fd38a20d606f07c9ea34621",
+      "license": "MIT",
+      "num_loc": 2149,
+      "num_test_cases": 1,
+      "repo": "ZHENFENG13/My-Column"
+    },
+    {
+      "base_commit": "9dfcefc119b80d4c6435b6d1acd3649c370f85d3",
+      "license": "Apache-2.0",
+      "num_loc": 6922,
+      "num_test_cases": 10,
+      "repo": "jaxxy-rs/jaxxy"
+    },
+    {
+      "base_commit": "7a2b77534bf401e05109b9a9f29d472432726d2e",
+      "license": "Apache-2.0",
+      "num_loc": 2582,
+      "num_test_cases": 1,
+      "repo": "DreamJM/TLVCodec"
+    },
+    {
+      "base_commit": "5648021354d30fbf5021234e4e8768d7f30e9d79",
+      "license": "Apache-2.0",
+      "num_loc": 6761,
+      "num_test_cases": 272,
+      "repo": "Contargo/contargo-types"
+    },
+    {
+      "base_commit": "c1e9708f7f0270c3dd6dedeb3231e7f361032e03",
+      "license": "Apache-2.0",
+      "num_loc": 16590,
+      "num_test_cases": 6,
+      "repo": "DaiYuanchuan/tool"
+    },
+    {
+      "base_commit": "cdfcf0f197474c6e46da6188889bafd8bdecc11e",
+      "license": "Apache-2.0",
+      "num_loc": 14183,
+      "num_test_cases": 42,
+      "repo": "whilein/jexpr"
+    },
+    {
+      "base_commit": "84c6e9d4d040fc04d042b7d92414844825553976",
+      "license": "Apache-2.0",
+      "num_loc": 347,
+      "num_test_cases": 3,
+      "repo": "Artur-/a-vaadin-helper"
+    },
+    {
+      "base_commit": "f45d38512632199de7051f10042296f0d00068a1",
+      "license": "MIT",
+      "num_loc": 15755,
+      "num_test_cases": 2,
+      "repo": "mjeanroy/springmvc-mustache"
+    },
+    {
+      "base_commit": "78e62fd7c93afb2500c7db103f4bf7c9dfd6662d",
+      "license": "Apache-2.0",
+      "num_loc": 17807,
+      "num_test_cases": 591,
+      "repo": "datastax/native-protocol"
+    },
+    {
+      "base_commit": "5af30b734b7075d3b0acf137428dd7f04210c1e1",
+      "license": "Apache-2.0",
+      "num_loc": 5903,
+      "num_test_cases": 1,
+      "repo": "phax/as2-peppol"
+    },
+    {
+      "base_commit": "a83c84e81d437383fbf1592b429ece32344727c2",
+      "license": "MIT",
+      "num_loc": 427,
+      "num_test_cases": 4,
+      "repo": "uzxmx/javasist-demo"
+    }
+  ],
+  "seed": 1
+}

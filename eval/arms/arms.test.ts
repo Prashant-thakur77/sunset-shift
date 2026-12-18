@@ -1,0 +1,450 @@
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import { SYSTEM_PROGRAM_PATH, sunsetHome } from "@sunset-shift/core";
+import { describe, expect, it } from "vitest";
+import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
+import { runCodemodArm } from "./codemod.js";
+import {
+  childPath,
+  fakeCrew,
+  fleetRepoFor,
+  forkDiff,
+  nightCommand,
+  readOutcomes,
+  runCrewArm,
+  summarize,
+} from "./crew.js";
+import {
+  ArmUsageError,
+  armMain,
+  diffFromBase,
+  guardedArm,
+  parseArmArgs,
+  writeInfraFailure,
+} from "./lib.js";
+import { infraReason, PROMPT, runTirionArm } from "./tirion.js";
+
+function checkout(): { dir: string; base: string; cellDir: string } {
+  const root = scratch("arm");
+  const dir = join(root, "repo");
+  const base = makeRepo(dir);
+  return { dir, base, cellDir: join(root, "cell") };
+}
+
+const BASE = [
+  "--repo",
+  "o/n",
+  "--base-commit",
+  "abc",
+  "--cell-dir",
+  "/c",
+  "--cap",
+  "2",
+  "--time-limit-min",
+  "30",
+  "--run-date",
+  "2031-05-05",
+]; // fmt: skip
+
+describe("arm arguments", () => {
+  it("parses the contract every arm gets", () => {
+    const parsed = parseArmArgs([...BASE, "--checkout", "/x", "--fake", "--from-night", "/n"]);
+    expect(parsed).toMatchObject({
+      repo: "o/n",
+      baseCommit: "abc",
+      checkout: "/x",
+      cap: 2,
+      timeLimitMin: 30,
+      fake: true,
+      fromNight: "/n",
+      remoteBase: "https://github.com",
+    }); // fmt: skip
+    expect(parseArmArgs([...BASE, "--remote-base", "/r"]).remoteBase).toBe("/r");
+  });
+
+  it("refuses bad arguments", () => {
+    expect(() => parseArmArgs(["--repo", "x"])).toThrow(ArmUsageError);
+    expect(() => parseArmArgs([...BASE, "--bogus"])).toThrow(ArmUsageError);
+    expect(() => parseArmArgs(BASE.map((a) => (a === "2031-05-05" ? "May" : a)))).toThrow(
+      "--run-date",
+    );
+    expect(() => parseArmArgs(BASE.map((a) => (a === "2" ? "-3" : a)))).toThrow("--cap");
+  });
+
+  it("armMain returns 2 for a usage error and 1 for an infrastructure failure", async () => {
+    expect(await armMain(["--nope"], async () => Promise.reject(new Error("unused")))).toBe(2);
+    const result = {
+      diff_path: "",
+      usd: 0,
+      tokens_in: 0,
+      tokens_out: 0,
+      minutes: 0,
+      needs_person: false,
+      notes: "",
+    };
+    expect(await armMain(BASE, async () => ({ ...result, infra_failure: "x" }))).toBe(1);
+    expect(await armMain(BASE, async () => ({ ...result, infra_failure: null }))).toBe(0);
+  }); // fmt: skip
+});
+
+describe("lib", () => {
+  it("diffs new and changed files from the base commit", async () => {
+    const { dir, base } = checkout();
+    writeFileSync(join(dir, "src/main/java/Foo.java"), "class Foo { int x; }\n");
+    writeFileSync(join(dir, "New.txt"), "new\n");
+    const diff = await diffFromBase(dir, base);
+    expect(diff).toContain("+class Foo { int x; }");
+    expect(diff).toContain("New.txt");
+  });
+
+  it("turns a thrown error into an infra failure with an event", async () => {
+    const { cellDir } = checkout();
+    const args = armArgs({ cellDir });
+    const events: string[] = [];
+    const result = await guardedArm(
+      args,
+      (kind) => events.push(kind),
+      async () => {
+        throw new Error("Docker is missing");
+      },
+    );
+    expect(result.infra_failure).toBe("Docker is missing");
+    expect(events).toEqual(["arm_failed"]);
+    expect(JSON.parse(readFileSync(join(cellDir, "result.json"), "utf8")).infra_failure).toBe(
+      "Docker is missing",
+    );
+    expect(readFileSync(join(cellDir, "patch.diff"), "utf8")).toBe("");
+    const second = await guardedArm(
+      args,
+      () => undefined,
+      async () => {
+        throw "plain";
+      },
+    );
+    expect(second.infra_failure).toBe("plain");
+    expect(writeInfraFailure(args, "x", { usd: 2 }).usd).toBe(2);
+  });
+});
+
+describe("arm A: codemod only", () => {
+  it("runs the java17 pack with the fake Maven and returns the diff", async () => {
+    const { dir, base, cellDir } = checkout();
+    const result = await runCodemodArm(armArgs({ checkout: dir, baseCommit: base, cellDir }));
+    expect(result.infra_failure).toBeNull();
+    expect(result.usd).toBe(0);
+    expect(result.notes).toContain("codemod");
+    const patch = readFileSync(join(cellDir, "patch.diff"), "utf8");
+    expect(patch).toContain(
+      "+<project><modelVersion>4.0.0</modelVersion><properties><maven.compiler.source>17<",
+    );
+    expect(patch).not.toContain("FooTest");
+  });
+
+  it("counts a machine failure as infrastructure, never as a failed migration", async () => {
+    const { dir, base, cellDir } = checkout();
+    const result = await runCodemodArm(armArgs({ checkout: dir, baseCommit: base, cellDir }), {
+      runner: async () => ({
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "no space left",
+        environmentCause: "disk full",
+      }),
+    }); // fmt: skip
+    expect(result.infra_failure).toContain("environment");
+  });
+
+  it("a checkout outside SUNSET_HOME is refused and reported", async () => {
+    const { cellDir } = checkout();
+    const result = await runCodemodArm(armArgs({ checkout: cellDir, baseCommit: "HEAD", cellDir }));
+    expect(result.infra_failure).not.toBeNull();
+  });
+});
+
+describe("arm B: one Tirion run", () => {
+  it("runs the fake Tirion with the plain prompt and takes the diff", async () => {
+    const { dir, base, cellDir } = checkout();
+    const result = await runTirionArm(armArgs({ checkout: dir, baseCommit: base, cellDir }));
+    expect(result.infra_failure).toBeNull();
+    expect(result.usd).toBeGreaterThan(0);
+    expect(result.tokens_in).toBeNull();
+    expect(readFileSync(join(cellDir, "patch.diff"), "utf8")).toContain("migrated");
+    expect(PROMPT).toContain("without deleting or weakening tests");
+    const events = readFileSync(join(cellDir, "events.jsonl"), "utf8");
+    expect(events).toContain("eval.arm_started");
+    expect(events).toContain("eval.arm_finished");
+  });
+
+  it("keeps the spend when the diff step fails", async () => {
+    const { dir, base, cellDir } = checkout();
+    const result = await runTirionArm(armArgs({ checkout: dir, baseCommit: base, cellDir }), {
+      diff: async () => {
+        throw new Error("git diff failed");
+      },
+    });
+    expect(result.infra_failure).toBe("git diff failed");
+    expect(result.usd).toBeGreaterThan(0);
+    expect(JSON.parse(readFileSync(join(cellDir, "result.json"), "utf8")).usd).toBe(result.usd);
+    expect(readFileSync(join(cellDir, "events.jsonl"), "utf8")).toContain("eval.arm_failed");
+  });
+
+  it("maps outcomes that are not the migration's fault to infrastructure", async () => {
+    const outcome = (kind: string) => ({ kind, evidence: "e" }) as never;
+    expect(infraReason(outcome("patched"))).toBeNull();
+    expect(infraReason(outcome("failed"))).toBeNull();
+    expect(infraReason(outcome("cancelled"))).toBeNull();
+    for (const kind of ["misconfigured", "retry", "budget_refused"]) {
+      expect(infraReason(outcome(kind))).toContain(kind);
+    }
+    const { dir, base, cellDir } = checkout();
+    const result = await runTirionArm(armArgs({ checkout: dir, baseCommit: base, cellDir }), {
+      run: async () =>
+        ({ kind: "retry", evidence: "provider down", costUsd: 0, costEstimated: true }) as never,
+    });
+    expect(result.infra_failure).toBe("tirion retry: provider down");
+    expect(result.notes).toContain("cost is the reservation");
+  });
+});
+
+describe("arm D: the crew", () => {
+  const ROSTER = "repos:\n  - repo: fleet-org/name\n    packs: [java17]\n";
+
+  it("finds the fork in the roster", () => {
+    expect(fleetRepoFor("org/name", ROSTER)).toBe("fleet-org/name");
+    expect(fleetRepoFor("fleet-org/name", ROSTER)).toBe("fleet-org/name");
+    expect(fleetRepoFor("org/other", ROSTER)).toBeUndefined();
+  });
+
+  it("counts stopped cheating changes and pull-request findings from the crew's own records", () => {
+    const e = (kind: string, data: Record<string, unknown>, repo = "f/n") =>
+      ({ ts: "t", epoch: "e", agent: "gatekeeper", kind, repo, data }) as never;
+    const events = [
+      e("challenge_refused", { reasons: ["assertion_removed", "build_failed"] }),
+      e("challenge_refused", { reasons: ["build_failed"] }),
+      e("challenge_refused", { reasons: ["test_method_removed"] }),
+      e("challenge_refused", { reasons: ["assertion_removed"] }, "other/x"),
+      e("tirion.finished", { costUsd: 0.25 }),
+      e("tirion.finished", { costUsd: 0.5 }),
+    ];
+    const outcomes = [
+      {
+        repo: "f/n",
+        state: "merged",
+        pullRequest: 4,
+        refusals: [
+          { reason: "sonar_gate_failed" },
+          { reason: "gitar_blocking" },
+          { reason: "gitar_blocking" },
+        ],
+      },
+      { repo: "f/n", state: "parked", awaiting: "approval" },
+      { repo: "other/x", state: "merged", pullRequest: 1 },
+    ]; // fmt: skip
+    expect(summarize(events, outcomes, "f/n")).toEqual({
+      cheating_stopped: 2,
+      new_sonar_issues: 1,
+      gitar_findings: 2,
+      pull_request_existed: true,
+      needs_person: true,
+      usd: 0.75,
+      states: ["merged", "parked"],
+    }); // fmt: skip
+    const none = summarize([], [], "f/n");
+    expect(none.new_sonar_issues).toBeNull();
+    expect(none.gitar_findings).toBeNull();
+  });
+
+  it("reads outcome files in order and tolerates a missing folder", () => {
+    const dir = scratch("outcomes");
+    writeFileSync(join(dir, "b.json"), '{"repo":"b"}');
+    writeFileSync(join(dir, "a.json"), '{"repo":"a"}');
+    writeFileSync(join(dir, "skip.txt"), "x");
+    expect(readOutcomes(dir).map((o) => o.repo)).toEqual(["a", "b"]);
+    expect(readOutcomes(join(dir, "none"))).toEqual([]);
+  });
+
+  it("builds the night child's PATH from fixed folders, never the inherited PATH", () => {
+    const saved = process.env.PATH;
+    const sentinel = join(sunsetHome(), "evil-bin");
+    process.env.PATH = sentinel;
+    try {
+      const path = childPath();
+      expect(path).not.toContain(sentinel);
+      expect(path).toBe(SYSTEM_PROGRAM_PATH);
+      const cmd = nightCommand(armArgs({}), "name");
+      expect(cmd.file).toBe(process.execPath);
+      expect(cmd.argv[0]).toMatch(/tsx[\\/]dist[\\/]cli\.mjs$/);
+      expect(isAbsolute(cmd.argv[0] ?? "")).toBe(true);
+      expect(cmd.argv.slice(1, 4)).toEqual(["packages/crew/src/cli.ts", "night", "--epoch"]);
+      expect(cmd.path).toBe(SYSTEM_PROGRAM_PATH);
+    } finally {
+      if (saved === undefined) delete process.env.PATH;
+      else process.env.PATH = saved;
+    }
+  });
+
+  /** A local upstream, and a bare fork of it in the fleet organisation. */
+  function remote(): { base: string; commit: string; remoteBase: string; cellDir: string } {
+    const root = scratch("remote");
+    const commit = makeRepo(join(root, "org", "name"));
+    mkdirSync(join(root, "fleet"), { recursive: true });
+    git(root, "clone", "--quiet", "--bare", join(root, "org", "name"), join(root, "fleet", "name"));
+    return { base: root, commit, remoteBase: root, cellDir: join(root, "cell") };
+  }
+
+  it("the stand-in crew merges into the local fork and the diff comes from there", async () => {
+    const r = remote();
+    const result = await runCrewArm(
+      armArgs({ baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
+    );
+    expect(result.infra_failure).toBeNull();
+    expect(result.usd).toBeGreaterThan(0);
+    expect(readFileSync(join(r.cellDir, "patch.diff"), "utf8")).toContain("src/main/java/Foo.java");
+    expect(existsSync(join(r.cellDir, "crew-summary.json"))).toBe(true);
+    const diff = await forkDiff(
+      armArgs({
+        baseCommit: r.commit,
+        remoteBase: r.remoteBase,
+        cellDir: join(r.cellDir, "again"),
+      }),
+      "fleet/name",
+    );
+    expect(diff).toContain("Foo.java");
+  }); // fmt: skip
+
+  it("reads a night that already ran without starting anything", async () => {
+    const r = remote();
+    const night = join(r.base, "night");
+    mkdirSync(join(night, "2031-05-05"), { recursive: true });
+    writeFileSync(
+      join(night, "2031-05-05", "events.jsonl"),
+      `${JSON.stringify({ ts: "t", epoch: "2031-05-05", agent: "gatekeeper", kind: "merged", repo: "fleet/name" })}\n`,
+    );
+    const result = await runCrewArm(
+      armArgs({
+        fake: false,
+        fromNight: night,
+        baseCommit: r.commit,
+        remoteBase: r.remoteBase,
+        cellDir: r.cellDir,
+      }),
+      { rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n" },
+    ); // fmt: skip
+    expect(result.infra_failure).toBeNull();
+    const summary = JSON.parse(readFileSync(join(r.cellDir, "crew-summary.json"), "utf8"));
+    expect(summary.pull_request_existed).toBe(true);
+    expect(readFileSync(join(r.cellDir, "patch.diff"), "utf8")).toBe("");
+  });
+
+  it("reads the outcomes of the night it reads back, not of the cell's own home", async () => {
+    const r = remote();
+    const night = join(r.base, "night2");
+    const day = join(night, "2031-05-05");
+    mkdirSync(join(day, "outcomes"), { recursive: true });
+    writeFileSync(
+      join(day, "events.jsonl"),
+      `${JSON.stringify({ ts: "t", epoch: "2031-05-05", agent: "gatekeeper", kind: "merged", repo: "fleet/name" })}\n`,
+    );
+    writeFileSync(
+      join(day, "outcomes", "m.json"),
+      JSON.stringify({
+        repo: "fleet/name",
+        state: "awaiting_person",
+        awaiting: { why: "review" },
+        pullRequest: 7,
+        refusals: [{ reason: "sonar_gate_failed" }, { reason: "gitar_blocking" }],
+      }),
+    );
+    const result = await runCrewArm(
+      armArgs({
+        fake: false,
+        fromNight: night,
+        baseCommit: r.commit,
+        remoteBase: r.remoteBase,
+        cellDir: r.cellDir,
+      }),
+      { rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n" },
+    ); // fmt: skip
+    expect(result.infra_failure).toBeNull();
+    expect(result.needs_person).toBe(true);
+    const summary = JSON.parse(readFileSync(join(r.cellDir, "crew-summary.json"), "utf8"));
+    expect(summary.states).toEqual(["awaiting_person"]);
+    expect(summary.new_sonar_issues).toBe(1);
+    expect(summary.gitar_findings).toBe(1);
+  });
+
+  it("refuses a remote that is not a local folder in fake mode, before any git call", async () => {
+    const r = remote();
+    const result = await runCrewArm(
+      armArgs({ baseCommit: r.commit, remoteBase: "https://github.com", cellDir: r.cellDir }),
+    );
+    expect(result.infra_failure).toContain("--remote-base");
+    expect(existsSync(join(r.cellDir, "fake-crew"))).toBe(false);
+    expect(existsSync(join(r.cellDir, "fork"))).toBe(false);
+    expect(readFileSync(join(r.cellDir, "events.jsonl"), "utf8")).toContain("eval.arm_failed");
+  });
+
+  it("a second run reconciles the push instead of pushing again", async () => {
+    const r = remote();
+    const calls = join(sunsetHome(process.env), "fake-calls.jsonl");
+    const run = async (cellDir: string) => {
+      // The stand-in's edit depends on its call count: start from the same count both times.
+      rmSync(calls, { force: true });
+      return fakeCrew(
+        armArgs({ baseCommit: r.commit, remoteBase: r.remoteBase, cellDir }),
+        "fleet/name",
+      );
+    };
+    const first = join(r.base, "first");
+    const second = join(r.base, "second");
+    expect((await run(first)).infra_failure).toBeNull();
+    expect((await run(second)).infra_failure).toBeNull();
+    const kinds = (dir: string) =>
+      readFileSync(join(dir, "effects", "run", "events.jsonl"), "utf8");
+    expect(kinds(first)).toContain("effect.performed");
+    expect(kinds(second)).toContain("effect.reconciled");
+    expect(kinds(second)).not.toContain("effect.performed");
+  }); // fmt: skip
+
+  it("runs the night as a child process, and a night that fails is infrastructure", async () => {
+    const r = remote();
+    const rosterText = "repos:\n  - repo: fleet/name\n    packs: [java17]\n";
+    const seen: string[] = [];
+    const ok = await runCrewArm(
+      armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
+      {
+        rosterText,
+        night: async (_a, fleet) => {
+          seen.push(fleet);
+          return 0;
+        },
+      },
+    );
+    expect(ok.infra_failure).toBeNull();
+    expect(seen).toEqual(["fleet/name"]);
+    const held = await runCrewArm(
+      armArgs({
+        fake: false,
+        baseCommit: r.commit,
+        remoteBase: r.remoteBase,
+        cellDir: join(r.base, "c2"),
+      }),
+      { rosterText, night: async () => 3 },
+    ); // fmt: skip
+    expect(held.infra_failure).toContain("exit code 3");
+  });
+
+  it("a repository without a fork in the roster is reported, not scored", async () => {
+    const r = remote();
+    const result = await runCrewArm(armArgs({ fake: false, cellDir: r.cellDir }), {
+      rosterText: "repos: []\n",
+    });
+    expect(result.infra_failure).toBe("the roster has no fork of org/name");
+  });
+});
+
+it("the fixture keeps its tests", () => {
+  expect(Object.keys(FIXTURE)).toContain("src/test/java/FooTest.java");
+});

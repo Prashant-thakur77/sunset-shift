@@ -16,7 +16,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts", "eval/**/*.test.ts"],
     exclude: ["**/node_modules/**", "**/*.java.test.ts"],
     environment: "node",
     coverage: {
@@ -26,6 +26,7 @@ export default defineConfig({
         "packages/dashboard/public/logic.ts",
         "packages/dashboard/public/app.ts",
         "scripts/**/*.ts",
+        "eval/**/*.ts",
       ],
       exclude: ["**/*.test.ts", "**/index.ts", "**/test-support/**"],
       reporter: ["text", "lcov"],
