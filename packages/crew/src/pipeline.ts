@@ -158,11 +158,17 @@ export interface ApprovalPort {
   }): Promise<void>;
 }
 
-export function storeApprovals(storePath: string = approvalStorePath()): ApprovalPort {
+export function storeApprovals(
+  storePath: string = approvalStorePath(),
+  /** Told after each request is filed (the wiring posts it to chat); the store stays the truth. */
+  onFiled?: (input: Parameters<ApprovalPort["request"]>[0], requestId: string) => Promise<void>,
+  /** Receives the event when telling people fails; the request stays filed. */
+  emit?: (event: CrewEvent) => void,
+): ApprovalPort {
   return {
     state: (key) => approvalState(storePath, key),
     request: async (input) => {
-      await requestApproval(storePath, {
+      const record = await requestApproval(storePath, {
         key: input.key,
         epoch: input.epoch,
         agent: "controller",
@@ -170,8 +176,34 @@ export function storeApprovals(storePath: string = approvalStorePath()): Approva
         module: input.module,
         action: APPROVAL_ACTION,
         reason: input.reason,
-        arguments: { patchHash: input.patchHash },
+        // `repo`, `module`, `pr` and `head` let a chat decision find the request; no pull request yet.
+        arguments: {
+          patchHash: input.patchHash,
+          repo: input.repo,
+          module: input.module,
+          pr: 0,
+          head: input.patchHash,
+        },
       });
+      try {
+        await onFiled?.(input, record.id);
+      } catch (error) {
+        // Telling people is best effort and the request is already filed. Only the first line of the
+        // error is kept, with every URL cut out: a webhook URL must never reach an event.
+        const text = error instanceof Error ? error.message : "unknown error";
+        const reason = (text.split("\n", 1)[0] ?? "")
+          .replace(/https?:\/\/[^\s"']+/g, "<url>")
+          .slice(0, 300);
+        emit?.({
+          ts: new Date().toISOString(),
+          epoch: input.epoch,
+          agent: "controller",
+          kind: "chat_approval_failed",
+          repo: input.repo,
+          module: input.module,
+          data: { requestId: record.id, reason },
+        });
+      }
     },
   };
 }

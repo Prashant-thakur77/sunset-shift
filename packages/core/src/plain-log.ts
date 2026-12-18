@@ -272,6 +272,17 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `repository overrides apply${attempts === undefined ? "" : `: ${plural(attempts, "attempt")} at most`}${approve ? ", every change needs your approval" : ""}`,
     );
   },
+  "clerk.chat_report_posted": (event) =>
+    say(
+      "clerk",
+      event,
+      `report posted to chat (${plural(num(event.data, "channels") ?? 0, "channel")})`,
+    ),
+  "clerk.chat_report_failed": (event) =>
+    say("clerk", event, `report not posted to chat: ${reasonOf(event.data) ?? "?"}`),
+  chat_approval_posted: (event) => say("controller", event, "approval request posted to chat"),
+  chat_approval_failed: (event) =>
+    say("controller", event, `approval request not posted to chat: ${reasonOf(event.data) ?? "?"}`),
   release_gate_failed: (event) =>
     say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
 };

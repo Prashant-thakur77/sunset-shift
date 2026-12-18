@@ -1,12 +1,27 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { parseBudget } from "@sunset-shift/core";
+import { parseBudget, parseNightly } from "@sunset-shift/core";
 import { type Dashboard, startDashboard } from "./server.js";
+
+/** The repository root, three levels above this file, where `config/` lives. */
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 /** The same default as `dashboardPort` in `config/nightly.json` (task 018). */
 export const DEFAULT_PORT = 4180;
+
+/** `dashboardPort` of `config/nightly.json` (the port the chat links name), else the default. */
+export function configuredPort(root: string = REPO_ROOT): number {
+  const file = resolve(root, "config", "nightly.json");
+  try {
+    return parseNightly(readFileSync(file, "utf8"), file).dashboardPort ?? DEFAULT_PORT;
+  } catch (error) {
+    const first = (error instanceof Error ? error.message : "unreadable").split("\n", 1)[0] ?? "";
+    console.error(`port not read from ${file}: ${first.slice(0, 300)}; using ${DEFAULT_PORT}`);
+    return DEFAULT_PORT;
+  }
+}
 
 /** The night cap from `config/budget.json` and `NIGHT_BUDGET_USD`, or undefined when neither sets it. */
 function nightCap(env: NodeJS.ProcessEnv): number | undefined {
@@ -28,13 +43,18 @@ export async function launch(
     args: [...argv],
     options: {
       "runs-dir": { type: "string", default: "runs" },
-      port: { type: "string", default: String(DEFAULT_PORT) },
+      port: { type: "string" },
       host: { type: "string", default: "127.0.0.1" },
       "budget-dir": { type: "string" },
       "eol-file": { type: "string" },
     },
   });
-  const port = /^\d{1,5}$/.test(values.port ?? "") ? Number(values.port) : Number.NaN;
+  const port =
+    values.port === undefined
+      ? configuredPort()
+      : /^\d{1,5}$/.test(values.port)
+        ? Number(values.port)
+        : Number.NaN;
   if (!Number.isInteger(port) || port < 0 || port > 65_535) {
     console.error("--port must be an integer from 0 to 65535");
     return { code: 2 };

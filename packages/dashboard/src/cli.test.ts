@@ -1,7 +1,7 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { DEFAULT_PORT, launch, main, runIfEntry } from "./cli.js";
+import { configuredPort, DEFAULT_PORT, launch, main, runIfEntry } from "./cli.js";
 import type { Dashboard } from "./server.js";
 import { makeScratch } from "./test-support/fixtures.js";
 
@@ -96,6 +96,60 @@ describe("launch", () => {
       cwd.mockRestore();
     }
     expect(error.mock.calls.flat().join("\n")).toContain("budget cap not shown");
+  });
+});
+
+describe("configuredPort", () => {
+  const nightly = {
+    timezone: "UTC",
+    start: "22:00",
+    end: "05:00",
+    maxModulesPerNight: 20,
+    maxAttemptsPerModule: 3,
+    maxEnvironmentRetries: 2,
+    parallelModules: 1,
+    autonomyK: 5,
+    firstMergeNeedsApproval: true,
+    minLineCoverage: 0.4,
+    dashboardPort: 4999,
+  };
+
+  it("reads the configured port whatever the current directory is", () => {
+    const s = makeScratch();
+    mkdirSync(join(s.root, "config"), { recursive: true });
+    writeFileSync(join(s.root, "config", "nightly.json"), JSON.stringify(nightly));
+    const other = makeScratch();
+    vi.spyOn(process, "cwd").mockReturnValue(other.root);
+    expect(configuredPort(s.root)).toBe(4999);
+  });
+
+  it("reads the repository's own file when started elsewhere", () => {
+    const other = makeScratch();
+    vi.spyOn(process, "cwd").mockReturnValue(other.root);
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(configuredPort()).toBe(DEFAULT_PORT);
+    expect(err).not.toHaveBeenCalled();
+  });
+
+  it("says why a malformed file is not used and falls back to the default", () => {
+    const s = makeScratch();
+    mkdirSync(join(s.root, "config"), { recursive: true });
+    writeFileSync(join(s.root, "config", "nightly.json"), "{ not json");
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(configuredPort(s.root)).toBe(DEFAULT_PORT);
+    expect(err).toHaveBeenCalledTimes(1);
+    const line = String(err.mock.calls[0]?.[0]);
+    expect(line).toContain(join(s.root, "config", "nightly.json"));
+    expect(line).not.toContain("\n");
+  });
+
+  it("lets an explicit --port win without reading the file", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const s = makeScratch();
+    const { dashboard } = await start(["--runs-dir", s.runsDir, "--port", "0"]);
+    expect(dashboard).toBeDefined();
+    expect(err.mock.calls.flat().join("\n")).not.toContain("port not read");
   });
 });
 

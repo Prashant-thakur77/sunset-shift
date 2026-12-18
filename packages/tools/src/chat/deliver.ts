@@ -386,7 +386,9 @@ export function dashboardLink(config: ChatConfig): string {
 }
 
 function describe(subject: ApprovalSubject): string {
-  return `${subject.repo} module ${subject.module}, pull request #${subject.pr}, head ${subject.head.slice(0, 12)}`;
+  // `pr` 0 is a request filed before the pull request exists: the head is then the patch hash.
+  const pull = subject.pr === 0 ? "patch" : `pull request #${subject.pr}, head`;
+  return `${subject.repo} module ${subject.module}, ${pull} ${subject.head.slice(0, 12)}`;
 }
 
 /** The text with the commands, for a channel that cannot take a button press. */

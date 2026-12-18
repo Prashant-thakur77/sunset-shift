@@ -440,6 +440,36 @@ describe("runModule: approval", () => {
     expect(next.calls).toEqual(["gatekeep"]);
   });
 
+  it("keeps a filed request and emits an event when the notifier throws", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const events: CrewEvent[] = [];
+    const approvals = storeApprovals(
+      store,
+      async () => {
+        throw new Error("post to https://hooks.example/secret failed\nsecond line");
+      },
+      (e) => events.push(e),
+    );
+    await expect(
+      approvals.request({
+        key: "k",
+        epoch: EPOCH,
+        repo: "o/a",
+        module: "m",
+        reason: "r",
+        patchHash: "h",
+      }),
+    ).resolves.toBeUndefined();
+    const { listApprovals } = await import("@sunset-shift/core");
+    expect(await listApprovals(store, { status: "pending" })).toHaveLength(1);
+    expect(kinds(events)).toEqual(["chat_approval_failed"]);
+    const text = JSON.stringify(events);
+    expect(text).toContain("post to <url> failed");
+    expect(text).not.toContain("hooks.example");
+    expect(text).not.toContain("second line");
+  });
+
   it("ends refused when the approval is denied", async () => {
     const dir = home();
     const store = join(dir, "approvals", "permissions.json");
