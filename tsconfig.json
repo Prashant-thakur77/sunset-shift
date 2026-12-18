@@ -18,6 +18,7 @@
     "packages/*/src/**/*.ts",
     "packages/dashboard/public/logic.ts",
     "scripts/**/*.ts",
+    "eval/**/*.ts",
     "vitest.aliases.ts",
     "vitest.config.ts",
     "vitest.java.config.ts"

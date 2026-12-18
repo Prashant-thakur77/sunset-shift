@@ -1,0 +1,50 @@
+{
+  "dataset": "AmazonScience/migration-bench-java-selected",
+  "excluded_by_licence": 0,
+  "revision": "9ef0d9cefc1382fa5d639452a155b6137f55bbff",
+  "rows": [
+    {
+      "base_commit": "ed70be82db9d050544cd3ca21d66905efca9ac88",
+      "license": "Apache-2.0",
+      "num_loc": 41065,
+      "num_test_cases": 1,
+      "repo": "devicehive/devicehive-java-server"
+    },
+    {
+      "base_commit": "1161036869336b85d24c00a556840ef6e286f3a7",
+      "license": "Apache-2.0",
+      "num_loc": 8429,
+      "num_test_cases": 17,
+      "repo": "poetix/octarine"
+    },
+    {
+      "base_commit": "ee93847a8d3fb39743a23bb094929ccda4f2c064",
+      "license": "Apache-2.0",
+      "num_loc": 118,
+      "num_test_cases": -2,
+      "repo": "xVir/api-ai-java-webhook"
+    },
+    {
+      "base_commit": "57406451e1c81c101f03cc78d3087e30c8e1375b",
+      "license": "Apache-2.0",
+      "num_loc": 338,
+      "num_test_cases": 1,
+      "repo": "dilagurung/java-request-interceptor"
+    },
+    {
+      "base_commit": "1ab91c72a56df8b69e79cb34b32d1a3fcec85c4b",
+      "license": "Apache-2.0",
+      "num_loc": 795,
+      "num_test_cases": 1,
+      "repo": "jzheaux/spring-security-oauth2-authorization-server"
+    },
+    {
+      "base_commit": "65db4df7d73f864c5165d9551a939149603e5d15",
+      "license": "Apache-2.0",
+      "num_loc": 16929,
+      "num_test_cases": 465,
+      "repo": "digipost/digg"
+    }
+  ],
+  "seed": 1
+}

@@ -1,0 +1,127 @@
+"""Shared helpers of the evaluation harness. Standard library only."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+EVAL_DIR = Path(__file__).resolve().parent
+REPO_ROOT = EVAL_DIR.parent
+
+DATASET_NAME = "AmazonScience/migration-bench-java-selected"
+DATASET_SPLIT = "test"
+DATASET_REVISION = "9ef0d9cefc1382fa5d639452a155b6137f55bbff"
+ARM_NAMES = ("A", "B", "D")
+
+
+class HarnessError(Exception):
+    """A usage or data problem; the message never holds a secret."""
+
+
+def sunset_home() -> Path:
+    """`SUNSET_HOME`, default `~/.cache/sunset-shift`."""
+    value = os.environ.get("SUNSET_HOME", "").strip()
+    return Path(value) if value else Path.home() / ".cache" / "sunset-shift"
+
+
+def dataset_path() -> Path:
+    value = os.environ.get("SUNSET_MB_DATASET", "").strip()
+    return Path(value) if value else sunset_home() / "mb" / "selected-test.json"
+
+
+def mb_src() -> Path:
+    value = os.environ.get("SUNSET_MB_SRC", "").strip()
+    return Path(value) if value else sunset_home() / "mb" / "src"
+
+
+def compare_text(a: str, b: str) -> int:
+    """Order by code point (Python `str` compares code points, not locale rules)."""
+    return (a > b) - (a < b)
+
+
+def sorted_text(values: List[str]) -> List[str]:
+    return sorted(values, key=lambda s: s)  # code-point order, explicit key
+
+
+def atomic_write(path: Path, text: str) -> None:
+    """Write `text` to a temp file in the same directory, then rename it over `path`."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def dump_json(value: Any) -> str:
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def write_json(path: Path, value: Any) -> None:
+    atomic_write(path, dump_json(value))
+
+
+def read_json(path: Path) -> Any:
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def repo_slug(repo: str) -> str:
+    """`owner/name` as one file-name part."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", repo.replace("/", "__"))
+
+
+def cell_name(repo: str, arm: str, repeat: int) -> str:
+    return f"{repo_slug(repo)}.{arm}.{repeat}"
+
+
+def parse_arms(text: str) -> List[str]:
+    arms = [a.strip() for a in text.split(",") if a.strip()]
+    if not arms:
+        raise HarnessError("--arms needs at least one arm")
+    for arm in arms:
+        if arm not in ARM_NAMES:
+            raise HarnessError(f"unknown arm {arm!r}; arms are A, B and D")
+    return sorted_text(list(set(arms)))
+
+
+def runs_root() -> Path:
+    return EVAL_DIR / "runs"
+
+
+def results_dir() -> Path:
+    return REPO_ROOT / "results"
+
+
+def repo_cap_usd(root: Optional[Path] = None) -> float:
+    """Per-repository cap: the lower of `config/budget.json` `repoUsd` and `REPO_BUDGET_USD`.
+
+    A cap set in neither is an error, never a default.
+    """
+    root = root or REPO_ROOT
+    caps: List[float] = []
+    budget = read_json(root / "config" / "budget.json")
+    value = budget.get("repoUsd") if isinstance(budget, dict) else None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        caps.append(float(value))
+    env_value = os.environ.get("REPO_BUDGET_USD", "").strip()
+    if env_value:
+        try:
+            caps.append(float(env_value))
+        except ValueError as error:
+            raise HarnessError("REPO_BUDGET_USD is not a number") from error
+    caps = [c for c in caps if c > 0]
+    if not caps:
+        raise HarnessError(
+            "no per-repository cap: set repoUsd in config/budget.json or REPO_BUDGET_USD"
+        )
+    return min(caps)

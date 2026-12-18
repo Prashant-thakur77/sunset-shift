@@ -1,0 +1,17 @@
+[run]
+# Run from the repository root: file names in the XML are then `eval/<file>.py`, which is what
+# SonarQube resolves against `sonar.sources`.
+source = .
+relative_files = True
+omit =
+    eval/tests/*
+    eval/.venv/*
+    node_modules/*
+    vendor-docs/*
+    packages/*
+    scripts/*
+    recipes/*
+    target-templates/*
+
+[report]
+fail_under = 80
