@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import {
   acquireEpochLease,
   appendEvent,
@@ -22,6 +23,26 @@ import {
 } from "./monkey.js";
 
 const EPOCH = "2026-09-22";
+const CREW_PID = 4242;
+const CREW_ARGS = ["node", "packages/crew/src/cli.ts", "night"];
+
+/** A lease held by another pid, as the crew (a separate process) holds it in a real night. */
+function leaseAs(home: string, pid: number): void {
+  const file = leaseFile(home);
+  acquireEpochLease(file, "1999-01-01");
+  const db = new DatabaseSync(file);
+  try {
+    db.prepare("INSERT INTO leases VALUES (?, ?, ?, ?, ?)").run(
+      EPOCH,
+      pid,
+      "h",
+      "s",
+      new Date().toISOString(),
+    );
+  } finally {
+    db.close();
+  }
+}
 
 describe("killSchedule", () => {
   const interval = { minS: 1200, maxS: 2400 };
@@ -70,7 +91,12 @@ describe("realSystem", () => {
 
 describe("command lines", () => {
   it("recognises the crew and a Tirion worker, and nothing else", () => {
-    expect(isCrewCommand(["node", "--import", "tsx", "packages/crew/src/cli.ts"])).toBe(true);
+    const night = ["node", "--import", "tsx", "packages/crew/src/cli.ts", "night"];
+    expect(isCrewCommand(night)).toBe(true);
+    expect(isCrewCommand(["node", "/r/packages/crew/dist/cli.js", "resume"])).toBe(true);
+    expect(isCrewCommand(["node", "packages/crew/src/cli.ts", "status"])).toBe(false);
+    expect(isCrewCommand(["vim", "packages/crew/src/night.ts", "night"])).toBe(false);
+    expect(isCrewCommand(["node", "/r/evil/packages/crew/src/cli.tsx", "night"])).toBe(false);
     expect(isCrewCommand(["/usr/bin/vim", "notes.txt"])).toBe(false);
     expect(isCrewCommand([])).toBe(false);
     expect(isTirionCommand(["node", "/x/fake-tirion.mjs"])).toBe(true);
@@ -128,8 +154,8 @@ const ENTRIES: KillEntry[] = [
 describe("runMonkey", () => {
   it("refuses a lease holder whose command line is not the crew's", async () => {
     const { home, runDir, env } = setup("monkey refuse");
-    acquireEpochLease(leaseFile(home), EPOCH);
-    const sys = fake({ [process.pid]: ["/usr/bin/vim", "notes.txt"] });
+    leaseAs(home, CREW_PID);
+    const sys = fake({ [CREW_PID]: ["/usr/bin/vim", "notes.txt"] });
     const c = clock();
     const result = await runMonkey(
       { seed: 1, epoch: EPOCH, runDir, env },
@@ -140,6 +166,32 @@ describe("runMonkey", () => {
     const lines = readJsonLines<{ skipped?: string; n: number }>(join(runDir, "chaos.jsonl"));
     expect(lines[0]?.skipped).toContain("not the crew's");
     expect(lines).toHaveLength(2);
+  });
+
+  it("never kills when the lease holder is the monkey's own pid", async () => {
+    const { home, runDir, env } = setup("monkey self");
+    acquireEpochLease(leaseFile(home), EPOCH);
+    const sys = fake({ [process.pid]: CREW_ARGS });
+    const result = await runMonkey(
+      { seed: 1, epoch: EPOCH, runDir, env },
+      { system: sys.system, schedule: ENTRIES, ...clock() },
+    );
+    expect(sys.killed).toEqual([]);
+    expect(result.skipped).toBe(2);
+    const lines = readJsonLines<{ skipped?: string }>(join(runDir, "chaos.jsonl"));
+    expect(lines[0]?.skipped).toContain("the monkey itself");
+  });
+
+  it("skips when the lease holder is gone", async () => {
+    const { home, runDir, env } = setup("monkey gone");
+    leaseAs(home, CREW_PID);
+    const sys = fake({});
+    const result = await runMonkey(
+      { seed: 1, epoch: EPOCH, runDir, env },
+      { system: sys.system, schedule: ENTRIES, ...clock() },
+    );
+    expect(result.skipped).toBe(2);
+    expect(sys.killed).toEqual([]);
   });
 
   it("skips when there is no lease", async () => {
@@ -156,11 +208,11 @@ describe("runMonkey", () => {
 
   it("kills the crew and its children, and a Tirion worker alone, and logs the last step", async () => {
     const { home, runDir, env } = setup("monkey kill");
-    acquireEpochLease(leaseFile(home), EPOCH);
-    expect(readEpochLease(leaseFile(home), EPOCH)?.pid).toBe(process.pid);
+    leaseAs(home, CREW_PID);
+    expect(readEpochLease(leaseFile(home), EPOCH)?.pid).toBe(CREW_PID);
     const sys = fake(
       {
-        [process.pid]: ["node", "packages/crew/src/cli.ts"],
+        [CREW_PID]: CREW_ARGS,
         777: ["node", "/x/fake-tirion.mjs"],
         778: ["bash", "sleep"],
       },
@@ -172,12 +224,12 @@ describe("runMonkey", () => {
       { system: sys.system, schedule: ENTRIES, ...c },
     );
     expect(result).toMatchObject({ kills: 2, skipped: 0 });
-    expect(sys.killed).toEqual([777, 778, process.pid, 777]);
+    expect(sys.killed).toEqual([777, 778, CREW_PID, 777]);
     const lines = readJsonLines<{ target: string; pid: number; crew_step: { kind: string } }>(
       join(runDir, "chaos.jsonl"),
     );
     expect(lines.map((l) => [l.target, l.pid])).toEqual([
-      ["crew", process.pid],
+      ["crew", CREW_PID],
       ["tirion", 777],
     ]);
     expect(lines[0]?.crew_step.kind).toBe("controller.heartbeat");
@@ -186,8 +238,8 @@ describe("runMonkey", () => {
 
   it("skips a Tirion kill when no worker runs", async () => {
     const { home, runDir, env } = setup("monkey notirion");
-    acquireEpochLease(leaseFile(home), EPOCH);
-    const sys = fake({ [process.pid]: ["node", "packages/crew/src/cli.ts"] }, [900]);
+    leaseAs(home, CREW_PID);
+    const sys = fake({ [CREW_PID]: CREW_ARGS }, [900]);
     const c = clock();
     const result = await runMonkey(
       { seed: 4, epoch: EPOCH, runDir, env },

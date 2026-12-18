@@ -259,6 +259,7 @@ export function summaryTable(results: readonly KillResult[]): string {
   const secs = results.map((r) => r.recoverSeconds);
   lines.push(
     `repeated ${results.reduce((s, r) => s + r.repeated, 0)}, lost ${results.reduce((s, r) => s + r.lost, 0)}, ` +
+      `finished again ${results.reduce((s, r) => s + r.finishedAgain, 0)}, ` +
       `recover median ${median(secs).toFixed(1)} s, max ${Math.max(0, ...secs).toFixed(1)} s`,
   );
   return lines.join("\n");
@@ -297,6 +298,7 @@ export async function soakMain(argv: readonly string[], io: Io): Promise<number>
   const byTarget = new Map<string, number>();
   let repeated = 0;
   let lost = 0;
+  let finishedAgain = 0;
   let slowest = 0;
   const results: KillResult[] = [];
   for (let n = 1; n <= kills; n++) {
@@ -317,6 +319,7 @@ export async function soakMain(argv: readonly string[], io: Io): Promise<number>
     byTarget.set(target, (byTarget.get(target) ?? 0) + 1);
     repeated += result.repeated;
     lost += result.lost;
+    finishedAgain += result.finishedAgain;
     slowest = Math.max(slowest, result.recoverSeconds);
     results.push(result);
     io.out(
@@ -328,7 +331,7 @@ export async function soakMain(argv: readonly string[], io: Io): Promise<number>
     .map(([t, count]) => `${t} ${count}`)
     .join(", ");
   io.out(
-    `summary: ${kills} kills (${targets}), repeated effects ${repeated}, lost modules ${lost}, slowest recovery ${slowest.toFixed(1)} s`,
+    `summary: ${kills} kills (${targets}), repeated effects ${repeated}, lost modules ${lost}, finished steps run again ${finishedAgain}, slowest recovery ${slowest.toFixed(1)} s`,
   );
   io.out(summaryTable(results));
   if (control) {
@@ -339,5 +342,7 @@ export async function soakMain(argv: readonly string[], io: Io): Promise<number>
     io.out(`control produced ${repeated} repeated effect(s): that is what the gateway prevents`);
     return 0;
   }
-  return repeated === 0 && lost === 0 ? 0 : 1;
+  if (finishedAgain > 0)
+    io.err(`chaos-soak: ${finishedAgain} finished step(s) ran again after a restart`);
+  return repeated === 0 && lost === 0 && finishedAgain === 0 ? 0 : 1;
 }

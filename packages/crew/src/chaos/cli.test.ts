@@ -200,7 +200,7 @@ describe("summaryTable", () => {
     expect(table[1]).toBe("crew     1        0        1        2");
     expect(table[3]).toBe("tirion   1        0        0        1");
     expect(table[4]).toBe("all      2        0        1        3");
-    expect(table[5]).toBe("repeated 1, lost 0, recover median 3.0 s, max 5.0 s");
+    expect(table[5]).toBe("repeated 1, lost 0, finished again 0, recover median 3.0 s, max 5.0 s");
   });
 
   it("has a median for even and empty lists", () => {
@@ -229,7 +229,9 @@ describe("soakMain", () => {
     expect(t.out.find((l) => l.startsWith("summary:"))).toContain(
       "summary: 4 kills (agent 1, crew 2, tirion 1)",
     );
-    expect(t.out.at(-1)).toContain("repeated 0, lost 0, recover median 3.1 s, max 3.1 s");
+    expect(t.out.at(-1)).toContain(
+      "repeated 0, lost 0, finished again 0, recover median 3.1 s, max 3.1 s",
+    );
     await soakMain(["--kills", "1", "--seed", "6"], t.io);
     expect(
       readFileSync(join(root, "results", "chaos.csv"), "utf8")
@@ -242,6 +244,15 @@ describe("soakMain", () => {
     const root = scratchDir("chaos soak");
     const t = io({ root, kill: async () => result({ repeated: 1 }) });
     expect(await soakMain(["--kills", "1", "--seed", "1"], t.io)).toBe(1);
+  });
+
+  it("exits 1 when a finished step ran again, and shows it in the summary", async () => {
+    const root = scratchDir("chaos soak");
+    const t = io({ root, kill: async () => result({ finishedAgain: 2 }) });
+    expect(await soakMain(["--kills", "1", "--seed", "1"], t.io)).toBe(1);
+    expect(t.err.join()).toContain("2 finished step(s) ran again");
+    expect(t.out.join("\n")).toContain("finished steps run again 2");
+    expect(t.out.at(-1)).toContain("finished again 2");
   });
 
   it("control run: exit 0 with repeats, exit 1 without, separate file", async () => {

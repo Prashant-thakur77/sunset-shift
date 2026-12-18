@@ -341,6 +341,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     log("controller.held", { pid: taken.holder.pid, host: taken.holder.host });
     return { status: "held", epoch, holder: taken.holder };
   }
+  // The chaos report tells a restarted crew from the one that died by this event and its pid.
+  log("controller.started", { pid: process.pid });
 
   if (taken.tookOver !== undefined) recordTakeover(dir, epoch, taken.tookOver, emit, now());
 

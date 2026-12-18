@@ -20,7 +20,9 @@ import {
   leaseFile,
   readEpochLease,
   readEvents,
+  SYSTEM_PROGRAM_PATH,
   sunsetHome,
+  systemProgram,
 } from "@sunset-shift/core";
 import { pick, seeded } from "./prng.js";
 
@@ -80,9 +82,16 @@ export function killSchedule(
   return out;
 }
 
-/** The arguments of a process that is the crew: it runs a file below `packages/crew/`. */
+const CREW_ENTRIES: readonly string[] = ["packages/crew/src/cli.ts", "packages/crew/dist/cli.js"];
+const CREW_COMMANDS: readonly string[] = ["night", "resume"];
+
+/**
+ * The arguments of a process that is the crew: it runs the crew's own entry file (the source or the
+ * build) with the `night` or `resume` command. Any other process below `packages/crew/` is not it.
+ */
 export function isCrewCommand(args: readonly string[]): boolean {
-  return args.length > 0 && args.some((a) => a.includes("packages/crew/"));
+  const entry = args.some((a) => CREW_ENTRIES.some((e) => a === e || a.endsWith(`/${e}`)));
+  return entry && args.some((a) => CREW_COMMANDS.includes(a));
 }
 
 /** The arguments of a process that is a Tirion worker: a program named for Tirion. */
@@ -104,6 +113,16 @@ export interface System {
 const PS_TIMEOUT_MS = 5_000;
 const PS_MAX_BUFFER = 4_000_000;
 
+/** `ps` runs by absolute path with the fixed system `PATH`, never the inherited one. */
+function runPs(args: string[]): string {
+  return execFileSync(systemProgram("ps"), args, {
+    encoding: "utf8",
+    timeout: PS_TIMEOUT_MS,
+    maxBuffer: PS_MAX_BUFFER,
+    env: { PATH: SYSTEM_PROGRAM_PATH },
+  });
+}
+
 export const realSystem: System = {
   command(pid) {
     try {
@@ -113,11 +132,7 @@ export const realSystem: System = {
       // No /proc (macOS): one `ps` call for one pid prints a short line.
     }
     try {
-      const text = execFileSync("ps", ["-o", "args=", "-p", String(pid)], {
-        encoding: "utf8",
-        timeout: PS_TIMEOUT_MS,
-        maxBuffer: PS_MAX_BUFFER,
-      }).trim();
+      const text = runPs(["-o", "args=", "-p", String(pid)]).trim();
       return text === "" ? undefined : text.split(" ");
     } catch {
       return undefined;
@@ -126,11 +141,7 @@ export const realSystem: System = {
   descendants(pid) {
     let text = "";
     try {
-      text = execFileSync("ps", ["-A", "-o", "pid=,ppid="], {
-        encoding: "utf8",
-        timeout: PS_TIMEOUT_MS,
-        maxBuffer: PS_MAX_BUFFER,
-      });
+      text = runPs(["-A", "-o", "pid=,ppid="]);
     } catch {
       return [];
     }
@@ -272,6 +283,10 @@ export async function runMonkey(
     const holder = readEpochLease(lease, options.epoch);
     if (holder === undefined) {
       skip("no lease: no crew is running", null);
+      continue;
+    }
+    if (holder.pid === process.pid) {
+      skip("the lease holder is the monkey itself", holder.pid);
       continue;
     }
     const crewArgs = system.command(holder.pid);

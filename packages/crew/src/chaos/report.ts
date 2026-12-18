@@ -67,13 +67,29 @@ const stepOf = (c: ChaosLine["crew_step"]): string => {
 const momentOf = (c: ChaosLine["crew_step"]): "before" | "after" =>
   c?.kind?.startsWith("effect.") === true ? "after" : "before";
 
+/**
+ * The event that shows the crew came back: a `controller.started` event after the kill that comes
+ * from another pid. Events the dying crew wrote itself do not count. A Tirion kill leaves the crew
+ * running, so it has no restart of the crew; the field stays empty.
+ */
+function restartOf(
+  k: ChaosLine,
+  killedAt: number,
+  events: readonly CrewEvent[],
+): CrewEvent | undefined {
+  if (k.target !== "crew") return undefined;
+  return events.find(
+    (e) => e.kind === "controller.started" && Date.parse(e.ts) > killedAt && e.data?.pid !== k.pid,
+  );
+}
+
 /** Joins the kills with the crew's events and the remote's state. */
 export async function buildReport(runDir: string, remote: RemoteState): Promise<Report> {
   const kills = readJsonLines<ChaosLine>(join(runDir, "chaos.jsonl"));
   const events: CrewEvent[] = readEvents(runDir).filter((e) => !e.kind.startsWith("chaos."));
   const rows: KillRow[] = kills.map((k) => {
     const killedAt = Date.parse(k.ts);
-    const next = events.find((e) => Date.parse(e.ts) > killedAt);
+    const next = restartOf(k, killedAt, events);
     return {
       n: k.n,
       seed: k.seed,
@@ -119,6 +135,13 @@ export function formatReport(epoch: string, report: Report): string {
 export function reportCsv(report: Report): string {
   const done = report.rows.filter((r) => r.skipped === undefined);
   const lines = [CSV_HEADER];
+  const lost = report.nightEnded ? 0 : 1;
+  if (done.length === 0) {
+    // No kill landed: one summary row still carries the night's repeats and whether it ended.
+    lines.push(
+      [0, report.rows[0]?.seed ?? "", "none", "none", "none", "", report.repeated, lost].join(","),
+    );
+  }
   for (const [index, r] of done.entries()) {
     const last = index === done.length - 1;
     lines.push(
@@ -128,9 +151,9 @@ export function reportCsv(report: Report): string {
         r.target,
         r.step.replaceAll(",", ";"),
         r.moment,
-        (r.restartSeconds ?? 0).toFixed(1),
+        r.restartSeconds === null ? "" : r.restartSeconds.toFixed(1),
         last ? report.repeated : 0,
-        last && !report.nightEnded ? 1 : 0,
+        last ? lost : 0,
       ].join(","),
     );
   }
@@ -200,12 +223,19 @@ export async function reportMain(argv: readonly string[], io: ReportIo): Promise
   const runDir = join(values["runs-dir"] ?? "", epoch);
   let report: Report;
   try {
-    const repos = values.repos?.split(",").filter((r) => r !== "") ?? rosterRepos(root);
-    const remote =
-      io.remote ??
-      (values["remote-log"] === undefined
-        ? realRemoteState(io.env ?? process.env, repos)
-        : fakeRemoteState(values["remote-log"]));
+    let remote = io.remote;
+    if (remote === undefined && values["remote-log"] !== undefined) {
+      remote = fakeRemoteState(values["remote-log"]);
+    }
+    if (remote === undefined) {
+      const repos = values.repos?.split(",").filter((r) => r !== "") ?? rosterRepos(root);
+      if (repos.length === 0) {
+        throw new Error(
+          "no repository to read the remote from: pass --repos owner/name or fill config/roster.yml",
+        );
+      }
+      remote = realRemoteState(io.env ?? process.env, repos);
+    }
     report = await buildReport(runDir, remote);
   } catch (error) {
     io.err(`chaos-report: ${error instanceof Error ? error.message : "failed"}`);

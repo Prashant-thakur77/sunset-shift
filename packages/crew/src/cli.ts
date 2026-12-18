@@ -6,7 +6,7 @@
  * Exit codes of `night` and `resume`: 0 when the night ended normally (any mix of end states), 3
  * when another process holds the lease, 1 on an error.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   closeSync,
   existsSync,
@@ -31,8 +31,10 @@ import {
   nightSpentUsd,
   readJsonLines,
   redact,
+  SYSTEM_PROGRAM_PATH,
   sunsetHome,
   sunsetPath,
+  systemProgram,
 } from "@sunset-shift/core";
 import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
@@ -164,17 +166,43 @@ export interface ChaosStart {
 }
 
 /** Whether `pid` is a live chaos monkey: alive, and (where `/proc` exists) running `monkey.ts`. */
-function monkeyAlive(pid: number): boolean {
+export function monkeyAlive(
+  pid: number,
+  probes: {
+    alive?: (pid: number) => void;
+    proc?: (pid: number) => string;
+    ps?: (pid: number) => string;
+  } = {},
+): boolean {
   try {
-    process.kill(pid, 0);
+    (probes.alive ?? ((p) => process.kill(p, 0)))(pid);
   } catch {
     return false;
   }
   try {
-    return readFileSync(`/proc/${pid}/cmdline`, "utf8").includes("monkey.ts");
+    const read = probes.proc ?? ((p) => readFileSync(`/proc/${p}/cmdline`, "utf8"));
+    return read(pid).includes("monkey.ts");
   } catch {
-    return true;
+    // No /proc (macOS): ask `ps` for the command line, by absolute path and with the fixed PATH.
   }
+  try {
+    return (probes.ps ?? psArgs)(pid).includes("monkey.ts");
+  } catch {
+    return false;
+  }
+}
+
+/** `ps` prints one short line for one pid: 5 s and 1 MB are far above that. */
+const PS_TIMEOUT_MS = 5_000;
+const PS_MAX_BUFFER = 1_000_000;
+
+function psArgs(pid: number): string {
+  return execFileSync(systemProgram("ps"), ["-o", "args=", "-p", String(pid)], {
+    encoding: "utf8",
+    timeout: PS_TIMEOUT_MS,
+    maxBuffer: PS_MAX_BUFFER,
+    env: { PATH: SYSTEM_PROGRAM_PATH },
+  });
 }
 
 /**
