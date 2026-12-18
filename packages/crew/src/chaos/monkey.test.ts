@@ -84,7 +84,10 @@ describe("parsePsArgs", () => {
     const line =
       "node --import tsx /home/me/my repo/packages/crew/src/cli.ts night --epoch 2026-09-22";
     expect(parsePsArgs(line)).toEqual([
-      "node --import tsx /home/me/my repo/packages/crew/src/cli.ts",
+      "node",
+      "--import",
+      "tsx",
+      "/home/me/my repo/packages/crew/src/cli.ts",
       "night",
       "--epoch",
       "2026-09-22",
@@ -92,6 +95,39 @@ describe("parsePsArgs", () => {
     expect(isCrewCommand(parsePsArgs(line))).toBe(true);
     expect(isCrewCommand(parsePsArgs("node /a b/packages/crew/dist/cli.js resume"))).toBe(true);
     expect(isCrewCommand(parsePsArgs("node packages/crew/src/cli.ts night"))).toBe(true);
+  });
+
+  it("splits an absolute path with spaces at real argument boundaries", () => {
+    expect(
+      parsePsArgs("node --import tsx /home/u/SUN SHIFT/packages/crew/src/cli.ts night"),
+    ).toEqual(["node", "--import", "tsx", "/home/u/SUN SHIFT/packages/crew/src/cli.ts", "night"]);
+    expect(parsePsArgs("/usr/bin/node /a b/packages/crew/dist/cli.js night")).toEqual([
+      "/usr/bin/node",
+      "/a b/packages/crew/dist/cli.js",
+      "night",
+    ]);
+  });
+
+  it("accepts relative, --import=tsx and tsx forms", () => {
+    expect(parsePsArgs("node packages/crew/src/cli.ts night")).toEqual([
+      "node",
+      "packages/crew/src/cli.ts",
+      "night",
+    ]);
+    const loose = "node --import=tsx packages/crew/src/cli.ts night";
+    expect(isCrewCommand(parsePsArgs(loose))).toBe(true);
+    expect(isCrewCommand(parsePsArgs("/usr/bin/tsx packages/crew/src/cli.ts resume"))).toBe(true);
+    expect(isCrewCommand(parsePsArgs("node.exe -r x packages/crew/src/cli.ts night"))).toBe(true);
+  });
+
+  it("rejects a crew entry that is not the script of a Node process", () => {
+    for (const line of [
+      "grep packages/crew/src/cli.ts night",
+      "vim /x/packages/crew/src/cli.ts night",
+      "node other.js packages/crew/src/cli.ts night",
+    ]) {
+      expect(isCrewCommand(parsePsArgs(line))).toBe(false);
+    }
   });
 
   it("rejects lines that only mention the entry elsewhere", () => {

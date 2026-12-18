@@ -90,9 +90,29 @@ const CREW_COMMANDS: readonly string[] = ["night", "resume"];
  * build) with the `night` or `resume` command. Any other process below `packages/crew/` is not it.
  */
 export function isCrewCommand(args: readonly string[]): boolean {
-  const entry = args.some((a) => CREW_ENTRIES.some((e) => a === e || a.endsWith(`/${e}`)));
-  return entry && args.some((a) => CREW_COMMANDS.includes(a));
+  const program = basename(args[0] ?? "").replace(/\.exe$/i, "");
+  if (program !== "node" && program !== "tsx") return false;
+  let i = 1;
+  while (i < args.length) {
+    const a = args[i] ?? "";
+    if (NODE_VALUE_OPTIONS.includes(a)) i += 2;
+    else if (a.startsWith("-")) i += 1;
+    else break;
+  }
+  const script = args[i];
+  if (script === undefined) return false;
+  if (!CREW_ENTRIES.some((e) => script === e || script.endsWith(`/${e}`))) return false;
+  return args.slice(i + 1).some((a) => CREW_COMMANDS.includes(a));
 }
+
+/** Node and tsx options that take the next argument as their value. */
+const NODE_VALUE_OPTIONS: readonly string[] = [
+  "--import",
+  "--require",
+  "-r",
+  "--loader",
+  "--experimental-loader",
+];
 
 /** The arguments of a process that is a Tirion worker: a program named for Tirion. */
 export function isTirionCommand(args: readonly string[]): boolean {
@@ -101,9 +121,10 @@ export function isTirionCommand(args: readonly string[]): boolean {
 
 /**
  * The arguments of a process from one line of `ps -o args=`. `ps` does not quote, so a path with
- * spaces cannot be split on whitespace. The crew's entry file is found in the line as a path suffix
- * (followed by a space or the end); the text up to and including it is kept whole when the entry
- * continues a path, and the rest is split on whitespace runs.
+ * spaces cannot be split on whitespace. The crew's entry file is found in the line (followed by a
+ * space or the end). An absolute script path starts at the last " /" before the entry (or at a
+ * leading "/") and is kept whole; the text before and after it is split on whitespace runs. A
+ * candidate is used only when it is a crew command; otherwise the line is split on whitespace.
  */
 export function parsePsArgs(line: string): string[] {
   const text = line.trim();
@@ -117,10 +138,18 @@ export function parsePsArgs(line: string): string[] {
       const end = at + entry.length;
       if (end !== text.length && text[end] !== " ") continue;
       const rest = words(text.slice(end));
+      let parsed: string[] | undefined;
       if (at === 0 || text[at - 1] === " ") {
-        return [...words(text.slice(0, at)), entry, ...rest];
+        parsed = [...words(text.slice(0, at)), entry, ...rest];
+      } else if (text[at - 1] === "/") {
+        // Absolute path: it starts at the last " /" before the entry, or at a leading "/".
+        const space = text.lastIndexOf(" /", at);
+        const start = space >= 0 ? space + 1 : text.startsWith("/") ? 0 : -1;
+        if (start >= 0) {
+          parsed = [...words(text.slice(0, start)), text.slice(start, end), ...rest];
+        }
       }
-      if (text[at - 1] === "/") return [text.slice(0, end), ...rest];
+      if (parsed !== undefined && isCrewCommand(parsed)) return parsed;
     }
   }
   return words(text);
