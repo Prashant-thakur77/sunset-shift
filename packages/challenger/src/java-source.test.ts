@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isGap } from "./java-source.js";
+import { isGap, parseJava } from "./java-source.js";
 import { methodName } from "./surefire.js";
 
 describe("isGap", () => {
@@ -27,5 +27,30 @@ describe("methodName", () => {
     expect(methodName("adds(int)[2]")).toBe("adds");
     expect(methodName("plain ")).toBe("plain");
     expect(methodName("multi\nline(x\ny)")).toBe("multi\nline");
+  });
+});
+
+describe("parseJava brackets", () => {
+  it("reads calls named like Object members, digit-only strings and split calls", () => {
+    const source = [
+      "package p;",
+      "import org.junit.Test;",
+      "public class SampleTest {",
+      "  @Test",
+      "  public void splitCall() {",
+      "    Info info = new Info(java.util.UUID.randomUUID().toString(),",
+      '        "0156272364623", "", "x".valueOf(1).hashCode());',
+      "    check(info.constructor(),",
+      "        info);",
+      "  }",
+      "}",
+    ].join("\n");
+    const file = parseJava(source);
+    expect(file.methods.map((m) => m.name)).toEqual(["splitCall"]);
+    expect(file.methods[0]?.body?.some((t) => t.image === "toString")).toBe(true);
+  });
+
+  it("still refuses a file the parser rejects", () => {
+    expect(() => parseJava("class A { void f() { g(); }")).toThrow();
   });
 });
