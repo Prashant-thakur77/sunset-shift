@@ -105,6 +105,24 @@ describe("plain lines", () => {
       ),
     ).toEqual(["night ended: 6 merged, 1 refused, 2 waiting for a person; spent $7.50 of $25.00"]);
     expect(text(ev("process_killed", {}, c))).toEqual(["process stopped"]);
+    const plan = { step: 4, point: "a:b", moment: "during the write" };
+    expect(text(ev("chaos.plan", { ...plan, control: false }, c))).toEqual([
+      "will stop the process during step 4 (during the write)",
+    ]);
+    expect(text(ev("chaos.plan", { ...plan, control: true }, c))).toEqual([
+      "will stop the process during step 4 (during the write) (control run, no reconcile)",
+    ]);
+    expect(
+      text(ev("chaos.killed", { step: 4, moment: "during the write", finished: 3 }, c)),
+    ).toEqual(["stopped the process during step 4; 3 steps had finished"]);
+    expect(
+      text(
+        ev("chaos.restarted", { recoverSeconds: 5.71, repeated: 0, lost: 0, resumed: "step 4" }, c),
+      ),
+    ).toEqual(["back in 5.7 s at step 4; 0 finished steps run again, 0 modules lost"]);
+    expect(text(ev("chaos.restarted", {}, c))).toEqual([
+      "back in unknown time; 0 finished steps run again, 0 modules lost",
+    ]);
     expect(
       text(
         ev(

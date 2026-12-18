@@ -19,7 +19,7 @@ export interface PlainLine {
 export type PlainFormatter = (event: CrewEvent) => PlainLine | PlainLine[] | undefined;
 
 /** Agent names that appear in the log besides `AGENT_NAMES`. */
-const EXTRA_AGENTS = ["challenger", "system"] as const;
+const EXTRA_AGENTS = ["challenger", "chaos", "system"] as const;
 
 /** The width of the agent column: the longest agent name there can be. */
 export const AGENT_COLUMN: number = Math.max(
@@ -127,6 +127,34 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     message: `another process holds the night (pid ${num(event.data, "pid") ?? "unknown"})`,
   }),
   "controller.module_stopped": (event) => say("controller", event, "stopped, carried over"),
+  "chaos.plan": (event) => {
+    const data = event.data;
+    const moment = str(data, "moment");
+    const step = num(data, "step");
+    const when = moment === undefined ? "" : ` (${moment})`;
+    const control = data?.control === true ? " (control run, no reconcile)" : "";
+    return {
+      agent: "chaos",
+      message: `will stop the process during step ${step ?? "unknown"}${when}${control}`,
+    };
+  },
+  "chaos.killed": (event) => {
+    const data = event.data;
+    const step = num(data, "step");
+    return {
+      agent: "chaos",
+      message: `stopped the process during step ${step ?? "unknown"}; ${plural(num(data, "finished") ?? 0, "step")} had finished`,
+    };
+  },
+  "chaos.restarted": (event) => {
+    const data = event.data;
+    const secs = num(data, "recoverSeconds");
+    const resumed = str(data, "resumed");
+    return {
+      agent: "chaos",
+      message: `back in ${secs === undefined ? "unknown time" : `${secs.toFixed(1)} s`}${resumed === undefined ? "" : ` at ${resumed}`}; ${plural(num(data, "repeated") ?? 0, "finished step")} run again, ${plural(num(data, "lost") ?? 0, "module")} lost`,
+    };
+  },
   process_killed: () => ({ agent: "system", message: "process stopped" }),
   night_restarted: (event) => {
     const data = event.data;
