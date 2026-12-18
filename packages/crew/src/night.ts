@@ -729,12 +729,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       }
       draining = false;
       const settled = Promise.all(workers);
+      // The losing timer is cleared: left pending it would keep the process alive for the whole
+      // grace period after the night has ended.
+      let graceTimer: NodeJS.Timeout | undefined;
       const waited = await Promise.race([
         settled.then(() => true),
-        sleep(
-          end === "budget_stop" || end === "window_end" ? graceMs : Math.max(graceMs, pollMs * 4),
-        ).then(() => false),
+        new Promise<boolean>((resolve) => {
+          graceTimer = setTimeout(
+            () => resolve(false),
+            end === "budget_stop" || end === "window_end" ? graceMs : Math.max(graceMs, pollMs * 4),
+          );
+        }),
       ]);
+      clearTimeout(graceTimer);
       if (!waited) log("controller.workers_abandoned");
       // Sort every module into an end state, a stop or never started.
       const level = budget.status().level;

@@ -189,6 +189,15 @@ describe("night-shift.log", () => {
     expect(lines[1]).toContain("process stopped");
   });
 
+  it("prints a parked module once: the Migrator's event is quiet, the pipeline's is not", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC");
+    const place = { repo: "acme/shop", module: "core" };
+    const data = { reason: "same_patch: attempt 2 gave the patch of attempt 1" };
+    expect(text(ev("module_parked", data, { ...place, agent: "migrator" }))).toEqual([]);
+    expect(text(ev("module_parked", data, { ...place, agent: "controller" }))).toHaveLength(1);
+    expect(text(ev("parked", data, { ...place, agent: "controller" }))).toHaveLength(1);
+  });
+
   it("redacts a secret of the environment and a token shape", () => {
     const dir = scratchDir("plain-log");
     const secret = "hunter2-very-secret";

@@ -453,6 +453,20 @@ describe("build failures", () => {
     expect(s.build.calls[0]?.args).toContain("org.jacoco:jacoco-maven-plugin:0.8.16:report");
   });
 
+  it("records coverage as not applicable for a pom parent and still captures a child with coverage", async () => {
+    const s = await setup({}, { covered: 9, missed: 1 });
+    const parent = { id: "com.acme:parent", path: ".", packaging: "pom" };
+    const child = { id: "com.acme:child", path: "child", packaging: "jar" };
+    const first = captured(await characterize(repoAt(s.root), parent, s.ctx));
+    expect(first.manifest.coverage).toBeUndefined();
+    expect(s.build.calls).toHaveLength(0);
+    expect(kinds(s.events)).toContain("coverage_not_applicable");
+    expect(kinds(s.events)).not.toContain("coverage_unavailable");
+    const second = captured(await characterize(repoAt(s.root), child, s.ctx));
+    expect(second.manifest.coverage?.covered).toBe(9);
+    expect(s.build.calls).toHaveLength(1);
+  });
+
   it("stops a low-coverage module when no test-keeper is configured", async () => {
     const s = await setup({}, { covered: 1, missed: 9 });
     expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toMatchObject({

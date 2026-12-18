@@ -302,6 +302,107 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("tells Tirion to build offline against the crew's repository, with the target JDK", async () => {
+    const s = await setup(["migrate"]);
+    const ctx = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });
+    await migrate(module(s), ctx);
+    const task = readFileSync(taskFile(s, 1), "utf8");
+    expect(task).toContain(`mvn -o -B -Dmaven.repo.local=${join(s.dir, "m2")}`);
+    expect(task).toContain("JAVA_HOME=/jdks/17");
+    expect(task).toContain("Never use `./mvnw`");
+    expect(task).toContain("The network is closed on purpose");
+    expect(task).toContain("change the build file");
+    ctx.worker.budget.close();
+  });
+
+  it("resolves dependencies once, before the Challenger, when the patch changes a pom.xml", async () => {
+    const s = await setup(["migrate-pom"]);
+    const order: string[] = [];
+    const localRepo = join(s.dir, "m2");
+    const maven = vi.fn(async (options: { args: readonly string[]; cwd: string }) => {
+      order.push(`maven ${options.args.join(" ")}`);
+      mkdirSync(join(localRepo, "org/x"), { recursive: true });
+      writeFileSync(join(localRepo, "org/x/x-1.jar"), "jar");
+      writeFileSync(join(localRepo, "org/x/x-1.pom"), "pom");
+      return {
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "",
+      };
+    });
+    const challenge = vi.fn(async (): Promise<Verdict> => {
+      order.push("challenge");
+      return { ok: true, checks: [] };
+    });
+    const ctx = context(s, { javaHome: "/jdks/17", localRepo, maven: maven as never, challenge });
+    expect(await migrate(module(s), ctx)).toMatchObject({ state: "passed" });
+    expect(order).toEqual(["maven dependency:go-offline", "challenge"]);
+    const done = s.events.find((e) => e.kind === "dependencies_resolved");
+    expect(done?.data).toEqual({ artifacts: 1 });
+    ctx.worker.budget.close();
+  });
+
+  it("emits dependencies_unresolved with the first error line, redacted", async () => {
+    const s = await setup(["migrate-pom"]);
+    const maven = async () => ({
+      exitCode: 1,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      results: {},
+      outputTail: "[ERROR] Could not resolve org:y:1.0 token ghp_abcdefghijklmnopqrstuvwxyz0123\n",
+    });
+    const ctx = context(s, {
+      javaHome: "/jdks/17",
+      localRepo: join(s.dir, "m2"),
+      maven: maven as never,
+    });
+    await migrate(module(s), ctx);
+    const failed = s.events.find((e) => e.kind === "dependencies_unresolved");
+    expect(JSON.stringify(failed?.data)).toContain("Could not resolve org:y:1.0");
+    expect(JSON.stringify(failed?.data)).not.toContain("ghp_abcdefgh");
+    ctx.worker.budget.close();
+  });
+
+  it("does not resolve dependencies when no pom.xml changed", async () => {
+    const s = await setup(["migrate"]);
+    const maven = vi.fn();
+    const ctx = context(s, { javaHome: "/jdks/17", maven: maven as never });
+    await migrate(module(s), ctx);
+    expect(maven).not.toHaveBeenCalled();
+    ctx.worker.budget.close();
+  });
+
+  it("retries an attempt Tirion's sandbox refused as an environment failure, then parks it", async () => {
+    const s = await setup(["permission"]);
+    const maven = vi.fn(async () => ({
+      exitCode: 0,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      results: {},
+      outputTail: "",
+    }));
+    const ctx = context(s, {
+      javaHome: "/jdks/17",
+      localRepo: join(s.dir, "m2"),
+      maven: maven as never,
+    });
+    const first = await migrate(module(s), ctx);
+    expect(first).toMatchObject({ state: "retry", attempts: 0, environmentRetries: 1 });
+    const second = await migrate(module(s), ctx);
+    expect(second).toMatchObject({ state: "parked", environmentRetries: 2 });
+    expect(second.reason).toMatch(/^environment:/);
+    expect(second.reason).not.toMatch(/same_patch/);
+    // Each retry ran Tirion again, under its own key.
+    expect(calls(s)).toBe(2);
+    expect(maven).toHaveBeenCalledTimes(2);
+    ctx.worker.budget.close();
+  });
+
   it("treats a Challenger crash as a machine failure", async () => {
     const s = await setup(["migrate"]);
     const ctx = context(s, {

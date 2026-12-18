@@ -140,6 +140,17 @@ switch (scenario) {
   case "badjson":
     process.stdout.write("this is not json\n");
     break;
+  case "permission":
+    // The sandbox refused a permission under `fail-on-ask`.
+    header();
+    process.stderr.write("error: non-interactive prompt requested permission\n");
+    process.exit(1);
+    break;
+  case "migrate-pom":
+    // A build file change, as when the fix needs another dependency.
+    writeFileSync(join(worktree, "pom.xml"), `<project><!-- dep ${calls} --></project>\n`);
+    completed({ change: false });
+    break;
   case "fail":
     header();
     process.stderr.write(

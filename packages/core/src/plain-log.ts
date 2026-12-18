@@ -233,7 +233,8 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     say("characterizer", event, `tests failed: ${reasonOf(event.data) ?? "no detail"}`),
   module_merged: mergedLines,
   module_refused: refused,
-  module_parked: parked,
+  // The Migrator's own `module_parked` is repeated by the pipeline's `parked`; print it once.
+  module_parked: (event) => (event.agent === "migrator" ? undefined : parked(event)),
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -341,7 +342,10 @@ export const QUIET_KINDS: readonly string[] = [
   "consolidated_refused",
   "coverage_after_tests",
   "coverage_measured",
+  "coverage_not_applicable",
   "coverage_unavailable",
+  "dependencies_resolved",
+  "dependencies_unresolved",
   "cycle_found",
   "dispatcher.carried",
   "dispatcher.carry_over_read",
@@ -450,6 +454,7 @@ export const QUIET_KINDS: readonly string[] = [
   "test_keeper_started",
   "test_migration_marked",
   "test_migration_mode",
+  "tirion_environment",
   "tirion_outcome",
   "triage_followed",
   "triage_decision",

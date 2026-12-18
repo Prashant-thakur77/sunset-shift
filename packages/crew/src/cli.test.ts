@@ -1,9 +1,11 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { type CrewConfig, parseNightly, parseRoster, sunsetPath } from "@sunset-shift/core";
+import { CHILD_PROCESS_TEST_TIMEOUT_MS, spawnTs, waitExit } from "@sunset-shift/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { saveCarryOver } from "./agents/dispatcher.js";
-import { type CliHooks, main, parseCommand, UsageError } from "./cli.js";
+import { type CliHooks, main, parseCommand, runCli, UsageError } from "./cli.js";
 import type { NightResult } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
 
@@ -341,4 +343,40 @@ describe("main status", () => {
     expect(await main(["status", "--runs-dir", join(home, "absent")], hooks())).toBe(1);
     expect(err.join("")).toContain("no epoch found");
   });
+});
+
+describe("runCli", () => {
+  it("exits with the code of main after flushing both streams", async () => {
+    const order: string[] = [];
+    const stream = (name: string) => ({
+      write: (_chunk: string, callback: () => void) => {
+        order.push(name);
+        callback();
+      },
+    });
+    await runCli(
+      ["night", "--epoch", EPOCH],
+      hooks({ start: async () => finished("error") }),
+      (code) => order.push(`exit ${code}`),
+      [stream("stdout"), stream("stderr")],
+    );
+    expect(order).toEqual(["stdout", "stderr", "exit 1"]);
+  });
+
+  it(
+    "ends the process soon after the night although a timer is still running",
+    async () => {
+      const child = spawnTs(
+        fileURLToPath(new URL("./test-support/cli-child.ts", import.meta.url)),
+        [home],
+      );
+      const exit = await waitExit(child);
+      const stoppedAt = Date.now();
+      const ready = Number(/READY (\d+)/.exec(exit.stdout)?.[1]);
+      expect(exit.code).toBe(0);
+      expect(exit.stdout).toContain("night 2026-09-22: no_work");
+      expect(stoppedAt - ready).toBeLessThan(5_000);
+    },
+    CHILD_PROCESS_TEST_TIMEOUT_MS,
+  );
 });
