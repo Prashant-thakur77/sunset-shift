@@ -1,0 +1,115 @@
+# Running it every night
+
+This page is for the person who leaves Sunset Shift running: how to start it each evening, how to
+stop it, what to look at in the morning and what to do when something goes wrong.
+
+## Before the first night
+
+1. Fill in `.env` from `.env.example`. Set at least one of `SLACK_WEBHOOK_URL` and
+   `DISCORD_WEBHOOK_URL`, so the sunrise report and approval requests reach a person. Java packs
+   also need `JAVA8_HOME` and `JAVA17_HOME` (and `JAVA21_HOME` for `java21`) in the environment,
+   each pointing at a JDK, and `mvn` on the `PATH`. `TIRION_CONFIG_SET` picks the Tirion model
+   profile the Migrator runs with; leave it unset for Tirion's default.
+2. List the repositories in `config/roster.yml` and set the caps. A cap comes from
+   `config/budget.json` (`nightUsd`, `repoUsd`) or from `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD`.
+   When both set one, the lower wins. With no cap at all the crew refuses to start.
+3. Run `scripts/preflight.sh`. It checks the tools, keys and caps and names anything missing. Fix
+   everything it reports before the first night.
+
+The night window, the module limits and the autonomy rule are in `config/nightly.json`. By default
+the window is 22:00 to 05:00 UTC, with at most 20 modules a night, 3 attempts per module and one
+module at a time. The first merge into each repository waits for a person.
+
+## Starting it every evening
+
+`scripts/supervise.sh <epoch>` runs the night and starts it again with the same epoch if it exits
+with an error. It allows at most 5 restarts in any hour, then stops with exit code 1 and logs why to
+`runs/<epoch>/supervise.log`. The night waits for the window to open, so starting it a few minutes
+early is fine.
+
+A systemd timer, as an example (adjust the paths and the user):
+
+```ini
+# ~/.config/systemd/user/sunset-shift.service
+[Unit]
+Description=Sunset Shift night
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/sunset-shift
+ExecStart=/bin/bash -c 'exec scripts/supervise.sh "$(date -u +%%F)"'
+KillSignal=SIGTERM
+TimeoutStopSec=600
+```
+
+```ini
+# ~/.config/systemd/user/sunset-shift.timer
+[Unit]
+Description=Start the Sunset Shift night before the window opens
+
+[Timer]
+OnCalendar=*-*-* 21:55:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+```
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now sunset-shift.timer
+```
+
+A cron line does the same job: `55 21 * * * cd /srv/sunset-shift && scripts/supervise.sh "$(date -u +\%F)"`.
+
+Only one process can run a given night. The night takes a lease in
+`$SUNSET_HOME/.sunset/leases.sqlite`; a second start for the same epoch exits with code 3 and the
+supervisor does not retry it.
+
+## During the night
+
+- `pnpm sunset status --epoch <epoch>` prints where the night is: each module that has ended with
+  its state and reason, what was in progress at the last heartbeat, `budget spent: $X`, and the
+  modules carried over to the next night. It reads stored files only and starts nothing.
+- `pnpm dashboard` opens Night Control on http://127.0.0.1:4180, the same night as a live board.
+- `runs/<epoch>/night-shift.log` has one plain line per step, `HH:MM agent message`.
+  `runs/<epoch>/events.jsonl` has every event in full.
+- An approval request arrives in the chat channel with the evidence. Only someone on the approver
+  list can approve.
+
+## Stopping it
+
+Send SIGTERM (`systemctl --user stop sunset-shift.service`, or Ctrl-C when it runs in a terminal).
+The supervisor passes the signal to the night, waits for it to exit and does not restart it. Every
+outside write is journaled first, so a night stopped at any point, even with SIGKILL, can be picked
+up again:
+
+```sh
+pnpm sunset resume --epoch <epoch>
+```
+
+A resumed night asks the remote before it repeats any write. A pull request that was opened just
+before the stop is found and not opened again.
+
+## In the morning
+
+The Clerk posts the sunrise report to the chat channel and, when the SMTP settings are filled in,
+emails it. The same report is in `runs/<epoch>/report.html` and `report.txt`. Read the first section,
+"Needs you", first: approvals waiting, modules parked for a person, and anything that went wrong.
+
+Every night's log can be checked with `pnpm check:run-logs`: a time on every line, times in order,
+and no secret in the text.
+
+## When something goes wrong
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| Exit code 3 | Another process holds the lease for that night | Check `pnpm sunset status`; nothing to fix if the first process is still running |
+| `supervise.log` ends with "giving up: 5 restarts in the last 60 minutes" | The night failed 5 times in an hour | Read the last lines of `events.jsonl`, fix the cause, then `pnpm sunset resume` |
+| The night ended with `budget_stop` | The cap was reached | Raise the cap only if the spend was expected; the parked module is tried again next night |
+| A module is parked | It ran out of attempts, or a check refused it | The report gives the reason; it is tried again on up to three later nights, then retired |
+| A merge waits for approval | The crew has not earned the right to merge that kind of change alone | Approve or refuse in chat; five clean passes earn the right, and one refusal takes it away |
+| Preflight fails | A key, a tool or a cap is missing | Fix what it names; the night does not start until it passes |
+
+The crew has no switch that turns a check off. A command-line flag it does not know is an error, and
+the SonarQube gate is read from SonarQube Cloud, never set by the crew.

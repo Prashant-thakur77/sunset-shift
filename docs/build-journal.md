@@ -337,3 +337,15 @@ Tirion: 8 runs in 6 sessions, 16.11M input and 164K output tokens, $4.33.
 | Gitar | Approved, 10 of 10 findings closed | |
 
 Tirion: 9 runs in 6 sessions, 13.26M input and 126K output tokens, $3.48.
+
+## [#33](https://github.com/Prashant-thakur77/sunset-shift/pull/33) Sunrise report and approval requests posted to chat
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | A failed chat post after an approval was filed made the filed request look like a failure | Fixed. The approval stays filed, the failure is caught and logged as `chat_approval_failed`, and the store stays the source of truth |
+| Gitar, bug | The dashboard read `config/nightly.json` from the working directory and fell back to port 4180 without a word | Fixed. The file is found from the repository root, and a missing or broken file prints one line before the fallback |
+| Full check | Install, typecheck, lint, coverage and build | All passed; `chat-wiring.ts` at 96.9% line coverage |
+| SonarQube | Gate passed, 90.0% coverage on new code | |
+| Gitar | Approved, 2 of 2 findings closed | |
+
+Tirion: 2 runs in 2 sessions, 1.94M input and 27K output tokens, $0.78.

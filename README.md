@@ -153,7 +153,8 @@ Almost all of it was built with the hackathon's own tools:
 - **Gitar** reviewed every pull request.
 - **Omega** and **Future AGI** are the crew's runtime, memory, traces and evaluations.
 
-Claude Code helped with a small part: the UI and UX of the project website.
+Claude Code planned the work, wrote the task files and prompts Tirion worked from, wrote these docs,
+ran the checks and pull requests, and built the project website. Tirion wrote the crew's code.
 
 ## What does not work yet
 
@@ -162,6 +163,8 @@ Claude Code helped with a small part: the UI and UX of the project website.
 - The harness is built, but the MigrationBench benchmark has not been run yet
   (`tasks/024-evaluation.md`).
 - No full unattended night on real repositories has been logged in `runs/` yet.
+- Future AGI keys are not set yet, so no traces or evaluations are sent there; the export code is in
+  `packages/core/src/tracing.ts` and starts sending as soon as `FI_API_KEY` and `FI_SECRET_KEY` are set.
 
 ## How it was built
 
