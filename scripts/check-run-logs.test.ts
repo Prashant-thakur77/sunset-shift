@@ -67,6 +67,13 @@ describe("checkPlainLog", () => {
     ]);
   });
 
+  it("accepts 23:50 then 00:10 and rejects 05:00 then 03:00", () => {
+    expect(checkPlainLog([line("23:50"), line("00:10")].join("\n"))).toEqual([]);
+    expect(checkPlainLog([line("05:00"), line("03:00")].join("\n"))).toEqual([
+      "line 2 is out of order",
+    ]);
+  });
+
   it("is part of main", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await writeFile(join(dir, "night-shift.log"), "oops oops oops\nplain words here\n");

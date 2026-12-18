@@ -33,6 +33,9 @@ export async function findJournalWarnings(dir: string): Promise<string[]> {
   return hits;
 }
 
+/** 12:00 in minutes of the day. */
+const NOON = 12 * 60;
+
 /** A line of `night-shift.log` starts with `HH:MM` and two spaces. */
 const CLOCK = /^(\d{2}):(\d{2}) {2}/;
 
@@ -56,8 +59,10 @@ export function checkPlainLog(text: string): string[] {
     } else {
       const at = hours * 60 + minutes;
       if (at < previous) {
-        wraps += 1;
-        if (wraps > 1) problems.push(`${where} is out of order`);
+        // Only evening (12:00 or later) to morning (before 12:00) is the midnight wrap, once.
+        const isWrap = previous >= NOON && at < NOON;
+        if (isWrap) wraps += 1;
+        if (!isWrap || wraps > 1) problems.push(`${where} is out of order`);
       }
       previous = at;
     }

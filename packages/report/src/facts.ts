@@ -574,9 +574,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     eventCount(REPORT_EVENT_TYPES.restarted) > 0 ||
     effects.repeated > 0;
   const wentWrong = (disturbed ? 1 : 0) + notRun.length + (retried > 0 ? 1 : 0) + failedEvals;
+  // A night taken over after a kill plans again; the largest count is the night's, not the sum.
   const queuedPlanned = events
     .filter((e) => e.kind === "controller.planned")
-    .reduce((sum, e) => sum + amount(e.data, "modules"), 0);
+    .reduce((most, e) => Math.max(most, amount(e.data, "modules")), 0);
   const handled = merged.length + refused.length + parked + skipped;
   const spentUsd = cents(nightSpentUsd(sources.budgetDir, epoch));
   const tokenRows = events
@@ -645,7 +646,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       epoch,
       roster: sources.roster ?? [],
       events,
-      merged: merged.map((m) => ({ repo: m.repo.value })),
+      merged: merged.map((m) => ({ repo: m.repo.value, module: m.module.value })),
       eol: burn.raw,
       source: `${rel}/events.jsonl#scout_done, ${EOL_FILE}`,
     }),

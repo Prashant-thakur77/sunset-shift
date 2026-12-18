@@ -229,6 +229,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   approval_required: (event) => say("controller", event, "approval required"),
   budget_refused: (event) =>
     say("controller", event, `budget refused: ${reasonOf(event.data) ?? "cap reached"}`),
+  "dispatcher.repo_parked": (event) =>
+    say(
+      "controller",
+      event,
+      `parked, waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  overrides_applied: (event) => {
+    const attempts = num(event.data, "attempts");
+    const approve = event.data?.approveEverything === true;
+    return say(
+      "controller",
+      event,
+      `repository overrides apply${attempts === undefined ? "" : `: ${plural(attempts, "attempt")} at most`}${approve ? ", every change needs your approval" : ""}`,
+    );
+  },
   release_gate_failed: (event) =>
     say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
 };
@@ -453,6 +468,7 @@ export const QUIET_KINDS: readonly string[] = [
   "clone_failed",
   "worktree_kept",
   "resuming",
+  "plain_log_failed",
 ];
 
 const quiet: ReadonlySet<string> = new Set(QUIET_KINDS);

@@ -79,8 +79,38 @@ export function appendEvent(dir: string, rawEvent: CrewEvent, env: EnvSource = p
   const event = redactDeep(rawEvent, env);
   appendJsonLine(join(dir, "events.jsonl"), event);
   appendLogLines(join(dir, "night.log"), [formatEvent(event).replace(/\n/g, " ")]);
-  const plain = plainLines(event, readRunTimeZone(dir));
-  if (plain.length > 0) appendLogLines(join(dir, PLAIN_LOG_FILE), plain);
+  appendPlainLog(dir, event, env);
+}
+
+/**
+ * The plain-log write is best effort: the primary files are already written, so a failure here (disk
+ * full, a formatter error) must not make the append look failed and be retried into a duplicate. The
+ * failure is recorded as a `plain_log_failed` event in `events.jsonl`; if even that fails it is dropped.
+ */
+function appendPlainLog(dir: string, event: CrewEvent, env: EnvSource): void {
+  try {
+    const plain = plainLines(event, readRunTimeZone(dir));
+    if (plain.length > 0) appendLogLines(join(dir, PLAIN_LOG_FILE), plain);
+  } catch (error) {
+    try {
+      const failure = redactDeep(
+        {
+          ts: event.ts,
+          epoch: event.epoch,
+          agent: event.agent,
+          kind: "plain_log_failed",
+          data: {
+            failedKind: event.kind,
+            error: error instanceof Error ? error.message : "unknown error",
+          },
+        } satisfies CrewEvent,
+        env,
+      );
+      appendJsonLine(join(dir, "events.jsonl"), failure);
+    } catch {
+      // nothing more can be recorded; the primary append has already succeeded
+    }
+  }
 }
 
 /** The plain log of a night, beside `night.log`. */

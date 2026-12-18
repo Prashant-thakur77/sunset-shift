@@ -231,7 +231,7 @@ interface ProgressInput {
   epoch: string;
   roster: readonly { repo: string; packs: readonly string[] }[];
   events: readonly CrewEvent[];
-  merged: readonly { repo: string }[];
+  merged: readonly { repo: string; module?: string }[];
   eol: readonly EolEntry[];
   source: string;
 }
@@ -252,6 +252,13 @@ export function progressFacts(input: ProgressInput): ProgressFact[] {
       already: typeof already === "number" ? already : 0,
     });
   }
+  // The pack of a module is the `pack` on its events (`module_started`, `codemod_patch`).
+  const packOf = new Map<string, string>();
+  for (const event of input.events) {
+    const pack = event.data?.pack;
+    if (typeof pack === "string" && event.repo !== undefined && event.module !== undefined)
+      packOf.set(`${event.repo}\n${event.module}`, pack);
+  }
   const base = Date.parse(`${input.epoch}T00:00:00Z`);
   const out: ProgressFact[] = [];
   for (const key of Object.keys(PACK_MOVES).toSorted(compareCodeUnits)) {
@@ -261,7 +268,13 @@ export function progressFacts(input: ProgressInput): ProgressFact[] {
     const total = repos.reduce((sum, repo) => sum + (scouted.get(repo)?.modules ?? 0), 0);
     if (total === 0) continue;
     const already = repos.reduce((sum, repo) => sum + (scouted.get(repo)?.already ?? 0), 0);
-    const tonight = input.merged.filter((m) => repos.includes(m.repo)).length;
+    const tonight = input.merged.filter((m) => {
+      if (!repos.includes(m.repo)) return false;
+      const pack = m.module === undefined ? undefined : packOf.get(`${m.repo}\n${m.module}`);
+      if (pack !== undefined) return pack === key;
+      // No pack on record: only a repository with a single pack can own the merge.
+      return input.roster.find((r) => r.repo === m.repo)?.packs.length === 1;
+    }).length;
     const done = Math.min(total, already + tonight);
     const percent = Math.round((done / total) * 100);
     const eol = input.eol
