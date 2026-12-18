@@ -1,19 +1,24 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { parseBudget, parseNightly } from "@sunset-shift/core";
 import { type Dashboard, startDashboard } from "./server.js";
+
+/** The repository root, three levels above this file, where `config/` lives. */
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 /** The same default as `dashboardPort` in `config/nightly.json` (task 018). */
 export const DEFAULT_PORT = 4180;
 
 /** `dashboardPort` of `config/nightly.json` (the port the chat links name), else the default. */
-function configuredPort(): number {
+export function configuredPort(root: string = REPO_ROOT): number {
+  const file = resolve(root, "config", "nightly.json");
   try {
-    const file = resolve("config", "nightly.json");
     return parseNightly(readFileSync(file, "utf8"), file).dashboardPort ?? DEFAULT_PORT;
-  } catch {
+  } catch (error) {
+    const first = (error instanceof Error ? error.message : "unreadable").split("\n", 1)[0] ?? "";
+    console.error(`port not read from ${file}: ${first.slice(0, 300)}; using ${DEFAULT_PORT}`);
     return DEFAULT_PORT;
   }
 }

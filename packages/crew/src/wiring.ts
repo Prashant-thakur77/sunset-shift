@@ -279,6 +279,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
   const approvals = storeApprovals(
     approvalStorePath(env),
     chat === undefined ? undefined : chatApprovalNotifier(env, chat, runDir),
+    emit,
   );
   const tirionCommand = env.TIRION_BIN?.trim() || "tirion";
   const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
