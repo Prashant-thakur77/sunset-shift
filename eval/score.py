@@ -37,7 +37,7 @@ ORACLE_TIMEOUT_S = 30 * 60
 OUTPUT_LIMIT = 256 * 1024
 REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{7,64}")
-REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~:/@-]+|/[A-Za-z0-9._~ /+@-]*)")
+REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~/-]*)?|/[A-Za-z0-9._~ /+@-]*)")
 SUCCESS_PATTERNS = (
     re.compile(r"Final eval result: Success = (\d+) out of"),
     re.compile(r"Migration success \(count\) `(\d+)`"),
@@ -148,6 +148,8 @@ def run_oracle(
         return {"error": "oracle report is not an object"}
     if done.returncode != 0 and not report.get("error"):
         return {"error": f"oracle exited with {done.returncode}: {tail}"}
+    if isinstance(report.get("error"), str):
+        report["error"] = common.redact_text(report["error"])
     return report
 
 

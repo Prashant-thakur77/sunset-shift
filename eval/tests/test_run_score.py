@@ -284,6 +284,25 @@ def test_run_oracle_reports(world: World, monkeypatch: pytest.MonkeyPatch) -> No
     assert score.run_oracle(cell, cell_dir, world.work, "/b") == {"cheating": True}
 
 
+def test_url_credentials_are_redacted(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    text = "fatal: unable to access 'https://user:pass@host/o/r': denied"
+    assert common.redact_text(text) == "fatal: unable to access 'https://[redacted]@host/o/r': denied"
+    cell_dir = world.work / "cell"
+    cell_dir.mkdir()
+    cell = {"repo": "o/r", "base_commit": "abc1234"}
+
+    def run(command: List[str], *a: Any, **k: Any) -> Any:
+        (cell_dir / "oracle.json").write_text(json.dumps({"error": text}))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(score.subprocess, "run", run)
+    error = score.run_oracle(cell, cell_dir, world.work, "/b")["error"]
+    assert "pass" not in error and "://[redacted]@host" in error
+    # A remote with userinfo is refused outright.
+    refused = score.run_oracle(cell, cell_dir, world.work, "https://user:pass@host/x")
+    assert "oracle input" in refused["error"]
+
+
 def test_run_oracle_refuses_bad_file_values(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     cell_dir = world.work / "cell"
     cell_dir.mkdir()

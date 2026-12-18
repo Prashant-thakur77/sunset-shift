@@ -266,10 +266,11 @@ describe("arm D: the crew", () => {
 
   it("builds the night child's PATH from fixed folders, never the inherited PATH", () => {
     const saved = process.env.PATH;
-    process.env.PATH = "/tmp/evil";
+    const sentinel = join(sunsetHome(), "evil-bin");
+    process.env.PATH = sentinel;
     try {
       const path = childPath();
-      expect(path).not.toContain("/tmp/evil");
+      expect(path).not.toContain(sentinel);
       expect(path.startsWith(`${dirname(process.execPath)}:`)).toBe(true);
       expect(path).toContain("/usr/bin");
     } finally {

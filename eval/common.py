@@ -47,11 +47,13 @@ def sorted_text(values: List[str]) -> List[str]:
 
 
 SECRET_WORDS = ("TOKEN", "KEY", "SECRET", "PASSWORD")
+# `://user:pass@`: userinfo holds no `/`, `@` or whitespace, so the match is linear.
+URL_USERINFO = re.compile(r"://[^/@\s]+@")
 
 
 def redact_text(text: str) -> str:
     """`text` without the value of any environment variable that looks like a secret."""
-    out = text
+    out = URL_USERINFO.sub("://[redacted]@", text)
     for name, value in os.environ.items():
         if value and len(value) >= 8 and any(word in name.upper() for word in SECRET_WORDS):
             out = out.replace(value, "[redacted]")
