@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
-import { type CrewEvent, sunsetPath, type Verdict } from "@sunset-shift/core";
+import { type CrewEvent, MAVEN_LOCAL_DIR, sunsetPath, type Verdict } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { loadPack } from "../recipes/pack.js";
 import {
@@ -15,7 +15,9 @@ import {
   parseCompileErrors,
   parseDependencyConflicts,
   parseFailingTests,
+  patchHashOf,
   residueIsEmpty,
+  snapshotTree,
   stepArgs,
 } from "./codemod.js";
 
@@ -621,5 +623,16 @@ describe("residue parsers", () => {
       ["z", "4"],
     ]);
     expect(diffSnapshots(a, b)).toEqual(["x", "y", "z"]);
+  });
+
+  it("a file under .sunset-m2 does not change the patch hash", async () => {
+    const dir = await moduleDir();
+    const before = await snapshotTree(dir);
+    await mkdir(join(dir, MAVEN_LOCAL_DIR, "org"), { recursive: true });
+    await writeFile(join(dir, MAVEN_LOCAL_DIR, "org", "x.jar"), "jar");
+    const after = await snapshotTree(dir);
+    const changed = diffSnapshots(before, after);
+    expect(changed).toEqual([]);
+    expect(patchHashOf(changed, after)).toBe(patchHashOf([], before));
   });
 });

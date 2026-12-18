@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openBudget, readEvents } from "@sunset-shift/core";
@@ -119,6 +119,33 @@ describe("admitTirion with the real omega CLI", {
       expect(savedAdmission(omegaStores(ctx).dir, admission.identity)).toEqual({
         reason: "the saved kit is not ready",
       });
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("settles the trial at the cost its session record gives, and caps it at its reservation", async () => {
+    const { dir, ctx, budget, options } = await setup(0);
+    try {
+      writeFileSync(join(dir, "worktrees", "cost-micros"), "225065");
+      await admitTirion(ctx, { ...options, maxUsd: 0.4 });
+      expect(budget.status().spentUsd).toBeCloseTo(0.225065);
+      expect(readFileSync(join(dir, "worktrees", "cap-seen"), "utf8")).toBe("0.400000");
+      const settled = readEvents(ctx.runDir).find((e) => e.kind === "admission.settled");
+      expect(settled?.data).toMatchObject({ costUsd: 0.225065, costEstimated: false });
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("falls back to the reservation, and says so, when no cost can be read", async () => {
+    const { ctx, budget, options } = await setup(0);
+    try {
+      await admitTirion(ctx, { ...options, maxUsd: 0.4 });
+      expect(budget.status().spentUsd).toBeCloseTo(0.4);
+      const settled = readEvents(ctx.runDir).find((e) => e.kind === "admission.settled");
+      expect(settled?.data).toMatchObject({ costUsd: 0.4, costEstimated: true });
+      expect(JSON.stringify(settled?.data)).toContain("no cost could be read");
     } finally {
       budget.close();
     }

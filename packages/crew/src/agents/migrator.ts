@@ -12,12 +12,15 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdir, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
   type Manifest,
+  type MavenRunner,
+  runMaven,
 } from "@sunset-shift/challenger";
 import {
   appendJsonLine,
@@ -29,6 +32,7 @@ import {
   type Refusal,
   readJsonLines,
   redact,
+  sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
 import {
@@ -50,6 +54,8 @@ import {
   type WorkerOutcome,
 } from "@sunset-shift/tools";
 import type { RecipePack } from "../recipes/pack.js";
+import { type BuildInstructions, buildInstructions } from "./build-text.js";
+import { firstErrorLine } from "./characterizer.js";
 import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
@@ -102,6 +108,8 @@ export interface TaskAttempt {
   agentBody: string;
   lessons: readonly Lesson[];
   evidence: readonly AttemptEvidence[];
+  /** How to build offline; absent when the context has no JDK. */
+  build?: BuildInstructions;
 }
 
 export type MigratorState = "passed" | "parked" | "retry";
@@ -145,6 +153,88 @@ export interface MigratorContext {
   git?: WorkerGit;
   /** The frozen-path hook script; `null` runs without the hook. Default: the built guard. */
   hookScript?: string | null;
+  /** The JDK of the pack's target: Tirion's build command and the dependency resolution use it. */
+  javaHome?: string;
+  /** Maven local repository shared with the Challenger; default `<SUNSET_HOME>/m2`. */
+  localRepo?: string;
+  /** Default `runMaven`; tests pass a fake. */
+  maven?: MavenRunner;
+  /** Longest `dependency:go-offline`; default {@link DEFAULT_RESOLVE_TIMEOUT_MS}. */
+  resolveTimeoutMs?: number;
+}
+
+/** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
+export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
+/** Downloading the dependencies of a real module takes minutes; the Challenger's builds get 30. */
+export const DEFAULT_RESOLVE_TIMEOUT_MS = 30 * 60_000;
+/** Console tail kept to name the first error of a failed resolution. */
+const RESOLVE_TAIL_CHARS = 20_000;
+
+const isPomPath = (path: string): boolean => path === "pom.xml" || path.endsWith("/pom.xml");
+
+function localRepoOf(ctx: MigratorContext, env: EnvSource): string {
+  return ctx.localRepo ?? sunsetPath(["m2"], env);
+}
+
+/** Jar files below `root` written at or after `since` (ms): the artifacts a resolution fetched. */
+async function countArtifacts(root: string, since: number): Promise<number> {
+  let count = 0;
+  const visit = async (dir: string): Promise<void> => {
+    let entries: import("node:fs").Dirent[];
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) await visit(full);
+      else if (entry.name.endsWith(".jar") && (await stat(full)).mtimeMs + 2000 >= since) count++;
+    }
+  };
+  await visit(root);
+  return count;
+}
+
+/**
+ * Fetches the dependencies and plugins of the worktree with network, outside Tirion: through
+ * `runMaven` (allow-listed environment, time limit, the shared local repository), under the target
+ * JDK. Emits `dependencies_resolved` or `dependencies_unresolved`; never throws.
+ */
+async function resolveDependencies(
+  input: MigratorModule,
+  ctx: MigratorContext,
+  emit: (kind: string, data?: JsonObject) => void,
+  env: EnvSource,
+): Promise<boolean> {
+  if (ctx.javaHome === undefined) {
+    emit("dependencies_unresolved", { artifacts: 0, reason: "no JDK is configured" });
+    return false;
+  }
+  const localRepo = localRepoOf(ctx, env);
+  const started = Date.now();
+  try {
+    const result = await (ctx.maven ?? runMaven)({
+      cwd: input.dir,
+      args: ["dependency:go-offline"],
+      javaHome: ctx.javaHome,
+      timeoutMs: ctx.resolveTimeoutMs ?? DEFAULT_RESOLVE_TIMEOUT_MS,
+      localRepo,
+      tailChars: RESOLVE_TAIL_CHARS,
+    });
+    const artifacts = await countArtifacts(localRepo, started);
+    if (result.exitCode === 0 && !result.timedOut) {
+      emit("dependencies_resolved", { artifacts });
+      return true;
+    }
+    const reason = result.timedOut
+      ? "Maven timed out while resolving dependencies"
+      : firstErrorLine(result.outputTail, result.exitCode);
+    emit("dependencies_unresolved", { artifacts, reason: redact(reason, env) });
+  } catch (error) {
+    emit("dependencies_unresolved", { artifacts: 0, reason: redact(errorText(error), env) });
+  }
+  return false;
 }
 
 export const DEFAULT_MAX_ATTEMPTS = 3;
@@ -236,6 +326,7 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
     ].join("\n"),
   );
   const residue = residueLines(module.residue);
+  if (attempt.build !== undefined) section("Building", buildInstructions(attempt.build));
   section(
     "Residue",
     residue.length === 0 ? "None." : dataBlock("build output", residue.join("\n")),
@@ -292,6 +383,8 @@ interface ModuleJournal {
   counted: CountedAttempt[];
   /** Attempts whose Tirion run was started; the worktree then holds that attempt's work. */
   started: Set<number>;
+  /** Per attempt, how often Tirion's sandbox refused a permission; each retry has its own Tirion key. */
+  sandboxRetries: Map<number, number>;
   environmentRetries: number;
   final: MigratorResult | null;
 }
@@ -325,6 +418,7 @@ export function readModuleJournal(runDir: string, key: string): ModuleJournal {
   const state: ModuleJournal = {
     counted: [],
     started: new Set(),
+    sandboxRetries: new Map(),
     environmentRetries: 0,
     final: null,
   };
@@ -342,6 +436,9 @@ export function readModuleJournal(runDir: string, key: string): ModuleJournal {
       });
     }
     if (record.state === "environment_retry") state.environmentRetries++;
+    if (record.state === "sandbox_retry" && typeof record.attempt === "number") {
+      state.sandboxRetries.set(record.attempt, (state.sandboxRetries.get(record.attempt) ?? 0) + 1);
+    }
     if (record.state === "final" && (record.result === "passed" || record.result === "parked")) {
       state.final = {
         state: record.result,
@@ -550,6 +647,15 @@ export async function migrate(
         agentBody: agentBody(agentText),
         lessons,
         evidence,
+        ...(ctx.javaHome === undefined
+          ? {}
+          : {
+              build: {
+                localRepo: localRepoOf(ctx, env),
+                javaHome: ctx.javaHome,
+                worktree: input.dir,
+              },
+            }),
       });
       const taskFile = join(moduleDir, `attempt-${number}.md`);
       writeIfChanged(taskFile, prompt);
@@ -565,11 +671,13 @@ export async function migrate(
         state.started.add(number);
         emit("attempt_started", {});
       }
+      // A new key after a refused permission: a recorded final outcome would be replayed otherwise.
+      const sandboxRuns = state.sandboxRetries.get(number) ?? 0;
       const outcome = await runTirion(ctx.worker, {
         repo: input.repo,
         module: input.module,
         attempt: number,
-        key: `${key}:${number}`,
+        key: sandboxRuns === 0 ? `${key}:${number}` : `${key}:${number}:s${sandboxRuns}`,
         prompt,
         worktree: input.dir,
         timeoutS: ctx.timeoutS,
@@ -579,28 +687,62 @@ export async function migrate(
       });
       journal("tirion_finished", { attempt: number, outcome: outcome.kind });
       emit("tirion_outcome", { outcome: outcome.kind, evidence: redact(outcome.evidence, env) });
+      if (outcome.kind === "cost_cap") {
+        // Not a quiet kind: the plain log names it.
+        emit("tirion_cost_cap", {
+          attempt: number,
+          maxUsd: ctx.maxUsd,
+          costUsd: outcome.costUsd,
+          costEstimated: outcome.costEstimated,
+        });
+      }
 
       const stop = notCounted(outcome);
       if (stop !== undefined) {
         return finish({ ...stop, attempts, environmentRetries });
       }
+      if (outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED)) {
+        // Tirion's sandbox refused a permission: the machine's setup, not the module. The same
+        // outcome must not count as an attempt, and must not look like a repeated patch.
+        environmentRetries++;
+        state.sandboxRetries.set(number, sandboxRuns + 1);
+        journal("environment_retry", { attempt: number, check: "tirion_sandbox" });
+        journal("sandbox_retry", { attempt: number });
+        emit("tirion_environment", { detail: redact(outcome.evidence, env) });
+        await resolveDependencies(input, ctx, emit, env);
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}; Tirion's sandbox refused a permission`,
+            attempts,
+            environmentRetries,
+          });
+        }
+        return finish({
+          state: "retry",
+          reason: "Tirion's sandbox refused a permission, not the module; retry later",
+          attempts,
+          environmentRetries,
+        });
+      }
       const after = await snapshotTree(input.dir);
-      const patchHash = patchHashOf(diffSnapshots(base, after), after);
+      const changed = diffSnapshots(base, after);
+      const patchHash = patchHashOf(changed, after);
       emit("attempt_patch", { patchHash, outcome: outcome.kind });
 
       const repeated = counted.find((c) => c.patchHash === patchHash);
-      if (outcome.kind === "failed" || repeated !== undefined) {
-        const item: AttemptEvidence[] =
-          outcome.kind === "failed"
-            ? [
-                {
-                  attempt: number,
-                  kind: "tirion_failed",
-                  reason: "tirion",
-                  evidence: redact(outcome.evidence, env),
-                },
-              ]
-            : [];
+      const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
+      if (runFailed || repeated !== undefined) {
+        const item: AttemptEvidence[] = runFailed
+          ? [
+              {
+                attempt: number,
+                kind: "tirion_failed",
+                reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
+                evidence: redact(outcome.evidence, env),
+              },
+            ]
+          : [];
         journal("attempt_counted", {
           attempt: number,
           patchHash,
@@ -620,6 +762,9 @@ export async function migrate(
         emit("attempt_failed", { reason: "tirion failed" });
         continue;
       }
+
+      // The build file changed: the crew, not Tirion, fetches what it now needs, once per attempt.
+      if (changed.some(isPomPath)) await resolveDependencies(input, ctx, emit, env);
 
       emit("challenge_started", { patchHash });
       let verdict: Verdict;
@@ -699,6 +844,8 @@ function notCounted(outcome: WorkerOutcome): Pick<MigratorResult, "state" | "rea
   switch (outcome.kind) {
     case "patched":
     case "failed":
+    // Stopped at its cap: a failed attempt of the module, not the machine's fault.
+    case "cost_cap":
       return undefined;
     case "retry":
     case "cancelled":

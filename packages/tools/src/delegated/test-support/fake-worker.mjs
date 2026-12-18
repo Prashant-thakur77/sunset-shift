@@ -37,5 +37,23 @@ try {
 } catch {
   code = 0;
 }
+// What the cap variable held, for the test to read.
+try {
+  writeFileSync(
+    join(process.cwd(), "..", "cap-seen"),
+    process.env.TIRION_SESSION_COST_CAP_USD ?? "unset",
+  );
+} catch {
+  // the test reads nothing then
+}
+// With a `cost-micros` file the trial prints a priced stream like Tirion's.
+try {
+  const micros = Number(readFileSync(join(process.cwd(), "..", "cost-micros"), "utf8").trim());
+  const line = (type, data) => process.stdout.write(`${JSON.stringify({ type, data })}\n`);
+  line("stream_header", { schema_version: 1, session_id: "sess_trial" });
+  line("session_usage", { cost: { estimated_usd_micros: micros }, cost_scope: "session" });
+} catch {
+  // unpriced: only the greeting
+}
 process.stdout.write("Hello.\n");
 process.exit(code);

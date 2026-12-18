@@ -724,7 +724,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     step("started", { step: "characterize" });
     const captured = await doCharacterize(
       { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
-      { id: input.module, path: input.modulePath },
+      { id: input.module, path: input.modulePath, packaging: input.moduleType },
     );
     step("finished", { step: "characterize", state: captured.state });
     if (captured.state === "skipped") return finish("skipped", captured.reason);

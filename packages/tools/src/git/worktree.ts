@@ -9,12 +9,13 @@
  * the work of a resumable session is returned as it is instead of being made again.
  */
 import { lstat, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import {
   assertCloneInHome,
   assertWorktreeInHome,
   type CrewEvent,
   type EnvSource,
+  MAVEN_LOCAL_DIR,
   moduleSlug,
   sunsetPath,
 } from "@sunset-shift/core";
@@ -181,6 +182,53 @@ async function isAncestor(run: GitRunner, cwd: string, commit: string): Promise<
   }
 }
 
+/**
+ * Adds `.sunset-m2/` (Tirion's Maven repository inside the worktree) to the repository's
+ * `info/exclude`, so `git status`, `git diff` and `git add` never see it. Idempotent; local only.
+ * `git rev-parse --git-path` answers the exclude file shared by the clone and its worktrees.
+ */
+async function excludeLocalRepo(
+  path: string,
+  options: WorktreeOptions,
+  emit: ReturnType<typeof emitter>,
+  where: readonly [string, string, number],
+): Promise<void> {
+  const { stdout } = await options.run({
+    args: ["rev-parse", "--git-path", "info/exclude"],
+    cwd: path,
+  });
+  const file = resolve(path, stdout.trim());
+  const line = `/${MAVEN_LOCAL_DIR}/`;
+  let text = "";
+  try {
+    text = await readFile(file, "utf8");
+  } catch {
+    // no exclude file yet: it is created below
+  }
+  if (text.split("\n").includes(line)) return;
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${text}${text === "" || text.endsWith("\n") ? "" : "\n"}${line}\n`);
+  emit("worktree_excluded", { path, entry: line }, ...where);
+}
+
+/** Like {@link excludeLocalRepo}, but a failure is only a `worktree_exclude_failed` event. */
+async function excludeSafely(
+  path: string,
+  options: WorktreeOptions,
+  emit: ReturnType<typeof emitter>,
+  where: readonly [string, string, number],
+): Promise<void> {
+  try {
+    await excludeLocalRepo(path, options, emit, where);
+  } catch (error) {
+    emit(
+      "worktree_exclude_failed",
+      { path, message: error instanceof Error ? error.message : String(error) },
+      ...where,
+    );
+  }
+}
+
 /** Creates, reuses or recreates the worktree of one module and attempt. */
 export async function prepareWorktree(
   clone: string,
@@ -230,6 +278,9 @@ export async function prepareWorktree(
           resumable = await isAncestor(options.run, path, baseCommit);
         }
       }
+      // The exclude entry is only written for a worktree that is kept. Its failure is an event of its
+      // own and does not decide the state of the worktree.
+      if (healthy || resumable) await excludeSafely(path, options, emit, where);
       if (healthy) {
         emit("worktree_reused", { path }, ...where);
         return { path, baseCommit, recreated: false, dirty: false };
@@ -261,6 +312,7 @@ export async function prepareWorktree(
       args: ["worktree", "add", "--detach", "--", path, baseCommit],
       cwd: clone,
     });
+    await excludeLocalRepo(path, options, emit, where);
     await writeRecord(recordPath, { baseCommit, state: "ready" });
     emit("worktree_created", { path, baseCommit }, ...where);
     return { path, baseCommit, recreated, dirty: false };

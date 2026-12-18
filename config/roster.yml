@@ -13,4 +13,91 @@
 #     branch: main
 #     skipModules: [legacy-reports]
 
-repos: []
+repos:
+  - repo: sunset-shift-fleet/es6draft
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/sqlMask
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/nalu
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/vertx-maven-plugin
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ratel
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/apollo
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/armor
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/babbler
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/mesos-rxjava
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/cryptid-java
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/enumstatemachine
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jdbcTemplatePlus
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/fleetman-webapp
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/excel-streaming-reader
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jot
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-boot-hashids
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/qute
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/fhnw-verneauth
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/blazingcache
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/My-Column
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jaxxy
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/TLVCodec
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/contargo-types
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tool
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jexpr
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/a-vaadin-helper
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/springmvc-mustache
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/as2-peppol
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/javasist-demo
+    packs: [java17]
+    branch: sunset-base

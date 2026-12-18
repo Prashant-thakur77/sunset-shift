@@ -84,6 +84,28 @@ describe("clone and worktree", () => {
     );
   });
 
+  it("excludes .sunset-m2 from git in a new and in a reused worktree", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "excl",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "recreate",
+    } as const;
+    const made = await prepareWorktree(clone, request, options);
+    await mkdir(join(made.path, ".sunset-m2", "org"), { recursive: true });
+    await writeFile(join(made.path, ".sunset-m2", "org", "x.jar"), "jar");
+    const status = await real({
+      args: ["status", "--porcelain", "--untracked-files=all"],
+      cwd: made.path,
+    });
+    expect(status.stdout.trim()).toBe("");
+    const again = await prepareWorktree(clone, request, options);
+    expect(again.recreated).toBe(false);
+    expect(events).toContain("worktree_excluded");
+  });
+
   it("creates a worktree, reuses a clean one, recreates a dirty one at the recorded base", async () => {
     const clone = clonePath("demo", env);
     const request = {
@@ -322,6 +344,22 @@ describe("worktree safety", () => {
     await expect(prepareWorktree(clone, request, options)).rejects.toThrow("timed out");
     expect(await exists(join(path, "work.txt"))).toBe(true);
     expect(events).toContain("worktree_failed");
+  });
+
+  it("reports a failing info/exclude as its own event and keeps a healthy worktree", async () => {
+    const { clone, env, request, path } = await ready();
+    const kinds: string[] = [];
+    const failing: GitRunner = (call) =>
+      call.args[0] === "rev-parse" && call.args[1] === "--git-path"
+        ? Promise.reject(new GitError("git rev-parse failed: exclude", 128))
+        : real(call);
+    const options: WorktreeOptions = { run: failing, env, emit: (e) => kinds.push(e.kind) };
+    const again = await prepareWorktree(clone, request, options);
+    expect(again).toMatchObject({ path, recreated: false });
+    expect(kinds).toContain("worktree_exclude_failed");
+    expect(kinds).toContain("worktree_reused");
+    expect(kinds).not.toContain("worktree_set_aside");
+    expect(kinds).not.toContain("worktree_removed");
   });
 
   it("sets a broken worktree aside on keep, keeps at most 3, and rethrows without an exit code", async () => {

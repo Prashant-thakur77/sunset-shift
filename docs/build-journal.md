@@ -349,3 +349,42 @@ Tirion: 9 runs in 6 sessions, 13.26M input and 126K output tokens, $3.48.
 | Gitar | Approved, 2 of 2 findings closed | |
 
 Tirion: 2 runs in 2 sessions, 1.94M input and 27K output tokens, $0.78.
+
+## [#34](https://github.com/Prashant-thakur77/sunset-shift/pull/34) Judges' guide, architecture, operating guide and the run record
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| SonarQube | Gate passed | |
+| Gitar | Approved, no findings | |
+
+Docs, results and configuration only; no Tirion runs.
+
+## Smoke night on the fleet, 18 December 2026 (UTC)
+
+Before the first long night, the crew ran on five small fleet repositories (`enumstatemachine`,
+`TLVCodec`, `fhnw-verneauth`, `javasist-demo`, `a-vaadin-helper`) with a $0.60 cap and Tirion on
+Claude Haiku 5.5. Scout, Characterizer, codemod, Migrator, Challenger and Clerk all ran on real
+code, and the sunrise report reached Discord. Nothing merged. What it showed:
+
+| Finding | Result |
+| --- | --- |
+| The Migrator's Tirion profile named a config set that did not exist, so admission failed in under a second | Config set added on the machine; the admission trial then passed |
+| Tirion built against `~/.m2` with no network, so it could not verify a dependency bump, and a permission stop was parked as `same_patch` | Fixed in the next pull request: the crew resolves dependencies itself, outside the sandbox |
+| A parent POM (packaging `pom`) was parked for missing coverage, and every module depending on it with it | Fixed in the next pull request |
+| The night process stayed alive after the night ended | Fixed in the next pull request |
+| The plain log printed each parked module twice | Fixed in the next pull request |
+| The mutation tester's jar was missing from the crew's Maven repository | `scripts/prime-maven.sh` run on the machine |
+
+Tirion in the smoke night: 5 Migrator and Test Keeper runs plus the admission trial; the night recorded $0.23 spent.
+
+A second smoke run on the fixed branch (`fleetman-webapp`, `spring-boot-hashids`, `contargo-types`) got
+further: on `fleetman-webapp` the codemod build compiled and passed on JDK 17, the Test Keeper wrote
+characterization tests, and the Gatekeeper opened them as a test-only pull request on the fork
+([sunset-shift-fleet/fleetman-webapp#1](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/1)),
+which the fork's SonarQube scan passed and Gitar approved. The process exited on its own. It also
+found two more problems, fixed on the same branch:
+
+| Finding | Result |
+| --- | --- |
+| The Test Keeper's Tirion run reserved $0.07 and spent $0.72, so the night ended at $0.94 against a $0.80 cap | Each Tirion run now gets `TIRION_SESSION_COST_CAP_USD` set to its reservation |
+| The Characterizer's Java reader rejected a valid JUnit 4 file in `contargo-types` | Fixed in the parser, with a fixture of our own |

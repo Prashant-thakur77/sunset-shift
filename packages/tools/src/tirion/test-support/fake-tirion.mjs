@@ -37,7 +37,12 @@ try {
   // no script: the prompt decides
 }
 // Names of every variable, and the values of only those a test needs. None of them is a token.
-const VALUE_NAMES = ["PATH", "TIRION_VORTEX_ORGANIZATION", "JAVA17_HOME"];
+const VALUE_NAMES = [
+  "PATH",
+  "TIRION_VORTEX_ORGANIZATION",
+  "JAVA17_HOME",
+  "TIRION_SESSION_COST_CAP_USD",
+];
 const envNames = Object.keys(process.env);
 const env = {};
 for (const name of VALUE_NAMES) {
@@ -140,6 +145,17 @@ switch (scenario) {
   case "badjson":
     process.stdout.write("this is not json\n");
     break;
+  case "permission":
+    // The sandbox refused a permission under `fail-on-ask`.
+    header();
+    process.stderr.write("error: non-interactive prompt requested permission\n");
+    process.exit(1);
+    break;
+  case "migrate-pom":
+    // A build file change, as when the fix needs another dependency.
+    writeFileSync(join(worktree, "pom.xml"), `<project><!-- dep ${calls} --></project>\n`);
+    completed({ change: false });
+    break;
   case "fail":
     header();
     process.stderr.write(
@@ -177,6 +193,28 @@ switch (scenario) {
       process.exit(75);
     }
     completed();
+    break;
+  case "capstop":
+    // A guess at how Tirion reports the cap: see docs/deviations.md.
+    header();
+    usage(66000);
+    outcome("cost_cap");
+    process.stderr.write("error: session cost cap reached (limits.session_cost_cap_usd)\n");
+    process.exit(1);
+    break;
+  case "capstderr0":
+    // A successful run that names the cap in its stderr: exit 0 is a success, not a cap stop.
+    completed();
+    process.stderr.write(
+      "error: session cost cap would be exceeded: limits.session_cost_cap_usd\n",
+    );
+    break;
+  case "retrycost":
+    // Reports the cost given as the second word, then fails with exit 75 so the worker retries.
+    header();
+    usage(Number(prompt.split(" ")[1] ?? "0"));
+    process.stderr.write("error: provider unreachable\n");
+    process.exit(75);
     break;
   case "sigint":
     header();

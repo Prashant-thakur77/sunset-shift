@@ -286,7 +286,12 @@ async function startReal(
   const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot };
   const runDir = join(runsRoot, command.epoch);
   const reports = await realReports(env, config, wiring, command.repos);
-  const real = realNight(env, config, wiring);
+  // The Scout's packaging of each module, so a `pom` parent is known to the pipeline.
+  const moduleTypes = new Map<string, string>();
+  for (const [repo, report] of Object.entries(reports)) {
+    for (const m of report.modules) moduleTypes.set(`${repo}/${m.id}`, m.packaging);
+  }
+  const real = realNight(env, config, { ...wiring, moduleTypes });
   try {
     const deps: NightDeps = {
       ...real.deps,
@@ -497,6 +502,41 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   }
 }
 
+/** Longest wait for stdout and stderr to drain before the process exits anyway. */
+const FLUSH_LIMIT_MS = 2_000;
+
+interface Flushable {
+  write: (chunk: string, callback: () => void) => unknown;
+}
+
+/** Resolves once everything written so far has reached the stream, or after {@link FLUSH_LIMIT_MS}. */
+async function flushed(streams: readonly Flushable[]): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<void>((resolveLimit) => {
+    timer = setTimeout(resolveLimit, FLUSH_LIMIT_MS);
+  });
+  const drained = Promise.all(
+    streams.map((s) => new Promise<void>((done) => s.write("", () => done()))),
+  );
+  await Promise.race([drained, limit]);
+  clearTimeout(timer);
+}
+
+/**
+ * Runs the command line, then exits with its code once stdout and stderr are flushed. The night closes
+ * what it opened; this is the last guard against a handle that something left open.
+ */
+export async function runCli(
+  argv: readonly string[],
+  hooks: CliHooks = {},
+  exit: (code: number) => void = (code) => process.exit(code),
+  streams: readonly Flushable[] = [process.stdout, process.stderr],
+): Promise<void> {
+  const code = await main(argv, hooks);
+  await flushed(streams);
+  exit(code);
+}
+
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = await main(process.argv.slice(2));
+  await runCli(process.argv.slice(2));
 }

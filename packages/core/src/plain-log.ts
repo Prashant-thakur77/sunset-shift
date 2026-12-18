@@ -233,7 +233,8 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     say("characterizer", event, `tests failed: ${reasonOf(event.data) ?? "no detail"}`),
   module_merged: mergedLines,
   module_refused: refused,
-  module_parked: parked,
+  // The Migrator's own `module_parked` is repeated by the pipeline's `parked`; print it once.
+  module_parked: (event) => (event.agent === "migrator" ? undefined : parked(event)),
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -251,6 +252,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `${str(event.data, "name") ?? "a check"} did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     ),
+  tirion_cost_cap: (event) => {
+    const cost = num(event.data, "costUsd");
+    const cap = num(event.data, "maxUsd");
+    return say(
+      "migrator",
+      event,
+      `Tirion stopped at its spending cap${cap === undefined ? "" : ` of ${usd(cap)}`}${cost === undefined ? "" : `, cost ${usd(cost)}`}; the attempt failed`,
+    );
+  },
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
   module_error: (event) => say("controller", event, `error: ${reasonOf(event.data) ?? "?"}`),
   module_awaiting_approval: (event) => say("controller", event, "waiting for your approval"),
@@ -339,9 +349,13 @@ export const QUIET_KINDS: readonly string[] = [
   "codemod_step_failed",
   "codemod_step_started",
   "consolidated_refused",
+  "cost_cap",
   "coverage_after_tests",
   "coverage_measured",
+  "coverage_not_applicable",
   "coverage_unavailable",
+  "dependencies_resolved",
+  "dependencies_unresolved",
   "cycle_found",
   "dispatcher.carried",
   "dispatcher.carry_over_read",
@@ -450,6 +464,7 @@ export const QUIET_KINDS: readonly string[] = [
   "test_keeper_started",
   "test_migration_marked",
   "test_migration_mode",
+  "tirion_environment",
   "tirion_outcome",
   "triage_followed",
   "triage_decision",
@@ -459,6 +474,8 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_created",
   "worktree_failed",
   "worktree_git_initialised",
+  "worktree_excluded",
+  "worktree_exclude_failed",
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",

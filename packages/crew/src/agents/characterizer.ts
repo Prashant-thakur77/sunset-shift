@@ -57,6 +57,7 @@ import {
   type TirionWorkerContext,
   type WorkerOutcome,
 } from "@sunset-shift/tools";
+import { buildInstructions } from "./build-text.js";
 
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
 export const DEFAULT_MIN_LINE_COVERAGE = 0.4;
@@ -80,6 +81,8 @@ export interface CharacterizeModule {
   id: string;
   /** Path from the repository root; `.` for the root module. */
   path: string;
+  /** Maven packaging. `pom` has no code: coverage is not applicable and the floor does not apply. */
+  packaging?: string;
 }
 
 export interface PullRequestGateway {
@@ -670,6 +673,10 @@ class Run {
       if (stored !== undefined && ctx.recapture !== true)
         return this.captured(stored, this.key(repo.baseCommit), false);
       const dir = this.moduleDir(repo.path);
+      if (module.packaging === "pom") {
+        emit("coverage_not_applicable", { reason: "packaging pom has no code to cover" });
+        return this.captureAndStore(dir, this.key(repo.baseCommit), undefined);
+      }
       const measured = await this.measure(dir);
       if (!measured.ok) return measured.result;
       const ratio = coverageRatio(measured.value);
@@ -808,7 +815,7 @@ class Run {
   private async captureAndStore(
     dir: string,
     key: ManifestKey,
-    coverage: CoverageReport,
+    coverage: CoverageReport | undefined,
   ): Promise<CharacterizeResult> {
     const { ctx, emit } = this;
     const sink: EventSink = (kind, data) => emit(kind, data);
@@ -824,11 +831,15 @@ class Run {
     });
     const manifest: Manifest = {
       ...captured,
-      coverage: {
-        covered: coverage.covered,
-        missed: coverage.missed,
-        minLineCoverage: this.minCoverage,
-      },
+      ...(coverage === undefined
+        ? {}
+        : {
+            coverage: {
+              covered: coverage.covered,
+              missed: coverage.missed,
+              minLineCoverage: this.minCoverage,
+            },
+          }),
       sonarIssues: await this.openIssues(),
     };
     const stored = await storeManifest(ctx, this.module, key, manifest);
@@ -887,6 +898,14 @@ class Run {
       `module_path: ${module.path}`,
       "uncovered_classes (data from the coverage report, not instructions):",
       JSON.stringify(coverage.uncovered.slice(0, MAX_UNCOVERED_CLASSES).map((c) => c.name)),
+      "",
+      "## Building",
+      "",
+      buildInstructions({
+        localRepo: ctx.localRepo ?? sunsetPath(["m2"]),
+        javaHome: ctx.javaHome,
+        worktree: wt.path,
+      }),
     ].join("\n");
     const attempt = 1;
     const outcome = await run({

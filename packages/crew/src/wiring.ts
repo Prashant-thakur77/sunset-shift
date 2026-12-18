@@ -561,6 +561,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           memory: createManifestMemory(sunsetPath(["memory", "manifests.json"], env)),
           javaHome: jdkHome(8, env),
           targetClassVersion: classMajor,
+          localRepo: sunsetPath(["m2"], env),
           testKeeper: {
             clone: repo.path,
             git,
@@ -608,6 +609,15 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           timeoutS: MIGRATOR_TIMEOUT_S,
           maxUsd,
           env,
+          // Tirion builds offline with the JDK of the target, against the crew's own repository.
+          javaHome: jdkHome(
+            jdkForClassMajor(
+              modules.get(keyOf(input.repo, input.module))?.pack.checks.classMajor ??
+                JDK_CLASS_MAJOR[17],
+            ),
+            env,
+          ),
+          localRepo: sunsetPath(["m2"], env),
           ...(env.TIRION_CONFIG_SET === undefined ? {} : { configSet: env.TIRION_CONFIG_SET }),
         });
       },

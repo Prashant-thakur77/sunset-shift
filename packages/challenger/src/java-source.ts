@@ -210,12 +210,18 @@ const TYPE_KEYWORDS = new Set(["class", "interface", "enum"]);
 function matchPairs(tokens: Token[]): number[] {
   const match = new Array<number>(tokens.length).fill(-1);
   const stack: number[] = [];
-  const open: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+  // A Map: with a plain object, `in` is also true for inherited names such as the identifiers
+  // `toString`, `valueOf` and `constructor`, which were taken for closing brackets.
+  const open = new Map<string, string>([
+    [")", "("],
+    ["]", "["],
+    ["}", "{"],
+  ]);
   tokens.forEach((t, i) => {
     if (t.image === "(" || t.image === "[" || t.image === "{") stack.push(i);
-    else if (t.image in open) {
+    else if (open.has(t.image)) {
       const j = stack.pop();
-      if (j === undefined || tokens[j]?.image !== open[t.image]) {
+      if (j === undefined || tokens[j]?.image !== open.get(t.image)) {
         throw new JavaParseError("unbalanced brackets", t.line);
       }
       match[i] = j;
