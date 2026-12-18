@@ -1,0 +1,17 @@
+22:00  controller     night 2026-12-18 started: 3 repositories, 11 modules queued, cap $25.00
+22:04  scout          acme/shop: 40 modules, Java 8, Maven, 212 tests
+22:31  codemod        acme/shop core: java17 pack changed 14 files
+22:40  codemod        acme/shop core: compiles and 212 tests pass on JDK 17
+22:52  gatekeeper     acme/shop core: SonarQube gate passed, Gitar no findings, release gate passed
+22:52  clerk          acme/shop core: merged as acme/shop#12
+23:10  gatekeeper     acme/shop web: SonarQube gate passed, Gitar not known, release gate not applicable
+23:10  clerk          acme/shop web: merged as acme/shop#13
+03:00  controller     acme/api billing: waiting for a person: waiting for approval
+03:12  system         process stopped
+03:13  system         picked up again at gatekeeper, acme/shop web (step 4); 3 finished steps read from the journal, 1 repeated
+04:00  system         process stopped
+04:26  challenger     acme/shop <b>legacy</b>: refused, assertion_removed, FooTest.java:40 lost an assertEquals
+04:30  controller     acme/api docs: skipped: listed in skipModules
+04:33  gatekeeper     acme/shop web: mutation run did not run: no space left
+04:34  gatekeeper     acme/shop web: a flaky step ran again
+05:00  controller     night ended: 2 merged, 1 refused, 1 waiting for a person; spent $7.50 of $25.00
