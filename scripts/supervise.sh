@@ -47,6 +47,8 @@ fi
 
 child=0
 stopping=0
+# The chaos monkey (`--chaos`) watches this pid and stops when the supervisor is gone.
+export SUNSET_SUPERVISOR_PID=$$
 forward() {
   stopping=1
   log "signal $1 received"

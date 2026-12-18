@@ -59,6 +59,21 @@ describe("supervise.sh", () => {
     expect(lines("start:")[0]).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z /);
   }, 30_000);
 
+  it("restarts a night that was killed with SIGKILL, and tells the child its pid", async () => {
+    const counter = join(dir, "count");
+    const seen = join(dir, "supervisor-pid");
+    const cmd = await standIn(
+      `echo "$SUNSET_SUPERVISOR_PID" > "${seen}"; n=$(cat "${counter}" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "${counter}"; if [ $n -eq 1 ]; then kill -9 $$; fi; exit 0`,
+    );
+    const child = supervise(cmd);
+    const code = await done(child);
+    expect(code).toBe(0);
+    expect(lines("start:")).toHaveLength(2);
+    expect(lines("exit: code 137")).toHaveLength(1);
+    expect(lines("restart ")).toHaveLength(1);
+    expect(Number(readFileSync(seen, "utf8").trim())).toBe(child.pid);
+  }, 30_000);
+
   it("does not restart on exit code 3", async () => {
     const cmd = await standIn("exit 3");
     expect(await done(supervise(cmd))).toBe(3);

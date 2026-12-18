@@ -264,6 +264,13 @@ export class GithubClient {
       .find((pr) => pr.headRef === branch && pr.body.includes(markerComment(marker)));
   }
 
+  /** Every pull request of the repository, open or closed (up to the page limit). Read only. */
+  async listPullRequests(): Promise<PullRequest[]> {
+    return (await this.pages(`/repos/${this.repo}/pulls?state=all`)).map((raw) =>
+      parsePullRequest(raw),
+    );
+  }
+
   async issueComments(n: number): Promise<IssueComment[]> {
     return parseIssueComments(await this.pages(`/repos/${this.repo}/issues/${n}/comments`));
   }

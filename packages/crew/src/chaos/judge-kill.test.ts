@@ -7,6 +7,8 @@ import {
   scratchDir,
 } from "@sunset-shift/core/test-support";
 import { afterAll, expect, it } from "vitest";
+import { formatBlock } from "./cli.js";
+import { planKill, runKill } from "./kill.js";
 
 afterAll(killAll);
 
@@ -27,9 +29,34 @@ it(
     expect(lines[1]).toMatch(/^killed at {8}o\/\w+:\w+ \(.+, (before|during|after) the write\)$/);
     expect(lines[2]).toMatch(/^steps finished before the kill {3}\d+$/);
     expect(lines[3]).toMatch(/^steps read from the journal {6}\d+$/);
-    expect(lines[4]).toMatch(/^step resumed {21}\S+$/);
-    expect(lines[5]).toBe("repeated side effects            0");
-    expect(lines[6]).toContain("local stand-ins");
+    expect(lines[4]).toBe("finished steps run again        0");
+    expect(lines[5]).toMatch(/^step resumed {21}\S+$/);
+    expect(lines[6]).toBe("repeated side effects            0");
+    expect(lines[7]).toContain("local stand-ins");
+  },
+  KILL_TEST_TIMEOUT_MS,
+);
+
+it(
+  "a kill at a start point after a finished step counts finished and journal steps equal",
+  async () => {
+    let seed = 0;
+    for (;;) {
+      const plan = planKill(seed, "crew");
+      if (plan.point === "start" && plan.repo !== "o/merged") break;
+      seed++;
+    }
+    const result = await runKill({
+      seed,
+      target: "crew",
+      home: join(scratchDir("judge start"), "h"),
+    });
+    expect(result.point).toMatch(/:start$/);
+    expect(result.stepsFinished).toBeGreaterThanOrEqual(1);
+    expect(result.stepsFromJournal).toBe(result.stepsFinished);
+    expect(result.finishedAgain).toBe(0);
+    expect(result.repeated).toBe(0);
+    expect(formatBlock(result)).toContain("finished steps run again        0");
   },
   KILL_TEST_TIMEOUT_MS,
 );
