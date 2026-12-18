@@ -18,6 +18,7 @@ import {
   type CrewEvent,
   compareCodeUnits,
   createManifestMemory,
+  DEFAULT_DASHBOARD_PORT,
   type EnvSource,
   type GatesConfig,
   listApprovals,
@@ -55,6 +56,7 @@ import { runClerk } from "./agents/clerk.js";
 import { type GatekeeperDeps, gatekeep, gitarGateFn, sonarGateFn } from "./agents/gatekeeper.js";
 import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
+import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wiring.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
@@ -272,7 +274,12 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       ...(data === undefined ? {} : { data }),
     });
   const lessons = new LessonMemory({ emit, env });
-  const approvals = storeApprovals(approvalStorePath(env));
+  // The port is the one Night Control listens on: `dashboardPort` of nightly.json, which its CLI reads.
+  const chat = chatOptionsFor(env, config.nightly.dashboardPort ?? DEFAULT_DASHBOARD_PORT, doFetch);
+  const approvals = storeApprovals(
+    approvalStorePath(env),
+    chat === undefined ? undefined : chatApprovalNotifier(env, chat, runDir),
+  );
   const tirionCommand = env.TIRION_BIN?.trim() || "tirion";
   const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
   // Reading a commit's files into a folder is a checkout of the whole repository: it gets its own
@@ -436,7 +443,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       const stores = openEffectStores(sunsetPath(["runs", night], env));
       try {
         const records = await listApprovals(approvalStorePath(env));
-        return await impl.runClerk({
+        const result = await impl.runClerk({
           epoch: night,
           runsRoot: dirname(runDir),
           budgetDir: budgetDir(env),
@@ -458,6 +465,15 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
                 },
               }),
         });
+        // The report files are written; a failed post must not undo them or fail the night.
+        if (chat !== undefined) {
+          await postChatReport(
+            { epoch: night, agent: "clerk", runDir, ...stores },
+            result.chat,
+            chat,
+          );
+        }
+        return result;
       } finally {
         stores.close();
       }

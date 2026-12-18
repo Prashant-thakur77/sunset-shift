@@ -2,11 +2,21 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { parseBudget } from "@sunset-shift/core";
+import { parseBudget, parseNightly } from "@sunset-shift/core";
 import { type Dashboard, startDashboard } from "./server.js";
 
 /** The same default as `dashboardPort` in `config/nightly.json` (task 018). */
 export const DEFAULT_PORT = 4180;
+
+/** `dashboardPort` of `config/nightly.json` (the port the chat links name), else the default. */
+function configuredPort(): number {
+  try {
+    const file = resolve("config", "nightly.json");
+    return parseNightly(readFileSync(file, "utf8"), file).dashboardPort ?? DEFAULT_PORT;
+  } catch {
+    return DEFAULT_PORT;
+  }
+}
 
 /** The night cap from `config/budget.json` and `NIGHT_BUDGET_USD`, or undefined when neither sets it. */
 function nightCap(env: NodeJS.ProcessEnv): number | undefined {
@@ -28,13 +38,18 @@ export async function launch(
     args: [...argv],
     options: {
       "runs-dir": { type: "string", default: "runs" },
-      port: { type: "string", default: String(DEFAULT_PORT) },
+      port: { type: "string" },
       host: { type: "string", default: "127.0.0.1" },
       "budget-dir": { type: "string" },
       "eol-file": { type: "string" },
     },
   });
-  const port = /^\d{1,5}$/.test(values.port ?? "") ? Number(values.port) : Number.NaN;
+  const port =
+    values.port === undefined
+      ? configuredPort()
+      : /^\d{1,5}$/.test(values.port)
+        ? Number(values.port)
+        : Number.NaN;
   if (!Number.isInteger(port) || port < 0 || port > 65_535) {
     console.error("--port must be an integer from 0 to 65535");
     return { code: 2 };

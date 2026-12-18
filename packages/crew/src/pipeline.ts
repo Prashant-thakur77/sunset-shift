@@ -158,11 +158,15 @@ export interface ApprovalPort {
   }): Promise<void>;
 }
 
-export function storeApprovals(storePath: string = approvalStorePath()): ApprovalPort {
+export function storeApprovals(
+  storePath: string = approvalStorePath(),
+  /** Told after each request is filed (the wiring posts it to chat); the store stays the truth. */
+  onFiled?: (input: Parameters<ApprovalPort["request"]>[0], requestId: string) => Promise<void>,
+): ApprovalPort {
   return {
     state: (key) => approvalState(storePath, key),
     request: async (input) => {
-      await requestApproval(storePath, {
+      const record = await requestApproval(storePath, {
         key: input.key,
         epoch: input.epoch,
         agent: "controller",
@@ -170,8 +174,16 @@ export function storeApprovals(storePath: string = approvalStorePath()): Approva
         module: input.module,
         action: APPROVAL_ACTION,
         reason: input.reason,
-        arguments: { patchHash: input.patchHash },
+        // `repo`, `module`, `pr` and `head` let a chat decision find the request; no pull request yet.
+        arguments: {
+          patchHash: input.patchHash,
+          repo: input.repo,
+          module: input.module,
+          pr: 0,
+          head: input.patchHash,
+        },
       });
+      await onFiled?.(input, record.id);
     },
   };
 }
