@@ -17,6 +17,7 @@ import {
   type KillEntry,
   killSchedule,
   maxKillsFrom,
+  parsePsArgs,
   realSystem,
   runMonkey,
   type System,
@@ -75,6 +76,29 @@ describe("killSchedule", () => {
     expect(intervalFrom({ SUNSET_CHAOS_EVERY_S: "abc" })).toEqual({ minS: 1200, maxS: 2400 });
     expect(maxKillsFrom({ SUNSET_CHAOS_MAX_KILLS: "3" })).toBe(3);
     expect(maxKillsFrom({})).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe("parsePsArgs", () => {
+  it("keeps a path with spaces whole and recognises the crew", () => {
+    const line =
+      "node --import tsx /home/me/my repo/packages/crew/src/cli.ts night --epoch 2026-09-22";
+    expect(parsePsArgs(line)).toEqual([
+      "node --import tsx /home/me/my repo/packages/crew/src/cli.ts",
+      "night",
+      "--epoch",
+      "2026-09-22",
+    ]);
+    expect(isCrewCommand(parsePsArgs(line))).toBe(true);
+    expect(isCrewCommand(parsePsArgs("node /a b/packages/crew/dist/cli.js resume"))).toBe(true);
+    expect(isCrewCommand(parsePsArgs("node packages/crew/src/cli.ts night"))).toBe(true);
+  });
+
+  it("rejects lines that only mention the entry elsewhere", () => {
+    expect(isCrewCommand(parsePsArgs("node /my repo/packages/crew/src/cli.ts status"))).toBe(false);
+    expect(isCrewCommand(parsePsArgs("node /my repo/packages/crew/src/cli.tsx night"))).toBe(false);
+    expect(isCrewCommand(parsePsArgs("vim /my repo/packages/crew/src/night.ts night"))).toBe(false);
+    expect(isCrewCommand(parsePsArgs("  "))).toBe(false);
   });
 });
 

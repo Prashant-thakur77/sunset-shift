@@ -99,6 +99,33 @@ export function isTirionCommand(args: readonly string[]): boolean {
   return args.some((a) => basename(a).toLowerCase().includes("tirion"));
 }
 
+/**
+ * The arguments of a process from one line of `ps -o args=`. `ps` does not quote, so a path with
+ * spaces cannot be split on whitespace. The crew's entry file is found in the line as a path suffix
+ * (followed by a space or the end); the text up to and including it is kept whole when the entry
+ * continues a path, and the rest is split on whitespace runs.
+ */
+export function parsePsArgs(line: string): string[] {
+  const text = line.trim();
+  const words = (s: string): string[] => s.split(/\s+/).filter((w) => w !== "");
+  for (const entry of CREW_ENTRIES) {
+    let from = 0;
+    for (;;) {
+      const at = text.indexOf(entry, from);
+      if (at < 0) break;
+      from = at + 1;
+      const end = at + entry.length;
+      if (end !== text.length && text[end] !== " ") continue;
+      const rest = words(text.slice(end));
+      if (at === 0 || text[at - 1] === " ") {
+        return [...words(text.slice(0, at)), entry, ...rest];
+      }
+      if (text[at - 1] === "/") return [text.slice(0, end), ...rest];
+    }
+  }
+  return words(text);
+}
+
 /** The operating-system calls, replaceable in tests. */
 export interface System {
   /** The command line of `pid`, or `undefined` when it is gone. */
@@ -133,7 +160,7 @@ export const realSystem: System = {
     }
     try {
       const text = runPs(["-o", "args=", "-p", String(pid)]).trim();
-      return text === "" ? undefined : text.split(" ");
+      return text === "" ? undefined : parsePsArgs(text);
     } catch {
       return undefined;
     }

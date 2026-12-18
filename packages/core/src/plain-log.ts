@@ -155,6 +155,34 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       message: `back in ${secs === undefined ? "unknown time" : `${secs.toFixed(1)} s`}${resumed === undefined ? "" : ` at ${resumed}`}; ${plural(num(data, "repeated") ?? 0, "finished step")} run again, ${plural(num(data, "lost") ?? 0, "module")} lost`,
     };
   },
+  "chaos.monkey_started": (event) => {
+    const data = event.data;
+    const seed = num(data, "seed");
+    const interval = str(data, "interval");
+    const parts = [
+      `seed ${seed ?? "unknown"}`,
+      ...(interval === undefined ? [] : [`interval ${interval}`]),
+      `${plural(num(data, "entries") ?? 0, "kill")} planned`,
+    ];
+    return { agent: "chaos", message: `monkey started (${parts.join(", ")})` };
+  },
+  "chaos.monkey_stopped": (event) => {
+    const data = event.data;
+    const reason = str(data, "reason");
+    const why = reason === undefined ? "" : ` (${reason.replaceAll("_", " ")})`;
+    return {
+      agent: "chaos",
+      message: `monkey stopped${why}; ${plural(num(data, "kills") ?? 0, "kill")}, ${num(data, "skipped") ?? 0} skipped, seed ${num(data, "seed") ?? "unknown"}`,
+    };
+  },
+  "chaos.kill_skipped": (event) => {
+    const data = event.data;
+    const target = str(data, "target");
+    return {
+      agent: "chaos",
+      message: `skipped kill ${num(data, "n") ?? "?"}${target === undefined ? "" : ` of the ${target}`}: ${reasonOf(data) ?? "no reason recorded"}`,
+    };
+  },
   process_killed: () => ({ agent: "system", message: "process stopped" }),
   night_restarted: (event) => {
     const data = event.data;
@@ -468,6 +496,8 @@ export const QUIET_KINDS: readonly string[] = [
   "clone_failed",
   "worktree_kept",
   "resuming",
+  // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
+  "controller.started",
   "plain_log_failed",
 ];
 
