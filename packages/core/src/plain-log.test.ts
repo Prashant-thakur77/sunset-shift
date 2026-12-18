@@ -1,0 +1,209 @@
+import { appendFileSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { appendEvent, writeRunTimeZone } from "./events.js";
+import {
+  AGENT_COLUMN,
+  clockTime,
+  isKnownKind,
+  PLAIN_FORMATTERS,
+  plainLines,
+  QUIET_KINDS,
+} from "./plain-log.js";
+import { REPO_ROOT, scratchDir } from "./test-support/harness.js";
+import { AGENT_NAMES, type CrewEvent } from "./types.js";
+
+function ev(kind: string, data?: CrewEvent["data"], over: Partial<CrewEvent> = {}): CrewEvent {
+  return {
+    ts: "2026-12-18T22:04:00.000Z",
+    epoch: "2026-12-18",
+    agent: "scout",
+    kind,
+    ...(data === undefined ? {} : { data }),
+    ...over,
+  };
+}
+
+/** Every source file of the packages, tests and test support left out. */
+function sourceFiles(): string[] {
+  const out: string[] = [];
+  const root = join(REPO_ROOT, "packages");
+  for (const rel of readdirSync(root, { recursive: true, encoding: "utf8" })) {
+    if (!rel.endsWith(".ts") || rel.endsWith(".test.ts")) continue;
+    if (rel.includes("node_modules") || rel.includes("test-support") || rel.includes("dist/"))
+      continue;
+    if (!rel.includes("/src/")) continue;
+    out.push(join(root, rel));
+  }
+  return out;
+}
+
+describe("kinds", () => {
+  it("every kind the code emits has a formatter or is in the quiet list", () => {
+    const call = /\b(?:emit|step|event|log)\(\s*"([a-z][a-z_.]*)"/g;
+    const agents: ReadonlySet<string> = new Set(AGENT_NAMES);
+    const missing = new Set<string>();
+    let found = 0;
+    for (const file of sourceFiles()) {
+      for (const match of readFileSync(file, "utf8").matchAll(call)) {
+        found += 1;
+        const kind = match[1] ?? "";
+        // `event("gatekeeper", ...)` and the like name an agent, not a kind.
+        if (agents.has(kind)) continue;
+        if (!isKnownKind(kind)) missing.add(kind);
+      }
+    }
+    expect(found).toBeGreaterThan(100);
+    expect([...missing]).toEqual([]);
+  });
+
+  it("keeps formatted kinds out of the quiet list", () => {
+    const quiet = new Set(QUIET_KINDS);
+    for (const kind of Object.keys(PLAIN_FORMATTERS)) expect(quiet.has(kind), kind).toBe(false);
+  });
+});
+
+describe("plain lines", () => {
+  it("writes HH:MM, the agent padded to the longest name, then the message", () => {
+    const lines = plainLines(
+      ev(
+        "scout_done",
+        { modules: 4, runtime: "Java 8", build: "Maven", testMethods: 212 },
+        { repo: "acme/shop" },
+      ),
+      "UTC",
+    );
+    expect(lines).toEqual([
+      `22:04  ${"scout".padEnd(AGENT_COLUMN)}  acme/shop: 4 modules, Java 8, Maven, 212 tests`,
+    ]);
+  });
+
+  it("applies the time zone, and falls back to UTC for an unknown one", () => {
+    expect(clockTime("2026-12-18T22:04:00.000Z", "Asia/Tokyo")).toBe("07:04");
+    expect(clockTime("2026-12-18T22:04:00.000Z", "Nowhere/Land")).toBe("22:04");
+    expect(clockTime("not a date", "UTC")).toBe("??:??");
+  });
+
+  it("leaves quiet kinds out", () => {
+    expect(plainLines(ev("controller.heartbeat"), "UTC")).toEqual([]);
+    expect(plainLines(ev("run.started"), "UTC")).toEqual([]);
+  });
+
+  it("formats the kinds of the night: start, end, kill, restart, refusal, merge", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const c = { agent: "controller" } as const;
+    expect(text(ev("controller.planned", { repositories: 3, modules: 11, capUsd: 25 }, c))).toEqual(
+      ["night 2026-12-18 started: 3 repositories, 11 modules queued, cap $25.00"],
+    );
+    expect(
+      text(
+        ev(
+          "controller.night_ended",
+          { merged: 6, refused: 1, parked: 2, spentUsd: 7.5, capUsd: 25 },
+          c,
+        ),
+      ),
+    ).toEqual(["night ended: 6 merged, 1 refused, 2 waiting for a person; spent $7.50 of $25.00"]);
+    expect(text(ev("process_killed", {}, c))).toEqual(["process stopped"]);
+    const plan = { step: 4, point: "a:b", moment: "during the write" };
+    expect(text(ev("chaos.plan", { ...plan, control: false }, c))).toEqual([
+      "will stop the process during step 4 (during the write)",
+    ]);
+    expect(text(ev("chaos.plan", { ...plan, control: true }, c))).toEqual([
+      "will stop the process during step 4 (during the write) (control run, no reconcile)",
+    ]);
+    expect(
+      text(ev("chaos.killed", { step: 4, moment: "during the write", finished: 3 }, c)),
+    ).toEqual(["stopped the process during step 4; 3 steps had finished"]);
+    expect(
+      text(
+        ev("chaos.restarted", { recoverSeconds: 5.71, repeated: 0, lost: 0, resumed: "step 4" }, c),
+      ),
+    ).toEqual(["back in 5.7 s at step 4; 0 finished steps run again, 0 modules lost"]);
+    expect(text(ev("chaos.restarted", {}, c))).toEqual([
+      "back in unknown time; 0 finished steps run again, 0 modules lost",
+    ]);
+    expect(
+      text(
+        ev(
+          "night_restarted",
+          { agent: "gatekeeper", step: 4, totalSteps: 6, finishedSteps: 3, repeated: 0 },
+          { ...c, repo: "acme/shop", module: "web" },
+        ),
+      ),
+    ).toEqual([
+      "picked up again at gatekeeper, acme/shop web (step 4 of 6); 3 finished steps read from the journal, 0 repeated",
+    ]);
+    expect(
+      text(
+        ev(
+          "module_refused",
+          { reason: "assertion_removed", evidence: "FooTest.java:40 lost an assertEquals" },
+          { repo: "acme/api", module: "billing" },
+        ),
+      ),
+    ).toEqual([
+      "acme/api billing: refused, assertion_removed, FooTest.java:40 lost an assertEquals",
+    ]);
+    expect(
+      text(
+        ev(
+          "module_merged",
+          { pullRequest: "acme/shop#12", gate: "passed", gitar: "no findings" },
+          { repo: "acme/shop", module: "core" },
+        ),
+      ),
+    ).toEqual([
+      "acme/shop core: SonarQube gate passed, Gitar no findings",
+      "acme/shop core: merged as acme/shop#12",
+    ]);
+  });
+
+  it("formats every table entry, with and without data", () => {
+    const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
+    for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {
+      expect(format(ev(kind)), kind).toBeDefined();
+      expect(format(ev(kind, full, { repo: "r", module: "m" })), kind).toBeDefined();
+    }
+  });
+});
+
+describe("night-shift.log", () => {
+  it("is written beside night.log, in the time zone of the night", () => {
+    const dir = scratchDir("plain-log");
+    writeRunTimeZone(dir, "Asia/Tokyo");
+    appendEvent(dir, ev("process_killed", {}, { agent: "controller" }), {});
+    appendEvent(dir, ev("controller.heartbeat", {}, { agent: "controller" }), {});
+    expect(readFileSync(join(dir, "night-shift.log"), "utf8")).toBe(
+      `07:04  ${"system".padEnd(AGENT_COLUMN)}  process stopped\n`,
+    );
+    expect(readFileSync(join(dir, "night.log"), "utf8").split("\n").length).toBe(3);
+  });
+
+  it("closes a torn last line from a kill, as night.log does", () => {
+    const dir = scratchDir("plain-log");
+    appendFileSync(join(dir, "night-shift.log"), "22:04  scout   acme/sh");
+    appendEvent(dir, ev("process_killed", {}, { agent: "controller" }), {});
+    const lines = readFileSync(join(dir, "night-shift.log"), "utf8").split("\n");
+    expect(lines[0]).toBe("22:04  scout   acme/sh");
+    expect(lines[1]).toContain("process stopped");
+  });
+
+  it("redacts a secret of the environment and a token shape", () => {
+    const dir = scratchDir("plain-log");
+    const secret = "hunter2-very-secret";
+    appendEvent(
+      dir,
+      ev(
+        "module_parked",
+        { reason: `failed with ${secret} and ghp_abcdefgh12345678` },
+        { repo: "acme/shop", module: "core", agent: "controller" },
+      ),
+      { SONAR_TOKEN: secret },
+    );
+    const text = readFileSync(join(dir, "night-shift.log"), "utf8");
+    expect(text).toContain("waiting for a person");
+    expect(text).not.toContain(secret);
+    expect(text).not.toContain("ghp_abcdefgh");
+  });
+});

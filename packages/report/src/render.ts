@@ -1,17 +1,58 @@
 /**
  * The report is written from templates over `NightFacts`. HTML, plain text and the chat version all
  * come from one `Report`, so they cannot disagree. Text that came from a target repository or a
- * model is cleaned (no control characters, bounded length) and, in HTML, escaped.
+ * model is cleaned (no control characters, bounded length) and, in HTML, escaped. A model may only
+ * rephrase the summary line, under the numbers check of `chooseSummary`.
  */
 import { createHash } from "node:crypto";
-import { type EvalFact, type NightFacts, numbersIn } from "./facts.js";
+import {
+  type CheckFact,
+  type CheckState,
+  type EvalFact,
+  type NightFacts,
+  numbersIn,
+  type PersonFact,
+  type ProgressFact,
+} from "./facts.js";
+
+/** A check of a merged module as shown: the symbol and its words, for text and HTML alike. */
+export interface CheckChip {
+  name: string;
+  state: CheckState;
+  symbol: string;
+  word: string;
+}
+
+export type Block =
+  | { type: "text"; text: string }
+  | { type: "need"; text: string; action: string }
+  | { type: "log"; text: string }
+  | {
+      type: "merged";
+      title: string;
+      pullRequest: string;
+      checks: CheckChip[];
+      changed: string;
+      receipt: string | null;
+    }
+  | { type: "caught"; title: string; check: string; evidence: string; hunk: string[] }
+  | {
+      type: "progress";
+      label: string;
+      counts: string;
+      percent: number;
+      cells: number;
+      eol: string | null;
+    };
 
 export interface Section {
   heading: string;
-  lines: string[];
+  blocks: Block[];
 }
 
 export interface Report {
+  /** Greeting and the one line. */
+  greeting: string;
   summary: string;
   sections: Section[];
   /** The one light line. */
@@ -29,14 +70,25 @@ export interface RenderedReport {
 
 const MAX_LINE = 300;
 
-/** One line with no control characters, at most `MAX_LINE` characters. */
-export function clean(value: string): string {
-  const plain = Array.from(value, (ch) => {
+function strip(value: string): string {
+  return Array.from(value, (ch) => {
     const code = ch.codePointAt(0) ?? 0;
     return code < 0x20 || code === 0x7f ? " " : ch;
   }).join("");
-  const line = plain.split(" ").filter(Boolean).join(" ");
+}
+
+function bound(line: string): string {
   return line.length > MAX_LINE ? `${line.slice(0, MAX_LINE - 1)}…` : line;
+}
+
+/** One line with no control characters, at most `MAX_LINE` characters. */
+export function clean(value: string): string {
+  return bound(strip(value).split(" ").filter(Boolean).join(" "));
+}
+
+/** Like `clean`, but the spacing inside the line stays (for log lines). */
+function cleanKeep(value: string): string {
+  return bound(strip(value));
 }
 
 export function escapeHtml(value: string): string {
@@ -49,6 +101,7 @@ export function escapeHtml(value: string): string {
 }
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The summary line from the template. */
 export function templateSummary(facts: NightFacts): string {
@@ -104,13 +157,80 @@ export async function chooseSummary(
   return { line: candidate, source: "model" };
 }
 
-const none = (lines: string[], empty: string): string[] => (lines.length === 0 ? [empty] : lines);
+/** The light closing lines, in the plain voice. None has a number and none is about a failure. */
+export const CLOSINGS: readonly string[] = [
+  "Kettle first, then the list.",
+  "That is the night. The rest can wait for a second cup.",
+  "The crew is resting now. Take your time.",
+  "Nothing more from the night shift. Enjoy the quiet.",
+  "Sunrise is the crew's favourite hour.",
+  "Plenty of morning left. Go gently.",
+  "The lights are off and the desks are tidy.",
+  "Milk and one sugar, and then the list.",
+];
 
-/** `not_applicable` and `not_run` are shown as such, never as passed. */
-function releaseGateText(status: string): string {
-  if (status === "not_applicable") return "not applicable (codemod only, no worker patch)";
-  if (status === "not_run") return "not run";
-  return status;
+/** The closing line for an epoch: its digits as a number, modulo the list. No randomness, no model. */
+export function closingFor(epoch: string): string {
+  const n = Number(epoch.replaceAll("-", ""));
+  return CLOSINGS[(Number.isFinite(n) ? n : 0) % CLOSINGS.length] ?? "";
+}
+
+const SYMBOLS: Readonly<Record<CheckState, { symbol: string; word: string }>> = {
+  passed: { symbol: "✓", word: "passed" },
+  failed: { symbol: "✗", word: "failed" },
+  not_applicable: { symbol: "–", word: "not applicable" },
+  not_run: { symbol: "–", word: "not run" },
+  unknown: { symbol: "?", word: "not known" },
+};
+
+function chipOf(check: CheckFact): CheckChip {
+  return { name: check.name, state: check.state, ...SYMBOLS[check.state] };
+}
+
+/** `SonarQube ✓  Gitar ✓  Oracle ?  Behaviour –  Release gate ✓`. */
+export function checkRow(checks: readonly CheckChip[]): string {
+  return checks.map((c) => `${c.name} ${c.symbol}`).join("  ");
+}
+
+/** The same row in words, for a reader that cannot see the symbols. */
+export function checkWords(checks: readonly CheckChip[]): string {
+  return checks.map((c) => `${c.name} ${c.word}`).join(", ");
+}
+
+/** The bar of ten cells. */
+export function barOf(cells: number): string {
+  const filled = Math.max(0, Math.min(10, cells));
+  return "▰".repeat(filled) + "▱".repeat(10 - filled);
+}
+
+function place(p: { repo: { value: string }; module: { value: string } }): string {
+  return [p.repo.value, p.module.value].filter((part) => part !== "").join("/");
+}
+
+/** Greeting and the one line. */
+export function greetingLine(facts: NightFacts): string {
+  const g = facts.greeting;
+  const when = g.window.value === null ? "While you slept" : `While you slept (${g.window.value})`;
+  const moved = g.moved.value;
+  const main =
+    moved === 0
+      ? `${when}, nothing was merged`
+      : `${when}, the crew moved ${moved} of ${plural(g.queued.value, "module")} to ${g.target.value}`;
+  const wrong = g.wentWrong.value;
+  const tail = wrong === 0 ? "." : `, and ${plural(wrong, "thing")} went wrong, see below.`;
+  return `Good morning. ${main}${tail}`;
+}
+
+function needLine(p: PersonFact): { text: string; action: string } {
+  const who = place(p);
+  const waited =
+    p.waited.value === "not recorded"
+      ? "How long it waited is not recorded."
+      : `Waiting ${p.waited.value}.`;
+  return {
+    text: `${who === "" ? "" : `${who} `}(${p.what.value}): ${p.reason.value}. ${waited} To act:`,
+    action: p.action.value,
+  };
 }
 
 function evalLine(e: EvalFact): string {
@@ -120,141 +240,350 @@ function evalLine(e: EvalFact): string {
     : `${e.name.value}: ${e.status.value}, score ${score}.`;
 }
 
+function changedLine(m: NightFacts["merged"][number]): string {
+  const c = m.changes;
+  const parts: string[] = [];
+  if (c.filesChanged.value !== null) parts.push(`${plural(c.filesChanged.value, "file")} changed`);
+  if (c.linesAdded.value !== null || c.linesRemoved.value !== null) {
+    const added = c.linesAdded.value === null ? "" : `${c.linesAdded.value} lines added`;
+    const removed = c.linesRemoved.value === null ? "" : `${c.linesRemoved.value} removed`;
+    parts.push([added, removed].filter((p) => p !== "").join(", "));
+  }
+  if (c.testsBefore.value !== null || c.testsAfter.value !== null)
+    parts.push(
+      `tests ${c.testsBefore.value ?? "not known"} before, ${c.testsAfter.value ?? "not known"} after`,
+    );
+  if (c.classBefore.value !== null || c.classAfter.value !== null)
+    parts.push(
+      `class file version ${c.classBefore.value ?? "not known"} to ${c.classAfter.value ?? "not known"}`,
+    );
+  return parts.length === 0 ? "" : `${parts.join("; ")}.`;
+}
+
 function costLine(facts: NightFacts): string {
-  const { spentUsd, capUsd, previousUsd, previousEpoch } = facts.cost;
+  const { spentUsd, capUsd } = facts.cost;
   const cap =
     capUsd.value === null ? "no cap was supplied" : `against a cap of ${usd(capUsd.value)}`;
+  return `Spent ${usd(spentUsd.value)}, ${cap}.`;
+}
+
+function chatCost(facts: NightFacts): string {
+  const { spentUsd, capUsd } = facts.cost;
+  return `Spent ${usd(spentUsd.value)}${capUsd.value === null ? "" : ` of ${usd(capUsd.value)}`}.`;
+}
+
+function costLines(facts: NightFacts): string[] {
+  const { previousUsd, previousEpoch } = facts.cost;
+  const per =
+    facts.perModuleUsd.value === null
+      ? "Nothing was merged, so there is no cost per merged module."
+      : `That is ${usd(facts.perModuleUsd.value)} per merged module.`;
   const before =
     previousUsd.value === null || previousEpoch.value === null
       ? "There is no earlier night to compare with."
       : `The night before (${previousEpoch.value}) spent ${usd(previousUsd.value)}.`;
-  return `Spent ${usd(spentUsd.value)}, ${cap}. ${before}`;
+  return [
+    `${costLine(facts)} ${per}`,
+    before,
+    facts.tokens.value === null
+      ? "Tokens used: not recorded."
+      : `Tokens used: ${facts.tokens.value}.`,
+  ];
 }
 
-function burnLine(entry: NightFacts["burnDown"][number]): string {
-  const days = entry.days.value;
-  const when =
-    days < 0 ? `${Math.abs(days)} days past` : days === 0 ? "ends today" : `${days} days left`;
-  return `${entry.label.value}: ${entry.endOfLife.value}, ${when}.`;
+function progressBlock(p: ProgressFact): Block {
+  const source = p.label.value.split(" → ")[0] ?? p.label.value;
+  const days = p.days.value;
+  let eol: string | null = null;
+  if (p.endOfLife.value !== null && days !== null) {
+    if (days < 0)
+      eol = `${source} reached end of life on ${p.endOfLife.value}, ${Math.abs(days)} days past.`;
+    else if (days === 0) eol = `${source} reaches end of life today, ${p.endOfLife.value}.`;
+    else eol = `${source} reaches end of life on ${p.endOfLife.value}, ${days} days left.`;
+  }
+  return {
+    type: "progress",
+    label: p.label.value,
+    counts: `${p.done.value} of ${p.total.value} modules done (${p.percent.value}%)`,
+    percent: p.percent.value,
+    cells: p.cells.value,
+    eol,
+  };
 }
 
-export function buildReport(facts: NightFacts, summary: string): Report {
-  const c = facts.counts;
+function wentWrongLines(facts: NightFacts): string[] {
+  const lines: string[] = [];
+  const kills = facts.kills.value;
+  const restarts = facts.restarts.value;
+  const repeated = facts.repeatedEffects.value;
+  if (kills > 0 || restarts > 0 || repeated > 0)
+    lines.push(
+      `The process was stopped ${plural(kills, "time")} and picked up again ${plural(restarts, "time")}. ${plural(repeated, "side effect")} ran more than once, of ${facts.effectsTotal.value} performed.`,
+    );
+  for (const n of facts.notRun) lines.push(`${n.name.value} did not run: ${n.detail.value}`);
+  if (facts.retried.value > 0)
+    lines.push(`${plural(facts.retried.value, "step")} ran again after a flaky or failed try.`);
+  for (const e of facts.evals) if (e.status.value === "failed") lines.push(evalLine(e));
+  if (lines.length > 0 && !facts.weakest.value.startsWith("No weak result"))
+    lines.push(`Weakest result of the night: ${facts.weakest.value}`);
+  return lines;
+}
+
+function mergedBlocks(facts: NightFacts): Block[] {
+  const blocks: Block[] =
+    facts.merged.length === 0
+      ? [{ type: "text", text: "Nothing was merged." }]
+      : facts.merged.map(
+          (m): Block => ({
+            type: "merged",
+            title: clean(place(m)),
+            pullRequest: clean(m.pullRequest.value ?? "pull request not recorded"),
+            checks: m.checks.value.map(chipOf),
+            changed: clean(changedLine(m)),
+            receipt: m.receipt.value === null ? null : clean(m.receipt.value),
+          }),
+        );
+  const issues =
+    facts.sonarIntroduced.value +
+    facts.sonarFixed.value +
+    facts.gitarRaised.value +
+    facts.gitarFixed.value;
+  if (issues > 0)
+    blocks.push({
+      type: "text",
+      text: `SonarQube issues: ${facts.sonarIntroduced.value} introduced, ${facts.sonarFixed.value} fixed. Gitar findings: ${facts.gitarRaised.value} raised, ${facts.gitarFixed.value} fixed.`,
+    });
+  return blocks;
+}
+
+/** The report from the facts and the chosen summary line. `link` is where the full report is. */
+export function buildReport(facts: NightFacts, summary: string, link?: string): Report {
+  const epoch = facts.epoch.value;
+  const fullLink = link ?? `runs/${epoch}/report.html`;
+  const greeting = clean(greetingLine(facts));
+  const needs = facts.needsPerson.map(needLine);
+  const wrong = wentWrongLines(facts);
   const sections: Section[] = [
     {
-      heading: "Merged modules",
-      lines: none(
-        facts.merged.map(
-          (m) =>
-            `${m.repo.value}/${m.module.value}: pull request ${m.pullRequest.value ?? "not recorded"}, gate ${m.gate.value}, Gitar ${m.gitar.value}, release gate ${releaseGateText(m.releaseGate.value)}, receipt ${m.receipt.value ?? "none"}.`,
-        ),
-        "Nothing was merged.",
-      ),
+      heading: "Needs you",
+      blocks:
+        needs.length === 0
+          ? [{ type: "text", text: "Nothing needs you." }]
+          : needs.map(
+              (n): Block => ({ type: "need", text: clean(n.text), action: clean(n.action) }),
+            ),
     },
     {
-      heading: "Refused modules",
-      lines: none(
-        facts.refused.map(
-          (r) =>
-            `${r.repo.value}/${r.module.value}: ${r.reason.value}. ${r.evidence.value === "" ? "No evidence line was recorded." : r.evidence.value}`,
-        ),
-        "Nothing was refused.",
-      ),
+      heading: "The night in five lines",
+      blocks:
+        facts.nightLines.length === 0
+          ? [{ type: "text", text: "The night left no lines." }]
+          : facts.nightLines.map((l): Block => ({ type: "log", text: cleanKeep(l.value) })),
+    },
+    { heading: "Merged", blocks: mergedBlocks(facts) },
+    {
+      heading: "Caught",
+      blocks:
+        facts.refused.length === 0
+          ? [{ type: "text", text: "Nothing was refused." }]
+          : facts.refused.map(
+              (r): Block => ({
+                type: "caught",
+                title: clean(place(r)),
+                check: clean(r.reason.value),
+                evidence: clean(
+                  r.evidence.value === "" ? "No evidence line was recorded." : r.evidence.value,
+                ),
+                hunk: r.hunk.value.slice(0, 12).map(cleanKeep),
+              }),
+            ),
     },
     {
-      heading: "Needs a person",
-      lines: none(
-        facts.needsPerson.map(
-          (p) => `${p.repo.value}/${p.module.value} (${p.what.value}): ${p.reason.value}`,
-        ),
-        "Nothing is waiting for you.",
-      ),
+      heading: "What went wrong",
+      blocks:
+        wrong.length === 0
+          ? [{ type: "text", text: "Nothing went wrong." }]
+          : wrong.map((w): Block => ({ type: "text", text: clean(w) })),
     },
     {
-      heading: "Kills and restarts",
-      lines: [
-        `Kills: ${facts.kills.value}. Restarts: ${facts.restarts.value}.`,
-        `Side effects performed: ${facts.effectsTotal.value}. Performed more than once: ${facts.repeatedEffects.value}.`,
-      ],
+      heading: "Progress against end of life",
+      blocks:
+        facts.progress.length === 0
+          ? [
+              {
+                type: "text",
+                text: "No runtime move to report: the roster has no pack that moves a runtime, or the Scout has not counted its modules.",
+              },
+            ]
+          : facts.progress.map(progressBlock),
     },
     {
-      heading: "SonarQube issues",
-      lines: [`Introduced: ${facts.sonarIntroduced.value}. Fixed: ${facts.sonarFixed.value}.`],
+      heading: "Cost",
+      blocks: costLines(facts).map((t): Block => ({ type: "text", text: clean(t) })),
     },
-    {
-      heading: "Gitar findings",
-      lines: [`Raised: ${facts.gitarRaised.value}. Fixed: ${facts.gitarFixed.value}.`],
-    },
-    { heading: "Cost", lines: [costLine(facts)] },
-    {
-      heading: "Evaluation scores",
-      lines: none(facts.evals.map(evalLine), "No evaluations were recorded."),
-    },
-    {
-      heading: "Burn-down against end of life",
-      lines: none(
-        [
-          ...(facts.burnDown.length > 0 ? [`Dates from ${facts.eolSource.value}.`] : []),
-          ...facts.burnDown.map(burnLine),
-        ],
-        "No end-of-life dates were available.",
-      ),
-    },
-    {
-      heading: "Checks that did not run",
-      lines: none(
-        facts.notRun.map((n) => `${n.name.value}: ${n.detail.value}`),
-        "Every check ran.",
-      ),
-    },
-    { heading: "Weakest result of the night", lines: [facts.weakest.value] },
   ];
-  const chat = [
-    summary,
-    `Spent ${usd(facts.cost.spentUsd.value)}${facts.cost.capUsd.value === null ? "" : ` of ${usd(facts.cost.capUsd.value)}`}.`,
-    c.parked.value > 0 || facts.needsPerson.length > 0
-      ? "Something is waiting for you in the full report."
-      : "Nothing is waiting for you.",
-    facts.weakest.value,
-  ].map(clean);
-  return {
-    summary,
-    sections: sections.map((s) => ({ heading: s.heading, lines: s.lines.map(clean) })),
-    closing: "That is the night. Kettle first, then the list.",
-    chat,
-  };
+  const shown = facts.needsPerson
+    .slice(0, 3)
+    .map((p) => clean(`${place(p) || p.what.value} (${p.what.value})`));
+  const more = facts.needsMore.value > 0 ? `, and ${facts.needsMore.value} more` : "";
+  const needsChat =
+    facts.needsPerson.length === 0
+      ? "Nothing needs you."
+      : `Needs you: ${shown.join("; ")}${more}.`;
+  const chat = [greeting, summary, needsChat, chatCost(facts), `Full report: ${fullLink}`].map(
+    clean,
+  );
+  return { greeting, summary, sections, closing: closingFor(epoch), chat };
+}
+
+function textBlock(b: Block): string[] {
+  switch (b.type) {
+    case "text":
+      return [`- ${b.text}`];
+    case "need":
+      return [`- ${b.text} ${b.action}`];
+    case "log":
+      return [`- ${b.text}`];
+    case "merged":
+      return [
+        `- ${b.title}: ${b.pullRequest}${b.receipt === null ? "" : `, receipt ${b.receipt}`}`,
+        `    ${checkRow(b.checks)}`,
+        `    In words: ${checkWords(b.checks)}.`,
+        ...(b.changed === "" ? [] : [`    Changed: ${b.changed}`]),
+      ];
+    case "caught":
+      return [
+        `- ${b.title}: caught by ${b.check}. ${b.evidence}`,
+        ...b.hunk.map((l) => `    | ${l}`),
+      ];
+    case "progress":
+      return [
+        `- ${b.label}: ${b.counts}`,
+        `    ${barOf(b.cells)}`,
+        ...(b.eol === null ? [] : [`    ${b.eol}`]),
+      ];
+  }
 }
 
 export function renderText(report: Report): string {
   const body = report.sections.map(
-    (s) => `${s.heading.toUpperCase()}\n${s.lines.map((l) => `- ${l}`).join("\n")}`,
+    (s) => `${s.heading.toUpperCase()}\n${s.blocks.flatMap(textBlock).join("\n")}`,
   );
-  return `${[report.summary, ...body, report.closing].join("\n\n")}\n`;
+  return `${[report.greeting, report.summary, ...body, report.closing].join("\n\n")}\n`;
 }
 
 export function renderChat(report: Report): string {
   return `${report.chat.join("\n")}\n`;
 }
 
-const STYLE = `:root{color-scheme:light dark;--bg:#fff;--fg:#1b1b1f;--muted:#5c5f66;--line:#d9dbe0}
-@media (prefers-color-scheme:dark){:root{--bg:#16171a;--fg:#e8e9ec;--muted:#a0a4ad;--line:#33353b}}
+/** Colour pairs of the page, per scheme. The contrast test reads this table. */
+export const PALETTE = {
+  light: {
+    page: { fg: "#1b1b1f", bg: "#ffffff" },
+    muted: { fg: "#55585f", bg: "#ffffff" },
+    pass: { fg: "#0b5a22", bg: "#dcf5e3" },
+    fail: { fg: "#8a1111", bg: "#fde0e0" },
+    wait: { fg: "#7a4a00", bg: "#fff0cc" },
+    none: { fg: "#3d4048", bg: "#e6e7ea" },
+    code: { fg: "#1b1b1f", bg: "#f1f2f4" },
+  },
+  dark: {
+    page: { fg: "#e8e9ec", bg: "#16171a" },
+    muted: { fg: "#a9adb6", bg: "#16171a" },
+    pass: { fg: "#8fe0a8", bg: "#12351f" },
+    fail: { fg: "#ffb3b3", bg: "#4a1717" },
+    wait: { fg: "#ffd37a", bg: "#43320a" },
+    none: { fg: "#c9ccd3", bg: "#2c2e33" },
+    code: { fg: "#e8e9ec", bg: "#24262b" },
+  },
+} as const;
+
+function variables(scheme: (typeof PALETTE)[keyof typeof PALETTE]): string {
+  const entries: string[] = [
+    `--bg:${scheme.page.bg}`,
+    `--fg:${scheme.page.fg}`,
+    `--muted:${scheme.muted.fg}`,
+  ];
+  for (const key of ["pass", "fail", "wait", "none", "code"] as const)
+    entries.push(`--${key}-fg:${scheme[key].fg}`, `--${key}-bg:${scheme[key].bg}`);
+  return entries.join(";");
+}
+
+const STYLE = `:root{color-scheme:light dark;${variables(PALETTE.light)}}
+@media (prefers-color-scheme:dark){:root{${variables(PALETTE.dark)}}}
 *{box-sizing:border-box}
-body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin-inline:auto}
+body{margin:0 auto;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:640px}
 h1{font-size:1.25rem;margin:0 0 .5rem}
-h2{font-size:1rem;margin:1.5rem 0 .25rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
-ul{margin:.25rem 0;padding-left:1.25rem}
-li{margin:.25rem 0;overflow-wrap:anywhere}
+h2{font-size:1rem;margin:1.5rem 0 .25rem;border-bottom:1px solid var(--muted);padding-bottom:.25rem}
+ul{margin:.25rem 0;padding-left:0;list-style:none}
+li{margin:.5rem 0;overflow-wrap:anywhere}
 p{overflow-wrap:anywhere}
-.summary{font-size:1.1rem;font-weight:600}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.875rem;background:var(--code-bg);color:var(--code-fg)}
+code{padding:0 .25rem}
+pre{padding:.5rem;overflow-x:auto;white-space:pre-wrap;margin:.25rem 0}
+.greeting{font-size:1.1rem;font-weight:600}
+.chip{display:inline-block;padding:.05rem .5rem;margin:.125rem .25rem .125rem 0;border-radius:.75rem;font-size:.875rem}
+.pass{background:var(--pass-bg);color:var(--pass-fg)}
+.fail{background:var(--fail-bg);color:var(--fail-fg)}
+.wait{background:var(--wait-bg);color:var(--wait-fg)}
+.none{background:var(--none-bg);color:var(--none-fg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{border-left:.25rem solid var(--muted);padding-left:.75rem}
+.card.merged{border-color:var(--pass-fg)}
+.card.caught{border-color:var(--fail-fg)}
+.card.need{border-color:var(--wait-fg)}
+.log{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.875rem}
+.bar{display:inline-block;vertical-align:middle;width:10rem;max-width:50%;height:.75rem;border-radius:.375rem;background:var(--none-bg);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--pass-fg)}
 .closing{color:var(--muted);margin-top:2rem}
 @media (max-width:360px){body{padding:.5rem}}`;
+
+const CHIP_CLASS: Readonly<Record<CheckState, string>> = {
+  passed: "pass",
+  failed: "fail",
+  not_applicable: "none",
+  not_run: "none",
+  unknown: "none",
+};
+
+function htmlBlock(b: Block): string {
+  const e = escapeHtml;
+  switch (b.type) {
+    case "text":
+      return `<li>${e(b.text)}</li>`;
+    case "need":
+      return `<li class="card need"><span class="chip wait">waiting for you</span> ${e(b.text)} <code>${e(b.action)}</code></li>`;
+    case "log":
+      return `<li class="log">${e(b.text)}</li>`;
+    case "merged": {
+      const chips = b.checks
+        .map(
+          (c) =>
+            `<span class="chip ${CHIP_CLASS[c.state]}">${e(c.name)} ${e(c.symbol)}<span class="sr"> ${e(c.word)}</span></span>`,
+        )
+        .join("");
+      const receipt = b.receipt === null ? "" : `, receipt ${e(b.receipt)}`;
+      const changed = b.changed === "" ? "" : `<br>${e(b.changed)}`;
+      return `<li class="card merged"><span class="chip pass">merged</span> <strong>${e(b.title)}</strong>: ${e(b.pullRequest)}${receipt}<br>${chips}${changed}</li>`;
+    }
+    case "caught": {
+      const hunk = b.hunk.length === 0 ? "" : `<pre>${b.hunk.map(e).join("\n")}</pre>`;
+      return `<li class="card caught"><span class="chip fail">refused</span> <strong>${e(b.title)}</strong>: caught by ${e(b.check)}. ${e(b.evidence)}${hunk}</li>`;
+    }
+    case "progress": {
+      const width = Math.max(0, Math.min(100, b.percent));
+      const eol = b.eol === null ? "" : `<br>${e(b.eol)}`;
+      return `<li><strong>${e(b.label)}</strong>: ${e(b.counts)}<br><span class="bar" role="img" aria-label="${e(b.counts)}"><span style="width:${width}%"></span></span> <span aria-hidden="true">${barOf(b.cells)}</span>${eol}</li>`;
+    }
+  }
+}
 
 /** One self-contained page: inline CSS, no script, no outside request. */
 export function renderHtml(report: Report, epoch: string): string {
   const sections = report.sections
     .map(
       (s) =>
-        `<section><h2>${escapeHtml(s.heading)}</h2><ul>${s.lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul></section>`,
+        `<section><h2>${escapeHtml(s.heading)}</h2><ul>${s.blocks.map(htmlBlock).join("")}</ul></section>`,
     )
     .join("\n");
   return `<!doctype html>
@@ -267,7 +596,8 @@ export function renderHtml(report: Report, epoch: string): string {
 </head>
 <body>
 <h1>Sunrise report ${escapeHtml(epoch)}</h1>
-<p class="summary">${escapeHtml(report.summary)}</p>
+<p class="greeting">${escapeHtml(report.greeting)}</p>
+<p>${escapeHtml(report.summary)}</p>
 ${sections}
 <p class="closing">${escapeHtml(report.closing)}</p>
 </body>
@@ -275,8 +605,8 @@ ${sections}
 `;
 }
 
-export function renderAll(facts: NightFacts, summary: string): RenderedReport {
-  const report = buildReport(facts, summary);
+export function renderAll(facts: NightFacts, summary: string, link?: string): RenderedReport {
+  const report = buildReport(facts, summary, link);
   const html = renderHtml(report, facts.epoch.value);
   const text = renderText(report);
   return {

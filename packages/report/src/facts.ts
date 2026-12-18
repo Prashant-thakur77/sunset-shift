@@ -8,12 +8,27 @@ import { join } from "node:path";
 import {
   type CrewEvent,
   compareCodeUnits,
+  countEffects,
   EOL_FILE,
+  type EolEntry,
   nightSpentUsd,
+  PLAIN_LOG_FILE,
   parseEol,
   readEvents,
   readJsonLines,
 } from "@sunset-shift/core";
+import {
+  changesOf,
+  formatWait,
+  mergedChecks,
+  pickNightLines,
+  progressFacts,
+  readPlainLog,
+  refusedHunk,
+  targetLabel,
+} from "./facts-extra.js";
+
+export { PACK_MOVES } from "./facts-extra.js";
 
 export interface Fact<T> {
   value: T;
@@ -62,6 +77,8 @@ export interface ApprovalLike {
   reason: string;
   runId?: string;
   metadata?: Record<string, unknown>;
+  /** When the approval was asked for, ISO 8601, for how long it has waited. */
+  createdAt?: string;
 }
 
 export interface FactSources {
@@ -77,6 +94,41 @@ export interface FactSources {
   evals?: readonly EvalResult[];
   /** The night's events when the caller has read them already, so they are not parsed twice. */
   events?: readonly CrewEvent[];
+  /** The night's window, for the greeting. */
+  window?: { start: string; end: string; timeZone: string };
+  /** The roster's repositories and packs, for the progress against end of life. */
+  roster?: readonly { repo: string; packs: readonly string[] }[];
+}
+
+/** `passed`, `failed`, `not_applicable`, `not_run` or `unknown`: one check of a merged module. */
+export type CheckState = "passed" | "failed" | "not_applicable" | "not_run" | "unknown";
+
+export interface CheckFact {
+  name: string;
+  state: CheckState;
+}
+
+/** What a merged module changed; a value the events and receipts do not carry is `null`. */
+export interface ChangeFacts {
+  filesChanged: Fact<number | null>;
+  linesAdded: Fact<number | null>;
+  linesRemoved: Fact<number | null>;
+  testsBefore: Fact<number | null>;
+  testsAfter: Fact<number | null>;
+  classBefore: Fact<number | null>;
+  classAfter: Fact<number | null>;
+}
+
+export interface ProgressFact {
+  label: Fact<string>;
+  done: Fact<number>;
+  total: Fact<number>;
+  percent: Fact<number>;
+  /** Filled cells of ten. */
+  cells: Fact<number>;
+  endOfLife: Fact<string | null>;
+  /** Days from the epoch to the source runtime's end of life; negative once it has passed. */
+  days: Fact<number | null>;
 }
 
 interface ModuleId {
@@ -91,17 +143,26 @@ export interface MergedFact extends ModuleId {
   /** `passed`, `not_applicable` (no delegated worker patch), `failed`, `not_run` or `unknown`. */
   releaseGate: Fact<string>;
   receipt: Fact<string | null>;
+  /** SonarQube, Gitar, Oracle, Behaviour and Release gate, in this order. */
+  checks: Fact<CheckFact[]>;
+  changes: ChangeFacts;
 }
 
 export interface RefusedFact extends ModuleId {
   reason: Fact<string>;
   evidence: Fact<string>;
   costUsd: Fact<number>;
+  /** At most 12 cleaned lines of the refused patch around `file:line` of the evidence; empty when unknown. */
+  hunk: Fact<string[]>;
 }
 
 export interface PersonFact extends ModuleId {
   what: Fact<string>;
   reason: Fact<string>;
+  /** The link or the exact command. */
+  action: Fact<string>;
+  /** How long it has waited at the end of the night, in words. */
+  waited: Fact<string>;
 }
 
 export interface EvalFact {
@@ -155,7 +216,33 @@ export interface NightFacts {
   notRun: NotRunFact[];
   /** Picked by `pickWeakest`, never by hand. */
   weakest: Fact<string>;
+  greeting: {
+    /** For example `22:00 to 05:00 UTC`; null when the window is not known. */
+    window: Fact<string | null>;
+    moved: Fact<number>;
+    queued: Fact<number>;
+    /** For example `Java 17`. */
+    target: Fact<string>;
+    /** Things in "What went wrong" that are not zero. */
+    wentWrong: Fact<number>;
+  };
+  /** At most five lines of `night-shift.log`, chosen by `pickNightLines`, in time order. */
+  nightLines: Fact<string>[];
+  retried: Fact<number>;
+  /** Items of "Needs you" beyond the three the chat version names. */
+  needsMore: Fact<number>;
+  progress: ProgressFact[];
+  perModuleUsd: Fact<number | null>;
+  tokens: Fact<number | null>;
+  /** The night's end reason, for example `budget_stop`. */
+  endReason: Fact<string | null>;
 }
+
+/** Kinds of a step that ran again: a flaky rerun, a module retry, a run followed by a new one. */
+const RETRY_KINDS: ReadonlySet<string> = new Set(["flaky_rerun", "module_retry", "resubmitted"]);
+
+/** How many "Needs you" items the chat version names before "and N more". */
+export const CHAT_NEEDS_LIMIT = 3;
 
 const DAY_MS = 86_400_000;
 const NUMBER = /\d+(?:\.\d+)?/g;
@@ -189,23 +276,6 @@ function text(data: CrewEvent["data"], key: string): string | undefined {
 function amount(data: CrewEvent["data"], key: string): number {
   const value = data?.[key];
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
-}
-
-/** The performed effects in `effects.jsonl`, counted as `scripts/count-effects.ts` counts them. */
-function countEffects(dir: string): { total: number; repeated: number } {
-  const byKey = new Map<string, number>();
-  let total = 0;
-  for (const line of readJsonLines(join(dir, "effects.jsonl"))) {
-    if (typeof line.key !== "string") continue;
-    // The report's own email is sent after the report is built. Counting it would change the
-    // report, and so its hash, and a restarted Clerk would send a second mail.
-    if (line.action === "send_email") continue;
-    total += 1;
-    byKey.set(line.key, (byKey.get(line.key) ?? 0) + 1);
-  }
-  let repeated = 0;
-  for (const count of byKey.values()) if (count > 1) repeated += count - 1;
-  return { total, repeated };
 }
 
 function previousEpoch(budgetDir: string, epoch: string): string | undefined {
@@ -247,7 +317,12 @@ function sumData(events: readonly CrewEvent[], kind: string, key: string): numbe
 function burnDown(
   eolFile: string,
   epoch: string,
-): { source: Fact<string>; entries: BurnFact[]; problem?: string } {
+): {
+  source: Fact<string>;
+  entries: BurnFact[];
+  raw: readonly EolEntry[];
+  problem?: string;
+} {
   const empty = { value: "", source: EOL_FILE };
   let config: ReturnType<typeof parseEol>;
   try {
@@ -256,6 +331,7 @@ function burnDown(
     return {
       source: empty,
       entries: [],
+      raw: [],
       problem: error instanceof Error ? error.message : String(error),
     };
   }
@@ -280,6 +356,7 @@ function burnDown(
   return {
     source: { value: `${config.source}, retrieved ${config.retrieved}`, source: EOL_FILE },
     entries,
+    raw: config.entries,
   };
 }
 
@@ -332,7 +409,21 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
   const events = sources.events ?? readEvents(dir);
   const ended = endStates(events);
   const receipts = new Map<string, string>();
-  for (const row of readJsonLines(join(dir, "receipts.jsonl"))) {
+  const receiptRows = readJsonLines(join(dir, "receipts.jsonl"));
+  // The end of the night is the last event's time: how long something waited is measured to it.
+  const lastTs = events.at(-1)?.ts;
+  const referenceMs = lastTs === undefined ? Number.NaN : Date.parse(lastTs);
+  const waitedSince = (ts: string | undefined, src: string): Fact<string> => {
+    const since = ts === undefined ? Number.NaN : Date.parse(ts);
+    return {
+      value:
+        Number.isNaN(since) || Number.isNaN(referenceMs)
+          ? "not recorded"
+          : formatWait(referenceMs - since),
+      source: src,
+    };
+  };
+  for (const row of receiptRows) {
     if (
       typeof row.repo === "string" &&
       typeof row.module === "string" &&
@@ -365,6 +456,16 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
           value: receipt,
           source: receipts.has(key) ? `${rel}/receipts.jsonl#${event.repo}/${event.module}` : src,
         },
+        checks: mergedChecks(data, src),
+        changes: changesOf(
+          [
+            ...events
+              .filter((e) => e.repo === event.repo && e.module === event.module)
+              .map((e) => e.data),
+            ...receiptRows.filter((r) => r.repo === event.repo && r.module === event.module),
+          ],
+          src,
+        ),
       });
     } else if (event.kind === REPORT_EVENT_TYPES.refused) {
       refused.push({
@@ -372,12 +473,23 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
         reason: { value: text(data, "reason") ?? "unknown", source: src },
         evidence: { value: text(data, "evidence") ?? "", source: src },
         costUsd: { value: cents(amount(data, "costUsd")), source: src },
+        hunk: {
+          value: refusedHunk(
+            dir,
+            event.repo ?? "",
+            event.module ?? "",
+            text(data, "evidence") ?? "",
+          ),
+          source: `${rel}/patches`,
+        },
       });
     } else if (event.kind === REPORT_EVENT_TYPES.parked) {
       needsPerson.push({
         ...id,
         what: { value: "parked", source: src },
         reason: { value: text(data, "reason") ?? "no reason recorded", source: src },
+        action: { value: `pnpm sunset status --epoch ${epoch}`, source: src },
+        waited: waitedSince(event.ts, src),
       });
     } else {
       skipped += 1;
@@ -393,6 +505,30 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       module: { value: typeof meta.module === "string" ? meta.module : "", source: src },
       what: { value: `approval: ${approval.toolName}`, source: src },
       reason: { value: approval.reason, source: src },
+      action: {
+        value:
+          typeof meta.url === "string"
+            ? meta.url
+            : "approve in the chat message, or with the approval link in the dashboard",
+        source: src,
+      },
+      waited: waitedSince(approval.createdAt, src),
+    });
+  }
+  const endEvent = events.findLast((e) => e.kind.split(".").at(-1) === "night_ended");
+  const endReason = text(endEvent?.data, "reason") ?? null;
+  if (endReason === "budget_stop") {
+    const src = `${eventsSource}#controller.night_ended`;
+    needsPerson.push({
+      repo: { value: "", source: src },
+      module: { value: "", source: src },
+      what: { value: "budget stop", source: src },
+      reason: { value: "the night stopped at its budget cap", source: src },
+      action: {
+        value: `raise NIGHT_BUDGET_USD, then pnpm sunset resume --epoch ${epoch}`,
+        source: src,
+      },
+      waited: waitedSince(endEvent?.ts, src),
     });
   }
 
@@ -431,6 +567,23 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     source: `${eventsSource}#${kind}`,
   });
   const eventCount = (kind: string) => events.filter((e) => e.kind === kind).length;
+  const retried = events.filter((e) => RETRY_KINDS.has(e.kind.split(".").at(-1) ?? e.kind)).length;
+  const failedEvals = evals.filter((e) => e.status.value === "failed").length;
+  const disturbed =
+    eventCount(REPORT_EVENT_TYPES.killed) > 0 ||
+    eventCount(REPORT_EVENT_TYPES.restarted) > 0 ||
+    effects.repeated > 0;
+  const wentWrong = (disturbed ? 1 : 0) + notRun.length + (retried > 0 ? 1 : 0) + failedEvals;
+  // A night taken over after a kill plans again; the largest count is the night's, not the sum.
+  const queuedPlanned = events
+    .filter((e) => e.kind === "controller.planned")
+    .reduce((most, e) => Math.max(most, amount(e.data, "modules")), 0);
+  const handled = merged.length + refused.length + parked + skipped;
+  const spentUsd = cents(nightSpentUsd(sources.budgetDir, epoch));
+  const tokenRows = events
+    .map((e) => e.data?.tokens)
+    .filter((t): t is number => typeof t === "number");
+  const tokens = tokenRows.length === 0 ? null : tokenRows.reduce((a, b) => a + b, 0);
   return {
     epoch: { value: epoch, source: rel },
     merged,
@@ -470,5 +623,38 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     burnDown: burn.entries,
     notRun,
     weakest: pickWeakest(evals, refused, eventsSource),
+    greeting: {
+      window: {
+        value:
+          sources.window === undefined
+            ? null
+            : `${sources.window.start} to ${sources.window.end} ${sources.window.timeZone}`,
+        source: "config/nightly.json",
+      },
+      moved: count(merged.length, REPORT_EVENT_TYPES.merged),
+      queued: count(Math.max(queuedPlanned, handled), "controller.planned"),
+      target: { value: targetLabel(sources.roster ?? []), source: "config/roster.yml" },
+      wentWrong: count(wentWrong, "what_went_wrong"),
+    },
+    nightLines: pickNightLines(readPlainLog(dir, events)).map((line) => ({
+      value: line,
+      source: `${rel}/${PLAIN_LOG_FILE}`,
+    })),
+    retried: count(retried, "retries"),
+    needsMore: count(Math.max(0, needsPerson.length - CHAT_NEEDS_LIMIT), "needs_you"),
+    progress: progressFacts({
+      epoch,
+      roster: sources.roster ?? [],
+      events,
+      merged: merged.map((m) => ({ repo: m.repo.value, module: m.module.value })),
+      eol: burn.raw,
+      source: `${rel}/events.jsonl#scout_done, ${EOL_FILE}`,
+    }),
+    perModuleUsd: {
+      value: merged.length === 0 ? null : cents(spentUsd / merged.length),
+      source: budgetSource,
+    },
+    tokens: { value: tokens, source: `${eventsSource}#tokens` },
+    endReason: { value: endReason, source: `${eventsSource}#night_ended` },
   };
 }

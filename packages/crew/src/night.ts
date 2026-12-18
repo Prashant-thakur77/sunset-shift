@@ -26,6 +26,7 @@ import {
   budgetDir,
   type CrewEvent,
   compareCodeUnits,
+  countEffects,
   type Durable,
   DurableRunController,
   type DurableRunRecord,
@@ -42,11 +43,13 @@ import {
   openDurable,
   ProviderRegistry,
   type RosterConfig,
+  readEvents,
   releaseEpochLease,
   sunsetHome,
   sunsetPath,
   ToolRegistry,
   tool,
+  writeRunTimeZone,
 } from "@sunset-shift/core";
 import {
   type DispatcherDeps,
@@ -227,6 +230,64 @@ function emptyCounts(): NightCounts {
   return { merged: 0, refused: 0, parked: 0, skipped: 0, stopped: 0, notStarted: 0 };
 }
 
+/** An event kind that ends a step of a module, for the count of steps a restart does not repeat. */
+const STEP_END = /(?:_done|_finished|_passed|_opened|_captured|\.finished)$/;
+
+/**
+ * A lease of a dead holder means the previous run did not end cleanly (a SIGKILL cannot be caught, so
+ * nothing else says so). The step it stopped at is the last heartbeat's first module in progress;
+ * the finished steps are that module's step-end events, and the repeats are the performances beyond
+ * the first of an effect key, as `count-effects` counts them. Both facts are events, so the report
+ * and `night-shift.log` read them.
+ */
+export function recordTakeover(
+  dir: string,
+  epoch: string,
+  holder: { pid: number; host: string },
+  emit: (event: CrewEvent) => void,
+  at: Date,
+): void {
+  const earlier = readEvents(dir);
+  const lastTs = earlier.at(-1)?.ts;
+  // The kill happened after the last thing the dead process wrote.
+  const stoppedAt = lastTs ?? at.toISOString();
+  const beat = earlier.findLast((e) => e.kind === "controller.heartbeat");
+  const inProgress = beat?.data?.inProgress;
+  const first = Array.isArray(inProgress) ? inProgress[0] : undefined;
+  const key =
+    first !== null && typeof first === "object" && !Array.isArray(first) ? first.module : undefined;
+  const step =
+    first !== null && typeof first === "object" && !Array.isArray(first) ? first.step : undefined;
+  // `owner/name/module`: a repository is two segments, a module path may hold more.
+  const parts = typeof key === "string" ? key.split("/") : [];
+  const repo = parts.length > 2 ? parts.slice(0, 2).join("/") : undefined;
+  const mod = parts.slice(2).join("/");
+  const own = earlier.filter((e) => e.repo === repo && e.module === mod);
+  const finished = own.filter((e) => STEP_END.test(e.kind)).length;
+  emit({
+    ts: stoppedAt,
+    epoch,
+    agent: "controller",
+    kind: "process_killed",
+    data: { pid: holder.pid, host: holder.host },
+  });
+  const data: JsonObject = {
+    finishedSteps: finished,
+    repeated: countEffects(dir).repeated,
+    step: finished + 1,
+    ...(typeof step === "string" ? { stepKind: step } : {}),
+    ...(own.at(-1) === undefined ? {} : { agent: own.at(-1)?.agent ?? "" }),
+  };
+  emit({
+    ts: at.toISOString(),
+    epoch,
+    agent: "controller",
+    kind: "night_restarted",
+    ...(repo !== undefined && mod !== "" ? { repo, module: mod } : {}),
+    data,
+  });
+}
+
 /** Runs the night of one epoch. See the file comment. */
 export async function runNight(options: NightOptions, deps: NightDeps): Promise<NightResult> {
   const { epoch } = options;
@@ -237,6 +298,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   const graceMs = deps.graceMs ?? DEFAULT_GRACE_MS;
   const dir = sunsetPath(["runs", epoch], env);
   mkdirSync(dir, { recursive: true });
+  writeRunTimeZone(dir, options.nightly.timezone);
 
   const progress = new Map<string, string>();
   let budgetHandle: Pick<Budget, "status"> | undefined;
@@ -279,6 +341,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     log("controller.held", { pid: taken.holder.pid, host: taken.holder.host });
     return { status: "held", epoch, holder: taken.holder };
   }
+
+  if (taken.tookOver !== undefined) recordTakeover(dir, epoch, taken.tookOver, emit, now());
 
   const beat = (): void => {
     const inProgress: JsonObject[] = [...progress.entries()]
@@ -382,6 +446,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         { emit, lessons: deps.lessons, approvals: deps.approvals, env, now },
       );
       log("controller.planned", {
+        repositories: new Set(nightPlan.modules.map((m) => m.repo)).size,
+        capUsd: budget.status().capUsd,
         modules: nightPlan.modules.length,
         carriedOver: nightPlan.carriedOver.length,
         retired: nightPlan.retired.length,
@@ -410,7 +476,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         log("controller.failed", { step: "carry_over", message: describe(error) });
       }
     }
-    log("controller.night_ended", { reason, ...counts });
+    let finalStatus: ReturnType<Budget["status"]> | undefined;
+    try {
+      finalStatus = budgetHandle?.status();
+    } catch {
+      // The ledger failed (it is why the night may have ended); the end event goes without spend.
+    }
+    log("controller.night_ended", {
+      reason,
+      ...counts,
+      ...(finalStatus === undefined
+        ? {}
+        : { spentUsd: finalStatus.spentUsd, capUsd: finalStatus.capUsd }),
+    });
   } finally {
     clearInterval(timer);
     closeQuietly(durable);

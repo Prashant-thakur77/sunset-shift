@@ -9,6 +9,7 @@ import {
   readJsonLines,
   runDir,
 } from "./events.js";
+import { PLAIN_FORMATTERS, type PlainFormatter } from "./plain-log.js";
 import { scratchDir } from "./test-support/harness.js";
 import type { CrewEvent } from "./types.js";
 
@@ -58,6 +59,21 @@ describe("events", () => {
     appendFileSync(file, "[1]\n\n3\n");
     appendJsonLine(file, { a: 1 });
     expect(readJsonLines(file)).toEqual([{ a: 1 }]);
+  });
+
+  it("keeps the append whole when the plain log fails, and records the failure", () => {
+    const dir = scratchDir("events");
+    const table = PLAIN_FORMATTERS as Record<string, PlainFormatter>;
+    table.boom_kind = () => {
+      throw new Error("formatter broke");
+    };
+    try {
+      expect(() => appendEvent(dir, event("boom_kind"))).not.toThrow();
+    } finally {
+      delete table.boom_kind;
+    }
+    expect(readEvents(dir).map((e) => e.kind)).toEqual(["boom_kind", "plain_log_failed"]);
+    expect(readFileSync(join(dir, "night.log"), "utf8").split("\n")).toHaveLength(2);
   });
 
   it("formats an event without optional parts", () => {

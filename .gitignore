@@ -4,6 +4,7 @@ packages/dashboard/public/*.js
 coverage/
 *.tsbuildinfo
 *.log
+!packages/report/src/test-support/golden/*.log
 !runs/**/night.log
 .env
 .env.*

@@ -52,6 +52,21 @@ describe("collectFacts", () => {
     expect(facts.cost.capUsd.value).toBeNull();
   });
 
+  it("counts a night taken over after a kill once in the queue", () => {
+    const night = makeNight();
+    emit(
+      night,
+      event("controller.planned", undefined, undefined, { modules: 3 }),
+      event("controller.planned", undefined, undefined, { modules: 3 }),
+    );
+    const facts = collectFacts(EPOCH, {
+      runsRoot: night.runsRoot,
+      budgetDir: night.budgetDir,
+      eolFile: EOL_PATH,
+    });
+    expect(facts.greeting.queued.value).toBe(3);
+  });
+
   it("lets the last terminal event of a module win", () => {
     const night = makeNight();
     emit(
@@ -144,6 +159,7 @@ describe("pickWeakest", () => {
     reason: fact("build_failed"),
     evidence: fact("e"),
     costUsd: fact(cost),
+    hunk: fact<string[]>([]),
   });
   const check = (name: string, score: number | null) => ({
     name: fact(name),

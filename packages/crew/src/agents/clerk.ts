@@ -35,6 +35,10 @@ export interface ClerkContext {
   budgetDir: string;
   eolFile: string;
   capUsd?: number;
+  /** The night's window, for the greeting. */
+  window?: { start: string; end: string; timeZone: string };
+  /** The roster's repositories and packs, for the progress against end of life. */
+  roster?: readonly { repo: string; packs: readonly string[] }[];
   approvals?: readonly ApprovalLike[];
   env?: EnvSource;
   /** May rephrase the summary line; its line is used only when it has exactly the same numbers. */
@@ -107,6 +111,8 @@ export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
       eolFile: ctx.eolFile,
       ...(ctx.capUsd === undefined ? {} : { capUsd: ctx.capUsd }),
       ...(ctx.approvals === undefined ? {} : { approvals: ctx.approvals }),
+      ...(ctx.window === undefined ? {} : { window: ctx.window }),
+      ...(ctx.roster === undefined ? {} : { roster: ctx.roster }),
     };
     const savedPath = join(dir, SAVED_FILE);
     let saved = readSaved(savedPath);
