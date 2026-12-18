@@ -92,27 +92,15 @@ const CREW_COMMANDS: readonly string[] = ["night", "resume"];
 export function isCrewCommand(args: readonly string[]): boolean {
   const program = basename(args[0] ?? "").replace(/\.exe$/i, "");
   if (program !== "node" && program !== "tsx") return false;
-  let i = 1;
-  while (i < args.length) {
+  // Options are not parsed: an option with a separate value must not hide the entry. Some argument
+  // after the program is the crew entry and the argument right after it is the crew command.
+  for (let i = 1; i < args.length - 1; i++) {
     const a = args[i] ?? "";
-    if (NODE_VALUE_OPTIONS.includes(a)) i += 2;
-    else if (a.startsWith("-")) i += 1;
-    else break;
+    if (!CREW_ENTRIES.some((e) => a === e || a.endsWith(`/${e}`))) continue;
+    if (CREW_COMMANDS.includes(args[i + 1] ?? "")) return true;
   }
-  const script = args[i];
-  if (script === undefined) return false;
-  if (!CREW_ENTRIES.some((e) => script === e || script.endsWith(`/${e}`))) return false;
-  return args.slice(i + 1).some((a) => CREW_COMMANDS.includes(a));
+  return false;
 }
-
-/** Node and tsx options that take the next argument as their value. */
-const NODE_VALUE_OPTIONS: readonly string[] = [
-  "--import",
-  "--require",
-  "-r",
-  "--loader",
-  "--experimental-loader",
-];
 
 /** The arguments of a process that is a Tirion worker: a program named for Tirion. */
 export function isTirionCommand(args: readonly string[]): boolean {

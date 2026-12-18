@@ -37,11 +37,11 @@ it(
     while (killSchedule(seed, intervalFrom(env), HORIZON_S, 2)[0]?.target !== "crew") seed++;
 
     // The stand-in is the crew as far as the monkey can tell: its command line names the crew's entry
-    // (`--conditions` takes any string and changes nothing here) and the supervisor passes `night`.
+    // right before `night`, which the supervisor passes.
     const stand = join(home, "night.sh");
     writeFileSync(
       stand,
-      `#!/usr/bin/env bash\ncd "${REPO_ROOT}"\nexec node --conditions packages/crew/src/cli.ts --import tsx "${join(REPO_ROOT, "packages/crew/src/chaos/test-support/chaos-night.ts")}" "$@"\n`,
+      `#!/usr/bin/env bash\ncd "${REPO_ROOT}"\nexec node --import tsx "${join(REPO_ROOT, "packages/crew/src/chaos/test-support/chaos-night.ts")}" packages/crew/src/cli.ts "$@"\n`,
     );
     chmodSync(stand, 0o755);
 

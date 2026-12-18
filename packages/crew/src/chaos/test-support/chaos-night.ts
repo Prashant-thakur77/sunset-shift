@@ -37,7 +37,12 @@ async function waitForKill(path: string): Promise<void> {
   }
 }
 
-process.exitCode = await main(process.argv.slice(2), {
+// The stand-in's command line names the crew's entry right before the command, as the monkey
+// expects; the entry is not an argument of the night.
+const nightArgs = process.argv.slice(2);
+if (nightArgs[0] === "packages/crew/src/cli.ts") nightArgs.shift();
+
+process.exitCode = await main(nightArgs, {
   loadConfig: async () => ({}) as CrewConfig,
   start: async (command, _config, runsRoot) => {
     const runDir = join(runsRoot, command.epoch);

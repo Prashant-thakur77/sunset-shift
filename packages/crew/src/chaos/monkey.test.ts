@@ -124,7 +124,7 @@ describe("parsePsArgs", () => {
     for (const line of [
       "grep packages/crew/src/cli.ts night",
       "vim /x/packages/crew/src/cli.ts night",
-      "node other.js packages/crew/src/cli.ts night",
+      "node other.js packages/crew/src/cli.ts status",
     ]) {
       expect(isCrewCommand(parsePsArgs(line))).toBe(false);
     }
@@ -135,6 +135,29 @@ describe("parsePsArgs", () => {
     expect(isCrewCommand(parsePsArgs("node /my repo/packages/crew/src/cli.tsx night"))).toBe(false);
     expect(isCrewCommand(parsePsArgs("vim /my repo/packages/crew/src/night.ts night"))).toBe(false);
     expect(isCrewCommand(parsePsArgs("  "))).toBe(false);
+  });
+});
+
+describe("isCrewCommand with unlisted options", () => {
+  it("finds the entry anywhere after the program", () => {
+    const real = [
+      "node",
+      "--require",
+      "/h/preflight.cjs",
+      "--import",
+      "file:///h/loader.mjs",
+      "/abs path/with space/packages/crew/src/cli.ts",
+      "night",
+    ];
+    expect(isCrewCommand(real)).toBe(true);
+    const cli = "/x/packages/crew/src/cli.ts";
+    expect(isCrewCommand(["node", "--env-file", ".env", cli, "night"])).toBe(true);
+    expect(isCrewCommand(["node", "--conditions", "dev", cli, "resume"])).toBe(true);
+    expect(isCrewCommand(["tsx", "--tsconfig", "t.json", cli, "night"])).toBe(true);
+    expect(isCrewCommand(["node", cli, "status"])).toBe(false);
+    expect(isCrewCommand(["node", cli])).toBe(false);
+    expect(isCrewCommand(["vim", cli])).toBe(false);
+    expect(isCrewCommand(["node", "vitest", "run", "packages/crew/src/cli.test.ts"])).toBe(false);
   });
 });
 
