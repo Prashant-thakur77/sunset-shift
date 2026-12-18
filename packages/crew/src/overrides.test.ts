@@ -119,6 +119,13 @@ describe("parseOverrides: refused documents", () => {
     expect(problem("a: &x 1\nexclude: *x\n").key).toBe("(file)");
   });
 
+  it("refuses an alias whose anchor is not declared, naming aliases and the line", () => {
+    const error = problem("limits: {}\nexclude: *x\n");
+    expect(error.key).toBe("(file)");
+    expect(error.line).toBe(2);
+    expect(error.allowed).toContain("aliases are not allowed");
+  });
+
   it("refuses an alias even when the anchor is declared elsewhere", () => {
     const error = problem("limits: &l { attempts: 1 }\nother: *l\n");
     expect(error.key).toBe("(file)");
