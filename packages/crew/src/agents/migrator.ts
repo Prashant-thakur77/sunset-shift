@@ -649,7 +649,13 @@ export async function migrate(
         evidence,
         ...(ctx.javaHome === undefined
           ? {}
-          : { build: { localRepo: localRepoOf(ctx, env), javaHome: ctx.javaHome } }),
+          : {
+              build: {
+                localRepo: localRepoOf(ctx, env),
+                javaHome: ctx.javaHome,
+                worktree: input.dir,
+              },
+            }),
       });
       const taskFile = join(moduleDir, `attempt-${number}.md`);
       writeIfChanged(taskFile, prompt);

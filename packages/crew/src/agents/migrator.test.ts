@@ -307,7 +307,10 @@ describe("migrate", () => {
     const ctx = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });
     await migrate(module(s), ctx);
     const task = readFileSync(taskFile(s, 1), "utf8");
-    expect(task).toContain(`mvn -o -B -Dmaven.repo.local=${join(s.dir, "m2")}`);
+    expect(task).toContain(
+      `mvn -o -B -Dmaven.repo.local=${module(s).dir}/.sunset-m2 -Dmaven.repo.local.tail=${join(s.dir, "m2")} test`,
+    );
+    expect(task).not.toContain("outside your worktree");
     expect(task).toContain("JAVA_HOME=/jdks/17");
     expect(task).toContain("Never use `./mvnw`");
     expect(task).toContain("The network is closed on purpose");

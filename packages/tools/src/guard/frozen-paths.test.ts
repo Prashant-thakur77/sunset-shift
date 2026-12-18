@@ -32,6 +32,14 @@ describe("decide", () => {
     expect(verdict(payload("Write", { file_path: "src/main/java/Foo.java" }))).toBe(true);
   });
 
+  it("allows writes under .sunset-m2, even beside a frozen path in one command", () => {
+    expect(verdict(payload("write_file", { path: ".sunset-m2/org/x.pom" }))).toBe(true);
+    expect(verdict(payload("write_file", { path: `${ROOT}/.sunset-m2/x` }))).toBe(true);
+    expect(verdict(payload("shell", { command: "cp a.jar .sunset-m2/a.jar" }))).toBe(true);
+    expect(verdict(payload("write_file", { path: ".sunset-m2-other/x" }))).toBe(true);
+    expect(verdict(payload("shell", { command: "cp x src/test/java/FooTest.java" }))).toBe(false);
+  });
+
   it("resolves `..` and blocks paths that leave the worktree", () => {
     expect(verdict(payload("write_file", { path: "src/main/../test/java/FooTest.java" }))).toBe(
       false,

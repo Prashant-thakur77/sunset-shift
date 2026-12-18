@@ -84,6 +84,28 @@ describe("clone and worktree", () => {
     );
   });
 
+  it("excludes .sunset-m2 from git in a new and in a reused worktree", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "excl",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "recreate",
+    } as const;
+    const made = await prepareWorktree(clone, request, options);
+    await mkdir(join(made.path, ".sunset-m2", "org"), { recursive: true });
+    await writeFile(join(made.path, ".sunset-m2", "org", "x.jar"), "jar");
+    const status = await real({
+      args: ["status", "--porcelain", "--untracked-files=all"],
+      cwd: made.path,
+    });
+    expect(status.stdout.trim()).toBe("");
+    const again = await prepareWorktree(clone, request, options);
+    expect(again.recreated).toBe(false);
+    expect(events).toContain("worktree_excluded");
+  });
+
   it("creates a worktree, reuses a clean one, recreates a dirty one at the recorded base", async () => {
     const clone = clonePath("demo", env);
     const request = {

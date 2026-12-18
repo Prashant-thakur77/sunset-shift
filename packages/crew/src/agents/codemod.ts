@@ -35,6 +35,7 @@ import {
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
+  MAVEN_LOCAL_DIR,
   redact,
   sunsetPath,
   type Verdict,
@@ -159,7 +160,7 @@ export const MAX_TEXT = 500;
 /** Each residue list is cut to this many entries. */
 export const MAX_ITEMS = 50;
 
-const SKIP_DIRS = new Set([".git", "node_modules", "target"]);
+const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR]);
 
 const isTestPath = (path: string): boolean =>
   path.startsWith("src/test/") || path.includes("/src/test/");

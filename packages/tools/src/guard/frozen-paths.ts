@@ -72,6 +72,15 @@ export function normalizePath(path: string, root: string, cwd: string = root): s
   return posix.normalize(rel);
 }
 
+/**
+ * The Maven local repository inside a worktree (`MAVEN_LOCAL_DIR` in `@sunset-shift/core`; this script
+ * imports only `node:` modules, so the name is repeated here). Writes below it are always allowed.
+ */
+const MAVEN_LOCAL_DIR = ".sunset-m2";
+
+const inLocalRepo = (path: string): boolean =>
+  path === MAVEN_LOCAL_DIR || path.startsWith(`${MAVEN_LOCAL_DIR}/`);
+
 /** Whether `path` is a frozen path or a directory that holds one. */
 function touchesFrozen(path: string, frozen: ReadonlySet<string>): string | undefined {
   if (frozen.has(path)) return path;
@@ -172,6 +181,7 @@ export function decide(
     for (const path of paths) {
       const n = normalizePath(path, root, cwd);
       if (n === null) return block(`${tool} writes outside the worktree: ${path}`);
+      if (inLocalRepo(n)) continue;
       const hit = touchesFrozen(n, frozen);
       if (hit !== undefined) return block(`${tool} would change the frozen test ${hit}`);
     }
@@ -194,6 +204,7 @@ export function decide(
     if (!shellWrites(command, words)) return ALLOW;
     for (const word of words) {
       const n = normalizePath(word, root, cwd);
+      if (n !== null && inLocalRepo(n)) continue;
       const hit = n === null ? undefined : touchesFrozen(n, frozen);
       if (hit !== undefined) return block(`a writing shell command names the frozen test ${hit}`);
     }

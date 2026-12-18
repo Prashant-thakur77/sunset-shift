@@ -904,6 +904,7 @@ class Run {
       buildInstructions({
         localRepo: ctx.localRepo ?? sunsetPath(["m2"]),
         javaHome: ctx.javaHome,
+        worktree: wt.path,
       }),
     ].join("\n");
     const attempt = 1;
