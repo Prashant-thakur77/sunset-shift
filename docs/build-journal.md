@@ -260,3 +260,27 @@ Tirion: 7 runs in 4 sessions, 7.91M input and 125K output tokens, $2.80.
 | SonarQube | Gate passed, 90.7% coverage on new code | |
 
 Tirion: 11 runs in 6 sessions, 36.02M input and 314K output tokens, $9.14. One session was stopped by the memory limit and resumed.
+
+## [#27](https://github.com/Prashant-thakur77/sunset-shift/pull/27) Judge kill test, chaos soak and control run
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | On the restart run, a Tirion stand-in that crashed counted as a success, and a failed spawn had no error handler | Fixed. Any non-zero exit or signal from the stand-in is a dead worker, and a spawn error is handled |
+| Gitar, rule | External writes go through `effect()` | Passed |
+| Soak | 20 kills, seed 7 | 0 side effects repeated, 0 modules lost, slowest recovery 5.7 s |
+| Control | 5 kills, seed 7, reconcile turned off | 3 side effects repeated. The reconcile step is what stops them |
+| Own review | 17 of the 20 soak kills landed before a write, and no kill landed inside an agent step | Open. Task 023 part 2 spreads the kills evenly before, during and after writes |
+| Own review | The judge's summary counts the start of a step as a finished step, so seed 12 prints 2 finished and 1 read from the journal | Open. Task 023 part 2 counts only recorded steps and fails when a finished step runs again |
+| SonarQube | Gate passed, 89.9% coverage on new code, 0 new issues | |
+
+Tirion: 3 runs in 2 sessions, 2.83M input and 43K output tokens, $1.03.
+
+## [#28](https://github.com/Prashant-thakur77/sunset-shift/pull/28) Repository overrides from `.sunset.yml`
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, quality | No test reached the alias check: every alias case also declared an anchor, and the anchor was refused first | Fixed. A case with an alias and no anchor is refused with a message that names aliases and the line |
+| Own review | After #27 merged, the branch conflicted in `docs/deviations.md` | Rebased, both sets of notes kept, 1,270 tests passed again before the merge |
+| SonarQube | Gate passed, 92.3% coverage on new code, 0 new issues | |
+
+Tirion: 2 runs in 2 sessions, 5.33M input and 44K output tokens, $1.35.
