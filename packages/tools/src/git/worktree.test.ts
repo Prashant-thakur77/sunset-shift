@@ -346,6 +346,22 @@ describe("worktree safety", () => {
     expect(events).toContain("worktree_failed");
   });
 
+  it("reports a failing info/exclude as its own event and keeps a healthy worktree", async () => {
+    const { clone, env, request, path } = await ready();
+    const kinds: string[] = [];
+    const failing: GitRunner = (call) =>
+      call.args[0] === "rev-parse" && call.args[1] === "--git-path"
+        ? Promise.reject(new GitError("git rev-parse failed: exclude", 128))
+        : real(call);
+    const options: WorktreeOptions = { run: failing, env, emit: (e) => kinds.push(e.kind) };
+    const again = await prepareWorktree(clone, request, options);
+    expect(again).toMatchObject({ path, recreated: false });
+    expect(kinds).toContain("worktree_exclude_failed");
+    expect(kinds).toContain("worktree_reused");
+    expect(kinds).not.toContain("worktree_set_aside");
+    expect(kinds).not.toContain("worktree_removed");
+  });
+
   it("sets a broken worktree aside on keep, keeps at most 3, and rethrows without an exit code", async () => {
     const { clone, env, request, path } = await ready();
     const seen: { kind: string; data?: Record<string, unknown> | undefined }[] = [];

@@ -475,6 +475,7 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_failed",
   "worktree_git_initialised",
   "worktree_excluded",
+  "worktree_exclude_failed",
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",

@@ -202,6 +202,20 @@ switch (scenario) {
     process.stderr.write("error: session cost cap reached (limits.session_cost_cap_usd)\n");
     process.exit(1);
     break;
+  case "capstderr0":
+    // A successful run that names the cap in its stderr: exit 0 is a success, not a cap stop.
+    completed();
+    process.stderr.write(
+      "error: session cost cap would be exceeded: limits.session_cost_cap_usd\n",
+    );
+    break;
+  case "retrycost":
+    // Reports the cost given as the second word, then fails with exit 75 so the worker retries.
+    header();
+    usage(Number(prompt.split(" ")[1] ?? "0"));
+    process.stderr.write("error: provider unreachable\n");
+    process.exit(75);
+    break;
   case "sigint":
     header();
     process.exit(130);

@@ -21,15 +21,15 @@ const SLUG_CHARS = /^[A-Za-z0-9_.-]+$/;
 const SLUG_INVALID_CHAR = /[^A-Za-z0-9_.-]/g;
 const SLUG_MAX_READABLE = 80;
 
+/** The Maven local repository Tirion writes to, inside its worktree; never part of a patch. */
+export const MAVEN_LOCAL_DIR = ".sunset-m2";
+
 /**
  * A worktree name for a module id such as the Maven `group:artifact`. The result matches
  * `[A-Za-z0-9_.-]+`, is never `.` or `..`, and differs for different ids: an id that is already a
  * valid name of fair length stays as it is, any other gets each bad character replaced by `_` and
  * ten hex digits of the SHA-256 of the whole id at the end.
  */
-/** The Maven local repository Tirion writes to, inside its worktree; never part of a patch. */
-export const MAVEN_LOCAL_DIR = ".sunset-m2";
-
 export function moduleSlug(id: string): string {
   if (
     id.length > 0 &&

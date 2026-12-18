@@ -211,6 +211,24 @@ async function excludeLocalRepo(
   emit("worktree_excluded", { path, entry: line }, ...where);
 }
 
+/** Like {@link excludeLocalRepo}, but a failure is only a `worktree_exclude_failed` event. */
+async function excludeSafely(
+  path: string,
+  options: WorktreeOptions,
+  emit: ReturnType<typeof emitter>,
+  where: readonly [string, string, number],
+): Promise<void> {
+  try {
+    await excludeLocalRepo(path, options, emit, where);
+  } catch (error) {
+    emit(
+      "worktree_exclude_failed",
+      { path, message: error instanceof Error ? error.message : String(error) },
+      ...where,
+    );
+  }
+}
+
 /** Creates, reuses or recreates the worktree of one module and attempt. */
 export async function prepareWorktree(
   clone: string,
@@ -240,7 +258,6 @@ export async function prepareWorktree(
       let broken: string | undefined;
       if (record?.state === "ready") {
         try {
-          await excludeLocalRepo(path, options, emit, where);
           const status = await options.run({
             args: ["status", "--porcelain", "--untracked-files=all"],
             cwd: path,
@@ -261,6 +278,9 @@ export async function prepareWorktree(
           resumable = await isAncestor(options.run, path, baseCommit);
         }
       }
+      // The exclude entry is only written for a worktree that is kept. Its failure is an event of its
+      // own and does not decide the state of the worktree.
+      if (healthy || resumable) await excludeSafely(path, options, emit, where);
       if (healthy) {
         emit("worktree_reused", { path }, ...where);
         return { path, baseCommit, recreated: false, dirty: false };
