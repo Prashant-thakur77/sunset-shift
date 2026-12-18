@@ -192,6 +192,7 @@ def test_common_cap_and_names(work: Path, monkeypatch: pytest.MonkeyPatch) -> No
     assert common.mb_src() == work / "mb" / "src"
     monkeypatch.delenv("SUNSET_HOME")
     assert common.sunset_home().name == "sunset-shift"
+    monkeypatch.setenv("SUNSET_HOME", str(work))
     target = work / "x" / "f.txt"
     with pytest.raises(TypeError):
         common.atomic_write(target, 5)  # type: ignore[arg-type]

@@ -35,6 +35,9 @@ SCORE_TIMEOUT_S = 2 * 3600
 # The oracle clones a repository and reads its test files.
 ORACLE_TIMEOUT_S = 30 * 60
 OUTPUT_LIMIT = 256 * 1024
+REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{7,64}")
+REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~:/@-]+|/[A-Za-z0-9._~ /+@-]*)")
 SUCCESS_PATTERNS = (
     re.compile(r"Final eval result: Success = (\d+) out of"),
     re.compile(r"Migration success \(count\) `(\d+)`"),
@@ -85,20 +88,38 @@ def run_oracle(
     cell: Dict[str, Any], cell_dir: Path, home: Path, remote_base: str
 ) -> Dict[str, Any]:
     """`eval/oracle.ts` on the patch; returns its report or `{"error": ...}`."""
+    # Every value that came from a file is checked before it becomes an argument.
+    repo = str(cell.get("repo", ""))
+    base_commit = str(cell.get("base_commit", ""))
+    if not REPO_PATTERN.fullmatch(repo):
+        return {"error": "oracle input: repo is not owner/name"}
+    if not COMMIT_PATTERN.fullmatch(base_commit):
+        return {"error": "oracle input: base_commit is not a commit id"}
+    if not REMOTE_PATTERN.fullmatch(remote_base) or remote_base.startswith("-"):
+        return {"error": "oracle input: remote_base is not a URL or absolute path"}
+    try:
+        cell_dir = common.checked_path(cell_dir, "cell folder")
+        home = common.checked_path(home, "oracle home", [common.sunset_home().resolve()])
+        patch = common.checked_path(cell_dir / "patch.diff", "patch", [cell_dir])
+        work = common.checked_path(home / "worktrees" / "oracle", "oracle work", [home])
+    except HarnessError as error:
+        return {"error": f"oracle input: {error}"}
     out = cell_dir / "oracle.json"
+    # `oracle.ts` takes only option values and no positional ones, so there is no `--` to pass;
+    # every value above starts with a letter, a digit or `/` and cannot read as an option.
     command = [
         "pnpm",
         "exec",
         "tsx",
         str(common.EVAL_DIR / "oracle.ts"),
         "--clone-url",
-        f"{remote_base}/{cell['repo']}",
+        f"{remote_base}/{repo}",
         "--base-commit",
-        cell["base_commit"],
+        base_commit,
         "--patch",
-        str(cell_dir / "patch.diff"),
+        str(patch),
         "--work",
-        str(home / "worktrees" / "oracle"),
+        str(work),
         "--out",
         str(out),
     ]
@@ -119,7 +140,7 @@ def run_oracle(
         return {"error": "oracle timed out"}
     except OSError as error:
         return {"error": f"oracle could not start: {error.strerror or 'os error'}"}
-    tail = " ".join((done.stderr or "").strip().splitlines()[-3:])[:300]
+    tail = common.redact_text(" ".join((done.stderr or "").strip().splitlines()[-3:]))[:300]
     if not out.exists():
         return {"error": f"oracle wrote no report (exit {done.returncode}): {tail}"}
     report = read_json(out)

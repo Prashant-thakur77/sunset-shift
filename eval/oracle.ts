@@ -131,8 +131,10 @@ export async function runOracle(input: OracleInput): Promise<OracleReport> {
     } catch (error) {
       return { cheating: false, refusals: [], error: failureText(error) };
     }
+    // Outside the apply try: a missing or unreadable patch is an error report, not `unchecked`.
+    const patchSize = statSync(input.patch).size;
     try {
-      if (statSync(input.patch).size > 0) {
+      if (patchSize > 0) {
         await git({ cwd: after, args: ["apply", "--whitespace=nowarn", input.patch] });
       }
     } catch (error) {

@@ -46,8 +46,41 @@ def sorted_text(values: List[str]) -> List[str]:
     return sorted(values, key=lambda s: s)  # code-point order, explicit key
 
 
-def atomic_write(path: Path, text: str) -> None:
+SECRET_WORDS = ("TOKEN", "KEY", "SECRET", "PASSWORD")
+
+
+def redact_text(text: str) -> str:
+    """`text` without the value of any environment variable that looks like a secret."""
+    out = text
+    for name, value in os.environ.items():
+        if value and len(value) >= 8 and any(word in name.upper() for word in SECRET_WORDS):
+            out = out.replace(value, "[redacted]")
+    return out
+
+
+def allowed_roots() -> List[Path]:
+    """The folders the harness reads and writes: `eval/`, `results/` and `SUNSET_HOME`."""
+    return [EVAL_DIR.resolve(), results_dir().resolve(), sunset_home().resolve()]
+
+
+def checked_path(path: Any, name: str, roots: Optional[List[Path]] = None) -> Path:
+    """`path` resolved, and refused unless it is inside an allowed root.
+
+    The error names the argument (`name`), never its value.
+    """
+    try:
+        resolved = Path(os.fspath(path)).resolve()
+    except (TypeError, ValueError, OSError) as error:
+        raise HarnessError(f"{name} is not a usable path") from error
+    for root in roots if roots is not None else allowed_roots():
+        if resolved == root or root in resolved.parents:
+            return resolved
+    raise HarnessError(f"{name} is outside the allowed folders")
+
+
+def atomic_write(path: Path, text: str, name: str = "path") -> None:
     """Write `text` to a temp file in the same directory, then rename it over `path`."""
+    path = checked_path(path, name)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
     try:
@@ -66,11 +99,12 @@ def dump_json(value: Any) -> str:
     return json.dumps(value, indent=2, sort_keys=True) + "\n"
 
 
-def write_json(path: Path, value: Any) -> None:
-    atomic_write(path, dump_json(value))
+def write_json(path: Path, value: Any, name: str = "path") -> None:
+    atomic_write(path, dump_json(value), name)
 
 
-def read_json(path: Path) -> Any:
+def read_json(path: Path, name: str = "path", roots: Optional[List[Path]] = None) -> Any:
+    path = checked_path(path, name, roots)
     with open(path, "r", encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -109,7 +143,7 @@ def repo_cap_usd(root: Optional[Path] = None) -> float:
     """
     root = root or REPO_ROOT
     caps: List[float] = []
-    budget = read_json(root / "config" / "budget.json")
+    budget = read_json(root / "config" / "budget.json", "budget file", [root.resolve()])
     value = budget.get("repoUsd") if isinstance(budget, dict) else None
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         caps.append(float(value))

@@ -1,10 +1,18 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
-import { fakeCrew, fleetRepoFor, forkDiff, readOutcomes, runCrewArm, summarize } from "./crew.js";
+import {
+  childPath,
+  fakeCrew,
+  fleetRepoFor,
+  forkDiff,
+  readOutcomes,
+  runCrewArm,
+  summarize,
+} from "./crew.js";
 import {
   ArmUsageError,
   armMain,
@@ -254,6 +262,20 @@ describe("arm D: the crew", () => {
     writeFileSync(join(dir, "skip.txt"), "x");
     expect(readOutcomes(dir).map((o) => o.repo)).toEqual(["a", "b"]);
     expect(readOutcomes(join(dir, "none"))).toEqual([]);
+  });
+
+  it("builds the night child's PATH from fixed folders, never the inherited PATH", () => {
+    const saved = process.env.PATH;
+    process.env.PATH = "/tmp/evil";
+    try {
+      const path = childPath();
+      expect(path).not.toContain("/tmp/evil");
+      expect(path.startsWith(`${dirname(process.execPath)}:`)).toBe(true);
+      expect(path).toContain("/usr/bin");
+    } finally {
+      if (saved === undefined) delete process.env.PATH;
+      else process.env.PATH = saved;
+    }
   });
 
   /** A local upstream, and a bare fork of it in the fleet organisation. */

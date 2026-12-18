@@ -118,6 +118,21 @@ describe("oracle", () => {
     rmSync(outside, { recursive: true, force: true });
   });
 
+  it("reports a missing patch file as an error, not as unchecked", async () => {
+    const root = scratch("nopatch");
+    const base = makeRepo(join(root, "up"));
+    const work = join(scratch("work3"), "oracle");
+    const report = await runOracle({
+      cloneUrl: join(root, "up"),
+      baseCommit: base,
+      patch: join(root, "absent.diff"),
+      work,
+    });
+    expect(report.error).toBeDefined();
+    expect(report.unchecked).toBeUndefined();
+    expect(existsSync(work)).toBe(false);
+  });
+
   it("main checks its arguments and writes the report", async () => {
     expect(await main([])).toBe(2);
     const root = scratch("main");

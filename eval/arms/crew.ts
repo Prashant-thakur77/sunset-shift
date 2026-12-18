@@ -7,7 +7,7 @@
  */
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   type CrewContext,
@@ -121,6 +121,11 @@ export function readOutcomes(dir: string): OutcomeRecord[] {
   return out;
 }
 
+/** `PATH` of the night's child: the Node binary's own folder, then the fixed system folders. */
+export function childPath(): string {
+  return `${dirname(process.execPath)}:${SYSTEM_PROGRAM_PATH}`;
+}
+
 /** Runs the real night as a child process; resolves with the exit code. */
 export function runNightProcess(
   args: ArmArgs,
@@ -148,7 +153,7 @@ export function runNightProcess(
         cwd: REPO_ROOT,
         env: {
           ...process.env,
-          PATH: process.env.PATH ?? SYSTEM_PROGRAM_PATH,
+          PATH: childPath(),
           REPO_BUDGET_USD: String(args.cap),
           NIGHT_BUDGET_USD: String(args.cap),
         },
@@ -160,7 +165,7 @@ export function runNightProcess(
         writeFileSync(logFile, redact(`${stdout}\n${stderr}`, process.env));
         if (error === null) done(0);
         else if (typeof error.code === "number" && error.killed !== true) done(error.code);
-        else fail(error);
+        else fail(error instanceof Error ? error : new Error("the night process failed"));
       },
     );
   });
@@ -231,7 +236,7 @@ export async function fakeCrew(args: ArmArgs, fleetRepo: string): Promise<ArmRes
           return listed.stdout.startsWith(commit) ? { ref: FAKE_REF, commit } : undefined;
         },
         act: async () => {
-          await git({ cwd: work, args: ["push", "--quiet", "origin", `HEAD:${FAKE_REF}`] });
+          await git({ cwd: work, args: ["push", "--quiet", remote, `HEAD:${FAKE_REF}`] });
           return { ref: FAKE_REF, commit };
         },
         pollIntervalMs: 1,

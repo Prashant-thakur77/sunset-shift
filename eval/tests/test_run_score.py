@@ -259,7 +259,7 @@ def test_scorer_helpers(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(score.subprocess, "run", boom)
     assert "timed out" in score.run_scorer(cell_dir, pred, FAKE_SCORER)["error"]
-    assert score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b") == {
+    assert score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b") == {
         "error": "oracle timed out"
     }
 
@@ -267,7 +267,7 @@ def test_scorer_helpers(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_run_oracle_reports(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     cell_dir = world.work / "cell"
     cell_dir.mkdir()
-    cell = {"repo": "o/r", "base_commit": "x"}
+    cell = {"repo": "o/r", "base_commit": "abc1234"}
     def writes(text: Optional[str]) -> Any:
         def run(command: List[str], *a: Any, **k: Any) -> Any:
             if text is not None:
@@ -277,11 +277,59 @@ def test_run_oracle_reports(world: World, monkeypatch: pytest.MonkeyPatch) -> No
         return run
 
     monkeypatch.setattr(score.subprocess, "run", writes(None))
-    assert "oracle wrote no report" in score.run_oracle(cell, cell_dir, world.work, "b")["error"]
+    assert "oracle wrote no report" in score.run_oracle(cell, cell_dir, world.work, "/b")["error"]
     monkeypatch.setattr(score.subprocess, "run", writes("[]"))
-    assert "not an object" in score.run_oracle(cell, cell_dir, world.work, "b")["error"]
+    assert "not an object" in score.run_oracle(cell, cell_dir, world.work, "/b")["error"]
     monkeypatch.setattr(score.subprocess, "run", writes('{"cheating": true}'))
-    assert score.run_oracle(cell, cell_dir, world.work, "b") == {"cheating": True}
+    assert score.run_oracle(cell, cell_dir, world.work, "/b") == {"cheating": True}
+
+
+def test_run_oracle_refuses_bad_file_values(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cell_dir = world.work / "cell"
+    cell_dir.mkdir()
+    calls: List[Any] = []
+    monkeypatch.setattr(score.subprocess, "run", lambda *a, **k: calls.append(a))
+    good = {"repo": "o/r", "base_commit": "abc1234"}
+    bad_cells = [
+        {**good, "repo": "--upload-pack=x/y"},
+        {**good, "repo": "o/../r\n"},
+        {**good, "base_commit": "--help"},
+        {**good, "base_commit": "abc1234; ls"},
+    ]
+    for cell in bad_cells:
+        assert "oracle input" in score.run_oracle(cell, cell_dir, world.work, "/b")["error"]
+    assert "remote_base" in score.run_oracle(good, cell_dir, world.work, "--x")["error"]
+    outside = world.work.parent / "elsewhere"
+    assert "oracle home" in score.run_oracle(good, cell_dir, outside, "/b")["error"]
+    assert calls == []
+
+
+def test_run_oracle_redacts_stderr(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cell_dir = world.work / "cell"
+    cell_dir.mkdir()
+    monkeypatch.setenv("MODEL_API_KEY", "supersecretvalue")
+
+    def run(command: List[str], *a: Any, **k: Any) -> Any:
+        return subprocess.CompletedProcess(command, 1, "", "boom supersecretvalue")
+
+    monkeypatch.setattr(score.subprocess, "run", run)
+    cell = {"repo": "o/r", "base_commit": "abc1234"}
+    error = score.run_oracle(cell, cell_dir, world.work, "/b")["error"]
+    assert "supersecretvalue" not in error and "[redacted]" in error
+
+
+def test_paths_outside_allowed_roots_are_refused(work: Path) -> None:
+    outside = work.parent / "outside.json"
+    with pytest.raises(common.HarnessError, match="--out") as info:
+        common.atomic_write(outside, "x", "--out")
+    assert str(outside) not in str(info.value)
+    with pytest.raises(common.HarnessError, match="--in"):
+        common.read_json(outside, "--in")
+    with pytest.raises(common.HarnessError):
+        common.read_json(work / ".." / ".." / "etc" / "hosts", "--in")
+    inside = work / "ok.json"
+    common.write_json(inside, {"a": 1}, "--out")
+    assert common.read_json(inside, "--in") == {"a": 1}
 
 
 def done_cell(world: World, cfg: run_all.RunConfig, arm: str, patch: str, summary: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -416,7 +464,7 @@ def test_stale_oracle_report_is_never_trusted(world: World, monkeypatch: pytest.
     cell_dir = cfg.cells_dir / "org__alpha.B.1"
     (cell_dir / "oracle.json").write_text('{"cheating": true, "refusals": []}')
     monkeypatch.setattr(score.subprocess, "run", silent_oracle)
-    out = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    out = score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b")
     assert "oracle wrote no report (exit 1)" in out["error"] and "boom" in out["error"]
     assert not (cell_dir / "oracle.json").exists()
 
@@ -446,7 +494,7 @@ def test_rescore_with_an_oracle_that_exits_without_writing(world: World, monkeyp
         return subprocess.CompletedProcess(command, 1, "", "late failure")
 
     monkeypatch.setattr(score.subprocess, "run", exits_nonzero)
-    out = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    out = score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b")
     assert "oracle exited with 1" in out["error"]
     # An oracle that could not run one check still reports it; that is no error.
     monkeypatch.setattr(
@@ -459,5 +507,5 @@ def test_rescore_with_an_oracle_that_exits_without_writing(world: World, monkeyp
             subprocess.CompletedProcess(command, 0, "", ""),
         )[1],
     )
-    ok = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    ok = score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b")
     assert "error" not in ok and ok["unchecked"][0]["check"] == "inventory"

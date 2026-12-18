@@ -24,7 +24,7 @@ ARM_GRACE_S = 600
 ARM_SCRIPTS = {"A": "codemod.ts", "B": "tirion.ts", "D": "crew.ts"}
 FAKE_FLEET_ORG = "fleet"
 FIXED_DATE = "2026-01-01T00:00:00+0000"
-SECRET_WORDS = ("TOKEN", "KEY", "SECRET", "PASSWORD")
+SECRET_WORDS = common.SECRET_WORDS
 
 ArmRunner = Callable[["RunConfig", Dict[str, Any], Path, Path], Tuple[Optional[int], str]]
 
@@ -72,12 +72,7 @@ def make_run_id(sample_file: Path, arms: List[str], fake: bool) -> str:
     return f"{sample_file.stem}-{''.join(arms)}" + ("-fake" if fake else "")
 
 
-def redact_text(text: str) -> str:
-    out = text
-    for name, value in os.environ.items():
-        if value and len(value) >= 8 and any(word in name.upper() for word in SECRET_WORDS):
-            out = out.replace(value, "[redacted]")
-    return out
+redact_text = common.redact_text
 
 
 def run_git(args: List[str], cwd: Optional[Path] = None, timeout: int = GIT_TIMEOUT_S) -> str:
