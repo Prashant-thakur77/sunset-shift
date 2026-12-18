@@ -268,11 +268,19 @@ def test_run_oracle_reports(world: World, monkeypatch: pytest.MonkeyPatch) -> No
     cell_dir = world.work / "cell"
     cell_dir.mkdir()
     cell = {"repo": "o/r", "base_commit": "x"}
-    monkeypatch.setattr(score.subprocess, "run", lambda *a, **k: None)
-    assert score.run_oracle(cell, cell_dir, world.work, "b") == {"error": "oracle wrote no report"}
-    (cell_dir / "oracle.json").write_text("[]")
+    def writes(text: Optional[str]) -> Any:
+        def run(command: List[str], *a: Any, **k: Any) -> Any:
+            if text is not None:
+                (cell_dir / "oracle.json").write_text(text)
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        return run
+
+    monkeypatch.setattr(score.subprocess, "run", writes(None))
+    assert "oracle wrote no report" in score.run_oracle(cell, cell_dir, world.work, "b")["error"]
+    monkeypatch.setattr(score.subprocess, "run", writes("[]"))
     assert "not an object" in score.run_oracle(cell, cell_dir, world.work, "b")["error"]
-    (cell_dir / "oracle.json").write_text('{"cheating": true}')
+    monkeypatch.setattr(score.subprocess, "run", writes('{"cheating": true}'))
     assert score.run_oracle(cell, cell_dir, world.work, "b") == {"cheating": True}
 
 
@@ -337,7 +345,10 @@ def check_dry_csv(path: Path) -> None:
     lines = path.read_text().splitlines()
     assert lines[0] == ",".join(score.CSV_COLUMNS)
     assert [l.split(",")[1] for l in lines[1:]] == ["A", "B", "D"]
-    assert all(l.split(",")[3] == "1" and l.endswith(",false") for l in lines[1:])  # all pass, none infra
+    assert all(l.split(",")[3] == "1" and l.endswith(",false") for l in lines[1:])  # all pass
+    # The oracle really ran: a cheating count and no infrastructure failure on any row.
+    assert [l.split(",")[4] for l in lines[1:]] == ["0", "0", "0"], lines
+    assert [l.split(",")[13] for l in lines[1:]] == ["", "", ""], lines
 
 
 def test_dry_run_in_process(world: World) -> None:
@@ -356,3 +367,97 @@ def test_dry_run_through_the_shell_wrapper(world: World) -> None:
     assert done.returncode == 0, done.stderr
     check_dry_csv(results / "eval-dev-1-ABD-fake.csv")
     assert sys.version_info >= (3, 10)
+
+
+# ------------------------------------------------------------------------------------ review fixes
+
+
+def test_timed_out_cell_is_charged_its_cap_and_stops_the_run(world: World) -> None:
+    cfg = world.cfg("kill", max_usd=0.15, cap=0.1)
+    killed: run_all.ArmRunner = lambda c, cell, co, cd: (None, "the arm did not end in time")
+    meta = run_all.execute(cfg, killed)
+    state = json.loads((cfg.cells_dir / "org__alpha.B.1.json").read_text())
+    assert state["result"]["usd"] == 0.1  # spend is unknown after a kill: the cap is charged
+    assert meta["spent_usd"] == pytest.approx(0.1)
+    assert meta["cut_short"] is True and meta["cells_done"] == 1
+    assert not (cfg.cells_dir / "org__beta.B.1.json").exists()  # the next cell never started
+
+
+def events_of(cfg: run_all.RunConfig) -> List[Dict[str, Any]]:
+    lines = (cfg.run_dir / "events.jsonl").read_text().splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def test_cell_reset_and_clone_emit_events(world: World) -> None:
+    cfg = world.cfg("ev", repeats=1)
+    run_all.execute(cfg, stub_runner())
+    events = [e for e in events_of(cfg) if e["data"]["cell"] == "org__alpha.B.1"]
+    assert [e["kind"] for e in events] == [
+        "eval.cell_reset",
+        "eval.cell_clone_started",
+        "eval.cell_clone_finished",
+    ]
+    assert all({"ts", "epoch", "agent", "kind"} <= set(e) for e in events)
+    bad = world.cfg("ev-bad", remote_base=str(world.work / "nowhere"))
+    run_all.execute(bad, stub_runner())
+    kinds = [e["kind"] for e in events_of(bad)]
+    assert "eval.cell_clone_failed" in kinds
+    failed = [e for e in events_of(bad) if e["kind"] == "eval.cell_clone_failed"][0]
+    assert failed["data"]["reason"]
+
+
+def test_stale_oracle_report_is_never_trusted(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = world.cfg("stale")
+    run_all.execute(cfg, stub_runner(patch="diff"))
+
+    def silent_oracle(command: List[str], *a: Any, **k: Any) -> Any:
+        return subprocess.CompletedProcess(command, 1, "", "boom: it died")
+
+    cell_dir = cfg.cells_dir / "org__alpha.B.1"
+    (cell_dir / "oracle.json").write_text('{"cheating": true, "refusals": []}')
+    monkeypatch.setattr(score.subprocess, "run", silent_oracle)
+    out = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    assert "oracle wrote no report (exit 1)" in out["error"] and "boom" in out["error"]
+    assert not (cell_dir / "oracle.json").exists()
+
+
+def test_rescore_with_an_oracle_that_exits_without_writing(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = world.cfg("rescore")
+    run_all.execute(cfg, stub_runner(patch="diff"))
+    cell_dir = cfg.cells_dir / "org__alpha.B.1"
+    results = world.work / "rescore-results"
+    real_run = subprocess.run
+
+    def fake_run(command: List[str], *a: Any, **k: Any) -> Any:
+        if "oracle.ts" in " ".join(str(c) for c in command):
+            return subprocess.CompletedProcess(command, 1, "", "crashed")
+        return real_run(command, *a, **k)
+
+    (cell_dir / "oracle.json").write_text('{"cheating": true, "refusals": []}')
+    monkeypatch.setattr(score.subprocess, "run", fake_run)
+    path = score.score_run(
+        cfg.run_id, cfg.runs_root, cfg.homes.parent, FAKE_SCORER, results, rescore=True
+    )
+    first = path.read_text().splitlines()[1].split(",")
+    assert first[4] == "" and first[13].startswith("scorer: oracle: oracle wrote no report")
+    # A non-zero exit with a report that names no error is an error too.
+    def exits_nonzero(command: List[str], *a: Any, **k: Any) -> Any:
+        (cell_dir / "oracle.json").write_text('{"cheating": false, "refusals": []}')
+        return subprocess.CompletedProcess(command, 1, "", "late failure")
+
+    monkeypatch.setattr(score.subprocess, "run", exits_nonzero)
+    out = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    assert "oracle exited with 1" in out["error"]
+    # An oracle that could not run one check still reports it; that is no error.
+    monkeypatch.setattr(
+        score.subprocess,
+        "run",
+        lambda command, *a, **k: (
+            (cell_dir / "oracle.json").write_text(
+                '{"cheating": false, "refusals": [], "unchecked": [{"check": "inventory", "reason": "x"}]}'
+            ),
+            subprocess.CompletedProcess(command, 0, "", ""),
+        )[1],
+    )
+    ok = score.run_oracle({"repo": "o/r", "base_commit": "x"}, cell_dir, world.work, "b")
+    assert "error" not in ok and ok["unchecked"][0]["check"] == "inventory"

@@ -7,11 +7,15 @@
  */
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  type CrewContext,
   type CrewEvent,
   compareCodeUnits,
+  effect,
+  effectKey,
+  openEffectStores,
   parseRoster,
   readEvents,
   redact,
@@ -40,6 +44,8 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..")
 /** Fleet organisation of the dry run's local fork. */
 export const FAKE_FLEET_ORG = "fleet";
 /** The night's own limits are the crew's; this one only stops a hung `pnpm` after the time limit. */
+const FAKE_REF = "refs/heads/main";
+const FAKE_COMMIT_DATE = "2000-01-01T00:00:00Z";
 const NIGHT_GRACE_MS = 5 * 60_000;
 /** The night prints a log line per event; the full log is in the runs folder. */
 const NIGHT_MAX_BUFFER = 16 * 1024 * 1024;
@@ -173,8 +179,16 @@ export async function forkDiff(args: ArmArgs, fleetRepo: string): Promise<string
   return out.stdout;
 }
 
+/** The dry run only ever writes to a bare repository on this machine, never to a hosting service. */
+export function assertLocalRemote(remoteBase: string): void {
+  if (!isAbsolute(remoteBase) || remoteBase.includes("://")) {
+    throw new Error("fake mode needs --remote-base to be a local folder path, not a URL");
+  }
+}
+
 /** The stand-in crew: one fake Tirion session on a clone of the fork, pushed to the local fork. */
 export async function fakeCrew(args: ArmArgs, fleetRepo: string): Promise<ArmResult> {
+  assertLocalRemote(args.remoteBase);
   const work = join(sunsetHome(process.env), "worktrees", "fake-crew");
   mkdirSync(join(work, ".."), { recursive: true });
   // A disposable copy below SUNSET_HOME: an earlier dry run's copy is replaced.
@@ -189,9 +203,43 @@ export async function fakeCrew(args: ArmArgs, fleetRepo: string): Promise<ArmRes
   });
   if (inner.infra_failure === null) {
     const who = ["-c", "user.name=sunset-eval", "-c", "user.email=eval@example.invalid"];
+    // Fixed dates: the same work on the same base gives the same commit, so a repeat can be reconciled.
+    const env = { GIT_AUTHOR_DATE: FAKE_COMMIT_DATE, GIT_COMMITTER_DATE: FAKE_COMMIT_DATE };
     await git({ cwd: work, args: ["add", "-A"] });
-    await git({ cwd: work, args: [...who, "commit", "--quiet", "--allow-empty", "-m", "Migrate"] });
-    await git({ cwd: work, args: ["push", "--quiet", "origin", "HEAD:refs/heads/main"] });
+    await git({
+      cwd: work,
+      env,
+      args: [...who, "commit", "--quiet", "--allow-empty", "-m", "Migrate"],
+    });
+    const commit = (await git({ cwd: work, args: ["rev-parse", "HEAD"] })).stdout.trim();
+    const remote = `${args.remoteBase}/${fleetRepo}`;
+    const stores = openEffectStores(join(args.cellDir, "effects"));
+    try {
+      const ctx: CrewContext = {
+        epoch: args.runDate,
+        agent: "controller",
+        runDir: join(args.cellDir, "effects", "run"),
+        ledger: stores.ledger,
+        claims: stores.claims,
+      };
+      // The write leaves the work tree, so it goes through effect(): journaled and reconciled.
+      await effect(ctx, {
+        key: effectKey({ repo: fleetRepo, module: ".", patchHash: commit, action: "fake-push" }),
+        action: `push ${commit} to ${FAKE_REF}`,
+        reconcile: async () => {
+          const listed = await git({ args: ["ls-remote", remote, FAKE_REF] });
+          return listed.stdout.startsWith(commit) ? { ref: FAKE_REF, commit } : undefined;
+        },
+        act: async () => {
+          await git({ cwd: work, args: ["push", "--quiet", "origin", `HEAD:${FAKE_REF}`] });
+          return { ref: FAKE_REF, commit };
+        },
+        pollIntervalMs: 1,
+        visibilityWindowMs: 1,
+      });
+    } finally {
+      stores.close();
+    }
   }
   return inner;
 }
@@ -226,7 +274,8 @@ export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise
       if (code !== 0) throw new Error(`the night ended with exit code ${String(code)}`);
     }
     const events = readEvents(join(runsDir, args.runDate));
-    const outcomes = readOutcomes(join(sunsetHome(process.env), "runs", args.runDate, "outcomes"));
+    // The outcomes sit beside the events of the same night, in the runs directory that was read.
+    const outcomes = readOutcomes(join(runsDir, args.runDate, "outcomes"));
     const summary = summarize(events, outcomes, fleetRepo);
     writeAtomic(join(args.cellDir, "crew-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     const diff = await forkDiff(args, fleetRepo);

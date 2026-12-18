@@ -103,8 +103,10 @@ def run_oracle(
         str(out),
     ]
     env = dict(os.environ, SUNSET_HOME=str(home))
+    # A report left by an earlier scoring must never be read as this run's answer.
+    out.unlink(missing_ok=True)
     try:
-        subprocess.run(
+        done = subprocess.run(
             command,
             cwd=str(common.REPO_ROOT),
             env=env,
@@ -115,10 +117,17 @@ def run_oracle(
         )
     except subprocess.TimeoutExpired:
         return {"error": "oracle timed out"}
+    except OSError as error:
+        return {"error": f"oracle could not start: {error.strerror or 'os error'}"}
+    tail = " ".join((done.stderr or "").strip().splitlines()[-3:])[:300]
     if not out.exists():
-        return {"error": "oracle wrote no report"}
+        return {"error": f"oracle wrote no report (exit {done.returncode}): {tail}"}
     report = read_json(out)
-    return report if isinstance(report, dict) else {"error": "oracle report is not an object"}
+    if not isinstance(report, dict):
+        return {"error": "oracle report is not an object"}
+    if done.returncode != 0 and not report.get("error"):
+        return {"error": f"oracle exited with {done.returncode}: {tail}"}
+    return report
 
 
 def score_cell(

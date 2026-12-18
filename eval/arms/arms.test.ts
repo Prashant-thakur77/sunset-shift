@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
-import { fleetRepoFor, forkDiff, readOutcomes, runCrewArm, summarize } from "./crew.js";
+import { fakeCrew, fleetRepoFor, forkDiff, readOutcomes, runCrewArm, summarize } from "./crew.js";
 import {
   ArmUsageError,
   armMain,
@@ -167,6 +168,19 @@ describe("arm B: one Tirion run", () => {
     expect(events).toContain("eval.arm_finished");
   });
 
+  it("keeps the spend when the diff step fails", async () => {
+    const { dir, base, cellDir } = checkout();
+    const result = await runTirionArm(armArgs({ checkout: dir, baseCommit: base, cellDir }), {
+      diff: async () => {
+        throw new Error("git diff failed");
+      },
+    });
+    expect(result.infra_failure).toBe("git diff failed");
+    expect(result.usd).toBeGreaterThan(0);
+    expect(JSON.parse(readFileSync(join(cellDir, "result.json"), "utf8")).usd).toBe(result.usd);
+    expect(readFileSync(join(cellDir, "events.jsonl"), "utf8")).toContain("eval.arm_failed");
+  });
+
   it("maps outcomes that are not the migration's fault to infrastructure", async () => {
     const outcome = (kind: string) => ({ kind, evidence: "e" }) as never;
     expect(infraReason(outcome("patched"))).toBeNull();
@@ -294,6 +308,76 @@ describe("arm D: the crew", () => {
     expect(summary.pull_request_existed).toBe(true);
     expect(readFileSync(join(r.cellDir, "patch.diff"), "utf8")).toBe("");
   });
+
+  it("reads the outcomes of the night it reads back, not of the cell's own home", async () => {
+    const r = remote();
+    const night = join(r.base, "night2");
+    const day = join(night, "2031-05-05");
+    mkdirSync(join(day, "outcomes"), { recursive: true });
+    writeFileSync(
+      join(day, "events.jsonl"),
+      `${JSON.stringify({ ts: "t", epoch: "2031-05-05", agent: "gatekeeper", kind: "merged", repo: "fleet/name" })}\n`,
+    );
+    writeFileSync(
+      join(day, "outcomes", "m.json"),
+      JSON.stringify({
+        repo: "fleet/name",
+        state: "awaiting_person",
+        awaiting: { why: "review" },
+        pullRequest: 7,
+        refusals: [{ reason: "sonar_gate_failed" }, { reason: "gitar_blocking" }],
+      }),
+    );
+    const result = await runCrewArm(
+      armArgs({
+        fake: false,
+        fromNight: night,
+        baseCommit: r.commit,
+        remoteBase: r.remoteBase,
+        cellDir: r.cellDir,
+      }),
+      { rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n" },
+    ); // fmt: skip
+    expect(result.infra_failure).toBeNull();
+    expect(result.needs_person).toBe(true);
+    const summary = JSON.parse(readFileSync(join(r.cellDir, "crew-summary.json"), "utf8"));
+    expect(summary.states).toEqual(["awaiting_person"]);
+    expect(summary.new_sonar_issues).toBe(1);
+    expect(summary.gitar_findings).toBe(1);
+  });
+
+  it("refuses a remote that is not a local folder in fake mode, before any git call", async () => {
+    const r = remote();
+    const result = await runCrewArm(
+      armArgs({ baseCommit: r.commit, remoteBase: "https://github.com", cellDir: r.cellDir }),
+    );
+    expect(result.infra_failure).toContain("--remote-base");
+    expect(existsSync(join(r.cellDir, "fake-crew"))).toBe(false);
+    expect(existsSync(join(r.cellDir, "fork"))).toBe(false);
+    expect(readFileSync(join(r.cellDir, "events.jsonl"), "utf8")).toContain("eval.arm_failed");
+  });
+
+  it("a second run reconciles the push instead of pushing again", async () => {
+    const r = remote();
+    const calls = join(sunsetHome(process.env), "fake-calls.jsonl");
+    const run = async (cellDir: string) => {
+      // The stand-in's edit depends on its call count: start from the same count both times.
+      rmSync(calls, { force: true });
+      return fakeCrew(
+        armArgs({ baseCommit: r.commit, remoteBase: r.remoteBase, cellDir }),
+        "fleet/name",
+      );
+    };
+    const first = join(r.base, "first");
+    const second = join(r.base, "second");
+    expect((await run(first)).infra_failure).toBeNull();
+    expect((await run(second)).infra_failure).toBeNull();
+    const kinds = (dir: string) =>
+      readFileSync(join(dir, "effects", "run", "events.jsonl"), "utf8");
+    expect(kinds(first)).toContain("effect.performed");
+    expect(kinds(second)).toContain("effect.reconciled");
+    expect(kinds(second)).not.toContain("effect.performed");
+  }); // fmt: skip
 
   it("runs the night as a child process, and a night that fails is infrastructure", async () => {
     const r = remote();

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import shutil
 import subprocess
@@ -311,11 +312,27 @@ def infra_result(cell_dir: Path, reason: str) -> Dict[str, Any]:
     return result
 
 
+def emit_event(cfg: RunConfig, cell: Dict[str, Any], kind: str, **data: Any) -> None:
+    """Appends one CrewEvent of this harness to the run's `events.jsonl`; the cell id names the cell."""
+    event: Dict[str, Any] = {
+        "ts": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+        "epoch": cfg.run_date or "",
+        "agent": "controller",
+        "kind": f"eval.{kind}",
+        "repo": cell["repo"],
+        "data": dict(data, cell=cell["name"], arm=cell["arm"], repeat=cell["repeat"]),
+    }
+    cfg.run_dir.mkdir(parents=True, exist_ok=True)
+    with open(cfg.run_dir / "events.jsonl", "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(event, sort_keys=True) + "\n")
+
+
 def run_cell(cfg: RunConfig, cell: Dict[str, Any], runner: ArmRunner) -> Dict[str, Any]:
     name = cell["name"]
     cell_dir = cfg.cells_dir / name
     home = cfg.homes / name
     # A cell that was running when the process died starts again from a clean checkout.
+    emit_event(cfg, cell, "cell_reset")
     wipe(cell_dir, cfg.runs_root)
     wipe(home, cfg.homes)
     cell_dir.mkdir(parents=True)
@@ -333,13 +350,16 @@ def run_cell(cfg: RunConfig, cell: Dict[str, Any], runner: ArmRunner) -> Dict[st
     checkout.parent.mkdir(parents=True, exist_ok=True)
     result: Optional[Dict[str, Any]] = None
     if cell["arm"] != "D":
+        emit_event(cfg, cell, "cell_clone_started")
         try:
             run_git(
                 ["clone", "--quiet", f"{cfg.remote_base}/{cell['repo']}", str(checkout)],
                 timeout=CLONE_TIMEOUT_S,
             )
             run_git(["checkout", "--quiet", "--detach", cell["base_commit"]], cwd=checkout)
+            emit_event(cfg, cell, "cell_clone_finished")
         except HarnessError as error:
+            emit_event(cfg, cell, "cell_clone_failed", reason=redact_text(str(error)))
             result = infra_result(cell_dir, f"clone failed: {error}")
     if result is None:
         code, log = runner(cfg, cell, checkout, cell_dir)
@@ -347,6 +367,9 @@ def run_cell(cfg: RunConfig, cell: Dict[str, Any], runner: ArmRunner) -> Dict[st
         result_file = cell_dir / "result.json"
         if code is None:
             result = infra_result(cell_dir, log)
+            # The arm was killed at its timeout, so what it spent is unknown: charge the whole cap.
+            result["usd"] = cell_cap(cfg, cell)
+            write_json(result_file, result)
         elif not result_file.exists():
             result = infra_result(cell_dir, f"the arm wrote no result.json (exit {code})")
         else:

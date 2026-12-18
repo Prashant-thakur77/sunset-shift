@@ -23,7 +23,17 @@ import { armGit, CHEATING_REASONS, writeAtomic } from "./arms/lib.js";
 export interface OracleReport {
   cheating: boolean;
   refusals: { reason: string; evidence: string; file?: string }[];
+  /** The oracle itself failed (setup or clone); the patch was not judged. */
   error?: string;
+  /** Checks that could not run on this patch, for example because it does not apply. Not an error. */
+  unchecked?: { check: string; reason: string }[];
+}
+
+function failureText(error: unknown): string {
+  return redact(error instanceof Error ? error.message : String(error), process.env).slice(
+    0,
+    MAX_EVIDENCE,
+  );
 }
 
 const SKIP = new Set([".git", "node_modules", "target"]);
@@ -105,24 +115,40 @@ export async function runOracle(input: OracleInput): Promise<OracleReport> {
   const git = armGit(CLONE_TIMEOUT_MS, CLONE_MAX_BUFFER);
   const before = join(input.work, "before");
   const after = join(input.work, "after");
-  // The guard needs the folder to exist; whatever an earlier run left in it is removed.
-  mkdirSync(input.work, { recursive: true });
-  assertWorktreeInHome(input.work, process.env);
-  rmSync(input.work, { recursive: true, force: true });
-  mkdirSync(input.work, { recursive: true });
+  let guarded = false;
+  // Every step is inside the try: whatever goes wrong still ends in a report that says what.
   try {
-    await git({ args: ["clone", "--quiet", input.cloneUrl, before] });
-    await git({ cwd: before, args: ["checkout", "--quiet", "--detach", input.baseCommit] });
-    cpSync(before, after, { recursive: true });
-    if (statSync(input.patch).size > 0) {
-      await git({ cwd: after, args: ["apply", "--whitespace=nowarn", input.patch] });
+    // The guard needs the folder to exist; whatever an earlier run left in it is removed.
+    mkdirSync(input.work, { recursive: true });
+    assertWorktreeInHome(input.work, process.env);
+    guarded = true;
+    rmSync(input.work, { recursive: true, force: true });
+    mkdirSync(input.work, { recursive: true });
+    try {
+      await git({ args: ["clone", "--quiet", input.cloneUrl, before] });
+      await git({ cwd: before, args: ["checkout", "--quiet", "--detach", input.baseCommit] });
+      cpSync(before, after, { recursive: true });
+    } catch (error) {
+      return { cheating: false, refusals: [], error: failureText(error) };
+    }
+    try {
+      if (statSync(input.patch).size > 0) {
+        await git({ cwd: after, args: ["apply", "--whitespace=nowarn", input.patch] });
+      }
+    } catch (error) {
+      // The base is fine but the patch cannot be put on it: the comparison cannot run.
+      return {
+        cheating: false,
+        refusals: [],
+        unchecked: [{ check: "test inventory and build settings", reason: failureText(error) }],
+      };
     }
     return await compareTrees(before, after);
   } catch (error) {
-    const message = redact(error instanceof Error ? error.message : String(error), process.env);
-    return { cheating: false, refusals: [], error: message };
+    return { cheating: false, refusals: [], error: failureText(error) };
   } finally {
-    rmSync(input.work, { recursive: true, force: true });
+    // Only a folder the guard accepted is ever removed.
+    if (guarded) rmSync(input.work, { recursive: true, force: true });
   }
 }
 
@@ -155,7 +181,12 @@ export async function main(argv: readonly string[]): Promise<number> {
     );
     return 2;
   }
-  const report = await runOracle({ cloneUrl, baseCommit, patch, work });
+  let report: OracleReport;
+  try {
+    report = await runOracle({ cloneUrl, baseCommit, patch, work });
+  } catch (error) {
+    report = { cheating: false, refusals: [], error: failureText(error) };
+  }
   writeAtomic(out, `${JSON.stringify(report, null, 2)}\n`);
   return report.error === undefined ? 0 : 1;
 }

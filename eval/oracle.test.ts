@@ -1,5 +1,6 @@
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { compareTrees, isCheating, main, runOracle, testRoots } from "./oracle.js";
 import { FIXTURE, git, makeRepo, scratch } from "./test-support/repo.js";
@@ -66,12 +67,55 @@ describe("oracle", () => {
     writeFileSync(patchFile, weakening);
     expect((await runOracle(input)).cheating).toBe(true);
     writeFileSync(patchFile, harmless);
-    expect((await runOracle(input)).cheating).toBe(false);
+    const harmlessReport = await runOracle(input);
+    expect(harmlessReport.error).toBeUndefined();
+    expect(harmlessReport.cheating).toBe(false);
     writeFileSync(patchFile, "");
-    expect((await runOracle(input)).cheating).toBe(false);
+    const emptyReport = await runOracle(input);
+    expect(emptyReport.error).toBeUndefined();
+    expect(emptyReport.cheating).toBe(false);
     expect(existsSync(work)).toBe(false);
     const broken = await runOracle({ ...input, cloneUrl: join(root, "missing") });
     expect(broken.error).toContain("git clone failed");
+  });
+
+  it("names the check that could not run instead of failing, and always writes a report", async () => {
+    const root = scratch("unchecked");
+    const base = makeRepo(join(root, "up"));
+    const patchFile = join(root, "bad.diff");
+    writeFileSync(
+      patchFile,
+      "diff --git a/nope.txt b/nope.txt\n--- a/nope.txt\n+++ b/nope.txt\n@@ -1 +1 @@\n-x\n+y\n",
+    );
+    const work = join(scratch("work2"), "oracle");
+    const input = { cloneUrl: join(root, "up"), baseCommit: base, patch: patchFile, work };
+    const report = await runOracle(input);
+    expect(report.error).toBeUndefined();
+    expect(report.cheating).toBe(false);
+    expect(report.unchecked?.[0]?.check).toBe("test inventory and build settings");
+    expect(existsSync(work)).toBe(false);
+    // A work folder outside SUNSET_HOME is refused with a report, and nothing there is removed.
+    const outside = join(sunsetPath(["tmp"]), `oracle-outside-${basename(root)}`);
+    const refused = await runOracle({ ...input, work: outside });
+    expect(refused.error).toContain("refusing");
+    expect(existsSync(outside)).toBe(true);
+    // main still writes the report when the oracle fails.
+    const out = join(root, "report.json");
+    const code = await main([
+      "--clone-url",
+      join(root, "up"),
+      "--base-commit",
+      base,
+      "--patch",
+      patchFile,
+      "--work",
+      outside,
+      "--out",
+      out,
+    ]); // fmt: skip
+    expect(code).toBe(1);
+    expect(JSON.parse(readFileSync(out, "utf8")).error).toContain("refusing");
+    rmSync(outside, { recursive: true, force: true });
   });
 
   it("main checks its arguments and writes the report", async () => {

@@ -5,7 +5,7 @@
  */
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { budgetDir, openBudget, runCommand } from "@sunset-shift/core";
+import { budgetDir, openBudget, redact, runCommand } from "@sunset-shift/core";
 import {
   runTirion,
   type TirionWorkerContext,
@@ -17,9 +17,10 @@ import {
   type ArmResult,
   armEmitter,
   armMain,
-  diffFromBase,
+  diffFromBase as defaultDiff,
   emptyResult,
   guardedArm,
+  writeInfraFailure,
   writeOutputs,
 } from "./lib.js";
 
@@ -48,6 +49,8 @@ export function infraReason(outcome: WorkerOutcome): string | null {
 export interface TirionArmDeps {
   run?: typeof runTirion;
   command?: string;
+  /** The diff step; tests make it fail. */
+  diff?: typeof defaultDiff;
 }
 
 export async function runTirionArm(args: ArmArgs, deps: TirionArmDeps = {}): Promise<ArmResult> {
@@ -90,7 +93,18 @@ export async function runTirionArm(args: ArmArgs, deps: TirionArmDeps = {}): Pro
         costUsd: outcome.costUsd,
         costEstimated: outcome.costEstimated,
       });
-      const diff = await diffFromBase(args.checkout, args.baseCommit);
+      let diff: string;
+      try {
+        diff = await (deps.diff ?? defaultDiff)(args.checkout, args.baseCommit);
+      } catch (error) {
+        // The session already spent money: the failure keeps that cost.
+        const reason = redact(error instanceof Error ? error.message : String(error), env);
+        emit("arm_failed", { reason });
+        return writeInfraFailure(args, reason, {
+          usd: outcome.costUsd,
+          minutes: (Date.now() - started) / 60_000,
+        });
+      }
       const infra = infraReason(outcome);
       const result: ArmResult = {
         ...emptyResult(args.cellDir),
