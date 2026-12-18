@@ -320,3 +320,20 @@ Tirion: 4 runs in 3 sessions, 14.02M input and 129K output tokens, $3.38.
 | SonarQube | Gate passed, 94.6% coverage on new code, 0 new issues | |
 
 Tirion: 8 runs in 6 sessions, 16.11M input and 164K output tokens, $4.33.
+
+## [#32](https://github.com/Prashant-thakur77/sunset-shift/pull/32) Chaos mode for a supervised night, the live kill test and the soak
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The chaos soak's exit code ignored steps that ran again after a restart, unlike the judge kill test | Fixed. The soak fails when any finished step runs again, and its summary says how many |
+| Gitar, security | The crew's pid was checked with a loose substring match, so a reused pid could get an unrelated process killed | Fixed over four rounds. The program must be `node` or `tsx`, the crew's entry must be followed by `night` or `resume`, an entry path with spaces is read whole, an unlisted Node option before the entry no longer hides it, and the monkey never kills its own pid |
+| Gitar, bug | The restart time was taken from any later event, which could be the dying crew's own last line | Fixed. Recovery is measured to the restarted crew's first event |
+| Gitar, bug | The CSV dropped the repeated and lost flags when no kill landed | Fixed |
+| Gitar, bug | A crew that never restarted was written as 0.0 s recovery | Fixed. It is written as no restart |
+| Own review | On main, the kill test could print more finished steps than steps read from the journal, which reads as a redone step | Fixed. The run fails if a finished step runs again, and the summary counts only recorded steps |
+| Soak, on main after the merge | 20 kills, seed 7: 6 of the whole crew, 7 of one agent, 7 of the Tirion worker; 11 before a write, 4 during, 5 after | 0 side effects repeated, 0 modules lost, 0 finished steps run again, recovery median 3.9 s and slowest 4.1 s. One line per kill in `results/chaos.csv`. This closes the two open items of #27 |
+| Control, on main after the merge | 5 kills, seed 7, reconcile turned off | 3 side effects repeated, in `results/chaos-control.csv`. The reconcile step is what stops them |
+| SonarQube | Gate passed, 85.5% coverage on new code | |
+| Gitar | Approved, 10 of 10 findings closed | |
+
+Tirion: 9 runs in 6 sessions, 13.26M input and 126K output tokens, $3.48.

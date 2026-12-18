@@ -1,0 +1,6 @@
+n,seed,target,step,moment,recover_s,repeated,lost
+1,7,agent,o/merged:gatekeeper,during,4.1,1,0
+2,8,tirion,o/merged:codemod,before,4.0,0,0
+3,9,crew,o/merged:gatekeeper,during,4.0,1,0
+4,10,agent,o/refused:gatekeeper,during,3.9,1,0
+5,11,tirion,o/refused:codemod,before,3.9,0,0
