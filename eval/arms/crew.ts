@@ -7,6 +7,7 @@
  */
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
@@ -43,7 +44,7 @@ import { runTirionArm } from "./tirion.js";
 const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 /** Fleet organisation of the dry run's local fork. */
 export const FAKE_FLEET_ORG = "fleet";
-/** The night's own limits are the crew's; this one only stops a hung `pnpm` after the time limit. */
+/** The night's own limits are the crew's; this one only stops a hung night after the time limit. */
 const FAKE_REF = "refs/heads/main";
 const FAKE_COMMIT_DATE = "2000-01-01T00:00:00Z";
 const NIGHT_GRACE_MS = 5 * 60_000;
@@ -121,9 +122,38 @@ export function readOutcomes(dir: string): OutcomeRecord[] {
   return out;
 }
 
-/** `PATH` of the night's child: the Node binary's own folder, then the fixed system folders. */
+/** `PATH` of the night's child: only the fixed system folders. */
 export function childPath(): string {
-  return `${dirname(process.execPath)}:${SYSTEM_PROGRAM_PATH}`;
+  return SYSTEM_PROGRAM_PATH;
+}
+
+/** Absolute path of tsx's CLI entry file, resolved from the repository root. */
+export function tsxCliPath(): string {
+  const pkg = createRequire(join(REPO_ROOT, "package.json")).resolve("tsx/package.json");
+  return join(dirname(pkg), "dist", "cli.mjs");
+}
+
+/** The night child's command, arguments and `PATH`; Node runs tsx directly, no `PATH` lookup. */
+export function nightCommand(
+  args: ArmArgs,
+  fleetRepo: string,
+): { file: string; argv: string[]; path: string } {
+  return {
+    file: process.execPath,
+    argv: [
+      tsxCliPath(),
+      "packages/crew/src/cli.ts",
+      "night",
+      "--epoch",
+      args.runDate,
+      "--repos",
+      fleetRepo,
+      "--compressed",
+      "--runs-dir",
+      join(args.cellDir, "runs"),
+    ],
+    path: childPath(),
+  };
 }
 
 /** Runs the real night as a child process; resolves with the exit code. */
@@ -132,28 +162,16 @@ export function runNightProcess(
   fleetRepo: string,
   logFile: string,
 ): Promise<number | null> {
-  const argv = [
-    "exec",
-    "tsx",
-    "packages/crew/src/cli.ts",
-    "night",
-    "--epoch",
-    args.runDate,
-    "--repos",
-    fleetRepo,
-    "--compressed",
-    "--runs-dir",
-    join(args.cellDir, "runs"),
-  ];
+  const cmd = nightCommand(args, fleetRepo);
   return new Promise((done, fail) => {
     execFile(
-      "pnpm",
-      argv,
+      cmd.file,
+      cmd.argv,
       {
         cwd: REPO_ROOT,
         env: {
           ...process.env,
-          PATH: childPath(),
+          PATH: cmd.path,
           REPO_BUDGET_USD: String(args.cap),
           NIGHT_BUDGET_USD: String(args.cap),
         },

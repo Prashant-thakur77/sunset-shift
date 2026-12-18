@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { sunsetHome } from "@sunset-shift/core";
+import { isAbsolute, join } from "node:path";
+import { SYSTEM_PROGRAM_PATH, sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
@@ -9,6 +9,7 @@ import {
   fakeCrew,
   fleetRepoFor,
   forkDiff,
+  nightCommand,
   readOutcomes,
   runCrewArm,
   summarize,
@@ -271,8 +272,13 @@ describe("arm D: the crew", () => {
     try {
       const path = childPath();
       expect(path).not.toContain(sentinel);
-      expect(path.startsWith(`${dirname(process.execPath)}:`)).toBe(true);
-      expect(path).toContain("/usr/bin");
+      expect(path).toBe(SYSTEM_PROGRAM_PATH);
+      const cmd = nightCommand(armArgs({}), "name");
+      expect(cmd.file).toBe(process.execPath);
+      expect(cmd.argv[0]).toMatch(/tsx[\\/]dist[\\/]cli\.mjs$/);
+      expect(isAbsolute(cmd.argv[0] ?? "")).toBe(true);
+      expect(cmd.argv.slice(1, 4)).toEqual(["packages/crew/src/cli.ts", "night", "--epoch"]);
+      expect(cmd.path).toBe(SYSTEM_PROGRAM_PATH);
     } finally {
       if (saved === undefined) delete process.env.PATH;
       else process.env.PATH = saved;
