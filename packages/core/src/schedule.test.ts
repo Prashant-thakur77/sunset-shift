@@ -83,7 +83,11 @@ describe("epoch lease", () => {
     const db = new DatabaseSync(file);
     db.prepare("UPDATE leases SET pid = 999999999, proc_start = 'x'").run();
     db.close();
-    expect(acquireEpochLease(file, "2026-09-22")).toEqual({ acquired: true });
+    // The dead holder's lease is taken over, and the caller is told who held it.
+    expect(acquireEpochLease(file, "2026-09-22")).toEqual({
+      acquired: true,
+      tookOver: { pid: 999999999, host: hostname() },
+    });
   });
 
   it("makes a second crew exit 0 saying who holds it", async () => {

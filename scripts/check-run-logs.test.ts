@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sunsetPath } from "../packages/core/src/paths.js";
-import { findJournalWarnings, JOURNAL_WARNING, main } from "./check-run-logs.js";
+import {
+  checkPlainLog,
+  findJournalWarnings,
+  findPlainLogProblems,
+  JOURNAL_WARNING,
+  main,
+} from "./check-run-logs.js";
 
 let dir: string;
 
@@ -35,6 +41,37 @@ describe("findJournalWarnings", () => {
     await writeFile(join(dir, "night.log"), "all journaled\n");
     expect(await findJournalWarnings(dir)).toEqual([]);
     expect(await findJournalWarnings(join(dir, "absent"))).toEqual([]);
+  });
+});
+
+describe("checkPlainLog", () => {
+  const line = (time: string) => `${time}  system      process stopped`;
+
+  it("accepts a night that crosses midnight and a torn last line", () => {
+    const text = [line("22:00"), line("23:59"), line("00:10"), line("05:00"), "05:"].join("\n");
+    expect(checkPlainLog(text)).toEqual([]);
+  });
+
+  it("reports a missing time, a second fall of the clock and a secret", () => {
+    const text = [
+      line("22:00"),
+      "no time here at all",
+      line("03:00"),
+      line("02:00"),
+      `${line("04:00")} ghp_abcdefgh12345678`,
+    ].join("\n");
+    expect(checkPlainLog(text)).toEqual([
+      "line 2 has no HH:MM time",
+      "line 4 is out of order",
+      "line 5 holds a secret",
+    ]);
+  });
+
+  it("is part of main", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await writeFile(join(dir, "night-shift.log"), "oops oops oops\nplain words here\n");
+    expect(await findPlainLogProblems(dir)).toHaveLength(2);
+    expect(await main([dir])).toBe(1);
   });
 });
 

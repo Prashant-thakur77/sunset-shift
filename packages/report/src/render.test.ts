@@ -9,17 +9,20 @@ import {
   renderAll,
   templateSummary,
 } from "./render.js";
-import { EOL_PATH, EPOCH, emit, event, fullNight, makeNight } from "./test-support/fixtures.js";
+import {
+  EOL_PATH,
+  EPOCH,
+  emit,
+  event,
+  fullNight,
+  makeNight,
+  sourcesFor,
+} from "./test-support/fixtures.js";
 
 async function factsOf(populate: boolean): Promise<NightFacts> {
   const night = makeNight();
   if (populate) await fullNight(night);
-  const sources = {
-    runsRoot: night.runsRoot,
-    budgetDir: night.budgetDir,
-    eolFile: EOL_PATH,
-    capUsd: 25,
-  };
+  const sources = sourcesFor(night);
   const evals = await runEvals(collectFacts(EPOCH, sources), {
     epoch: EPOCH,
     emit: () => undefined,
@@ -55,17 +58,13 @@ describe("the report", () => {
     const facts = await factsOf(true);
     const headings = buildReport(facts, "s").sections.map((s) => s.heading);
     expect(headings).toEqual([
-      "Merged modules",
-      "Refused modules",
-      "Needs a person",
-      "Kills and restarts",
-      "SonarQube issues",
-      "Gitar findings",
+      "Needs you",
+      "The night in five lines",
+      "Merged",
+      "Caught",
+      "What went wrong",
+      "Progress against end of life",
       "Cost",
-      "Evaluation scores",
-      "Burn-down against end of life",
-      "Checks that did not run",
-      "Weakest result of the night",
     ]);
   });
 
@@ -81,8 +80,9 @@ describe("the report", () => {
       eolFile: EOL_PATH,
     });
     const { text, chat, html } = renderAll(facts, templateSummary(facts));
-    expect(text.split("\n")[0]).toMatch(/^Nothing merged/);
-    expect(chat.split("\n")[0]).toMatch(/^Nothing merged/);
+    expect(text.split("\n")[0]).toContain("nothing was merged");
+    expect(chat.split("\n")[0]).toContain("nothing was merged");
+    expect(text.split("\n")[2]).toMatch(/^Nothing merged/);
     expect(html).toContain("Nothing merged");
     expect(text).toContain("Nothing was merged.");
   });
@@ -94,11 +94,13 @@ describe("the report", () => {
     );
     expect(gates).toEqual({ core: "passed", web: "not_applicable" });
     const { text } = renderAll(facts, templateSummary(facts));
-    const web = text.split("\n").find((l) => l.includes("acme/shop/web:")) ?? "";
-    expect(web).toContain("release gate not applicable");
-    expect(web).not.toContain("release gate passed");
-    const core = text.split("\n").find((l) => l.includes("acme/shop/core:")) ?? "";
-    expect(core).toContain("release gate passed");
+    const lines = text.split("\n");
+    const row = (module: string) =>
+      lines[lines.findIndex((l) => l.startsWith(`- acme/shop/${module}:`)) + 1] ?? "";
+    expect(row("web")).toContain("Release gate –");
+    expect(row("web")).not.toContain("Release gate ✓");
+    expect(row("core")).toContain("Release gate ✓");
+    expect(text).toContain("Release gate not applicable");
   });
 
   it("shows text from a repository as text", async () => {
@@ -122,6 +124,7 @@ describe("the report", () => {
     const { chat, text } = renderAll(facts, templateSummary(facts));
     expect(chat.length).toBeLessThan(text.length / 2);
     expect(chat.split("\n")[0]).toBe(text.split("\n")[0]);
+    expect(chat).toContain("Full report: runs/2026-12-18/report.html");
   });
 
   it("names the weakest result by rule", async () => {

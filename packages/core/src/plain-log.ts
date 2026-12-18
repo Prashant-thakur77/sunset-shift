@@ -1,0 +1,473 @@
+/**
+ * `night-shift.log`: the night in plain words, one line per event a person cares about.
+ *
+ * `PLAIN_FORMATTERS` is a table from event kind to a function of the event. `QUIET_KINDS` lists, on
+ * purpose, the kinds that are noise for a person (heartbeats, the start and end of internal steps,
+ * clone and build chatter). A kind is looked up by its full name and then by the part after its last
+ * dot, so `gatekeeper.merged` and `merged` meet the same entry. A test reads the emitted kinds from
+ * the source and fails for a kind that is in neither the table nor the quiet list.
+ */
+import type { CrewEvent, JsonObject } from "./types.js";
+import { AGENT_NAMES } from "./types.js";
+
+/** One plain line: who says it and what. */
+export interface PlainLine {
+  agent: string;
+  message: string;
+}
+
+export type PlainFormatter = (event: CrewEvent) => PlainLine | PlainLine[] | undefined;
+
+/** Agent names that appear in the log besides `AGENT_NAMES`. */
+const EXTRA_AGENTS = ["challenger", "system"] as const;
+
+/** The width of the agent column: the longest agent name there can be. */
+export const AGENT_COLUMN: number = Math.max(
+  ...[...AGENT_NAMES, ...EXTRA_AGENTS].map((name) => name.length),
+);
+
+function str(data: JsonObject | undefined, key: string): string | undefined {
+  const value = data?.[key];
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+function num(data: JsonObject | undefined, key: string): number | undefined {
+  const value = data?.[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function plural(n: number, one: string, many: string = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+const usd = (value: number): string => `$${value.toFixed(2)}`;
+
+/** `acme/shop core`, `acme/shop` or an empty string. */
+function where(event: CrewEvent): string {
+  return [event.repo, event.module].filter((part) => part !== undefined).join(" ");
+}
+
+function prefixed(event: CrewEvent, rest: string): string {
+  const place = where(event);
+  return place === "" ? rest : `${place}: ${rest}`;
+}
+
+/** The reason of an event, from the first of `reason`, `reasons`, `evidence`, `message`, `error`. */
+function reasonOf(data: JsonObject | undefined): string | undefined {
+  const reasons = data?.reasons;
+  if (Array.isArray(reasons) && reasons.length > 0) return reasons.map(String).join(", ");
+  return str(data, "reason") ?? str(data, "evidence") ?? str(data, "message") ?? str(data, "error");
+}
+
+function say(agent: string, event: CrewEvent, rest: string): PlainLine {
+  return { agent, message: prefixed(event, rest) };
+}
+
+const mergedLines: PlainFormatter = (event) => {
+  const data = event.data;
+  const release = str(data, "releaseGate");
+  const parts = [
+    `SonarQube gate ${str(data, "gate") ?? "not known"}`,
+    `Gitar ${str(data, "gitar") ?? "not known"}`,
+    ...(release === undefined ? [] : [`release gate ${release.replaceAll("_", " ")}`]),
+  ];
+  const pr = str(data, "pullRequest");
+  return [
+    say("gatekeeper", event, parts.join(", ")),
+    say("clerk", event, pr === undefined ? "merged" : `merged as ${pr}`),
+  ];
+};
+
+const refused: PlainFormatter = (event) => {
+  const evidence = str(event.data, "evidence");
+  const reason = str(event.data, "reason");
+  const detail = [reason, evidence].filter((part) => part !== undefined).join(", ");
+  return say("challenger", event, `refused${detail === "" ? "" : `, ${detail}`}`);
+};
+
+const parked: PlainFormatter = (event) =>
+  say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
+
+/** The formatter table. Keys are full kinds or the base of a dotted kind. */
+export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
+  "controller.planned": (event) => {
+    const data = event.data;
+    const modules = num(data, "modules") ?? 0;
+    const repos = num(data, "repositories");
+    const cap = num(data, "capUsd");
+    const parts = [
+      ...(repos === undefined ? [] : [plural(repos, "repository", "repositories")]),
+      `${plural(modules, "module")} queued`,
+      ...(cap === undefined ? [] : [`cap ${usd(cap)}`]),
+    ];
+    return { agent: "controller", message: `night ${event.epoch} started: ${parts.join(", ")}` };
+  },
+  "controller.night_ended": (event) => {
+    const data = event.data;
+    const waiting = (num(data, "parked") ?? 0) + (num(data, "stopped") ?? 0);
+    const spent = num(data, "spentUsd");
+    const cap = num(data, "capUsd");
+    const money =
+      spent === undefined
+        ? ""
+        : `; spent ${usd(spent)}${cap === undefined ? "" : ` of ${usd(cap)}`}`;
+    return {
+      agent: "controller",
+      message: `night ended: ${num(data, "merged") ?? 0} merged, ${num(data, "refused") ?? 0} refused, ${waiting} waiting for a person${money}`,
+    };
+  },
+  "controller.failed": (event) =>
+    say(
+      "controller",
+      event,
+      `failed at ${str(event.data, "step") ?? "an unknown step"}: ${reasonOf(event.data) ?? "no message"}`,
+    ),
+  "controller.held": (event) => ({
+    agent: "controller",
+    message: `another process holds the night (pid ${num(event.data, "pid") ?? "unknown"})`,
+  }),
+  "controller.module_stopped": (event) => say("controller", event, "stopped, carried over"),
+  process_killed: () => ({ agent: "system", message: "process stopped" }),
+  night_restarted: (event) => {
+    const data = event.data;
+    const step = num(data, "step");
+    const total = num(data, "totalSteps");
+    const at = [str(data, "agent"), where(event)].filter((p) => p !== undefined && p !== "");
+    const place = at.length === 0 ? "the last step" : at.join(", ");
+    const nth =
+      step === undefined ? "" : ` (step ${step}${total === undefined ? "" : ` of ${total}`})`;
+    const finished = num(data, "finishedSteps") ?? 0;
+    const repeated = num(data, "repeated") ?? 0;
+    return {
+      agent: "system",
+      message: `picked up again at ${place}${nth}; ${plural(finished, "finished step")} read from the journal, ${repeated} repeated`,
+    };
+  },
+  scout_done: (event) => {
+    const data = event.data;
+    const parts = [
+      plural(num(data, "modules") ?? 0, "module"),
+      ...(str(data, "runtime") === undefined ? [] : [str(data, "runtime") ?? ""]),
+      ...(str(data, "build") === undefined ? [] : [str(data, "build") ?? ""]),
+      plural(num(data, "testMethods") ?? 0, "test"),
+    ];
+    return say("scout", event, parts.join(", "));
+  },
+  scout_failed: (event) => say("scout", event, `could not read: ${reasonOf(event.data) ?? "?"}`),
+  codemod_patch: (event) => {
+    const files = num(event.data, "files");
+    const pack = str(event.data, "pack");
+    return say(
+      "codemod",
+      event,
+      `${pack === undefined ? "codemod" : `${pack} pack`} changed ${files === undefined ? "some files" : plural(files, "file")}`,
+    );
+  },
+  codemod_failed: (event) => say("codemod", event, `failed: ${reasonOf(event.data) ?? "?"}`),
+  tests_passed: (event) => {
+    const tests = num(event.data, "tests");
+    const jdk = str(event.data, "jdk");
+    return say(
+      "codemod",
+      event,
+      `compiles and ${tests === undefined ? "the tests" : plural(tests, "test")} pass${jdk === undefined ? "" : ` on JDK ${jdk}`}`,
+    );
+  },
+  tests_failed: (event) =>
+    say("characterizer", event, `tests failed: ${reasonOf(event.data) ?? "no detail"}`),
+  module_merged: mergedLines,
+  module_refused: refused,
+  module_parked: parked,
+  module_skipped: (event) =>
+    say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
+  merged: mergedLines,
+  refused,
+  parked,
+  challenge_refused: (event) =>
+    say("challenger", event, `refused, ${reasonOf(event.data) ?? "no evidence recorded"}`),
+  pull_request_opened: (event) => {
+    const pr = str(event.data, "pullRequest") ?? str(event.data, "url");
+    return say("gatekeeper", event, pr === undefined ? "pull request opened" : `opened ${pr}`);
+  },
+  check_not_run: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `${str(event.data, "name") ?? "a check"} did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    ),
+  flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
+  module_error: (event) => say("controller", event, `error: ${reasonOf(event.data) ?? "?"}`),
+  module_awaiting_approval: (event) => say("controller", event, "waiting for your approval"),
+  approval_required: (event) => say("controller", event, "approval required"),
+  budget_refused: (event) =>
+    say("controller", event, `budget refused: ${reasonOf(event.data) ?? "cap reached"}`),
+  release_gate_failed: (event) =>
+    say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
+};
+
+/**
+ * Kinds left out of `night-shift.log` on purpose: heartbeats, the start and end of internal steps,
+ * clone, build and capture chatter, and bookkeeping a person does not act on. `night.log` and
+ * `events.jsonl` still hold every one of them.
+ */
+export const QUIET_KINDS: readonly string[] = [
+  "admission_refused",
+  "applied",
+  "approval_checked",
+  "approval_requested",
+  "attempt_failed",
+  "attempt_patch",
+  "attempt_resumed",
+  "attempt_started",
+  "autonomy_decision",
+  "autonomy_earned",
+  "autonomy_first_merge",
+  "autonomy_pass",
+  "autonomy_refusal",
+  "autonomy_revoked",
+  "autonomy_state_unreadable",
+  "base_recorded",
+  "behaviour_capture_failed",
+  "behaviour_capture_started",
+  "behaviour_not_run",
+  "budget_checked",
+  "build_done",
+  "build_failed",
+  "build_started",
+  "capture_failed",
+  "capture_started",
+  "captured",
+  "challenge_environment",
+  "challenge_failed",
+  "challenge_mode_mismatch",
+  "challenge_started",
+  "challenger_mode",
+  "characterize_done",
+  "characterize_failed",
+  "characterize_started",
+  "check_failed",
+  "check_finished",
+  "check_started",
+  "clone_done",
+  "clone_partial_removed",
+  "clone_refreshed",
+  "clone_reused",
+  "codemod_started",
+  "codemod_step_done",
+  "codemod_step_failed",
+  "codemod_step_started",
+  "consolidated_refused",
+  "coverage_after_tests",
+  "coverage_measured",
+  "coverage_unavailable",
+  "cycle_found",
+  "dispatcher.carried",
+  "dispatcher.carry_over_read",
+  "dispatcher.planned",
+  "dispatcher.scored",
+  "dispatcher.skipped",
+  "error",
+  "execution_missing",
+  "exited",
+  "failed",
+  "finished",
+  "frozen_hook_ready",
+  "frozen_hook_unavailable",
+  "frozen_restore_failed",
+  "frozen_tests_restored",
+  "gate",
+  "gitar.no_verdict",
+  "gitar.read_failed",
+  "gitar.timeout",
+  "gitar.waiting",
+  "gitar_waits_for_newer",
+  "golden_recorded",
+  "handed_to_migrator",
+  "injection_found",
+  "injection_passed",
+  "injection_remote_not_run",
+  "injection_scan_started",
+  "intent",
+  "ledger_broken",
+  "lesson_active",
+  "lesson_candidate",
+  "lesson_demoted",
+  "lesson_expired",
+  "lesson_write_refused",
+  "lessons_failed",
+  "lessons_loaded",
+  "lessons_unavailable",
+  "manifest_captured",
+  "manifest_completed",
+  "manifest_conflict",
+  "manifest_copied",
+  "manifest_loaded",
+  "manifest_stored",
+  "manifest_tampered",
+  "merge",
+  "merge_decided",
+  "merge_parked",
+  "migration_before_cached",
+  "migration_before_saved",
+  "migrator_failed",
+  "migrator_reused",
+  "migrator_started",
+  "module_codemod_only",
+  "module_retry",
+  "module_started",
+  "nothing_to_recover",
+  "patch_changed",
+  "patch_refused",
+  "plan_reused",
+  "pull_request",
+  "pull_request_closed",
+  "pull_request_failed",
+  "pull_request_status",
+  "reactor_read",
+  "reattempt_requested",
+  "received",
+  "receipt",
+  "reconcile",
+  "release_gate_finished",
+  "release_gate_started",
+  "request_failed",
+  "reserved",
+  "residue",
+  "rested",
+  "retry",
+  "reused",
+  "reviewed",
+  "round",
+  "scout_started",
+  "session",
+  "session_recorded",
+  "session_resume_failed",
+  "session_resumed",
+  "settle_failed",
+  "settled",
+  "settling_previous",
+  "sonar.read_failed",
+  "sonar.timeout",
+  "sonar.waiting",
+  "sonar_false_positive_request_failed",
+  "sonar_false_positive_requested",
+  "sonar_mcp_connected",
+  "sonar_mcp_unreachable",
+  "sonar_part_unavailable",
+  "sonar_skipped",
+  "sonar_unavailable",
+  "started",
+  "step_resumed",
+  "task_written",
+  "templates_pushed",
+  "test_file_restored",
+  "test_keeper_failed",
+  "test_keeper_missing",
+  "test_keeper_pull_request",
+  "test_keeper_push",
+  "test_keeper_started",
+  "test_migration_marked",
+  "test_migration_mode",
+  "tirion_outcome",
+  "triage_followed",
+  "triage_decision",
+  "verify",
+  "vortex_checked",
+  "worktree_cleaned",
+  "worktree_created",
+  "worktree_failed",
+  "worktree_git_initialised",
+  "worktree_refused",
+  "worktree_remove_failed",
+  "worktree_removed",
+  "worktree_reused",
+  "worktree_set_aside",
+  "chat.error",
+  "chat.refused",
+  "chat.update_failed",
+  "clerk.email_failed",
+  "clerk.email_not_run",
+  "clerk.email_sent",
+  "clerk.facts_collected",
+  "clerk.failed",
+  "clerk.finished",
+  "clerk.report_reused",
+  "clerk.report_written",
+  "clerk.started",
+  "clerk.summary_chosen",
+  "clerk.summary_rejected",
+  "controller.abort",
+  "controller.carry_over_saved",
+  "controller.chaos_seed",
+  "controller.done_recorded",
+  "controller.grace_expired",
+  "controller.heartbeat",
+  "controller.heartbeat_failed",
+  "controller.resubmitted",
+  "controller.worker_failed",
+  "controller.workers_abandoned",
+  "gitar_delta",
+  "sonar_delta",
+  "heartbeat",
+  "run.started",
+  "run.finished",
+  "effect.reused",
+  "night_finished",
+  "module_queued",
+  "golden",
+  "pit",
+  "fuzz",
+  "dispatcher.dropped",
+  "dispatcher.done",
+  "dispatcher.retired",
+  "lessons_used",
+  "planned",
+  "clone_failed",
+  "worktree_kept",
+  "resuming",
+];
+
+const quiet: ReadonlySet<string> = new Set(QUIET_KINDS);
+
+/** The part of a kind after its last dot. */
+function baseOf(kind: string): string {
+  return kind.slice(kind.lastIndexOf(".") + 1);
+}
+
+/** The formatter of a kind: by the full kind, then by its base. */
+export function formatterFor(kind: string): PlainFormatter | undefined {
+  return PLAIN_FORMATTERS[kind] ?? PLAIN_FORMATTERS[baseOf(kind)];
+}
+
+/** Whether a kind is in the table or in the quiet list. */
+export function isKnownKind(kind: string): boolean {
+  return formatterFor(kind) !== undefined || quiet.has(kind) || quiet.has(baseOf(kind));
+}
+
+/** `HH:MM` of an instant in a time zone; an unknown zone gives UTC. */
+export function clockTime(ts: string, timeZone: string): string {
+  const date = new Date(ts);
+  if (Number.isNaN(date.getTime())) return "??:??";
+  const make = (zone: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: zone,
+    }).format(date);
+  try {
+    return make(timeZone);
+  } catch {
+    return make("UTC");
+  }
+}
+
+/** The plain lines of one event, `HH:MM  agent  message`, or none for a quiet kind. */
+export function plainLines(event: CrewEvent, timeZone: string): string[] {
+  const result = formatterFor(event.kind)?.(event);
+  if (result === undefined) return [];
+  const time = clockTime(event.ts, timeZone);
+  return (Array.isArray(result) ? result : [result]).map(
+    (line) => `${time}  ${line.agent.padEnd(AGENT_COLUMN)}  ${line.message.replace(/\s+/g, " ")}`,
+  );
+}

@@ -442,6 +442,12 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           budgetDir: budgetDir(env),
           eolFile: join(repoRoot, "config", "eol.json"),
           capUsd: config.budget.nightUsd,
+          window: {
+            start: config.nightly.start,
+            end: config.nightly.end,
+            timeZone: config.nightly.timezone,
+          },
+          roster: config.roster.repos.map((r) => ({ repo: r.repo, packs: r.packs })),
           approvals: records as never,
           env,
           ...(crewEnv.smtp === undefined

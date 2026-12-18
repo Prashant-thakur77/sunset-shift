@@ -40,7 +40,7 @@ describe("runClerk", () => {
     const result = await runClerk({ ...base, evalClient });
     expect(result.html).toBe(join(night.runDir, "report.html"));
     expect(readFileSync(result.html, "utf8")).toContain("<!doctype html>");
-    expect(readFileSync(result.text, "utf8").split("\n")[0]).toBe(result.summary.line);
+    expect(readFileSync(result.text, "utf8").split("\n")[2]).toBe(result.summary.line);
     expect(readFileSync(result.chat, "utf8")).toContain("Spent $7.50 of $25.00.");
     expect(readdirSync(night.runDir).filter((n) => n.endsWith(".tmp"))).toEqual([]);
     const kinds = readEvents(night.runDir)

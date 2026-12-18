@@ -144,6 +144,7 @@ describe("pickWeakest", () => {
     reason: fact("build_failed"),
     evidence: fact("e"),
     costUsd: fact(cost),
+    hunk: fact<string[]>([]),
   });
   const check = (name: string, score: number | null) => ({
     name: fact(name),

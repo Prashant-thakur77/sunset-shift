@@ -81,7 +81,7 @@ function openLeases(file: string): DatabaseSync {
 export function acquireEpochLease(
   file: string,
   epoch: string,
-): { acquired: true } | { acquired: false; holder: LeaseHolder } {
+): { acquired: true; tookOver?: LeaseHolder } | { acquired: false; holder: LeaseHolder } {
   const db = openLeases(file);
   try {
     db.exec("BEGIN IMMEDIATE");
@@ -97,7 +97,10 @@ export function acquireEpochLease(
         "INSERT OR REPLACE INTO leases (epoch, pid, host, proc_start, acquired_at) VALUES (?, ?, ?, ?, ?)",
       ).run(epoch, process.pid, hostname(), processStart(process.pid), new Date().toISOString());
       db.exec("COMMIT");
-      return { acquired: true };
+      // A lease row whose holder is dead is a run that did not end cleanly: it never released it.
+      return row === undefined
+        ? { acquired: true }
+        : { acquired: true, tookOver: { pid: row.pid, host: row.host } };
     } catch (error) {
       db.exec("ROLLBACK");
       throw error;
