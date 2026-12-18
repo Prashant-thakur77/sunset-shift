@@ -7,6 +7,10 @@ The first target is Java 8 to Java 17, with packs for Java 21, JUnit 5 and Sprin
 out with a nightly budget. In the morning there is a report of what merged, what was refused and
 why, and what is waiting for a person.
 
+SonarQube Cloud project, with the quality gate on main:
+[Prashant-thakur77_sunset-shift](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift).
+Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
+
 ## How a night works
 
 ```mermaid
@@ -62,6 +66,18 @@ already happened, and only then acts. A crew killed with SIGKILL at any step sta
 journal without repeating a write. The kill tests (`*.kill.test.ts`) kill real child processes at
 each step and count writes in the fake remote's own log.
 
+To try it yourself, with no keys and no network (the remote and Tirion are local stand-ins):
+
+```sh
+scripts/judge-kill.sh --seed 12                       # kill mid-write, restart, count repeats
+scripts/chaos-soak.sh --kills 3 --seed 12 --without-reconcile   # the control: repeats appear
+scripts/chaos-soak.sh --kills 20 --seed 7             # many kills, one CSV line per kill
+```
+
+Seed 12 kills the crew after the remote accepted a pull request and before the crew recorded it. On
+restart the crew asks the remote, finds the pull request already open and does not open a second
+one. `JUDGES.md` walks through the output.
+
 ## Run it
 
 Requires Node 22.18+ and pnpm 12. The Java packs also need JDK 8 and 17 and Maven.
@@ -91,6 +107,26 @@ pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build
 pnpm test:java                # the Java recipe tests; needs the JDKs and Maven
 ```
 
+## The night log and the morning report
+
+Each night writes `runs/<epoch>/night-shift.log`, one plain line per step in the form
+`HH:MM agent message`, beside `events.jsonl`, which holds every event. `pnpm check:run-logs` checks
+that every line has a time, that the times run in order with at most one wrap from evening into
+morning, and that no secret appears in it.
+
+At sunrise the Clerk writes `report.html` and `report.txt` in the same folder: what needs you first,
+the night in five lines, what merged and which checks it passed, what the checks caught, what went
+wrong, progress against end of life, and what the night cost.
+
+## Measuring it
+
+`eval/` holds the benchmark. `eval/sample.py` draws 30 held-out and 6 development repositories from
+MigrationBench's selected Java 8 set with a published seed (`eval/samples/`), leaving out any whose
+licence does not allow forking. `eval/run_all.sh` runs the arms on the same checkouts, time limits
+and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift.
+MigrationBench's own evaluator scores every arm, so the crew never grades itself. The evaluator
+needs Docker. Results go to `results/`, including the measure where Sunset Shift does worst.
+
 ## How each service is used
 
 - **Tirion** writes the migration patches for what the codemods leave, in a sandbox with no network
@@ -110,19 +146,25 @@ pnpm test:java                # the Java recipe tests; needs the JDKs and Maven
 Almost all of it was built with the hackathon's own tools:
 
 - **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API
-  (Claude Opus 5.5 and Claude Sonnet 5.5).
+  (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the early tasks and Claude Haiku 5.5 for a few
+  small fixes). Every run, with its Tirion session id, model, result and cost, is listed in
+  `docs/tirion-runs.md`.
 - **SonarQube Cloud** checked every pull request against its quality gate.
 - **Gitar** reviewed every pull request.
 - **Omega** and **Future AGI** are the crew's runtime, memory, traces and evaluations.
 
-Claude Code helped with a small part: the UI and UX of the project website.
+Claude Code planned the work, wrote the task files and prompts Tirion worked from, wrote these docs,
+ran the checks and pull requests, and built the project website. Tirion wrote the crew's code.
 
 ## What does not work yet
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- The MigrationBench benchmark has not been run yet (`tasks/024-evaluation.md`).
+- The harness is built, but the MigrationBench benchmark has not been run yet
+  (`tasks/024-evaluation.md`).
 - No full unattended night on real repositories has been logged in `runs/` yet.
+- Future AGI keys are not set yet, so no traces or evaluations are sent there; the export code is in
+  `packages/core/src/tracing.ts` and starts sending as soon as `FI_API_KEY` and `FI_SECRET_KEY` are set.
 
 ## How it was built
 

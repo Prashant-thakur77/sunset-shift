@@ -4,6 +4,10 @@ One entry for each merged pull request: what the checks found, what was done abo
 
 Vortex is not enabled for this SonarQube organization, so there are no Vortex rows. SonarQube runs in CI on every pull request instead.
 
+How the work ran: Tirion worked in up to three separate clones at once, one task and one pull request each. When several runs finished together, their work was committed within seconds of each other, so some commits share a time. Pull request branches were rebased onto main after each merge, so some commits have a committer date hours after their author date. Every one of those commits went through its own pull request, SonarQube analysis and Gitar review, linked in each entry below.
+
+SonarQube's comment on a pull request is edited in place, so it shows only the latest result. Where an entry says the gate failed first, the failure is on the SonarQube check of that earlier commit in the pull request's commit list. For #1 that is commit 2328fb8 (gate failed), then ae5ad21 (gate passed). Each Tirion run, with its session id, is in `docs/tirion-runs.md`.
+
 ## [#1](https://github.com/Prashant-thakur77/sunset-shift/pull/1) Workspace, CI and core package
 
 | Source | Finding | Result |
@@ -284,3 +288,64 @@ Tirion: 3 runs in 2 sessions, 2.83M input and 43K output tokens, $1.03.
 | SonarQube | Gate passed, 92.3% coverage on new code, 0 new issues | |
 
 Tirion: 2 runs in 2 sessions, 5.33M input and 44K output tokens, $1.35.
+
+## [#30](https://github.com/Prashant-thakur77/sunset-shift/pull/30) Plain night log and the morning report
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | Writing the plain night log could throw after the event was already saved, so a retry would save it twice | Fixed. The plain-log write is best-effort and records `plain_log_failed` instead of failing the event |
+| Gitar, bug | The queued count added every `controller.planned` event, so a restarted night counted its modules twice | Fixed. The report takes the largest plan, not the sum |
+| Gitar, bug | A merged module was counted toward every pack the repository moved | Fixed. Merges are counted per pack |
+| Gitar, bug | The log-order check accepted any single step backwards as a midnight wrap | Fixed. Only an evening-to-morning wrap is accepted |
+| Own review | The plain-log guard test found event kinds with no plain line: the chaos kinds, `overrides_applied` and `dispatcher.repo_parked` | Fixed. Each has a plain line or is on the quiet list |
+| Own review | CI could not find the golden `night-shift.log` because `*.log` is ignored | Fixed. The golden log is tracked with a `.gitignore` exception |
+| Own review | After #28 merged, the branch conflicted with main and CI did not run | Rebased. One push went out before the rebased suite had finished; its failing test was fixed in the next commit |
+| SonarQube | Gate passed, 94.7% coverage on new code, 0 new issues | |
+
+Tirion: 4 runs in 3 sessions, 14.02M input and 129K output tokens, $3.38.
+
+## [#29](https://github.com/Prashant-thakur77/sunset-shift/pull/29) Evaluation harness: seeded sample, three arms and the oracle
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | With `--from-night`, the crew arm read its outcomes from the cell's empty home, so the needs-a-person, state and finding counts came out empty | Fixed. Outcomes are read from the night being read back |
+| Gitar, security | The fake crew pushed with plain `git push`, outside `effect()`, and with the default remote base could reach github.com | Fixed. Fake mode refuses any remote that is not a local path, and the push goes to the validated remote |
+| Gitar, bug | Tirion's spend was recorded as $0 when the diff step failed, so the run's hard cost cap undercounted | Fixed. The infrastructure failure keeps the cost |
+| Gitar, quality | The harmless-patch and empty-patch oracle tests passed even when the patch never applied | Fixed. Those tests assert that the oracle reported no error |
+| Gitar, security | pytest 8.3.4 has a published CVE | Upgraded to 9.0.3 |
+| Gitar, later rounds | Oracle inputs, paths and arguments were not validated, oracle stderr and errors could carry secrets, and remote URLs could carry credentials | Fixed over three rounds: one path check for every evaluation input, stderr and `oracle.json` errors redacted, URL credentials redacted and refused |
+| SonarQube | Gate failed twice on the security rating: the night's child process got a `PATH` that included a writable folder (rule S4036) | Fixed. Node starts tsx by its absolute path, and the child `PATH` holds only the fixed system folders |
+| Own review | The real MigrationBench scorer needs Docker, which Tirion's sandbox does not have, so "the oracle wrote no report" could not be reproduced there | Tested with a stand-in scorer; the real scorer runs outside the sandbox |
+| Own review | After #30 merged, the branch conflicted in `docs/deviations.md` | Rebased, both sets of notes kept, 1,348 tests and the Python evaluation tests passed again |
+| SonarQube | Gate passed, 94.6% coverage on new code, 0 new issues | |
+
+Tirion: 8 runs in 6 sessions, 16.11M input and 164K output tokens, $4.33.
+
+## [#32](https://github.com/Prashant-thakur77/sunset-shift/pull/32) Chaos mode for a supervised night, the live kill test and the soak
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The chaos soak's exit code ignored steps that ran again after a restart, unlike the judge kill test | Fixed. The soak fails when any finished step runs again, and its summary says how many |
+| Gitar, security | The crew's pid was checked with a loose substring match, so a reused pid could get an unrelated process killed | Fixed over four rounds. The program must be `node` or `tsx`, the crew's entry must be followed by `night` or `resume`, an entry path with spaces is read whole, an unlisted Node option before the entry no longer hides it, and the monkey never kills its own pid |
+| Gitar, bug | The restart time was taken from any later event, which could be the dying crew's own last line | Fixed. Recovery is measured to the restarted crew's first event |
+| Gitar, bug | The CSV dropped the repeated and lost flags when no kill landed | Fixed |
+| Gitar, bug | A crew that never restarted was written as 0.0 s recovery | Fixed. It is written as no restart |
+| Own review | On main, the kill test could print more finished steps than steps read from the journal, which reads as a redone step | Fixed. The run fails if a finished step runs again, and the summary counts only recorded steps |
+| Soak, on main after the merge | 20 kills, seed 7: 6 of the whole crew, 7 of one agent, 7 of the Tirion worker; 11 before a write, 4 during, 5 after | 0 side effects repeated, 0 modules lost, 0 finished steps run again, recovery median 3.9 s and slowest 4.1 s. One line per kill in `results/chaos.csv`. This closes the two open items of #27 |
+| Control, on main after the merge | 5 kills, seed 7, reconcile turned off | 3 side effects repeated, in `results/chaos-control.csv`. The reconcile step is what stops them |
+| SonarQube | Gate passed, 85.5% coverage on new code | |
+| Gitar | Approved, 10 of 10 findings closed | |
+
+Tirion: 9 runs in 6 sessions, 13.26M input and 126K output tokens, $3.48.
+
+## [#33](https://github.com/Prashant-thakur77/sunset-shift/pull/33) Sunrise report and approval requests posted to chat
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | A failed chat post after an approval was filed made the filed request look like a failure | Fixed. The approval stays filed, the failure is caught and logged as `chat_approval_failed`, and the store stays the source of truth |
+| Gitar, bug | The dashboard read `config/nightly.json` from the working directory and fell back to port 4180 without a word | Fixed. The file is found from the repository root, and a missing or broken file prints one line before the fallback |
+| Full check | Install, typecheck, lint, coverage and build | All passed; `chat-wiring.ts` at 96.9% line coverage |
+| SonarQube | Gate passed, 90.0% coverage on new code | |
+| Gitar | Approved, 2 of 2 findings closed | |
+
+Tirion: 2 runs in 2 sessions, 1.94M input and 27K output tokens, $0.78.

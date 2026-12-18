@@ -6,6 +6,8 @@ coverage/
 *.log
 !packages/report/src/test-support/golden/*.log
 !runs/**/night.log
+!runs/**/night-shift.log
+!runs/**/supervise.log
 .env
 .env.*
 !.env.example
