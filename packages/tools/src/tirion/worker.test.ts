@@ -259,6 +259,50 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
     expect(outcome.sessionId).toBe("sess_a1b2c3d4e5f60718");
   });
 
+  it("sets the session cost cap to maxUsd and maps a cap stop to cost_cap", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "capstop", { maxUsd: 0.066667 }));
+      expect(outcome).toMatchObject({ kind: "cost_cap", costUsd: 0.066, costEstimated: false });
+      expect(outcome.evidence).toContain("cost_cap");
+      expect(calls(s)[0]?.env.TIRION_SESSION_COST_CAP_USD).toBe("0.066667");
+      expect(readEvents(s.runDir).map((e) => e.kind)).toContain("tirion.cost_cap");
+      expect(ctx.budget.status().spentUsd).toBeCloseTo(0.066);
+      expect(isFinalOutcome(outcome)).toBe(true);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("gives a resumed session what is left of its reservation", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
+      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
+      expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
+        "1.000000",
+        "0.700000",
+      ]);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("does not start Tirion again when the reservation is spent", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      await runTirion(ctx, task(s, "cancelcost 500000", { maxUsd: 0.5 }));
+      const again = await runTirion(ctx, task(s, "cancelcost 500000", { maxUsd: 0.5 }));
+      expect(again.kind).toBe("cost_cap");
+      expect(calls(s)).toHaveLength(1);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
   it("another stream schema is misconfigured with a clear message", async () => {
     const { outcome } = await run("schema2");
     expect(outcome).toMatchObject({ kind: "misconfigured", stopNight: true });

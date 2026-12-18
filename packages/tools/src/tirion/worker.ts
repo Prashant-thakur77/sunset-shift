@@ -28,6 +28,7 @@ import {
   tirionSandbox,
 } from "./profile.js";
 import {
+  isCostCapStop,
   parseRefusal,
   TIRION_SCHEMA_VERSION,
   TirionStreamParser,
@@ -35,7 +36,15 @@ import {
 } from "./result.js";
 
 export type WorkerOutcomeKind =
-  "patched" | "failed" | "misconfigured" | "retry" | "cancelled" | "too_large" | "budget_refused";
+  | "patched"
+  | "failed"
+  | "misconfigured"
+  | "retry"
+  | "cancelled"
+  | "too_large"
+  | "budget_refused"
+  /** Tirion stopped at the session cost cap, the run's reservation. */
+  | "cost_cap";
 
 export interface WorkerOutcome {
   kind: WorkerOutcomeKind;
@@ -194,6 +203,7 @@ const OUTCOME_KINDS: readonly WorkerOutcomeKind[] = [
   "failed",
   "misconfigured",
   "too_large",
+  "cost_cap",
   ...NON_FINAL_OUTCOMES,
 ];
 
@@ -438,6 +448,13 @@ async function classify(
       kind: "too_large",
       stopNight: false,
       evidence: "Tirion outlived its own --timeout and was stopped by the supervisor",
+    };
+  }
+  if (isCostCapStop(summary, report.stderr)) {
+    return {
+      kind: "cost_cap",
+      stopNight: false,
+      evidence: `Tirion stopped at the session cost cap of this run (cost_cap). ${stderr}`.trim(),
     };
   }
   if (report.exitCode === null) {
@@ -695,8 +712,42 @@ export async function runTirion(
     journal(ctx.runDir, task.key, "starting", { baseHead, worktree: task.worktree });
 
     for (;;) {
+      // What is left of the reservation: this run's cost so far and what earlier runs of the
+      // resumed session settled are spent. Tirion stops any request that could pass the cap.
+      // An earlier run settled as an estimate (no cost reported) tells nothing about what was spent.
+      const settledEarlier =
+        resumeId === undefined || previous.lastFinished?.costEstimated === true
+          ? 0
+          : (previous.settledMicros.get(resumeId) ?? 0);
+      const spentMicros = micros + Math.max(settledEarlier, sessionMicros);
+      const capUsd = Math.max(0, task.maxUsd - spentMicros / 1_000_000);
+      if (capUsd < 0.000001) {
+        // Nothing is left: starting Tirion would only be refused or overspend.
+        const capped = outcome(
+          {
+            kind: "cost_cap",
+            stopNight: false,
+            evidence: "the reservation is spent; Tirion was not started again (cost_cap)",
+          },
+          { sessionId, retries, resumed, costUsd: spentMicros / 1_000_000, costEstimated: !priced },
+        );
+        journal(ctx.runDir, task.key, "finished", {
+          sessionId,
+          outcome: capped.kind,
+          settledMicros: 0,
+          result: outcomeRecord(capped, env),
+        });
+        emit("cost_cap", {
+          maxUsd: task.maxUsd,
+          spentUsd: spentMicros / 1_000_000,
+          launched: false,
+        });
+        await settleUsd(ctx, runKey, 0, false, sessionId, emit);
+        return finish(capped);
+      }
       const invocation: TirionInvocation = {
         ...base,
+        sessionCostCapUsd: capUsd,
         prompt,
         ...(resumeId === undefined ? {} : { resumeSessionId: resumeId }),
       };
@@ -717,6 +768,9 @@ export async function runTirion(
         worktreeChanged(git, task.worktree, baseHead),
       );
       emit("exited", { exitCode: report.exitCode, status: report.status, outcome: verdict.kind });
+      if (verdict.kind === "cost_cap") {
+        emit("cost_cap", { maxUsd: task.maxUsd, capUsd, launched: true, priced });
+      }
       if (verdict.kind === "retry" && retries < MAX_RETRIES) {
         const waitMs = (ctx.retryBaseMs ?? DEFAULT_RETRY_BASE_MS) * 2 ** retries;
         retries++;

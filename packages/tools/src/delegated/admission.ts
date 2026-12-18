@@ -22,7 +22,12 @@ import {
   redact as redactWith,
   systemProgram,
 } from "@sunset-shift/core";
-import { SUPERVISOR_GRACE_MS, WORKER_ENV_NAMES } from "../tirion/profile.js";
+import {
+  formatCapUsd,
+  SESSION_COST_CAP_ENV,
+  SUPERVISOR_GRACE_MS,
+  WORKER_ENV_NAMES,
+} from "../tirion/profile.js";
 import { TirionStreamParser } from "../tirion/result.js";
 import { type DelegatedContext, emitter, obj, omegaJson, omegaStores } from "./omega-cli.js";
 
@@ -208,14 +213,19 @@ function endAttempt(omegaDir: string, identity: string): void {
   writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
 }
 
-/** Reads the trial's cost from the sessions the CLI saved since `since`; `undefined` when none. */
-async function trialCostUsd(omegaDir: string, since: string): Promise<number | undefined> {
-  const file = join(omegaDir, ".omega", "subagent-sessions.json");
+/**
+ * Reads the trial's cost from the Tirion sessions saved in `file` since `since`; `undefined` when no
+ * session holds a priced stream. The CLI is told this store with `--subagent-session-store`: its
+ * default is relative to its working directory, which is not where the crew reads.
+ */
+export async function trialCostUsd(file: string, since: string): Promise<number | undefined> {
   if (!existsSync(file)) return undefined;
+  const sinceMs = Date.parse(since);
   let micros: number | undefined;
   try {
     for (const session of await new FileSubagentSessionStore(file).list()) {
-      if (session.createdAt < since || session.result === undefined) continue;
+      const createdMs = Date.parse(session.createdAt);
+      if (Number.isNaN(createdMs) || createdMs < sinceMs || session.result === undefined) continue;
       const parser = new TirionStreamParser(() => undefined);
       parser.push(session.result.stdout);
       const cost = parser.finish().cost?.estimatedUsdMicros;
@@ -283,6 +293,8 @@ export async function admitTirion(
     if (name === "HOME" || name === "PATH" || value === undefined || value === "") continue;
     passEnv[name] = value;
   }
+  // The trial may spend what was reserved for it and no more; the host's own value never wins.
+  passEnv[SESSION_COST_CAP_ENV] = formatCapUsd(options.maxUsd);
 
   const reservationKey = `admission:${identity}#${beginAttempt(stores.dir, identity)}`;
   const reservation = await options.budget.reserve(reservationKey, options.scope, options.maxUsd);
@@ -307,6 +319,8 @@ export async function admitTirion(
         "--cwd",
         options.trialWorktree,
         ...Object.keys(passEnv).flatMap((name) => ["--pass-env", name]),
+        "--subagent-session-store",
+        stores.subagentSessions,
         "--adapter-store",
         stores.adapters,
         "--mailbox-store",
@@ -327,17 +341,26 @@ export async function admitTirion(
     );
   } catch (error) {
     const message = redact(error instanceof Error ? error.message : String(error));
-    await options.budget.settle(reservationKey, options.maxUsd, { estimated: true });
+    const partial = await trialCostUsd(stores.subagentSessions, since);
+    const failedCost = partial ?? options.maxUsd;
+    await options.budget.settle(reservationKey, failedCost, { estimated: partial === undefined });
     endAttempt(stores.dir, identity);
-    emit("failed", { message, costUsd: options.maxUsd, costEstimated: true });
+    emit("failed", { message, costUsd: failedCost, costEstimated: partial === undefined });
     throw new AdmissionError(`admission trial failed: ${message}`, []);
   }
 
-  const cost = await trialCostUsd(stores.dir, since);
+  const cost = await trialCostUsd(stores.subagentSessions, since);
   const costUsd = cost ?? options.maxUsd;
   await options.budget.settle(reservationKey, costUsd, { estimated: cost === undefined });
   endAttempt(stores.dir, identity);
-  emit("settled", { costUsd, costEstimated: cost === undefined });
+  emit("settled", {
+    costUsd,
+    costEstimated: cost === undefined,
+    costSource:
+      cost === undefined
+        ? "reservation: no cost could be read from Tirion's session record"
+        : "tirion session record",
+  });
 
   let kit: OmegaCodeWorkerAdapterKitResult;
   try {

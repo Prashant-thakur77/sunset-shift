@@ -687,6 +687,15 @@ export async function migrate(
       });
       journal("tirion_finished", { attempt: number, outcome: outcome.kind });
       emit("tirion_outcome", { outcome: outcome.kind, evidence: redact(outcome.evidence, env) });
+      if (outcome.kind === "cost_cap") {
+        // Not a quiet kind: the plain log names it.
+        emit("tirion_cost_cap", {
+          attempt: number,
+          maxUsd: ctx.maxUsd,
+          costUsd: outcome.costUsd,
+          costEstimated: outcome.costEstimated,
+        });
+      }
 
       const stop = notCounted(outcome);
       if (stop !== undefined) {
@@ -722,18 +731,18 @@ export async function migrate(
       emit("attempt_patch", { patchHash, outcome: outcome.kind });
 
       const repeated = counted.find((c) => c.patchHash === patchHash);
-      if (outcome.kind === "failed" || repeated !== undefined) {
-        const item: AttemptEvidence[] =
-          outcome.kind === "failed"
-            ? [
-                {
-                  attempt: number,
-                  kind: "tirion_failed",
-                  reason: "tirion",
-                  evidence: redact(outcome.evidence, env),
-                },
-              ]
-            : [];
+      const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
+      if (runFailed || repeated !== undefined) {
+        const item: AttemptEvidence[] = runFailed
+          ? [
+              {
+                attempt: number,
+                kind: "tirion_failed",
+                reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
+                evidence: redact(outcome.evidence, env),
+              },
+            ]
+          : [];
         journal("attempt_counted", {
           attempt: number,
           patchHash,
@@ -835,6 +844,8 @@ function notCounted(outcome: WorkerOutcome): Pick<MigratorResult, "state" | "rea
   switch (outcome.kind) {
     case "patched":
     case "failed":
+    // Stopped at its cap: a failed attempt of the module, not the machine's fault.
+    case "cost_cap":
       return undefined;
     case "retry":
     case "cancelled":

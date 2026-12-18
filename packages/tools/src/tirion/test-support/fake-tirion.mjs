@@ -37,7 +37,12 @@ try {
   // no script: the prompt decides
 }
 // Names of every variable, and the values of only those a test needs. None of them is a token.
-const VALUE_NAMES = ["PATH", "TIRION_VORTEX_ORGANIZATION", "JAVA17_HOME"];
+const VALUE_NAMES = [
+  "PATH",
+  "TIRION_VORTEX_ORGANIZATION",
+  "JAVA17_HOME",
+  "TIRION_SESSION_COST_CAP_USD",
+];
 const envNames = Object.keys(process.env);
 const env = {};
 for (const name of VALUE_NAMES) {
@@ -188,6 +193,14 @@ switch (scenario) {
       process.exit(75);
     }
     completed();
+    break;
+  case "capstop":
+    // A guess at how Tirion reports the cap: see docs/deviations.md.
+    header();
+    usage(66000);
+    outcome("cost_cap");
+    process.stderr.write("error: session cost cap reached (limits.session_cost_cap_usd)\n");
+    process.exit(1);
     break;
   case "sigint":
     header();

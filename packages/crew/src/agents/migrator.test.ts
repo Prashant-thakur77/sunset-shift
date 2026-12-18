@@ -427,6 +427,16 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("counts a run stopped at the cost cap as a failed attempt and names it", async () => {
+    const s = await setup(["capstop", "migrate"]);
+    const ctx = context(s);
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 2, environmentRetries: 0 });
+    expect(kinds(s)).toContain("tirion_cost_cap");
+    expect(readFileSync(taskFile(s, 2), "utf8")).toContain("attempt 1: tirion_failed");
+    ctx.worker.budget.close();
+  });
+
   it("returns retry without counting when Tirion asks for one, and parks a misconfigured run", async () => {
     const s = await setup(["sigint"]);
     const ctx = context(s);

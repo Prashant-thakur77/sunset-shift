@@ -209,6 +209,22 @@ export function parseRefusal(stderr: string): TirionRefusal | null {
   return null;
 }
 
+/**
+ * Whether Tirion stopped the run at `limits.session_cost_cap_usd`. No real cap stop is kept as a
+ * fixture, so this is a guess (see docs/deviations.md): the run outcome status or the stderr names
+ * the cap, with `cost_cap`, `cost cap` or the setting's own name.
+ */
+export function isCostCapStop(summary: TirionStreamSummary, stderr: string): boolean {
+  const status = (summary.outcomeStatus ?? "").toLowerCase();
+  if (status.includes("cost_cap") || status.includes("cost cap")) return true;
+  const text = stderr.toLowerCase();
+  return (
+    text.includes("session_cost_cap") ||
+    text.includes("session cost cap") ||
+    text.includes("cost_cap")
+  );
+}
+
 /** Parses a whole `--format jsonl` stream. */
 export function parseTirionStream(text: string): TirionStreamSummary {
   const parser = new TirionStreamParser();

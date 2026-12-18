@@ -20,6 +20,14 @@ export const SUPERVISOR_GRACE_MS = 60_000;
  */
 export const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 
+/** Tirion's per-session spending cap, in dollars; the crew sets it to the run's reservation. */
+export const SESSION_COST_CAP_ENV = "TIRION_SESSION_COST_CAP_USD";
+
+/** The cap as Tirion reads it: dollars, at most 6 decimals (micro-dollars), never rounded up. */
+export function formatCapUsd(usd: number): string {
+  return (Math.floor(usd * 1_000_000) / 1_000_000).toFixed(6);
+}
+
 /** The only host variables the worker sees. The model key stays in Tirion's own credential store. */
 export const WORKER_ENV_NAMES = [
   "HOME",
@@ -29,6 +37,7 @@ export const WORKER_ENV_NAMES = [
   "JAVA8_HOME",
   "JAVA17_HOME",
   "JAVA21_HOME",
+  "TIRION_SESSION_COST_CAP_USD",
   "TIRION_VORTEX_TOKEN",
   "TIRION_VORTEX_CLOUD",
   "TIRION_VORTEX_ORGANIZATION",
@@ -49,6 +58,8 @@ export interface TirionInvocation {
   command?: string;
   /** A hooks document added for this launch only, passed as `--hooks-config`. */
   hooksConfig?: string;
+  /** Dollars Tirion may spend in this run, passed as `TIRION_SESSION_COST_CAP_USD`. */
+  sessionCostCapUsd?: number;
 }
 
 /** The environment handed to the worker: the listed variables that are set, nothing else. */
@@ -107,7 +118,13 @@ export function tirionProfile(invocation: TirionInvocation, source: EnvSource): 
     command: invocation.command ?? "tirion",
     args: tirionArgs(invocation),
     cwd: invocation.worktree,
-    env: workerEnv(source),
+    env: {
+      ...workerEnv(source),
+      // The run's own cap replaces whatever the host has set.
+      ...(invocation.sessionCostCapUsd === undefined
+        ? {}
+        : { [SESSION_COST_CAP_ENV]: formatCapUsd(invocation.sessionCostCapUsd) }),
+    },
     timeoutMs: invocation.timeoutS * 1000 + SUPERVISOR_GRACE_MS,
   });
 }

@@ -81,4 +81,11 @@ describe("tirionProfile", () => {
     expect(profile.cwd).toBe("/w/a b");
     expect(tirionSandbox("/w").mode).toBe("local");
   });
+
+  it("sets the session cost cap from the invocation, over the host's value", () => {
+    const host = { PATH: "/bin", TIRION_SESSION_COST_CAP_USD: "9" };
+    const capped = tirionProfile({ ...base, sessionCostCapUsd: 0.066667999 }, host);
+    expect(capped.env).toEqual({ PATH: "/bin", TIRION_SESSION_COST_CAP_USD: "0.066667" });
+    expect(tirionProfile(base, host).env).toEqual(host);
+  });
 });
