@@ -7,6 +7,10 @@ The first target is Java 8 to Java 17, with packs for Java 21, JUnit 5 and Sprin
 out with a nightly budget. In the morning there is a report of what merged, what was refused and
 why, and what is waiting for a person.
 
+SonarQube Cloud project, with the quality gate on main:
+[Prashant-thakur77_sunset-shift](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift).
+Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
+
 ## How a night works
 
 ```mermaid
@@ -142,7 +146,9 @@ needs Docker. Results go to `results/`, including the measure where Sunset Shift
 Almost all of it was built with the hackathon's own tools:
 
 - **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API
-  (Claude Opus 5.5 and Claude Sonnet 5.5).
+  (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the early tasks and Claude Haiku 5.5 for a few
+  small fixes). Every run, with its Tirion session id, model, result and cost, is listed in
+  `docs/tirion-runs.md`.
 - **SonarQube Cloud** checked every pull request against its quality gate.
 - **Gitar** reviewed every pull request.
 - **Omega** and **Future AGI** are the crew's runtime, memory, traces and evaluations.

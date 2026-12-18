@@ -4,6 +4,10 @@ One entry for each merged pull request: what the checks found, what was done abo
 
 Vortex is not enabled for this SonarQube organization, so there are no Vortex rows. SonarQube runs in CI on every pull request instead.
 
+How the work ran: Tirion worked in up to three separate clones at once, one task and one pull request each. When several runs finished together, their work was committed within seconds of each other, so some commits share a time. Pull request branches were rebased onto main after each merge, so some commits have a committer date hours after their author date. Every one of those commits went through its own pull request, SonarQube analysis and Gitar review, linked in each entry below.
+
+SonarQube's comment on a pull request is edited in place, so it shows only the latest result. Where an entry says the gate failed first, the failure is on the SonarQube check of that earlier commit in the pull request's commit list. For #1 that is commit 2328fb8 (gate failed), then ae5ad21 (gate passed). Each Tirion run, with its session id, is in `docs/tirion-runs.md`.
+
 ## [#1](https://github.com/Prashant-thakur77/sunset-shift/pull/1) Workspace, CI and core package
 
 | Source | Finding | Result |
