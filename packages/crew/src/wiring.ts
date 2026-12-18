@@ -57,6 +57,7 @@ import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
+import { readOverridesText } from "./overrides.js";
 import { type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
 import {
@@ -454,6 +455,23 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       } finally {
         stores.close();
       }
+    },
+    readOverrides: async (repo) => {
+      const [owner, name] = repo.split("/");
+      if (owner === undefined || name === undefined) throw new Error("repo must be owner/name");
+      const base = packFor(repo)?.branch ?? DEFAULT_BASE;
+      const clone = await impl.ensureClone(
+        { name: `${owner}__${name}`, url: `https://github.com/${repo}.git`, refresh: true },
+        {
+          run: git,
+          env,
+          emit: (e: Omit<CrewEvent, "ts" | "epoch" | "agent">) =>
+            event("controller", e.kind, e.data),
+        },
+      );
+      // The base commit of the pull request, as for the module's worktree: never a crew branch.
+      const baseCommit = await impl.resolveCommit(clone, `origin/${base}`, git);
+      return readOverridesText(git, clone, baseCommit);
     },
     moduleInput: async (m) => {
       const [owner, name] = m.repo.split("/");

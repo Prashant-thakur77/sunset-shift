@@ -122,6 +122,8 @@ export interface ModuleInput {
   goal?: string;
   /** The module's outcome of an earlier night, when it was carried over. */
   carried?: ModuleOutcome;
+  /** The repository's `.sunset.yml`, already under the crew's limits (`overrides.ts`). */
+  overrides?: { attempts?: number; approveEverything?: boolean };
 }
 
 export const APPROVAL_ACTION = "merge";
@@ -279,6 +281,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       emit: sink,
     });
   const approvals = deps.approvals ?? storeApprovals();
+  // A repository's `.sunset.yml` can only lower the attempts (the night controller has lowered it).
+  const maxAttempts = Math.min(
+    nightly.maxAttemptsPerModule,
+    input.overrides?.attempts ?? nightly.maxAttemptsPerModule,
+  );
+  const approveEverything = input.overrides?.approveEverything === true;
 
   // Real agents over the contexts, unless a fake was injected.
   const doCharacterize =
@@ -315,7 +323,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         lessons,
         epoch: input.epoch,
         emit: sink,
-        maxAttemptsPerModule: nightly.maxAttemptsPerModule,
+        maxAttemptsPerModule: maxAttempts,
         maxEnvironmentRetries: nightly.maxEnvironmentRetries,
       });
     });
@@ -447,7 +455,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let round = 0;
 
   const stepKey = { pack: input.pack.name, step: "merge", moduleType: input.moduleType };
-  const maxLoops = nightly.maxAttemptsPerModule + nightly.maxEnvironmentRetries + 3;
+  const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
 
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (): Promise<ModuleOutcome> => {
@@ -517,10 +525,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         finish("refused", reason, { refusals, pullRequest: report.prNumber });
       switch (decision.action) {
         case "reprompt": {
-          if (attempts >= nightly.maxAttemptsPerModule) {
-            return refused(
-              `attempt_limit: ${attempts} of ${nightly.maxAttemptsPerModule} attempts made`,
-            );
+          if (attempts >= maxAttempts) {
+            return refused(`attempt_limit: ${attempts} of ${maxAttempts} attempts made`);
           }
           if (manifest === undefined || residue === undefined) {
             return park("cannot send back to the Migrator: the module was not migrated tonight", {
@@ -577,6 +583,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   /** The merge step: autonomy first, unless a person already approved this patch. */
   const mergeStep = async (verdict: Verdict, approved: boolean): Promise<ModuleOutcome> => {
+    if (!approved && approveEverything) {
+      return parkForApproval("merge needs a person (.sunset.yml: approve everything)", verdict);
+    }
     if (!approved) {
       const decision = autonomy.approval(stepKey, input.repo);
       if (decision.needed) {
@@ -591,7 +600,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     retryFrom?: MigratorModule["retryFrom"],
   ): Promise<{ verdict: Verdict } | { end: ModuleOutcome }> => {
     if (manifest === undefined || residue === undefined) missing("the module's manifest");
-    for (let i = 0; i <= nightly.maxEnvironmentRetries + nightly.maxAttemptsPerModule; i++) {
+    for (let i = 0; i <= nightly.maxEnvironmentRetries + maxAttempts; i++) {
       const stop = budgetStop("migrate");
       if (stop !== undefined) return { end: stop };
       step("started", { step: "migrate", run: i });
@@ -607,6 +616,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         frozenTests: input.frozenTests,
         manifest,
         repoTexts: input.repoTexts ?? [],
+        ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
       });
       attempts = result.attempts;
@@ -644,6 +654,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   const run = async (): Promise<ModuleOutcome> => {
     emit("module_started", { pack: input.pack.name, carried: input.carried !== undefined });
+    if (input.overrides !== undefined) {
+      emit("overrides_applied", { attempts: maxAttempts, approveEverything });
+    }
 
     // A module carried over while it waited for a person goes on from that decision.
     const carried = input.carried;

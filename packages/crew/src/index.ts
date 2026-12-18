@@ -11,5 +11,6 @@ export * from "./learning/false-positive.js";
 export * from "./learning/memory.js";
 export * from "./learning/signature.js";
 export * from "./night.js";
+export * from "./overrides.js";
 export * from "./pipeline.js";
 export * from "./recipes/pack.js";

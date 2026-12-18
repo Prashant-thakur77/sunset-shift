@@ -2,7 +2,7 @@
  * YAML with line numbers, using the same parser as `roster.yml`. Packages that validate YAML by
  * hand (recipe packs) use this to name the line of a key in their errors.
  */
-import { isMap, isScalar, isSeq, LineCounter, type Node, parseDocument } from "yaml";
+import { isMap, isScalar, isSeq, LineCounter, type Node, parseDocument, visit } from "yaml";
 
 export interface YamlProblem {
   line: number;
@@ -19,6 +19,48 @@ export interface LocatedYaml {
    * a sequence. The document start (line 1) when nothing of the path exists.
    */
   lineOf(path: readonly (string | number)[]): number;
+}
+
+/** A document the restricted reader refuses, with the 1-based line of the cause. */
+export class YamlRefusal extends Error {
+  readonly line: number;
+
+  constructor(message: string, line: number) {
+    super(message);
+    this.name = "YamlRefusal";
+    this.line = line;
+  }
+}
+
+/**
+ * Reads a small YAML file that may hold plain data only. It refuses, with the line, a file over
+ * `maxBytes`, syntax errors and duplicate keys, aliases, anchors (also the merge key, which needs
+ * an alias) and explicit tags. The parser's own `maxAliasCount: 0` only acts when a document is
+ * turned into a value and does not name a line, so the nodes are checked here (docs/deviations.md, 020).
+ */
+export function parseRestrictedYaml(text: string, maxBytes: number): LocatedYaml {
+  if (Buffer.byteLength(text, "utf8") > maxBytes) {
+    throw new YamlRefusal(`the file is larger than ${maxBytes} bytes`, 1);
+  }
+  const lineCounter = new LineCounter();
+  const doc = parseDocument(text, { lineCounter, prettyErrors: false });
+  const lineAt = (node: unknown): number => {
+    const start = (node as Node | null)?.range?.[0];
+    return start === undefined ? 1 : lineCounter.linePos(start).line;
+  };
+  visit(doc, {
+    Alias: (_key, node) => {
+      throw new YamlRefusal("aliases are not allowed", lineAt(node));
+    },
+    Node: (_key, node) => {
+      if (node.anchor !== undefined) throw new YamlRefusal("anchors are not allowed", lineAt(node));
+      if (node.tag !== undefined) throw new YamlRefusal("tags are not allowed", lineAt(node));
+    },
+  });
+  const located = parseLocatedYaml(text);
+  const first = located.problems[0];
+  if (first !== undefined) throw new YamlRefusal(first.message, first.line);
+  return located;
 }
 
 export function parseLocatedYaml(text: string): LocatedYaml {

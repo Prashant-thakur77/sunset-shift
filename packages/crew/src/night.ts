@@ -60,6 +60,12 @@ import {
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
 import {
+  type EffectiveOverrides,
+  overrideEvents,
+  type ResolvedOverrides,
+  resolveOverrides,
+} from "./overrides.js";
+import {
   type ModuleEnd,
   type ModuleInput,
   type ModuleOutcome,
@@ -106,7 +112,12 @@ export interface NightDeps {
   /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
   clerk: (epoch: string) => Promise<unknown>;
   /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
-  budget?: Pick<Budget, "status"> & Partial<Pick<Budget, "close">>;
+  budget?: Pick<Budget, "status"> & Partial<Pick<Budget, "close" | "limitRepo">>;
+  /**
+   * The text of a repository's `.sunset.yml` at its base commit (see `readOverridesText`); `undefined`
+   * when there is none. Without it no repository has overrides. A failure parks that repository.
+   */
+  readOverrides?: (repo: string) => Promise<string | undefined>;
   openDurable?: typeof openDurable;
   /** The clock; tests pass a fake one. */
   now?: () => Date;
@@ -296,6 +307,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   let carryOverPath: string | undefined;
   let durable: Durable | undefined;
   let ownBudget: Budget | undefined;
+  const overridesByRepo = new Map<string, EffectiveOverrides>();
 
   try {
     try {
@@ -325,10 +337,44 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
               ...options.roster,
               repos: options.roster.repos.filter((r) => options.repos?.includes(r.repo)),
             };
+      const resolvedOverrides: Record<string, ResolvedOverrides> = {};
+      for (const entry of deps.readOverrides === undefined ? [] : roster.repos) {
+        const crew = {
+          attempts: options.nightly.maxAttemptsPerModule,
+          budgetUsd: options.budget.repoUsd,
+          parallel: options.nightly.parallelModules,
+          packs: entry.packs,
+        };
+        let resolved: ResolvedOverrides;
+        try {
+          resolved = resolveOverrides(await deps.readOverrides?.(entry.repo), crew);
+        } catch (error) {
+          const why = `cannot be read: ${describe(error)}`;
+          resolved = {
+            ok: false,
+            key: "(file)",
+            line: 1,
+            reason: `overrides: (file) at line 1: ${why}`,
+          };
+        }
+        for (const event of overrideEvents(resolved, {
+          ts: now().toISOString(),
+          epoch,
+          repo: entry.repo,
+        })) {
+          emit(event);
+        }
+        resolvedOverrides[entry.repo] = resolved;
+        if (resolved.ok) {
+          overridesByRepo.set(entry.repo, resolved.overrides);
+          budget.limitRepo?.(entry.repo, resolved.overrides.budgetUsd);
+        }
+      }
       nightPlan = await plan(
         {
           epoch,
           roster,
+          overrides: resolvedOverrides,
           reports: options.reports,
           budget: budget.status(),
           maxModulesPerNight: options.nightly.maxModulesPerNight,
@@ -492,9 +538,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             try {
               const input = await deps.moduleInput(planned);
               lastBase = input.baseCommit;
+              const own = overridesByRepo.get(planned.repo);
               outcome = await runModule(
                 {
                   ...input,
+                  ...(own === undefined
+                    ? {}
+                    : {
+                        overrides: {
+                          attempts: own.attempts,
+                          approveEverything: own.approveEverything,
+                        },
+                      }),
                   ...(input.carried === undefined && planned.carried !== undefined
                     ? { carried: planned.carried }
                     : {}),

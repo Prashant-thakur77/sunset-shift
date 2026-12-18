@@ -47,6 +47,7 @@ import {
   sunsetPath,
 } from "@sunset-shift/core";
 import type { LessonMemory } from "../learning/memory.js";
+import { isExcluded, type ResolvedOverrides } from "../overrides.js";
 import { type ApprovalPort, approvalKey, type ModuleEnd, type ModuleOutcome } from "../pipeline.js";
 import type { ScoutReport } from "./scout.js";
 
@@ -81,6 +82,12 @@ export interface DispatchInput {
   carryOver?: readonly ModuleOutcome[];
   budget: BudgetStatus;
   maxModulesPerNight: number;
+  /**
+   * The `.sunset.yml` of each repository, by `owner/name` (see `overrides.ts`). An exclusion ends a
+   * module and its dependants `skipped`, `packs` narrows the roster's packs, and an invalid file
+   * parks every module of the repository for the night.
+   */
+  overrides?: Readonly<Record<string, ResolvedOverrides>>;
 }
 
 export interface DispatcherDeps {
@@ -447,7 +454,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
   }
 
   const doneStates = new Map<string, Map<string, ModuleEnd>>();
-  const candidates: { score: RepoScore; modules: PlannedModule[] }[] = [];
+  const candidates: { score: RepoScore; modules: PlannedModule[]; parkReason?: string }[] = [];
   for (const entry of input.roster.repos) {
     const report = input.reports[entry.repo];
     if (report === undefined) {
@@ -457,8 +464,14 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     }
     const skip = new Set(entry.skipModules ?? []);
     const modules: PlannedModule[] = [];
-    // The pack a module runs with is the first of the roster entry (see `realNight`).
-    const pack = entry.packs[0] ?? "";
+    const resolved = input.overrides?.[entry.repo];
+    const own = resolved?.ok === true ? resolved.overrides : undefined;
+    const parkReason = resolved?.ok === false ? resolved.reason : undefined;
+    // The pack a module runs with is the first of the roster entry, or of the repository's narrower list.
+    const packs = own?.packs ?? entry.packs;
+    const pack = packs[0] ?? "";
+    // Excluded modules and those behind them, by module id, with the excluded name.
+    const excludedBy = new Map<string, string>();
     const finished = new Map(
       loadDone(entry.repo, env)
         // An entry of this very epoch is a night in progress: a resume still reads its outcome.
@@ -469,6 +482,21 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     for (const id of report.order) {
       const meta = byId.get(id);
       if (meta === undefined) continue;
+      if (own !== undefined) {
+        const blocker = meta.dependsOn.find((dep) => excludedBy.has(dep));
+        const reason =
+          blocker === undefined
+            ? isExcluded(own.exclude, meta.id, meta.path)
+              ? "excluded by .sunset.yml"
+              : undefined
+            : `depends on excluded ${excludedBy.get(blocker)}`;
+        if (reason !== undefined) {
+          excludedBy.set(id, blocker === undefined ? id : (excludedBy.get(blocker) ?? blocker));
+          result.skipped.push({ repo: entry.repo, module: id, reason });
+          emit("dispatcher.skipped", { reason }, entry.repo, id);
+          continue;
+        }
+      }
       if (skip.has(meta.id) || skip.has(meta.path)) {
         result.skipped.push({ repo: entry.repo, module: id, reason: "skipModules" });
         emit("dispatcher.skipped", { reason: "skipModules" }, entry.repo, id);
@@ -504,7 +532,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
         module: id,
         path: meta.path,
         dependsOn: [...meta.dependsOn].sort(compareCodeUnits),
-        packs: [...entry.packs],
+        packs: [...packs],
         ...(prior === undefined ? {} : { carried: prior }),
       });
     }
@@ -521,7 +549,10 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
       },
       modules.filter((m) => m.carried !== undefined).length,
     );
-    candidates.push({ score, modules });
+    candidates.push({ score, modules, ...(parkReason === undefined ? {} : { parkReason }) });
+    if (parkReason !== undefined) {
+      emit("dispatcher.repo_parked", { reason: parkReason }, entry.repo);
+    }
   }
   candidates.sort((a, b) => compareRepos(a.score, b.score));
 
@@ -551,7 +582,7 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
   });
   const ended = new Map<string, Map<string, ModuleEnd>>();
   const skippedIds = new Set(result.skipped.map((s) => JSON.stringify([s.repo, s.module])));
-  for (const { modules } of candidates) {
+  for (const { modules, parkReason } of candidates) {
     for (const m of modules) {
       const key = JSON.stringify([m.repo, m.module]);
       const map = ended.get(m.repo) ?? new Map<string, ModuleEnd>(doneStates.get(m.repo));
@@ -598,6 +629,11 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
           m.repo,
           m.module,
         );
+        continue;
+      }
+      if (parkReason !== undefined) {
+        // An invalid `.sunset.yml` parks the repository for the night; a fixed file runs it again.
+        carryOn(outcomeOf(m, parkReason, { reason: parkReason }));
         continue;
       }
       if (stopped) {
