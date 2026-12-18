@@ -110,6 +110,26 @@ export function acquireEpochLease(
   }
 }
 
+/**
+ * The holder of an epoch's lease, whether or not it is alive, or `undefined` when there is none (or
+ * no lease file yet). Read only: nothing is created and nothing is taken over.
+ */
+export function readEpochLease(file: string, epoch: string): LeaseHolder | undefined {
+  if (!existsSync(file)) return undefined;
+  const db = new DatabaseSync(file, { readOnly: true, timeout: 10_000 });
+  try {
+    const row = db.prepare("SELECT pid, host FROM leases WHERE epoch = ?").get(epoch) as
+      | LeaseHolder
+      | undefined;
+    return row === undefined ? undefined : { pid: row.pid, host: row.host };
+  } catch {
+    // The table does not exist yet: nobody has taken a lease.
+    return undefined;
+  } finally {
+    db.close();
+  }
+}
+
 /** Gives up this process's lease on an epoch. */
 export function releaseEpochLease(file: string, epoch: string): void {
   const db = openLeases(file);

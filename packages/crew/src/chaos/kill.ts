@@ -14,6 +14,9 @@ import { EPOCH, REPOS } from "../test-support/night.js";
 import { pick, seeded } from "./prng.js";
 import type { ChildConfig } from "./test-support/chaos-child.js";
 
+/** The columns of `results/chaos.csv`, shared by the soak and the night report. */
+export const CSV_HEADER = "n,seed,target,step,moment,recover_s,repeated,lost";
+
 export type KillTarget = "crew" | "agent" | "tirion";
 export const TARGETS: readonly KillTarget[] = ["crew", "agent", "tirion"];
 export type Moment = "before" | "during" | "after";
@@ -38,8 +41,12 @@ export interface KillResult {
   point: string;
   moment: Moment;
   killedAt: string;
+  /** Steps whose effect was recorded before the kill. */
   stepsFinished: number;
+  /** Finished steps the second run did not run again. */
   stepsFromJournal: number;
+  /** Finished steps the second run ran again (finished minus read from the journal). */
+  finishedAgain: number;
   stepResumed: string;
   recoverSeconds: number;
   repeated: number;
@@ -55,18 +62,19 @@ export interface KillPlan {
   moment: Moment;
 }
 
-/** The points a night reaches, in order; `accepted` is the instant the remote holds the write. */
-const POINTS: readonly string[] = [
-  "o/merged:start",
-  "o/merged:before",
-  "o/merged:accepted",
-  "o/merged:recorded",
-  "o/parked:start",
-  "o/refused:start",
-  "o/refused:before",
-  "o/refused:accepted",
-  "o/refused:recorded",
-];
+/** The points a night reaches, by moment; `accepted` is the instant the remote holds the write. */
+const POINTS_BY_MOMENT: Record<Moment, readonly string[]> = {
+  before: [
+    "o/merged:start",
+    "o/merged:before",
+    "o/parked:start",
+    "o/refused:start",
+    "o/refused:before",
+  ],
+  during: ["o/merged:accepted", "o/refused:accepted"],
+  after: ["o/merged:recorded", "o/refused:recorded"],
+};
+const MOMENT_ORDER: readonly Moment[] = ["before", "during", "after"];
 const WRITE_REPOS: readonly string[] = ["o/merged", "o/refused"];
 
 const MOMENTS: Record<string, Moment> = {
@@ -85,12 +93,17 @@ function describePoint(repo: string, point: string): KillPlan {
 /**
  * Picks the kill from the seed alone. The `tirion` target kills the worker in a module that writes.
  * With `writeOnly` (the control run) a crew or agent kill lands in the instant after the remote
- * accepted a write, the only moment where reconcile matters.
+ * accepted a write, the only moment where reconcile matters. Otherwise the moment rotates with the
+ * seed (`seed / 3` modulo 3, as the soak's targets rotate with `seed % 3`), so any nine consecutive
+ * seeds give every target every moment once; the PRNG picks the point inside the moment.
  */
 export function planKill(seed: number, target: KillTarget, writeOnly = false): KillPlan {
   const next = seeded(seed);
   if (target === "tirion") return describePoint(pick(WRITE_REPOS, next), "tirion");
-  const pool = writeOnly ? POINTS.filter((p) => p.endsWith(":accepted")) : POINTS;
+  const moment = writeOnly
+    ? "during"
+    : (MOMENT_ORDER[Math.floor(seed / TARGETS.length) % MOMENT_ORDER.length] ?? "before");
+  const pool = POINTS_BY_MOMENT[moment];
   const [repo = "", point = ""] = pick(pool, next).split(":");
   return describePoint(repo, point);
 }
@@ -209,6 +222,10 @@ function killGroup(child: Child, signalGroup: boolean): void {
 const pointsOf = (lines: readonly string[]): string[] =>
   lines.filter((l) => l.startsWith("point ")).map((l) => l.slice(6));
 
+/** Repositories whose effect the run recorded (it printed their `recorded` point). */
+const recordedRepos = (points: readonly string[]): string[] =>
+  points.filter((p) => p.endsWith(":recorded")).map((p) => p.slice(0, -":recorded".length));
+
 /** Runs one kill test. Throws when the night cannot be run; never returns a half result. */
 export async function runKill(options: KillOptions): Promise<KillResult> {
   const { seed, target } = options;
@@ -255,7 +272,10 @@ export async function runKill(options: KillOptions): Promise<KillResult> {
     }
     await first.closed;
     const killedClock = Date.now();
-    const finished = pointsOf(first.lines).filter((p) => p !== `${plan.repo}:${plan.point}`);
+    const held = `${plan.repo}:${plan.point}`;
+    const printed = pointsOf(first.lines).filter((p) => p !== held);
+    // A step is finished when its effect was recorded; the held point counts when it is that one.
+    const finished = recordedRepos(pointsOf(first.lines));
     event("chaos.killed", { step: plan.step, moment: plan.moment, finished: finished.length });
 
     const second = startChild({
@@ -271,6 +291,9 @@ export async function runKill(options: KillOptions): Promise<KillResult> {
     }
     const result = JSON.parse(last) as { outcomes?: { repo: string; state: string }[] };
     const again = pointsOf(second.lines);
+    // The second run ran a finished step again when it performed that module's write (`before` is
+    // printed only inside the write); a step read from the journal never reaches it.
+    const ranAgain = finished.filter((r) => again.includes(`${r}:before`));
     const ended = new Set(
       (result.outcomes ?? [])
         .filter((o) => ["merged", "refused", "parked", "skipped"].includes(o.state))
@@ -286,8 +309,9 @@ export async function runKill(options: KillOptions): Promise<KillResult> {
       moment: plan.moment,
       killedAt,
       stepsFinished: finished.length,
-      stepsFromJournal: finished.filter((p) => !again.includes(p)).length,
-      stepResumed: again.find((p) => !finished.includes(p)) ?? again[0] ?? "none",
+      stepsFromJournal: finished.length - ranAgain.length,
+      finishedAgain: ranAgain.length,
+      stepResumed: again.find((p) => !printed.includes(p)) ?? again[0] ?? "none",
       recoverSeconds,
       repeated,
       lost,

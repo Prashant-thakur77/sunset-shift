@@ -183,7 +183,7 @@ describe("main night and resume", () => {
   it("records the chaos seed in the first event", async () => {
     await main(
       ["night", "--epoch", EPOCH, "--chaos", "99", "--runs-dir", runs],
-      hooks({ start: async () => finished("no_work") }),
+      hooks({ start: async () => finished("no_work"), chaos: () => undefined }),
     );
     const { readFileSync } = await import("node:fs");
     const first = readFileSync(join(runs, EPOCH, "events.jsonl"), "utf8").split("\n")[0] ?? "";

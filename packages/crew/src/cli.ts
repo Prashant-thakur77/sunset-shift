@@ -6,7 +6,16 @@
  * Exit codes of `night` and `resume`: 0 when the night ended normally (any mix of end states), 3
  * when another process holds the lease, 1 on an error.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -22,8 +31,10 @@ import {
   nightSpentUsd,
   readJsonLines,
   redact,
+  SYSTEM_PROGRAM_PATH,
   sunsetHome,
   sunsetPath,
+  systemProgram,
 } from "@sunset-shift/core";
 import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
@@ -32,6 +43,7 @@ import { realNight, realReports, type WiringOptions } from "./wiring.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
+const SEED = /^\d{1,15}$/;
 
 export const EXIT_OK = 0;
 export const EXIT_ERROR = 1;
@@ -98,6 +110,9 @@ export function parseCommand(argv: readonly string[]): Command {
     if (name === "resume" && values.chaos !== undefined) {
       throw new UsageError("resume takes no --chaos");
     }
+    if (values.chaos !== undefined && !SEED.test(values.chaos)) {
+      throw new UsageError("--chaos needs a non-negative integer seed");
+    }
     const repos = values.repos
       ?.split(",")
       .map((r) => r.trim())
@@ -138,6 +153,99 @@ export interface CliHooks {
     config: CrewConfig,
     runsRoot: string,
   ) => Promise<NightResult>;
+  /** Starts the chaos monkey for `--chaos`; default: a detached `monkey.ts` child. */
+  chaos?: (start: ChaosStart) => void;
+}
+
+export interface ChaosStart {
+  seed: number;
+  epoch: string;
+  runDir: string;
+  repoRoot: string;
+  env: EnvSource;
+}
+
+/** Whether `pid` is a live chaos monkey: alive, and (where `/proc` exists) running `monkey.ts`. */
+export function monkeyAlive(
+  pid: number,
+  probes: {
+    alive?: (pid: number) => void;
+    proc?: (pid: number) => string;
+    ps?: (pid: number) => string;
+  } = {},
+): boolean {
+  try {
+    (probes.alive ?? ((p) => process.kill(p, 0)))(pid);
+  } catch {
+    return false;
+  }
+  try {
+    const read = probes.proc ?? ((p) => readFileSync(`/proc/${p}/cmdline`, "utf8"));
+    return read(pid).includes("monkey.ts");
+  } catch {
+    // No /proc (macOS): ask `ps` for the command line, by absolute path and with the fixed PATH.
+  }
+  try {
+    return (probes.ps ?? psArgs)(pid).includes("monkey.ts");
+  } catch {
+    return false;
+  }
+}
+
+/** `ps` prints one short line for one pid: 5 s and 1 MB are far above that. */
+const PS_TIMEOUT_MS = 5_000;
+const PS_MAX_BUFFER = 1_000_000;
+
+function psArgs(pid: number): string {
+  return execFileSync(systemProgram("ps"), ["-o", "args=", "-p", String(pid)], {
+    encoding: "utf8",
+    timeout: PS_TIMEOUT_MS,
+    maxBuffer: PS_MAX_BUFFER,
+    env: { PATH: SYSTEM_PROGRAM_PATH },
+  });
+}
+
+/**
+ * Starts the chaos monkey as a detached child with its own log (`chaos.log`), once per night: a
+ * restarted crew finds the pid file of the one still running and starts no second. The monkey stops
+ * when the night ends or when the supervisor named by `SUNSET_SUPERVISOR_PID` is gone.
+ */
+export function startMonkey(start: ChaosStart): void {
+  const script = join(start.repoRoot, "packages", "crew", "src", "chaos", "monkey.ts");
+  if (!existsSync(script)) throw new Error("the chaos monkey is not installed (monkey.ts)");
+  mkdirSync(start.runDir, { recursive: true });
+  const pidFile = join(start.runDir, "chaos.pid");
+  if (existsSync(pidFile)) {
+    const known = Number(readFileSync(pidFile, "utf8").trim());
+    if (Number.isInteger(known) && known > 0 && monkeyAlive(known)) return;
+  }
+  const supervisor = Number(start.env.SUNSET_SUPERVISOR_PID ?? "");
+  const log = openSync(join(start.runDir, "chaos.log"), "a");
+  try {
+    const env: Record<string, string> = {};
+    for (const [name, value] of Object.entries(start.env))
+      if (value !== undefined) env[name] = value;
+    const child = spawn(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        script,
+        JSON.stringify({
+          seed: start.seed,
+          epoch: start.epoch,
+          runDir: start.runDir,
+          ...(Number.isInteger(supervisor) && supervisor > 0 ? { parentPid: supervisor } : {}),
+        }),
+      ],
+      { cwd: start.repoRoot, env, detached: true, stdio: ["ignore", log, log] },
+    );
+    child.unref();
+    if (child.pid === undefined) throw new Error("the chaos monkey did not start");
+    writeFileSync(pidFile, `${child.pid}\n`);
+  } finally {
+    closeSync(log);
+  }
 }
 
 const stdio: CliIo = {
@@ -222,18 +330,44 @@ async function night(
   const config = await (hooks.loadConfig ?? loadConfig)(join(repoRoot, "config"), env);
   const runsRoot = runsRootOf(command, repoRoot, env);
   if (command.chaos !== undefined) {
-    // Recorded first. Task 023 adds the faults; until then the seed changes nothing.
+    // Recorded first; then the chaos monkey (a separate process) starts its seeded kill schedule.
+    const runDir = join(runsRoot, command.epoch);
     appendEvent(
-      join(runsRoot, command.epoch),
+      runDir,
       {
         ts: new Date().toISOString(),
         epoch: command.epoch,
         agent: "controller",
         kind: "controller.chaos_seed",
-        data: { seed: command.chaos, faults: "none: task 023 adds them" },
+        data: {
+          seed: command.chaos,
+          faults: "seeded SIGKILLs by the chaos monkey, see chaos.jsonl",
+        },
       },
       env,
     );
+    try {
+      (hooks.chaos ?? startMonkey)({
+        seed: Number(command.chaos),
+        epoch: command.epoch,
+        runDir,
+        repoRoot,
+        env,
+      });
+    } catch (error) {
+      appendEvent(
+        runDir,
+        {
+          ts: new Date().toISOString(),
+          epoch: command.epoch,
+          agent: "controller",
+          kind: "chaos.monkey_failed",
+          data: { message: error instanceof Error ? error.message : "failed" },
+        },
+        env,
+      );
+      throw error;
+    }
   }
   const result = await (hooks.start ?? ((c, cfg, root) => startReal(c, cfg, root, env, repoRoot)))(
     command,
