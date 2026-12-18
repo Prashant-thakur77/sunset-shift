@@ -388,3 +388,23 @@ found two more problems, fixed on the same branch:
 | --- | --- |
 | The Test Keeper's Tirion run reserved $0.07 and spent $0.72, so the night ended at $0.94 against a $0.80 cap | Each Tirion run now gets `TIRION_SESSION_COST_CAP_USD` set to its reservation |
 | The Characterizer's Java reader rejected a valid JUnit 4 file in `contargo-types` | Fixed in the parser, with a fixture of our own |
+
+## [#35](https://github.com/Prashant-thakur77/sunset-shift/pull/35) What the first fleet night showed: offline builds, hard per-run caps and the fleet roster
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Smoke night | Tirion could not build: no network, and Maven writes into its repository even offline | Fixed. Tirion builds with a repository inside its worktree and the crew's repository as a read-only tail (`-Dmaven.repo.local.tail`), measured to work inside the sandbox; the crew downloads new dependencies itself |
+| Smoke night | A run stopped by a sandbox permission prompt was parked as a repeated patch | Fixed. It is an environment retry |
+| Smoke night | Parent POMs were parked for missing coverage; the Scout's packaging never reached the pipeline | Fixed |
+| Smoke night | The night process stayed alive after the night ended | Fixed. Measured: the next smoke run exited on its own with code 0 |
+| Smoke night | A Tirion run spent $0.72 against a $0.07 reservation | Fixed. Each run gets `TIRION_SESSION_COST_CAP_USD`; a real cap stop was measured and matches what the crew detects |
+| Smoke night | The Java reader took `toString` for a closing bracket | Fixed |
+| Gitar, bug | A cap-stop text on a successful run would have dropped its patch | Fixed. Only failed runs count as cap stops |
+| Gitar, bug | A resumed run could spend its whole reservation again after an estimated settlement | Fixed. An estimate counts as fully spent |
+| Gitar, bug | A cap stop before launch settled nothing that the call had already spent | Fixed |
+| Gitar, edge case | A failed write of `info/exclude` decided whether a worktree was healthy | Fixed. It is its own event |
+| Gitar, quality | A constant split a function from its doc comment | Fixed |
+| SonarQube | Gate passed, 91.1% coverage on new code | |
+| Gitar | Approved, 5 of 5 findings closed | |
+
+Tirion: 4 runs in 4 sessions, 12.09M input and 105K output tokens, $2.74 (the review fixes ran on Claude Haiku 5.5 for $0.03).
