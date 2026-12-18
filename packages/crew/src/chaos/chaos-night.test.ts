@@ -29,6 +29,8 @@ it(
       SUNSET_CHAOS_EVERY_S: "3",
       SUNSET_CHAOS_MAX_KILLS: "2",
       CHAOS_NIGHT_STEP_MS: "500",
+      // Test-only: the fixture night waits at its first kill point until the monkey has killed it.
+      CHAOS_NIGHT_HOLD_UNTIL_KILL: "1",
     };
     // A seed whose first kill hits the crew, not a Tirion worker (a fixture night has none).
     let seed = 1;
