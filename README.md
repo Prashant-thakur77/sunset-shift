@@ -56,7 +56,8 @@ The first merge into a repository, and any change the crew has not yet earned th
 alone, also waits for a yes from a person in chat.
 
 Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
-five checks decide a merge, not six. See `docs/deviations.md`.
+five checks decide a merge, not six. The organisers confirmed on 17 December 2026 that Night Shift
+does not need Vortex; SonarQube Cloud runs on every pull request instead. See `docs/deviations.md`.
 
 ## Built to survive a kill
 

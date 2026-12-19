@@ -15,7 +15,8 @@
       "**/*.mjs",
       "**/*.cjs",
       "**/*.json",
-      "!vendor-docs"
+      "!vendor-docs",
+      "!runs"
     ]
   },
   "formatter": {
