@@ -30,12 +30,14 @@ import {
   type CharacterizeResult,
   type CharacterizerContext,
   characterize,
+  codeLineCount,
   coverageRatio,
   firstErrorLine,
   isBuildOutput,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
+  productionClasses,
   reactorRoots,
   storeManifest,
   testTreeOf,
@@ -116,6 +118,85 @@ function captured(result: CharacterizeResult) {
     throw new Error(`expected captured, got ${JSON.stringify(result)}`);
   return result;
 }
+
+describe("production classes when no test ran", () => {
+  it("lists the module's classes, most code lines first, qualified by package", async () => {
+    const root = await scratch("classes");
+    const dir = join(root, "src", "main", "java", "com", "acme");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, "Small.java"),
+      "package com.acme;\n\npublic class Small {\n  int a;\n}\n",
+    );
+    await writeFile(
+      join(dir, "Big.java"),
+      "package com.acme;\n// header\n/* block\n still block */\npublic class Big {\n\n  int a;\n  int b;\n  int c;\n}\n",
+    );
+    expect(await productionClasses(root)).toEqual([
+      { name: "com.acme.Big", missed: 6 },
+      { name: "com.acme.Small", missed: 4 },
+    ]);
+  });
+
+  it("breaks ties by name, skips package-info, and keeps the default package unqualified", async () => {
+    const root = await scratch("ties");
+    const base = join(root, "src", "main", "java");
+    await mkdir(join(base, "p"), { recursive: true });
+    await writeFile(join(base, "Zed.java"), "class Zed {}\n");
+    await writeFile(join(base, "Alpha.java"), "class Alpha {}\n");
+    await writeFile(join(base, "p", "package-info.java"), "package p;\n");
+    expect(await productionClasses(root)).toEqual([
+      { name: "Alpha", missed: 1 },
+      { name: "Zed", missed: 1 },
+    ]);
+  });
+
+  it("caps the list at 50 classes", async () => {
+    const root = await scratch("cap");
+    const base = join(root, "src", "main", "java");
+    await mkdir(base, { recursive: true });
+    for (let i = 0; i < 51; i++)
+      await writeFile(join(base, `C${String(i).padStart(2, "0")}.java`), "class C {}\n");
+    const classes = await productionClasses(root);
+    expect(classes).toHaveLength(50);
+    expect(classes[0]?.name).toBe("C00");
+  });
+
+  it("gives an empty list without src/main/java, and fails on a src/main/java that is a file", async () => {
+    const root = await scratch("none");
+    expect(await productionClasses(root)).toEqual([]);
+    await mkdir(join(root, "src", "main"), { recursive: true });
+    await writeFile(join(root, "src", "main", "java"), "x");
+    await expect(productionClasses(root)).rejects.toThrow();
+  });
+
+  it("counts code lines, not blank, line-comment or block-comment lines", () => {
+    expect(codeLineCount("int a;\n\n// c\n/* x */ int b;\n/*\n int c;\n*/\nint d;")).toBe(2);
+  });
+
+  it("gives the test-keeper prompt the module's classes when no test ran", async () => {
+    const k = await keeper();
+    k.s.ctx.runner = async () => ({
+      exitCode: 0,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      results: {},
+      outputTail: "",
+    });
+    const dir = join(k.origin.dir, "src", "main", "java", "com", "acme");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "Big.java"), "package com.acme;\nclass Big {\n int a;\n int b;\n}\n");
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
+    expect(k.tasks[0]?.prompt).toContain(JSON.stringify(["com.acme.Big", "A"]));
+    const started = k.s.events.find((e) => e.kind === "test_keeper_started");
+    expect(started?.data?.uncovered).toBe(2);
+  });
+});
 
 describe("coverage parsing", () => {
   it("reads the line counter and lists classes with missed lines", () => {

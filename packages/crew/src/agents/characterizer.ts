@@ -16,7 +16,7 @@
  * injected {@link PullRequestGateway}, inside `effect()` keyed by the branch.
  */
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   asArray,
@@ -342,6 +342,77 @@ async function fileExists(path: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * Lines that are neither blank nor a comment line: the size proxy of a class with no coverage data.
+ * A line that opens a block comment and holds code after its `*\/` is counted as a comment.
+ */
+export function codeLineCount(source: string): number {
+  let inBlock = false;
+  let count = 0;
+  for (const raw of source.split("\n")) {
+    const line = raw.trim();
+    if (inBlock) {
+      if (line.includes("*/")) inBlock = false;
+      continue;
+    }
+    if (line === "" || line.startsWith("//")) continue;
+    if (line.startsWith("/*")) {
+      if (!line.includes("*/")) inBlock = true;
+      continue;
+    }
+    count++;
+  }
+  return count;
+}
+
+/** The package named by the first `package x.y;` line of a Java source, or `""` for the default package. */
+function packageOf(source: string): string {
+  for (const raw of source.split("\n")) {
+    const line = raw.trim();
+    if (line.startsWith("package ") && line.endsWith(";"))
+      return line.slice("package ".length, -1).trim();
+  }
+  return "";
+}
+
+/** Every `.java` file below `dir`, found without following symbolic links. */
+async function javaSources(dir: string): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await javaSources(path)));
+    else if (entry.isFile() && entry.name.endsWith(".java")) found.push(path);
+  }
+  return found;
+}
+
+/**
+ * The production classes of a module, read from `<dir>/src/main/java` without a build. Each file
+ * names one top-level class (its file name, qualified by its package), and `missed` is its count of
+ * code lines ({@link codeLineCount}), a proxy for the lines a test could cover. Sorted like the
+ * JaCoCo list: most lines first, then by name, capped at {@link MAX_UNCOVERED_CLASSES}. A module with
+ * no `src/main/java` has none.
+ */
+export async function productionClasses(dir: string): Promise<CoverageReport["uncovered"]> {
+  let files: string[];
+  try {
+    files = await javaSources(join(dir, "src", "main", "java"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const classes: CoverageReport["uncovered"] = [];
+  for (const file of files.sort(compareCodeUnits)) {
+    const name = basename(file, ".java");
+    if (name === "package-info" || name === "module-info") continue;
+    const source = await readFile(file, "utf8");
+    const pkg = packageOf(source);
+    classes.push({ name: pkg === "" ? name : `${pkg}.${name}`, missed: codeLineCount(source) });
+  }
+  classes.sort((a, b) => b.missed - a.missed || compareCodeUnits(a.name, b.name));
+  return classes.slice(0, MAX_UNCOVERED_CLASSES);
 }
 
 /** The file of this epoch first, then those of other epochs, newest name last-resort order. */
@@ -818,8 +889,13 @@ class Run {
         (error as NodeJS.ErrnoException).code === "ENOENT" &&
         !(await fileExists(join(dir, "target", "jacoco.exec")))
       ) {
-        emit("coverage_zero", { reason: "no test ran in the module" });
-        return { ok: true, value: { covered: 0, missed: 0, uncovered: [], noTestRan: true } };
+        // No report, so the Test Keeper needs the module's own classes to aim at.
+        const uncovered = await productionClasses(dir);
+        emit("coverage_zero", {
+          reason: "no test ran in the module",
+          classes: uncovered.length,
+        });
+        return { ok: true, value: { covered: 0, missed: 0, uncovered, noTestRan: true } };
       }
       emit("coverage_unavailable", { reason });
       return stop("coverage_unavailable", reason);
