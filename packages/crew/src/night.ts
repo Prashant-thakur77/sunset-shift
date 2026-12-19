@@ -25,6 +25,7 @@ import {
   type BudgetStatus,
   budgetDir,
   type CrewEvent,
+  clockTime,
   compareCodeUnits,
   countEffects,
   type Durable,
@@ -76,6 +77,29 @@ import {
   runModule,
 } from "./pipeline.js";
 import { fileHandoffJournal } from "./roles.js";
+
+/**
+ * Budget pacing (task 032): the share of the night's cap that may be committed at `nowMs`, plus the
+ * per-repository cap as headroom, and the time at which the allowance covers `committedUsd`
+ * (spent plus reserved). Pure: it needs the ledger's numbers and the clock, nothing stored.
+ */
+export function paceAllowance(input: {
+  nowMs: number;
+  windowStartMs: number;
+  windowEndMs: number;
+  capUsd: number;
+  headroomUsd: number;
+  committedUsd: number;
+}): { allowedUsd: number; blocked: boolean; resumeAtMs: number } {
+  const span = input.windowEndMs - input.windowStartMs;
+  const f = span <= 0 ? 1 : Math.min(1, Math.max(0, (input.nowMs - input.windowStartMs) / span));
+  const allowedUsd = input.capUsd * f + input.headroomUsd;
+  const blocked = !(input.committedUsd < allowedUsd);
+  // Solve capUsd * f + headroom = committed for f; past the window end the night is over anyway.
+  const needed = input.capUsd > 0 ? (input.committedUsd - input.headroomUsd) / input.capUsd : 1;
+  const resumeAtMs = input.windowStartMs + Math.min(1, Math.max(0, needed)) * Math.max(0, span);
+  return { allowedUsd, blocked, resumeAtMs: Math.max(resumeAtMs, input.nowMs) };
+}
 
 export const HEARTBEAT_INTERVAL_MS = 60_000;
 /** Time between looks at the budget, the clock and the run store. */
@@ -782,6 +806,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       return end;
     };
 
+    // Pacing holds. A restart reads the run's own events: a `budget_paced` with no `budget_unpaced`
+    // after it is the same hold, so it gets no second event (it is computed again, not stored).
+    const pacing = options.nightly.paceBudget === true;
+    const windowStartMs =
+      options.compressed === true ? now().getTime() : nightStart(epoch, options.nightly).getTime();
+    let pacedActive = false;
+    if (pacing) {
+      const last = readEvents(dir)
+        .filter((e) => e.kind === "budget_paced" || e.kind === "budget_unpaced")
+        .at(-1);
+      pacedActive = last?.kind === "budget_paced";
+    }
     let runsByKey = new Map<string, DurableRunRecord>();
     // Set after a round with nothing running and nothing to do but wait: a dependency cycle. The next
     // round parks what is left through the gate, which says `dependency <name> waiting`.
@@ -842,6 +878,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       if (now().getTime() >= windowEnd.getTime()) return finalize("window_end");
       const soft = status.level === "soft_stop";
 
+      const pace = pacing
+        ? paceAllowance({
+            nowMs: now().getTime(),
+            windowStartMs,
+            windowEndMs: windowEnd.getTime(),
+            capUsd: status.capUsd,
+            headroomUsd: options.budget.repoUsd,
+            committedUsd: status.spentUsd + status.reservedUsd,
+          })
+        : undefined;
+      let held = false;
       let acted = false;
       let waiting = false;
       const forceGate = idleRound;
@@ -868,7 +915,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           continue;
         }
         if (soft || inflight >= parallel) continue;
+        if (pace?.blocked === true) {
+          held = true;
+          continue;
+        }
         const created = await submit(m, 1);
+        if (pacedActive) {
+          pacedActive = false;
+          log("budget_unpaced", { spentUsd: status.spentUsd, allowedUsd: pace?.allowedUsd ?? 0 });
+        }
         log(
           created === undefined ? "controller.already_submitted" : "controller.submitted",
           {},
@@ -881,7 +936,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
 
       const unended = modules.filter((m) => !ended.has(keyOf(m)));
       if (unended.length === 0) return finalize("no_work");
-      if (inflight === 0 && !acted) {
+      if (held && pace !== undefined && !pacedActive) {
+        pacedActive = true;
+        const resumeAt = new Date(pace.resumeAtMs);
+        log("budget_paced", {
+          spentUsd: status.spentUsd,
+          allowedUsd: pace.allowedUsd,
+          resumeAt: resumeAt.toISOString(),
+          resumeClock: clockTime(resumeAt.toISOString(), options.nightly.timezone),
+        });
+      }
+      if (inflight === 0 && !acted && !held) {
         if (soft) return finalize("soft_stop");
         if (!waiting) return finalize("no_work");
         idleRound = true;

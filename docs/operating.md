@@ -20,6 +20,13 @@ The night window, the module limits and the autonomy rule are in `config/nightly
 the window is 22:00 to 05:00 UTC, with at most 20 modules a night, 3 attempts per module and one
 module at a time. The first merge into each repository waits for a person.
 
+`paceBudget` (boolean, absent means false; true in `config/nightly.json`) spreads the nightly cap over
+the night window. A new module starts only while spent plus reserved is below the cap times the share
+of the window gone by, plus the per-repository cap. The 80% soft stop and the hard cap still win. While
+the crew holds work back it keeps polling, emits `budget_paced` once per hold (and `budget_unpaced`
+when work starts again), and the night still ends at no work or the window end. The morning report
+says how long pacing held the night.
+
 ## Starting it every evening
 
 `scripts/supervise.sh <epoch>` runs the night and starts it again with the same epoch if it exits

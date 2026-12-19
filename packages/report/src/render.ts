@@ -272,6 +272,14 @@ function chatCost(facts: NightFacts): string {
   return `Spent ${usd(spentUsd.value)}${capUsd.value === null ? "" : ` of ${usd(capUsd.value)}`}.`;
 }
 
+function durationText(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
 function costLines(facts: NightFacts): string[] {
   const { previousUsd, previousEpoch } = facts.cost;
   const per =
@@ -282,8 +290,13 @@ function costLines(facts: NightFacts): string[] {
     previousUsd.value === null || previousEpoch.value === null
       ? "There is no earlier night to compare with."
       : `The night before (${previousEpoch.value}) spent ${usd(previousUsd.value)}.`;
+  const paced =
+    facts.pacedMs.value > 0
+      ? [`Budget pacing held the night for ${durationText(facts.pacedMs.value)}.`]
+      : [];
   return [
     `${costLine(facts)} ${per}`,
+    ...paced,
     before,
     facts.tokens.value === null
       ? "Tokens used: not recorded."

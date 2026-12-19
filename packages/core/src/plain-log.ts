@@ -126,6 +126,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `another process holds the night (pid ${num(event.data, "pid") ?? "unknown"})`,
   }),
+  budget_paced: (event) => {
+    const data = event.data;
+    const spent = num(data, "spentUsd");
+    const allowed = num(data, "allowedUsd");
+    const resume = str(data, "resumeAt");
+    // The controller adds `resumeClock`, the time in the night's zone; without it the time is UTC.
+    const at =
+      str(data, "resumeClock") ?? (resume === undefined ? undefined : clockTime(resume, "UTC"));
+    const when = at === undefined ? "" : `; next module at ${at}`;
+    return {
+      agent: "controller",
+      message: `pacing: ${spent === undefined ? "?" : usd(spent)} spent, ${allowed === undefined ? "?" : usd(allowed)} allowed by now${when}`,
+    };
+  },
+  budget_unpaced: () => ({ agent: "controller", message: "pacing: work resumes" }),
   "controller.module_stopped": (event) => say("controller", event, "stopped, carried over"),
   "chaos.plan": (event) => {
     const data = event.data;
