@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { moduleSlug, sunsetPath } from "@sunset-shift/core";
@@ -84,7 +84,7 @@ describe("clone and worktree", () => {
     );
   });
 
-  it("excludes .sunset-m2 from git in a new and in a reused worktree", async () => {
+  it("excludes .sunset-m2 and .sunset-tmp from git in a new and in a reused worktree", async () => {
     const clone = clonePath("demo", env);
     const request = {
       repo: "demo",
@@ -96,6 +96,9 @@ describe("clone and worktree", () => {
     const made = await prepareWorktree(clone, request, options);
     await mkdir(join(made.path, ".sunset-m2", "org"), { recursive: true });
     await writeFile(join(made.path, ".sunset-m2", "org", "x.jar"), "jar");
+    // The scratch folder exists, empty, when the worktree is prepared; a file in it is not seen by git.
+    expect(await readdir(join(made.path, ".sunset-tmp"))).toEqual([]);
+    await writeFile(join(made.path, ".sunset-tmp", "scratch.txt"), "tmp");
     const status = await real({
       args: ["status", "--porcelain", "--untracked-files=all"],
       cwd: made.path,

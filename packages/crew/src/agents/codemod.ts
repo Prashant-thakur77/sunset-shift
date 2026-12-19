@@ -37,6 +37,7 @@ import {
   type EnvSource,
   MAVEN_LOCAL_DIR,
   redact,
+  SCRATCH_DIR,
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
@@ -160,7 +161,7 @@ export const MAX_TEXT = 500;
 /** Each residue list is cut to this many entries. */
 export const MAX_ITEMS = 50;
 
-const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR]);
+const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR, SCRATCH_DIR]);
 
 const isTestPath = (path: string): boolean =>
   path.startsWith("src/test/") || path.includes("/src/test/");
@@ -460,8 +461,45 @@ export async function moduleJavaLevel(dir: string): Promise<number | undefined> 
 }
 
 /** Marker lines of a Maven run that is no success even with exit code 0: a plugin that could not resolve something. */
-function resolutionProblem(output: string): boolean {
-  return CONFLICTS.some((c) => c.kind === "unresolved" && output.includes(c.marker));
+export function resolutionProblem(
+  output: string,
+  reactorIds: ReadonlySet<string> = new Set(),
+): boolean {
+  const markers = CONFLICTS.filter((c) => c.kind === "unresolved").map((c) => c.marker);
+  return output.split("\n").some((line) => {
+    if (!markers.some((m) => line.includes(m))) return false;
+    // A module of the reactor itself is no missing artifact: offline, the plugin warns about its
+    // siblings and still works. The line is excused only when it names no other coordinate.
+    let rest = line;
+    let namesReactor = false;
+    for (const id of reactorIds) {
+      // Whole coordinates only: no coordinate character before the id, and a `:` right after it.
+      const whole = new RegExp(`(?<![\\w.-])${escapeRegExp(id)}(?=:)`, "g");
+      const next = rest.replace(whole, " ");
+      if (next !== rest) {
+        namesReactor = true;
+        rest = next;
+      }
+    }
+    return !(namesReactor && !FOREIGN_COORDINATE.test(rest));
+  });
+}
+
+/** Escapes every regular-expression metacharacter of a literal string. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** `group.id:artifact`, a group with at least one dot; the parts cannot overlap, so no backtracking blow-up. */
+const FOREIGN_COORDINATE = /[A-Za-z][\w-]*(?:\.[\w-]+)+:[\w-]+/;
+
+/** The `groupId:artifactId` of every module of the reactor under `dir`; empty when the POMs cannot be read. */
+async function reactorModuleIds(dir: string): Promise<Set<string>> {
+  try {
+    return new Set((await readReactor(dir)).modules.map((m) => m.id));
+  } catch {
+    return new Set();
+  }
 }
 
 export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise<CodemodResult> {
@@ -565,7 +603,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         });
         if (run.timedOut) failure = `timed out after ${maven.timeoutMs} ms`;
         else if (run.exitCode !== 0) failure = `exited with ${String(run.exitCode)}`;
-        else if (resolutionProblem(run.outputTail))
+        else if (resolutionProblem(run.outputTail, await reactorModuleIds(input.dir)))
           failure = "the plugin reported a resolution problem";
       } catch (error) {
         failure = errorText(error);

@@ -1,7 +1,13 @@
 import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
-import { type CrewEvent, MAVEN_LOCAL_DIR, sunsetPath, type Verdict } from "@sunset-shift/core";
+import {
+  type CrewEvent,
+  MAVEN_LOCAL_DIR,
+  SCRATCH_DIR,
+  sunsetPath,
+  type Verdict,
+} from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { loadPack } from "../recipes/pack.js";
 import {
@@ -17,6 +23,7 @@ import {
   parseFailingTests,
   patchHashOf,
   residueIsEmpty,
+  resolutionProblem,
   snapshotTree,
   stepArgs,
 } from "./codemod.js";
@@ -298,6 +305,42 @@ describe("codemod", () => {
     expect(result.reason).toContain("resolution problem");
     expect(result.reason).toContain("Failed to download jakarta.xml.bind-api");
     expect(kinds(events)).toContain("codemod_step_failed");
+  });
+
+  describe("resolutionProblem", () => {
+    const SIBLING = "org.yanshen.springframework:spring-boot-hashids";
+    const output = (artifact: string) =>
+      [
+        "[INFO] Running recipe(s)...",
+        `[WARNING] Failed to download ${artifact}. Attempted URIs:`,
+        "  - file:///home/u/m2/",
+        "[WARNING] Changes have been made to spring-boot-hashids/pom.xml by:",
+        "[INFO] BUILD SUCCESS",
+      ].join("\n");
+    const ids = new Set([SIBLING]);
+
+    it("passes a warning about a module of the reactor itself", () => {
+      expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`), ids)).toBe(false);
+    });
+
+    it("still fails for another artifact, alone or beside a sibling", () => {
+      expect(resolutionProblem(output("org.mockito:mockito-core:5.17.0"), ids)).toBe(true);
+      expect(
+        resolutionProblem(output(`${SIBLING}:1.0 and org.mockito:mockito-core:5.17.0`), ids),
+      ).toBe(true);
+      expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`))).toBe(true);
+    });
+
+    it("does not excuse a foreign coordinate that merely contains a reactor id", () => {
+      const core = new Set(["com.acme:core"]);
+      expect(resolutionProblem(output("com.acme:core-extra:1.0 and com.acme:core:1.0"), core)).toBe(
+        true,
+      );
+      expect(resolutionProblem(output("evil.com.acme:core:1.0 and com.acme:core:1.0"), core)).toBe(
+        true,
+      );
+      expect(resolutionProblem(output("com.acme:core:1.0"), core)).toBe(false);
+    });
   });
 
   it("shows the redacted end of Maven's output when a step fails", async () => {
@@ -630,6 +673,17 @@ describe("residue parsers", () => {
     const before = await snapshotTree(dir);
     await mkdir(join(dir, MAVEN_LOCAL_DIR, "org"), { recursive: true });
     await writeFile(join(dir, MAVEN_LOCAL_DIR, "org", "x.jar"), "jar");
+    const after = await snapshotTree(dir);
+    const changed = diffSnapshots(before, after);
+    expect(changed).toEqual([]);
+    expect(patchHashOf(changed, after)).toBe(patchHashOf([], before));
+  });
+
+  it("a file under .sunset-tmp does not change the patch hash", async () => {
+    const dir = await moduleDir();
+    const before = await snapshotTree(dir);
+    await mkdir(join(dir, SCRATCH_DIR), { recursive: true });
+    await writeFile(join(dir, SCRATCH_DIR, "scratch.txt"), "tmp");
     const after = await snapshotTree(dir);
     const changed = diffSnapshots(before, after);
     expect(changed).toEqual([]);

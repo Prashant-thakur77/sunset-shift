@@ -90,6 +90,12 @@ export interface TirionTask {
   configSet?: string;
   /** A hooks document for this launch (`--hooks-config`), such as the frozen-path guard. */
   hooksConfig?: string;
+  /**
+   * Continue this earlier Tirion session with `prompt` as the next message, in a run of its own
+   * (own key, own reservation). `spentUsd` is what the session has cost so far under other keys.
+   * Ignored when this key already has a journal: a restart resumes from the journal.
+   */
+  resumeSession?: { id: string; spentUsd: number };
 }
 
 /** Runs git in a worktree. */
@@ -307,6 +313,10 @@ export function journalState(runDir: string, key: string): JournalState {
       state.outcome = null;
       if (typeof record.baseHead === "string" && state.baseHead === null) {
         state.baseHead = record.baseHead;
+      }
+      if (typeof record.priorSessionId === "string" && typeof record.priorMicros === "number") {
+        const earlier = state.settledMicros.get(record.priorSessionId) ?? 0;
+        state.settledMicros.set(record.priorSessionId, earlier + record.priorMicros);
       }
     }
     if (record.state === "session" && typeof record.sessionId === "string") {
@@ -704,6 +714,15 @@ export async function runTirion(
       launched = true;
       prompt = RESUME_PROMPT;
       emit("resuming", { sessionId: resumeId, after: previous.outcome?.kind ?? "crash" });
+    } else if (task.resumeSession !== undefined) {
+      // A continuation of a session another key started: the task's prompt is the next message.
+      resumeId = task.resumeSession.id;
+      sessionId = resumeId;
+      resumed = true;
+      launched = true;
+      previous.settledMicros.set(resumeId, Math.round(task.resumeSession.spentUsd * 1_000_000));
+      journal(ctx.runDir, task.key, "session", { sessionId: resumeId });
+      emit("resuming", { sessionId: resumeId, after: "continuation" });
     } else if (previous.started) {
       // Killed before Tirion named its session: whatever it wrote is unknown; start clean.
       try {
@@ -718,7 +737,16 @@ export async function runTirion(
       emit("worktree_cleaned", { reason: "a previous run ended before reporting its session" });
     }
     const baseHead = previous.baseHead ?? (await git(task.worktree, ["rev-parse", "HEAD"])).trim();
-    journal(ctx.runDir, task.key, "starting", { baseHead, worktree: task.worktree });
+    journal(ctx.runDir, task.key, "starting", {
+      baseHead,
+      worktree: task.worktree,
+      ...(task.resumeSession !== undefined && !previous.started
+        ? {
+            priorSessionId: task.resumeSession.id,
+            priorMicros: Math.round(task.resumeSession.spentUsd * 1_000_000),
+          }
+        : {}),
+    });
 
     for (;;) {
       // What is left of the reservation: this run's cost so far and what earlier runs of the

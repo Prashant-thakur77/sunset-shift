@@ -49,6 +49,7 @@ import {
   runGit,
   runTirion,
   scanUntrusted,
+  type TirionTask,
   type TirionWorkerContext,
   type WorkerGit,
   type WorkerOutcome,
@@ -165,6 +166,17 @@ export interface MigratorContext {
 
 /** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
 export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
+
+/** Resumes of the same Tirion session after a refused permission, per attempt. */
+export const MAX_PERMISSION_RESUMES = 2;
+
+/** Sent to the resumed session: fixed text, no data from the run. */
+export const PERMISSION_RESUME_NOTE =
+  "Your last command was refused because it reached outside the worktree. Do not run it again. Keep every read and write inside the worktree, and use the worktree's temporary directory for scratch files. Continue the task.";
+
+function isPermissionRefusal(outcome: WorkerOutcome): boolean {
+  return outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED);
+}
 /** Downloading the dependencies of a real module takes minutes; the Challenger's builds get 30. */
 export const DEFAULT_RESOLVE_TIMEOUT_MS = 30 * 60_000;
 /** Console tail kept to name the first error of a failed resolution. */
@@ -673,18 +685,44 @@ export async function migrate(
       }
       // A new key after a refused permission: a recorded final outcome would be replayed otherwise.
       const sandboxRuns = state.sandboxRetries.get(number) ?? 0;
-      const outcome = await runTirion(ctx.worker, {
+      const runKey = sandboxRuns === 0 ? `${key}:${number}` : `${key}:${number}:s${sandboxRuns}`;
+      const tirionTask = (taskKey: string, text: string): TirionTask => ({
         repo: input.repo,
         module: input.module,
         attempt: number,
-        key: sandboxRuns === 0 ? `${key}:${number}` : `${key}:${number}:s${sandboxRuns}`,
-        prompt,
+        key: taskKey,
+        prompt: text,
         worktree: input.dir,
         timeoutS: ctx.timeoutS,
         maxUsd: ctx.maxUsd,
         ...(ctx.configSet === undefined ? {} : { configSet: ctx.configSet }),
         ...(hooksConfig === undefined ? {} : { hooksConfig }),
       });
+      let outcome = await runTirion(ctx.worker, tirionTask(runKey, prompt));
+      // A refused command is told to the same session, at most twice. Each resume has its own key, so
+      // a restart replays the finished ones from the journal and continues the unfinished one.
+      // An estimate (no cost reported) is the whole reservation, not what was spent: the resume has
+      // a reservation of its own, so only reported costs reduce its cap.
+      let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
+      let permissionResumes = 0;
+      while (
+        isPermissionRefusal(outcome) &&
+        outcome.sessionId !== null &&
+        permissionResumes < MAX_PERMISSION_RESUMES
+      ) {
+        permissionResumes++;
+        emit("tirion_permission_resume", {
+          attempt: number,
+          resume: permissionResumes,
+          maxResumes: MAX_PERMISSION_RESUMES,
+        });
+        journal("permission_resume", { attempt: number, resume: permissionResumes });
+        outcome = await runTirion(ctx.worker, {
+          ...tirionTask(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
+          resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
+        });
+        if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+      }
       journal("tirion_finished", { attempt: number, outcome: outcome.kind });
       emit("tirion_outcome", { outcome: outcome.kind, evidence: redact(outcome.evidence, env) });
       if (outcome.kind === "cost_cap") {
@@ -701,7 +739,7 @@ export async function migrate(
       if (stop !== undefined) {
         return finish({ ...stop, attempts, environmentRetries });
       }
-      if (outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED)) {
+      if (isPermissionRefusal(outcome)) {
         // Tirion's sandbox refused a permission: the machine's setup, not the module. The same
         // outcome must not count as an attempt, and must not look like a repeated patch.
         environmentRetries++;

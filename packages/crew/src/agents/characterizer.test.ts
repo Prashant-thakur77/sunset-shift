@@ -30,12 +30,14 @@ import {
   type CharacterizeResult,
   type CharacterizerContext,
   characterize,
+  codeLineCount,
   coverageRatio,
   firstErrorLine,
   isBuildOutput,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
+  productionClasses,
   reactorRoots,
   storeManifest,
   testTreeOf,
@@ -78,8 +80,8 @@ async function setup(
   const memory = fakeMemory();
   const state = { captures: 0 };
   const ctx: CharacterizerContext = {
-    epoch: "e1",
-    runDir: join(root, "runs", "e1"),
+    epoch: "2026-09-22",
+    runDir: join(root, "runs", "2026-09-22"),
     emit: (e) => events.push(e),
     memory,
     javaHome: "/jdk8",
@@ -116,6 +118,85 @@ function captured(result: CharacterizeResult) {
     throw new Error(`expected captured, got ${JSON.stringify(result)}`);
   return result;
 }
+
+describe("production classes when no test ran", () => {
+  it("lists the module's classes, most code lines first, qualified by package", async () => {
+    const root = await scratch("classes");
+    const dir = join(root, "src", "main", "java", "com", "acme");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, "Small.java"),
+      "package com.acme;\n\npublic class Small {\n  int a;\n}\n",
+    );
+    await writeFile(
+      join(dir, "Big.java"),
+      "package com.acme;\n// header\n/* block\n still block */\npublic class Big {\n\n  int a;\n  int b;\n  int c;\n}\n",
+    );
+    expect(await productionClasses(root)).toEqual([
+      { name: "com.acme.Big", missed: 6 },
+      { name: "com.acme.Small", missed: 4 },
+    ]);
+  });
+
+  it("breaks ties by name, skips package-info, and keeps the default package unqualified", async () => {
+    const root = await scratch("ties");
+    const base = join(root, "src", "main", "java");
+    await mkdir(join(base, "p"), { recursive: true });
+    await writeFile(join(base, "Zed.java"), "class Zed {}\n");
+    await writeFile(join(base, "Alpha.java"), "class Alpha {}\n");
+    await writeFile(join(base, "p", "package-info.java"), "package p;\n");
+    expect(await productionClasses(root)).toEqual([
+      { name: "Alpha", missed: 1 },
+      { name: "Zed", missed: 1 },
+    ]);
+  });
+
+  it("caps the list at 50 classes", async () => {
+    const root = await scratch("cap");
+    const base = join(root, "src", "main", "java");
+    await mkdir(base, { recursive: true });
+    for (let i = 0; i < 51; i++)
+      await writeFile(join(base, `C${String(i).padStart(2, "0")}.java`), "class C {}\n");
+    const classes = await productionClasses(root);
+    expect(classes).toHaveLength(50);
+    expect(classes[0]?.name).toBe("C00");
+  });
+
+  it("gives an empty list without src/main/java, and fails on a src/main/java that is a file", async () => {
+    const root = await scratch("none");
+    expect(await productionClasses(root)).toEqual([]);
+    await mkdir(join(root, "src", "main"), { recursive: true });
+    await writeFile(join(root, "src", "main", "java"), "x");
+    await expect(productionClasses(root)).rejects.toThrow();
+  });
+
+  it("counts code lines, not blank, line-comment or block-comment lines", () => {
+    expect(codeLineCount("int a;\n\n// c\n/* x */ int b;\n/*\n int c;\n*/\nint d;")).toBe(2);
+  });
+
+  it("gives the test-keeper prompt the module's classes when no test ran", async () => {
+    const k = await keeper();
+    k.s.ctx.runner = async () => ({
+      exitCode: 0,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      results: {},
+      outputTail: "",
+    });
+    const dir = join(k.origin.dir, "src", "main", "java", "com", "acme");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "Big.java"), "package com.acme;\nclass Big {\n int a;\n int b;\n}\n");
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
+    expect(k.tasks[0]?.prompt).toContain(JSON.stringify(["com.acme.Big", "A"]));
+    const started = k.s.events.find((e) => e.kind === "test_keeper_started");
+    expect(started?.data?.uncovered).toBe(2);
+  });
+});
 
 describe("coverage parsing", () => {
   it("reads the line counter and lists classes with missed lines", () => {
@@ -186,7 +267,7 @@ describe("manifest capture and lock", () => {
     expect(first.created).toBe(true);
     expect(s.captures).toBe(1);
     expect(first.hash).toBe(manifestHash(JSON.parse(await readFile(first.path, "utf8")).manifest));
-    expect(first.path).toMatch(/\/runs\/e1\/manifests\/com\.acme_core-[0-9a-f]{10}\.json$/);
+    expect(first.path).toMatch(/\/runs\/2026-09-22\/manifests\/com\.acme_core-[0-9a-f]{10}\.json$/);
     expect(first.manifest.coverage).toEqual({ covered: 9, missed: 1, minLineCoverage: 0.4 });
     expect(first.manifest.sonarIssues?.status).toBe("unavailable");
     expect(Object.isFrozen(first.manifest)).toBe(true);
@@ -330,11 +411,11 @@ describe("manifest capture and lock", () => {
   it("finds the manifest of an earlier epoch", async () => {
     const s = await setup();
     const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
-    const next = { ...s.ctx, epoch: "e2", runDir: join(s.root, "runs", "e2") };
+    const next = { ...s.ctx, epoch: "2026-09-23", runDir: join(s.root, "runs", "2026-09-23") };
     const again = captured(await characterize(repoAt(s.root), MODULE, next));
     expect(again.hash).toBe(first.hash);
     expect(s.captures).toBe(1);
-    expect(again.path).toBe(join(s.root, "runs", "e2", "manifests", basename(first.path)));
+    expect(again.path).toBe(join(s.root, "runs", "2026-09-23", "manifests", basename(first.path)));
     const stored = JSON.parse(await readFile(again.path, "utf8")) as { manifest: Manifest };
     expect(manifestHash(stored.manifest)).toBe(first.hash);
   });
@@ -432,6 +513,40 @@ describe("build failures", () => {
       reason: "disk full",
     });
     const none = await setup({
+      // Tests ran (the agent wrote its exec file) but there is no report: still unavailable.
+      runner: async (options) => {
+        await mkdir(join(options.cwd, "target"), { recursive: true });
+        await writeFile(join(options.cwd, "target", "jacoco.exec"), "x");
+        return {
+          exitCode: 0,
+          timedOut: false,
+          durationMs: 1,
+          reportFiles: [],
+          results: {},
+          outputTail: "",
+        };
+      },
+    });
+    expect(await characterize(repoAt(none.root), MODULE, none.ctx)).toMatchObject({
+      kind: "coverage_unavailable",
+    });
+  });
+
+  it("ignores README.md in the runs directory and finds the manifest of another epoch", async () => {
+    const s = await setup();
+    const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    // Move the evidence to another epoch; the runs directory also holds a file.
+    const runs = join(s.root, "runs");
+    await writeFile(join(runs, "README.md"), "notes");
+    const next = { ...s.ctx, epoch: "2026-09-24", runDir: join(runs, "2026-09-24") };
+    const again = captured(await characterize(repoAt(s.root), MODULE, next));
+    expect(again.hash).toBe(first.hash);
+    expect(s.captures).toBe(1);
+    expect(kinds(s.events)).toContain("manifest_copied");
+  });
+
+  it("takes a module without a test run as coverage 0, not a park", async () => {
+    const s = await setup({
       runner: async () => ({
         exitCode: 0,
         timedOut: false,
@@ -441,9 +556,35 @@ describe("build failures", () => {
         outputTail: "",
       }),
     });
-    expect(await characterize(repoAt(none.root), MODULE, none.ctx)).toMatchObject({
-      kind: "coverage_unavailable",
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(kinds(s.events)).toContain("coverage_zero");
+    expect(kinds(s.events)).not.toContain("coverage_unavailable");
+    const measured = s.events.find((e) => e.kind === "coverage_measured");
+    expect(measured?.data?.ratio).toBe(0);
+    // Below the limit and no test-keeper configured: the same stop as any low-coverage module.
+    expect(result).not.toMatchObject({ kind: "coverage_unavailable" });
+  });
+
+  it("stops with coverage_unavailable when src/main/java is a file and no test ran", async () => {
+    const s = await setup({
+      runner: async (options) => {
+        // The build runs in the worktree: make its src/main/java a file, with no exec file written.
+        await mkdir(join(options.cwd, "src", "main"), { recursive: true });
+        await writeFile(join(options.cwd, "src", "main", "java"), "x");
+        return {
+          exitCode: 0,
+          timedOut: false,
+          durationMs: 1,
+          reportFiles: [],
+          results: {},
+          outputTail: "",
+        };
+      },
     });
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(result).toMatchObject({ state: "stopped", kind: "coverage_unavailable" });
+    expect(kinds(s.events)).toContain("coverage_unavailable");
+    expect(kinds(s.events)).not.toContain("coverage_zero");
   });
 
   it("runs JaCoCo 0.8.16 from the command line", async () => {
@@ -573,7 +714,7 @@ async function keeper(): Promise<Keeper> {
         effects: {
           epoch: "e1",
           agent: "characterizer",
-          runDir: join(root, "runs", "e1"),
+          runDir: join(root, "runs", "2026-09-22"),
           ledger,
           claims,
         },
@@ -589,7 +730,7 @@ async function keeper(): Promise<Keeper> {
     coverage.value,
   );
   s.build.coverage = () => coverage.value;
-  s.ctx.runDir = join(root, "runs", "e1");
+  s.ctx.runDir = join(root, "runs", "2026-09-22");
   return { s, origin, name, gateway, tasks, git: real, work, coverage };
 }
 
@@ -788,7 +929,11 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(k.gateway.opened).toHaveLength(1);
     // A new night has another epoch and run directory, and the same state.
     const tasks = k.tasks.length;
-    const night2 = { ...k.s.ctx, epoch: "e2", runDir: join(k.s.root, "runs", "e2") };
+    const night2 = {
+      ...k.s.ctx,
+      epoch: "2026-09-23",
+      runDir: join(k.s.root, "runs", "2026-09-23"),
+    };
     expect(await characterize(repo, MODULE, night2)).toEqual(again);
     expect(k.tasks).toHaveLength(tasks);
     expect(k.gateway.opened).toHaveLength(1);
@@ -818,6 +963,22 @@ describe("low coverage, end to end with a fake Tirion", () => {
       pullRequest: "pr-1",
     });
     expect(k.gateway.opened).toHaveLength(1);
+  });
+
+  it("hands the night's config set to the test-keeper's task, and none when it has none", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    k.s.ctx.testKeeper = { ...tk, configSet: "cheap" };
+    await characterize(repo, MODULE, k.s.ctx);
+    expect(k.tasks[0]).toMatchObject({ configSet: "cheap" });
+
+    const plain = await keeper();
+    const plainRepo = { name: plain.name, path: plain.origin.dir, baseCommit: plain.origin.base };
+    await characterize(plainRepo, MODULE, plain.s.ctx);
+    expect(plain.tasks[0]).toBeDefined();
+    expect(plain.tasks[0]).not.toHaveProperty("configSet");
   });
 
   it("runs the test-keeper through runTirion by default and stops on its outcome", async () => {
