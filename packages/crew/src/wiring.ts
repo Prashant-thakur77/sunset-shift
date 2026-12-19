@@ -581,6 +581,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
             },
             timeoutS: MIGRATOR_TIMEOUT_S,
             maxUsd,
+            ...(env.TIRION_CONFIG_SET === undefined ? {} : { configSet: env.TIRION_CONFIG_SET }),
             // Tirion is admitted once per night, before its first run, as for the Migrator.
             run: async (task) => {
               await ensureAdmission();

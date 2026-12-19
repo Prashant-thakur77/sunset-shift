@@ -118,6 +118,8 @@ export interface TestKeeperDeps {
   timeoutS: number;
   /** Dollars reserved for the run; a cap comes from the budget config, never from a default. */
   maxUsd: number;
+  /** The night's Tirion config set (`TIRION_CONFIG_SET`); absent means Tirion's default model. */
+  configSet?: string;
   /** Default: `.tirion/agents/test-keeper.md` of this repository. */
   agentFile?: string;
   /** Wait between status checks. Default 60 s. */
@@ -1026,6 +1028,7 @@ class Run {
       worktree: wt.path,
       timeoutS: tk.timeoutS,
       maxUsd: tk.maxUsd,
+      ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
     if (outcome.kind !== "patched") {
       const reason = cut(`test-keeper ended ${outcome.kind}: ${outcome.evidence}`);

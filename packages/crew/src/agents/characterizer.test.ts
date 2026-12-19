@@ -943,6 +943,22 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(k.gateway.opened).toHaveLength(1);
   });
 
+  it("hands the night's config set to the test-keeper's task, and none when it has none", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    k.s.ctx.testKeeper = { ...tk, configSet: "cheap" };
+    await characterize(repo, MODULE, k.s.ctx);
+    expect(k.tasks[0]).toMatchObject({ configSet: "cheap" });
+
+    const plain = await keeper();
+    const plainRepo = { name: plain.name, path: plain.origin.dir, baseCommit: plain.origin.base };
+    await characterize(plainRepo, MODULE, plain.s.ctx);
+    expect(plain.tasks[0]).toBeDefined();
+    expect(plain.tasks[0]).not.toHaveProperty("configSet");
+  });
+
   it("runs the test-keeper through runTirion by default and stops on its outcome", async () => {
     const k = await keeper();
     const root = await scratch("worker");
