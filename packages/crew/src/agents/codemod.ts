@@ -473,13 +473,21 @@ export function resolutionProblem(
     let rest = line;
     let namesReactor = false;
     for (const id of reactorIds) {
-      if (rest.includes(`${id}:`)) {
+      // Whole coordinates only: no coordinate character before the id, and a `:` right after it.
+      const whole = new RegExp(`(?<![\\w.-])${escapeRegExp(id)}(?=:)`, "g");
+      const next = rest.replace(whole, " ");
+      if (next !== rest) {
         namesReactor = true;
-        rest = rest.split(id).join(" ");
+        rest = next;
       }
     }
     return !(namesReactor && !FOREIGN_COORDINATE.test(rest));
   });
+}
+
+/** Escapes every regular-expression metacharacter of a literal string. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** `group.id:artifact`, a group with at least one dot; the parts cannot overlap, so no backtracking blow-up. */

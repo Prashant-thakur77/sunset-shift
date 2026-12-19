@@ -330,6 +330,17 @@ describe("codemod", () => {
       ).toBe(true);
       expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`))).toBe(true);
     });
+
+    it("does not excuse a foreign coordinate that merely contains a reactor id", () => {
+      const core = new Set(["com.acme:core"]);
+      expect(resolutionProblem(output("com.acme:core-extra:1.0 and com.acme:core:1.0"), core)).toBe(
+        true,
+      );
+      expect(resolutionProblem(output("evil.com.acme:core:1.0 and com.acme:core:1.0"), core)).toBe(
+        true,
+      );
+      expect(resolutionProblem(output("com.acme:core:1.0"), core)).toBe(false);
+    });
   });
 
   it("shows the redacted end of Maven's output when a step fails", async () => {
