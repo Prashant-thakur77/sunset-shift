@@ -46,6 +46,7 @@ import {
   type RosterConfig,
   readEvents,
   releaseEpochLease,
+  SOFT_STOP_RATIO,
   sunsetHome,
   sunsetPath,
   ToolRegistry,
@@ -79,9 +80,14 @@ import {
 import { fileHandoffJournal } from "./roles.js";
 
 /**
- * Budget pacing (task 032): the share of the night's cap that may be committed at `nowMs`, plus the
- * per-repository cap as headroom, and the time at which the allowance covers `committedUsd`
- * (spent plus reserved). Pure: it needs the ledger's numbers and the clock, nothing stored.
+ * Budget pacing (task 032, task 034): the share of the night's committed budget that may be used at
+ * `nowMs`. The allowance paces toward the soft-stop line (`capUsd × SOFT_STOP_RATIO`), not the cap:
+ * `allowed = headroom + max(0, target − headroom) × f`, where `f` is the share of the window gone,
+ * `headroom` the per-repository cap and `target` the soft-stop line. It equals the headroom at the
+ * window start and the soft-stop line at the window end; when the headroom is at or above the
+ * soft-stop line the allowance is the headroom for the whole night. Also returns the time at which
+ * the allowance first exceeds `committedUsd` (spent plus reserved). Pure: it needs the ledger's
+ * numbers and the clock, nothing stored.
  */
 export function paceAllowance(input: {
   nowMs: number;
@@ -93,10 +99,19 @@ export function paceAllowance(input: {
 }): { allowedUsd: number; blocked: boolean; resumeAtMs: number } {
   const span = input.windowEndMs - input.windowStartMs;
   const f = span <= 0 ? 1 : Math.min(1, Math.max(0, (input.nowMs - input.windowStartMs) / span));
-  const allowedUsd = input.capUsd * f + input.headroomUsd;
+  const target = input.capUsd * SOFT_STOP_RATIO;
+  const ramp = Math.max(0, target - input.headroomUsd);
+  const allowedUsd = input.headroomUsd + ramp * f;
   const blocked = !(input.committedUsd < allowedUsd);
-  // Solve capUsd * f + headroom = committed for f; past the window end the night is over anyway.
-  const needed = input.capUsd > 0 ? (input.committedUsd - input.headroomUsd) / input.capUsd : 1;
+  // Solve headroom + ramp * f = committed for f. With no ramp the allowance is flat: it covers what is
+  // committed from the start when the headroom already does, and never otherwise (window end).
+  // Past the window end the night is over anyway.
+  const needed =
+    ramp > 0
+      ? (input.committedUsd - input.headroomUsd) / ramp
+      : input.committedUsd < input.headroomUsd
+        ? 0
+        : 1;
   const resumeAtMs = input.windowStartMs + Math.min(1, Math.max(0, needed)) * Math.max(0, span);
   return { allowedUsd, blocked, resumeAtMs: Math.max(resumeAtMs, input.nowMs) };
 }

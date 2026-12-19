@@ -20,9 +20,12 @@ The night window, the module limits and the autonomy rule are in `config/nightly
 the window is 22:00 to 05:00 UTC, with at most 20 modules a night, 3 attempts per module and one
 module at a time. The first merge into each repository waits for a person.
 
-`paceBudget` (boolean, absent means false; true in `config/nightly.json`) spreads the nightly cap over
-the night window. A new module starts only while spent plus reserved is below the cap times the share
-of the window gone by, plus the per-repository cap. The 80% soft stop and the hard cap still win. While
+`paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
+the night window toward the soft stop. A new module starts only while spent plus reserved is below
+`headroom + max(0, target − headroom) × f`, where `target` is the cap times the 80% soft-stop ratio,
+`headroom` the per-repository cap and `f` the share of the window gone by. The allowance is the headroom
+at the window start and the soft-stop line at the window end; with a headroom at or above the soft-stop
+line it is the headroom all night. The 80% soft stop and the hard cap still win. While
 the crew holds work back it keeps polling, emits `budget_paced` once per hold (and `budget_unpaced`
 when work starts again), and the night still ends at no work or the window end. The morning report
 says how long pacing held the night.
