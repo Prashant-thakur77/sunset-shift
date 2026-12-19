@@ -41,6 +41,7 @@ async function night(opts: {
   events: CrewEvent[];
   home?: string;
   stopMovingAfter?: string;
+  startMovingAfter?: string;
   startMs?: number;
   repos?: string[];
   extraModules?: Record<string, { id: string; dependsOn?: string[] }[]>;
@@ -49,8 +50,10 @@ async function night(opts: {
   const clock = fakeClock(
     opts.stepMs,
     () =>
-      opts.stopMovingAfter === undefined ||
-      !opts.events.some((e) => e.kind === opts.stopMovingAfter),
+      (opts.startMovingAfter === undefined ||
+        opts.events.some((e) => e.kind === opts.startMovingAfter)) &&
+      (opts.stopMovingAfter === undefined ||
+        !opts.events.some((e) => e.kind === opts.stopMovingAfter)),
     opts.startMs,
   );
   const { options, deps } = nightFixture({
@@ -155,19 +158,43 @@ describe("runNight with paceBudget", () => {
     expect(kinds.indexOf("budget_paced")).toBeLessThan(kinds.indexOf("controller.submitted"));
   }, 60_000);
 
-  it("holds a module below the soft-stop line, so the night does not end at a soft stop", async () => {
+  it("paces on the share of the window gone, so a hold at mid-window differs from the cap share", async () => {
+    // Window 22:00-05:00 (7 h), a night_started at its start, clock at 3.5 h in (f = 0.5).
+    // Cap 100 with the soft-stop line at 80 and headroom 1 (repoUsd):
+    //   new: headroom + (80 - headroom) × f = 1 + 79 × 0.5 = 40.5
+    //   old: cap × f + headroom             = 100 × 0.5 + 1 = 51
+    // Spent 45 is held under the new formula (45 ≥ 40.5) and passes under the old one (45 < 51).
+    const home = scratchDir("night pacing mid-window");
+    mkdirSync(join(home, "runs", EPOCH), { recursive: true });
+    appendEvent(
+      join(home, "runs", EPOCH),
+      {
+        ts: new Date(START).toISOString(),
+        epoch: EPOCH,
+        agent: "controller",
+        kind: "night_started",
+      },
+      { SUNSET_HOME: home },
+    );
     const events: CrewEvent[] = [];
+    const pacedAt = START + 3.5 * HOUR;
+    // The clock stands still at 3.5 h until the hold is logged, then moves on so the hold ends.
     const result = await night({
-      spent: 20,
+      spent: 45,
       stepMs: 20 * 60_000,
       pace: true,
       events,
+      home,
+      startMs: pacedAt,
+      startMovingAfter: "budget_paced",
       stopMovingAfter: "budget_unpaced",
     });
     expect(result.reason).not.toBe("soft_stop");
     expect(count(events, "budget_paced")).toBe(1);
     const paced = events.find((e) => e.kind === "budget_paced");
-    expect(Number(paced?.data?.allowedUsd)).toBeLessThan(80);
+    expect(paced?.ts).toBe(new Date(pacedAt).toISOString());
+    expect(paced?.data?.spentUsd).toBe(45);
+    expect(Number(paced?.data?.allowedUsd)).toBeCloseTo(40.5, 9);
   }, 60_000);
 
   it("starts work at once below the allowance", async () => {
