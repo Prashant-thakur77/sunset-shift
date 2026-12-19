@@ -11,7 +11,7 @@
  * `runModule`; `defineTeam` with `handoff: "previous"` cannot express it (`docs/deviations.md`, 016).
  *
  * Every handoff is one `CrewEvent` (kind `handoff`). A handoff is recorded in a {@link HandoffJournal}
- * by its sequence number in the module run, so a restart that replays the module emits no second event
+ * by its identity (from, to, attempt, patch hash and gate pass), so a restart that replays the module emits no second event
  * for a handoff already made.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -40,6 +40,11 @@ export interface HandoffRecord {
   module: string;
   attempt: number;
   patchHash?: string;
+  /**
+   * The gatekeeper loop of the module run this handoff belongs to. Two handoffs of the same pair in one
+   * attempt (a refusal sent to triage again) differ only here. Part of the journal key, not of the event.
+   */
+  pass?: number;
   summary: string;
 }
 
@@ -168,7 +173,6 @@ export function createRoleRunner(options: RoleRunnerOptions): RoleRunner {
   // tool result is JSON and the role results are not.
   const slots = new Map<string, { fn: () => Promise<unknown>; done?: { value: unknown } }>();
   let slotCounter = 0;
-  let seq = 0;
 
   const tools = new ToolRegistry();
   for (const role of ROLE_NAMES) {
@@ -201,8 +205,7 @@ export function createRoleRunner(options: RoleRunnerOptions): RoleRunner {
   });
 
   const handoff = (record: HandoffRecord): void => {
-    seq += 1;
-    const key = `${seq}:${record.from}:${record.to}:${record.attempt}`;
+    const key = `${record.from}:${record.to}:${record.attempt}:${record.patchHash ?? ""}:${record.pass ?? 0}`;
     if (journal.has(key)) return;
     event("handoff", {
       from: record.from,

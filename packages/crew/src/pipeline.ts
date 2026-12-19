@@ -384,6 +384,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     ...(deps.handoffs === undefined ? {} : { journal: deps.handoffs }),
   });
   let lastRole: RoleName | undefined;
+  // The gatekeeper loop being run; part of each handoff's journal key.
+  let pass = 0;
   /** Runs a role as an agent, after the handoff from the role that ran before it. */
   const asRole = async <T>(role: RoleName, summary: string, fn: () => Promise<T>): Promise<T> => {
     const record = {
@@ -394,6 +396,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       attempt: attempts,
       ...(patchHash === undefined ? {} : { patchHash }),
       summary,
+      pass,
     };
     if (lastRole !== undefined && lastRole !== role) roles.handoff(record);
     const value = await roles.run(role, record, fn);
@@ -522,6 +525,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (): Promise<ModuleOutcome> => {
     for (let loop = 0; loop < maxLoops; loop++) {
+      pass = loop;
       step("started", { step: "gatekeep", loop });
       const hash = patchHash ?? "";
       const report = await asRole("gatekeeper", `patch ${hash.slice(0, 12)} ready to check`, () =>

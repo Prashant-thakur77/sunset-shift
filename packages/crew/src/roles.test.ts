@@ -7,6 +7,7 @@ import { runModule } from "./pipeline.js";
 import {
   createRoleRunner,
   fileHandoffJournal,
+  type HandoffRecord,
   memoryHandoffJournal,
   ROLE_NAMES,
   roleAgent,
@@ -26,6 +27,23 @@ const handoffs = (events: CrewEvent[]): string[] =>
   events
     .filter((e) => e.kind === "handoff")
     .map((e) => `${String(e.data?.from)}>${String(e.data?.to)}`);
+
+const recordOf = (
+  from: HandoffRecord["from"],
+  to: HandoffRecord["to"],
+  attempt: number,
+  patchHash: string,
+  pass = 0,
+): HandoffRecord => ({
+  from,
+  to,
+  repo: "o/a",
+  module: "core/util",
+  attempt,
+  patchHash,
+  pass,
+  summary: "s",
+});
 
 const reprompt = async () => ({
   action: "reprompt" as const,
@@ -104,6 +122,66 @@ describe("roles as Omega agents", () => {
     const outcome = await runModule(moduleInput("o/a", "m"), second.deps);
     expect(outcome.state).toBe("merged");
     expect(handoffs(second.events)).toEqual([]);
+  });
+
+  it("a restart that skips the first roles emits only the handoffs it has not journaled", () => {
+    const journal = memoryHandoffJournal();
+    const first: CrewEvent[] = [];
+    const r1 = createRoleRunner({
+      epoch: "2026-09-22",
+      repo: "o/a",
+      module: "core/util",
+      emit: (e) => first.push(e),
+      journal,
+    });
+    r1.handoff(recordOf("characterizer", "codemod", 1, ""));
+    r1.handoff(recordOf("codemod", "migrator", 1, "p1"));
+    r1.handoff(recordOf("migrator", "gatekeeper", 1, "p1"));
+    expect(handoffs(first)).toHaveLength(3);
+
+    // A carried approval: the restart begins at the migrator's handoff and reaches triage.
+    const second: CrewEvent[] = [];
+    const r2 = createRoleRunner({
+      epoch: "2026-09-22",
+      repo: "o/a",
+      module: "core/util",
+      emit: (e) => second.push(e),
+      journal,
+    });
+    r2.handoff(recordOf("codemod", "migrator", 1, "p1"));
+    r2.handoff(recordOf("migrator", "gatekeeper", 1, "p1"));
+    r2.handoff(recordOf("gatekeeper", "triage", 1, "p1"));
+    expect(handoffs(second)).toEqual(["gatekeeper>triage"]);
+  });
+
+  it("a restart with a different retry count neither replays nor suppresses a handoff", () => {
+    const journal = memoryHandoffJournal();
+    const first: CrewEvent[] = [];
+    const r1 = createRoleRunner({
+      epoch: "2026-09-22",
+      repo: "o/a",
+      module: "core/util",
+      emit: (e) => first.push(e),
+      journal,
+    });
+    // Refused in two gate passes of one attempt: the same pair twice, and both must be emitted.
+    r1.handoff(recordOf("gatekeeper", "triage", 1, "p1", 0));
+    r1.handoff(recordOf("gatekeeper", "triage", 1, "p1", 1));
+    expect(handoffs(first)).toEqual(["gatekeeper>triage", "gatekeeper>triage"]);
+
+    // The restart is refused a third time: only that third handoff is new.
+    const second: CrewEvent[] = [];
+    const r2 = createRoleRunner({
+      epoch: "2026-09-22",
+      repo: "o/a",
+      module: "core/util",
+      emit: (e) => second.push(e),
+      journal,
+    });
+    r2.handoff(recordOf("gatekeeper", "triage", 1, "p1", 0));
+    r2.handoff(recordOf("gatekeeper", "triage", 1, "p1", 1));
+    r2.handoff(recordOf("gatekeeper", "triage", 1, "p1", 2));
+    expect(handoffs(second)).toEqual(["gatekeeper>triage"]);
   });
 
   it("keeps the handoff journal in a file", () => {
