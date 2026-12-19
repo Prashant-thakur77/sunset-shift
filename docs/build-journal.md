@@ -408,3 +408,74 @@ found two more problems, fixed on the same branch:
 | Gitar | Approved, 5 of 5 findings closed | |
 
 Tirion: 4 runs in 4 sessions, 12.09M input and 105K output tokens, $2.74 (the review fixes ran on Claude Haiku 5.5 for $0.03).
+
+
+## [#36](https://github.com/Prashant-thakur77/sunset-shift/pull/36) Journal for #35, task briefs 028-030 and the run record
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| SonarQube | Gate passed | |
+| Gitar | Approved, no findings | |
+
+Docs and task briefs only; no Tirion runs.
+
+## [#37](https://github.com/Prashant-thakur77/sunset-shift/pull/37) Each crew role as its own Omega agent
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The handoff journal was keyed by a counter that restarts with the process, so a restart that took another path could replay a handoff or hide a new one | Fixed: each handoff is keyed by `from`, `to`, `attempt`, patch hash and gate pass |
+| SonarQube | Gate passed, 95.1% coverage on new code | |
+| Own check | `defineTeam` with `handoff: "previous"` is a straight line and cannot express refusal, Triage, then another Migrator attempt | The retry loop stays in `runModule`; each role is its own agent call. Recorded in deviation 016 |
+
+Tirion: 2 runs, 2.61M input and 39K output tokens, $0.73 (Sonnet for the task, Haiku for the review fix).
+
+## [#38](https://github.com/Prashant-thakur77/sunset-shift/pull/38) Four module stops found on a measured fleet night
+
+A short night on three fleet repositories ended after 4 minutes with all 5 modules parked, each for a different reason in the crew's own code. Three more short nights checked the fixes.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Measured night | The manifest lookup read `runs/README.md` as an epoch (`ENOTDIR`) | Fixed: only epoch-named folders are read |
+| Measured night | A module with no tests has no `jacoco.xml` and parked | Fixed: it counts as 0% coverage and goes to the Test Keeper, with the module's classes listed |
+| Measured night | OpenRewrite's warning about the reactor's own module failed a build that succeeded | Fixed |
+| Measured night | A command outside the worktree stopped Tirion, and the crew restarted it three times | Fixed: the same session resumes with a note, at most twice per attempt |
+| Probe | Tirion's sandbox refuses even `mktemp` in `/tmp` | Tirion gets `TMPDIR` inside the worktree, in `.sunset-tmp`, kept out of patches |
+| Measured night | The Test Keeper ran on Tirion's default model, not the night's; one run had cost $0.72 | Fixed |
+| Gitar, bug | The reactor match had no boundary, so `com.acme:core-extra` could hide behind `com.acme:core` | Fixed |
+| Gitar, edge case | An unreadable source tree escaped as an exception | Fixed: it stops with `coverage_unavailable` |
+| SonarQube | Gate passed, 94.6% coverage on new code | |
+
+Tirion: 6 runs, 7.43M input and 87K output tokens, $1.11 (Sonnet for the four fixes, Haiku for the five follow-ups at $0.01 to $0.03 each).
+
+## [#39](https://github.com/Prashant-thakur77/sunset-shift/pull/39) Pace a night's budget across its window
+
+A night used to spend as fast as modules finished, so a long queue reached the 80% soft stop early and then sat idle until the window closed. With `paceBudget` on in `config/nightly.json`, the night starts a new module only while `spent + reserved < nightCap × f + repoCap`, where `f` is the share of the window already gone. The soft stop and the hard cap are unchanged and still win. Each hold is logged as `budget_paced` and its end as `budget_unpaced`, so the morning report shows how long pacing held work back.
+
+The same pull request adds the second fleet batch: 80 more repositories set up in the fleet organisation from the benchmark sample, each with its SonarQube project. One sampled repository was left out because its base commit no longer exists upstream.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A pacing hold kept the idle round from forcing the dependency gate, so a real dependency cycle ran until `window_end` instead of parking | Fixed: the gate decision no longer depends on pacing |
+| Gitar, bug | After a restart of a compressed night, the window start reset to the restart time | Fixed: the start comes from the run's first `night_started` event |
+| Gitar, edge case | A hold that ended without a new module (the held module parked) never logged `budget_unpaced` | Fixed: logged at the first round with nothing held |
+
+SonarQube gate passed at 89.2% coverage on new code.
+
+Tirion: 2 runs, 2.65M input and 58K output tokens, $0.64 (Sonnet for the feature, Haiku for the three fixes at $0.03).
+
+## [#40](https://github.com/Prashant-thakur77/sunset-shift/pull/40) Let Night Control answer at a configured public address
+
+Night Control listens only on `127.0.0.1:4180`, so the approval links in Discord and Slack could not be opened from a phone. The dashboard is now reached through a Cloudflare Tunnel at an `https://` address on the owner's domain, set in `DASHBOARD_PUBLIC_URL`. The server's DNS-rebinding check accepts that host, and that host's `https` origin, besides the loopback names; chat messages link to the public address when it is set. The Approve and Reject buttons still need `DASHBOARD_APPROVAL_TOKEN`. Before this change the tunnel had to rewrite the `Host` header to pass the check.
+
+Tirion's sandbox may not edit `.env*` files, so the two new variables were added to `.env.example` in a separate commit by hand.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | A plain `http://` origin was accepted for the public host | Fixed: plain `http` is the same origin only on a loopback name |
+| Gitar, bug | `chatConfigFromEnv` threw on a malformed `DASHBOARD_PUBLIC_URL` | Fixed: the night refuses it at startup, naming the variable but not its value, and chat links fall back to loopback |
+| Gitar, test | The secret-leak assertion could never fail | Fixed |
+| Gitar, test | A test title promised a fallback the test did not check | Fixed, with tests for the unset and Discord cases |
+
+SonarQube gate passed at 97.8% coverage on new code.
+
+Tirion: 2 runs, 2.43M input and 29K output tokens, $0.05 (Haiku).
