@@ -97,6 +97,8 @@ const nightlySchema = z.strictObject({
   /** Times a module may be put back with `retry` because the machine failed, per night. */
   maxEnvironmentRetries: z.number().int().nonnegative(),
   parallelModules: z.number().int().positive(),
+  /** Spread the nightly cap over the night window (task 032). Absent means false. */
+  paceBudget: z.boolean().optional(),
   /** Passes in a row without a refusal after which a pack step runs without approval. Default 5. */
   autonomyK: z.number().int().positive().optional(),
   /** Whether the first merge in a repository always needs approval. Default true. */

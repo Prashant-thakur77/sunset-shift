@@ -101,3 +101,244 @@ repos:
   - repo: sunset-shift-fleet/javasist-demo
     packs: [java17]
     branch: sunset-base
+  # Second fleet batch: forks of repositories drawn by eval/sample.py with seeds 2, 3 and 4, minus those already above.
+  - repo: sunset-shift-fleet/dust
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/springboot-security-simple-jwt
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/sharping
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/Just-Evaluator
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jpmcli
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jabci
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/iyzico-kafka-demo
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/cukes
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/adaptive-alerting
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/config-server
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/lumen
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/pheno4j
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/mvp4g2
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tikvclient
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/iw1819
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/liquibase-linter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/pizzeria
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/traveler
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/logsight
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/blog-2014-12-06-mock-spring-bean
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jcommander-spring-boot-starter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/laf-vertx
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/neba
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/aws-device-farm-jenkins-plugin
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/xgossip
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/common-base
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/dkpro-jwpl
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ReflecT
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/hashicorp-vault-plugin
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/boku-http-auth
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/xsync
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/kafka-sink-connector
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/dropwizard-elasticsearch
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jacocoxmlparser
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/buycycle
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/get-kanban-simulation
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/Novel-Reader
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/oauth2-with-jira
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/process-control
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-graphql-sample
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/OpenBooth
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/Emoticon
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/carbon-crypto-service
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-kafka-processor
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/myoss-starter-projects
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/simple-json-rpc
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/InterSensorService
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/chemicaltagger
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/file-manage
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-boot-helloWorld
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/moduliths
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ph-schematron
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/mapper
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/zainabed-spring-security-jwt
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/logstash-logback-encoder
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/chaos-engine
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/kafka-connect-jdbc-sink
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/kotlin-aspectj-maven-example
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/catalyst
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/fan-forge-backend
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tomcat_exporter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-data-ebean
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/rest-schemagen
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/copybook4java
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/lsql
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-google-openidconnect
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tensquare
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/microservice_arch_springcloud
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/grizzly-spring-boot-starter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/signer
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/BootNettyRpc
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/cf-java-component
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/jackcess
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/engage-api-client
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/titanite
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/springdoc-openapi
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-cloud-config-server-jwt
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/SansOrm
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/keti
+    packs: [java17]
+    branch: sunset-base

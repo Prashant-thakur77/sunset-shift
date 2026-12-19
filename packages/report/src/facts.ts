@@ -236,6 +236,8 @@ export interface NightFacts {
   tokens: Fact<number | null>;
   /** The night's end reason, for example `budget_stop`. */
   endReason: Fact<string | null>;
+  /** Milliseconds the night was held back by budget pacing (`budget_paced` to `budget_unpaced`). */
+  pacedMs: Fact<number>;
 }
 
 /** Kinds of a step that ran again: a flaky rerun, a module retry, a run followed by a new one. */
@@ -656,5 +658,32 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     },
     tokens: { value: tokens, source: `${eventsSource}#tokens` },
     endReason: { value: endReason, source: `${eventsSource}#night_ended` },
+    pacedMs: { value: pacedMsOf(events, endEvent?.ts), source: `${eventsSource}#budget_paced` },
   };
+}
+
+/** Time between each `budget_paced` and the next `budget_unpaced`; a hold still open ends with the night. */
+export function pacedMsOf(
+  events: readonly { kind: string; ts: string }[],
+  endTs: string | undefined,
+): number {
+  let total = 0;
+  let since: number | undefined;
+  let last = 0;
+  for (const e of events) {
+    const at = Date.parse(e.ts);
+    if (Number.isNaN(at)) continue;
+    last = Math.max(last, at);
+    const base = e.kind.split(".").at(-1);
+    if (base === "budget_paced") since ??= at;
+    else if (base === "budget_unpaced" && since !== undefined) {
+      total += Math.max(0, at - since);
+      since = undefined;
+    }
+  }
+  if (since !== undefined) {
+    const end = endTs === undefined ? last : Date.parse(endTs);
+    total += Math.max(0, (Number.isNaN(end) ? last : end) - since);
+  }
+  return total;
 }
