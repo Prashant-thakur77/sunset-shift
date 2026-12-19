@@ -20,7 +20,7 @@ import {
   effect,
   effectKey,
   listApprovals,
-  readDashboardPublicUrl,
+  publicUrlProblem,
   readEvents,
   readJsonLines,
   sunsetPath,
@@ -77,8 +77,13 @@ export function chatConfigFromEnv(
   const slackBotToken = get("SLACK_BOT_TOKEN");
   const slackChannelId = get("SLACK_CHANNEL_ID");
   const discordBotToken = get("DISCORD_BOT_TOKEN");
-  // Throws an EnvError naming DASHBOARD_PUBLIC_URL when it is set and invalid.
-  const publicUrl = readDashboardPublicUrl(env);
+  // A malformed DASHBOARD_PUBLIC_URL never throws here: the night refuses it at startup (readEnv), and
+  // the links fall back to loopback.
+  const rawPublicUrl = get("DASHBOARD_PUBLIC_URL");
+  const publicUrl =
+    rawPublicUrl === undefined || publicUrlProblem(rawPublicUrl) !== undefined
+      ? undefined
+      : new URL(rawPublicUrl).origin;
   return {
     ...(publicUrl === undefined ? {} : { publicUrl }),
     ...(slackBotToken === undefined ? {} : { slackBotToken }),

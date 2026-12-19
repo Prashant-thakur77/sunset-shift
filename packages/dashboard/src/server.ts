@@ -390,7 +390,13 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
       return true;
     }
     const origin = req.headers.origin?.toLowerCase();
-    const sameOrigin = origin === `http://${given}`;
+    // Plain http is the same origin only on a loopback name; the public host takes only its https origin.
+    const loopbackHosts = [
+      `127.0.0.1:${boundPort}`,
+      `localhost:${boundPort}`,
+      `[::1]:${boundPort}`,
+    ];
+    const sameOrigin = loopbackHosts.includes(given) && origin === `http://${given}`;
     const publicOrigin =
       origin !== undefined &&
       publicAddress !== undefined &&
