@@ -293,6 +293,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   chat_approval_posted: (event) => say("controller", event, "approval request posted to chat"),
   chat_approval_failed: (event) =>
     say("controller", event, `approval request not posted to chat: ${reasonOf(event.data) ?? "?"}`),
+  handoff: (event) => {
+    const data = event.data;
+    const from = str(data, "from") ?? event.agent;
+    const to = str(data, "to") ?? "the next role";
+    const module = str(data, "module") ?? event.module ?? "a module";
+    const attempt = num(data, "attempt");
+    const what = str(data, "patchHash") === undefined ? "the work" : "the patch";
+    return {
+      agent: from,
+      message: `handed ${what} for ${module} to the ${to}${attempt === undefined ? "" : ` (attempt ${attempt})`}`,
+    };
+  },
   release_gate_failed: (event) =>
     say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
 };
@@ -524,6 +536,8 @@ export const QUIET_KINDS: readonly string[] = [
   "clone_failed",
   "worktree_kept",
   "resuming",
+  "role_agent_started",
+  "role_agent_failed",
   // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
   "controller.started",
   "plain_log_failed",
