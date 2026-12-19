@@ -137,4 +137,29 @@ describe("readEnv", () => {
     ).toEqual(["SMTP_PORT", "SMTP_USER"]);
     expect(envError({ ...base, SMTP_USER: "u" }).variables).toContain("SMTP_PORT");
   });
+
+  it("reads DASHBOARD_PUBLIC_URL as its origin and leaves it out when unset", () => {
+    expect(readEnv(base).dashboardPublicUrl).toBeUndefined();
+    expect(
+      readEnv({ ...base, DASHBOARD_PUBLIC_URL: "https://night.example.com/" }).dashboardPublicUrl,
+    ).toBe("https://night.example.com");
+  });
+
+  it("rejects a DASHBOARD_PUBLIC_URL that is not a bare https origin, naming only the variable", () => {
+    const secret = "secret-public-value";
+    for (const value of [
+      `http://${secret}.example.com`,
+      `https://${secret}.example.com/path`,
+      `https://${secret}.example.com?x=1`,
+      `https://${secret}.example.com#frag`,
+      `https://user:${secret}@${secret}.example.com`,
+      "not a url",
+      "https://",
+    ]) {
+      const error = envError({ ...base, DASHBOARD_PUBLIC_URL: value });
+      expect(error.variables).toEqual(["DASHBOARD_PUBLIC_URL"]);
+      expect(error.message).toContain("DASHBOARD_PUBLIC_URL");
+      expect(error.message).not.toContain(secret);
+    }
+  });
 });

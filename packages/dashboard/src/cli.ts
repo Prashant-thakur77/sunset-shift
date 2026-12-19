@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { parseBudget, parseNightly } from "@sunset-shift/core";
+import { parseBudget, parseNightly, readDashboardPublicUrl } from "@sunset-shift/core";
 import { type Dashboard, startDashboard } from "./server.js";
 
 /** The repository root, three levels above this file, where `config/` lives. */
@@ -62,11 +62,20 @@ export async function launch(
   const cap = nightCap(env);
   // The token is read from the environment; only the variable's name is ever printed.
   const token = env.DASHBOARD_APPROVAL_TOKEN;
+  let publicUrl: string | undefined;
+  try {
+    publicUrl = readDashboardPublicUrl(env);
+  } catch (error) {
+    // The message names DASHBOARD_PUBLIC_URL and the rule it breaks, never the value.
+    console.error(error instanceof Error ? error.message : "DASHBOARD_PUBLIC_URL is invalid");
+    return { code: 2 };
+  }
   const dashboard = await startDashboard({
     runsDir: resolve(values["runs-dir"] ?? "runs"),
     host: values.host ?? "127.0.0.1",
     port,
     ...(token === undefined || token === "" ? {} : { approvalToken: token }),
+    ...(publicUrl === undefined ? {} : { publicUrl }),
     ...(values["budget-dir"] === undefined ? {} : { budgetDir: resolve(values["budget-dir"]) }),
     ...(values["eol-file"] === undefined ? {} : { eolFile: resolve(values["eol-file"]) }),
     ...(cap === undefined ? {} : { capUsd: cap }),

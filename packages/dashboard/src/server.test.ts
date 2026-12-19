@@ -535,6 +535,27 @@ describe("Host and Origin checks", () => {
     expect(await withHeaders(d, { Host: host, Origin: `http://${host}` })).toBe(200);
   });
 
+  it("accepts the public host and origin, and still refuses any other", async () => {
+    const publicUrl = "https://night.example.test";
+    const d = await serve(makeScratch(), { publicUrl });
+    expect(await withHeaders(d, { Host: "night.example.test", Origin: publicUrl })).toBe(200);
+    expect(await withHeaders(d, { Host: "night.example.test" })).toBe(200);
+    expect(await withHeaders(d, { Host: "other.example.test" })).toBe(421);
+    expect(
+      await withHeaders(d, { Host: "night.example.test", Origin: "https://other.example.test" }),
+    ).toBe(403);
+    expect(await withHeaders(d, { Host: `127.0.0.1:${d.port}`, Origin: publicUrl })).toBe(403);
+  });
+
+  it("refuses a plain-http origin on the public host, which takes only its https origin", async () => {
+    const publicUrl = "https://night.example.test";
+    const d = await serve(makeScratch(), { publicUrl });
+    expect(
+      await withHeaders(d, { Host: "night.example.test", Origin: "http://night.example.test" }),
+    ).toBe(403);
+    expect(await withHeaders(d, { Host: "night.example.test", Origin: publicUrl })).toBe(200);
+  });
+
   it("refuses a cross-origin approval before it reads the token", async () => {
     const d = await serve(makeScratch(), { approvalToken: TOKEN });
     const status = await withHeaders(

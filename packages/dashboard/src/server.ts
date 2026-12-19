@@ -42,6 +42,8 @@ export interface DashboardOptions {
   port: number;
   /** Without a token the approval route answers 404. */
   approvalToken?: string;
+  /** `DASHBOARD_PUBLIC_URL`: its host is accepted as `Host` and its origin as `Origin`, besides loopback. */
+  publicUrl?: string;
   budgetDir?: string;
   eolFile?: string;
   capUsd?: number;
@@ -362,13 +364,21 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
   }
 
   let boundPort = options.port;
-  /** The `Host` values this server answers to: loopback names and the configured host, each with the bound port. */
+  // The public address, when set, is validated by `packages/core` before it reaches here.
+  const publicLocation = (): { host: string; origin: string } | undefined => {
+    if (options.publicUrl === undefined) return undefined;
+    const url = new URL(options.publicUrl);
+    return { host: url.host.toLowerCase(), origin: url.origin.toLowerCase() };
+  };
+  const publicAddress = publicLocation();
+  /** The `Host` values this server answers to: loopback names and the configured host, each with the bound port, and the public host. */
   const allowedHosts = (): Set<string> =>
     new Set([
       `127.0.0.1:${boundPort}`,
       `localhost:${boundPort}`,
       `[::1]:${boundPort}`,
       `${host.includes(":") && !host.startsWith("[") ? `[${host}]` : host}:${boundPort}`,
+      ...(publicAddress === undefined ? [] : [publicAddress.host]),
     ]);
 
   /** Refuses a foreign `Host` (DNS rebinding) or a cross-origin `Origin`. Returns true when it answered. */
@@ -379,8 +389,20 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
       sendJson(res, 421, { error: "misdirected request" });
       return true;
     }
-    const origin = req.headers.origin;
-    if (origin !== undefined && origin.toLowerCase() !== `http://${given}`) {
+    const origin = req.headers.origin?.toLowerCase();
+    // Plain http is the same origin only on a loopback name; the public host takes only its https origin.
+    const loopbackHosts = [
+      `127.0.0.1:${boundPort}`,
+      `localhost:${boundPort}`,
+      `[::1]:${boundPort}`,
+    ];
+    const sameOrigin = loopbackHosts.includes(given) && origin === `http://${given}`;
+    const publicOrigin =
+      origin !== undefined &&
+      publicAddress !== undefined &&
+      given === publicAddress.host &&
+      origin === publicAddress.origin;
+    if (origin !== undefined && !sameOrigin && !publicOrigin) {
       record(undefined, "dashboard_request_refused", { reason: "bad_origin" });
       sendJson(res, 403, { error: "cross-origin request refused" });
       return true;

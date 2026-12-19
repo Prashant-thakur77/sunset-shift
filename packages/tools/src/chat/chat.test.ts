@@ -1,7 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
-import { listApprovals, readEvents, resolveApproval } from "@sunset-shift/core";
+import {
+  listApprovals,
+  readDashboardPublicUrl,
+  readEvents,
+  resolveApproval,
+} from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { testSagaContext } from "../test-support/saga-context.js";
@@ -492,6 +497,34 @@ describe("Discord", () => {
     expect(body.text).toContain("http://127.0.0.1:4180/");
     expect(body.blocks.map((b) => b.type)).toEqual(["section", "context"]);
   });
+
+  it("links the public URL when one is set, and 127.0.0.1 when not", async () => {
+    const set = await rig();
+    await requestOne(set, {
+      slackWebhookUrl: `${set.fake.url}/slack`,
+      publicUrl: "https://night.example.test",
+    });
+    const setBody = JSON.parse(set.fake.hits[0]?.body ?? "{}") as { text: string };
+    expect(setBody.text).toContain("https://night.example.test/");
+    expect(setBody.text).not.toContain("127.0.0.1");
+
+    const unset = await rig();
+    await requestOne(unset, { slackWebhookUrl: `${unset.fake.url}/slack`, dashboardPort: 4321 });
+    const unsetBody = JSON.parse(unset.fake.hits[0]?.body ?? "{}") as { text: string };
+    expect(unsetBody.text).toContain("http://127.0.0.1:4321/");
+    expect(unsetBody.text).not.toContain("night.example.test");
+  });
+
+  it("links the public URL in a Discord message when one is set", async () => {
+    const r = await rig();
+    await requestOne(r, {
+      discordWebhookUrl: `${r.fake.url}/hook`,
+      publicUrl: "https://night.example.test",
+    });
+    const content = (JSON.parse(r.fake.hits[0]?.body ?? "{}") as { content: string }).content;
+    expect(content).toContain("https://night.example.test/");
+    expect(content).not.toContain("127.0.0.1");
+  });
 });
 
 describe("report delivery", () => {
@@ -696,5 +729,21 @@ describe("chatConfigFromEnv", () => {
       discordWebhookUrl: "https://d/w",
       dashboardPort: 5000,
     });
+  });
+
+  it("reads DASHBOARD_PUBLIC_URL, and falls back to loopback on a bad one without throwing", () => {
+    expect(
+      chatConfigFromEnv({ DASHBOARD_PUBLIC_URL: "https://night.example.test/" }).publicUrl,
+    ).toBe("https://night.example.test");
+    const bad = { DASHBOARD_PUBLIC_URL: "http://secret-host-value.example.test" };
+    expect(() => chatConfigFromEnv(bad)).not.toThrow();
+    expect(chatConfigFromEnv(bad).publicUrl).toBeUndefined();
+  });
+
+  it("names DASHBOARD_PUBLIC_URL at startup, and never its value", () => {
+    const bad = { DASHBOARD_PUBLIC_URL: "http://secret-host-value.example.test" };
+    expect(() => readDashboardPublicUrl(bad)).toThrow(
+      /^Invalid environment: DASHBOARD_PUBLIC_URL: must be an https URL with a host$/,
+    );
   });
 });

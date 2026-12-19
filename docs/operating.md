@@ -84,6 +84,14 @@ supervisor does not retry it.
 - An approval request arrives in the chat channel with the evidence. Only someone on the approver
   list can approve.
 
+## Reaching Night Control from a phone
+
+The chat links point at http://127.0.0.1:4180 unless `DASHBOARD_PUBLIC_URL` is set. Set it to the
+https address of a tunnel or reverse proxy that forwards to the local port (for example
+`https://night.example.com`; no path, query or user name). Night Control then accepts that host, and
+the links in approval messages use it. Keep `DASHBOARD_APPROVAL_TOKEN` secret, and treat the address
+as public: anyone who can open it can read the board.
+
 ## Stopping it
 
 Send SIGTERM (`systemctl --user stop sunset-shift.service`, or Ctrl-C when it runs in a terminal).

@@ -28,6 +28,7 @@ export const ENV_VARIABLES = [
   "SMTP_FROM",
   "SMTP_TO",
   "OMEGA_TOOL_JOURNAL_DIR",
+  "DASHBOARD_PUBLIC_URL",
   "NIGHT_BUDGET_USD",
   "REPO_BUDGET_USD",
 ] as const;
@@ -103,6 +104,33 @@ export interface CrewEnv {
   discordBotToken?: string;
   smtp?: SmtpEnv;
   omegaToolJournalDir?: string;
+  /** The origin of `DASHBOARD_PUBLIC_URL`, e.g. `https://night.example.com`; no path, query or credentials. */
+  dashboardPublicUrl?: string;
+}
+
+/**
+ * The reason `DASHBOARD_PUBLIC_URL` is not acceptable, or `undefined` when it is. The reason never
+ * contains the value.
+ */
+export function publicUrlProblem(value: string): string | undefined {
+  if (!URL.canParse(value)) return "must be an https URL with a host";
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.hostname === "") return "must be an https URL with a host";
+  if (url.username !== "" || url.password !== "") return "must not contain a user name or password";
+  if (value.includes("?") || value.includes("#")) return "must not contain a query or fragment";
+  if (url.pathname !== "/") return "must not contain a path";
+  return undefined;
+}
+
+/**
+ * The `DASHBOARD_PUBLIC_URL` of `source` as an origin, or `undefined` when it is not set. Throws
+ * `EnvError` naming the variable when it is set and invalid.
+ */
+export function readDashboardPublicUrl(source: EnvSource = process.env): string | undefined {
+  const r = new Reader(source);
+  const value = r.dashboardPublicUrl();
+  if (r.problems.length > 0) throw new EnvError(r.problems);
+  return value;
 }
 
 class Reader {
@@ -146,6 +174,17 @@ class Reader {
       this.fail(name, "must be an integer from 1 to 65535");
     }
     return parsed;
+  }
+
+  dashboardPublicUrl(): string | undefined {
+    const value = this.optional("DASHBOARD_PUBLIC_URL");
+    if (value === undefined) return undefined;
+    const problem = publicUrlProblem(value);
+    if (problem !== undefined) {
+      this.fail("DASHBOARD_PUBLIC_URL", problem);
+      return undefined;
+    }
+    return new URL(value).origin;
   }
 
   anySet(names: readonly EnvName[]): boolean {
@@ -244,6 +283,8 @@ export function readEnv(source: EnvSource = process.env): CrewEnv {
   if (discordBotToken !== undefined) env.discordBotToken = discordBotToken;
   const journalDir = r.optional("OMEGA_TOOL_JOURNAL_DIR");
   if (journalDir !== undefined) env.omegaToolJournalDir = journalDir;
+  const publicUrl = r.dashboardPublicUrl();
+  if (publicUrl !== undefined) env.dashboardPublicUrl = publicUrl;
   // NIGHT_BUDGET_USD and REPO_BUDGET_USD are read by loadConfig, which merges them
   // with config/budget.json.
 

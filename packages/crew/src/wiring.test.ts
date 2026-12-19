@@ -98,6 +98,13 @@ describe("realNightDeps", () => {
     for (const value of Object.values(rest)) expect(message).not.toContain(value);
   });
 
+  it("names DASHBOARD_PUBLIC_URL at startup when it is not an https origin, and shows no value", () => {
+    const bad = "http://secret-host-value.example.test";
+    expect(() => realNight({ ...env(), DASHBOARD_PUBLIC_URL: bad }, CONFIG, options())).toThrow(
+      /^Invalid environment: DASHBOARD_PUBLIC_URL: must be an https URL with a host$/,
+    );
+  });
+
   it.each(["JAVA8_HOME", "JAVA17_HOME", "JAVA21_HOME"])("names %s when it is missing", (name) => {
     const source: Record<string, string | undefined> = env();
     source[name] = undefined;

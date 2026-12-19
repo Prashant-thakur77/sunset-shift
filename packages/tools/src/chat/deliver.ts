@@ -20,6 +20,7 @@ import {
   effect,
   effectKey,
   listApprovals,
+  publicUrlProblem,
   readEvents,
   readJsonLines,
   sunsetPath,
@@ -57,6 +58,8 @@ export interface ChatConfig {
   discordBotToken?: string;
   /** From `nightly.json` `dashboardPort`. */
   dashboardPort?: number;
+  /** `DASHBOARD_PUBLIC_URL` as an origin: the base of dashboard links when set. */
+  publicUrl?: string;
 }
 
 /** `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL` and `SLACK_SIGNING_SECRET`, as `env.ts` names them. */
@@ -74,7 +77,15 @@ export function chatConfigFromEnv(
   const slackBotToken = get("SLACK_BOT_TOKEN");
   const slackChannelId = get("SLACK_CHANNEL_ID");
   const discordBotToken = get("DISCORD_BOT_TOKEN");
+  // A malformed DASHBOARD_PUBLIC_URL never throws here: the night refuses it at startup (readEnv), and
+  // the links fall back to loopback.
+  const rawPublicUrl = get("DASHBOARD_PUBLIC_URL");
+  const publicUrl =
+    rawPublicUrl === undefined || publicUrlProblem(rawPublicUrl) !== undefined
+      ? undefined
+      : new URL(rawPublicUrl).origin;
   return {
+    ...(publicUrl === undefined ? {} : { publicUrl }),
     ...(slackBotToken === undefined ? {} : { slackBotToken }),
     ...(slackChannelId === undefined ? {} : { slackChannelId }),
     ...(discordBotToken === undefined ? {} : { discordBotToken }),
@@ -382,6 +393,7 @@ export async function deliverReport(
 }
 
 export function dashboardLink(config: ChatConfig): string {
+  if (config.publicUrl !== undefined) return `${config.publicUrl}/`;
   return `http://127.0.0.1:${config.dashboardPort ?? FALLBACK_DASHBOARD_PORT}/`;
 }
 
