@@ -13,6 +13,8 @@ export interface BuildInstructions {
   worktree: string;
   /** The JDK to build with. */
   javaHome: string;
+  /** The TMPDIR the crew gives Tirion, when it is known. */
+  tmpDir?: string;
 }
 
 /** The task section "Building", as Markdown without its heading. */
@@ -24,6 +26,10 @@ export function buildInstructions(build: BuildInstructions): string {
     "",
     "- Never use `./mvnw` or the Maven wrapper, and never the default `~/.m2`.",
     "- The network is closed on purpose. Do not try to reach it and do not ask for permission to.",
+    "- Every read and write stays inside the worktree. Do not `cd` or `ls` outside it, and do not open files outside it.",
+    `- The crew's Maven repository (${build.localRepo}) is read-only and needs no inspection. Do not browse it.`,
+    `- Put scratch files in the temporary directory${build.tmpDir === undefined ? " in $TMPDIR" : ` ${build.tmpDir} (your $TMPDIR)`}.`,
+    "- Never redirect output to `$HOME` or `/tmp`. A command that reaches outside the worktree is refused and stops the session.",
     "- If the fix needs a dependency or plugin that is not in that repository, change the build file (`pom.xml`) anyway, name the missing coordinates (`groupId:artifactId:version`) in your final text, and stop. The crew downloads them and builds again.",
   ].join("\n");
 }

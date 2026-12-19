@@ -261,6 +261,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion stopped at its spending cap${cap === undefined ? "" : ` of ${usd(cap)}`}${cost === undefined ? "" : `, cost ${usd(cost)}`}; the attempt failed`,
     );
   },
+  tirion_permission_resume: (event) => {
+    const resume = num(event.data, "resume") ?? 1;
+    const max = num(event.data, "maxResumes") ?? 2;
+    return {
+      agent: "migrator",
+      message: `a command outside the worktree was refused; continuing the same session (${resume} of ${max})`,
+    };
+  },
+  coverage_zero: (event) =>
+    say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
   module_error: (event) => say("controller", event, `error: ${reasonOf(event.data) ?? "?"}`),
   module_awaiting_approval: (event) => say("controller", event, "waiting for your approval"),

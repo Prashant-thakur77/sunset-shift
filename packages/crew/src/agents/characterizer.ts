@@ -206,7 +206,16 @@ export interface CoverageReport {
   missed: number;
   /** Classes with missed lines, most missed first. */
   uncovered: { name: string; missed: number }[];
+  /** Set when no test ran in the module, so JaCoCo wrote no report: the coverage is 0, not unknown. */
+  noTestRan?: true;
 }
+
+/** The line coverage of a report: 0 for a module in which no test ran, 1 for an empty report. */
+export const reportRatio = (c: CoverageReport): number =>
+  c.noTestRan === true ? 0 : coverageRatio(c);
+
+/** The name of an epoch directory in `runs/`. */
+export const EPOCH_DIR = /^\d{4}-\d{2}-\d{2}$/;
 
 const JACOCO_DOCTYPE =
   /<!DOCTYPE report PUBLIC "-\/\/JACOCO\/\/DTD Report 1\.\d\/\/EN" "report\.dtd">/;
@@ -287,7 +296,9 @@ async function readStoredFile(path: string): Promise<StoredFile | undefined> {
   try {
     text = await readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    // ENOTDIR: a part of the path is a file, so the manifest is not there.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return undefined;
     throw error;
   }
   let parsed: Partial<StoredFile>;
@@ -324,13 +335,25 @@ async function copyFileAtomic(from: string, to: string): Promise<void> {
   await rename(tmp, to);
 }
 
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    await lstat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The file of this epoch first, then those of other epochs, newest name last-resort order. */
 async function candidateFiles(runDir: string, module: CharacterizeModule): Promise<string[]> {
   const own = manifestFile(runDir, module);
   const root = dirname(runDir);
   let epochs: string[] = [];
   try {
-    epochs = (await readdir(root)).sort(compareCodeUnits);
+    epochs = (await readdir(root, { withFileTypes: true }))
+      .filter((e) => e.isDirectory() && EPOCH_DIR.test(e.name))
+      .map((e) => e.name)
+      .sort(compareCodeUnits);
   } catch {
     // no runs directory yet
   }
@@ -679,7 +702,7 @@ class Run {
       }
       const measured = await this.measure(dir);
       if (!measured.ok) return measured.result;
-      const ratio = coverageRatio(measured.value);
+      const ratio = reportRatio(measured.value);
       emit("coverage_measured", { ratio, minLineCoverage: this.minCoverage });
       if (ratio >= this.minCoverage)
         return this.captureAndStore(dir, this.key(repo.baseCommit), measured.value);
@@ -707,7 +730,7 @@ class Run {
     const dir = this.moduleDir(wt.path);
     const measured = await this.measure(dir);
     if (!measured.ok) return measured.result;
-    emit("coverage_after_tests", { ratio: coverageRatio(measured.value) });
+    emit("coverage_after_tests", { ratio: reportRatio(measured.value) });
     return this.captureAndStore(dir, key, measured.value);
   }
 
@@ -788,6 +811,16 @@ class Run {
       return { ok: true, value: report };
     } catch (error) {
       const reason = cut(error instanceof Error ? error.message : String(error));
+      // Maven succeeded, no report, and no `jacoco.exec`: the agent never ran, so no test ran in
+      // the module. (`jacoco.exec` is written by the agent when the test JVM exits; surefire reports
+      // exist even for skipped runs and are not a reliable sign.)
+      if (
+        (error as NodeJS.ErrnoException).code === "ENOENT" &&
+        !(await fileExists(join(dir, "target", "jacoco.exec")))
+      ) {
+        emit("coverage_zero", { reason: "no test ran in the module" });
+        return { ok: true, value: { covered: 0, missed: 0, uncovered: [], noTestRan: true } };
+      }
       emit("coverage_unavailable", { reason });
       return stop("coverage_unavailable", reason);
     }

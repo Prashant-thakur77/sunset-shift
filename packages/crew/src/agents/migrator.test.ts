@@ -12,10 +12,12 @@ import {
   buildTask,
   failureSignature,
   type Lesson,
+  MAX_PERMISSION_RESUMES,
   type MigratorContext,
   type MigratorModule,
   migrate,
   moduleSlug,
+  PERMISSION_RESUME_NOTE,
   pickLessons,
 } from "./migrator.js";
 
@@ -107,7 +109,7 @@ function context(s: Setup, extra: Partial<MigratorContext> = {}): MigratorContex
   const worker: TirionWorkerContext = {
     epoch: EPOCH,
     runDir: s.runDir,
-    budget: openBudget(join(s.dir, "budget"), EPOCH, { nightUsd: 10, repoUsd: 5 }),
+    budget: openBudget(join(s.dir, "budget"), EPOCH, { nightUsd: 100, repoUsd: 50 }),
     command: FAKE,
     vortex: { check: async () => ({ name: "tirion", status: "pass", message: "ready" }) },
     retryBaseMs: 1,
@@ -400,9 +402,40 @@ describe("migrate", () => {
     expect(second).toMatchObject({ state: "parked", environmentRetries: 2 });
     expect(second.reason).toMatch(/^environment:/);
     expect(second.reason).not.toMatch(/same_patch/);
-    // Each retry ran Tirion again, under its own key.
-    expect(calls(s)).toBe(2);
+    // Each retry ran Tirion again, under its own key: one run and two resumes of its session.
+    expect(calls(s)).toBe(6);
+    expect(s.events.filter((e) => e.kind === "tirion_permission_resume")).toHaveLength(4);
     expect(maven).toHaveBeenCalledTimes(2);
+    ctx.worker.budget.close();
+  });
+
+  it("continues the same session after a refused permission, without an environment retry", async () => {
+    const s = await setup(["permission", "migrate"]);
+    const ctx = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 1, environmentRetries: 0 });
+    expect(calls(s)).toBe(2);
+    const resumes = s.events.filter((e) => e.kind === "tirion_permission_resume");
+    expect(resumes.map((e) => e.data)).toEqual([{ attempt: 1, resume: 1, maxResumes: 2 }]);
+    const lines = readFileSync(join(s.dir, "fake-calls.jsonl"), "utf8").trim().split("\n");
+    const second = JSON.parse(lines[1] ?? "{}") as { argv: string[] };
+    expect(second.argv[0]).toBe("--resume");
+    expect(second.argv[1]).toMatch(/^sess_fake/);
+    expect(second.argv[3]).toBe(PERMISSION_RESUME_NOTE);
+    ctx.worker.budget.close();
+  });
+
+  it("parks as before when a session is refused three times", async () => {
+    const s = await setup(["permission"]);
+    const ctx = context(s, {
+      javaHome: "/jdks/17",
+      localRepo: join(s.dir, "m2"),
+      maxEnvironmentRetries: 0,
+    });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "parked", attempts: 0, environmentRetries: 1 });
+    expect(result.reason).toMatch(/^environment:/);
+    expect(calls(s)).toBe(1 + MAX_PERMISSION_RESUMES);
     ctx.worker.budget.close();
   });
 

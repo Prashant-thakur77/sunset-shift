@@ -17,6 +17,7 @@ import {
   parseFailingTests,
   patchHashOf,
   residueIsEmpty,
+  resolutionProblem,
   snapshotTree,
   stepArgs,
 } from "./codemod.js";
@@ -298,6 +299,31 @@ describe("codemod", () => {
     expect(result.reason).toContain("resolution problem");
     expect(result.reason).toContain("Failed to download jakarta.xml.bind-api");
     expect(kinds(events)).toContain("codemod_step_failed");
+  });
+
+  describe("resolutionProblem", () => {
+    const SIBLING = "org.yanshen.springframework:spring-boot-hashids";
+    const output = (artifact: string) =>
+      [
+        "[INFO] Running recipe(s)...",
+        `[WARNING] Failed to download ${artifact}. Attempted URIs:`,
+        "  - file:///home/u/m2/",
+        "[WARNING] Changes have been made to spring-boot-hashids/pom.xml by:",
+        "[INFO] BUILD SUCCESS",
+      ].join("\n");
+    const ids = new Set([SIBLING]);
+
+    it("passes a warning about a module of the reactor itself", () => {
+      expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`), ids)).toBe(false);
+    });
+
+    it("still fails for another artifact, alone or beside a sibling", () => {
+      expect(resolutionProblem(output("org.mockito:mockito-core:5.17.0"), ids)).toBe(true);
+      expect(
+        resolutionProblem(output(`${SIBLING}:1.0 and org.mockito:mockito-core:5.17.0`), ids),
+      ).toBe(true);
+      expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`))).toBe(true);
+    });
   });
 
   it("shows the redacted end of Maven's output when a step fails", async () => {
