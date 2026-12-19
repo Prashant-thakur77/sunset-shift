@@ -277,6 +277,26 @@ export function firstErrorLine(output: string, exitCode: number | null): string 
   return `Maven exited with code ${String(exitCode)}`;
 }
 
+/** `invalid target release: N` or `invalid source release: N`, as Maven and javac print it. */
+const INVALID_RELEASE = /invalid (?:target|source) release: (\d+)/;
+
+/**
+ * The first build line that asks for a release at least `targetRelease` (the migration's target,
+ * which the baseline JDK cannot compile), with that release. Undefined when no line does.
+ */
+export function alreadyOnTargetRelease(
+  output: string,
+  targetRelease: number,
+): { release: number; line: string } | undefined {
+  for (const raw of output.split("\n")) {
+    const match = INVALID_RELEASE.exec(raw);
+    if (match === null) continue;
+    const release = Number(match[1]);
+    if (release >= targetRelease) return { release, line: cut(raw.trim()) };
+  }
+  return undefined;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Stored manifest
 
@@ -873,6 +893,14 @@ class Run {
       return stop("environment", cut(run.environmentCause));
     }
     if (run.exitCode !== 0) {
+      // A class major is its release plus 44 (Java 8 is 52, 17 is 61), so the target release follows.
+      const targetRelease = ctx.targetClassVersion - 44;
+      const old = alreadyOnTargetRelease(run.outputTail, targetRelease);
+      if (old !== undefined) {
+        const reason = `already targets Java ${old.release}: the base build asks for release ${old.release}, which the baseline JDK cannot compile; nothing to migrate`;
+        emit("module_skipped", { reason, mavenLine: old.line });
+        return { ok: false, result: { state: "skipped", reason } };
+      }
       const reason = firstErrorLine(run.outputTail, run.exitCode);
       emit("module_skipped", { reason });
       return { ok: false, result: { state: "skipped", reason } };

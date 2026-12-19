@@ -483,6 +483,34 @@ describe("build failures", () => {
     expect(kinds(s.events)).toContain("module_skipped");
   });
 
+  it("names a module that already asks for the target release and keeps the raw line", async () => {
+    const s = await setup();
+    s.build.exitCode = 1;
+    s.build.outputTail = "[INFO] x\nFatal error compiling: invalid target release: 17";
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    const reason =
+      "already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate";
+    expect(result).toEqual({ state: "skipped", reason });
+    const event = s.events.find((e) => e.kind === "module_skipped");
+    expect(event?.data).toEqual({
+      reason,
+      mavenLine: "Fatal error compiling: invalid target release: 17",
+    });
+    expect(s.captures).toBe(0);
+  });
+
+  it("keeps the first error for a release below the target", async () => {
+    const s = await setup();
+    s.build.exitCode = 1;
+    s.build.outputTail = "[ERROR] boom\nFatal error compiling: invalid source release: 8";
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toEqual({
+      state: "skipped",
+      reason: "boom",
+    });
+    const event = s.events.find((e) => e.kind === "module_skipped");
+    expect(event?.data).toEqual({ reason: "boom" });
+  });
+
   it("does not skip on a timeout, a machine failure or a missing report", async () => {
     const s = await setup({
       runner: async () => ({
