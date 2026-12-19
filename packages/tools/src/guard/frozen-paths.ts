@@ -77,9 +77,12 @@ export function normalizePath(path: string, root: string, cwd: string = root): s
  * imports only `node:` modules, so the name is repeated here). Writes below it are always allowed.
  */
 const MAVEN_LOCAL_DIR = ".sunset-m2";
+/** The crew's scratch folder in a worktree (`SCRATCH_DIR` in `@sunset-shift/core`, repeated here too). */
+const SCRATCH_DIR = ".sunset-tmp";
 
+/** Whether `path` is one of the crew's own folders in the worktree. Writes below them are always allowed. */
 const inLocalRepo = (path: string): boolean =>
-  path === MAVEN_LOCAL_DIR || path.startsWith(`${MAVEN_LOCAL_DIR}/`);
+  [MAVEN_LOCAL_DIR, SCRATCH_DIR].some((dir) => path === dir || path.startsWith(`${dir}/`));
 
 /** Whether `path` is a frozen path or a directory that holds one. */
 function touchesFrozen(path: string, frozen: ReadonlySet<string>): string | undefined {

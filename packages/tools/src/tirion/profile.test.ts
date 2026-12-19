@@ -3,6 +3,7 @@ import {
   invocationProblem,
   MAX_TASK_BYTES,
   SUPERVISOR_GRACE_MS,
+  scratchDirOf,
   tirionArgs,
   tirionProfile,
   tirionSandbox,
@@ -77,7 +78,7 @@ describe("tirionProfile", () => {
     const profile = tirionProfile({ ...base, command: "/opt/tirion" }, { PATH: "/bin" });
     expect(profile.command).toBe("/opt/tirion");
     expect(profile.timeoutMs).toBe(600_000 + SUPERVISOR_GRACE_MS);
-    expect(profile.env).toEqual({ PATH: "/bin" });
+    expect(profile.env).toEqual({ PATH: "/bin", TMPDIR: "/w/a b/.sunset-tmp" });
     expect(profile.cwd).toBe("/w/a b");
     expect(tirionSandbox("/w").mode).toBe("local");
   });
@@ -85,7 +86,17 @@ describe("tirionProfile", () => {
   it("sets the session cost cap from the invocation, over the host's value", () => {
     const host = { PATH: "/bin", TIRION_SESSION_COST_CAP_USD: "9" };
     const capped = tirionProfile({ ...base, sessionCostCapUsd: 0.066667999 }, host);
-    expect(capped.env).toEqual({ PATH: "/bin", TIRION_SESSION_COST_CAP_USD: "0.066667" });
-    expect(tirionProfile(base, host).env).toEqual(host);
+    expect(capped.env).toEqual({
+      PATH: "/bin",
+      TIRION_SESSION_COST_CAP_USD: "0.066667",
+      TMPDIR: "/w/a b/.sunset-tmp",
+    });
+    expect(tirionProfile(base, host).env).toEqual({ ...host, TMPDIR: "/w/a b/.sunset-tmp" });
+  });
+
+  it("gives Tirion the scratch folder of its worktree as TMPDIR, over the host's value", () => {
+    const profile = tirionProfile(base, { PATH: "/bin", TMPDIR: "/tmp" });
+    expect(profile.env?.TMPDIR).toBe("/w/a b/.sunset-tmp");
+    expect(scratchDirOf("/w/x")).toBe("/w/x/.sunset-tmp");
   });
 });

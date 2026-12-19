@@ -24,6 +24,9 @@ const SLUG_MAX_READABLE = 80;
 /** The Maven local repository Tirion writes to, inside its worktree; never part of a patch. */
 export const MAVEN_LOCAL_DIR = ".sunset-m2";
 
+/** The crew's scratch folder inside a worktree (Tirion's TMPDIR); never part of a patch. */
+export const SCRATCH_DIR = ".sunset-tmp";
+
 /**
  * A worktree name for a module id such as the Maven `group:artifact`. The result matches
  * `[A-Za-z0-9_.-]+`, is never `.` or `..`, and differs for different ids: an id that is already a

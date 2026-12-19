@@ -1,9 +1,10 @@
+import { join } from "node:path";
 import {
   createShellSubagentProfile,
   LocalSandbox,
   type SubagentProfile,
 } from "@future-agi/omega-core";
-import type { EnvSource } from "@sunset-shift/core";
+import { type EnvSource, SCRATCH_DIR } from "@sunset-shift/core";
 
 /** Tirion refuses nothing below this, but Linux limits one argument to 128 KiB; stay well under it. */
 export const MAX_TASK_BYTES = 100 * 1024;
@@ -109,6 +110,11 @@ export function invocationProblem(invocation: TirionInvocation): string | undefi
   return undefined;
 }
 
+/** The scratch folder of a worktree: Tirion's TMPDIR (`<worktree>/.sunset-tmp`). */
+export function scratchDirOf(worktree: string): string {
+  return join(worktree, SCRATCH_DIR);
+}
+
 /** The subagent profile of one Tirion run. */
 export function tirionProfile(invocation: TirionInvocation, source: EnvSource): SubagentProfile {
   return createShellSubagentProfile({
@@ -120,6 +126,8 @@ export function tirionProfile(invocation: TirionInvocation, source: EnvSource): 
     cwd: invocation.worktree,
     env: {
       ...workerEnv(source),
+      // Tirion's TMPDIR is the crew's scratch folder in the worktree, so `mktemp` works in its sandbox.
+      TMPDIR: scratchDirOf(invocation.worktree),
       // The run's own cap replaces whatever the host has set.
       ...(invocation.sessionCostCapUsd === undefined
         ? {}

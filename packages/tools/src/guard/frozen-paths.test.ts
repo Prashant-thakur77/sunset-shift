@@ -40,6 +40,19 @@ describe("decide", () => {
     expect(verdict(payload("shell", { command: "cp x src/test/java/FooTest.java" }))).toBe(false);
   });
 
+  it("allows writes under .sunset-tmp, and still refuses a frozen test beside it", () => {
+    expect(verdict(payload("write_file", { path: ".sunset-tmp/scratch.txt" }))).toBe(true);
+    expect(verdict(payload("write_file", { path: `${ROOT}/.sunset-tmp/x` }))).toBe(true);
+    expect(verdict(payload("shell", { command: "echo hi > .sunset-tmp/a.txt" }))).toBe(true);
+    expect(verdict(payload("write_file", { path: ".sunset-tmp-other/x" }))).toBe(true);
+    expect(
+      verdict(
+        payload("shell", { command: "cp x .sunset-tmp/a && cp y src/test/java/FooTest.java" }),
+      ),
+    ).toBe(false);
+    expect(verdict(payload("write_file", { path: "src/test/java/FooTest.java" }))).toBe(false);
+  });
+
   it("resolves `..` and blocks paths that leave the worktree", () => {
     expect(verdict(payload("write_file", { path: "src/main/../test/java/FooTest.java" }))).toBe(
       false,

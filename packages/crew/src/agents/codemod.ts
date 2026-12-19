@@ -37,6 +37,7 @@ import {
   type EnvSource,
   MAVEN_LOCAL_DIR,
   redact,
+  SCRATCH_DIR,
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
@@ -160,7 +161,7 @@ export const MAX_TEXT = 500;
 /** Each residue list is cut to this many entries. */
 export const MAX_ITEMS = 50;
 
-const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR]);
+const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR, SCRATCH_DIR]);
 
 const isTestPath = (path: string): boolean =>
   path.startsWith("src/test/") || path.includes("/src/test/");

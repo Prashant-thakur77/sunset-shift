@@ -666,7 +666,6 @@ export async function migrate(
                 localRepo: localRepoOf(ctx, env),
                 javaHome: ctx.javaHome,
                 worktree: input.dir,
-                ...(env.TMPDIR === undefined || env.TMPDIR === "" ? {} : { tmpDir: env.TMPDIR }),
               },
             }),
       });
