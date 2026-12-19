@@ -55,6 +55,18 @@ describe("launch", () => {
     expect(log.mock.calls.flat().join("\n")).toContain("approvals are off");
   });
 
+  it("refuses a DASHBOARD_PUBLIC_URL that is not an https origin, naming only the variable", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await launch(["--runs-dir", makeScratch().runsDir, "--port", "0"], {
+      DASHBOARD_PUBLIC_URL: "http://secret-host-value.example.test/path",
+    });
+    expect(result.code).toBe(2);
+    expect(result.dashboard).toBeUndefined();
+    const text = error.mock.calls.flat().join("\n");
+    expect(text).toContain("DASHBOARD_PUBLIC_URL");
+    expect(text).not.toContain("secret-host-value");
+  });
+
   it("passes the optional directories and files through", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const s = makeScratch();

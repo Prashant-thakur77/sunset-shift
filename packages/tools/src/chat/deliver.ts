@@ -20,6 +20,7 @@ import {
   effect,
   effectKey,
   listApprovals,
+  readDashboardPublicUrl,
   readEvents,
   readJsonLines,
   sunsetPath,
@@ -57,6 +58,8 @@ export interface ChatConfig {
   discordBotToken?: string;
   /** From `nightly.json` `dashboardPort`. */
   dashboardPort?: number;
+  /** `DASHBOARD_PUBLIC_URL` as an origin: the base of dashboard links when set. */
+  publicUrl?: string;
 }
 
 /** `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL` and `SLACK_SIGNING_SECRET`, as `env.ts` names them. */
@@ -74,7 +77,10 @@ export function chatConfigFromEnv(
   const slackBotToken = get("SLACK_BOT_TOKEN");
   const slackChannelId = get("SLACK_CHANNEL_ID");
   const discordBotToken = get("DISCORD_BOT_TOKEN");
+  // Throws an EnvError naming DASHBOARD_PUBLIC_URL when it is set and invalid.
+  const publicUrl = readDashboardPublicUrl(env);
   return {
+    ...(publicUrl === undefined ? {} : { publicUrl }),
     ...(slackBotToken === undefined ? {} : { slackBotToken }),
     ...(slackChannelId === undefined ? {} : { slackChannelId }),
     ...(discordBotToken === undefined ? {} : { discordBotToken }),
@@ -382,6 +388,7 @@ export async function deliverReport(
 }
 
 export function dashboardLink(config: ChatConfig): string {
+  if (config.publicUrl !== undefined) return `${config.publicUrl}/`;
   return `http://127.0.0.1:${config.dashboardPort ?? FALLBACK_DASHBOARD_PORT}/`;
 }
 
