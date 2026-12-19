@@ -565,6 +565,28 @@ describe("build failures", () => {
     expect(result).not.toMatchObject({ kind: "coverage_unavailable" });
   });
 
+  it("stops with coverage_unavailable when src/main/java is a file and no test ran", async () => {
+    const s = await setup({
+      runner: async (options) => {
+        // The build runs in the worktree: make its src/main/java a file, with no exec file written.
+        await mkdir(join(options.cwd, "src", "main"), { recursive: true });
+        await writeFile(join(options.cwd, "src", "main", "java"), "x");
+        return {
+          exitCode: 0,
+          timedOut: false,
+          durationMs: 1,
+          reportFiles: [],
+          results: {},
+          outputTail: "",
+        };
+      },
+    });
+    const result = await characterize(repoAt(s.root), MODULE, s.ctx);
+    expect(result).toMatchObject({ state: "stopped", kind: "coverage_unavailable" });
+    expect(kinds(s.events)).toContain("coverage_unavailable");
+    expect(kinds(s.events)).not.toContain("coverage_zero");
+  });
+
   it("runs JaCoCo 0.8.16 from the command line", async () => {
     const s = await setup();
     await characterize(repoAt(s.root), MODULE, s.ctx);

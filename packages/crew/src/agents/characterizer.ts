@@ -892,7 +892,17 @@ class Run {
         !(await fileExists(join(dir, "target", "jacoco.exec")))
       ) {
         // No report, so the Test Keeper needs the module's own classes to aim at.
-        const uncovered = await productionClasses(dir);
+        let uncovered: CoverageReport["uncovered"];
+        try {
+          uncovered = await productionClasses(dir);
+        } catch (listError) {
+          // An unreadable source tree is a structured stop, not an exception out of the build step.
+          const listReason = cut(
+            listError instanceof Error ? listError.message : String(listError),
+          );
+          emit("coverage_unavailable", { reason: listReason });
+          return stop("coverage_unavailable", listReason);
+        }
         emit("coverage_zero", {
           reason: "no test ran in the module",
           classes: uncovered.length,
