@@ -53,7 +53,8 @@ A module merges only when all of these accept the same commit:
    applicable, never as passed.
 
 The first merge into a repository, and any change the crew has not yet earned the right to merge
-alone, also waits for a yes from a person in chat.
+alone, also waits for a yes from a person in chat. The person gets a link to the reviewed pull
+request with its SonarQube and Gitar results, not an unseen patch.
 
 Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
 five checks decide a merge, not six. The organisers confirmed on 17 December 2026 that Night Shift

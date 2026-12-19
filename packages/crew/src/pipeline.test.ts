@@ -421,11 +421,18 @@ describe("runModule: approval", () => {
     const parked = await runModule(moduleInput("o/a", "m"), first.deps);
     expect(parked).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
     expect(parked.verdict).toEqual(OK);
-    expect(first.calls).not.toContain("gatekeep");
+    // The pull request is opened and checked first; the request names it.
+    expect(first.calls).toEqual(["characterize", "codemod", "gatekeep"]);
+    expect(parked.pullRequest).toBeUndefined();
     // A restart files no second request.
     await runModule(moduleInput("o/a", "m"), first.deps);
     const { listApprovals } = await import("@sunset-shift/core");
-    expect(await listApprovals(store, {})).toHaveLength(1);
+    const filed = await listApprovals(store, {});
+    expect(filed).toHaveLength(1);
+    expect(filed[0]?.arguments).toMatchObject({ pr: 7, head: "sha" });
+    expect(filed[0]?.reason).toBe(
+      "merge needs a person (first_merge): review https://github.com/o/a/pull/7, SonarQube gate passed, Gitar approved",
+    );
 
     // Still undecided: parked again without new agent calls.
     const waiting = fakeDeps({ ...needsApproval, approvals });
@@ -438,6 +445,38 @@ describe("runModule: approval", () => {
     const merged = await runModule(moduleInput("o/a", "m", { carried: parked }), next.deps);
     expect(merged.state).toBe("merged");
     expect(next.calls).toEqual(["gatekeep"]);
+  });
+
+  it("does not merge on an approval when the head moved after it", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+
+    const moved = fakeDeps({
+      ...needsApproval,
+      approvals,
+      gatekeep: async (input) => {
+        const report = { ...mergedReport(), headSha: "sha2" };
+        return input.approvedHeads?.includes("sha2") === true
+          ? report
+          : { ...report, state: "ready" as const };
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried: parked }), moved.deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "approval" });
+    expect(outcome.reason).toMatch(/head moved/);
+    const { listApprovals } = await import("@sunset-shift/core");
+    const open = await listApprovals(store, { status: "pending" });
+    expect(open).toHaveLength(1);
+    expect(open[0]?.arguments).toMatchObject({ pr: 7, head: "sha2" });
+
+    // Approving the new head merges it on the night after.
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const next = await runModule(moduleInput("o/a", "m", { carried: parked }), moved.deps);
+    expect(next.state).toBe("merged");
   });
 
   it("keeps a filed request and emits an event when the notifier throws", async () => {

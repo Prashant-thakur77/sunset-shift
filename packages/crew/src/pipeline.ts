@@ -127,6 +127,15 @@ export interface ModuleInput {
   overrides?: { attempts?: number; approveEverything?: boolean };
 }
 
+/** What `gate()` is told: hold every merge for a person, or merge only these approved heads. */
+interface GateHold {
+  hold?: boolean;
+  approvedHeads?: readonly string[];
+}
+
+/** What `gate()` returns: an end state, or a pull request whose checks passed and waits for a person. */
+type Gated = ModuleOutcome | { ready: GatekeeperReport & { state: "ready" } };
+
 export const APPROVAL_ACTION = "merge";
 export type ApprovalState = "approved" | "denied" | "pending" | "none";
 
@@ -156,7 +165,15 @@ export interface ApprovalPort {
     module: string;
     reason: string;
     patchHash: string;
+    /** The pull request and its head the person is asked about; left out when none is open. */
+    prNumber?: number;
+    headSha?: string;
   }): Promise<void>;
+  /**
+   * The head of the pull request a person approved under `key`; `undefined` when the approval names
+   * no pull request. A port without it puts no limit on the head.
+   */
+  head?(key: string): Promise<string | undefined>;
 }
 
 export function storeApprovals(
@@ -168,6 +185,15 @@ export function storeApprovals(
 ): ApprovalPort {
   return {
     state: (key) => approvalState(storePath, key),
+    head: async (key) => {
+      const approved = (await listApprovals(storePath, { toolName: APPROVAL_ACTION })).find(
+        (record) => record.callId === key && record.status === "approved",
+      );
+      const args = approved?.arguments;
+      const pr = args?.pr;
+      const head = args?.head;
+      return typeof pr === "number" && pr > 0 && typeof head === "string" ? head : undefined;
+    },
     request: async (input) => {
       const record = await requestApproval(storePath, {
         key: input.key,
@@ -177,13 +203,14 @@ export function storeApprovals(
         module: input.module,
         action: APPROVAL_ACTION,
         reason: input.reason,
-        // `repo`, `module`, `pr` and `head` let a chat decision find the request; no pull request yet.
+        // `repo`, `module`, `pr` and `head` let a chat decision find the request; without a pull
+        // request `pr` is 0 and `head` the patch hash.
         arguments: {
           patchHash: input.patchHash,
           repo: input.repo,
           module: input.module,
-          pr: 0,
-          head: input.patchHash,
+          pr: input.prNumber ?? 0,
+          head: input.headSha ?? input.patchHash,
         },
       });
       try {
@@ -479,9 +506,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   const step = (name: string, data?: JsonObject): void => emit(`step_${name}`, data);
 
-  const parkForApproval = async (why: string, verdict: Verdict): Promise<ModuleOutcome> => {
+  const parkForApproval = async (
+    why: string,
+    verdict: Verdict,
+    review?: { prNumber: number; headSha: string; key?: string },
+  ): Promise<ModuleOutcome> => {
     const hash = patchHash ?? "";
-    const key = approvalKey(input.repo, input.module, hash);
+    const key = review?.key ?? approvalKey(input.repo, input.module, hash);
     await approvals.request({
       key,
       epoch: input.epoch,
@@ -489,8 +520,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       module: input.module,
       reason: why,
       patchHash: hash,
+      ...(review === undefined ? {} : { prNumber: review.prNumber, headSha: review.headSha }),
     });
-    emit("approval_requested", { key, reason: why, patchHash: hash });
+    emit("approval_requested", {
+      key,
+      reason: why,
+      patchHash: hash,
+      ...(review === undefined ? {} : { pullRequest: review.prNumber, head: review.headSha }),
+    });
     return park(`approval: ${why}`, {
       awaiting: "approval",
       carryOver: true,
@@ -523,7 +560,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
 
   /** Gatekeeper, then triage after a refusal, until the module ends. */
-  const gate = async (): Promise<ModuleOutcome> => {
+  const gate = async (hold: GateHold = {}): Promise<Gated> => {
     for (let loop = 0; loop < maxLoops; loop++) {
       pass = loop;
       step("started", { step: "gatekeep", loop });
@@ -542,6 +579,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             : { challengeMode: input.pack.challengeMode }),
           patchSource: patchSource ?? "worker",
           ...(workerSessionId === undefined ? {} : { workerSessionId }),
+          ...(hold.hold === true ? { holdForApproval: true } : {}),
+          ...(hold.approvedHeads === undefined ? {} : { approvedHeads: hold.approvedHeads }),
         }),
       );
       for (const item of report.notRun) {
@@ -563,6 +602,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           releaseGate: status("release_gate"),
         });
       }
+      if (report.state === "ready") return { ready: report };
       if (report.state === "parked") {
         return park(report.reason, {
           pullRequest: report.prNumber,
@@ -653,16 +693,66 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   /** The merge step: autonomy first, unless a person already approved this patch. */
   const mergeStep = async (verdict: Verdict, approved: boolean): Promise<ModuleOutcome> => {
-    if (!approved && approveEverything) {
-      return parkForApproval("merge needs a person (.sunset.yml: approve everything)", verdict);
+    if (approved) return mergeApproved(verdict);
+    if (approveEverything) {
+      return askAfterReview("merge needs a person (.sunset.yml: approve everything)", verdict);
     }
-    if (!approved) {
-      const decision = autonomy.approval(stepKey, input.repo);
-      if (decision.needed) {
-        return parkForApproval(`merge needs a person (${decision.reason})`, verdict);
+    const decision = autonomy.approval(stepKey, input.repo);
+    if (decision.needed)
+      return askAfterReview(`merge needs a person (${decision.reason})`, verdict);
+    return settled(await gate());
+  };
+
+  /** `gate()` without a hold never reports `ready`; if it does, the module parks. */
+  const settled = (result: Gated): ModuleOutcome =>
+    "ready" in result ? park("gatekeeper held a merge nobody asked it to hold") : result;
+
+  /** Opens the pull request and runs every check first; only then is a person asked. */
+  const askAfterReview = async (why: string, verdict: Verdict): Promise<ModuleOutcome> => {
+    const result = await gate({ hold: true });
+    if (!("ready" in result)) return result;
+    const { prNumber, headSha, checks } = result.ready;
+    const passed = (name: string): boolean =>
+      checks.find((c) => c.name === name)?.status === "passed";
+    const url = `https://github.com/${input.repo}/pull/${prNumber}`;
+    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}`;
+    return parkForApproval(reason, verdict, { prNumber, headSha });
+  };
+
+  /**
+   * A person approved: the Gatekeeper merges, but only the head the person saw. A head pushed after
+   * the approval is not merged on it; a new approval is filed for that head, under its own key.
+   */
+  const mergeApproved = async (verdict: Verdict): Promise<ModuleOutcome> => {
+    const hash = patchHash ?? "";
+    const first = await approvals.head?.(approvalKey(input.repo, input.module, hash));
+    const heads: string[] = first === undefined ? [] : [first];
+    for (let i = 0; i < 3; i++) {
+      const result = await gate(first === undefined ? {} : { approvedHeads: [...heads] });
+      if (!("ready" in result)) return result;
+      const { prNumber, headSha } = result.ready;
+      const key = approvalKey(input.repo, input.module, `${hash}@${headSha}`);
+      const state = await approvals.state(key);
+      emit("approval_checked", { state, head: headSha });
+      if (state === "approved") {
+        heads.push(headSha);
+        continue;
       }
+      if (state === "denied") {
+        return finish("refused", "approval_denied: a person refused the merge", {
+          pullRequest: prNumber,
+          carryOver: false,
+        });
+      }
+      emit("approval_head_moved", {
+        pullRequest: prNumber,
+        approvedHeads: heads.join(","),
+        head: headSha,
+      });
+      const why = `merge needs a person (head moved after approval): review https://github.com/${input.repo}/pull/${prNumber}`;
+      return parkForApproval(why, verdict, { prNumber, headSha, key });
     }
-    return gate();
+    return park("approval: head kept moving");
   };
 
   /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */

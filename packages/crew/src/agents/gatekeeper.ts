@@ -120,6 +120,16 @@ export interface GatekeeperInput {
    * Migrator's result. A `worker` patch must have one; the release gate dependency gets this id.
    */
   workerSessionId?: string;
+  /**
+   * A person must approve the merge: when every check passes, do not merge and report `ready`, so the
+   * person is asked about a pull request that already has its check results.
+   */
+  holdForApproval?: boolean;
+  /**
+   * Heads a person approved. When set and the pull request's head is not among them, the merge is held
+   * like `holdForApproval`: an approval never covers a commit that was pushed after it.
+   */
+  approvedHeads?: readonly string[];
 }
 
 export type PatchSource = "codemod" | "worker";
@@ -156,6 +166,7 @@ export type GatekeeperReport = {
   | { state: "merged"; mergeCommit: string; receiptHash: string }
   | { state: "refused"; refusals: Refusal[] }
   | { state: "parked"; reason: string }
+  | { state: "ready" }
 );
 
 const ALL_CHECKS: readonly GateCheckName[] = [
@@ -415,6 +426,15 @@ async function run(
         state: "parked",
         reason: `required_check_not_passed: ${missing.join(", ")}`,
       });
+    }
+
+    const held =
+      input.holdForApproval === true ||
+      (input.approvedHeads !== undefined && !input.approvedHeads.includes(headSha));
+    if (held) {
+      // Every check passed; a person decides next. Nothing merges and no receipt is written.
+      emit("ready", { headSha, prNumber: pr.number });
+      return report({ state: "ready" });
     }
 
     const merged = await deps.merge({

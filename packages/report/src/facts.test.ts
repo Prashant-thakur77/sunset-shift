@@ -132,6 +132,35 @@ describe("collectFacts", () => {
     expect(facts.effectsTotal.value).toBe(0);
   });
 
+  it("shows the pull request link as the action of a pending approval with a pull request", () => {
+    const night = makeNight();
+    const facts = collectFacts(EPOCH, {
+      runsRoot: night.runsRoot,
+      budgetDir: night.budgetDir,
+      eolFile: EOL_PATH,
+      approvals: [
+        {
+          status: "pending",
+          toolName: "merge",
+          reason: "merge needs a person",
+          runId: EPOCH,
+          metadata: { repo: "o/r", module: "m" },
+          arguments: { pr: 7, head: "abc" },
+        },
+        {
+          status: "pending",
+          toolName: "merge",
+          reason: "no pull request",
+          runId: EPOCH,
+          metadata: { repo: "o/r", module: "m" },
+          arguments: { pr: 0, head: "abc" },
+        },
+      ],
+    });
+    expect(facts.needsPerson[0]?.action.value).toBe("https://github.com/o/r/pull/7");
+    expect(facts.needsPerson[1]?.action.value).toMatch(/^approve in the chat message/);
+  });
+
   it("rejects an epoch that is not a date", () => {
     expect(() => collectFacts("tonight", { runsRoot: "r", budgetDir: "b", eolFile: "e" })).toThrow(
       /YYYY-MM-DD/,

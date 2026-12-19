@@ -77,6 +77,8 @@ export interface ApprovalLike {
   reason: string;
   runId?: string;
   metadata?: Record<string, unknown>;
+  /** What was asked: `pr` above 0 names the pull request to review. */
+  arguments?: Record<string, unknown>;
   /** When the approval was asked for, ISO 8601, for how long it has waited. */
   createdAt?: string;
 }
@@ -502,6 +504,11 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     const meta = approval.metadata ?? {};
     if (approval.status !== "pending" || approval.runId !== epoch) continue;
     const src = `approvals#${approval.toolName}`;
+    const pr = approval.arguments?.pr;
+    const prUrl =
+      typeof pr === "number" && pr > 0 && typeof meta.repo === "string" && meta.repo !== ""
+        ? `https://github.com/${meta.repo}/pull/${pr}`
+        : undefined;
     needsPerson.push({
       repo: { value: typeof meta.repo === "string" ? meta.repo : "", source: src },
       module: { value: typeof meta.module === "string" ? meta.module : "", source: src },
@@ -509,9 +516,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       reason: { value: approval.reason, source: src },
       action: {
         value:
-          typeof meta.url === "string"
+          prUrl ??
+          (typeof meta.url === "string"
             ? meta.url
-            : "approve in the chat message, or with the approval link in the dashboard",
+            : "approve in the chat message, or with the approval link in the dashboard"),
         source: src,
       },
       waited: waitedSince(approval.createdAt, src),

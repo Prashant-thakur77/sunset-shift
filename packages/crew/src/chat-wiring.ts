@@ -26,7 +26,14 @@ import {
 
 /** Called with the request an approval port has just filed. */
 export type ApprovalNotifier = (
-  input: { epoch: string; repo: string; module: string; patchHash: string },
+  input: {
+    epoch: string;
+    repo: string;
+    module: string;
+    patchHash: string;
+    prNumber?: number;
+    headSha?: string;
+  },
   requestId: string,
 ) => Promise<void>;
 
@@ -129,13 +136,13 @@ export function chatApprovalNotifier(
         runDir,
         ...stores,
       };
-      // The pull request does not exist yet when approval is asked for: the patch hash stands for it.
+      // Without a pull request (`approval was not on file`) the patch hash stands for it.
       const subject: ApprovalSubject = {
         requestId,
         repo: input.repo,
         module: input.module,
-        pr: 0,
-        head: input.patchHash,
+        pr: input.prNumber ?? 0,
+        head: input.headSha ?? input.patchHash,
       };
       const results = await postApprovalRequest(ctx, subject, approvalStorePath(env), options);
       const { posted, failed } = summarize(results);
