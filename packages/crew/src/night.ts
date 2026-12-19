@@ -75,6 +75,7 @@ import {
   type PipelineDeps,
   runModule,
 } from "./pipeline.js";
+import { fileHandoffJournal } from "./roles.js";
 
 export const HEARTBEAT_INTERVAL_MS = 60_000;
 /** Time between looks at the budget, the clock and the run store. */
@@ -634,7 +635,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                     ? { carried: planned.carried }
                     : {}),
                 },
-                pipelineDeps,
+                {
+                  ...pipelineDeps,
+                  handoffs: fileHandoffJournal(join(dir, "handoffs", `${key}.json`)),
+                },
               );
             } catch (error) {
               log(

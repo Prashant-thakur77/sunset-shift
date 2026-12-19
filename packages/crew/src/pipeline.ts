@@ -53,6 +53,7 @@ import { type Decision, type Failure, type TriageContext, triage } from "./agent
 import { Autonomy } from "./learning/autonomy.js";
 import type { LessonMemory } from "./learning/memory.js";
 import type { RecipePack } from "./recipes/pack.js";
+import { createRoleRunner, type HandoffJournal, type RoleName } from "./roles.js";
 
 export type Awaiting = "approval" | "merge" | "budget";
 export type ModuleEnd = "merged" | "refused" | "parked" | "skipped";
@@ -235,6 +236,8 @@ export interface PipelineDeps {
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
   autonomy?: Pick<Autonomy, "approval" | "recordPass" | "recordRefusal" | "recordMerge">;
   approvals?: ApprovalPort;
+  /** Handoffs already made in an earlier process; a replayed module emits none of them again. */
+  handoffs?: HandoffJournal;
   now?: () => Date;
   // The agents. Each one defaults to the real agent over `contexts`.
   characterize?: (
@@ -371,6 +374,36 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         emit: sink,
       }));
 
+  // Each role runs as its own Omega agent; the work passes between them as a recorded handoff.
+  const roles = createRoleRunner({
+    epoch: input.epoch,
+    repo: input.repo,
+    module: input.module,
+    emit: sink,
+    ...(deps.now === undefined ? {} : { now: deps.now }),
+    ...(deps.handoffs === undefined ? {} : { journal: deps.handoffs }),
+  });
+  let lastRole: RoleName | undefined;
+  // The gatekeeper loop being run; part of each handoff's journal key.
+  let pass = 0;
+  /** Runs a role as an agent, after the handoff from the role that ran before it. */
+  const asRole = async <T>(role: RoleName, summary: string, fn: () => Promise<T>): Promise<T> => {
+    const record = {
+      from: lastRole ?? ("pipeline" as const),
+      to: role,
+      repo: input.repo,
+      module: input.module,
+      attempt: attempts,
+      ...(patchHash === undefined ? {} : { patchHash }),
+      summary,
+      pass,
+    };
+    if (lastRole !== undefined && lastRole !== role) roles.handoff(record);
+    const value = await roles.run(role, record, fn);
+    lastRole = role;
+    return value;
+  };
+
   /** Ends the module: one event of a kind the Clerk reads, then the outcome. */
   const finish = (
     state: ModuleEnd,
@@ -492,22 +525,25 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (): Promise<ModuleOutcome> => {
     for (let loop = 0; loop < maxLoops; loop++) {
+      pass = loop;
       step("started", { step: "gatekeep", loop });
       const hash = patchHash ?? "";
-      const report = await doGatekeep({
-        repo: input.repo,
-        module: input.module,
-        patchHash: hash,
-        branch: input.branch,
-        base: input.base,
-        title: `Migrate ${input.module} with ${input.pack.name}`,
-        body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
-        ...(input.pack.challengeMode === undefined
-          ? {}
-          : { challengeMode: input.pack.challengeMode }),
-        patchSource: patchSource ?? "worker",
-        ...(workerSessionId === undefined ? {} : { workerSessionId }),
-      });
+      const report = await asRole("gatekeeper", `patch ${hash.slice(0, 12)} ready to check`, () =>
+        doGatekeep({
+          repo: input.repo,
+          module: input.module,
+          patchHash: hash,
+          branch: input.branch,
+          base: input.base,
+          title: `Migrate ${input.module} with ${input.pack.name}`,
+          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
+          ...(input.pack.challengeMode === undefined
+            ? {}
+            : { challengeMode: input.pack.challengeMode }),
+          patchSource: patchSource ?? "worker",
+          ...(workerSessionId === undefined ? {} : { workerSessionId }),
+        }),
+      );
       for (const item of report.notRun) {
         emit("check_not_run", { name: item.name, detail: item.reason });
       }
@@ -540,18 +576,20 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       autonomy.recordRefusal(stepKey);
       await lessonsRefused();
       const reasons = refusals.map((r) => r.reason);
-      const decision = await doTriage({
-        repo: input.repo,
-        module: input.module,
-        attempt: attempts,
-        summary: refusals.map((r) => `${r.reason}: ${r.evidence}`).join("\n"),
-        sonarGateFailed: reasons.includes("sonar_gate_failed"),
-        gitarBlocking: reasons.includes("gitar_blocking"),
-        findings: refusals.map((r) => r.evidence),
-        flakyReruns,
-        environmentRetries,
-        maxEnvironmentRetries: nightly.maxEnvironmentRetries,
-      });
+      const decision = await asRole("triage", `refused: ${[...new Set(reasons)].join(", ")}`, () =>
+        doTriage({
+          repo: input.repo,
+          module: input.module,
+          attempt: attempts,
+          summary: refusals.map((r) => `${r.reason}: ${r.evidence}`).join("\n"),
+          sonarGateFailed: reasons.includes("sonar_gate_failed"),
+          gitarBlocking: reasons.includes("gitar_blocking"),
+          findings: refusals.map((r) => r.evidence),
+          flakyReruns,
+          environmentRetries,
+          maxEnvironmentRetries: nightly.maxEnvironmentRetries,
+        }),
+      );
       emit("triage_followed", { action: decision.action, rule: decision.rule });
       const refused = (reason: string): ModuleOutcome =>
         finish("refused", reason, { refusals, pullRequest: report.prNumber });
@@ -636,7 +674,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       const stop = budgetStop("migrate");
       if (stop !== undefined) return { end: stop };
       step("started", { step: "migrate", run: i });
-      const result = await doMigrate({
+      const migrateInput: MigratorModule = {
         repo: input.repo,
         module: input.module,
         dir: input.dir,
@@ -650,7 +688,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
-      });
+      };
+      const result = await asRole(
+        "migrator",
+        retryFrom === undefined ? "module ready to migrate" : "refusal sent back to the migrator",
+        () => doMigrate(migrateInput),
+      );
       attempts = result.attempts;
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
@@ -722,9 +765,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     const stopBefore = budgetStop("characterize");
     if (stopBefore !== undefined) return stopBefore;
     step("started", { step: "characterize" });
-    const captured = await doCharacterize(
-      { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
-      { id: input.module, path: input.modulePath, packaging: input.moduleType },
+    const captured = await asRole("characterizer", "module to characterize", () =>
+      doCharacterize(
+        { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
+        { id: input.module, path: input.modulePath, packaging: input.moduleType },
+      ),
     );
     step("finished", { step: "characterize", state: captured.state });
     if (captured.state === "skipped") return finish("skipped", captured.reason);
@@ -747,14 +792,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     let result: CodemodResult | undefined;
     for (let i = 0; i <= nightly.maxEnvironmentRetries; i++) {
       step("started", { step: "codemod", run: i });
-      result = await doCodemod({
+      const codemodInput = {
         repo: input.repo,
         module: input.module,
         dir: input.dir,
         pack: input.pack,
         manifest,
         environmentRetries,
-      });
+      };
+      result = await asRole("codemod", "behaviour captured", () => doCodemod(codemodInput));
       environmentRetries = result.environmentRetries;
       patchHash = result.patchHash;
       step("finished", { step: "codemod", state: result.state });
