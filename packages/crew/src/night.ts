@@ -809,19 +809,40 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     // Pacing holds. A restart reads the run's own events: a `budget_paced` with no `budget_unpaced`
     // after it is the same hold, so it gets no second event (it is computed again, not stored).
     const pacing = options.nightly.paceBudget === true;
+    // A compressed night runs its window from the run's own first event, so a restart keeps the
+    // original start; `now()` only starts a run with no record yet.
+    const priorEvents = readEvents(dir);
+    const firstEvent = priorEvents.find((e) => e.kind === "night_started") ?? priorEvents.at(0);
     const windowStartMs =
-      options.compressed === true ? now().getTime() : nightStart(epoch, options.nightly).getTime();
-    let pacedActive = false;
-    if (pacing) {
-      const last = readEvents(dir)
-        .filter((e) => e.kind === "budget_paced" || e.kind === "budget_unpaced")
-        .at(-1);
-      pacedActive = last?.kind === "budget_paced";
-    }
+      options.compressed === true
+        ? (firstEvent === undefined ? now() : new Date(firstEvent.ts)).getTime()
+        : nightStart(epoch, options.nightly).getTime();
+    // An open hold in the run's record stays open after a restart, even when pacing is now off.
+    const lastPaced = priorEvents
+      .filter((e) => e.kind === "budget_paced" || e.kind === "budget_unpaced")
+      .at(-1);
+    let pacedActive = lastPaced?.kind === "budget_paced";
     let runsByKey = new Map<string, DurableRunRecord>();
-    // Set after a round with nothing running and nothing to do but wait: a dependency cycle. The next
-    // round parks what is left through the gate, which says `dependency <name> waiting`.
-    let idleRound = false;
+    // Set after a round with nothing running and nothing acted on, when modules wait on a dependency
+    // cycle ("cycle": the cycle members go through the gate next round, which says `dependency <name>
+    // waiting`) or on nothing held back ("all": every waiting module goes through the gate).
+    let idleRound: "none" | "cycle" | "all" = "none";
+    // True when `start`'s own dependencies lead back to it through modules not yet ended.
+    const onCycle = (start: PlannedModule): boolean => {
+      const seen = new Set<string>();
+      const stack = [...start.dependsOn];
+      for (let dep = stack.pop(); dep !== undefined; dep = stack.pop()) {
+        if (dep === start.module) return true;
+        if (seen.has(dep)) continue;
+        seen.add(dep);
+        for (const o of modules) {
+          if (o.repo === start.repo && o.module === dep && !ended.has(keyOf(o))) {
+            stack.push(...o.dependsOn);
+          }
+        }
+      }
+      return false;
+    };
     // 3 to 5. The loop.
     for (;;) {
       const records = await durable.runs.list();
@@ -891,8 +912,9 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       let held = false;
       let acted = false;
       let waiting = false;
+      let cycleWaiting = false;
       const forceGate = idleRound;
-      idleRound = false;
+      idleRound = "none";
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key) || runsByKey.has(key)) continue;
@@ -902,9 +924,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             !states.has(dep) &&
             modules.some((o) => o.repo === m.repo && o.module === dep && !ended.has(keyOf(o))),
         );
-        if (pendingDep && !forceGate) {
-          waiting = true;
-          continue;
+        if (pendingDep) {
+          const cyclic = onCycle(m);
+          if (!(forceGate === "all" || (forceGate === "cycle" && cyclic))) {
+            waiting = true;
+            if (cyclic) cycleWaiting = true;
+            continue;
+          }
         }
         const verdict = dependencyGate(m, states);
         if (!verdict.run) {
@@ -920,10 +946,6 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           continue;
         }
         const created = await submit(m, 1);
-        if (pacedActive) {
-          pacedActive = false;
-          log("budget_unpaced", { spentUsd: status.spentUsd, allowedUsd: pace?.allowedUsd ?? 0 });
-        }
         log(
           created === undefined ? "controller.already_submitted" : "controller.submitted",
           {},
@@ -934,6 +956,12 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         acted = true;
       }
 
+      // The hold ends at the first round that holds nothing back: the held module was submitted,
+      // parked by the gate, or pacing is off now.
+      if (pacedActive && !held) {
+        pacedActive = false;
+        log("budget_unpaced", { spentUsd: status.spentUsd, allowedUsd: pace?.allowedUsd ?? 0 });
+      }
       const unended = modules.filter((m) => !ended.has(keyOf(m)));
       if (unended.length === 0) return finalize("no_work");
       if (held && pace !== undefined && !pacedActive) {
@@ -946,11 +974,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           resumeClock: clockTime(resumeAt.toISOString(), options.nightly.timezone),
         });
       }
-      if (inflight === 0 && !acted && !held) {
+      if (inflight === 0 && !acted) {
         if (soft) return finalize("soft_stop");
-        if (!waiting) return finalize("no_work");
-        idleRound = true;
-        continue;
+        // A cycle parks through the gate next round, whatever pacing holds.
+        if (cycleWaiting) {
+          idleRound = "cycle";
+          continue;
+        }
+        if (waiting && !held) {
+          idleRound = "all";
+          continue;
+        }
+        // A held module keeps the night open: the allowance will admit it.
+        if (!waiting && !held) return finalize("no_work");
       }
       await sleep(pollMs);
     }

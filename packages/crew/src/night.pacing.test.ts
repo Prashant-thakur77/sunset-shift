@@ -25,8 +25,8 @@ const status = (spentUsd: number, level: BudgetStatus["level"] = "ok"): BudgetSt
 });
 
 /** A fake clock that a timer moves forward by `stepMs` per tick while `moving()` holds. */
-function fakeClock(stepMs: number, moving: () => boolean) {
-  let t = START;
+function fakeClock(stepMs: number, moving: () => boolean, startMs: number = START) {
+  let t = startMs;
   const timer = setInterval(() => {
     if (moving()) t += stepMs;
   }, 10);
@@ -41,6 +41,9 @@ async function night(opts: {
   events: CrewEvent[];
   home?: string;
   stopMovingAfter?: string;
+  startMs?: number;
+  repos?: string[];
+  extraModules?: Record<string, { id: string; dependsOn?: string[] }[]>;
 }) {
   const home = opts.home ?? scratchDir("night pacing");
   const clock = fakeClock(
@@ -48,11 +51,14 @@ async function night(opts: {
     () =>
       opts.stopMovingAfter === undefined ||
       !opts.events.some((e) => e.kind === opts.stopMovingAfter),
+    opts.startMs,
   );
   const { options, deps } = nightFixture({
     home,
     events: opts.events,
     now: clock.now,
+    ...(opts.repos === undefined ? {} : { repos: opts.repos }),
+    ...(opts.extraModules === undefined ? {} : { extraModules: opts.extraModules }),
     // The plan reads the budget too, and plans nothing at a soft stop; the level applies once planned.
     budget: () =>
       status(
@@ -121,7 +127,9 @@ describe("runNight with paceBudget", () => {
     expect(count(events, "budget_paced")).toBe(1);
     expect(count(events, "budget_unpaced")).toBe(1);
     const paced = events.find((e) => e.kind === "budget_paced");
-    expect(paced?.data).toMatchObject({ spentUsd: 20, allowedUsd: 1 });
+    // The window starts at the run's first record, so the allowance is at least the headroom.
+    expect(paced?.data?.spentUsd).toBe(20);
+    expect(Number(paced?.data?.allowedUsd)).toBeGreaterThanOrEqual(1);
     expect(typeof paced?.data?.resumeAt).toBe("string");
     const kinds = events.map((e) => e.kind);
     expect(kinds.indexOf("budget_paced")).toBeLessThan(kinds.indexOf("controller.submitted"));
@@ -178,6 +186,87 @@ describe("runNight with paceBudget", () => {
     const events: CrewEvent[] = [];
     const result = await night({ spent: 200, stepMs: HOUR, pace: true, events, home });
     expect(result.reason).toBe("window_end");
+    expect(count(events, "budget_paced")).toBe(0);
+  }, 60_000);
+
+  it("keeps the original start of a compressed window after a restart", async () => {
+    const home = scratchDir("night pacing compressed restart");
+    mkdirSync(join(home, "runs", EPOCH), { recursive: true });
+    appendEvent(
+      join(home, "runs", EPOCH),
+      {
+        ts: new Date(START).toISOString(),
+        epoch: EPOCH,
+        agent: "controller",
+        kind: "night_started",
+      },
+      { SUNSET_HOME: home },
+    );
+    const events: CrewEvent[] = [];
+    // Restarted four hours into a seven-hour window: the share covers the 20 USD committed. From a
+    // window that restarted at zero it would hold.
+    const result = await night({
+      spent: 20,
+      stepMs: 0,
+      pace: true,
+      events,
+      home,
+      startMs: START + 4 * HOUR,
+    });
+    expect(result.reason).toBe("no_work");
+    expect(count(events, "budget_paced")).toBe(0);
+  }, 60_000);
+
+  it("parks a dependency cycle while pacing holds a ready module, then starts the module", async () => {
+    const events: CrewEvent[] = [];
+    const result = await night({
+      spent: 20,
+      stepMs: 20 * 60_000,
+      pace: true,
+      events,
+      repos: ["o/cycle"],
+      extraModules: {
+        "o/cycle": [{ id: "a", dependsOn: ["b"] }, { id: "b", dependsOn: ["a"] }, { id: "c" }],
+      },
+      stopMovingAfter: "budget_unpaced",
+    });
+    expect(result.reason).toBe("no_work");
+    expect(result.counts.merged + result.counts.refused + result.counts.parked).toBe(3);
+    const parked = events.filter(
+      (e) => e.kind === "module_parked" && (e.module === "a" || e.module === "b"),
+    );
+    expect(parked).toHaveLength(2);
+    expect(parked.every((e) => String(e.data?.reason).startsWith("dependency "))).toBe(true);
+    const lastParked = events.findLastIndex(
+      (e) => e.kind === "module_parked" && (e.module === "a" || e.module === "b"),
+    );
+    const submitted = events.findIndex(
+      (e) => e.kind === "controller.submitted" && e.module === "c",
+    );
+    expect(lastParked).toBeLessThan(submitted);
+    expect(count(events, "budget_paced")).toBe(1);
+    expect(count(events, "budget_unpaced")).toBe(1);
+  }, 60_000);
+
+  it("ends a hold left open by a restart once pacing holds nothing back", async () => {
+    const home = scratchDir("night pacing open hold");
+    mkdirSync(join(home, "runs", EPOCH), { recursive: true });
+    appendEvent(
+      join(home, "runs", EPOCH),
+      {
+        ts: new Date(START).toISOString(),
+        epoch: EPOCH,
+        agent: "controller",
+        kind: "budget_paced",
+        data: { spentUsd: 20, allowedUsd: 1, resumeAt: new Date(START).toISOString() },
+      },
+      { SUNSET_HOME: home },
+    );
+    const events: CrewEvent[] = [];
+    // Pacing is off after the restart, so nothing is held and the open hold ends at once.
+    const result = await night({ spent: 20, stepMs: 0, pace: undefined, events, home });
+    expect(result.reason).toBe("no_work");
+    expect(count(events, "budget_unpaced")).toBe(1);
     expect(count(events, "budget_paced")).toBe(0);
   }, 60_000);
 });
