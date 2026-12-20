@@ -19,7 +19,10 @@ stop it, what to look at in the morning and what to do when something goes wrong
 
 The night window, the module limits and the autonomy rule are in `config/nightly.json`. By default
 the window is 22:00 to 05:00 UTC, with at most 20 modules a night, 3 attempts per module and one
-module at a time. The first merge into each repository waits for a person.
+module at a time. The first merge into each repository waits for a person. The crew opens the pull request and runs
+every check first; the person then gets a link to the pull request with its SonarQube and Gitar
+results. If the pull request's head moves after the approval, that approval does not cover it and a
+new one is asked for.
 
 `paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
 the night window toward the soft stop. A new module starts only while spent plus reserved is below
@@ -30,6 +33,12 @@ line it is the headroom all night. The 80% soft stop and the hard cap still win.
 the crew holds work back it keeps polling, emits `budget_paced` once per hold (and `budget_unpaced`
 when work starts again), and the night still ends at no work or the window end. The morning report
 says how long pacing held the night.
+
+`roleModel` (string, a Claude model id; absent means no model; `claude-haiku-5-5` in `config/nightly.json`)
+lets the Clerk rephrase the report's summary line and Triage choose an action when no rule matches. It
+needs `MODEL_PROVIDER=anthropic` and `MODEL_API_KEY`; with any other provider the crew runs without a
+model and emits `role_model_unavailable`. Every call is charged to the night's ledger, is capped at 300
+output tokens and falls back (the template line, `park`) when it is refused, fails or times out.
 
 ## Starting it every evening
 

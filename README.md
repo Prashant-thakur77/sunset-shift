@@ -53,7 +53,8 @@ A module merges only when all of these accept the same commit:
    applicable, never as passed.
 
 The first merge into a repository, and any change the crew has not yet earned the right to merge
-alone, also waits for a yes from a person in chat.
+alone, also waits for a yes from a person in chat. The person gets a link to the reviewed pull
+request with its SonarQube and Gitar results, not an unseen patch.
 
 Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
 five checks decide a merge, not six. The organisers confirmed on 17 December 2026 that Night Shift
@@ -176,7 +177,9 @@ flowchart LR
 - **Gitar** reviews every pull request, here and on migrated repositories, with the rules in
   `.gitar/`.
 - **Omega** (`@future-agi/*`) gives the durable workflow, the tool journal and memory
-  (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`).
+  (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
+  line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
+  call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
 - **Future AGI** receives traces and evaluations (`packages/core/src/tracing.ts`,
   `packages/report/src/evals.ts`).
 

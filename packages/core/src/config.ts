@@ -107,6 +107,8 @@ const nightlySchema = z.strictObject({
   minLineCoverage: z.number().min(0).max(1).default(0.4),
   /** Port of the Night Control dashboard (task 019), linked from approval messages. Default 4180. */
   dashboardPort: z.number().int().min(1).max(65535).optional(),
+  /** Claude model id the Clerk and Triage call through Omega, charged to the night's ledger. Absent: no model. */
+  roleModel: z.string().min(1).optional(),
 });
 
 export const DEFAULT_DASHBOARD_PORT = 4180;

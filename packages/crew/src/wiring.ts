@@ -37,6 +37,7 @@ import {
   type Admission,
   collectTemplates,
   createGitRunner,
+  dataBlock,
   dockerTransport,
   ensureClone,
   GithubClient,
@@ -61,12 +62,14 @@ import { runClerk } from "./agents/clerk.js";
 import { type GatekeeperDeps, gatekeep, gitarGateFn, sonarGateFn } from "./agents/gatekeeper.js";
 import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
+import { MODEL_TIMEOUT_MS } from "./agents/triage.js";
 import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wiring.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
 import { type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
+import { CLERK_MODEL_TIMEOUT_MS, createRoleModel } from "./role-model.js";
 import {
   baseSnapshot,
   type Emit,
@@ -387,6 +390,14 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       ...(data === undefined ? {} : { data }),
     });
   const lessons = new LessonMemory({ emit, env });
+  // The model of the Clerk and Triage, charged to the night's ledger; none when `roleModel` is absent.
+  const roleModel = createRoleModel({
+    roleModel: config.nightly.roleModel,
+    env,
+    budget,
+    epoch,
+    emit,
+  });
   // The port is the one Night Control listens on: `dashboardPort` of nightly.json, which its CLI reads.
   const chat = chatOptionsFor(env, config.nightly.dashboardPort ?? DEFAULT_DASHBOARD_PORT, doFetch);
   const approvals = storeApprovals(
@@ -577,6 +588,20 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           roster: config.roster.repos.map((r) => ({ repo: r.repo, packs: r.packs })),
           approvals: records as never,
           env,
+          ...(roleModel === undefined
+            ? {}
+            : {
+                rephrase: (line: string) =>
+                  roleModel.ask(
+                    "clerk",
+                    [
+                      "Rewrite this one morning-report line in plain, calm English for the person who owns these repositories. Keep every number exactly. At most 30 words. Answer with the line only.",
+                      "",
+                      dataBlock("report line", line),
+                    ].join("\n"),
+                    CLERK_MODEL_TIMEOUT_MS,
+                  ),
+              }),
           ...(crewEnv.smtp === undefined
             ? {}
             : {
@@ -668,7 +693,21 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
             return snapshotOf(known, (kind, data) => event("codemod", kind, data));
           },
         },
-        triage: { env },
+        triage: {
+          env,
+          ...(roleModel === undefined
+            ? {}
+            : {
+                model: ({ prompt, actions, signal }) =>
+                  roleModel.ask(
+                    "triage",
+                    `${prompt}\n\nAllowed actions: ${actions.join(", ")}`,
+                    // One second inside Triage's own limit, so the call's failure event is written first.
+                    MODEL_TIMEOUT_MS - 1_000,
+                    signal,
+                  ),
+              }),
+        },
       },
       characterize: async (repo, module) => {
         const input = modules.get(keyOf(repo.name, module.id));
