@@ -138,7 +138,9 @@ needs Docker. Results go to `results/`, including the measure where Sunset Shift
 - **Gitar** reviews every pull request, here and on migrated repositories, with the rules in
   `.gitar/`.
 - **Omega** (`@future-agi/*`) gives the durable workflow, the tool journal and memory
-  (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`).
+  (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
+  line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
+  call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
 - **Future AGI** receives traces and evaluations (`packages/core/src/tracing.ts`,
   `packages/report/src/evals.ts`).
 
