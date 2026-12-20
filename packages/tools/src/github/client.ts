@@ -109,6 +109,9 @@ export function patchTreeEntries(
   });
 }
 
+/** One entry of a git/trees request: a blob with text content, or `sha: null` to delete the path. */
+type TreeEntry = { path: string; mode: string; type: "blob"; content?: string; sha?: null };
+
 type Json = Record<string, unknown>;
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_PAGES = 10;
@@ -448,36 +451,58 @@ export class GithubClient {
         const baseTree = str(obj(parentCommit.tree).sha);
         if (baseTree === undefined) throw new Error(`commit ${parent} has no tree`);
         const files = [...spec.files, { path: spec.markerFile, content: `${spec.marker}\n` }];
-        const tree = obj(
-          await this.request("POST", `/repos/${this.repo}/git/trees`, {
-            base_tree: baseTree,
-            tree: files.map((f) => ({
-              path: f.path,
-              mode: "100644",
-              type: "blob",
-              content: f.content,
-            })),
-          }),
-        );
-        const commit = obj(
-          await this.request("POST", `/repos/${this.repo}/git/commits`, {
-            message: `${spec.message}\n\n${spec.marker}`,
-            tree: str(tree.sha),
-            parents: [parent],
-          }),
-        );
-        const sha = str(commit.sha);
-        if (sha === undefined) throw new Error("GitHub git/commits answer has no sha");
-        // Not forced: a branch that moved meanwhile refuses, and the next run reconciles.
-        await this.request(
-          "PATCH",
-          `/repos/${this.repo}/git/refs/heads/${encodeURIComponent(spec.branch)}`,
-          { sha, force: false },
-        );
-        return { sha };
+        return this.commitTree({
+          branch: spec.branch,
+          parent,
+          baseTree,
+          entries: files.map((f) => ({
+            path: f.path,
+            mode: "100644",
+            type: "blob",
+            content: f.content,
+          })),
+          message: spec.message,
+          marker: spec.marker,
+        });
       },
     });
     return result;
+  }
+
+  /**
+   * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
+   * message body, then moves `branch` to it without force.
+   */
+  private async commitTree(spec: {
+    branch: string;
+    parent: string;
+    baseTree: string;
+    entries: TreeEntry[];
+    message: string;
+    marker: string;
+  }): Promise<{ sha: string }> {
+    const tree = obj(
+      await this.request("POST", `/repos/${this.repo}/git/trees`, {
+        base_tree: spec.baseTree,
+        tree: spec.entries,
+      }),
+    );
+    const commit = obj(
+      await this.request("POST", `/repos/${this.repo}/git/commits`, {
+        message: `${spec.message}\n\n${spec.marker}`,
+        tree: str(tree.sha),
+        parents: [spec.parent],
+      }),
+    );
+    const sha = str(commit.sha);
+    if (sha === undefined) throw new Error("GitHub git/commits answer has no sha");
+    // Not forced: a branch that moved meanwhile refuses, and the next run reconciles.
+    await this.request(
+      "PATCH",
+      `/repos/${this.repo}/git/refs/heads/${encodeURIComponent(spec.branch)}`,
+      { sha, force: false },
+    );
+    return { sha };
   }
 
   /**
@@ -527,28 +552,14 @@ export class GithubClient {
         const baseTree = str(obj(baseCommit.tree).sha);
         if (baseTree === undefined) throw new Error(`commit ${spec.baseSha} has no tree`);
         // The tree is the base tree plus the patch, whatever an older attempt left on the branch.
-        const tree = obj(
-          await this.request("POST", `/repos/${this.repo}/git/trees`, {
-            base_tree: baseTree,
-            tree: entries,
-          }),
-        );
-        const commit = obj(
-          await this.request("POST", `/repos/${this.repo}/git/commits`, {
-            message: `${spec.message}\n\n${spec.marker}`,
-            tree: str(tree.sha),
-            parents: [parent],
-          }),
-        );
-        const sha = str(commit.sha);
-        if (sha === undefined) throw new Error("GitHub git/commits answer has no sha");
-        // Not forced: a branch that moved meanwhile refuses, and the next run reconciles.
-        await this.request(
-          "PATCH",
-          `/repos/${this.repo}/git/refs/heads/${encodeURIComponent(spec.branch)}`,
-          { sha, force: false },
-        );
-        return { sha };
+        return this.commitTree({
+          branch: spec.branch,
+          parent,
+          baseTree,
+          entries,
+          message: spec.message,
+          marker: spec.marker,
+        });
       },
     });
     return result;
