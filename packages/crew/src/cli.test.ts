@@ -182,6 +182,16 @@ describe("main night and resume", () => {
     expect(err.join("")).not.toContain("sonar-secret-value-1234567890");
   });
 
+  it("exits 2 on a usage error only when the command is report", async () => {
+    expect(
+      await main(
+        ["night", "--epoch", "2026-12-20", "--repos", "report,api", "--chaos", "bad"],
+        hooks(),
+      ),
+    ).toBe(1);
+    expect(await main(["report", "--epoch", "2026-13-45"], hooks())).toBe(2);
+  });
+
   it("records the chaos seed in the first event", async () => {
     await main(
       ["night", "--epoch", EPOCH, "--chaos", "99", "--runs-dir", runs],

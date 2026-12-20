@@ -39,6 +39,7 @@ import {
 import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
+import { runReportCommand } from "./report-command.js";
 import { realNight, realReports, type WiringOptions } from "./wiring.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -48,6 +49,7 @@ const SEED = /^\d{1,15}$/;
 export const EXIT_OK = 0;
 export const EXIT_ERROR = 1;
 export const EXIT_HELD = 3;
+export const EXIT_USAGE = 2;
 
 export type Command =
   | {
@@ -58,7 +60,8 @@ export type Command =
       chaos?: string;
       runsDir?: string;
     }
-  | { name: "status"; epoch?: string; runsDir?: string };
+  | { name: "status"; epoch?: string; runsDir?: string }
+  | { name: "report"; epoch: string; postIssue: boolean; runsDir?: string };
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -71,6 +74,7 @@ const USAGE = [
   "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <seed>] [--runs-dir <dir>]",
   "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--runs-dir <dir>]",
   "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
+  "       sunset report --epoch <YYYY-MM-DD> [--post-issue] [--runs-dir <dir>]",
 ].join("\n");
 
 function checkEpoch(value: string): string {
@@ -95,6 +99,21 @@ export function parseCommand(argv: readonly string[]): Command {
   if (rest.length > 0) throw new UsageError(`unexpected argument: ${rest[0] ?? ""}`);
   const runsDir = values["runs-dir"];
   const epoch = values.epoch;
+  if (values["post-issue"] === true && name !== "report") {
+    throw new UsageError("--post-issue belongs to report");
+  }
+  if (name === "report") {
+    if (values.compressed === true || values.chaos !== undefined || values.repos !== undefined) {
+      throw new UsageError("report takes only --epoch, --post-issue and --runs-dir");
+    }
+    if (epoch === undefined) throw new UsageError("report needs --epoch");
+    return {
+      name,
+      epoch: checkEpoch(epoch),
+      postIssue: values["post-issue"] === true,
+      ...(runsDir === undefined ? {} : { runsDir }),
+    };
+  }
   if (name === "status") {
     if (values.compressed === true || values.chaos !== undefined || values.repos !== undefined) {
       throw new UsageError("status takes only --epoch and --runs-dir");
@@ -135,6 +154,7 @@ const OPTIONS = {
   compressed: { type: "boolean" },
   chaos: { type: "string" },
   "runs-dir": { type: "string" },
+  "post-issue": { type: "boolean" },
 } as const;
 
 export interface CliIo {
@@ -155,6 +175,8 @@ export interface CliHooks {
   ) => Promise<NightResult>;
   /** Starts the chaos monkey for `--chaos`; default: a detached `monkey.ts` child. */
   chaos?: (start: ChaosStart) => void;
+  /** The HTTP client of `report --post-issue`; default the global `fetch`. */
+  fetch?: typeof fetch;
 }
 
 export interface ChaosStart {
@@ -489,9 +511,22 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
     runsRootOf(command, repoRoot, env);
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
-    return EXIT_ERROR;
+    // `report` answers a usage error with 2; the other commands keep 1.
+    return argv[0] === "report" ? EXIT_USAGE : EXIT_ERROR;
   }
   try {
+    if (command.name === "report") {
+      return await runReportCommand({
+        epoch: command.epoch,
+        postIssue: command.postIssue,
+        runsRoot: runsRootOf(command, repoRoot, env),
+        repoRoot,
+        env,
+        ...(hooks.fetch === undefined ? {} : { fetch: hooks.fetch }),
+        out: io.out,
+        err: io.err,
+      });
+    }
     return command.name === "status"
       ? status(command, env, repoRoot, io)
       : await night(command, hooks, env, repoRoot, io);

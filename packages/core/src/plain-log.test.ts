@@ -188,6 +188,17 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says the issue is posted when the report files fail, with and without the error", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const c = { agent: "clerk" } as const;
+    expect(text(ev("clerk.report_write_failed", { error: "disk full" }, c))).toEqual([
+      "the issue is posted, but writing the report files failed: disk full",
+    ]);
+    expect(text(ev("clerk.report_write_failed", undefined, c))).toEqual([
+      "the issue is posted, but writing the report files failed: ?",
+    ]);
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {
