@@ -143,7 +143,12 @@ pnpm night:stats --runs-dir runs --epoch 2026-12-20 --verify       # exit 1 nami
 `sha256sum -c` reports changed and missing files; only `--verify` also names files added after the
 sums were written. Exit codes: 0 success, 1 verification failed, 2 usage error or no events file.
 
-`--runs-dir` must point inside the working directory or `SUNSET_HOME`; any other folder exits 2.
+`--runs-dir` must point inside the working directory or `SUNSET_HOME`, also after following
+symlinks, and each folder name between that root and the runs dir may hold only `A-Z`, `a-z`,
+`0-9`, `.`, `_` and `-` (never a bare `.` or `..`); anything else, a space included, exits 2. The
+fleet's own paths, such as `~/.cache/sunset-shift/wt/night/runs`, pass. A file in the night folder
+whose name holds another character is never hashed: `--write-sums` refuses the folder and
+`--verify` reports it as added.
 
 ## When something goes wrong
 

@@ -1,4 +1,13 @@
-import { appendFile, chmod, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  appendFile,
+  chmod,
+  mkdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../packages/core/src/test-support/harness.js";
@@ -10,22 +19,29 @@ import {
   main,
   parseSums,
   RUNS_DIR_OUTSIDE,
+  resolveNight,
   SUMS_FILE,
   sumLine,
 } from "./night-stats.js";
 
 const EPOCH = "2026-09-22";
+let base: string;
 let runs: string;
 let night: string;
 
+// The scratch folder's own name holds a space, so it serves as SUNSET_HOME and the runs dir below it
+// has a name that passes the segment check.
 beforeEach(async () => {
-  runs = scratchDir("night-stats");
+  base = scratchDir("night-stats");
+  vi.stubEnv("SUNSET_HOME", base);
+  runs = join(base, "runs");
   night = join(runs, EPOCH);
   await mkdir(night, { recursive: true });
 });
 
 afterEach(async () => {
-  await rm(runs, { recursive: true, force: true });
+  vi.unstubAllEnvs();
+  await rm(base, { recursive: true, force: true });
 });
 
 const T0 = Date.parse("2026-09-22T22:00:00.000Z");
@@ -297,13 +313,53 @@ describe("night stats", () => {
       await rm(outside, { recursive: true, force: true });
     }
   });
+
+  it("exits 2 for a --runs-dir that is a symlink to a folder outside both roots", async () => {
+    // A sibling of `base`: scratchDir would put it below the stubbed SUNSET_HOME. The scratch folders
+    // also lie in the working directory here, so `base` is made the only root.
+    const outside = `${base}-outside`;
+    vi.spyOn(process, "cwd").mockReturnValue(base);
+    try {
+      await mkdir(join(outside, EPOCH), { recursive: true });
+      await writeFile(join(outside, EPOCH, "events.jsonl"), "");
+      await symlink(outside, join(base, "linked"));
+      const err: string[] = [];
+      const io: Io = { out: () => undefined, err: (l) => err.push(l) };
+      for (const extra of [[], ["--write-sums"], ["--verify"]]) {
+        const args = ["--runs-dir", join(base, "linked"), "--epoch", EPOCH, ...extra];
+        expect(await main(args, io)).toBe(2);
+      }
+      expect(err[0]).toBe(`night-stats: ${RUNS_DIR_OUTSIDE}`);
+      await expect(readFile(join(outside, EPOCH, SUMS_FILE), "utf8")).rejects.toThrow();
+    } finally {
+      vi.restoreAllMocks();
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("exits 2 for a --runs-dir segment holding a character outside the allowed set", async () => {
+    for (const name of ["with space", "a+b", "caf\u00e9"]) {
+      await mkdir(join(base, name, EPOCH), { recursive: true });
+      const err: string[] = [];
+      const io: Io = { out: () => undefined, err: (l) => err.push(l) };
+      expect(await main(["--runs-dir", join(base, name), "--epoch", EPOCH], io)).toBe(2);
+      expect(err[0]).toBe(`night-stats: ${RUNS_DIR_OUTSIDE}`);
+    }
+  });
+
+  it("returns the real night folder for a runs dir reached through a symlink", async () => {
+    await symlink(runs, join(base, "alias"));
+    const found = await resolveNight(join(base, "alias"), EPOCH);
+    expect(found).toEqual({ ok: true, dir: await realpath(night) });
+    expect(found.ok && found.dir.includes("alias")).toBe(false);
+  });
 });
 
 describe("checksums", () => {
   beforeEach(async () => {
     await writeEvents([{ min: 0, kind: "controller.planned" }]);
-    await mkdir(join(night, "acme shop"), { recursive: true });
-    await writeFile(join(night, "acme shop", "night.log"), "hello\n");
+    await mkdir(join(night, "acme-shop"), { recursive: true });
+    await writeFile(join(night, "acme-shop", "night.log"), "hello\n");
     await writeFile(join(night, "B.txt"), "b\n");
   });
 
@@ -314,7 +370,7 @@ describe("checksums", () => {
       .trim()
       .split("\n")
       .map((l) => l.slice(66));
-    expect(paths).toEqual(["B.txt", "acme shop/night.log", "events.jsonl"]);
+    expect(paths).toEqual(["B.txt", "acme-shop/night.log", "events.jsonl"]);
     expect(text).toMatch(/^[0-9a-f]{64} {2}B\.txt$/m);
 
     const ok = await run("--verify");
@@ -334,11 +390,29 @@ describe("checksums", () => {
   });
 
   it("refuses to write sums for a folder holding a symlink, and names it", async () => {
-    await symlink(join(night, "B.txt"), join(night, "acme shop", "link"));
+    await symlink(join(night, "B.txt"), join(night, "acme-shop", "link"));
     const refused = await run("--write-sums");
     expect(refused.code).toBe(1);
-    expect(refused.err[0]).toBe("symlink: acme shop/link");
+    expect(refused.err[0]).toBe("symlink: acme-shop/link");
     await expect(readFile(join(night, SUMS_FILE), "utf8")).rejects.toThrow();
+  });
+
+  it("refuses to write sums for an unsafe name, and reports one added later as added", async () => {
+    await writeFile(join(night, "acme-shop", "odd name.txt"), "x\n");
+    const refused = await run("--write-sums");
+    expect(refused.code).toBe(1);
+    expect(refused.err[0]).toBe("unsafe name: acme-shop/odd name.txt");
+    await expect(readFile(join(night, SUMS_FILE), "utf8")).rejects.toThrow();
+
+    await rm(join(night, "acme-shop", "odd name.txt"));
+    await writeFile(join(night, "..env"), "x\n");
+    expect((await run("--write-sums")).code).toBe(0);
+    expect(await readFile(join(night, SUMS_FILE), "utf8")).toContain("  ..env\n");
+    await mkdir(join(night, "bad dir"));
+    await writeFile(join(night, "bad dir", "inner.txt"), "x\n");
+    const added = await run("--verify");
+    expect(added.code).toBe(1);
+    expect(added.err).toEqual(["added: bad dir"]);
   });
 
   it("reports a symlink added after the sums as added", async () => {
@@ -354,11 +428,12 @@ describe("checksums", () => {
     const hash = "a".repeat(64);
     await appendFile(
       join(night, SUMS_FILE),
-      `${hash}  ../outside\n${hash}  /etc/hosts\n${hash}  x/../../y\n${hash}  .\n`,
+      `${hash}  ../outside\n${hash}  /etc/hosts\n${hash}  x/../../y\n${hash}  .\n` +
+        `${hash}  a b.txt\n${hash}  a/./b\n\\${hash}  a\\nb\n`,
     );
     const result = await run("--verify", "--json");
     expect(result.code).toBe(1);
-    expect(JSON.parse(result.out[0] ?? "{}")).toMatchObject({ badLines: 4, missing: [] });
+    expect(JSON.parse(result.out[0] ?? "{}")).toMatchObject({ badLines: 7, missing: [] });
   });
 
   it.skipIf(process.getuid?.() === 0)(
