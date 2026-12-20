@@ -102,7 +102,7 @@ async function capture(
   emit: EventSink,
 ): Promise<Manifest> {
   const inventory = await buildInventory(moduleDir);
-  const firstError = inventory.errors[0];
+  const firstError = inventory.errors.find((e) => !e.skipped);
   if (firstError)
     throw new Error(`cannot capture: ${firstError.file}:${firstError.line} ${firstError.message}`);
   const settings = await readBuildSettings(moduleDir);

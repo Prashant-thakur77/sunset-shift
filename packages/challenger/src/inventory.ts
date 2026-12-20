@@ -42,6 +42,8 @@ export interface InventoryError {
   file: string;
   line: number;
   message: string;
+  /** Set when the file was deliberately not parsed; its sha256 still covers it. */
+  skipped?: "annotation_depth";
 }
 
 export interface Inventory {
@@ -262,6 +264,111 @@ function disabledBy(m: JavaMethod): string | null {
   return null;
 }
 
+/** Deepest annotation nesting the parser may be given; each level roughly doubles its cost. */
+export const MAX_ANNOTATION_DEPTH = 4;
+
+export interface AnnotationDepth {
+  /** Most annotations open at once. */
+  depth: number;
+  /** 1-based line where the depth first passed `limit`, or 0 when it never did. */
+  overLine: number;
+}
+
+const isIdentChar = (c: string): boolean =>
+  (c >= "a" && c <= "z") ||
+  (c >= "A" && c <= "Z") ||
+  (c >= "0" && c <= "9") ||
+  c === "_" ||
+  c === "$";
+
+/** Single-pass scan: how many annotations `@Name(` are open at once. No regular expressions. */
+export function annotationDepth(
+  source: string,
+  limit: number = MAX_ANNOTATION_DEPTH,
+): AnnotationDepth {
+  const n = source.length;
+  // Each open paren: true when it belongs to an annotation.
+  const parens: boolean[] = [];
+  let open = 0;
+  let max = 0;
+  let overLine = 0;
+  let line = 1;
+  let i = 0;
+  const skipQuoted = (quote: string): void => {
+    i++;
+    while (i < n) {
+      const c = source.charAt(i);
+      if (c === "\\") i++;
+      else if (c === quote || c === "\n") return;
+      i++;
+    }
+  };
+  while (i < n) {
+    const c = source.charAt(i);
+    if (c === "\n") {
+      line++;
+      i++;
+    } else if (c === "/" && source.charAt(i + 1) === "/") {
+      while (i < n && source.charAt(i) !== "\n") i++;
+    } else if (c === "/" && source.charAt(i + 1) === "*") {
+      i += 2;
+      while (i < n && !(source.charAt(i) === "*" && source.charAt(i + 1) === "/")) {
+        if (source.charAt(i) === "\n") line++;
+        i++;
+      }
+      i += 2;
+    } else if (c === '"' && source.startsWith('"""', i)) {
+      i += 3;
+      while (i < n && !source.startsWith('"""', i)) {
+        const d = source.charAt(i);
+        if (d === "\\") i++;
+        else if (d === "\n") line++;
+        i++;
+      }
+      i += 3;
+    } else if (c === '"' || c === "'") {
+      skipQuoted(c);
+      i++;
+    } else if (c === "@") {
+      let j = i + 1;
+      while (j < n && /\s/.test(source.charAt(j))) j++;
+      const start = j;
+      // Qualified name: identifiers joined by dots, with optional spaces around the dots.
+      while (j < n) {
+        while (j < n && isIdentChar(source.charAt(j))) j++;
+        let k = j;
+        while (k < n && /\s/.test(source.charAt(k))) k++;
+        if (source.charAt(k) !== ".") break;
+        k++;
+        while (k < n && /\s/.test(source.charAt(k))) k++;
+        j = k;
+      }
+      const name = source.slice(start, j);
+      let k = j;
+      while (k < n && /\s/.test(source.charAt(k))) k++;
+      if (name !== "interface" && name !== "" && source.charAt(k) === "(") {
+        for (let p = i; p < k; p++) if (source.charAt(p) === "\n") line++;
+        parens.push(true);
+        open++;
+        if (open > max) max = open;
+        if (open > limit && overLine === 0) overLine = line;
+        i = k + 1;
+      } else {
+        i++;
+      }
+    } else if (c === "(") {
+      parens.push(false);
+      i++;
+    } else if (c === ")") {
+      if (parens.pop()) open--;
+      i++;
+    } else {
+      i++;
+    }
+  }
+  return { depth: max, overLine };
+}
+
 /** Test methods of one Java source, with assertions of same-file helpers counted in. */
 export function inventoryJava(
   path: string,
@@ -357,6 +464,16 @@ export async function buildInventory(
     const bytes = await readFile(full);
     inventory.files.push({ path, sha256: sha256(bytes) });
     if (!path.endsWith(".java")) continue;
+    const nesting = annotationDepth(bytes.toString("utf8"));
+    if (nesting.depth > MAX_ANNOTATION_DEPTH) {
+      inventory.errors.push({
+        file: path,
+        line: Math.max(1, nesting.overLine),
+        message: `not parsed: annotations nested ${nesting.depth} deep, over the limit of ${MAX_ANNOTATION_DEPTH}`,
+        skipped: "annotation_depth",
+      });
+      continue;
+    }
     try {
       inventory.methods.push(...inventoryJava(path, bytes.toString("utf8"), parser));
     } catch (error) {
