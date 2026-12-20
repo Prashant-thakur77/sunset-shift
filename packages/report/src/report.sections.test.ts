@@ -6,9 +6,7 @@ import { hunkAround, locate, pickNightLines } from "./facts-extra.js";
 import {
   barOf,
   buildReport,
-  CLOSINGS,
   checkRow,
-  closingFor,
   PALETTE,
   renderAll,
   renderHtml,
@@ -68,7 +66,9 @@ describe("other nights", () => {
     expect(text).toContain("Nothing went wrong.");
     expect(text).toContain("Nothing needs you.");
     expect(html).toContain("Nothing went wrong.");
-    expect(text).toContain("SonarQube ✓  Gitar ✓  Oracle ✓  Behaviour ✓  Release gate ✓");
+    expect(text).toContain("SonarQube ✓  Gitar ✓  Frozen oracle ✓  Behaviour ✓  Release gate ✓");
+    // Each pull request's checks are shown once, on its card.
+    expect(text.split("SonarQube ✓")).toHaveLength(2);
     // Unknown stays out: no 0 for what the events do not carry.
     expect(text).not.toContain("Changed:");
   });
@@ -91,7 +91,7 @@ describe("other nights", () => {
     );
     const facts = collectFacts(EPOCH, sourcesFor(night));
     const { text } = renderAll(facts, templateSummary(facts));
-    const five = text.split("THE NIGHT IN FIVE LINES\n")[1]?.split("\n\n")[0] ?? "";
+    const five = text.split("THE NIGHT IN ")[1]?.split("\n\n")[0] ?? "";
     expect(five).toContain("process stopped");
     expect(five).toContain(
       "picked up again at gatekeeper, acme/shop web (step 4); 3 finished steps read from the journal, 0 repeated",
@@ -119,7 +119,7 @@ describe("other nights", () => {
     });
     const { text, chat } = renderAll(facts, templateSummary(facts));
     expect(text).toContain("pnpm sunset resume --epoch 2026-12-18");
-    expect(text).toContain("approve in the chat message");
+    expect(text).toContain("approve it in the chat message");
     expect(text).toContain("Waiting 5 h 0 min");
     expect(chat).toContain("Needs you:");
   });
@@ -197,15 +197,12 @@ describe("helpers", () => {
     ).toBe("A ✗  B ?");
   });
 
-  it("chooses the closing by the epoch alone, five to eight lines, none about a failure", () => {
-    expect(CLOSINGS.length).toBeGreaterThanOrEqual(5);
-    expect(CLOSINGS.length).toBeLessThanOrEqual(8);
-    expect(closingFor("2026-12-18")).toBe(closingFor("2026-12-18"));
-    const seen = new Set(
-      Array.from({ length: 8 }, (_, i) => closingFor(`2026-12-${String(10 + i)}`)),
-    );
-    expect(seen.size).toBe(CLOSINGS.length);
-    for (const c of CLOSINGS) expect(c).not.toMatch(/fail|wrong|error|refus/i);
+  it("closes with when the next night starts and its cap, from the config", async () => {
+    const { facts, rendered } = await fixtureOutputs();
+    expect(facts.nextNight.value).toBe("Next night: 22:00 UTC, cap $25.00.");
+    expect(rendered.text.trimEnd().endsWith("Next night: 22:00 UTC, cap $25.00.")).toBe(true);
+    expect(rendered.text).not.toContain("Enjoy the quiet");
+    expect(rendered.html).toContain("Next night: 22:00 UTC, cap $25.00.");
   });
 
   it("has a summary and a one-line report for the fixture", async () => {

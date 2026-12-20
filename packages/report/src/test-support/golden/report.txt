@@ -1,9 +1,14 @@
 Good morning. While you slept (22:00 to 05:00 UTC), the crew moved 2 of 11 modules to Java 17, and 6 things went wrong, see below.
 
-Merged 2 on 2026-12-18; 1 refused, 1 parked, 1 skipped.
+Verdict: 2 modules merged; 1 thing needs you.
+
+Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
 
 NEEDS YOU
 - acme/api/billing (parked): waiting for approval. Waiting 2 h 0 min. To act: pnpm sunset status --epoch 2026-12-18
+
+SKIPPED
+- acme/api/docs: listed in skipModules
 
 THE NIGHT IN FIVE LINES
 - 22:52  clerk          acme/shop core: merged as acme/shop#12
@@ -14,13 +19,19 @@ THE NIGHT IN FIVE LINES
 
 MERGED
 - acme/shop/core: acme/shop#12, receipt r-1
-    SonarQube ✓  Gitar ✓  Oracle ✓  Behaviour ✓  Release gate ✓
-    In words: SonarQube passed, Gitar passed, Oracle passed, Behaviour passed, Release gate passed.
     Changed: 14 files changed; 120 lines added, 45 removed; tests 212 before, 212 after; class file version 52 to 61.
 - acme/shop/web: acme/shop#13, receipt r-2
-    SonarQube ✓  Gitar ?  Oracle ?  Behaviour ?  Release gate –
-    In words: SonarQube passed, Gitar not known, Oracle not known, Behaviour not known, Release gate not applicable.
 - SonarQube issues: 3 introduced, 5 fixed. Gitar findings: 4 raised, 2 fixed.
+
+PULL REQUESTS
+- acme/shop/core: acme/shop#12
+    SonarQube ✓  Gitar ✓  Frozen oracle ✓  Behaviour ✓  Release gate ✓  Person –
+    In words: SonarQube passed, Gitar passed, Frozen oracle passed, Behaviour passed, Release gate passed, Person not applicable.
+    Tirion: cost not recorded; tokens not recorded.
+- acme/shop/web: acme/shop#13
+    SonarQube ✓  Gitar ?  Frozen oracle ?  Behaviour ?  Release gate –  Person –
+    In words: SonarQube passed, Gitar not known, Frozen oracle not known, Behaviour not known, Release gate not applicable, Person not applicable.
+    Tirion: cost not recorded; tokens not recorded.
 
 CAUGHT
 - acme/shop/<b>legacy</b>: caught by assertion_removed. FooTest.java:40 lost an assertEquals
@@ -32,22 +43,25 @@ CAUGHT
     |    }
 
 WHAT WENT WRONG
+- 1 module ended refused: acme/shop/<b>legacy</b> (assertion_removed).
+- 1 module parked, from 1 cause that needs you, see Needs you.
 - The process was stopped 2 times and picked up again 1 time. 1 side effect ran more than once, of 4 performed.
 - mutation run did not run: no space left
-- task_completion did not run: FI_API_KEY and FI_SECRET_KEY are not set.
-- function_calling did not run: FI_API_KEY and FI_SECRET_KEY are not set.
 - 1 step ran again after a flaky or failed try.
 - no_finished_step_repeated: failed, score 0.75.
 - Weakest result of the night: Lowest check score: no_finished_step_repeated at 0.75. 1 of 4 side effects were performed more than once.
 
+NOT CONFIGURED
+- Not run, no key set (FI_API_KEY, FI_SECRET_KEY): task_completion, function_calling.
+
 PROGRESS AGAINST END OF LIFE
 - Java 8 → 17: 14 of 40 modules done (35%)
     ▰▰▰▱▱▱▱▱▱▱
-    Java 8 reached end of life on 2022-03-31, 1723 days past.
+    Java 8 (Oracle Premier Support) ended 2022-03-31, 1,723 days ago. Source: https://www.oracle.com/java/technologies/java-se-support-roadmap.html
 
 COST
 - Spent $7.50, against a cap of $25.00. That is $3.75 per merged module.
 - The night before (2026-12-17) spent $4.25.
 - Tokens used: not recorded.
 
-The crew is resting now. Take your time.
+Next night: 22:00 UTC, cap $25.00.

@@ -144,6 +144,8 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
       exitCode: 0,
       costUsd: 0.040217,
       costEstimated: false,
+      inputTokens: 42429,
+      outputTokens: 537,
       stopNight: false,
     });
     expect(outcome.sessionId).toMatch(/^sess_fake/);

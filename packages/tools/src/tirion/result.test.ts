@@ -20,7 +20,12 @@ describe("parseTirionStream", () => {
       schemaVersion: 1,
       sessionId: "sess_0f1e2d3c4b5a6978",
       outcomeStatus: "completed",
-      cost: { estimatedUsdMicros: 40217, scope: "session" },
+      cost: {
+        estimatedUsdMicros: 40217,
+        scope: "session",
+        inputTokens: 42429,
+        outputTokens: 537,
+      },
       text: "Done. I appended `world` to a.txt on a new line after `hello`.",
       toolCalls: 2,
       invalidLines: 0,
@@ -58,7 +63,12 @@ describe("parseTirionStream", () => {
     const s = parseTirionStream(
       '{"type":"session_usage","data":{"cost":{"estimated_usd_micros":null}}}',
     );
-    expect(s.cost).toEqual({ estimatedUsdMicros: null, scope: null });
+    expect(s.cost).toEqual({
+      estimatedUsdMicros: null,
+      scope: null,
+      inputTokens: null,
+      outputTokens: null,
+    });
   });
 
   it("drops an endless line instead of growing without bound", () => {
@@ -108,7 +118,12 @@ describe("parseTirionResultJson", () => {
         outcomeStatus: "completed",
         exitCode: 0,
         finalText: "All three files carry the new timeout constants.",
-        cost: { estimatedUsdMicros: 144914, scope: "session" },
+        cost: {
+          estimatedUsdMicros: 144914,
+          scope: "session",
+          inputTokens: 326321,
+          outputTokens: 5223,
+        },
         error: null,
       },
     });
@@ -116,7 +131,12 @@ describe("parseTirionResultJson", () => {
 
   it("reads a timeout with no cost", () => {
     const r = parseTirionResultJson(fixture("timeout.result.json"));
-    expect(r.ok && r.value.cost).toEqual({ estimatedUsdMicros: null, scope: "session" });
+    expect(r.ok && r.value.cost).toEqual({
+      estimatedUsdMicros: null,
+      scope: "session",
+      inputTokens: null,
+      outputTokens: null,
+    });
     expect(r.ok && r.value.exitCode).toBe(143);
   });
 

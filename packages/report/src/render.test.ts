@@ -59,10 +59,13 @@ describe("the report", () => {
     const headings = buildReport(facts, "s").sections.map((s) => s.heading);
     expect(headings).toEqual([
       "Needs you",
+      "Skipped",
       "The night in five lines",
       "Merged",
+      "Pull requests",
       "Caught",
       "What went wrong",
+      "Not configured",
       "Progress against end of life",
       "Cost",
     ]);
@@ -82,7 +85,8 @@ describe("the report", () => {
     const { text, chat, html } = renderAll(facts, templateSummary(facts));
     expect(text.split("\n")[0]).toContain("nothing was merged");
     expect(chat.split("\n")[0]).toContain("nothing was merged");
-    expect(text.split("\n")[2]).toMatch(/^Nothing merged/);
+    expect(text.split("\n")[2]).toMatch(/^Verdict: nothing merged/);
+    expect(text.split("\n")[4]).toMatch(/^Nothing merged/);
     expect(html).toContain("Nothing merged");
     expect(text).toContain("Nothing was merged.");
   });
@@ -95,8 +99,9 @@ describe("the report", () => {
     expect(gates).toEqual({ core: "passed", web: "not_applicable" });
     const { text } = renderAll(facts, templateSummary(facts));
     const lines = text.split("\n");
+    const cards = lines.slice(lines.indexOf("PULL REQUESTS"));
     const row = (module: string) =>
-      lines[lines.findIndex((l) => l.startsWith(`- acme/shop/${module}:`)) + 1] ?? "";
+      cards[cards.findIndex((l) => l.startsWith(`- acme/shop/${module}:`)) + 1] ?? "";
     expect(row("web")).toContain("Release gate –");
     expect(row("web")).not.toContain("Release gate ✓");
     expect(row("core")).toContain("Release gate ✓");
@@ -114,7 +119,7 @@ describe("the report", () => {
   it("is one page with no script and no outside request", async () => {
     const facts = await factsOf(true);
     const { html } = renderAll(facts, templateSummary(facts));
-    expect(html).not.toMatch(/<script|https?:|<link|<img|@import|url\(/i);
+    expect(html).not.toMatch(/<script|<link|<img|@import|url\(|\bsrc=/i);
     expect(html).toContain("prefers-color-scheme:dark");
     expect(html).toContain('name="viewport"');
   });

@@ -14,14 +14,24 @@ import {
   plainLines,
   readRunTimeZone,
 } from "@sunset-shift/core";
-import type { ChangeFacts, CheckFact, CheckState, Fact, ProgressFact } from "./facts.js";
+import type {
+  ApprovalLike,
+  ChangeFacts,
+  CheckFact,
+  CheckState,
+  Fact,
+  MergedFact,
+  PrCard,
+  ProgressFact,
+  RefusedAttemptFact,
+} from "./facts.js";
 
 /** A runtime move a pack makes. Packs not listed here move no runtime. */
 export const PACK_MOVES: Readonly<
-  Record<string, { product: string; eolProduct: string; from: string; to: string }>
+  Record<string, { product: string; eolProduct: string; vendor: string; from: string; to: string }>
 > = {
-  java17: { product: "Java", eolProduct: "Oracle JDK", from: "8", to: "17" },
-  java21: { product: "Java", eolProduct: "Oracle JDK", from: "17", to: "21" },
+  java17: { product: "Java", eolProduct: "Oracle JDK", vendor: "Oracle", from: "8", to: "17" },
+  java21: { product: "Java", eolProduct: "Oracle JDK", vendor: "Oracle", from: "17", to: "21" },
 };
 
 const DAY_MS = 86_400_000;
@@ -297,9 +307,23 @@ export function progressFacts(input: ProgressInput): ProgressFact[] {
             : Math.round((Date.parse(`${eol.endOfLife}T00:00:00Z`) - base) / DAY_MS),
         source: src,
       },
+      support: {
+        value: eol === undefined ? null : `${move.vendor} ${titleCase(eol.support)}`,
+        source: src,
+      },
+      eolSource: { value: eol?.source ?? null, source: src },
     });
   }
   return out;
+}
+
+/** `premier support` as `Premier Support`. */
+function titleCase(words: string): string {
+  return words
+    .split(" ")
+    .filter((w) => w !== "")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }
 
 /** The target of the first runtime move the roster makes, for example `Java 17`. */
@@ -310,4 +334,201 @@ export function targetLabel(roster: readonly { packs: readonly string[] }[]): st
     .find((k) => keys.has(k));
   const move = key === undefined ? undefined : PACK_MOVES[key];
   return move === undefined ? "the new runtime" : `${move.product} ${move.to}`;
+}
+
+/** Variables whose absence means an optional check is not configured, not that something broke. */
+export const OPTIONAL_KEYS: readonly string[] = ["FI_API_KEY", "FI_SECRET_KEY"];
+
+const baseKind = (event: CrewEvent): string => event.kind.split(".").at(-1) ?? event.kind;
+const moduleKey = (repo: string, module: string): string => JSON.stringify([repo, module]);
+
+function numberOf(data: CrewEvent["data"], key: string): number | undefined {
+  const value = data?.[key];
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+/** The last pull request recorded for each module, by `JSON.stringify([repo, module])`. */
+export function pullRequestIndex(events: readonly CrewEvent[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const e of events) {
+    if (e.repo === undefined || e.module === undefined) continue;
+    const pr = stringOf(e.data, "pullRequest");
+    if (pr !== undefined && pr !== "") out.set(moduleKey(e.repo, e.module), pr);
+  }
+  return out;
+}
+
+const END_STATE: Readonly<Record<string, string>> = {
+  module_merged: "merged",
+  module_refused: "refused",
+  module_parked: "parked",
+  module_skipped: "skipped",
+};
+
+/** Every attempt the Challenger refused, with the gate and reason, and how its module ended. */
+export function refusedAttemptsOf(
+  events: readonly CrewEvent[],
+  ended: ReadonlyMap<string, { event: CrewEvent }>,
+  source: string,
+): RefusedAttemptFact[] {
+  const out: RefusedAttemptFact[] = [];
+  for (const e of events) {
+    if (baseKind(e) !== "challenge_refused" || e.repo === undefined || e.module === undefined)
+      continue;
+    const reasons = e.data?.reasons;
+    const listed = Array.isArray(reasons)
+      ? reasons.filter((r): r is string => typeof r === "string")
+      : [];
+    const single = stringOf(e.data, "reason");
+    const reason = listed.length > 0 ? listed.join(", ") : (single ?? "no reason recorded");
+    const end = ended.get(moduleKey(e.repo, e.module));
+    const src = `${source}#challenge_refused:${e.repo}/${e.module}`;
+    out.push({
+      repo: { value: e.repo, source: src },
+      module: { value: e.module, source: src },
+      attempt: { value: e.attempt ?? null, source: src },
+      gate: { value: "Challenger", source: src },
+      reason: { value: reason, source: src },
+      evidence: { value: stringOf(e.data, "evidence") ?? "", source: src },
+      ended: {
+        value: end === undefined ? "not finished" : (END_STATE[end.event.kind] ?? "not finished"),
+        source: src,
+      },
+    });
+  }
+  return out;
+}
+
+interface Used {
+  costUsd: number | null;
+  input: number | null;
+  output: number | null;
+}
+
+/** Tirion's cost and tokens per module and for the night, from each attempt's `tirion_outcome`. */
+export function usageOf(events: readonly CrewEvent[]): {
+  total: { input: number | null; output: number | null };
+  byModule: Map<string, Used>;
+} {
+  const add = (a: number | null, b: number | undefined): number | null =>
+    b === undefined ? a : (a ?? 0) + b;
+  const total = { input: null as number | null, output: null as number | null };
+  const byModule = new Map<string, Used>();
+  for (const e of events) {
+    if (baseKind(e) !== "tirion_outcome") continue;
+    const input = numberOf(e.data, "inputTokens");
+    const output = numberOf(e.data, "outputTokens");
+    total.input = add(total.input, input);
+    total.output = add(total.output, output);
+    if (e.repo === undefined || e.module === undefined) continue;
+    const key = moduleKey(e.repo, e.module);
+    const used = byModule.get(key) ?? { costUsd: null, input: null, output: null };
+    byModule.set(key, {
+      costUsd: add(used.costUsd, numberOf(e.data, "costUsd")),
+      input: add(used.input, input),
+      output: add(used.output, output),
+    });
+  }
+  return { total, byModule };
+}
+
+/** One card per module that opened a pull request tonight, in module order. */
+export function prCardsOf(
+  events: readonly CrewEvent[],
+  merged: readonly MergedFact[],
+  approvals: readonly ApprovalLike[],
+  epoch: string,
+  prs: ReadonlyMap<string, string>,
+  usage: ReturnType<typeof usageOf>,
+): PrCard[] {
+  const opened = new Set<string>(merged.map((m) => moduleKey(m.repo.value, m.module.value)));
+  for (const e of events)
+    if (baseKind(e) === "pull_request_opened" && e.repo !== undefined && e.module !== undefined)
+      opened.add(moduleKey(e.repo, e.module));
+  const pending = new Set(
+    approvals
+      .filter((a) => a.status === "pending" && a.runId === epoch)
+      .map((a) => moduleKey(String(a.metadata?.repo ?? ""), String(a.metadata?.module ?? ""))),
+  );
+  const cards: PrCard[] = [];
+  for (const key of [...opened].toSorted(compareCodeUnits)) {
+    const [repo = "", module = ""] = JSON.parse(key) as string[];
+    const pr = prs.get(key);
+    if (pr === undefined) continue;
+    const m = merged.find((x) => x.repo.value === repo && x.module.value === module);
+    const src = `events#pull_request_opened:${repo}/${module}`;
+    const base = m?.checks.value ?? [];
+    const check = (name: string, from: string): CheckFact => ({
+      name,
+      state: base.find((c) => c.name === from)?.state ?? "unknown",
+    });
+    const granted = events.some(
+      (e) =>
+        e.repo === repo &&
+        e.module === module &&
+        ["approval_granted", "approved"].includes(baseKind(e)),
+    );
+    let person: CheckState = "unknown";
+    if (pending.has(key)) person = "not_run";
+    else if (granted) person = "passed";
+    else if (m !== undefined) person = "not_applicable";
+    const used = usage.byModule.get(key);
+    cards.push({
+      repo: { value: repo, source: src },
+      module: { value: module, source: src },
+      pullRequest: { value: pr, source: src },
+      checks: {
+        value: [
+          check("SonarQube", "SonarQube"),
+          check("Gitar", "Gitar"),
+          check("Frozen oracle", "Oracle"),
+          check("Behaviour", "Behaviour"),
+          check("Release gate", "Release gate"),
+          { name: "Person", state: person },
+        ],
+        source: src,
+      },
+      costUsd: { value: used?.costUsd ?? null, source: `${src}, tirion_outcome` },
+      inputTokens: { value: used?.input ?? null, source: `${src}, tirion_outcome` },
+      outputTokens: { value: used?.output ?? null, source: `${src}, tirion_outcome` },
+    });
+  }
+  return cards;
+}
+
+const hhmmIn =
+  (timeZone: string) =>
+  (ms: number): string =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(ms));
+
+/**
+ * `11:46 to 11:59 UTC`: the times of the night's first and last event, in the given zone (UTC when
+ * none); null for a night with none.
+ */
+export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
+  const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
+  if (times.length === 0) return null;
+  const at = hhmmIn(timeZone);
+  return `${at(Math.min(...times))} to ${at(Math.max(...times))} ${timeZone}`;
+}
+
+/** `Next night: 22:00 UTC, cap $12.00.`; a part the config does not give is said not to be set. */
+export function nextNightOf(sources: {
+  window?: { start: string; timeZone: string };
+  capUsd?: number;
+}): Fact<string> {
+  const start =
+    sources.window === undefined
+      ? "start not configured"
+      : `${sources.window.start} ${sources.window.timeZone}`;
+  const cap = sources.capUsd === undefined ? "no cap set" : `cap $${sources.capUsd.toFixed(2)}`;
+  return {
+    value: `Next night: ${start}, ${cap}.`,
+    source: "config/nightly.json, config/budget.json",
+  };
 }

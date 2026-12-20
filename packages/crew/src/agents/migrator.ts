@@ -704,7 +704,10 @@ export async function migrate(
       // An estimate (no cost reported) is the whole reservation, not what was spent: the resume has
       // a reservation of its own, so only reported costs reduce its cap.
       let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
+      let anyEstimated = outcome.costEstimated;
       let permissionResumes = 0;
+      let inputTokens = outcome.inputTokens;
+      let outputTokens = outcome.outputTokens;
       while (
         isPermissionRefusal(outcome) &&
         outcome.sessionId !== null &&
@@ -721,10 +724,24 @@ export async function migrate(
           ...tirionTask(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
           resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
         });
-        if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+        if (outcome.costEstimated) anyEstimated = true;
+        else sessionSpentUsd += outcome.costUsd;
+        // A resumed session reports the usage of the whole session, so the largest count is kept.
+        if (outcome.inputTokens !== undefined)
+          inputTokens = Math.max(inputTokens ?? 0, outcome.inputTokens);
+        if (outcome.outputTokens !== undefined)
+          outputTokens = Math.max(outputTokens ?? 0, outcome.outputTokens);
       }
       journal("tirion_finished", { attempt: number, outcome: outcome.kind });
-      emit("tirion_outcome", { outcome: outcome.kind, evidence: redact(outcome.evidence, env) });
+      emit("tirion_outcome", {
+        outcome: outcome.kind,
+        evidence: redact(outcome.evidence, env),
+        // An estimate is the whole reservation, not a spend: when any call of the session was one, the
+        // cost is partial and left out, so the report says "not recorded".
+        ...(anyEstimated ? {} : { costUsd: sessionSpentUsd }),
+        ...(inputTokens === undefined ? {} : { inputTokens }),
+        ...(outputTokens === undefined ? {} : { outputTokens }),
+      });
       if (outcome.kind === "cost_cap") {
         // Not a quiet kind: the plain log names it.
         emit("tirion_cost_cap", {

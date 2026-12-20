@@ -62,6 +62,9 @@ export interface WorkerOutcome {
   costUsd: number;
   /** The cost is the full reservation, because Tirion reported none. */
   costEstimated: boolean;
+  /** Tirion's session usage of this call, in tokens; absent when no run reported it. */
+  inputTokens?: number;
+  outputTokens?: number;
   /** Runs repeated after exit 75; not counted as attempts. */
   retries: number;
   /** The first run continued a session saved before a crash. */
@@ -227,6 +230,9 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
   if (!isObject(value)) return null;
   const { kind, exitCode, sessionId, evidence, refused, refusedCommand, stopNight } = value;
   const { costUsd, costEstimated, retries, resumed, subagentSessionId } = value;
+  const { inputTokens, outputTokens } = value;
+  if (inputTokens !== undefined && typeof inputTokens !== "number") return null;
+  if (outputTokens !== undefined && typeof outputTokens !== "number") return null;
   if (typeof kind !== "string" || !OUTCOME_KINDS.some((k) => k === kind)) return null;
   if (exitCode !== null && typeof exitCode !== "number") return null;
   if (sessionId !== null && typeof sessionId !== "string") return null;
@@ -253,6 +259,8 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
     stopNight,
     costUsd,
     costEstimated,
+    ...(inputTokens === undefined ? {} : { inputTokens }),
+    ...(outputTokens === undefined ? {} : { outputTokens }),
     retries,
     resumed,
     ...(subagentSessionId === undefined ? {} : { subagentSessionId }),
@@ -273,6 +281,8 @@ function outcomeRecord(outcome: WorkerOutcome, env: EnvSource): JsonObject {
     stopNight: outcome.stopNight,
     costUsd: outcome.costUsd,
     costEstimated: outcome.costEstimated,
+    ...(outcome.inputTokens === undefined ? {} : { inputTokens: outcome.inputTokens }),
+    ...(outcome.outputTokens === undefined ? {} : { outputTokens: outcome.outputTokens }),
     retries: outcome.retries,
     resumed: outcome.resumed,
     ...(outcome.subagentSessionId === undefined
@@ -614,6 +624,8 @@ export async function runTirion(
       stopNight: result.stopNight,
       costUsd: result.costUsd,
       costEstimated: result.costEstimated,
+      ...(result.inputTokens === undefined ? {} : { inputTokens: result.inputTokens }),
+      ...(result.outputTokens === undefined ? {} : { outputTokens: result.outputTokens }),
       retries: result.retries,
       resumed: result.resumed,
     });
@@ -688,6 +700,14 @@ export async function runTirion(
   // Cost of this run alone (scopes other than `session`), and the largest whole-session cost seen.
   let micros = 0;
   let sessionMicros = 0;
+  // Tokens like the cost: the largest whole-session count seen, plus the runs of other scopes.
+  let sessionIn = 0;
+  let sessionOut = 0;
+  let otherIn = 0;
+  let otherOut = 0;
+  let tokensKnown = false;
+  const tokenUsage = (): { inputTokens?: number; outputTokens?: number } =>
+    tokensKnown ? { inputTokens: otherIn + sessionIn, outputTokens: otherOut + sessionOut } : {};
   let priced = true;
   let sessionId: string | null = null;
   let retries = 0;
@@ -803,6 +823,17 @@ export async function runTirion(
         journal(ctx.runDir, task.key, "session", { sessionId: id });
         emit("session", { sessionId: id });
       });
+      const usage = report.summary.cost;
+      if (usage !== null && usage !== undefined) {
+        if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;
+        if (usage.scope === "session") {
+          sessionIn = Math.max(sessionIn, usage.inputTokens ?? 0);
+          sessionOut = Math.max(sessionOut, usage.outputTokens ?? 0);
+        } else {
+          otherIn += usage.inputTokens ?? 0;
+          otherOut += usage.outputTokens ?? 0;
+        }
+      }
       const cost = report.summary.cost?.estimatedUsdMicros ?? null;
       if (cost === null) priced = false;
       else if (report.summary.cost?.scope === "session")
@@ -833,6 +864,7 @@ export async function runTirion(
         resumed,
         costUsd,
         costEstimated,
+        ...tokenUsage(),
         ...(report.subagentSessionId === undefined
           ? {}
           : { subagentSessionId: report.subagentSessionId }),
