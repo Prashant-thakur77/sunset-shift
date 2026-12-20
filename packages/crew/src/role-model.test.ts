@@ -1,6 +1,6 @@
 import { type Budget, type CrewEvent, type ModelProvider, openBudget } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { EOL_PATH, EPOCH, fullNight, makeNight } from "../../report/src/test-support/fixtures.js";
 import { runClerk } from "./agents/clerk.js";
 import { triage } from "./agents/triage.js";
@@ -127,6 +127,37 @@ describe("createRoleModel", () => {
     const { model, events } = make({ provider: fake("hang") });
     await expect((model as RoleModel).ask("clerk", "x", 30)).rejects.toThrow("no answer within");
     expect(events.at(-1)).toMatchObject({ kind: "role_model_failed" });
+  });
+
+  it("refuses a pre-aborted signal before the provider and the budget", async () => {
+    const provider = fake("retry");
+    const { model, events, budget } = make({ provider });
+    const controller = new AbortController();
+    controller.abort();
+    await expect((model as RoleModel).ask("triage", "x", 5000, controller.signal)).rejects.toThrow(
+      "aborted before the call",
+    );
+    expect(provider.calls).toBe(0);
+    const status = budget.status();
+    expect(status.reservedUsd).toBe(0);
+    expect(status.spentUsd).toBe(0);
+    expect(events.at(-1)).toMatchObject({ kind: "role_model_failed", data: { role: "triage" } });
+  });
+
+  it("removes the abort listener it added to the caller's signal after each call", async () => {
+    const { model } = make({ provider: fake("retry") });
+    const added = new Set<unknown>();
+    const removed = new Set<unknown>();
+    const signal = {
+      aborted: false,
+      addEventListener: vi.fn((_type: string, listener: unknown) => added.add(listener)),
+      removeEventListener: vi.fn((_type: string, listener: unknown) => removed.add(listener)),
+    } as unknown as AbortSignal;
+    for (let i = 0; i < 3; i += 1) {
+      await (model as RoleModel).ask("triage", "x", 5000, signal);
+    }
+    expect(added.size).toBe(3);
+    expect([...added].every((listener) => removed.has(listener))).toBe(true);
   });
 });
 

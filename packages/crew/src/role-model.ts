@@ -118,16 +118,20 @@ export function createRoleModel(options: RoleModelOptions): RoleModel | undefine
   return {
     async ask(role, prompt, timeoutMs, signal) {
       const controller = new AbortController();
-      signal?.addEventListener("abort", () => controller.abort(), { once: true });
+      // A named listener, so `finally` can remove it from the caller's signal.
+      const onCallerAbort = (): void => controller.abort();
       let timer: NodeJS.Timeout | undefined;
-      const limit = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          reject(new Error(`no answer within ${timeoutMs} ms`));
-          controller.abort();
-        }, timeoutMs);
-      });
       event("role_model_asked", { role });
       try {
+        // An aborted signal never fires `abort` again: refuse before the provider or the budget is reached.
+        if (signal?.aborted) throw new Error("the caller aborted before the call");
+        signal?.addEventListener("abort", onCallerAbort, { once: true });
+        const limit = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new Error(`no answer within ${timeoutMs} ms`));
+            controller.abort();
+          }, timeoutMs);
+        });
         const run = runtime.run(
           roleModelAgent(role, budgeted.id),
           { input: prompt, signal: controller.signal },
@@ -148,6 +152,7 @@ export function createRoleModel(options: RoleModelOptions): RoleModel | undefine
         throw error;
       } finally {
         if (timer !== undefined) clearTimeout(timer);
+        signal?.removeEventListener("abort", onCallerAbort);
       }
     },
   };
