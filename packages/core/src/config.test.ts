@@ -223,6 +223,18 @@ describe("parseRoster", () => {
   });
 });
 
+describe("reportIssueRepo", () => {
+  it("is optional and must be owner/name", () => {
+    expect(parseNightly(JSON.stringify(nightly)).reportIssueRepo).toBeUndefined();
+    expect(
+      parseNightly(JSON.stringify({ ...nightly, reportIssueRepo: "o/n" })).reportIssueRepo,
+    ).toBe("o/n");
+    expect(() => parseNightly(JSON.stringify({ ...nightly, reportIssueRepo: "nope" }))).toThrow(
+      /reportIssueRepo/,
+    );
+  });
+});
+
 describe("parseNightly", () => {
   it("rejects a bad time zone and clock", () => {
     const error = configError(() =>

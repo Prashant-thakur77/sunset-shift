@@ -665,6 +665,15 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
                     CLERK_MODEL_TIMEOUT_MS,
                   ),
               }),
+          ...(config.nightly.reportIssueRepo === undefined
+            ? {}
+            : {
+                issue: {
+                  repo: config.nightly.reportIssueRepo,
+                  crew: { epoch: night, agent: "clerk", runDir, ...stores },
+                  fetch: doFetch,
+                },
+              }),
           ...(crewEnv.smtp === undefined
             ? {}
             : {

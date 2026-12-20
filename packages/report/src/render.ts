@@ -73,11 +73,15 @@ export interface Report {
   /** When the next night starts and its cap. */
   closing: string;
   chat: string[];
+  /** Where the report is posted as a GitHub issue, once it is. */
+  issueUrl?: string;
 }
 
 export interface RenderedReport {
   html: string;
   text: string;
+  /** GitHub Markdown, the body of the night's issue. */
+  markdown: string;
   chat: string;
   /** SHA-256 of the HTML and the text, for the email key. */
   hash: string;
@@ -471,7 +475,12 @@ export function nightHeading(shown: number): string {
 }
 
 /** The report from the facts and the chosen summary line. `link` is where the full report is. */
-export function buildReport(facts: NightFacts, summary: string, link?: string): Report {
+export function buildReport(
+  facts: NightFacts,
+  summary: string,
+  link?: string,
+  issueUrl?: string,
+): Report {
   const epoch = facts.epoch.value;
   const fullLink = link ?? `runs/${epoch}/report.html`;
   const greeting = clean(greetingLine(facts));
@@ -603,7 +612,15 @@ export function buildReport(facts: NightFacts, summary: string, link?: string): 
     chatCost(facts),
     `Full report: ${fullLink}`,
   ].map(clean);
-  return { greeting, verdict, summary, sections, closing: clean(facts.nextNight.value), chat };
+  return {
+    greeting,
+    verdict,
+    summary,
+    sections,
+    closing: clean(facts.nextNight.value),
+    chat,
+    ...(issueUrl === undefined ? {} : { issueUrl: clean(issueUrl) }),
+  };
 }
 
 function textBlock(b: Block): string[] {
@@ -644,7 +661,99 @@ export function renderText(report: Report): string {
   const body = report.sections.map(
     (s) => `${s.heading.toUpperCase()}\n${s.blocks.flatMap(textBlock).join("\n")}`,
   );
-  return `${[report.greeting, report.verdict, report.summary, ...body, report.closing].join("\n\n")}\n`;
+  const where = report.issueUrl === undefined ? [] : [`This report: ${report.issueUrl}`];
+  return `${[report.greeting, report.verdict, report.summary, ...where, ...body, report.closing].join("\n\n")}\n`;
+}
+
+/** Text that is safe inside a Markdown line or table cell: no markup, no mention, no issue link. */
+export function escapeMarkdown(value: string): string {
+  return value
+    .split(" ")
+    .map((word) => {
+      const url = linkWord(word);
+      if (url !== undefined) return url;
+      return word
+        .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
+        .replace(/&/g, "&amp;")
+        .replace(/@/g, "&#64;");
+    })
+    .join(" ");
+}
+
+/** A word that is an http(s) address becomes an autolink, keeping closing punctuation outside it. */
+function linkWord(word: string): string | undefined {
+  if (!/^https?:\/\/[^<>|]+$/.test(word)) return undefined;
+  let end = word.length;
+  while (end > 0 && ".,;:)".includes(word.charAt(end - 1))) end -= 1;
+  return `<${word.slice(0, end)}>${word.slice(end)}`;
+}
+
+/** An http(s) address as an autolink; anything else stays escaped text. */
+function linkMarkdown(url: string): string {
+  return /^https?:\/\/[^\s<>|()]+$/.test(url) ? `<${url}>` : escapeMarkdown(url);
+}
+
+function markdownBlock(b: Block): string[] {
+  const m = escapeMarkdown;
+  switch (b.type) {
+    case "text":
+    case "log":
+      return [`- ${m(b.text)}`];
+    case "need":
+      return [
+        `- ${m(b.text)} \`${b.action.replaceAll("`", "'")}\``,
+        ...b.links.map((l) => `  - ${m(l.label)}: ${linkMarkdown(l.url)}`),
+      ];
+    case "card":
+      return [
+        `| ${m(b.title)} | ${linkMarkdown(b.pullRequest)} | ${m(b.checks.length === 0 ? "not recorded" : checkWords(b.checks))} | ${m(b.usage)} |`,
+      ];
+    case "merged":
+      return [
+        `- **merged** ${m(b.title)}: ${linkMarkdown(b.pullRequest)}${b.receipt === null ? "" : `, receipt ${m(b.receipt)}`}`,
+        ...(b.changed === "" ? [] : [`  - Changed: ${m(b.changed)}`]),
+      ];
+    case "caught":
+      return [
+        `- **refused** ${m(b.title)}: caught by ${m(b.check)}. ${m(b.evidence)}`,
+        ...(b.hunk.length === 0
+          ? []
+          : [
+              "",
+              "  ```diff",
+              ...b.hunk.map((l) => `  ${l.replaceAll("```", "'''")}`),
+              "  ```",
+              "",
+            ]),
+      ];
+    case "progress":
+      return [
+        `- **${m(b.label)}**: ${m(b.counts)} ${barOf(b.cells)}`,
+        ...(b.eol === null ? [] : [`  - ${m(b.eol)}`]),
+      ];
+  }
+}
+
+function markdownSection(s: Section): string {
+  const cards = s.blocks.length > 0 && s.blocks.every((b) => b.type === "card");
+  const rows = s.blocks.flatMap(markdownBlock);
+  const body = cards
+    ? ["| Module | Pull request | Checks | Usage |", "| --- | --- | --- | --- |", ...rows]
+    : rows;
+  return `## ${escapeMarkdown(s.heading)}\n\n${body.join("\n")}`;
+}
+
+/** The report as GitHub Markdown: same sections, same order. */
+export function renderMarkdown(report: Report, epoch: string): string {
+  const parts = [
+    `# Sunrise report ${escapeMarkdown(epoch)}`,
+    escapeMarkdown(report.greeting),
+    `**${escapeMarkdown(report.verdict)}**`,
+    escapeMarkdown(report.summary),
+    ...report.sections.map(markdownSection),
+    escapeMarkdown(report.closing),
+  ];
+  return `${parts.join("\n\n")}\n`;
 }
 
 export function renderChat(report: Report): string {
@@ -774,6 +883,8 @@ function htmlBlock(b: Block): string {
 
 /** One self-contained page: inline CSS, no script, no outside request. */
 export function renderHtml(report: Report, epoch: string): string {
+  const where =
+    report.issueUrl === undefined ? "" : `<p>This report: ${linkHtml(report.issueUrl)}</p>\n`;
   const sections = report.sections
     .map(
       (s) =>
@@ -793,20 +904,26 @@ export function renderHtml(report: Report, epoch: string): string {
 <p class="greeting">${escapeHtml(report.greeting)}</p>
 <p><strong>${escapeHtml(report.verdict)}</strong></p>
 <p>${escapeHtml(report.summary)}</p>
-${sections}
+${where}${sections}
 <p class="closing">${escapeHtml(report.closing)}</p>
 </body>
 </html>
 `;
 }
 
-export function renderAll(facts: NightFacts, summary: string, link?: string): RenderedReport {
-  const report = buildReport(facts, summary, link);
+export function renderAll(
+  facts: NightFacts,
+  summary: string,
+  link?: string,
+  issueUrl?: string,
+): RenderedReport {
+  const report = buildReport(facts, summary, link, issueUrl);
   const html = renderHtml(report, facts.epoch.value);
   const text = renderText(report);
   return {
     html,
     text,
+    markdown: renderMarkdown(report, facts.epoch.value),
     chat: renderChat(report),
     hash: createHash("sha256").update(html).update("\u0000").update(text).digest("hex"),
   };

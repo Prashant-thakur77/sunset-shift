@@ -19,8 +19,10 @@ import {
   type EmailOutcome,
   type EvalClient,
   type EvalResult,
+  type IssueOutcome,
   type MailTransport,
   type NightFacts,
+  postReportIssue,
   type RenderedReport,
   renderAll,
   runEvals,
@@ -48,15 +50,19 @@ export interface ClerkContext {
   evalClient?: EvalClient;
   /** With this, the report is also sent by email, once. */
   email?: { crew: CrewContext; transport?: MailTransport; onSent?: () => void };
+  /** With this, the report is also posted as a GitHub issue of `repo` (`owner/name`), once. */
+  issue?: { repo: string; crew: CrewContext; fetch?: typeof fetch };
 }
 
 export interface ClerkResult {
   html: string;
   text: string;
   chat: string;
+  markdown: string;
   facts: NightFacts;
   summary: SummaryChoice;
   email?: EmailOutcome;
+  issue?: IssueOutcome;
 }
 
 /** Writes `contents` to `path` through a temporary file in the same directory and a rename. */
@@ -86,7 +92,13 @@ function readSaved(path: string): SavedReport | undefined {
   }
   if (typeof value !== "object" || value === null) return undefined;
   const { rendered, facts, summary, evals } = value as Partial<SavedReport>;
-  const strings = [rendered?.html, rendered?.text, rendered?.chat, rendered?.hash];
+  const strings = [
+    rendered?.html,
+    rendered?.text,
+    rendered?.markdown,
+    rendered?.chat,
+    rendered?.hash,
+  ];
   if (!strings.every((s) => typeof s === "string")) return undefined;
   if (typeof facts !== "object" || facts === null) return undefined;
   if (typeof summary?.line !== "string" || !Array.isArray(evals)) return undefined;
@@ -145,11 +157,18 @@ export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
       html: join(dir, "report.html"),
       text: join(dir, "report.txt"),
       chat: join(dir, "report.chat.txt"),
+      markdown: join(dir, "report.md"),
     };
     writeAtomic(paths.html, rendered.html);
     writeAtomic(paths.text, rendered.text);
     writeAtomic(paths.chat, rendered.chat);
-    step("clerk.report_written", { html: paths.html, text: paths.text, chat: paths.chat });
+    writeAtomic(paths.markdown, rendered.markdown);
+    step("clerk.report_written", {
+      html: paths.html,
+      text: paths.text,
+      chat: paths.chat,
+      markdown: paths.markdown,
+    });
     const result: ClerkResult = { ...paths, facts, summary };
     if (ctx.email !== undefined) {
       try {
@@ -174,6 +193,31 @@ export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
       } catch (error) {
         step("clerk.email_failed", {
           error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    if (ctx.issue !== undefined) {
+      // After the email, so the email never depends on whether the issue was posted.
+      const issue = await postReportIssue(
+        ctx.issue.crew,
+        { repo: ctx.issue.repo, epoch: ctx.epoch, markdown: rendered.markdown },
+        {
+          ...(ctx.env === undefined ? {} : { env: ctx.env }),
+          ...(ctx.issue.fetch === undefined ? {} : { fetch: ctx.issue.fetch }),
+        },
+      );
+      result.issue = issue;
+      if (issue.status === "posted") {
+        step("report.issue_posted", { url: issue.url, repo: ctx.issue.repo, source: issue.source });
+        // The link is the only change; the files are rewritten whole through the same rename.
+        const linked = renderAll(facts, summary.line, undefined, issue.url);
+        writeAtomic(paths.html, linked.html);
+        writeAtomic(paths.text, linked.text);
+      } else {
+        step("report.issue_failed", {
+          status: issue.httpStatus,
+          reason: issue.reason,
+          repo: ctx.issue.repo,
         });
       }
     }

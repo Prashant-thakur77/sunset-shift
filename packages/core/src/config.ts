@@ -109,6 +109,11 @@ const nightlySchema = z.strictObject({
   dashboardPort: z.number().int().min(1).max(65535).optional(),
   /** Claude model id the Clerk and Triage call through Omega, charged to the night's ledger. Absent: no model. */
   roleModel: z.string().min(1).optional(),
+  /** Repository (`owner/name`) that gets one issue per night with the morning report. Absent: none. */
+  reportIssueRepo: z
+    .string()
+    .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, { error: "must be owner/name" })
+    .optional(),
 });
 
 export const DEFAULT_DASHBOARD_PORT = 4180;
