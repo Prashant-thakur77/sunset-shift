@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   DEFAULT_GATES,
@@ -20,10 +20,12 @@ import {
   verifyPromotionLedger,
   verifyReceipts,
 } from "@sunset-shift/tools";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FilePrRemote } from "../../../saga/src/test-support/pr-remote.js";
 import { FakeGithub, KilledError } from "../../../tools/src/test-support/github-fake.js";
 import { testSagaContext } from "../../../tools/src/test-support/saga-context.js";
+import { runModule } from "../pipeline.js";
+import { fakeDeps, moduleInput } from "../test-support/pipeline.js";
 import {
   type GatekeeperDeps,
   type GatekeeperInput,
@@ -31,6 +33,7 @@ import {
   gitarGateFn,
   missingRequired,
   RELEASE_GATE_NOT_APPLICABLE,
+  readWorktreePatch,
   renderReport,
   sonarGateFn,
   WORKER_WITHOUT_SESSION,
@@ -715,5 +718,130 @@ describe("gatekeep", () => {
     expect(report).toMatchObject({ state: "parked", reason: "head_kept_moving" });
     expect(pushedTemplates).toBe(1);
     expect(renderReport([])).toContain("Did not run: none");
+  });
+});
+
+/** A module worktree on disk, with a git runner that answers like `git diff` and `ls-files`. */
+function worktree(diff: string, untracked: string, files: Record<string, string | Uint8Array>) {
+  const dir = scratchDir("gatekeeper-worktree");
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(dir, path, ".."), { recursive: true });
+    writeFileSync(join(dir, path), content, { mode: path.endsWith(".sh") ? 0o755 : 0o644 });
+  }
+  const calls: string[][] = [];
+  const git = async ({ args }: { args: readonly string[] }) => {
+    calls.push([...args]);
+    return { stdout: args[0] === "diff" ? diff : untracked, stderr: "" };
+  };
+  return { dir, baseCommit: "c0", git, calls };
+}
+
+const stopAfterPr = { status: "parked" as const, reason: "sonar_timeout", detail: "stop here" };
+
+describe("gatekeep: the patch is pushed before the pull request", () => {
+  const patched = { ...input, branch: "sunset/core", pack: "java17" };
+
+  function pushWorld() {
+    const w = world();
+    w.fake.trees.t0 = { "a.txt": "old", "b.txt": "gone" };
+    const tree = worktree("M\0a.txt\0D\0b.txt\0", "tools/run.sh\0", {
+      "a.txt": "new",
+      "tools/run.sh": "#!/bin/sh\n",
+    });
+    const deps = w.build({
+      worktree: tree,
+      commitDate: "2026-12-20T00:00:00Z",
+      sonar: async () => stopAfterPr,
+      gitar: async () => stopAfterPr,
+    });
+    return { w, tree, deps };
+  }
+
+  it("commits the worktree's changes on the branch, then opens the pull request from it", async () => {
+    const { w, tree, deps } = pushWorld();
+    const report = await gatekeep(deps, patched);
+    expect(report.state).toBe("parked");
+    expect(tree.calls).toEqual([
+      ["diff", "--name-status", "--no-renames", "-z", "c0", "--"],
+      ["ls-files", "--others", "--exclude-standard", "-z"],
+    ]);
+    const sha = w.fake.branches["sunset/core"] ?? "";
+    const commit = w.fake.commits[sha];
+    expect(commit?.parents).toEqual(["c0"]);
+    expect(commit?.message.startsWith("Migrate core with java17\n\nsunset-shift:patch:")).toBe(
+      true,
+    );
+    expect(w.fake.trees[commit?.tree ?? ""]).toEqual({
+      "a.txt": "new",
+      "tools/run.sh": "#!/bin/sh\n",
+    });
+    expect(w.fake.modes[commit?.tree ?? ""]?.["tools/run.sh"]).toBe("100755");
+    expect(w.fake.pulls.map((p) => p.head)).toEqual([{ ref: "sunset/core", sha }]);
+    const events = readEvents(w.ctx.runDir);
+    const kinds = events.map((e) => e.kind);
+    expect(kinds.indexOf("gatekeeper.patch_pushed")).toBeLessThan(
+      kinds.indexOf("gatekeeper.pull_request"),
+    );
+    expect(events.find((e) => e.kind === "gatekeeper.patch_pushed")?.data).toEqual({
+      branch: "sunset/core",
+      sha,
+      files: ["a.txt", "b.txt", "tools/run.sh"],
+    });
+  });
+
+  it("after a restart between the push and the pull request, opens one pull request on one commit", async () => {
+    const { w, deps } = pushWorld();
+    w.setKill((op) => op === "update_ref");
+    await expect(gatekeep(deps, patched)).rejects.toThrow(KilledError);
+    expect(w.fake.pulls).toEqual([]);
+    w.setKill(() => false);
+    await gatekeep(deps, patched);
+    const marked = Object.values(w.fake.commits).filter((c) =>
+      c.message.includes("sunset-shift:patch:"),
+    );
+    expect(marked).toHaveLength(1);
+    expect(w.fake.writes.filter((op) => op === "create_commit")).toHaveLength(1);
+    expect(w.fake.pulls).toHaveLength(1);
+    expect(w.fake.pulls[0]?.head.sha).toBe(w.fake.branches["sunset/core"]);
+  });
+
+  it("refuses a binary file before any GitHub write, and the pipeline parks with its path", async () => {
+    vi.stubEnv("SUNSET_HOME", scratchDir("gatekeeper-home"));
+    const w = world();
+    const tree = worktree("", "img/logo.png\0", {
+      "img/logo.png": new Uint8Array([137, 80, 0, 7]),
+    });
+    const deps = w.build({ worktree: tree });
+    await expect(gatekeep(deps, patched)).rejects.toThrow("binary file, img/logo.png");
+    expect(w.fake.writes).toEqual([]);
+    expect(readEvents(w.ctx.runDir).map((e) => e.kind)).toContain("gatekeeper.failed");
+
+    const piped = fakeDeps({ gatekeep: (i) => gatekeep(deps, { ...i, branch: "sunset/core" }) });
+    const outcome = await runModule(moduleInput("fork/repo", "core"), piped.deps);
+    expect(outcome.state).toBe("parked");
+    expect(outcome.reason).toContain("img/logo.png");
+    expect(w.fake.writes).toEqual([]);
+    vi.unstubAllEnvs();
+  });
+
+  it("reads deletions, untracked files and symlinks from the worktree", async () => {
+    const tree = worktree("D\0old.txt\0M\0a.txt\0", "", { "a.txt": "x" });
+    const { symlinkSync } = await import("node:fs");
+    symlinkSync("a.txt", join(tree.dir, "link"));
+    const files = await readWorktreePatch(tree.git, tree.dir, "c0");
+    expect(files.map((f) => f.path)).toEqual(["a.txt", "old.txt"]);
+    const linked = worktree("", "link\0", {});
+    symlinkSync("elsewhere", join(linked.dir, "link"));
+    expect(await readWorktreePatch(linked.git, linked.dir, "c0")).toMatchObject([
+      { path: "link", symlink: true },
+    ]);
+    const w = world();
+    const deps = w.build({ worktree: linked });
+    await expect(gatekeep(deps, patched)).rejects.toThrow("symlink, link");
+    const empty = worktree("", "", {});
+    await expect(gatekeep(w.build({ worktree: empty }), patched)).rejects.toThrow(
+      "holds no change",
+    );
+    expect(w.fake.writes).toEqual([]);
   });
 });

@@ -197,6 +197,9 @@ export function patchHashOf(changed: readonly string[], after: Map<string, strin
   return sha256(changed.map((p) => `${p}\t${after.get(p) ?? "deleted"}\n`).join(""));
 }
 
+/** The hash of a patch with no changed file: the SHA-256 of nothing. */
+export const EMPTY_PATCH_HASH = patchHashOf([], new Map());
+
 function shorten(text: string): string {
   const flat = text.trim();
   return flat.length <= MAX_TEXT ? flat : `${flat.slice(0, MAX_TEXT - 1)}…`;
