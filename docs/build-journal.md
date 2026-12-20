@@ -517,3 +517,16 @@ A development night refused a correct patch with `class_version_wrong`: the chec
 SonarQube gate passed at 100% coverage on new code.
 
 Tirion: 2 runs, 1.49M input and 22K output tokens, $0.04 (Haiku).
+
+## [#45](https://github.com/Prashant-thakur77/sunset-shift/pull/45) Ask a person to approve a reviewed pull request, not an unseen patch
+
+A merge that needed a person filed its approval before the Gatekeeper opened the pull request, before SonarQube analysed it and before Gitar reviewed it. The person was asked to say yes to a change they could not see. Now the crew opens the pull request, runs every check, and only then asks, with the link and the results. A later night merges only the head that was approved; a push after the approval files a new approval for the new head.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A module parked because its head moved lost the state that carries it to the next night | Fixed: the park keeps the approval, the carry-over and the verdict |
+| Gitar, bug | A pending approval for a moved head was requested and announced again every night | Fixed: it is reported as pending, not requested again |
+
+SonarQube gate passed at 93.6% coverage on new code.
+
+Tirion: 2 runs, 2.21M input and 23K output tokens, $0.71 (Sonnet).
