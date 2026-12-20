@@ -195,6 +195,7 @@ describe("evidence", () => {
         `[#4](${URL}/pull/4).`,
     );
     expect(md).not.toContain("every merged pull request");
+    expect(md).toContain("the first reviewed commit (the earliest commit with any CI");
     const rows = md.split("\n").filter((line) => line.startsWith("| [#"));
     expect(rows).toHaveLength(2);
     expect(rows[0]).toBe(
@@ -217,6 +218,39 @@ describe("evidence", () => {
       "evidence.read",
       "evidence.written",
     ]);
+  });
+
+  it("dates fix commits from the first reviewed commit when Gitar's only comment is last", () => {
+    const late = buildCache([
+      {
+        number: 2,
+        title: "Gitar comment replaced on each push",
+        merged: true,
+        commits: [
+          { sha: sha("7"), time: "2027-01-01T03:15:00Z", checks: pass },
+          { sha: sha("8"), time: "2027-01-01T03:24:00Z", checks: [] },
+          { sha: sha("6"), time: "2027-01-01T03:34:00Z", checks: pass },
+        ],
+        comments: [
+          {
+            login: "gitar-bot",
+            body: gitarBody("Approved with suggestions", 2, 2),
+            created_at: "2027-01-01T03:45:00Z",
+          },
+        ],
+      },
+    ]);
+    const dir = workspace(late);
+    expect(runMain(["--repo", REPO, "--from-cache", "cache.json"], dir)).toBe(0);
+    const md = readFileSync(join(dir, "docs", "EVIDENCE.md"), "utf8");
+    expect(md).toContain("Gitar raised findings on 1; Tirion runs fixed 1 of them");
+    expect(md).toContain("Gitar keeps only its latest comment");
+    const rows = md.split("\n").filter((line) => line.startsWith("| [#"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain(
+      `| [\`8888888\`](${URL}/commit/${sha("8")}) [\`6666666\`](${URL}/commit/${sha("6")}) |`,
+    );
+    expect(rows[0]).not.toContain("7777777");
   });
 
   it("names every merged pull request passing when all gates passed, and saves the cache", () => {

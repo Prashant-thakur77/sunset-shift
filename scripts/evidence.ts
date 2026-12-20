@@ -50,8 +50,6 @@ export interface PullRequest {
   head: string;
   commits: Commit[];
   gitar: GitarVerdict[];
-  /** Time of the first Gitar comment with a verdict, or null. */
-  gitarFirstAt: string | null;
 }
 
 export interface Decision {
@@ -206,14 +204,12 @@ export function readPullRequests(reader: GitHubReader, repo: string): PullReques
       return { sha, time: text(record(record(commit.commit).committer).date), checks };
     });
     const gitar: GitarVerdict[] = [];
-    let gitarFirstAt: string | null = null;
     for (const raw of reader.list(`${base}/issues/${number}/comments`)) {
       const comment = record(raw);
       if (!text(record(comment.user).login).toLowerCase().includes("gitar")) continue;
       const verdict = parseGitar(text(comment.body));
       if (verdict === null) continue;
       gitar.push(verdict);
-      gitarFirstAt ??= text(comment.created_at);
     }
     return {
       number,
@@ -223,7 +219,6 @@ export function readPullRequests(reader: GitHubReader, repo: string): PullReques
       head: text(record(pull.head).ref),
       commits,
       gitar,
-      gitarFirstAt,
     };
   });
 }
@@ -240,6 +235,22 @@ function ciFailed(commit: Commit): boolean {
   return commit.checks.some((check) => CI_CHECKS.has(check.name) && check.conclusion === "failure");
 }
 
+/** The earliest commit, by committer date, that has any check run. */
+function firstReviewed(checked: readonly Commit[]): Commit | undefined {
+  let first: Commit | undefined;
+  for (const commit of checked) {
+    if (first === undefined || byCodeUnit(commit.time, first.time) < 0) first = commit;
+  }
+  return first;
+}
+
+/** How the commits after a stop are dated, printed under the summary. */
+export const DATING_NOTE =
+  "Commits after the stop are those with a committer date after the first reviewed commit " +
+  "(the earliest commit with any CI, SonarQube Cloud or Gitar check run), or after a later " +
+  "commit whose check failed. Gitar keeps only its latest comment, so its first verdict cannot " +
+  "be dated.";
+
 /** What stopped one pull request, what fixed it and how it ended. */
 export function decide(pr: PullRequest, runs: readonly TirionRun[]): Decision {
   // Only pushed heads have check runs; a commit without any says nothing.
@@ -250,11 +261,13 @@ export function decide(pr: PullRequest, runs: readonly TirionRun[]): Decision {
   const stoppedByCi = earlier.some(ciFailed);
   const firstStop = earlier.find((commit) => sonarFailed(commit) || ciFailed(commit));
   const gitarFindings = pr.gitar[0]?.findings ?? 0;
+  // Gitar replaces its comment on every push, so its first verdict cannot be dated. Reviews and
+  // gate results arrive on the first reviewed commit, so every fix in answer to them comes after
+  // it; a failing check on a later commit moves the stop to that commit.
+  const stopCommit = firstStop ?? firstReviewed(checked);
   let commitsAfterStop: Commit[] = [];
-  if (firstStop !== undefined) {
-    commitsAfterStop = pr.commits.slice(pr.commits.indexOf(firstStop) + 1);
-  } else if (gitarFindings > 0 && pr.gitarFirstAt !== null) {
-    const stopAt = pr.gitarFirstAt;
+  if (stopCommit !== undefined && (firstStop !== undefined || gitarFindings > 0)) {
+    const stopAt = stopCommit.time;
     commitsAfterStop = pr.commits.filter((commit) => byCodeUnit(commit.time, stopAt) > 0);
   }
   const finalChecks = last?.checks ?? [];
@@ -329,6 +342,8 @@ export function renderEvidence(decisions: readonly Decision[], options: RenderOp
     "# Evidence: what the checks stopped and what Tirion fixed",
     "",
     summaryLine(decisions, repo),
+    "",
+    DATING_NOTE,
     "",
     "| PR | what stopped it | Gitar findings | Tirion fix runs | commits after the stop | final checks | merged |",
     "| --- | --- | --- | --- | --- | --- | --- |",
