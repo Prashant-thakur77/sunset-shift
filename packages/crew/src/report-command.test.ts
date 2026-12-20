@@ -7,6 +7,7 @@ import { FakeGithub, redirectFetch } from "../../report/src/test-support/fake-gi
 import { EOL_PATH, EPOCH, fullNight, makeNight } from "../../report/src/test-support/fixtures.js";
 import { runClerk } from "./agents/clerk.js";
 import { main, parseCommand } from "./cli.js";
+import { runReportCommand } from "./report-command.js";
 
 const evalClient = {
   async evaluate() {
@@ -146,6 +147,66 @@ describe("sunset report", () => {
     await run(s, ARGS);
     await run(s, ["report", "--epoch", EPOCH]);
     expect(readFileSync(join(s.night.runDir, "report.txt"), "utf8")).toContain("This report:");
+  });
+
+  async function direct(
+    s: Awaited<ReturnType<typeof setup>>,
+    writeFile: (path: string, contents: string) => void,
+  ): Promise<{ code: number; out: string; err: string }> {
+    let out = "";
+    let err = "";
+    const code = await runReportCommand({
+      epoch: EPOCH,
+      postIssue: true,
+      runsRoot: s.night.runsRoot,
+      repoRoot: s.night.root,
+      env: s.env,
+      fetch: redirectFetch(s.github.baseUrl),
+      writeFile,
+      out: (t) => {
+        out += t;
+      },
+      err: (t) => {
+        err += t;
+      },
+    });
+    return { code, out, err };
+  }
+
+  it("exits 0 with clerk.report_write_failed when the files fail after the post", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    const result = await direct(s, (path, contents) => {
+      if (s.github.creates() > 0 && path.endsWith("report.html")) throw new Error("disk full");
+      writeFileSync(path, contents);
+    });
+    expect(result.code).toBe(0);
+    expect(result.out.trim()).toBe("https://github.com/o/n/issues/1");
+    expect(result.err).toContain("disk full");
+    const kinds = readEvents(s.night.runDir).map((e) => e.kind);
+    expect(kinds).toContain("report.issue_posted");
+    expect(kinds).not.toContain("clerk.failed");
+    const failed = readEvents(s.night.runDir).find((e) => e.kind === "clerk.report_write_failed");
+    expect(failed?.data).toEqual({ error: "disk full" });
+    expect(s.github.creates()).toBe(1);
+  });
+
+  it("exits 1 with report.issue_failed when the effect stores cannot open", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    // A file where the stores' directory belongs makes opening them throw.
+    mkdirSync(sunsetPath(["runs"], s.env), { recursive: true });
+    writeFileSync(sunsetPath(["runs", EPOCH], s.env), "not a directory");
+    const result = await direct(s, writeFileSync);
+    expect(result.code).toBe(1);
+    expect(result.err).toContain("report issue not posted");
+    const events = readEvents(s.night.runDir);
+    expect(events.find((e) => e.kind === "report.issue_failed")?.data).toMatchObject({
+      status: null,
+      repo: "o/n",
+    });
+    expect(events.map((e) => e.kind)).not.toContain("clerk.failed");
+    expect(s.github.requests).toEqual([]);
   });
 
   it("parses the command", () => {

@@ -512,7 +512,7 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
     // `report` answers a usage error with 2; the other commands keep 1.
-    return argv.includes("report") ? EXIT_USAGE : EXIT_ERROR;
+    return argv[0] === "report" ? EXIT_USAGE : EXIT_ERROR;
   }
   try {
     if (command.name === "report") {

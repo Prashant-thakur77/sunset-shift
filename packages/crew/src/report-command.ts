@@ -29,6 +29,8 @@ export interface ReportCommandInput {
   repoRoot: string;
   env: EnvSource;
   fetch?: typeof fetch;
+  /** Writes one report file whole; default: a temporary file and a rename. */
+  writeFile?: (path: string, contents: string) => void;
   out: (text: string) => void;
   err: (text: string) => void;
 }
@@ -86,44 +88,67 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
     markdown: join(dir, "report.md"),
   };
   const { rendered, facts, summary } = saved;
+  const writeFile = input.writeFile ?? writeAtomic;
   const write = (url: string | undefined): void => {
     // The link is the only difference; the files are rewritten whole through a rename.
     const shown = url === undefined ? rendered : renderAll(facts, summary.line, undefined, url);
-    writeAtomic(paths.html, shown.html);
-    writeAtomic(paths.text, shown.text);
-    writeAtomic(paths.chat, rendered.chat);
-    writeAtomic(paths.markdown, rendered.markdown);
+    writeFile(paths.html, shown.html);
+    writeFile(paths.text, shown.text);
+    writeFile(paths.chat, rendered.chat);
+    writeFile(paths.markdown, rendered.markdown);
   };
   try {
-    if (repo === undefined) {
-      write(recordedIssueUrl(dir));
-      emit("clerk.report_written", { ...paths });
-      return REPORT_OK;
-    }
     write(recordedIssueUrl(dir));
+  } catch (error) {
+    const message = messageOf(error);
+    emit("clerk.failed", { error: message });
+    input.err(`sunset report: ${firstLine(message)}\n`);
+    return REPORT_FAILED;
+  }
+  if (repo === undefined) {
+    emit("clerk.report_written", { ...paths });
+    return REPORT_OK;
+  }
+  let issue: Awaited<ReturnType<typeof postReportIssue>>;
+  try {
     const stores = openEffectStores(sunsetPath(["runs", epoch], env));
     try {
-      const issue = await postReportIssue(
+      issue = await postReportIssue(
         { epoch, agent: "clerk", runDir: dir, ...stores },
         { repo, epoch, markdown: rendered.markdown },
         { env, ...(input.fetch === undefined ? {} : { fetch: input.fetch }) },
       );
-      if (issue.status === "posted") {
-        emit("report.issue_posted", { url: issue.url, repo, source: issue.source });
-        write(issue.url);
-        input.out(`${issue.url}\n`);
-        return REPORT_OK;
-      }
-      emit("report.issue_failed", { status: issue.httpStatus, reason: issue.reason, repo });
-      input.err(`report issue not posted: ${issue.reason}\n`);
-      return REPORT_FAILED;
     } finally {
       stores.close();
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    emit("clerk.failed", { error: message });
-    input.err(`sunset report: ${message.split("\n", 1)[0] ?? ""}\n`);
+    const message = messageOf(error);
+    emit("report.issue_failed", { status: null, reason: message, repo });
+    input.err(`report issue not posted: ${firstLine(message)}\n`);
     return REPORT_FAILED;
   }
+  if (issue.status !== "posted") {
+    emit("report.issue_failed", { status: issue.httpStatus, reason: issue.reason, repo });
+    input.err(`report issue not posted: ${issue.reason}\n`);
+    return REPORT_FAILED;
+  }
+  emit("report.issue_posted", { url: issue.url, repo, source: issue.source });
+  try {
+    write(issue.url);
+  } catch (error) {
+    // The issue exists, so the command still succeeds; the files keep their earlier contents.
+    const message = messageOf(error);
+    emit("clerk.report_write_failed", { error: message });
+    input.err(`report files not rewritten: ${firstLine(message)}\n`);
+  }
+  input.out(`${issue.url}\n`);
+  return REPORT_OK;
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function firstLine(message: string): string {
+  return message.split("\n", 1)[0] ?? "";
 }
