@@ -4,7 +4,8 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-217 runs in 149 sessions. Total estimated cost: $105.19.
+219 runs in 151 sessions. Total estimated cost: $105.97. The total adds the rounded figures in the
+table; a journal entry adds Tirion's exact amounts, so the two can differ by a cent.
 
 Brief names: `tNNN` is the task file `tasks/NNN-*.md`, `prNNx` is a round of fixes for review
 findings on pull request #NN, and `mergeNN` resolved a merge conflict on pull request #NN.
@@ -230,3 +231,5 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-20 19:45 | `t041` run 1 | task `tasks/041` | `sess_3b98dc9ab8b94eab` | claude-sonnet-5-5 | success | $0.24 |
 | 2026-12-20 19:58 | `t042` run 1 | task `tasks/042` | `sess_29aaf892871f6377` | claude-sonnet-5-5 | success | $0.09 |
 | 2026-12-20 20:09 | `t042b` run 1 | task `tasks/042` | `sess_a18e00472bad49ea` | claude-sonnet-5-5 | success | $0.08 |
+| 2026-12-20 20:21 | `t043` run 1 | task `tasks/043` | `sess_57d56ed0a39ace18` | claude-sonnet-5-5 | success | $0.66 |
+| 2026-12-20 20:28 | `pr53a` run 1 | fixes on [#53](https://github.com/Prashant-thakur77/sunset-shift/pull/53) | `sess_1ea953565e60f4fd` | claude-sonnet-5-5 | success | $0.12 |

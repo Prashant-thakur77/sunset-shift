@@ -597,3 +597,15 @@ The Gitar review of #51 found that the annotation depth scanner stepped over a n
 SonarQube gate passed at 100% coverage on new code.
 
 Tirion: 2 runs, 0.26M input and 3K output tokens, $0.17 (Sonnet).
+
+## [#53](https://github.com/Prashant-thakur77/sunset-shift/pull/53) Post each morning report as a GitHub issue
+
+The morning report lived in `runs/<epoch>/` and in an email, so there was no link anyone else could open. The Clerk now also renders it as GitHub Markdown and opens one issue per night, `Morning report: <epoch>` with the label `morning-report`, on the repository named by `reportIssueRepo` in `config/nightly.json`. The write goes through `effect()`, keyed by repository and epoch, and its reconcile step lists the labelled issues and matches the title, so a crew killed after GitHub accepted the issue finds it instead of opening a second one. A missing token, a refusal or a network error emits `report.issue_failed` and the night carries on.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | The Markdown copied each refused module's code hunk into an issue that may be public | Fixed: a refused module is one line with its check and evidence, the diff stays in the local `report.html`, and absolute local paths are replaced; a test checks both stay out of the Markdown while the HTML keeps the hunk |
+
+SonarQube gate passed at 93.6% coverage on new code.
+
+Tirion: 2 runs, 2.21M input and 32K output tokens, $0.77 (Sonnet).

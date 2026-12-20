@@ -147,9 +147,12 @@ Each night writes `runs/<epoch>/night-shift.log`, one plain line per step in the
 that every line has a time, that the times run in order with at most one wrap from evening into
 morning, and that no secret appears in it.
 
-At sunrise the Clerk writes `report.html` and `report.txt` in the same folder: what needs you first,
-the night in five lines, what merged and which checks it passed, what the checks caught, what went
-wrong, progress against end of life, and what the night cost.
+At sunrise the Clerk writes `report.html`, `report.txt` and `report.md` in the same folder: what
+needs you first, the night in five lines, what merged and which checks it passed, what the checks
+caught, what went wrong, progress against end of life, and what the night cost. When
+`reportIssueRepo` is set in `config/nightly.json`, the Markdown version is also opened as a GitHub
+issue with the label `morning-report`, without code hunks or local paths, so each night's report has
+a link.
 
 ## Measuring it
 
