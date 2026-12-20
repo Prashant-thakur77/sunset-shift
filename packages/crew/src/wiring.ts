@@ -71,6 +71,7 @@ import { readOverridesText } from "./overrides.js";
 import { type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
 import { CLERK_MODEL_TIMEOUT_MS, createRoleModel } from "./role-model.js";
+import { loadScout, saveScout } from "./scout-cache.js";
 import {
   baseSnapshot,
   type Emit,
@@ -298,7 +299,22 @@ export async function realReports(
     tokenVariable: "SONAR_TOKEN",
   });
   // The MCP server of the night: the Docker image with the crew's variables; a test replaces it.
-  const mcp = impl.sonarMcp ?? (() => dockerTransport(sonarMcpEnv(env)));
+  const makeMcp = impl.sonarMcp ?? (() => dockerTransport(sonarMcpEnv(env)));
+  // Every transport (a Docker child process with its pipes and listeners) started for the repository
+  // being scouted; the Scout closes its own, and whatever is still open when it is done is closed here.
+  let transports: McpTransport[] = [];
+  const mcp = (): McpTransport => {
+    const transport = makeMcp();
+    transports.push(transport);
+    return transport;
+  };
+  const releaseTransports = async (): Promise<void> => {
+    const open = transports;
+    transports = [];
+    await Promise.all(open.map((t) => t.close().catch(() => undefined)));
+  };
+  const scoutEvent = (kind: string, repo: string, data: NonNullable<CrewEvent["data"]>): void =>
+    emit({ ts: new Date().toISOString(), epoch: options.epoch, agent: "scout", kind, repo, data });
   const reports: Record<string, ScoutReport> = {};
   for (const entry of config.roster.repos) {
     if (only !== undefined && !only.includes(entry.repo)) continue;
@@ -318,7 +334,27 @@ export async function realReports(
             }),
         },
       );
-      reports[entry.repo] = await impl.scout(
+      let sha: string | undefined;
+      try {
+        sha = await impl.resolveCommit(clone, "HEAD", git);
+      } catch (error) {
+        scoutEvent("scout.cache_ignored", entry.repo, {
+          reason: `HEAD cannot be read: ${describe(error)}`,
+        });
+      }
+      const loaded = sha === undefined ? undefined : loadScout(env, options.epoch, entry.repo);
+      if (loaded?.status === "ok" && loaded.saved.sha === sha) {
+        reports[entry.repo] = loaded.saved.report;
+        scoutEvent("scout.reused", entry.repo, { sha, savedAt: loaded.saved.savedAt });
+        continue;
+      }
+      if (loaded?.status === "invalid")
+        scoutEvent("scout.cache_ignored", entry.repo, { reason: loaded.reason });
+      else if (loaded?.status === "ok")
+        scoutEvent("scout.cache_ignored", entry.repo, {
+          reason: "the saved report is for another commit",
+        });
+      const report = await impl.scout(
         {
           name: entry.repo,
           path: clone,
@@ -326,6 +362,18 @@ export async function realReports(
         },
         { epoch: options.epoch, emit, api, mcp },
       );
+      reports[entry.repo] = report;
+      if (sha !== undefined) {
+        try {
+          saveScout(env, options.epoch, entry.repo, {
+            sha,
+            savedAt: new Date().toISOString(),
+            report,
+          });
+        } catch (error) {
+          scoutEvent("scout.save_failed", entry.repo, { message: describe(error) });
+        }
+      }
     } catch (error) {
       emit({
         ts: new Date().toISOString(),
@@ -335,6 +383,8 @@ export async function realReports(
         repo: entry.repo,
         data: { message: describe(error) },
       });
+    } finally {
+      await releaseTransports();
     }
   }
   return reports;
