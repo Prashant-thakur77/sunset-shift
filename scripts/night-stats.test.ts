@@ -1,8 +1,17 @@
-import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, chmod, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../packages/core/src/test-support/harness.js";
-import { formatSpan, type Io, main, parseSums, SUMS_FILE, sumLine } from "./night-stats.js";
+import {
+  formatSpan,
+  type Io,
+  isEpoch,
+  isSafeSumPath,
+  main,
+  parseSums,
+  SUMS_FILE,
+  sumLine,
+} from "./night-stats.js";
 
 const EPOCH = "2026-09-22";
 let runs: string;
@@ -74,7 +83,8 @@ describe("night stats", () => {
     expect(out[3]).toContain("longest unattended stretch: 5h 00m 00s");
     expect(out[4]).toBe(`restart times: ${at(120)}`);
     expect(out).toContain(`largest gap: 3h 30m 00s (${at(210)} to ${at(420)})`);
-    expect(out).toContain("active minutes: 209 (49.8% of the span)");
+    // m runs 1..120, then the restart ends it; there is no later module_started.
+    expect(out).toContain("active minutes: 119 (28.3% of the span)");
     expect(out).toContain("pull requests opened: 1");
     expect(out).toContain("pull requests merged: 1");
     expect(out).toContain("pull requests refused: 0");
@@ -86,6 +96,22 @@ describe("night stats", () => {
     expect(stats.longestUnattended.ms).toBe(5 * 3_600_000);
     expect(stats.restartTimes).toEqual([at(120)]);
     expect(stats.spendUsd).toBe(1.5);
+  });
+
+  it("does not count crash downtime between a restart and the next module_started", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.started", data: { pid: 1 } },
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "module_started", repo: "a", module: "m" },
+      { min: 60, kind: "controller.started", data: { pid: 2 } },
+      { min: 90, kind: "module_started", repo: "a", module: "m" },
+      { min: 120, kind: "module_merged", repo: "a", module: "m" },
+      { min: 150, kind: "controller.night_ended" },
+    ]);
+    const stats = JSON.parse((await run("--json")).out[0] ?? "{}");
+    // 10..60 and 90..120; the 30 minutes 60..90 are downtime.
+    expect(stats.activeMinutes).toBe(80);
+    expect(stats.modules.started).toBe(1);
   });
 
   it("counts overlapping lanes once", async () => {
@@ -188,6 +214,40 @@ describe("night stats", () => {
     expect(await main(["--bogus"], io)).toBe(2);
     expect((await run("--verify", "--epoch", "2026-01-01")).code).toBe(2);
   });
+
+  it("exits 2 for an epoch that is not a calendar date or a path", async () => {
+    for (const epoch of ["2026-02-30", "2026-13-01", "../2026-09-22", "2026-9-22"]) {
+      const io: Io = { out: () => undefined, err: () => undefined };
+      expect(await main(["--runs-dir", runs, "--epoch", epoch], io)).toBe(2);
+    }
+  });
+
+  it("exits 2 when --runs-dir is not an existing directory", async () => {
+    const err: string[] = [];
+    const io: Io = { out: () => undefined, err: (l) => err.push(l) };
+    expect(await main(["--runs-dir", join(runs, "nope"), "--epoch", EPOCH], io)).toBe(2);
+    expect(err[0]).toContain("--runs-dir is not a directory");
+    await writeFile(join(runs, "file"), "x");
+    expect(await main(["--runs-dir", join(runs, "file"), "--epoch", EPOCH], io)).toBe(2);
+  });
+
+  it("exits 2 when the night folder links outside --runs-dir", async () => {
+    const outside = scratchDir("night-stats-outside");
+    await mkdir(outside, { recursive: true });
+    try {
+      await writeFile(join(outside, "events.jsonl"), "");
+      await symlink(outside, join(runs, "2026-09-23"));
+      const err: string[] = [];
+      const io: Io = { out: () => undefined, err: (l) => err.push(l) };
+      for (const extra of [[], ["--write-sums"], ["--verify"]]) {
+        expect(await main(["--runs-dir", runs, "--epoch", "2026-09-23", ...extra], io)).toBe(2);
+      }
+      expect(err[0]).toContain("outside --runs-dir");
+      await expect(readFile(join(outside, SUMS_FILE), "utf8")).rejects.toThrow();
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("checksums", () => {
@@ -224,8 +284,55 @@ describe("checksums", () => {
     expect(JSON.parse(added.out[0] ?? "{}")).toMatchObject({ ok: false, added: ["extra.txt"] });
   });
 
+  it("refuses to write sums for a folder holding a symlink, and names it", async () => {
+    await symlink(join(night, "B.txt"), join(night, "acme shop", "link"));
+    const refused = await run("--write-sums");
+    expect(refused.code).toBe(1);
+    expect(refused.err[0]).toBe("symlink: acme shop/link");
+    await expect(readFile(join(night, SUMS_FILE), "utf8")).rejects.toThrow();
+  });
+
+  it("reports a symlink added after the sums as added", async () => {
+    expect((await run("--write-sums")).code).toBe(0);
+    await symlink("/nowhere", join(night, "dangling"));
+    const added = await run("--verify");
+    expect(added.code).toBe(1);
+    expect(added.err).toEqual(["added: dangling"]);
+  });
+
+  it("counts sum lines with unsafe paths as bad lines", async () => {
+    expect((await run("--write-sums")).code).toBe(0);
+    const hash = "a".repeat(64);
+    await appendFile(
+      join(night, SUMS_FILE),
+      `${hash}  ../outside\n${hash}  /etc/hosts\n${hash}  x/../../y\n${hash}  .\n`,
+    );
+    const result = await run("--verify", "--json");
+    expect(result.code).toBe(1);
+    expect(JSON.parse(result.out[0] ?? "{}")).toMatchObject({ badLines: 4, missing: [] });
+  });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "names an unreadable data file instead of asking for --write-sums",
+    async () => {
+      expect((await run("--write-sums")).code).toBe(0);
+      await chmod(join(night, "B.txt"), 0o000);
+      try {
+        const result = await run("--verify");
+        expect(result.code).toBe(1);
+        expect(result.err[0]).toContain(join(night, "B.txt"));
+        expect(result.err[0]).toContain("EACCES");
+        expect(result.err[0]).not.toContain("--write-sums");
+      } finally {
+        await chmod(join(night, "B.txt"), 0o644);
+      }
+    },
+  );
+
   it("names a missing file and fails without a sums file", async () => {
-    expect((await run("--verify")).code).toBe(1);
+    const none = await run("--verify");
+    expect(none.code).toBe(1);
+    expect(none.err[0]).toContain("run with --write-sums first");
     await run("--write-sums");
     await rm(join(night, "B.txt"));
     const missing = await run("--verify");
@@ -247,5 +354,13 @@ describe("helpers", () => {
     const { sums, bad } = parseSums(`${line}\n${hash} *bin\nnot a line\n`);
     expect([...sums.keys()]).toEqual(["a\\b\nc", "bin"]);
     expect(bad).toBe(1);
+  });
+
+  it("checks epochs and sum paths", () => {
+    expect(isEpoch("2024-02-29")).toBe(true);
+    expect(isEpoch("2023-02-29")).toBe(false);
+    expect(isSafeSumPath("a/b.txt", "/r")).toBe(true);
+    expect(isSafeSumPath("..x", "/r")).toBe(false);
+    expect(isSafeSumPath("a/./b", "/r")).toBe(true);
   });
 });

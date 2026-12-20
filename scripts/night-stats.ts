@@ -12,12 +12,13 @@
  * writing one into the night folder would change the very files it reports on and checksums. Every
  * failure is printed to stderr and ends in a non-zero exit code.
  *
- * Exit codes: 0 success, 1 verification failed, 2 usage error or no events file.
+ * Exit codes: 0 success, 1 verification or writing the sums failed, 2 usage error, a path outside
+ * `--runs-dir` or no events file.
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { compareCodeUnits } from "../packages/core/src/compare.js";
@@ -172,7 +173,8 @@ export const OUTCOMES = ["merged", "parked", "refused", "skipped", "unfinished"]
 export type Outcome = (typeof OUTCOMES)[number];
 
 interface ModuleTrack {
-  startAt?: number;
+  /** Times of every `module_started` of the module, in file order. */
+  starts: number[];
   ends: StoredEvent[];
 }
 
@@ -203,8 +205,44 @@ interface ModuleOutcomes {
   intervals: [number, number][];
 }
 
-/** Counts each module once, keyed by repo + module; lanes run from first start to the final end. */
-function moduleOutcomes(events: readonly StoredEvent[], endAt: number): ModuleOutcomes {
+/**
+ * The working segments of one module: from a `module_started` to the next restart, and from the
+ * next `module_started` after it, up to `stop` (the final end, or the end of the night). Downtime
+ * between a restart and the module's next start is not work.
+ */
+function moduleSegments(
+  starts: readonly number[],
+  stop: number,
+  restartAts: readonly number[],
+): [number, number][] {
+  // A restart at the same instant as a start sorts first, so that start reopens the module.
+  const marks = [
+    ...starts.map((at) => ({ at, restart: false })),
+    ...restartAts.map((at) => ({ at, restart: true })),
+  ].toSorted((a, b) => a.at - b.at || Number(b.restart) - Number(a.restart));
+  const segments: [number, number][] = [];
+  let open: number | undefined;
+  for (const mark of marks) {
+    if (mark.at >= stop) break;
+    if (!mark.restart) open ??= mark.at;
+    else if (open !== undefined) {
+      segments.push([open, mark.at]);
+      open = undefined;
+    }
+  }
+  if (open !== undefined) segments.push([open, stop]);
+  return segments;
+}
+
+/**
+ * Counts each module once, keyed by repo + module; lanes run from a start to the final end, cut at
+ * every restart in `restartAts` and resumed only at the module's next start.
+ */
+function moduleOutcomes(
+  events: readonly StoredEvent[],
+  endAt: number,
+  restartAts: readonly number[],
+): ModuleOutcomes {
   const tracks = new Map<string, ModuleTrack>();
   for (const event of events) {
     const isStart = event.kind === KIND.moduleStarted;
@@ -212,10 +250,10 @@ function moduleOutcomes(events: readonly StoredEvent[], endAt: number): ModuleOu
     const key = `${event.repo ?? ""}\u0000${event.module ?? ""}`;
     let track = tracks.get(key);
     if (track === undefined) {
-      track = { ends: [] };
+      track = { starts: [], ends: [] };
       tracks.set(key, track);
     }
-    if (isStart) track.startAt ??= event.at;
+    if (isStart) track.starts.push(event.at);
     else track.ends.push(event);
   }
   const result: ModuleOutcomes = {
@@ -227,7 +265,7 @@ function moduleOutcomes(events: readonly StoredEvent[], endAt: number): ModuleOu
     intervals: [],
   };
   for (const track of tracks.values()) {
-    if (track.startAt === undefined) {
+    if (track.starts.length === 0) {
       const park = track.ends.findLast(
         (e) => e.agent === "controller" && e.kind === "module_parked",
       );
@@ -239,13 +277,13 @@ function moduleOutcomes(events: readonly StoredEvent[], endAt: number): ModuleOu
     const end = finalEnd(track.ends);
     if (end === undefined) {
       result.outcomes.unfinished += 1;
-      result.intervals.push([track.startAt, endAt]);
+      result.intervals.push(...moduleSegments(track.starts, endAt, restartAts));
       continue;
     }
     const outcome = end.kind.slice("module_".length) as Outcome;
     result.outcomes[outcome] += 1;
     if (outcome === "parked") result.parkedReasons.push(reasonOf(end));
-    result.intervals.push([track.startAt, end.at]);
+    result.intervals.push(...moduleSegments(track.starts, end.at, restartAts));
   }
   return result;
 }
@@ -312,7 +350,11 @@ export function computeStats(events: readonly StoredEvent[], skippedLines = 0): 
     if (b.at - a.at > gap.ms) gap = { ms: b.at - a.at, from: a.ts, to: b.ts };
   }
 
-  const modules = moduleOutcomes(events, endAt);
+  const modules = moduleOutcomes(
+    events,
+    endAt,
+    restarts.map((e) => e.at),
+  );
   let opened = 0;
   let challengeRefusals = 0;
   let spend: number | null = null;
@@ -402,15 +444,26 @@ export function formatStats(stats: NightStats): string[] {
   return lines;
 }
 
-/** Every file under `dir`, as `/`-separated paths relative to it, sorted by code unit. */
-async function listFiles(dir: string, prefix = ""): Promise<string[]> {
-  const out: string[] = [];
+interface Listing {
+  files: string[];
+  /** Symbolic links: entries in their own right, never followed and never hashed. */
+  links: string[];
+}
+
+/** Every file and symlink under `dir`, as `/`-separated paths relative to it, sorted by code unit. */
+async function listFiles(dir: string, prefix = ""): Promise<Listing> {
+  const files: string[] = [];
+  const links: string[] = [];
   for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
     const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
-    if (entry.isDirectory()) out.push(...(await listFiles(dir, rel)));
-    else if (entry.isFile()) out.push(rel);
+    if (entry.isSymbolicLink()) links.push(rel);
+    else if (entry.isDirectory()) {
+      const inner = await listFiles(dir, rel);
+      files.push(...inner.files);
+      links.push(...inner.links);
+    } else if (entry.isFile()) files.push(rel);
   }
-  return out.toSorted(compareCodeUnits);
+  return { files: files.toSorted(compareCodeUnits), links: links.toSorted(compareCodeUnits) };
 }
 
 function hashFile(path: string): Promise<string> {
@@ -423,14 +476,37 @@ function hashFile(path: string): Promise<string> {
   });
 }
 
-/** Hashes of every file in the epoch folder except `SHA256SUMS`, keyed by relative path. */
-export async function hashFolder(dir: string): Promise<Map<string, string>> {
+/**
+ * Hashes of every file in the epoch folder except `SHA256SUMS`, keyed by relative path, and the
+ * symlinks found there.
+ */
+export async function hashFolder(
+  dir: string,
+): Promise<{ sums: Map<string, string>; links: string[] }> {
+  const { files, links } = await listFiles(dir);
   const sums = new Map<string, string>();
-  for (const rel of await listFiles(dir)) {
+  for (const rel of files) {
     if (rel === SUMS_FILE) continue;
     sums.set(rel, await hashFile(join(dir, rel)));
   }
-  return sums;
+  return { sums, links };
+}
+
+/** True when `child` lies strictly inside `parent`; both are absolute. */
+function isInside(parent: string, child: string): boolean {
+  const rel = relative(parent, child);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+/**
+ * A path from a `SHA256SUMS` line is accepted only when it is relative, has no `..` segment after
+ * normalizing, and resolves inside `root`.
+ */
+export function isSafeSumPath(path: string, root: string): boolean {
+  if (isAbsolute(path)) return false;
+  if (normalize(path).split("/").includes("..")) return false;
+  const base = resolve(root);
+  return isInside(base, resolve(base, path));
 }
 
 /** One `sha256sum` line; a name with a backslash or newline is escaped as `sha256sum` does. */
@@ -443,8 +519,11 @@ function unescapePath(path: string): string {
   return path.replaceAll(/\\(\\|n)/g, (_all, c: string) => (c === "n" ? "\n" : "\\"));
 }
 
-/** Reads a `sha256sum` file; accepts the text (`  `) and binary (` *`) separators. */
-export function parseSums(text: string): { sums: Map<string, string>; bad: number } {
+/**
+ * Reads a `sha256sum` file; accepts the text (`  `) and binary (` *`) separators. A line whose path
+ * fails `isSafeSumPath` against `root` is a bad line.
+ */
+export function parseSums(text: string, root = "."): { sums: Map<string, string>; bad: number } {
   const sums = new Map<string, string>();
   let bad = 0;
   for (const line of text.split("\n")) {
@@ -458,16 +537,26 @@ export function parseSums(text: string): { sums: Map<string, string>; bad: numbe
       bad += 1;
       continue;
     }
-    sums.set(escaped ? unescapePath(path) : path, hash);
+    const name = escaped ? unescapePath(path) : path;
+    if (!isSafeSumPath(name, root)) {
+      bad += 1;
+      continue;
+    }
+    sums.set(name, hash);
   }
   return { sums, bad };
 }
 
-export async function writeSums(dir: string): Promise<number> {
-  const sums = await hashFolder(dir);
+/**
+ * Writes `SHA256SUMS` for the night folder `dir` (already checked by `resolveNight`). A folder
+ * holding a symlink is refused and nothing is written.
+ */
+export async function writeSums(dir: string): Promise<{ written: number } | { links: string[] }> {
+  const { sums, links } = await hashFolder(dir);
+  if (links.length > 0) return { links };
   const lines = [...sums.entries()].map(([path, hash]) => sumLine(hash, path));
   await writeFile(join(dir, SUMS_FILE), lines.length === 0 ? "" : `${lines.join("\n")}\n`);
-  return sums.size;
+  return { written: sums.size };
 }
 
 export interface VerifyResult {
@@ -479,30 +568,35 @@ export interface VerifyResult {
 }
 
 export async function verifySums(dir: string): Promise<VerifyResult> {
-  const { sums: expected, bad } = parseSums(await readFile(join(dir, SUMS_FILE), "utf8"));
-  const actual = await hashFolder(dir);
+  const { sums: expected, bad } = parseSums(await readFile(join(dir, SUMS_FILE), "utf8"), dir);
+  const { sums: actual, links } = await hashFolder(dir);
+  const linkSet = new Set(links);
   const missing: string[] = [];
   const changed: string[] = [];
   for (const [path, hash] of expected) {
     const now = actual.get(path);
-    if (now === undefined) missing.push(path);
-    else if (now !== hash) changed.push(path);
+    // A symlink is reported as added, never also as missing.
+    if (now === undefined) {
+      if (!linkSet.has(path)) missing.push(path);
+    } else if (now !== hash) changed.push(path);
   }
-  const added = [...actual.keys()].filter((path) => !expected.has(path));
+  const added = [...[...actual.keys()].filter((path) => !expected.has(path)), ...links];
   return {
     files: expected.size,
     missing: missing.toSorted(compareCodeUnits),
-    added,
+    added: added.toSorted(compareCodeUnits),
     changed: changed.toSorted(compareCodeUnits),
     badLines: bad,
   };
 }
 
-async function isDirectory(path: string): Promise<boolean> {
+/** The real path of an existing directory, or undefined. */
+async function realDirectory(path: string): Promise<string | undefined> {
   try {
-    return (await stat(path)).isDirectory();
+    const real = await realpath(path);
+    return (await stat(real)).isDirectory() ? real : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -515,6 +609,42 @@ async function readEventsFile(path: string): Promise<string | undefined> {
 }
 
 const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
+
+/** `YYYY-MM-DD` naming a real calendar date. */
+export function isEpoch(epoch: string): boolean {
+  if (!EPOCH.test(epoch)) return false;
+  const at = Date.parse(`${epoch}T00:00:00.000Z`);
+  return !Number.isNaN(at) && new Date(at).toISOString().slice(0, 10) === epoch;
+}
+
+export type NightFolder = { ok: true; dir: string } | { ok: false; message: string };
+
+/**
+ * The one check every file access goes through: `epoch` is a calendar date, `runsDir` resolves to an
+ * existing directory, and the night folder `<real runs dir>/<epoch>` is, after `realpath`, a
+ * directory inside it. Returns the real night folder.
+ */
+export async function resolveNight(runsDir: string, epoch: string): Promise<NightFolder> {
+  if (!isEpoch(epoch)) return { ok: false, message: "--epoch must be a real date as YYYY-MM-DD" };
+  const realRuns = await realDirectory(resolve(runsDir));
+  if (realRuns === undefined)
+    return { ok: false, message: `--runs-dir is not a directory: ${resolve(runsDir)}` };
+  const night = join(realRuns, epoch);
+  const realNight = await realDirectory(night);
+  if (realNight === undefined) return { ok: false, message: `no night folder at ${night}` };
+  if (!isInside(realRuns, realNight))
+    return { ok: false, message: `night folder ${night} is outside --runs-dir` };
+  return { ok: true, dir: realNight };
+}
+
+/** The message for a failed `--verify`; only a missing `SHA256SUMS` sends the operator to write it. */
+function verifyFailure(error: unknown, sumsPath: string): string {
+  const failure = error as NodeJS.ErrnoException;
+  if (failure.code === "ENOENT" && failure.path === sumsPath)
+    return `night-stats: cannot read ${sumsPath}; run with --write-sums first`;
+  const file = typeof failure.path === "string" ? failure.path : sumsPath;
+  return `night-stats: cannot read ${file}: ${failure.message}`;
+}
 
 export async function main(argv: readonly string[], io: Io = consoleIo): Promise<number> {
   let values: {
@@ -544,32 +674,46 @@ export async function main(argv: readonly string[], io: Io = consoleIo): Promise
   }
   const runsDir = values["runs-dir"];
   const epoch = values.epoch;
-  if (runsDir === undefined || epoch === undefined || !EPOCH.test(epoch)) {
+  if (runsDir === undefined || epoch === undefined) {
     io.err("night-stats: --runs-dir and --epoch <YYYY-MM-DD> are required");
     io.err(USAGE);
     return 2;
   }
-  const dir = resolve(runsDir, epoch);
+  const night = await resolveNight(runsDir, epoch);
+  if (!night.ok) {
+    io.err(`night-stats: ${night.message}`);
+    io.err(USAGE);
+    return 2;
+  }
+  const dir = night.dir;
   const json = values.json === true;
+  const sumsPath = join(dir, SUMS_FILE);
 
   if (values["write-sums"] === true || values.verify === true) {
-    if (!(await isDirectory(dir))) {
-      io.err(`night-stats: no night folder at ${dir}`);
-      return 2;
-    }
     if (values["write-sums"] === true) {
-      const count = await writeSums(dir);
-      if (!json) io.out(`wrote ${join(dir, SUMS_FILE)} with ${count} files`);
+      let written: Awaited<ReturnType<typeof writeSums>>;
+      try {
+        written = await writeSums(dir);
+      } catch (error) {
+        io.err(`night-stats: cannot write ${sumsPath}: ${(error as Error).message}`);
+        return 1;
+      }
+      if ("links" in written) {
+        for (const link of written.links) io.err(`symlink: ${link}`);
+        io.err(`night-stats: refusing to write ${SUMS_FILE} for a folder holding symlinks`);
+        return 1;
+      }
+      if (!json) io.out(`wrote ${sumsPath} with ${written.written} files`);
     }
     if (values.verify !== true) {
-      if (json) io.out(JSON.stringify({ written: join(dir, SUMS_FILE) }));
+      if (json) io.out(JSON.stringify({ written: sumsPath }));
       return 0;
     }
     let result: VerifyResult;
     try {
       result = await verifySums(dir);
-    } catch {
-      io.err(`night-stats: cannot read ${join(dir, SUMS_FILE)}; run with --write-sums first`);
+    } catch (error) {
+      io.err(verifyFailure(error, sumsPath));
       return 1;
     }
     const ok =
