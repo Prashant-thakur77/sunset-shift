@@ -38,17 +38,7 @@ Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
 
 ## Caught
 
-- **refused** acme/shop/\<b\>legacy\</b\>: caught by assertion\_removed. FooTest.java:40 lost an assertEquals
-
-  ```diff
-  @@ -37,7 +37,6 @@ class FooTest {
-     void total() {
-       var cart = new Cart();
-  -    assertEquals(3, cart.total());
-  +    // <script>alert(1)</script>
-     }
-  ```
-
+- **refused** acme/shop/\<b\>legacy\</b\>: caught by assertion\_removed. FooTest.java:40 lost an assertEquals The diff is in the local report.html.
 
 ## What went wrong
 

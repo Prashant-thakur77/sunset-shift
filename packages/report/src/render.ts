@@ -670,6 +670,7 @@ export function escapeMarkdown(value: string): string {
   return value
     .split(" ")
     .map((word) => {
+      if (isLocalPath(word)) return "\\<local path\\>";
       const url = linkWord(word);
       if (url !== undefined) return url;
       return word
@@ -678,6 +679,12 @@ export function escapeMarkdown(value: string): string {
         .replace(/@/g, "&#64;");
     })
     .join(" ");
+}
+
+/** A word that is an absolute local path (Unix, home-relative or Windows drive), possibly quoted. */
+function isLocalPath(word: string): boolean {
+  const bare = word.replace(/^[('"`]+/, "");
+  return /^(\/[^/\s]|~\/|[A-Za-z]:[\\/])/.test(bare) && bare.length > 1 && !bare.startsWith("//");
 }
 
 /** A word that is an http(s) address becomes an autolink, keeping closing punctuation outside it. */
@@ -701,7 +708,11 @@ function markdownBlock(b: Block): string[] {
       return [`- ${m(b.text)}`];
     case "need":
       return [
-        `- ${m(b.text)} \`${b.action.replaceAll("`", "'")}\``,
+        `- ${m(b.text)} \`${b.action
+          .split(" ")
+          .map((w) => (isLocalPath(w) ? "<local path>" : w))
+          .join(" ")
+          .replaceAll("`", "'")}\``,
         ...b.links.map((l) => `  - ${m(l.label)}: ${linkMarkdown(l.url)}`),
       ];
     case "card":
@@ -715,16 +726,7 @@ function markdownBlock(b: Block): string[] {
       ];
     case "caught":
       return [
-        `- **refused** ${m(b.title)}: caught by ${m(b.check)}. ${m(b.evidence)}`,
-        ...(b.hunk.length === 0
-          ? []
-          : [
-              "",
-              "  ```diff",
-              ...b.hunk.map((l) => `  ${l.replaceAll("```", "'''")}`),
-              "  ```",
-              "",
-            ]),
+        `- **refused** ${m(b.title)}: caught by ${m(b.check)}. ${m(b.evidence)} The diff is in the local report.html.`,
       ];
     case "progress":
       return [
