@@ -298,7 +298,7 @@ export function annotationDepth(
     i++;
     while (i < n) {
       const c = source.charAt(i);
-      if (c === "\\") i++;
+      if (c === "\\" && source.charAt(i + 1) !== "\n") i++;
       else if (c === quote || c === "\n") return;
       i++;
     }
@@ -328,7 +328,8 @@ export function annotationDepth(
       i += 3;
     } else if (c === '"' || c === "'") {
       skipQuoted(c);
-      i++;
+      // Step past a closing quote only; a newline is left for the main loop to count.
+      if (source.charAt(i) === c) i++;
     } else if (c === "@") {
       let j = i + 1;
       while (j < n && /\s/.test(source.charAt(j))) j++;
