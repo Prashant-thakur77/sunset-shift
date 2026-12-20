@@ -231,22 +231,32 @@ export interface ModuleIssuesOptions {
  * with a short reason and no token; the capture goes on without the issues.
  */
 export async function moduleOpenIssues(options: ModuleIssuesOptions): Promise<Part<SonarIssue[]>> {
-  try {
-    const issues = await options.api.issues({ projectKey: options.projectKey });
-    const own = moduleIssues(
-      issues,
-      options.projectKey,
-      options.module.path,
-      await options.reactorPaths(),
-    );
-    if (own !== undefined) return { status: "ok", data: own };
-    options.onUnfiltered("issues name no file of the project; not filtered by module");
-    return { status: "ok", data: issues };
-  } catch (error) {
+  const redact = (error: unknown): string => {
     const message = error instanceof Error ? error.message : String(error);
-    const safe = options.token === "" ? message : message.split(options.token).join("[redacted]");
-    return { status: "unavailable", reason: `SonarQube issues could not be read: ${safe}` };
+    return options.token === "" ? message : message.split(options.token).join("[redacted]");
+  };
+  let issues: SonarIssue[];
+  try {
+    issues = await options.api.issues({ projectKey: options.projectKey });
+  } catch (error) {
+    return {
+      status: "unavailable",
+      reason: `SonarQube issues could not be read: ${redact(error)}`,
+    };
   }
+  let reactor: readonly string[];
+  try {
+    reactor = await options.reactorPaths();
+  } catch (error) {
+    // The issues are kept whole: the reactor is only needed to filter them by module.
+    const firstLine = redact(error).split("\n", 1)[0] ?? "";
+    options.onUnfiltered(`the reactor could not be read (${firstLine}); not filtered by module`);
+    return { status: "ok", data: issues };
+  }
+  const own = moduleIssues(issues, options.projectKey, options.module.path, reactor);
+  if (own !== undefined) return { status: "ok", data: own };
+  options.onUnfiltered("issues name no file of the project; not filtered by module");
+  return { status: "ok", data: issues };
 }
 
 /**

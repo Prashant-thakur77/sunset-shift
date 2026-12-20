@@ -167,6 +167,28 @@ describe("module open issues", () => {
     expect(reasons).toHaveLength(1);
   });
 
+  it("keeps the fetched issues whole, with a reason, when the reactor cannot be read", async () => {
+    const token = "sonar-token-bbbbbbbbbbbb";
+    const reasons: string[] = [];
+    const fetched = [issue("a", "core/A.java"), issue("c", "other/C.java")];
+    const part = await moduleOpenIssues({
+      api: { issues: async () => fetched },
+      projectKey: PROJECT,
+      token,
+      module: { path: "core" },
+      reactorPaths: async () => {
+        throw new Error(`unparsable pom.xml with ${token}\nsecond line`);
+      },
+      onUnfiltered: (reason) => reasons.push(reason),
+    });
+    expect(part).toEqual({ status: "ok", data: fetched });
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).toContain("reactor");
+    expect(reasons[0]).toContain("unparsable pom.xml");
+    expect(reasons[0]).not.toContain(token);
+    expect(reasons[0]).not.toContain("second line");
+  });
+
   it("gives unavailable with a short reason and never the token when the API fails", async () => {
     const token = "sonar-token-bbbbbbbbbbbb";
     const part = await moduleOpenIssues({
