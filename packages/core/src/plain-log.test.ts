@@ -159,6 +159,35 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("formats an unchanged module, a pushed patch and an empty one", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core" };
+    expect(
+      text(ev("module_unchanged", { reason: "the patch is empty" }, { ...at, agent: "pipeline" })),
+    ).toEqual(["acme/shop core: no change needed, the patch is empty"]);
+    expect(text(ev("module_unchanged", undefined, at))).toEqual([
+      "acme/shop core: no change needed, the patch is empty",
+    ]);
+    expect(
+      text(
+        ev(
+          "gatekeeper.patch_pushed",
+          { branch: "sunset/core", sha: "abc", files: ["pom.xml", "a.txt"] },
+          { ...at, agent: "gatekeeper" },
+        ),
+      ),
+    ).toEqual(["acme/shop core: pushed 2 files to sunset/core"]);
+    expect(text(ev("gatekeeper.patch_pushed", undefined, at))).toEqual([
+      "acme/shop core: pushed the patch to the branch",
+    ]);
+    expect(text(ev("gatekeeper.patch_empty", { baseCommit: "c0" }, at))).toEqual([
+      "acme/shop core: nothing to push, the worktree holds no change over c0",
+    ]);
+    expect(text(ev("gatekeeper.patch_empty", undefined, at))).toEqual([
+      "acme/shop core: nothing to push, the worktree holds no change",
+    ]);
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {

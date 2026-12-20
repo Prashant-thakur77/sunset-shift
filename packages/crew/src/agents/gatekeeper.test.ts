@@ -841,6 +841,42 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     vi.unstubAllEnvs();
   });
 
+  it("leaves untracked build output out of the pushed patch and does not park on it", async () => {
+    const w = world();
+    w.fake.trees.t0 = { "pom.xml": "<project/>" };
+    const tree = worktree("M\0pom.xml\0", "target/classes/A.class\0", {
+      "pom.xml": "<project><version>2</version></project>",
+      "target/classes/A.class": new Uint8Array([202, 254, 186, 190, 0, 0, 0, 52]),
+    });
+    const deps = w.build({
+      worktree: tree,
+      sonar: async () => stopAfterPr,
+      gitar: async () => stopAfterPr,
+    });
+    const report = await gatekeep(deps, patched);
+    expect(report.state).toBe("parked");
+    expect(report).toMatchObject({ reason: "sonar_timeout" });
+    const sha = w.fake.branches["sunset/core"] ?? "";
+    expect(w.fake.trees[w.fake.commits[sha]?.tree ?? ""]).toEqual({
+      "pom.xml": "<project><version>2</version></project>",
+    });
+    const events = readEvents(w.ctx.runDir);
+    expect(events.map((e) => e.kind)).not.toContain("gatekeeper.failed");
+    expect(events.find((e) => e.kind === "gatekeeper.patch_pushed")?.data).toMatchObject({
+      files: ["pom.xml"],
+    });
+  });
+
+  it("applies the snapshot rule: any directory segment in SKIP_DIRS, never the file name", async () => {
+    const tree = worktree(
+      "M\0core/target/x.txt\0M\0target\0",
+      "node_modules/a.js\0.sunset-tmp/t\0.sunset-m2/r.jar\0src/target.txt\0",
+      { target: "file named target", "src/target.txt": "kept" },
+    );
+    const files = await readWorktreePatch(tree.git, tree.dir, "c0");
+    expect(files.map((f) => f.path)).toEqual(["src/target.txt", "target"]);
+  });
+
   it("reads deletions, untracked files and symlinks from the worktree", async () => {
     const tree = worktree("D\0old.txt\0M\0a.txt\0", "", { "a.txt": "x" });
     const { symlinkSync } = await import("node:fs");

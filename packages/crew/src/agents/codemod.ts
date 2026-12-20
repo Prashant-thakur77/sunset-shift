@@ -35,14 +35,13 @@ import {
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
-  MAVEN_LOCAL_DIR,
   redact,
-  SCRATCH_DIR,
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import { SKIP_DIRS } from "./skip-dirs.js";
 
 export interface CompileError {
   file: string;
@@ -161,7 +160,7 @@ export const MAX_TEXT = 500;
 /** Each residue list is cut to this many entries. */
 export const MAX_ITEMS = 50;
 
-const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR, SCRATCH_DIR]);
+export { SKIP_DIRS };
 
 const isTestPath = (path: string): boolean =>
   path.startsWith("src/test/") || path.includes("/src/test/");

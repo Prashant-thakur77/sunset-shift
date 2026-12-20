@@ -34,6 +34,7 @@ import {
   type SonarGate,
   verifyPromotionLedger,
 } from "@sunset-shift/tools";
+import { isInSkippedDir } from "./skip-dirs.js";
 
 /** The Migrator's entry point (task 013), injected: findings go to it as refusal evidence. */
 export type Reattempt = (module: string, evidence: readonly Refusal[]) => Promise<void>;
@@ -505,7 +506,8 @@ const fields = (text: string): string[] => text.split("\0").filter((f) => f !== 
 
 /**
  * The patch of a worktree: tracked files changed over `baseCommit` (`git diff --name-status`) and
- * untracked files that are not ignored, with their bytes and executable bit. Git runs with argument
+ * untracked files that are not ignored, with their bytes and executable bit. Paths below a
+ * `SKIP_DIRS` directory are left out, by the rule `snapshotTree` hashes the patch with. Git runs with argument
  * arrays through `git`, whose timeout and buffer are the runner's own.
  */
 export async function readWorktreePatch(
@@ -527,7 +529,10 @@ export async function readWorktreePatch(
     changes.set(parts[i + 1] ?? "", parts[i] === "D");
   }
   for (const path of fields(untracked.stdout)) changes.set(path, false);
-  const paths = [...changes.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  // Build output and the crew's scratch dirs stay out, as in the codemod's patch hash.
+  const paths = [...changes.keys()]
+    .filter((path) => !isInSkippedDir(path))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const files: PatchFile[] = [];
   for (const path of paths) {
     if (changes.get(path) === true) {
