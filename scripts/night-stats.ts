@@ -652,18 +652,44 @@ async function readEventsFile(dir: string, name: string): Promise<string | undef
   }
 }
 
-const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
+const EPOCH = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * The night folder name for `epoch` when it is `YYYY-MM-DD` naming a real calendar date, else
+ * undefined. The name is rebuilt from the parsed numbers, so the argument string never reaches a path.
+ * `Date.UTC` maps years 0-99 to 1900-1999, so those years are refused.
+ */
+export function epochFolder(epoch: string): string | undefined {
+  const match = EPOCH.exec(epoch);
+  if (match === null) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return undefined;
+  const mm = String(month).padStart(2, "0");
+  const dd = String(day).padStart(2, "0");
+  return `${String(year).padStart(4, "0")}-${mm}-${dd}`;
+}
 
 /** `YYYY-MM-DD` naming a real calendar date. */
 export function isEpoch(epoch: string): boolean {
-  if (!EPOCH.test(epoch)) return false;
-  const at = Date.parse(`${epoch}T00:00:00.000Z`);
-  return !Number.isNaN(at) && new Date(at).toISOString().slice(0, 10) === epoch;
+  return epochFolder(epoch) !== undefined;
 }
 
 export type NightFolder = { ok: true; dir: string } | { ok: false; message: string };
 
 export const RUNS_DIR_OUTSIDE = "--runs-dir must be inside the working directory or SUNSET_HOME";
+
+/** The message for a `--runs-dir` folder name that fails the segment check. */
+export function unsafeSegmentMessage(segment: string): string {
+  return `--runs-dir has a folder name with characters other than A-Z a-z 0-9 . _ -: ${JSON.stringify(segment)}`;
+}
 
 /**
  * The roots a `--runs-dir` may lie in: the working directory (the repository's `runs/`) and
@@ -710,18 +736,23 @@ async function realDirectory(path: string): Promise<string | undefined> {
  * dir. Returns the real night folder, the only path later file calls start from.
  */
 export async function resolveNight(runsDir: string, epoch: string): Promise<NightFolder> {
-  if (!isEpoch(epoch)) return { ok: false, message: "--epoch must be a real date as YYYY-MM-DD" };
+  const folder = epochFolder(epoch);
+  if (folder === undefined)
+    return { ok: false, message: "--epoch must be a real date as YYYY-MM-DD" };
   const picked = pickRoot(await allowedRoots(), resolve(runsDir));
   if (picked === undefined) return { ok: false, message: RUNS_DIR_OUTSIDE };
   const segments = picked.rel === "" ? [] : checkedSegments(picked.rel, sep);
-  if (segments === undefined) return { ok: false, message: RUNS_DIR_OUTSIDE };
+  if (segments === undefined) {
+    const bad = picked.rel.split(sep).find((segment) => !isSafeSegment(segment)) ?? picked.rel;
+    return { ok: false, message: unsafeSegmentMessage(bad) };
+  }
   const runsPath = join(picked.root, ...segments);
   const realRuns = await realDirectory(runsPath);
   if (realRuns === undefined)
     return { ok: false, message: `--runs-dir is not a directory: ${runsPath}` };
   if (realRuns !== picked.root && !isInside(picked.root, realRuns))
     return { ok: false, message: RUNS_DIR_OUTSIDE };
-  const night = join(runsPath, epoch);
+  const night = join(runsPath, folder);
   const realNight = await realDirectory(night);
   if (realNight === undefined) return { ok: false, message: `no night folder at ${night}` };
   if (!isInside(realRuns, realNight))

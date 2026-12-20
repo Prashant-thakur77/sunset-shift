@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../packages/core/src/test-support/harness.js";
 import {
+  epochFolder,
   formatSpan,
   type Io,
   isEpoch,
@@ -22,6 +23,7 @@ import {
   resolveNight,
   SUMS_FILE,
   sumLine,
+  unsafeSegmentMessage,
 } from "./night-stats.js";
 
 const EPOCH = "2026-09-22";
@@ -343,7 +345,9 @@ describe("night stats", () => {
       const err: string[] = [];
       const io: Io = { out: () => undefined, err: (l) => err.push(l) };
       expect(await main(["--runs-dir", join(base, name), "--epoch", EPOCH], io)).toBe(2);
-      expect(err[0]).toBe(`night-stats: ${RUNS_DIR_OUTSIDE}`);
+      expect(err[0]).toBe(`night-stats: ${unsafeSegmentMessage(name)}`);
+      expect(err[0]).toContain("characters other than A-Z a-z 0-9 . _ -");
+      expect(err[0]).toContain(JSON.stringify(name));
     }
   });
 
@@ -483,6 +487,12 @@ describe("helpers", () => {
   it("checks epochs and sum paths", () => {
     expect(isEpoch("2024-02-29")).toBe(true);
     expect(isEpoch("2023-02-29")).toBe(false);
+    expect(epochFolder("2026-12-20")).toBe("2026-12-20");
+    expect(epochFolder("2026-02-30")).toBeUndefined();
+    expect(epochFolder("../2026-12-20")).toBeUndefined();
+    expect(epochFolder("2026-12-20/x")).toBeUndefined();
+    expect(epochFolder("2026-13-01")).toBeUndefined();
+    expect(epochFolder("0050-01-01")).toBeUndefined();
     expect(isSafeSumPath("a/b.txt", "/r")).toBe(true);
     expect(isSafeSumPath("..x", "/r")).toBe(true);
     expect(isSafeSumPath("..env", "/r")).toBe(true);
