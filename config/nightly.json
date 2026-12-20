@@ -11,5 +11,5 @@
   "firstMergeNeedsApproval": true,
   "minLineCoverage": 0.4,
   "roleModel": "claude-haiku-5-5",
-  "reportIssueRepo": "Prashant-thakur77/sunset-shift"
+  "reportIssueRepo": "sunset-shift-fleet/night-reports"
 }
