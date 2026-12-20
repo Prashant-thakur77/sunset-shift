@@ -530,3 +530,16 @@ A merge that needed a person filed its approval before the Gatekeeper opened the
 SonarQube gate passed at 93.6% coverage on new code.
 
 Tirion: 2 runs, 2.21M input and 23K output tokens, $0.71 (Sonnet).
+
+## [#46](https://github.com/Prashant-thakur77/sunset-shift/pull/46) Give the Clerk and Triage a real model through Omega within the night's budget
+
+Every crew role was an Omega agent, but none had a real model: two hooks built for one, the Clerk's summary line and Triage's call on a refusal no rule matches, were never wired. Both now call Claude Haiku 5.5 through Omega's provider, wrapped so each call reserves in and settles into the night's spend ledger. A refused, failed or timed-out call falls back to the template line or to `park`, and says so in an event. One live call outside the test suite rewrote a report line in 5.6 s with every number kept; the ledger recorded $0.0005.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A signal already aborted before the call was ignored, and the abort listener was never removed | Fixed: an aborted signal stops the call before the provider or the budget is reached, and the listener is removed when the call settles |
+| Merge with main | `wiring.ts` changed on both sides | Resolved by Tirion, keeping both changes |
+
+SonarQube gate passed at 86.2% coverage on new code.
+
+Tirion: 4 runs, one lost its connection, 5.17M input and 48K output tokens, $0.89 (Sonnet and Haiku).
