@@ -8,6 +8,7 @@ coverage/
 !runs/**/night.log
 !runs/**/night-shift.log
 !runs/**/supervise.log
+runs/**/tirion-subagent-sessions.json*
 .env
 .env.*
 !.env.example

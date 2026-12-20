@@ -479,3 +479,67 @@ Tirion's sandbox may not edit `.env*` files, so the two new variables were added
 SonarQube gate passed at 97.8% coverage on new code.
 
 Tirion: 2 runs, 2.43M input and 29K output tokens, $0.05 (Haiku).
+
+## [#42](https://github.com/Prashant-thakur77/sunset-shift/pull/42) Pace toward the soft stop
+
+A paced night held its allowance to the cap times the share of the window that had passed. The crew stops starting modules at 80% of the cap, so a paced night could reach the soft stop only in the window's last minutes and left most of its budget unused. The allowance is now the repository cap plus the rest of the soft-stop line, spread over the window, so a night that keeps working reaches the soft stop as the window ends.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, quality | The new `runNight` test could not reach the soft stop and also passed on the old formula | Replaced with a test whose outcome differs between the two formulas |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 1.06M input and 24K output tokens, $0.04 (Haiku).
+
+## [#43](https://github.com/Prashant-thakur77/sunset-shift/pull/43) SonarQube sources for the Scout and the Characterizer
+
+The night's Scout had the SonarQube MCP client in its type but was never given one, and the Characterizer never received the open issues it can use. The wiring now starts the SonarQube MCP server in Docker for the Scout's coverage and gate, and fetches each module's open issues through the Web API for the Characterizer, falling back to the Web API when the MCP server is not available. A live probe through the same wiring listed 18 MCP tools, read the gate and returned coverage for 122 files.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | When the reactor could not be read, issues already fetched for the module were dropped | Fixed: the fetched issues are kept, with a test |
+
+SonarQube gate passed at 87.7% coverage on new code.
+
+Tirion: 2 runs, 2.39M input and 55K output tokens, $0.09 (Haiku).
+
+## [#44](https://github.com/Prashant-thakur77/sunset-shift/pull/44) Production classes only, and modules already on the target
+
+A development night refused a correct patch with `class_version_wrong`: the check read Groovy test classes that the build compiles for an older release. The class-version check now reads only production output under `target/classes`. A module whose build already targets the release asked for is skipped with a reason that names that release, instead of an empty patch that later failed as `same_patch`.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Development night | A correct patch refused because of test classes | Fixed |
+| Development night | A module already on Java 17 produced an empty patch and a misleading refusal | Fixed: skipped as already on the target release |
+| Gitar, quality | A test created the same `core/target/classes` directory twice | Replaced with a reactor case that has test classes, so the test checks what it names |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 1.49M input and 22K output tokens, $0.04 (Haiku).
+
+## [#45](https://github.com/Prashant-thakur77/sunset-shift/pull/45) Ask a person to approve a reviewed pull request, not an unseen patch
+
+A merge that needed a person filed its approval before the Gatekeeper opened the pull request, before SonarQube analysed it and before Gitar reviewed it. The person was asked to say yes to a change they could not see. Now the crew opens the pull request, runs every check, and only then asks, with the link and the results. A later night merges only the head that was approved; a push after the approval files a new approval for the new head.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A module parked because its head moved lost the state that carries it to the next night | Fixed: the park keeps the approval, the carry-over and the verdict |
+| Gitar, bug | A pending approval for a moved head was requested and announced again every night | Fixed: it is reported as pending, not requested again |
+
+SonarQube gate passed at 93.6% coverage on new code.
+
+Tirion: 2 runs, 2.21M input and 23K output tokens, $0.71 (Sonnet).
+
+## [#46](https://github.com/Prashant-thakur77/sunset-shift/pull/46) Give the Clerk and Triage a real model through Omega within the night's budget
+
+Every crew role was an Omega agent, but none had a real model: two hooks built for one, the Clerk's summary line and Triage's call on a refusal no rule matches, were never wired. Both now call Claude Haiku 5.5 through Omega's provider, wrapped so each call reserves in and settles into the night's spend ledger. A refused, failed or timed-out call falls back to the template line or to `park`, and says so in an event. One live call outside the test suite rewrote a report line in 5.6 s with every number kept; the ledger recorded $0.0005.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A signal already aborted before the call was ignored, and the abort listener was never removed | Fixed: an aborted signal stops the call before the provider or the budget is reached, and the listener is removed when the call settles |
+| Merge with main | `wiring.ts` changed on both sides | Resolved by Tirion, keeping both changes |
+
+SonarQube gate passed at 86.2% coverage on new code.
+
+Tirion: 4 runs, one lost its connection, 5.17M input and 48K output tokens, $0.89 (Sonnet and Haiku).

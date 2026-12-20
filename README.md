@@ -129,6 +129,44 @@ and cost limits: the recipes alone, one Tirion run without the crew, and Sunset 
 MigrationBench's own evaluator scores every arm, so the crew never grades itself. The evaluator
 needs Docker. Results go to `results/`, including the measure where Sunset Shift does worst.
 
+## Tirion inside Omega
+
+Omega runs the night; Tirion does the one job that needs a coding agent. Each module's path through
+the crew is one Omega durable run, and each role is an Omega agent of its own.
+
+```mermaid
+flowchart LR
+  subgraph OMEGA[Omega durable run, one per module]
+    CH[Characterizer agent] --> CM[Codemod agent] --> MG[Migrator agent]
+    MG --> GK[Gatekeeper agent]
+    GK -->|refused| TR[Triage agent] -->|retry| MG
+  end
+  MG -->|reserve| L[(Omega spend ledger)]
+  MG -->|SubagentSupervisor| T[Tirion, headless, sandboxed worktree]
+  T -->|patch, session id, cost| MG
+  T -.->|settle| L
+  GK -->|effect journal| PR[Pull request]
+  PR --> SQ[SonarQube gate]
+  PR --> GT[Gitar review]
+```
+
+- **Roles as agents.** `packages/crew/src/roles.ts` runs the Characterizer, Codemod, Migrator,
+  Gatekeeper and Triage as Omega agents, and each handoff between them is a typed record and a
+  `CrewEvent`.
+- **Tirion as a supervised subagent.** The Migrator starts Tirion through Omega's
+  `SubagentSupervisor` with a `FileSubagentSessionStore` (`packages/tools/src/tirion/worker.ts`).
+  Each run gets a disposable worktree, no network and only the environment it needs. If the crew dies
+  mid-run, the supervisor sweeps the stale session on restart, and the attempt's record means a
+  finished Tirion run is never paid for twice.
+- **One ledger.** Every Tirion attempt reserves its cap in the night's spend ledger before it starts
+  and settles Tirion's reported cost afterwards (`packages/core/src/budget.ts`). The night stops
+  starting modules at 80% of the cap.
+- **Every outside write journaled.** Pushes, pull requests, merges and chat messages go through
+  `effect()`, which journals the write first and asks the remote after a restart instead of sending
+  it again.
+- **The checks are outside the crew.** SonarQube and Gitar judge the pull request Tirion's patch
+  became; nothing in Omega or Tirion can change the gate.
+
 ## How each service is used
 
 - **Tirion** writes the migration patches for what the codemods leave, in a sandbox with no network
