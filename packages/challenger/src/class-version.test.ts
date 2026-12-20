@@ -33,7 +33,7 @@ describe("scanClasses", () => {
     const dir = await scratch("scan3");
     await mkdir(join(dir, "core/target/classes"), { recursive: true });
     await mkdir(join(dir, "core/target/test-classes"), { recursive: true });
-    await mkdir(join(dir, "core/target/classes"), { recursive: true });
+    await writeFile(join(dir, "core/target/test-classes/Old.class"), classBytes(50));
     await mkdir(join(dir, "target/classes"), { recursive: true });
     await mkdir(join(dir, "target/generated"), { recursive: true });
     await writeFile(join(dir, "core/target/classes/A.class"), classBytes(61));
