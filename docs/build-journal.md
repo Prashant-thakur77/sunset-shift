@@ -479,3 +479,41 @@ Tirion's sandbox may not edit `.env*` files, so the two new variables were added
 SonarQube gate passed at 97.8% coverage on new code.
 
 Tirion: 2 runs, 2.43M input and 29K output tokens, $0.05 (Haiku).
+
+## [#42](https://github.com/Prashant-thakur77/sunset-shift/pull/42) Pace toward the soft stop
+
+A paced night held its allowance to the cap times the share of the window that had passed. The crew stops starting modules at 80% of the cap, so a paced night could reach the soft stop only in the window's last minutes and left most of its budget unused. The allowance is now the repository cap plus the rest of the soft-stop line, spread over the window, so a night that keeps working reaches the soft stop as the window ends.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, quality | The new `runNight` test could not reach the soft stop and also passed on the old formula | Replaced with a test whose outcome differs between the two formulas |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 1.06M input and 24K output tokens, $0.04 (Haiku).
+
+## [#43](https://github.com/Prashant-thakur77/sunset-shift/pull/43) SonarQube sources for the Scout and the Characterizer
+
+The night's Scout had the SonarQube MCP client in its type but was never given one, and the Characterizer never received the open issues it can use. The wiring now starts the SonarQube MCP server in Docker for the Scout's coverage and gate, and fetches each module's open issues through the Web API for the Characterizer, falling back to the Web API when the MCP server is not available. A live probe through the same wiring listed 18 MCP tools, read the gate and returned coverage for 122 files.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | When the reactor could not be read, issues already fetched for the module were dropped | Fixed: the fetched issues are kept, with a test |
+
+SonarQube gate passed at 87.7% coverage on new code.
+
+Tirion: 2 runs, 2.39M input and 55K output tokens, $0.09 (Haiku).
+
+## [#44](https://github.com/Prashant-thakur77/sunset-shift/pull/44) Production classes only, and modules already on the target
+
+A development night refused a correct patch with `class_version_wrong`: the check read Groovy test classes that the build compiles for an older release. The class-version check now reads only production output under `target/classes`. A module whose build already targets the release asked for is skipped with a reason that names that release, instead of an empty patch that later failed as `same_patch`.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Development night | A correct patch refused because of test classes | Fixed |
+| Development night | A module already on Java 17 produced an empty patch and a misleading refusal | Fixed: skipped as already on the target release |
+| Gitar, quality | A test created the same `core/target/classes` directory twice | Replaced with a reactor case that has test classes, so the test checks what it names |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 1.49M input and 22K output tokens, $0.04 (Haiku).

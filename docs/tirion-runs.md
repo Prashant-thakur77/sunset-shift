@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-183 runs in 117 sessions. Total estimated cost: $98.40.
+207 runs in 140 sessions. Total estimated cost: $102.68.
 
 Brief names: `tNNN` is the task file `tasks/NNN-*.md`, `prNNx` is a round of fixes for review
 findings on pull request #NN, and `mergeNN` resolved a merge conflict on pull request #NN.
@@ -196,3 +196,27 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-18 22:52 | `t030b` run 1 | task `tasks/030` | `sess_9dbb2dcc7044e6d0` | claude-sonnet-5-5 | success | $0.37 |
 | 2026-12-18 23:12 | `t030c` run 1 | task `tasks/030` | `sess_9882ca2ebffa3c30` | claude-sonnet-5-5 | success | $0.96 |
 | 2026-12-18 23:22 | `pr35a` run 1 | fixes on [#35](https://github.com/Prashant-thakur77/sunset-shift/pull/35) | `sess_fdf34cb755a95059` | claude-haiku-5-5 | success | $0.03 |
+| 2026-12-19 10:57 | `t029` run 1 | task `tasks/029` | `sess_934f6558517171e8` | claude-sonnet-5-5 | success | $0.71 |
+| 2026-12-19 11:09 | `t031` run 1 | task `tasks/031` | `sess_e09641804e13b52e` | claude-sonnet-5-5 | success | $1.03 |
+| 2026-12-19 11:17 | `pr37a` run 1 | fixes on [#37](https://github.com/Prashant-thakur77/sunset-shift/pull/37) | `sess_eef7ce6c23721645` | claude-haiku-5-5 | success | $0.02 |
+| 2026-12-19 11:17 | `t031b` run 1 | task `tasks/031` | `sess_3801c1d7f63334ce` | claude-haiku-5-5 | success | $0.03 |
+| 2026-12-19 11:29 | `t031c` run 1 | task `tasks/031` | `sess_c11d4667ba67a5b7` | claude-haiku-5-5 | success | $0.02 |
+| 2026-12-19 11:34 | `t032` run 1 | task `tasks/032` | `sess_785d7e74d0452fe6` | claude-sonnet-5-5 | success | $0.61 |
+| 2026-12-19 11:39 | `t031d` run 1 | task `tasks/031` | `sess_beb82ae200a49864` | claude-haiku-5-5 | success | $0.01 |
+| 2026-12-19 11:44 | `pr38a` run 1 | fixes on [#38](https://github.com/Prashant-thakur77/sunset-shift/pull/38) | `sess_6ed831e71c0cf1f4` | claude-haiku-5-5 | success | $0.01 |
+| 2026-12-19 11:55 | `t033` run 1 | task `tasks/033` | `sess_18d2a09c2a08a74e` |  | permission_fail | $0.00 |
+| 2026-12-19 11:59 | `pr38b` run 1 | fixes on [#38](https://github.com/Prashant-thakur77/sunset-shift/pull/38) | `sess_ec96a5a63bc0b986` | claude-haiku-5-5 | success | $0.01 |
+| 2026-12-19 12:02 | `t033` run 2 | task `tasks/033` | `sess_18d2a09c2a08a74e` | claude-haiku-5-5 | success | $0.02 |
+| 2026-12-19 12:04 | `pr39a` run 1 | fixes on [#39](https://github.com/Prashant-thakur77/sunset-shift/pull/39) | `sess_80e24cc7d0d71c2d` | claude-haiku-5-5 | success | $0.03 |
+| 2026-12-19 12:19 | `pr40a` run 1 | fixes on [#40](https://github.com/Prashant-thakur77/sunset-shift/pull/40) | `sess_4766f367e957fdc1` | claude-haiku-5-5 | success | $0.03 |
+| 2026-12-19 12:34 | `t034` run 1 | task `tasks/034` | `sess_2b780f95dcc9547c` | claude-haiku-5-5 | success | $0.02 |
+| 2026-12-19 12:58 | `pr42a` run 1 | fixes on [#42](https://github.com/Prashant-thakur77/sunset-shift/pull/42) | `sess_8d0523e447ea2b34` | claude-haiku-5-5 | success | $0.02 |
+| 2026-12-19 13:01 | `t035` run 1 | task `tasks/035` | `sess_641c8a28b82ed09c` | claude-haiku-5-5 | success | $0.07 |
+| 2026-12-19 13:08 | `t036` run 1 | task `tasks/036` | `sess_b8d31c7ff7d92d86` | claude-haiku-5-5 | success | $0.03 |
+| 2026-12-19 13:10 | `t037` run 1 | task `tasks/037` | `sess_9b78adf22b2c89ea` | claude-sonnet-5-5 | success | $0.60 |
+| 2026-12-19 13:18 | `t038` run 1 | task `tasks/038` | `sess_382e81426af12720` |  | connection_lost | $0.03 |
+| 2026-12-20 16:35 | `pr44a` run 1 | fixes on [#44](https://github.com/Prashant-thakur77/sunset-shift/pull/44) | `sess_176b5aefe7932267` | claude-haiku-5-5 | success | $0.01 |
+| 2026-12-20 16:36 | `pr43a` run 1 | fixes on [#43](https://github.com/Prashant-thakur77/sunset-shift/pull/43) | `sess_51fc9256bc59f89f` | claude-haiku-5-5 | success | $0.01 |
+| 2026-12-20 16:43 | `pr45a` run 1 | fixes on [#45](https://github.com/Prashant-thakur77/sunset-shift/pull/45) | `sess_e7eb9992c91c084d` | claude-sonnet-5-5 | success | $0.11 |
+| 2026-12-20 16:45 | `t038b` run 1 | task `tasks/038` | `sess_260d6cfa62258f46` | claude-sonnet-5-5 | success | $0.84 |
+| 2026-12-20 16:50 | `t038c` run 1 | task `tasks/038` | `sess_6f212bd95222dc27` | claude-haiku-5-5 | success | $0.01 |
