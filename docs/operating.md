@@ -143,6 +143,8 @@ pnpm night:stats --runs-dir runs --epoch 2026-12-20 --verify       # exit 1 nami
 `sha256sum -c` reports changed and missing files; only `--verify` also names files added after the
 sums were written. Exit codes: 0 success, 1 verification failed, 2 usage error or no events file.
 
+`--runs-dir` must point inside the working directory or `SUNSET_HOME`; any other folder exits 2.
+
 ## When something goes wrong
 
 | What you see | What it means | What to do |

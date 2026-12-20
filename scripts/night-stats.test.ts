@@ -1,6 +1,6 @@
 import { appendFile, chmod, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../packages/core/src/test-support/harness.js";
 import {
   formatSpan,
@@ -9,6 +9,7 @@ import {
   isSafeSumPath,
   main,
   parseSums,
+  RUNS_DIR_OUTSIDE,
   SUMS_FILE,
   sumLine,
 } from "./night-stats.js";
@@ -231,6 +232,54 @@ describe("night stats", () => {
     expect(await main(["--runs-dir", join(runs, "file"), "--epoch", EPOCH], io)).toBe(2);
   });
 
+  it("exits 2 for a --runs-dir outside the working directory and SUNSET_HOME", async () => {
+    const home = scratchDir("night-stats-home");
+    vi.stubEnv("SUNSET_HOME", home);
+    vi.spyOn(process, "cwd").mockReturnValue(home);
+    try {
+      await writeEvents([{ min: 0, kind: "controller.planned" }]);
+      const err: string[] = [];
+      const io: Io = { out: () => undefined, err: (l) => err.push(l) };
+      for (const extra of [[], ["--write-sums"], ["--verify"]]) {
+        expect(await main(["--runs-dir", runs, "--epoch", EPOCH, ...extra], io)).toBe(2);
+      }
+      expect(err[0]).toBe(`night-stats: ${RUNS_DIR_OUTSIDE}`);
+      // A sibling whose name only starts with the root is outside it too.
+      expect(await main(["--runs-dir", `${home}x`, "--epoch", EPOCH], io)).toBe(2);
+      expect(err.at(-2)).toBe(`night-stats: ${RUNS_DIR_OUTSIDE}`);
+      await expect(readFile(join(night, SUMS_FILE), "utf8")).rejects.toThrow();
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllEnvs();
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+
+  it("reads a --runs-dir inside SUNSET_HOME", async () => {
+    const elsewhere = scratchDir("night-stats-cwd");
+    vi.stubEnv("SUNSET_HOME", runs);
+    vi.spyOn(process, "cwd").mockReturnValue(elsewhere);
+    try {
+      await writeEvents([
+        { min: 0, kind: "controller.planned" },
+        { min: 30, kind: "controller.night_ended" },
+      ]);
+      const { code, out } = await run();
+      expect(code).toBe(0);
+      expect(out).toContain("span: 0h 30m 00s");
+      await mkdir(join(runs, "inner", EPOCH), { recursive: true });
+      await writeFile(join(runs, "inner", EPOCH, "events.jsonl"), "");
+      const io: Io = { out: () => undefined, err: () => undefined };
+      expect(
+        await main(["--runs-dir", join(runs, "inner"), "--epoch", EPOCH, "--write-sums"], io),
+      ).toBe(0);
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllEnvs();
+      await rm(elsewhere, { recursive: true, force: true });
+    }
+  });
+
   it("exits 2 when the night folder links outside --runs-dir", async () => {
     const outside = scratchDir("night-stats-outside");
     await mkdir(outside, { recursive: true });
@@ -360,7 +409,10 @@ describe("helpers", () => {
     expect(isEpoch("2024-02-29")).toBe(true);
     expect(isEpoch("2023-02-29")).toBe(false);
     expect(isSafeSumPath("a/b.txt", "/r")).toBe(true);
-    expect(isSafeSumPath("..x", "/r")).toBe(false);
+    expect(isSafeSumPath("..x", "/r")).toBe(true);
+    expect(isSafeSumPath("..env", "/r")).toBe(true);
+    expect(isSafeSumPath("../x", "/r")).toBe(false);
+    expect(isSafeSumPath("..", "/r")).toBe(false);
     expect(isSafeSumPath("a/./b", "/r")).toBe(true);
   });
 });

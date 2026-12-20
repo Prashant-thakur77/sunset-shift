@@ -12,16 +12,20 @@
  * writing one into the night folder would change the very files it reports on and checksums. Every
  * failure is printed to stderr and ends in a non-zero exit code.
  *
- * Exit codes: 0 success, 1 verification or writing the sums failed, 2 usage error, a path outside
- * `--runs-dir` or no events file.
+ * `--runs-dir` must lie inside the working directory or `SUNSET_HOME`; every file the script opens is
+ * built from the night folder and a name checked against it right before the call.
+ *
+ * Exit codes: 0 success, 1 verification or writing the sums failed, 2 usage error, a `--runs-dir`
+ * outside the allowed roots, a path outside `--runs-dir` or no events file.
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
-import { isAbsolute, join, normalize, relative, resolve } from "node:path";
+import { isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { compareCodeUnits } from "../packages/core/src/compare.js";
+import { sunsetHome } from "../packages/core/src/paths.js";
 
 export const SUMS_FILE = "SHA256SUMS";
 export const EVENTS_FILE = "events.jsonl";
@@ -452,9 +456,13 @@ interface Listing {
 
 /** Every file and symlink under `dir`, as `/`-separated paths relative to it, sorted by code unit. */
 async function listFiles(dir: string, prefix = ""): Promise<Listing> {
+  const folder = resolve(dir);
+  const target = resolve(folder, prefix);
+  if (target !== folder && !target.startsWith(folder + sep))
+    throw new Error(`refusing to list ${prefix}: it is outside ${folder}`);
   const files: string[] = [];
   const links: string[] = [];
-  for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
+  for (const entry of await readdir(target, { withFileTypes: true })) {
     const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     if (entry.isSymbolicLink()) links.push(rel);
     else if (entry.isDirectory()) {
@@ -466,10 +474,15 @@ async function listFiles(dir: string, prefix = ""): Promise<Listing> {
   return { files: files.toSorted(compareCodeUnits), links: links.toSorted(compareCodeUnits) };
 }
 
-function hashFile(path: string): Promise<string> {
+/** The SHA-256 of the file `name` inside `dir`; a name leaving `dir` throws before it is opened. */
+function hashFile(dir: string, name: string): Promise<string> {
+  const folder = resolve(dir);
+  const file = resolve(folder, name);
+  if (!file.startsWith(folder + sep))
+    throw new Error(`refusing to read ${name}: it is outside ${folder}`);
   return new Promise((done, fail) => {
     const hash = createHash("sha256");
-    createReadStream(path)
+    createReadStream(file)
       .on("data", (chunk) => hash.update(chunk))
       .on("error", fail)
       .on("end", () => done(hash.digest("hex")));
@@ -487,7 +500,7 @@ export async function hashFolder(
   const sums = new Map<string, string>();
   for (const rel of files) {
     if (rel === SUMS_FILE) continue;
-    sums.set(rel, await hashFile(join(dir, rel)));
+    sums.set(rel, await hashFile(dir, rel));
   }
   return { sums, links };
 }
@@ -495,7 +508,7 @@ export async function hashFolder(
 /** True when `child` lies strictly inside `parent`; both are absolute. */
 function isInside(parent: string, child: string): boolean {
   const rel = relative(parent, child);
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 
 /**
@@ -555,7 +568,11 @@ export async function writeSums(dir: string): Promise<{ written: number } | { li
   const { sums, links } = await hashFolder(dir);
   if (links.length > 0) return { links };
   const lines = [...sums.entries()].map(([path, hash]) => sumLine(hash, path));
-  await writeFile(join(dir, SUMS_FILE), lines.length === 0 ? "" : `${lines.join("\n")}\n`);
+  const folder = resolve(dir);
+  const file = resolve(folder, SUMS_FILE);
+  if (!file.startsWith(folder + sep))
+    throw new Error(`refusing to write ${SUMS_FILE}: it is outside ${folder}`);
+  await writeFile(file, lines.length === 0 ? "" : `${lines.join("\n")}\n`);
   return { written: sums.size };
 }
 
@@ -568,7 +585,11 @@ export interface VerifyResult {
 }
 
 export async function verifySums(dir: string): Promise<VerifyResult> {
-  const { sums: expected, bad } = parseSums(await readFile(join(dir, SUMS_FILE), "utf8"), dir);
+  const folder = resolve(dir);
+  const file = resolve(folder, SUMS_FILE);
+  if (!file.startsWith(folder + sep))
+    throw new Error(`refusing to read ${SUMS_FILE}: it is outside ${folder}`);
+  const { sums: expected, bad } = parseSums(await readFile(file, "utf8"), folder);
   const { sums: actual, links } = await hashFolder(dir);
   const linkSet = new Set(links);
   const missing: string[] = [];
@@ -590,19 +611,14 @@ export async function verifySums(dir: string): Promise<VerifyResult> {
   };
 }
 
-/** The real path of an existing directory, or undefined. */
-async function realDirectory(path: string): Promise<string | undefined> {
+/** The text of the file `name` inside `dir`, or undefined; a name leaving `dir` throws first. */
+async function readEventsFile(dir: string, name: string): Promise<string | undefined> {
+  const folder = resolve(dir);
+  const file = resolve(folder, name);
+  if (!file.startsWith(folder + sep))
+    throw new Error(`refusing to read ${name}: it is outside ${folder}`);
   try {
-    const real = await realpath(path);
-    return (await stat(real)).isDirectory() ? real : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-async function readEventsFile(path: string): Promise<string | undefined> {
-  try {
-    return await readFile(path, "utf8");
+    return await readFile(file, "utf8");
   } catch {
     return undefined;
   }
@@ -619,22 +635,39 @@ export function isEpoch(epoch: string): boolean {
 
 export type NightFolder = { ok: true; dir: string } | { ok: false; message: string };
 
+export const RUNS_DIR_OUTSIDE = "--runs-dir must be inside the working directory or SUNSET_HOME";
+
 /**
- * The one check every file access goes through: `epoch` is a calendar date, `runsDir` resolves to an
- * existing directory, and the night folder `<real runs dir>/<epoch>` is, after `realpath`, a
- * directory inside it. Returns the real night folder.
+ * The roots a `--runs-dir` may lie in: the working directory (the repository's `runs/`) and
+ * `SUNSET_HOME`, each resolved once per call.
+ */
+function allowedRoots(): string[] {
+  return [resolve(process.cwd()), resolve(sunsetHome())];
+}
+
+/**
+ * The one check every file access goes through: `epoch` is a calendar date, `runsDir` lies inside an
+ * allowed root and is an existing directory, and the night folder `<runs dir>/<epoch>` is a
+ * directory whose real path stays inside the real runs dir. Returns the night folder.
  */
 export async function resolveNight(runsDir: string, epoch: string): Promise<NightFolder> {
   if (!isEpoch(epoch)) return { ok: false, message: "--epoch must be a real date as YYYY-MM-DD" };
-  const realRuns = await realDirectory(resolve(runsDir));
-  if (realRuns === undefined)
-    return { ok: false, message: `--runs-dir is not a directory: ${resolve(runsDir)}` };
-  const night = join(realRuns, epoch);
-  const realNight = await realDirectory(night);
-  if (realNight === undefined) return { ok: false, message: `no night folder at ${night}` };
-  if (!isInside(realRuns, realNight))
+  const dir = resolve(runsDir);
+  if (!allowedRoots().some((root) => dir === root || dir.startsWith(root + sep)))
+    return { ok: false, message: RUNS_DIR_OUTSIDE };
+  const night = join(dir, epoch);
+  const runsStat = await stat(dir).catch(() => undefined);
+  if (runsStat?.isDirectory() !== true)
+    return { ok: false, message: `--runs-dir is not a directory: ${dir}` };
+  const nightStat = await stat(night).catch(() => undefined);
+  if (nightStat?.isDirectory() !== true)
+    return { ok: false, message: `no night folder at ${night}` };
+  // After the guard, real paths only refuse a night folder that links out of the runs dir.
+  const realRuns = await realpath(dir).catch(() => undefined);
+  const realNight = await realpath(night).catch(() => undefined);
+  if (realRuns === undefined || realNight === undefined || !isInside(realRuns, realNight))
     return { ok: false, message: `night folder ${night} is outside --runs-dir` };
-  return { ok: true, dir: realNight };
+  return { ok: true, dir: night };
 }
 
 /** The message for a failed `--verify`; only a missing `SHA256SUMS` sends the operator to write it. */
@@ -733,7 +766,7 @@ export async function main(argv: readonly string[], io: Io = consoleIo): Promise
   }
 
   const eventsPath = join(dir, EVENTS_FILE);
-  const text = await readEventsFile(eventsPath);
+  const text = await readEventsFile(dir, EVENTS_FILE);
   if (text === undefined) {
     io.err(`night-stats: no events file at ${eventsPath}`);
     return 2;
