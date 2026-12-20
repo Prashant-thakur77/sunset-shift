@@ -305,6 +305,58 @@ describe("evidence", () => {
     ]);
   });
 
+  it("refuses a cache whose entries are not an object, without calling gh", () => {
+    const dir = workspace(fixture);
+    const events: CrewEvent[] = [];
+    const run = vi.fn((): string => "[]");
+    for (const [name, body] of [
+      ["null.json", { repo: REPO, entries: null }],
+      ["list.json", { repo: REPO, entries: [] }],
+      ["bare.json", null],
+    ] as const) {
+      writeFileSync(join(dir, name), JSON.stringify(body));
+      expect(runMain(["--repo", REPO, "--from-cache", name], dir, events, { run })).toBe(2);
+    }
+    expect(run).not.toHaveBeenCalled();
+    const errors = vi.mocked(console.error).mock.calls.map((call) => String(call[0]));
+    expect(errors[0]).toContain("null.json");
+    expect(events.map((e) => [e.kind, e.data?.step])).toEqual([
+      ["evidence.started", undefined],
+      ["evidence.failed", "cache"],
+      ["evidence.started", undefined],
+      ["evidence.failed", "cache"],
+      ["evidence.started", undefined],
+      ["evidence.failed", "cache"],
+    ]);
+    writeFileSync(join(dir, "partial.json"), JSON.stringify({ repo: REPO, entries: {} }));
+    expect(runMain(["--repo", REPO, "--from-cache", "partial.json"], dir, events, { run })).toBe(1);
+    expect(run).not.toHaveBeenCalled();
+    expect(events.at(-1)?.data?.error).toContain("cache has no answer for repos/");
+  });
+
+  it("escapes a Gitar label so the row keeps its columns", () => {
+    const odd = buildCache([
+      {
+        number: 7,
+        title: "Odd label",
+        merged: true,
+        commits: [{ sha: sha("3"), time: "2027-01-01T01:00:00Z", checks: pass }],
+        comments: [
+          { login: "gitar-bot", body: gitarBody("Needs | work\nnow", 0, 2), created_at: "x" },
+        ],
+      },
+    ]);
+    const dir = workspace(odd);
+    expect(runMain(["--repo", REPO, "--from-cache", "cache.json"], dir)).toBe(0);
+    const md = readFileSync(join(dir, "docs", "EVIDENCE.md"), "utf8");
+    const header = md.split("\n").find((line) => line.startsWith("| PR |")) ?? "";
+    const rows = md.split("\n").filter((line) => line.startsWith("| [#"));
+    expect(rows).toHaveLength(1);
+    const columns = (line: string): number => line.split("|").length - line.split("\\|").length;
+    expect(columns(rows[0] ?? "")).toBe(columns(header));
+    expect(rows[0]).toContain("| 2; last: Needs \\| work now |");
+  });
+
   it("refuses a relative or missing --gh and EVIDENCE_GH with exit 2", () => {
     const dir = workspace(fixture);
     const events: CrewEvent[] = [];
@@ -362,6 +414,13 @@ describe("evidence", () => {
       label: "Approved",
       findings: 0,
     });
+    expect(parseGitar("Code Review <kbd>A</kbd> 1 closed / 1 finding")?.findings).toBe(1);
+    expect(parseGitar("Code Review <kbd>A</kbd> x closed / 4 findings")?.findings).toBe(0);
+    expect(parseGitar("Code Review <kbd>A</kbd> 1 closed / x, 2 closed / 5 findings")).toEqual({
+      label: "A",
+      findings: 5,
+    });
+    expect(parseGitar("Code Review <kbd>A</kbd> 1 closed / 3 issues")?.findings).toBe(0);
     expect(parseTirionRuns(RUNS).map((run) => [run.pr, run.name, run.session, run.cost])).toEqual([
       [1, "pr1-fix run 1", "sess_1111", "$0.20"],
       [2, "pr2-fix run 1", "sess_2222", "$0.30"],

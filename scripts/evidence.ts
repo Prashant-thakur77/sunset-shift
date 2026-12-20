@@ -142,6 +142,10 @@ function record(value: unknown): Record<string, unknown> {
     : {};
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -152,8 +156,28 @@ export function parseGitar(body: string): GitarVerdict | null {
   if (at < 0) return null;
   const label = /<kbd>([^<]*)<\/kbd>/.exec(body.slice(at))?.[1]?.trim();
   if (label === undefined || label === "") return null;
-  const count = /(\d+) closed \/ (\d+) findings?/.exec(body);
-  return { label, findings: count?.[2] === undefined ? 0 : Number(count[2]) };
+  return { label, findings: findingsCount(body) ?? 0 };
+}
+
+const CLOSED_MARK = " closed / ";
+
+function isDigit(char: string | undefined): boolean {
+  return char !== undefined && char >= "0" && char <= "9";
+}
+
+/**
+ * The total of the first `<n> closed / <m> finding(s)` in a body, read by scanning instead of a
+ * regular expression so no input can make it backtrack.
+ */
+function findingsCount(body: string): number | undefined {
+  for (let at = body.indexOf(CLOSED_MARK); at >= 0; at = body.indexOf(CLOSED_MARK, at + 1)) {
+    if (!isDigit(body[at - 1])) continue;
+    const start = at + CLOSED_MARK.length;
+    let end = start;
+    while (isDigit(body[end])) end += 1;
+    if (end > start && body.startsWith(" finding", end)) return Number(body.slice(start, end));
+  }
+  return undefined;
 }
 
 /** Rows of `docs/tirion-runs.md` whose "What for" cell links a pull request. */
@@ -351,7 +375,9 @@ export function renderEvidence(decisions: readonly Decision[], options: RenderOp
   for (const d of decisions.filter(isRow)) {
     const stops = [d.stoppedBySonar ? "SonarQube" : "", d.stoppedByCi ? "CI" : ""].filter(Boolean);
     const gitar =
-      d.gitarFindings > 0 ? `${d.gitarFindings}; last: ${d.gitarLastLabel ?? "none"}` : "none";
+      d.gitarFindings > 0
+        ? `${d.gitarFindings}; last: ${cell(d.gitarLastLabel ?? "none")}`
+        : "none";
     const runs = d.tirionRuns
       .map((run) => `${run.name} ([\`${run.session}\`](${options.runsLink}))`)
       .join(", ");
@@ -483,7 +509,14 @@ export function main(argv: readonly string[], deps: MainDeps = {}): number {
     step = "cache";
     let source: Record<string, unknown> | null = null;
     if (args.fromCache !== undefined) {
-      const cache = JSON.parse(readFileSync(resolve(cwd, args.fromCache), "utf8")) as EvidenceCache;
+      const cache: unknown = JSON.parse(readFileSync(resolve(cwd, args.fromCache), "utf8"));
+      if (!isPlainObject(cache) || !isPlainObject(cache.entries)) {
+        // A cache without a plain `entries` object must never fall back to `gh`.
+        const message = `cache ${args.fromCache} must hold an "entries" object`;
+        event("evidence.failed", { step, error: message });
+        console.error(`evidence: ${message}`);
+        return 2;
+      }
       if (cache.repo !== args.repo)
         throw new Error(`cache ${args.fromCache} is for another repository`);
       source = cache.entries;
