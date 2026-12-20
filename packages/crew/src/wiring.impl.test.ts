@@ -103,6 +103,7 @@ describe("realReports", () => {
       env(),
       CONFIG,
       options({
+        resolveCommit: (async () => "a".repeat(40)) as never,
         ensureClone: (async (
           spec: { name: string; refresh?: boolean },
           o: { emit: (e: never) => void },
