@@ -1,0 +1,158 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { readEvents, sunsetPath } from "@sunset-shift/core";
+import { openCrew, REPO_ROOT } from "@sunset-shift/core/test-support";
+import { afterEach, describe, expect, it } from "vitest";
+import { FakeGithub, redirectFetch } from "../../report/src/test-support/fake-github.js";
+import { EOL_PATH, EPOCH, fullNight, makeNight } from "../../report/src/test-support/fixtures.js";
+import { runClerk } from "./agents/clerk.js";
+import { main, parseCommand } from "./cli.js";
+
+const evalClient = {
+  async evaluate() {
+    return { eval_results: [{ output: 0.9 }] };
+  },
+};
+
+let fakes: FakeGithub[] = [];
+afterEach(async () => {
+  await Promise.all(fakes.map((f) => f.stop()));
+  fakes = [];
+});
+
+async function setup(options: { failWith?: number; repo?: boolean } = {}) {
+  const night = makeNight();
+  await fullNight(night);
+  const github = new FakeGithub({
+    repo: "o/n",
+    ...(options.failWith ? { failWith: options.failWith } : {}),
+  });
+  await github.start();
+  fakes.push(github);
+  const env = { SUNSET_HOME: join(night.root, "home"), GITHUB_TOKEN: "t" };
+  const config = join(night.root, "config");
+  mkdirSync(config, { recursive: true });
+  const nightly = JSON.parse(readFileSync(join(REPO_ROOT, "config", "nightly.json"), "utf8"));
+  if (options.repo !== false) nightly.reportIssueRepo = "o/n";
+  else nightly.reportIssueRepo = undefined;
+  writeFileSync(join(config, "nightly.json"), JSON.stringify(nightly));
+  const base = {
+    epoch: EPOCH,
+    runsRoot: night.runsRoot,
+    budgetDir: night.budgetDir,
+    eolFile: EOL_PATH,
+    capUsd: 25,
+    evalClient,
+    env,
+  };
+  return { night, github, env, base };
+}
+
+async function run(
+  setupResult: Awaited<ReturnType<typeof setup>>,
+  args: string[],
+): Promise<{ code: number; out: string; err: string }> {
+  let out = "";
+  let err = "";
+  const code = await main(args, {
+    env: setupResult.env,
+    repoRoot: setupResult.night.root,
+    fetch: redirectFetch(setupResult.github.baseUrl),
+    io: {
+      out: (t) => {
+        out += t;
+      },
+      err: (t) => {
+        err += t;
+      },
+    },
+  });
+  return { code, out, err };
+}
+
+const ARGS = ["report", "--epoch", EPOCH, "--post-issue"];
+
+describe("sunset report", () => {
+  it("posts once, then finds the issue and posts no second", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    const first = await run(s, ARGS);
+    expect(first.code).toBe(0);
+    expect(first.out.trim()).toBe("https://github.com/o/n/issues/1");
+    const second = await run(s, ARGS);
+    expect(second.code).toBe(0);
+    expect(second.out).toBe(first.out);
+    expect(s.github.creates()).toBe(1);
+    expect(readFileSync(join(s.night.runDir, "report.txt"), "utf8")).toContain(
+      "This report: https://github.com/o/n/issues/1",
+    );
+    expect(readFileSync(join(s.night.runDir, "report.html"), "utf8")).toContain(
+      "This report: <a href=",
+    );
+    const posted = readEvents(s.night.runDir).filter((e) => e.kind === "report.issue_posted");
+    expect(posted).toHaveLength(2);
+    expect(posted[1]?.data).toMatchObject({ source: "ledger" });
+  });
+
+  it("finds an issue the Clerk already posted", async () => {
+    const s = await setup();
+    const crew = openCrew(sunsetPath(["runs", EPOCH], s.env), s.night.runDir, EPOCH);
+    try {
+      const posted = await runClerk({
+        ...s.base,
+        issue: { repo: "o/n", crew, fetch: redirectFetch(s.github.baseUrl) },
+      });
+      expect(posted.issue?.status).toBe("posted");
+    } finally {
+      crew.close();
+    }
+    const result = await run(s, ARGS);
+    expect(result.code).toBe(0);
+    expect(result.out.trim()).toBe("https://github.com/o/n/issues/1");
+    expect(s.github.creates()).toBe(1);
+  });
+
+  it("exits 1 with report.issue_failed on a 403", async () => {
+    const s = await setup({ failWith: 403 });
+    await runClerk(s.base);
+    const result = await run(s, ARGS);
+    expect(result.code).toBe(1);
+    const failed = readEvents(s.night.runDir).find((e) => e.kind === "report.issue_failed");
+    expect(failed?.data).toMatchObject({ status: 403, reason: "forbidden" });
+    expect(readFileSync(join(s.night.runDir, "report.txt"), "utf8")).not.toContain("This report:");
+  });
+
+  it("exits 2 for a missing epoch, a missing --epoch and a missing repository", async () => {
+    const s = await setup();
+    const none = await run(s, ["report", "--epoch", "2020-01-01", "--post-issue"]);
+    expect(none.code).toBe(2);
+    expect((await run(s, ["report", "--post-issue"])).code).toBe(2);
+    expect((await run(s, ["report", "--epoch", EPOCH, "--repos", "a"])).code).toBe(2);
+    expect((await run(s, ["night", "--epoch", EPOCH, "--post-issue"])).code).toBe(1);
+    const t = await setup({ repo: false });
+    await runClerk(t.base);
+    const noRepo = await run(t, ARGS);
+    expect(noRepo.code).toBe(2);
+    expect(t.github.requests).toEqual([]);
+  });
+
+  it("re-renders the files without --post-issue and keeps a recorded link", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    const plain = await run(s, ["report", "--epoch", EPOCH]);
+    expect(plain.code).toBe(0);
+    expect(s.github.requests).toEqual([]);
+    expect(readFileSync(join(s.night.runDir, "report.md"), "utf8")).not.toBe("");
+    await run(s, ARGS);
+    await run(s, ["report", "--epoch", EPOCH]);
+    expect(readFileSync(join(s.night.runDir, "report.txt"), "utf8")).toContain("This report:");
+  });
+
+  it("parses the command", () => {
+    expect(parseCommand(["report", "--epoch", EPOCH, "--post-issue"])).toEqual({
+      name: "report",
+      epoch: EPOCH,
+      postIssue: true,
+    });
+  });
+});
