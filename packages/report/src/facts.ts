@@ -21,12 +21,20 @@ import {
   changesOf,
   formatWait,
   mergedChecks,
+  nextNightOf,
+  OPTIONAL_KEYS,
   pickNightLines,
+  prCardsOf,
   progressFacts,
+  pullRequestIndex,
   readPlainLog,
+  realWindowOf,
+  refusedAttemptsOf,
   refusedHunk,
   targetLabel,
+  usageOf,
 } from "./facts-extra.js";
+import { groupNeeds } from "./facts-needs.js";
 
 export { PACK_MOVES } from "./facts-extra.js";
 
@@ -98,6 +106,50 @@ export interface FactSources {
   window?: { start: string; end: string; timeZone: string };
   /** The roster's repositories and packs, for the progress against end of life. */
   roster?: readonly { repo: string; packs: readonly string[] }[];
+  /** Where people approve: `DASHBOARD_PUBLIC_URL` when set, else the loopback address. */
+  dashboardUrl?: string;
+}
+
+/** The loopback address of the dashboard, used for the approval link when no public URL is set. */
+export const LOOPBACK_DASHBOARD_URL = "http://127.0.0.1:4180/";
+
+/** One thing that needs a person, with the modules it holds up. */
+export interface NeedItem {
+  repo: Fact<string>;
+  module: Fact<string>;
+  /** `parked`, `approval: merge` or `budget stop`. */
+  what: Fact<string>;
+  reason: Fact<string>;
+  /** What to do, in words or as the exact command. */
+  action: Fact<string>;
+  waited: Fact<string>;
+  links: Fact<{ label: string; url: string }[]>;
+  /** Short names of the modules parked only because of this item. */
+  blocks: Fact<string[]>;
+  approval: Fact<boolean>;
+}
+
+/** An attempt the Challenger refused, whether or not the module went on. */
+export interface RefusedAttemptFact extends ModuleId {
+  attempt: Fact<number | null>;
+  gate: Fact<string>;
+  reason: Fact<string>;
+  evidence: Fact<string>;
+  /** How the module ended: `merged`, `refused`, `parked`, `skipped` or `not finished`. */
+  ended: Fact<string>;
+}
+
+export interface SkippedFact extends ModuleId {
+  reason: Fact<string>;
+}
+
+/** One pull request opened tonight, with each check's result and Tirion's use for the module. */
+export interface PrCard extends ModuleId {
+  pullRequest: Fact<string>;
+  checks: Fact<CheckFact[]>;
+  costUsd: Fact<number | null>;
+  inputTokens: Fact<number | null>;
+  outputTokens: Fact<number | null>;
 }
 
 /** `passed`, `failed`, `not_applicable`, `not_run` or `unknown`: one check of a merged module. */
@@ -129,6 +181,10 @@ export interface ProgressFact {
   endOfLife: Fact<string | null>;
   /** Days from the epoch to the source runtime's end of life; negative once it has passed. */
   days: Fact<number | null>;
+  /** Who ends the support and which, for example `Oracle Premier Support`. */
+  support: Fact<string | null>;
+  /** The vendor page the date comes from, when `config/eol.json` names one. */
+  eolSource: Fact<string | null>;
 }
 
 interface ModuleId {
@@ -194,7 +250,20 @@ export interface NightFacts {
     refused: Fact<number>;
     parked: Fact<number>;
     skipped: Fact<number>;
+    /** Attempts the Challenger refused, whatever became of the module. */
+    refusedAttempts: Fact<number>;
   };
+  refusedAttempts: RefusedAttemptFact[];
+  skippedModules: SkippedFact[];
+  /** `needsPerson` grouped by root cause: one item per cause. */
+  needItems: NeedItem[];
+  /** Checks that did not run only because an optional key is not set. */
+  notConfigured: NotRunFact[];
+  prCards: PrCard[];
+  /** The night's first and last event times as `HH:MM UTC`; null for a night with no events. */
+  realWindow: Fact<string | null>;
+  /** `Next night: 22:00 UTC, cap $12.00.` from the config. */
+  nextNight: Fact<string>;
   kills: Fact<number>;
   restarts: Fact<number>;
   effectsTotal: Fact<number>;
@@ -233,7 +302,9 @@ export interface NightFacts {
   needsMore: Fact<number>;
   progress: ProgressFact[];
   perModuleUsd: Fact<number | null>;
-  tokens: Fact<number | null>;
+  /** Tirion's session usage over the night's attempts; null when no attempt recorded it. */
+  tokensInput: Fact<number | null>;
+  tokensOutput: Fact<number | null>;
   /** The night's end reason, for example `budget_stop`. */
   endReason: Fact<string | null>;
   /** Milliseconds the night was held back by budget pacing (`budget_paced` to `budget_unpaced`). */
@@ -247,11 +318,12 @@ const RETRY_KINDS: ReadonlySet<string> = new Set(["flaky_rerun", "module_retry",
 export const CHAT_NEEDS_LIMIT = 3;
 
 const DAY_MS = 86_400_000;
-const NUMBER = /\d+(?:\.\d+)?/g;
+// A number grouped in thousands (`1,732`) is one number, tried before a plain one.
+const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
 
-/** Every number in a text, as numbers, so `12.50` and `12.5` are the same. */
+/** Every number in a text, as numbers, so `12.50` and `12.5` are the same, and `1,732` is 1732. */
 export function numbersIn(text: string): number[] {
-  return (text.match(NUMBER) ?? []).map(Number);
+  return (text.match(NUMBER) ?? []).map((n) => Number(n.replaceAll(",", "")));
 }
 
 /** The multiset of numbers in `value`: numbers themselves and the digits in strings. */
@@ -438,6 +510,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
   const refused: RefusedFact[] = [];
   const needsPerson: PersonFact[] = [];
   let skipped = 0;
+  const skippedModules: SkippedFact[] = [];
   const ids = [...ended.entries()].toSorted((a, b) => compareCodeUnits(a[0], b[0]));
   for (const [key, { event }] of ids) {
     const src = `${eventsSource}#${event.kind}:${event.repo}/${event.module}`;
@@ -495,6 +568,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       });
     } else {
       skipped += 1;
+      skippedModules.push({
+        ...id,
+        reason: { value: text(data, "reason") ?? "no reason recorded", source: src },
+      });
     }
   }
   const parked = needsPerson.length;
@@ -534,6 +611,15 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     });
   }
 
+  const prOf = pullRequestIndex(events);
+  const needItems = groupNeeds(needsPerson, {
+    dashboardUrl: sources.dashboardUrl ?? LOOPBACK_DASHBOARD_URL,
+    pullRequestOf: (repo, module) => prOf.get(JSON.stringify([repo, module])),
+  });
+  const attemptsRefused = refusedAttemptsOf(events, ended, eventsSource);
+  const usage = usageOf(events);
+  const prCards = prCardsOf(events, merged, sources.approvals ?? [], epoch, prOf, usage);
+
   const effects = countEffects(dir);
   const budgetSource = `budget/${epoch}.sqlite#reservations`;
   const prev = previousEpoch(sources.budgetDir, epoch);
@@ -546,7 +632,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       detail: { value: e.detail, source: src },
     };
   });
-  const notRun: NotRunFact[] = events
+  const allNotRun: NotRunFact[] = events
     .filter((e) => e.kind === REPORT_EVENT_TYPES.checkNotRun)
     .map((e) => ({
       name: {
@@ -556,13 +642,18 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       detail: { value: text(e.data, "detail") ?? "", source: `${eventsSource}#check_not_run` },
     }));
   for (const e of evals)
-    if (e.status.value === "not_run") notRun.push({ name: e.name, detail: e.detail });
+    if (e.status.value === "not_run") allNotRun.push({ name: e.name, detail: e.detail });
   const burn = burnDown(sources.eolFile, epoch);
   if (burn.problem !== undefined)
-    notRun.push({
+    allNotRun.push({
       name: { value: "burn-down", source: EOL_FILE },
       detail: { value: burn.problem, source: EOL_FILE },
     });
+
+  // A check that did not run for want of an optional key is "not configured", not a problem.
+  const missingKey = (n: NotRunFact) => OPTIONAL_KEYS.some((key) => n.detail.value.includes(key));
+  const notConfigured = allNotRun.filter(missingKey);
+  const notRun = allNotRun.filter((n) => !missingKey(n));
 
   const count = (value: number, kind: string): Fact<number> => ({
     value,
@@ -575,17 +666,28 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     eventCount(REPORT_EVENT_TYPES.killed) > 0 ||
     eventCount(REPORT_EVENT_TYPES.restarted) > 0 ||
     effects.repeated > 0;
-  const wentWrong = (disturbed ? 1 : 0) + notRun.length + (retried > 0 ? 1 : 0) + failedEvals;
+  const budgetStopped = needsPerson.some((p) => p.what.value === "budget stop");
+  // One "What went wrong" line each: modules that ended refused, parks, retries, restarts, a budget
+  // stop, then the checks that failed or did not run.
+  const wentWrong =
+    (refused.length > 0 ? 1 : 0) +
+    (parked > 0 ? 1 : 0) +
+    (budgetStopped ? 1 : 0) +
+    (disturbed ? 1 : 0) +
+    notRun.length +
+    (retried > 0 ? 1 : 0) +
+    failedEvals;
   // A night taken over after a kill plans again; the largest count is the night's, not the sum.
   const queuedPlanned = events
     .filter((e) => e.kind === "controller.planned")
     .reduce((most, e) => Math.max(most, amount(e.data, "modules")), 0);
   const handled = merged.length + refused.length + parked + skipped;
   const spentUsd = cents(nightSpentUsd(sources.budgetDir, epoch));
-  const tokenRows = events
-    .map((e) => e.data?.tokens)
-    .filter((t): t is number => typeof t === "number");
-  const tokens = tokenRows.length === 0 ? null : tokenRows.reduce((a, b) => a + b, 0);
+  const realWindow = realWindowOf(events);
+  const configured =
+    sources.window === undefined
+      ? null
+      : `${sources.window.start} to ${sources.window.end} ${sources.window.timeZone}`;
   return {
     epoch: { value: epoch, source: rel },
     merged,
@@ -596,7 +698,15 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       refused: count(refused.length, REPORT_EVENT_TYPES.refused),
       parked: count(parked, REPORT_EVENT_TYPES.parked),
       skipped: count(skipped, REPORT_EVENT_TYPES.skipped),
+      refusedAttempts: count(attemptsRefused.length, "challenge_refused"),
     },
+    refusedAttempts: attemptsRefused,
+    skippedModules,
+    needItems,
+    notConfigured,
+    prCards,
+    realWindow: { value: realWindow, source: `${eventsSource}#first and last event` },
+    nextNight: nextNightOf(sources),
     kills: count(eventCount(REPORT_EVENT_TYPES.killed), REPORT_EVENT_TYPES.killed),
     restarts: count(eventCount(REPORT_EVENT_TYPES.restarted), REPORT_EVENT_TYPES.restarted),
     effectsTotal: { value: effects.total, source: `${rel}/effects.jsonl` },
@@ -627,11 +737,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     weakest: pickWeakest(evals, refused, eventsSource),
     greeting: {
       window: {
-        value:
-          sources.window === undefined
-            ? null
-            : `${sources.window.start} to ${sources.window.end} ${sources.window.timeZone}`,
-        source: "config/nightly.json",
+        // The night's real times, when they are not the configured window (a short or compressed night).
+        value: realWindow === null || realWindow === configured ? configured : realWindow,
+        source:
+          realWindow === null ? "config/nightly.json" : `${eventsSource}, config/nightly.json`,
       },
       moved: count(merged.length, REPORT_EVENT_TYPES.merged),
       queued: count(Math.max(queuedPlanned, handled), "controller.planned"),
@@ -643,7 +752,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       source: `${rel}/${PLAIN_LOG_FILE}`,
     })),
     retried: count(retried, "retries"),
-    needsMore: count(Math.max(0, needsPerson.length - CHAT_NEEDS_LIMIT), "needs_you"),
+    needsMore: count(Math.max(0, needItems.length - CHAT_NEEDS_LIMIT), "needs_you"),
     progress: progressFacts({
       epoch,
       roster: sources.roster ?? [],
@@ -656,7 +765,8 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       value: merged.length === 0 ? null : cents(spentUsd / merged.length),
       source: budgetSource,
     },
-    tokens: { value: tokens, source: `${eventsSource}#tokens` },
+    tokensInput: { value: usage.total.input, source: `${eventsSource}#tirion_outcome` },
+    tokensOutput: { value: usage.total.output, source: `${eventsSource}#tirion_outcome` },
     endReason: { value: endReason, source: `${eventsSource}#night_ended` },
     pacedMs: { value: pacedMsOf(events, endEvent?.ts), source: `${eventsSource}#budget_paced` },
   };

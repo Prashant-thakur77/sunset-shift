@@ -27,6 +27,7 @@ import {
   openBudget,
   openEffectStores,
   parseGates,
+  readDashboardPublicUrl,
   readEnv,
   runCommand,
   sunsetPath,
@@ -74,6 +75,17 @@ import {
   githubGateway,
   workerReleaseGate,
 } from "./wiring-gates.js";
+
+/** `DASHBOARD_PUBLIC_URL` when it is set and valid, else the loopback address of the dashboard. */
+function dashboardUrlOf(env: EnvSource, port: number): string {
+  try {
+    const publicUrl = readDashboardPublicUrl(env);
+    if (publicUrl !== undefined) return `${publicUrl}/`;
+  } catch {
+    // An invalid value is reported where the environment is read; the report falls back to loopback.
+  }
+  return `http://127.0.0.1:${port}/`;
+}
 
 /** Where the repository root is: three levels above `packages/crew/src`. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -575,6 +587,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
             timeZone: config.nightly.timezone,
           },
           roster: config.roster.repos.map((r) => ({ repo: r.repo, packs: r.packs })),
+          dashboardUrl: dashboardUrlOf(env, config.nightly.dashboardPort ?? DEFAULT_DASHBOARD_PORT),
           approvals: records as never,
           env,
           ...(crewEnv.smtp === undefined

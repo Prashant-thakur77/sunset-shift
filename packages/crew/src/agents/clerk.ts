@@ -35,6 +35,8 @@ export interface ClerkContext {
   budgetDir: string;
   eolFile: string;
   capUsd?: number;
+  /** Where people approve: `DASHBOARD_PUBLIC_URL` when set, else the loopback address. */
+  dashboardUrl?: string;
   /** The night's window, for the greeting. */
   window?: { start: string; end: string; timeZone: string };
   /** The roster's repositories and packs, for the progress against end of life. */
@@ -112,6 +114,7 @@ export async function runClerk(ctx: ClerkContext): Promise<ClerkResult> {
       ...(ctx.capUsd === undefined ? {} : { capUsd: ctx.capUsd }),
       ...(ctx.approvals === undefined ? {} : { approvals: ctx.approvals }),
       ...(ctx.window === undefined ? {} : { window: ctx.window }),
+      ...(ctx.dashboardUrl === undefined ? {} : { dashboardUrl: ctx.dashboardUrl }),
       ...(ctx.roster === undefined ? {} : { roster: ctx.roster }),
     };
     const savedPath = join(dir, SAVED_FILE);

@@ -24,6 +24,8 @@ const eolSchema = z.strictObject({
         cycle: z.string().min(1),
         support: z.string().min(1),
         endOfLife: isoDate,
+        /** The vendor's official page for this date; left out where it is not known. */
+        source: z.url().optional(),
       }),
     )
     .min(1),

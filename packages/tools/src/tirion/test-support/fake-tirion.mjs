@@ -73,7 +73,12 @@ const header = (version = 1) =>
   });
 const usage = (micros) =>
   line("session_usage", {
-    cost: { estimated_usd_micros: micros, usd_origin: "local_estimate" },
+    cost: {
+      input_tokens: 42429,
+      output_tokens: 537,
+      estimated_usd_micros: micros,
+      usd_origin: "local_estimate",
+    },
     cost_scope: "session",
   });
 const outcome = (status) => line("run_outcome", { outcome: { status } });

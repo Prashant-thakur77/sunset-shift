@@ -14,6 +14,14 @@ export interface TirionCost {
   estimatedUsdMicros: number | null;
   /** `data.cost_scope` of `session_usage`, such as `session`. */
   scope: string | null;
+  /** Input tokens of the usage, `null` when Tirion did not report them. */
+  inputTokens: number | null;
+  /** Output tokens of the usage, `null` when Tirion did not report them. */
+  outputTokens: number | null;
+}
+
+function count(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 export interface TirionStreamSummary {
@@ -61,6 +69,8 @@ function readCost(data: unknown, costKey: string): TirionCost | null {
     estimatedUsdMicros:
       typeof micros === "number" && Number.isFinite(micros) && micros >= 0 ? micros : null,
     scope: typeof scope === "string" ? scope : null,
+    inputTokens: count(cost.input_tokens),
+    outputTokens: count(cost.output_tokens),
   };
 }
 
@@ -276,8 +286,7 @@ export function parseTirionResultJson(text: string): ParseResult<TirionResultJso
       outcomeStatus: status,
       exitCode,
       finalText: typeof value.final_text === "string" ? value.final_text : null,
-      cost:
-        cost === null ? null : { estimatedUsdMicros: cost.estimatedUsdMicros, scope: "session" },
+      cost: cost === null ? null : { ...cost, scope: "session" },
       error: typeof value.error === "string" ? value.error : null,
     },
   };
