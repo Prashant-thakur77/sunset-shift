@@ -394,14 +394,15 @@ describe("runModule with overrides", () => {
     const b = await runModule(moduleInput("o/a", "m2", everything), first.deps);
     expect(a).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
     expect(b).toMatchObject({ state: "parked", awaiting: "approval" });
-    expect(first.calls).not.toContain("gatekeep");
+    // The checks ran before the request; the fake Gatekeeper held the merge.
+    expect(first.calls.filter((c) => c === "gatekeep")).toHaveLength(2);
     expect(first.events.some((e) => e.kind === "overrides_applied")).toBe(true);
 
     // A restart before the outcome was stored runs the module again: still one request each.
     const restarted = fakeDeps({ approvals });
     await runModule(moduleInput("o/a", "m1", everything), restarted.deps);
     expect(await listApprovals(store(), {})).toHaveLength(2);
-    expect(restarted.calls).not.toContain("gatekeep");
+    expect(restarted.calls.filter((c) => c === "gatekeep")).toHaveLength(1);
 
     // The next night: undecided stays parked, with no agent call.
     const waiting = fakeDeps({ approvals });

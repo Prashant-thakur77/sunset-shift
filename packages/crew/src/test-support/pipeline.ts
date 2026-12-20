@@ -143,9 +143,14 @@ export function fakeDeps(overrides: Partial<PipelineDeps> = {}): {
       calls.push("migrate");
       return migrated();
     },
-    gatekeep: async () => {
+    gatekeep: async (input) => {
       calls.push("gatekeep");
-      return mergedReport();
+      const report = mergedReport();
+      // Like the real Gatekeeper: a hold, or a head nobody approved, ends in `ready`.
+      const held =
+        input.holdForApproval === true ||
+        (input.approvedHeads !== undefined && !input.approvedHeads.includes(report.headSha));
+      return held ? { ...report, state: "ready" } : report;
     },
     ...overrides,
   };

@@ -19,7 +19,10 @@ stop it, what to look at in the morning and what to do when something goes wrong
 
 The night window, the module limits and the autonomy rule are in `config/nightly.json`. By default
 the window is 22:00 to 05:00 UTC, with at most 20 modules a night, 3 attempts per module and one
-module at a time. The first merge into each repository waits for a person.
+module at a time. The first merge into each repository waits for a person. The crew opens the pull request and runs
+every check first; the person then gets a link to the pull request with its SonarQube and Gitar
+results. If the pull request's head moves after the approval, that approval does not cover it and a
+new one is asked for.
 
 `paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
 the night window toward the soft stop. A new module starts only while spent plus reserved is below
