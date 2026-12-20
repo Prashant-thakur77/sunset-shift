@@ -62,6 +62,11 @@ describe("annotationDepth", () => {
     expect(c).toEqual({ depth: 2, overLine: 4 });
   });
 
+  it("counts the newline after a backslash at the end of a line", () => {
+    const r = annotationDepth('class X {\nString s = "abc\\\n\n@A(\n@B(\n@C(\n@D(\n@E(1)))))\n}');
+    expect(r).toEqual({ depth: 5, overLine: 8 });
+  });
+
   it("handles unterminated constructs", () => {
     expect(depthOf("@A(@B(")).toBe(2);
     expect(depthOf("/* @A(")).toBe(0);
