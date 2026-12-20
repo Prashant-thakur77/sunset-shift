@@ -325,6 +325,10 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   "clerk.chat_report_failed": (event) =>
     say("clerk", event, `report not posted to chat: ${reasonOf(event.data) ?? "?"}`),
+  "report.issue_posted": (event) =>
+    say("clerk", event, `report posted as an issue: ${str(event.data, "url") ?? "?"}`),
+  "report.issue_failed": (event) =>
+    say("clerk", event, `report not posted as an issue: ${reasonOf(event.data) ?? "?"}`),
   chat_approval_posted: (event) => say("controller", event, "approval request posted to chat"),
   chat_approval_failed: (event) =>
     say("controller", event, `approval request not posted to chat: ${reasonOf(event.data) ?? "?"}`),

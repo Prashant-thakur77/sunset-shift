@@ -36,6 +36,7 @@ export async function fixtureOutputs(): Promise<FixtureOutputs> {
 /** The golden files and what each holds. */
 export const GOLDEN_FILES = {
   "report.txt": (o: FixtureOutputs) => o.rendered.text,
+  "report.md": (o: FixtureOutputs) => o.rendered.markdown,
   "report.chat.txt": (o: FixtureOutputs) => o.rendered.chat,
   "night-shift.log": (o: FixtureOutputs) => o.plainLog,
 } as const;
