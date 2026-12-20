@@ -34,7 +34,12 @@ import {
   type CharacterizerContext,
   characterize,
 } from "./agents/characterizer.js";
-import { type CodemodContext, type CodemodResult, codemod } from "./agents/codemod.js";
+import {
+  type CodemodContext,
+  type CodemodResult,
+  codemod,
+  EMPTY_PATCH_HASH,
+} from "./agents/codemod.js";
 import {
   type GatekeeperDeps,
   type GatekeeperInput,
@@ -491,6 +496,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     extra: Partial<ModuleOutcome> & { keepNight?: boolean } = {},
   ): ModuleOutcome => finish("parked", reason, extra);
 
+  /** The codemod or the Migrator changed nothing: the module needed no change. */
+  const unchanged = (): ModuleOutcome => {
+    emit("module_unchanged", { reason: "the patch is empty" });
+    return finish("skipped", "unchanged: the patch is empty", { carryOver: false });
+  };
+
   const parkForBudget = (reason: string): ModuleOutcome =>
     park(reason, { awaiting: "budget", carryOver: true });
 
@@ -561,6 +572,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (hold: GateHold = {}): Promise<Gated> => {
+    // An empty patch needs no pull request: nothing goes to the Gatekeeper and GitHub sees no write.
+    if (patchHash === EMPTY_PATCH_HASH) return unchanged();
     for (let loop = 0; loop < maxLoops; loop++) {
       pass = loop;
       step("started", { step: "gatekeep", loop });
@@ -573,6 +586,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           branch: input.branch,
           base: input.base,
           title: `Migrate ${input.module} with ${input.pack.name}`,
+          pack: input.pack.name,
           body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
           ...(input.pack.challengeMode === undefined
             ? {}
@@ -914,6 +928,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       return park(`environment: codemod still failing after ${environmentRetries} retries`);
     }
     residue = result.residue;
+    const codemodEnds = result.state === "codemod-only" || result.state === "awaiting_approval";
+    // The hash of no changed file: the codemod's patch is empty, so there is nothing to approve.
+    if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();
     switch (result.state) {
       case "parked":
         return park(result.reason);

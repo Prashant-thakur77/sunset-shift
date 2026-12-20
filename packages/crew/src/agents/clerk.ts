@@ -66,24 +66,24 @@ export interface ClerkResult {
 }
 
 /** Writes `contents` to `path` through a temporary file in the same directory and a rename. */
-function writeAtomic(path: string, contents: string): void {
+export function writeAtomic(path: string, contents: string): void {
   const temporary = `${path}.${process.pid}.tmp`;
   writeFileSync(temporary, contents);
   renameSync(temporary, path);
 }
 
 /** The first rendered report of an epoch, kept so a restart reuses it. */
-interface SavedReport {
+export interface SavedReport {
   rendered: RenderedReport;
   facts: NightFacts;
   summary: SummaryChoice;
   evals: readonly EvalResult[];
 }
 
-const SAVED_FILE = "report.saved.json";
+export const SAVED_FILE = "report.saved.json";
 
 /** Reads the saved report; a missing or damaged file means there is none. */
-function readSaved(path: string): SavedReport | undefined {
+export function readSaved(path: string): SavedReport | undefined {
   let value: unknown;
   try {
     value = JSON.parse(readFileSync(path, "utf8"));

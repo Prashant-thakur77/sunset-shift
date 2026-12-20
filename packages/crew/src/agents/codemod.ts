@@ -35,14 +35,13 @@ import {
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
-  MAVEN_LOCAL_DIR,
   redact,
-  SCRATCH_DIR,
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import { SKIP_DIRS } from "./skip-dirs.js";
 
 export interface CompileError {
   file: string;
@@ -161,7 +160,7 @@ export const MAX_TEXT = 500;
 /** Each residue list is cut to this many entries. */
 export const MAX_ITEMS = 50;
 
-const SKIP_DIRS = new Set([".git", "node_modules", "target", MAVEN_LOCAL_DIR, SCRATCH_DIR]);
+export { SKIP_DIRS };
 
 const isTestPath = (path: string): boolean =>
   path.startsWith("src/test/") || path.includes("/src/test/");
@@ -196,6 +195,9 @@ export function diffSnapshots(before: Map<string, string>, after: Map<string, st
 export function patchHashOf(changed: readonly string[], after: Map<string, string>): string {
   return sha256(changed.map((p) => `${p}\t${after.get(p) ?? "deleted"}\n`).join(""));
 }
+
+/** The hash of a patch with no changed file: the SHA-256 of nothing. */
+export const EMPTY_PATCH_HASH = patchHashOf([], new Map());
 
 function shorten(text: string): string {
   const flat = text.trim();

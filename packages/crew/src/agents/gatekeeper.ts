@@ -5,6 +5,9 @@
  * checks again. Findings go back to the Migrator as refusal evidence. Each merge gets an Omega proof
  * receipt whose hash goes into `runs/<epoch>/receipts.jsonl` and into the pull request.
  */
+
+import { lstat, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   appendEvent,
   type ChallengeMode,
@@ -24,16 +27,32 @@ import {
   type GateEmit,
   type GateResult,
   type GitarSource,
+  type GitRunner,
   gitarGate,
+  type PatchFile,
   type PollOptions,
   type SonarGate,
   verifyPromotionLedger,
 } from "@sunset-shift/tools";
+import { isInSkippedDir } from "./skip-dirs.js";
 
 /** The Migrator's entry point (task 013), injected: findings go to it as refusal evidence. */
 export type Reattempt = (module: string, evidence: readonly Refusal[]) => Promise<void>;
 
 export interface GatekeeperGithub {
+  /** Pushes the module's patch as one commit on its branch, once (see `GithubClient.pushPatch`). */
+  pushPatch?(
+    ctx: CrewContext,
+    spec: {
+      key: string;
+      branch: string;
+      baseSha: string;
+      message: string;
+      marker: string;
+      files: readonly PatchFile[];
+      date?: string;
+    },
+  ): Promise<{ sha: string }>;
   openPullRequest(
     ctx: CrewContext,
     spec: {
@@ -76,6 +95,11 @@ export interface GatekeeperDeps {
   gates: GatesConfig;
   /** Puts the review templates on the fork's base branch; runs before the pull request is opened. */
   pushTemplates?: () => Promise<unknown>;
+  /**
+   * The module worktree: its uncommitted changes over `baseCommit` are the patch, pushed to the
+   * branch before the pull request is opened. `git` is a runner with its own timeout and buffer.
+   */
+  worktree?: { dir: string; baseCommit: string; git: GitRunner };
   /** A gate left out is `not_run`; a required one then stops the merge. */
   sonar?: GateFn;
   gitar?: GateFn;
@@ -104,6 +128,8 @@ export interface GatekeeperInput {
   base: string;
   title: string;
   body: string;
+  /** The recipe pack's name, for the commit message `Migrate <module> with <pack>`. */
+  pack?: string;
   /**
    * The challenge mode known before the pull request exists: the pack's `challengeMode` and the
    * Challenger verdict the Migrator or codemod already produced. `test-migration` puts the marker
@@ -247,6 +273,7 @@ async function run(
     await deps.pushTemplates();
     emit("templates_pushed");
   }
+  if (deps.worktree !== undefined) await pushPatch(deps, input, deps.worktree, emit);
   const marker = prMarker(input);
   const pr = await deps.github.openPullRequest(ctx, {
     key: effectKey({ ...pick(input), action: "open_pull_request" }),
@@ -472,6 +499,84 @@ async function run(
   }
   emit("parked", { reason: "head_kept_moving" });
   return report({ state: "parked", reason: "head_kept_moving" });
+}
+
+/** Splits NUL-separated git output; the last field is empty. */
+const fields = (text: string): string[] => text.split("\0").filter((f) => f !== "");
+
+/**
+ * The patch of a worktree: tracked files changed over `baseCommit` (`git diff --name-status`) and
+ * untracked files that are not ignored, with their bytes and executable bit. Paths below a
+ * `SKIP_DIRS` directory are left out, by the rule `snapshotTree` hashes the patch with. Git runs with argument
+ * arrays through `git`, whose timeout and buffer are the runner's own.
+ */
+export async function readWorktreePatch(
+  git: GitRunner,
+  dir: string,
+  baseCommit: string,
+): Promise<PatchFile[]> {
+  const diff = await git({
+    args: ["diff", "--name-status", "--no-renames", "-z", baseCommit, "--"],
+    cwd: dir,
+  });
+  const untracked = await git({
+    args: ["ls-files", "--others", "--exclude-standard", "-z"],
+    cwd: dir,
+  });
+  const changes = new Map<string, boolean>();
+  const parts = fields(diff.stdout);
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    changes.set(parts[i + 1] ?? "", parts[i] === "D");
+  }
+  for (const path of fields(untracked.stdout)) changes.set(path, false);
+  // Build output and the crew's scratch dirs stay out, as in the codemod's patch hash.
+  const paths = [...changes.keys()]
+    .filter((path) => !isInSkippedDir(path))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const files: PatchFile[] = [];
+  for (const path of paths) {
+    if (changes.get(path) === true) {
+      files.push({ path, deleted: true });
+      continue;
+    }
+    const full = join(dir, path);
+    const stat = await lstat(full);
+    if (stat.isSymbolicLink()) {
+      files.push({ path, content: new Uint8Array(), executable: false, symlink: true });
+      continue;
+    }
+    files.push({ path, content: await readFile(full), executable: (stat.mode & 0o111) !== 0 });
+  }
+  return files;
+}
+
+async function pushPatch(
+  deps: GatekeeperDeps,
+  input: GatekeeperInput,
+  worktree: NonNullable<GatekeeperDeps["worktree"]>,
+  emit: (kind: string, data?: JsonObject) => void,
+): Promise<void> {
+  const push = deps.github.pushPatch?.bind(deps.github);
+  if (push === undefined) throw new Error("the GitHub client cannot push a patch");
+  const files = await readWorktreePatch(worktree.git, worktree.dir, worktree.baseCommit);
+  if (files.length === 0) {
+    emit("patch_empty", { baseCommit: worktree.baseCommit });
+    throw new Error(`the worktree of ${input.module} holds no change over ${worktree.baseCommit}`);
+  }
+  const key = effectKey({ ...pick(input), action: "push_patch" });
+  const pushed = await push(deps.ctx, {
+    key,
+    branch: input.branch,
+    baseSha: worktree.baseCommit,
+    message: input.pack === undefined ? input.title : `Migrate ${input.module} with ${input.pack}`,
+    marker: `sunset-shift:patch:${key}`,
+    files,
+  });
+  emit("patch_pushed", {
+    branch: input.branch,
+    sha: pushed.sha,
+    files: files.map((f) => f.path),
+  });
 }
 
 async function refuse(

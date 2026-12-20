@@ -22,7 +22,8 @@
     "admit": "tsx scripts/admit.ts",
     "sunset": "tsx packages/crew/src/cli.ts",
     "replay-compare": "tsx scripts/replay-compare.ts",
-    "night:stats": "tsx scripts/night-stats.ts"
+    "night:stats": "tsx scripts/night-stats.ts",
+    "evidence": "tsx scripts/evidence.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

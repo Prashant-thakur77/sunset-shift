@@ -3,6 +3,7 @@ import { appendEvent, type CrewEvent, type Refusal, resolveApproval } from "@sun
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { collectFacts } from "@sunset-shift/report";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
 import type { TriageContext } from "./agents/triage.js";
 import { type ModuleOutcome, runModule, storeApprovals } from "./pipeline.js";
 import {
@@ -93,6 +94,32 @@ describe("runModule: codemod", () => {
       codemod: async () => codemodResult({ state: "awaiting_approval" }),
     });
     expect((await runModule(moduleInput("o/a", "m"), none.deps)).state).toBe("parked");
+  });
+
+  it("ends an empty patch as unchanged without the Gatekeeper", async () => {
+    for (const state of ["codemod-only", "awaiting_approval"] as const) {
+      const { deps, calls, events } = fakeDeps({
+        codemod: async () => codemodResult({ state, patchHash: EMPTY_PATCH_HASH }),
+      });
+      const outcome = await runModule(moduleInput("o/a", "m"), deps);
+      expect(outcome).toMatchObject({
+        state: "skipped",
+        reason: "unchanged: the patch is empty",
+        carryOver: false,
+      });
+      expect(calls).toEqual(["characterize"]);
+      expect(events.find((e) => e.kind === "module_unchanged")?.data).toEqual({
+        reason: "the patch is empty",
+      });
+    }
+    const migratedEmpty = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ patchHash: EMPTY_PATCH_HASH }),
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), migratedEmpty.deps);
+    expect(outcome.state).toBe("skipped");
+    expect(migratedEmpty.calls).toEqual(["characterize"]);
+    expect(kinds(migratedEmpty.events)).toContain("module_unchanged");
   });
 
   it("reruns the codemod on retry with its environment count, then parks when it never ends", async () => {

@@ -159,6 +159,46 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("formats an unchanged module, a pushed patch and an empty one", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core" };
+    expect(
+      text(ev("module_unchanged", { reason: "the patch is empty" }, { ...at, agent: "pipeline" })),
+    ).toEqual(["acme/shop core: no change needed, the patch is empty"]);
+    expect(text(ev("module_unchanged", undefined, at))).toEqual([
+      "acme/shop core: no change needed, the patch is empty",
+    ]);
+    expect(
+      text(
+        ev(
+          "gatekeeper.patch_pushed",
+          { branch: "sunset/core", sha: "abc", files: ["pom.xml", "a.txt"] },
+          { ...at, agent: "gatekeeper" },
+        ),
+      ),
+    ).toEqual(["acme/shop core: pushed 2 files to sunset/core"]);
+    expect(text(ev("gatekeeper.patch_pushed", undefined, at))).toEqual([
+      "acme/shop core: pushed the patch to the branch",
+    ]);
+    expect(text(ev("gatekeeper.patch_empty", { baseCommit: "c0" }, at))).toEqual([
+      "acme/shop core: nothing to push, the worktree holds no change over c0",
+    ]);
+    expect(text(ev("gatekeeper.patch_empty", undefined, at))).toEqual([
+      "acme/shop core: nothing to push, the worktree holds no change",
+    ]);
+  });
+
+  it("says the issue is posted when the report files fail, with and without the error", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const c = { agent: "clerk" } as const;
+    expect(text(ev("clerk.report_write_failed", { error: "disk full" }, c))).toEqual([
+      "the issue is posted, but writing the report files failed: disk full",
+    ]);
+    expect(text(ev("clerk.report_write_failed", undefined, c))).toEqual([
+      "the issue is posted, but writing the report files failed: ?",
+    ]);
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {

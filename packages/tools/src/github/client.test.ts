@@ -64,6 +64,8 @@ describe("GithubClient", () => {
     const fake = new FakeGithub();
     const ctx = context();
     await client(fake).createBranch(ctx, { key: "b", branch: "mig", sha: "c0" });
+    // GitHub opens no pull request without a commit over base: the branch gets one first.
+    fake.push("mig", "c9");
     let kill = true;
     fake.killAfter = () => kill;
     const spec = { key: "pr", branch: "mig", base: "main", title: "T", body: "B", marker: "m:1" };
@@ -112,6 +114,121 @@ describe("GithubClient", () => {
         marker: "x",
       }),
     ).rejects.toThrow("does not exist");
+  });
+});
+
+describe("FakeGithub pull requests", () => {
+  const spec = { key: "pr", branch: "mig", base: "main", title: "T", body: "B", marker: "m" };
+
+  it("answers 422 for a head branch that does not exist", async () => {
+    const fake = new FakeGithub();
+    await expect(client(fake).openPullRequest(context(), spec)).rejects.toThrow(
+      "GitHub POST /repos/fork/repo/pulls answered HTTP 422",
+    );
+    expect(fake.pulls).toEqual([]);
+  });
+
+  it("answers 422 when head and base are the same commit", async () => {
+    const fake = new FakeGithub();
+    fake.branches.mig = "c0";
+    await expect(client(fake).openPullRequest(context(), spec)).rejects.toThrow("HTTP 422");
+    expect(fake.pulls).toEqual([]);
+  });
+});
+
+describe("GithubClient.pushPatch", () => {
+  const text = (s: string) => new TextEncoder().encode(s);
+  const seed = (): FakeGithub => {
+    const fake = new FakeGithub();
+    fake.trees.t0 = { "pom.xml": "<old/>", "gone.txt": "bye", "keep.txt": "same" };
+    return fake;
+  };
+  const spec = {
+    key: "push",
+    branch: "sunset/core",
+    baseSha: "c0",
+    message: "Migrate core with java17",
+    marker: "sunset-shift:patch:abc",
+    files: [
+      { path: "pom.xml", content: text("<new/>"), executable: false },
+      { path: "run.sh", content: text("#!/bin/sh\n"), executable: true },
+      { path: "gone.txt", deleted: true as const },
+    ],
+  };
+
+  it("creates the branch and commits added, modified and deleted files with their modes", async () => {
+    const fake = seed();
+    const { sha } = await client(fake).pushPatch(context(), spec);
+    expect(fake.branches["sunset/core"]).toBe(sha);
+    const commit = fake.commits[sha];
+    expect(commit?.parents).toEqual(["c0"]);
+    expect(commit?.message).toBe("Migrate core with java17\n\nsunset-shift:patch:abc");
+    expect(fake.trees[commit?.tree ?? ""]).toEqual({
+      "pom.xml": "<new/>",
+      "keep.txt": "same",
+      "run.sh": "#!/bin/sh\n",
+    });
+    expect(fake.modes[commit?.tree ?? ""]).toMatchObject({
+      "pom.xml": "100644",
+      "run.sh": "100755",
+    });
+    expect(fake.writes).toEqual(["create_branch", "create_commit", "update_ref"]);
+    // No fixed author or committer: GitHub sets the token's account and the real time.
+    expect(commit).not.toHaveProperty("author");
+    // A pull request can now be opened from the branch.
+    const pr = await client(fake).openPullRequest(context(), {
+      key: "pr",
+      branch: "sunset/core",
+      base: "main",
+      title: "T",
+      body: "B",
+      marker: "m",
+    });
+    expect(pr.headSha).toBe(sha);
+  });
+
+  it("after a crash between the commit and the ref move, leaves one commit on the branch", async () => {
+    const fake = seed();
+    const ctx = context();
+    fake.killAfter = (op) => op === "create_commit";
+    await expect(client(fake).pushPatch(ctx, spec)).rejects.toThrow(KilledError);
+    expect(fake.branches["sunset/core"]).toBe("c0");
+    fake.killAfter = () => false;
+    const { sha } = await client(fake).pushPatch(ctx, spec);
+    // The first commit stays behind with no branch on it; the branch holds only the retry's commit.
+    expect(fake.writes.filter((w) => w === "create_commit")).toHaveLength(2);
+    expect(fake.branches["sunset/core"]).toBe(sha);
+    expect(fake.commits[sha]?.parents).toEqual(["c0"]);
+    expect(fake.commits[sha]?.message).toContain(spec.marker);
+    expect(fake.writes.filter((w) => w === "update_ref")).toHaveLength(1);
+    // Another night, with a fresh ledger, finds the commit by its marker and writes nothing.
+    const before = fake.writes.length;
+    expect(await client(fake).pushPatch(context(), spec)).toEqual({ sha });
+    expect(fake.writes).toHaveLength(before);
+  });
+
+  it("refuses a binary file, a symlink and an empty patch before any write", async () => {
+    const fake = seed();
+    const binary = {
+      path: "img/logo.png",
+      content: new Uint8Array([137, 80, 0, 1]),
+      executable: false,
+    };
+    await expect(client(fake).pushPatch(context(), { ...spec, files: [binary] })).rejects.toThrow(
+      "binary file, img/logo.png",
+    );
+    const invalid = { path: "bad.bin", content: new Uint8Array([0xff, 0xfe]), executable: false };
+    await expect(client(fake).pushPatch(context(), { ...spec, files: [invalid] })).rejects.toThrow(
+      "bad.bin",
+    );
+    const link = { path: "lib", content: text("target"), executable: false, symlink: true };
+    await expect(client(fake).pushPatch(context(), { ...spec, files: [link] })).rejects.toThrow(
+      "symlink, lib",
+    );
+    await expect(client(fake).pushPatch(context(), { ...spec, files: [] })).rejects.toThrow(
+      "empty",
+    );
+    expect(fake.writes).toEqual([]);
   });
 });
 

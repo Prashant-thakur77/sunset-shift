@@ -73,6 +73,45 @@ export class GithubError extends Error {
   }
 }
 
+/**
+ * One file of a module's patch, read from its worktree. A deleted file has no content; any other file
+ * carries its bytes and whether it is executable. A symlink is marked so `pushPatch` can refuse it.
+ */
+export type PatchFile =
+  | { path: string; deleted: true }
+  | { path: string; deleted?: false; content: Uint8Array; executable: boolean; symlink?: boolean };
+
+/**
+ * The tree entries of a patch. A symlink or a binary file throws an error naming the path: the git
+ * data API takes text content only, and a symlink would push a link target as a file.
+ */
+export function patchTreeEntries(
+  files: readonly PatchFile[],
+): Array<{ path: string; mode: string; type: "blob"; content?: string; sha?: null }> {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  return files.map((file) => {
+    if (file.deleted === true) return { path: file.path, mode: "100644", type: "blob", sha: null };
+    if (file.symlink === true) {
+      throw new Error(`the patch holds a symlink, ${file.path}, which cannot be pushed`);
+    }
+    let content: string | undefined;
+    if (!file.content.includes(0)) {
+      try {
+        content = decoder.decode(file.content);
+      } catch {
+        content = undefined;
+      }
+    }
+    if (content === undefined) {
+      throw new Error(`the patch holds a binary file, ${file.path}, which cannot be pushed`);
+    }
+    return { path: file.path, mode: file.executable ? "100755" : "100644", type: "blob", content };
+  });
+}
+
+/** One entry of a git/trees request: a blob with text content, or `sha: null` to delete the path. */
+type TreeEntry = { path: string; mode: string; type: "blob"; content?: string; sha?: null };
+
 type Json = Record<string, unknown>;
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_PAGES = 10;
@@ -412,33 +451,115 @@ export class GithubClient {
         const baseTree = str(obj(parentCommit.tree).sha);
         if (baseTree === undefined) throw new Error(`commit ${parent} has no tree`);
         const files = [...spec.files, { path: spec.markerFile, content: `${spec.marker}\n` }];
-        const tree = obj(
-          await this.request("POST", `/repos/${this.repo}/git/trees`, {
-            base_tree: baseTree,
-            tree: files.map((f) => ({
-              path: f.path,
-              mode: "100644",
-              type: "blob",
-              content: f.content,
-            })),
-          }),
+        return this.commitTree({
+          branch: spec.branch,
+          parent,
+          baseTree,
+          entries: files.map((f) => ({
+            path: f.path,
+            mode: "100644",
+            type: "blob",
+            content: f.content,
+          })),
+          message: spec.message,
+          marker: spec.marker,
+        });
+      },
+    });
+    return result;
+  }
+
+  /**
+   * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
+   * message body, then moves `branch` to it without force.
+   */
+  private async commitTree(spec: {
+    branch: string;
+    parent: string;
+    baseTree: string;
+    entries: TreeEntry[];
+    message: string;
+    marker: string;
+  }): Promise<{ sha: string }> {
+    const tree = obj(
+      await this.request("POST", `/repos/${this.repo}/git/trees`, {
+        base_tree: spec.baseTree,
+        tree: spec.entries,
+      }),
+    );
+    const commit = obj(
+      await this.request("POST", `/repos/${this.repo}/git/commits`, {
+        message: `${spec.message}\n\n${spec.marker}`,
+        tree: str(tree.sha),
+        parents: [spec.parent],
+      }),
+    );
+    const sha = str(commit.sha);
+    if (sha === undefined) throw new Error("GitHub git/commits answer has no sha");
+    // Not forced: a branch that moved meanwhile refuses, and the next run reconciles.
+    await this.request(
+      "PATCH",
+      `/repos/${this.repo}/git/refs/heads/${encodeURIComponent(spec.branch)}`,
+      { sha, force: false },
+    );
+    return { sha };
+  }
+
+  /**
+   * Pushes a module's patch as one commit on `branch`, once. The branch is created at `baseSha` with
+   * `createBranch`; the commit holds the patch on top of the base tree, with `marker` in the message
+   * body and no marker file, so the pull request diff is only the migration. `reconcile` reads the
+   * branch head: a head commit whose message holds `marker` is the finished write; a branch still at
+   * `baseSha` is not. The commit carries no author or committer, so GitHub sets the token's account and the
+   * real time. A crash after the commit and before the ref move leaves a commit no branch points at;
+   * the retry makes a new one and moves the ref without force, so the branch gets exactly one.
+   */
+  async pushPatch(
+    ctx: CrewContext,
+    spec: {
+      key: string;
+      branch: string;
+      baseSha: string;
+      message: string;
+      marker: string;
+      files: readonly PatchFile[];
+    },
+  ): Promise<{ sha: string }> {
+    if (spec.files.length === 0) throw new Error(`the patch for ${spec.branch} is empty`);
+    // Checked before any write: a binary file or a symlink never leaves a half-made branch.
+    const entries = patchTreeEntries(spec.files);
+    await this.createBranch(ctx, {
+      key: `${spec.key}:branch`,
+      branch: spec.branch,
+      sha: spec.baseSha,
+    });
+    const { result } = await effect(ctx, {
+      key: spec.key,
+      action: "push_patch",
+      ...this.window(),
+      reconcile: async () => {
+        const head = await this.branchSha(spec.branch);
+        if (head === undefined) return undefined;
+        const commit = obj(await this.request("GET", `/repos/${this.repo}/git/commits/${head}`));
+        return str(commit.message)?.includes(spec.marker) === true ? { sha: head } : undefined;
+      },
+      act: async () => {
+        const parent = await this.branchSha(spec.branch);
+        if (parent === undefined) throw new Error(`branch ${spec.branch} does not exist`);
+        const baseCommit = obj(
+          await this.request("GET", `/repos/${this.repo}/git/commits/${spec.baseSha}`),
         );
-        const commit = obj(
-          await this.request("POST", `/repos/${this.repo}/git/commits`, {
-            message: `${spec.message}\n\n${spec.marker}`,
-            tree: str(tree.sha),
-            parents: [parent],
-          }),
-        );
-        const sha = str(commit.sha);
-        if (sha === undefined) throw new Error("GitHub git/commits answer has no sha");
-        // Not forced: a branch that moved meanwhile refuses, and the next run reconciles.
-        await this.request(
-          "PATCH",
-          `/repos/${this.repo}/git/refs/heads/${encodeURIComponent(spec.branch)}`,
-          { sha, force: false },
-        );
-        return { sha };
+        const baseTree = str(obj(baseCommit.tree).sha);
+        if (baseTree === undefined) throw new Error(`commit ${spec.baseSha} has no tree`);
+        // The tree is the base tree plus the patch, whatever an older attempt left on the branch.
+        return this.commitTree({
+          branch: spec.branch,
+          parent,
+          baseTree,
+          entries,
+          message: spec.message,
+          marker: spec.marker,
+        });
       },
     });
     return result;
