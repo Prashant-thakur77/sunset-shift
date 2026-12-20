@@ -344,6 +344,7 @@ export const QUIET_KINDS: readonly string[] = [
   "applied",
   "approval_checked",
   "approval_head_moved",
+  "approval_head_pending",
   "approval_requested",
   "attempt_failed",
   "attempt_patch",

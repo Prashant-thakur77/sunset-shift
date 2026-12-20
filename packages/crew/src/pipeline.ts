@@ -744,6 +744,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           carryOver: false,
         });
       }
+      if (state === "pending") {
+        emit("approval_head_pending", { pullRequest: prNumber, head: headSha, key });
+        return park("approval: approval for this head is still pending", {
+          awaiting: "approval",
+          carryOver: true,
+          verdict,
+          keepNight: true,
+        });
+      }
       emit("approval_head_moved", {
         pullRequest: prNumber,
         approvedHeads: heads.join(","),
@@ -752,7 +761,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       const why = `merge needs a person (head moved after approval): review https://github.com/${input.repo}/pull/${prNumber}`;
       return parkForApproval(why, verdict, { prNumber, headSha, key });
     }
-    return park("approval: head kept moving");
+    return park("approval: head kept moving", {
+      awaiting: "approval",
+      carryOver: true,
+      verdict,
+      keepNight: true,
+    });
   };
 
   /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */

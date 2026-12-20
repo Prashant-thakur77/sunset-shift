@@ -479,6 +479,57 @@ describe("runModule: approval", () => {
     expect(next.state).toBe("merged");
   });
 
+  it("does not ask again while the approval for the moved head is pending", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const movedGate = async (input: { approvedHeads?: readonly string[] | undefined }) => {
+      const report = { ...mergedReport(), headSha: "sha2" };
+      return input.approvedHeads?.includes("sha2") === true
+        ? report
+        : { ...report, state: "ready" as const };
+    };
+    await runModule(
+      moduleInput("o/a", "m", { carried: parked }),
+      fakeDeps({ ...needsApproval, approvals, gatekeep: movedGate }).deps,
+    );
+    const second = fakeDeps({ ...needsApproval, approvals, gatekeep: movedGate });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried: parked }), second.deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
+    expect(kinds(second.events)).toContain("approval_head_pending");
+    expect(kinds(second.events)).not.toContain("approval_head_moved");
+    expect(kinds(second.events)).not.toContain("approval_requested");
+    const { listApprovals } = await import("@sunset-shift/core");
+    expect(await listApprovals(store, { status: "pending" })).toHaveLength(1);
+  });
+
+  it("parks awaiting approval and carried over when the head moves on every round", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    let n = 0;
+    const chasing = fakeDeps({
+      ...needsApproval,
+      approvals: {
+        ...approvals,
+        state: async () => "approved" as const,
+      },
+      gatekeep: async () => {
+        n += 1;
+        return { ...mergedReport(), headSha: `s${n}`, state: "ready" as const };
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried: parked }), chasing.deps);
+    expect(outcome).toMatchObject({ state: "parked", awaiting: "approval", carryOver: true });
+    expect(outcome.reason).toMatch(/head kept moving/);
+  });
+
   it("keeps a filed request and emits an event when the notifier throws", async () => {
     const dir = home();
     const store = join(dir, "approvals", "permissions.json");
