@@ -34,6 +34,12 @@ the crew holds work back it keeps polling, emits `budget_paced` once per hold (a
 when work starts again), and the night still ends at no work or the window end. The morning report
 says how long pacing held the night.
 
+`roleModel` (string, a Claude model id; absent means no model; `claude-haiku-5-5` in `config/nightly.json`)
+lets the Clerk rephrase the report's summary line and Triage choose an action when no rule matches. It
+needs `MODEL_PROVIDER=anthropic` and `MODEL_API_KEY`; with any other provider the crew runs without a
+model and emits `role_model_unavailable`. Every call is charged to the night's ledger, is capped at 300
+output tokens and falls back (the template line, `park`) when it is refused, fails or times out.
+
 ## Starting it every evening
 
 `scripts/supervise.sh <epoch>` runs the night and starts it again with the same epoch if it exits

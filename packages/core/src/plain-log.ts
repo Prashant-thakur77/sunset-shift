@@ -126,6 +126,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `another process holds the night (pid ${num(event.data, "pid") ?? "unknown"})`,
   }),
+  role_model_unavailable: (event) => ({
+    agent: "controller",
+    message: `no model for the Clerk and Triage: ${str(event.data, "reason") ?? "unknown reason"}`,
+  }),
+  role_model_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `a model call of the ${str(event.data, "role") ?? "role"} failed: ${str(event.data, "reason") ?? "no reason"}; the fallback is used`,
+    ),
   budget_paced: (event) => {
     const data = event.data;
     const spent = num(data, "spentUsd");
@@ -566,6 +576,8 @@ export const QUIET_KINDS: readonly string[] = [
   "resuming",
   "role_agent_started",
   "role_agent_failed",
+  "role_model_asked",
+  "role_model_answered",
   // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
   "controller.started",
   "plain_log_failed",
