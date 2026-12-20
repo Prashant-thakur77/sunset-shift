@@ -5,7 +5,18 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { GithubFetch } from "../github/client.js";
 
-const STATE_KEYS = ["branches", "trees", "commits", "pulls", "comments", "writes", "next"] as const;
+const STATE_KEYS = [
+  "branches",
+  "trees",
+  "modes",
+  "commits",
+  "pulls",
+  "comments",
+  "writes",
+  "next",
+] as const;
+
+const sameJson = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 export class KilledError extends Error {
   constructor(op: string) {
@@ -26,9 +37,12 @@ interface FakePull {
 export class FakeGithub {
   branches: Record<string, string> = { main: "c0" };
   trees: Record<string, Record<string, string>> = { t0: {} };
-  commits: Record<string, { tree: string; parents: string[]; message: string }> = {
-    c0: { tree: "t0", parents: [], message: "init" },
-  };
+  /** Mode of each path a tree entry set, per tree. */
+  modes: Record<string, Record<string, string>> = {};
+  commits: Record<string, { tree: string; parents: string[]; message: string; author?: unknown }> =
+    {
+      c0: { tree: "t0", parents: [], message: "init" },
+    };
   pulls: FakePull[] = [];
   comments: Record<string, Array<{ id: number; body: string; user: { login: string } }>> = {};
   writes: string[] = [];
@@ -96,9 +110,17 @@ export class FakeGithub {
     }
     if (kind === "pulls" && rest.length === 0 && m === "POST") {
       const ref = String(body.head);
+      const headSha = this.branches[ref];
+      // GitHub refuses a pull request from a branch it does not have, or with no commits over base.
+      if (headSha === undefined) {
+        return reply(422, { message: "Validation Failed", errors: [{ field: "head" }] });
+      }
+      if (headSha === this.branches[String(body.base)]) {
+        return reply(422, { message: `No commits between ${String(body.base)} and ${ref}` });
+      }
       const pr: FakePull = {
         number: this.next++,
-        head: { ref, sha: this.branches[ref] ?? "?" },
+        head: { ref, sha: headSha },
         base: { ref: String(body.base) },
         body: String(body.body),
         state: "open",
@@ -139,25 +161,42 @@ export class FakeGithub {
     }
     if (kind === "git" && rest[0] === "commits" && m === "GET") {
       const c = this.commits[rest[1] ?? ""];
-      return c === undefined ? reply(404, {}) : reply(200, { sha: rest[1], tree: { sha: c.tree } });
+      return c === undefined
+        ? reply(404, {})
+        : reply(200, { sha: rest[1], tree: { sha: c.tree }, message: c.message });
     }
     if (kind === "git" && rest[0] === "trees") {
       const files = { ...(this.trees[String(body.base_tree)] ?? {}) };
-      for (const entry of body.tree as Array<{ path: string; content: string }>) {
-        files[entry.path] = entry.content;
+      const entries = body.tree as Array<{ path: string; content?: string; sha?: null }>;
+      for (const entry of entries) {
+        if (entry.sha === null) delete files[entry.path];
+        else files[entry.path] = entry.content ?? "";
       }
-      const sha = `t${this.next++}`;
+      // Content addressed like git: the same files are the same tree.
+      const same = Object.entries(this.trees).find(([, t]) => sameJson(t, files));
+      const sha = same?.[0] ?? `t${this.next++}`;
       this.trees[sha] = files;
+      this.modes[sha] = {
+        ...(this.modes[String(body.base_tree)] ?? {}),
+        ...Object.fromEntries(entries.map((e) => [e.path, String((e as { mode?: string }).mode)])),
+      };
       return reply(201, { sha });
     }
     if (kind === "git" && rest[0] === "commits" && m === "POST") {
-      const sha = `c${this.next++}`;
-      this.commits[sha] = {
+      const commit = {
         tree: String(body.tree),
         parents: body.parents as string[],
         message: String(body.message),
+        ...(body.author === undefined ? {} : { author: body.author }),
       };
-      return reply(201, { sha });
+      // Content addressed like git: a commit made again with the same author date is the same one.
+      const same =
+        body.author === undefined
+          ? undefined
+          : Object.entries(this.commits).find(([, c]) => sameJson(c, commit));
+      const sha = same?.[0] ?? `c${this.next++}`;
+      this.commits[sha] = commit;
+      return write("create_commit", { sha });
     }
     if (kind === "contents") {
       const ref = parsed.searchParams.get("ref") ?? "main";

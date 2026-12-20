@@ -260,6 +260,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   module_refused: refused,
   // The Migrator's own `module_parked` is repeated by the pipeline's `parked`; print it once.
   module_parked: (event) => (event.agent === "migrator" ? undefined : parked(event)),
+  module_unchanged: (event) =>
+    say(
+      "controller",
+      event,
+      `no change needed, ${str(event.data, "reason") ?? "the patch is empty"}`,
+    ),
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -270,6 +276,24 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   pull_request_opened: (event) => {
     const pr = str(event.data, "pullRequest") ?? str(event.data, "url");
     return say("gatekeeper", event, pr === undefined ? "pull request opened" : `opened ${pr}`);
+  },
+  patch_pushed: (event) => {
+    const files = event.data?.files;
+    const count = Array.isArray(files) ? files.length : undefined;
+    const branch = str(event.data, "branch") ?? "the branch";
+    return say(
+      "gatekeeper",
+      event,
+      `pushed ${count === undefined ? "the patch" : plural(count, "file")} to ${branch}`,
+    );
+  },
+  patch_empty: (event) => {
+    const base = str(event.data, "baseCommit");
+    return say(
+      "gatekeeper",
+      event,
+      `nothing to push, the worktree holds no change${base === undefined ? "" : ` over ${base}`}`,
+    );
   },
   check_not_run: (event) =>
     say(
