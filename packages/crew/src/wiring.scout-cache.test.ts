@@ -12,7 +12,7 @@ import {
   sunsetPath,
 } from "@sunset-shift/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadScout, saveScout, scoutFile } from "./scout-cache.js";
+import { loadScout, SAVED_SCOUT_VERSION, saveScout, scoutFile } from "./scout-cache.js";
 import { realReports, type WiringImpl } from "./wiring.js";
 
 let home: string;
@@ -265,7 +265,39 @@ describe("saveScout", () => {
     saveScout(env(), EPOCH, "o/a", saved);
     expect(loadScout(env(), EPOCH, "o/a")).toMatchObject({
       status: "ok",
-      saved: { sha: saved.sha },
+      saved: { sha: saved.sha, version: SAVED_SCOUT_VERSION },
     });
+  });
+
+  it.each([
+    [undefined, "the saved file has no format version"],
+    [2, "the saved file has format version 2, expected 1"],
+  ])("treats format version %s as invalid", (version, reason) => {
+    const file = scoutFile(env(), EPOCH, "o/a");
+    mkdirSync(join(home, "scout", EPOCH), { recursive: true });
+    writeFileSync(
+      file,
+      JSON.stringify({ ...saved, ...(version === undefined ? {} : { version }) }),
+    );
+    expect(loadScout(env(), EPOCH, "o/a")).toEqual({ status: "invalid", reason });
+  });
+
+  it("refuses a file over the limit without reading it", () => {
+    let reads = 0;
+    const result = loadScout(
+      env(),
+      EPOCH,
+      "o/a",
+      {
+        size: () => 11,
+        read: () => {
+          reads += 1;
+          return "";
+        },
+      },
+      10,
+    );
+    expect(result).toEqual({ status: "invalid", reason: "the saved file is too large" });
+    expect(reads).toBe(0);
   });
 });
