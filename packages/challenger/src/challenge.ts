@@ -77,6 +77,8 @@ function inventoryRefusals(manifest: Manifest, now: Inventory, explained: Set<st
     byFile.set(file, [...(byFile.get(file) ?? []), r]);
   };
   for (const e of now.errors) {
+    // A file left unparsed on purpose is still covered by the sha256 check below.
+    if (e.skipped) continue;
     add(e.file, {
       reason: "test_file_changed",
       evidence: `${e.file} is refused: ${e.message}`,
@@ -88,7 +90,7 @@ function inventoryRefusals(manifest: Manifest, now: Inventory, explained: Set<st
   for (const old of manifest.inventory.methods) {
     const current = newMethods.get(old.id);
     if (!current) {
-      if (now.errors.some((e) => e.file === old.file)) continue;
+      if (now.errors.some((e) => e.file === old.file && !e.skipped)) continue;
       explained.add(old.testId);
       add(old.file, {
         reason: "test_method_removed",
