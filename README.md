@@ -152,7 +152,10 @@ needs you first, the night in five lines, what merged and which checks it passed
 caught, what went wrong, progress against end of life, and what the night cost. When
 `reportIssueRepo` is set in `config/nightly.json`, the Markdown version is also opened as a GitHub
 issue with the label `morning-report`, without code hunks or local paths, so each night's report has
-a link.
+a link. The reports go to
+[sunset-shift-fleet/night-reports](https://github.com/sunset-shift-fleet/night-reports/issues?q=label%3Amorning-report),
+in the same organisation as the repositories the crew migrates, because the night's GitHub token
+belongs to that organisation.
 
 ## Measuring it
 
