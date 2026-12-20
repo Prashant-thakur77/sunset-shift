@@ -21,7 +21,8 @@
     "dashboard": "tsc -p packages/dashboard/tsconfig.public.json && tsx packages/dashboard/src/cli.ts --runs-dir runs",
     "admit": "tsx scripts/admit.ts",
     "sunset": "tsx packages/crew/src/cli.ts",
-    "replay-compare": "tsx scripts/replay-compare.ts"
+    "replay-compare": "tsx scripts/replay-compare.ts",
+    "night:stats": "tsx scripts/night-stats.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

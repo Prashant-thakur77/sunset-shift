@@ -1,0 +1,611 @@
+/**
+ * `pnpm night:stats --runs-dir <dir> --epoch <YYYY-MM-DD> [--json] [--write-sums] [--verify]`
+ *
+ * Facts about a stored night from its files alone: how long it ran unattended, how much of that time
+ * the crew was working, and, with `SHA256SUMS`, whether the files changed after the night.
+ *
+ * Without `--write-sums` or `--verify` it prints the stats of `<dir>/<epoch>/events.jsonl`. With
+ * `--write-sums` it writes `<dir>/<epoch>/SHA256SUMS`; with `--verify` it checks the folder against
+ * it. Both flags may be given: the sums are written, then verified.
+ *
+ * This is a read-only inspection of a finished night, not an agent step, so it emits no `CrewEvent`:
+ * writing one into the night folder would change the very files it reports on and checksums. Every
+ * failure is printed to stderr and ends in a non-zero exit code.
+ *
+ * Exit codes: 0 success, 1 verification failed, 2 usage error or no events file.
+ */
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { compareCodeUnits } from "../packages/core/src/compare.js";
+
+export const SUMS_FILE = "SHA256SUMS";
+export const EVENTS_FILE = "events.jsonl";
+
+const USAGE =
+  "usage: pnpm night:stats --runs-dir <dir> --epoch <YYYY-MM-DD> [--json] [--write-sums] [--verify]";
+
+/** The parts of a `CrewEvent` this script reads. */
+export interface StoredEvent {
+  ts: string;
+  at: number;
+  kind: string;
+  agent: string;
+  repo?: string;
+  module?: string;
+  data?: Record<string, unknown>;
+}
+
+/** Where the output goes; the tests pass their own. */
+export interface Io {
+  out: (line: string) => void;
+  err: (line: string) => void;
+}
+
+const consoleIo: Io = {
+  out: (line) => console.log(line),
+  err: (line) => console.error(line),
+};
+
+/**
+ * Module end kinds: the pipeline's `finish()` emits `module_${state}` for these states. The same end
+ * is also emitted by other agents (`controller`, `migrator`, `characterizer`), so ends are counted per
+ * module, keyed by repo + module: see `moduleOutcomes`.
+ */
+export const END_KINDS = [
+  "module_merged",
+  "module_parked",
+  "module_refused",
+  "module_skipped",
+] as const;
+
+/**
+ * Kind names as the crew writes them. Controller events carry the `controller.` prefix in full. The
+ * Gatekeeper emits `pull_request` (agent `gatekeeper`); there is no `gatekeeper.pull_request` kind,
+ * so both spellings are accepted. A refused pull request ends as `module_refused`; the Challenger's
+ * per-attempt `challenge_refused` is counted on its own line.
+ */
+const KIND = {
+  planned: "controller.planned",
+  ended: "controller.night_ended",
+  started: "controller.started",
+  moduleStarted: "module_started",
+  budget: "budget_checked",
+  restarted: "night_restarted",
+  challengeRefused: "challenge_refused",
+} as const;
+
+function isPullRequest(event: StoredEvent): boolean {
+  return (
+    event.kind === "gatekeeper.pull_request" ||
+    (event.kind === "pull_request" && event.agent === "gatekeeper")
+  );
+}
+
+/** A line that is not a JSON object with a string `kind` and a parseable `ts` is skipped. */
+export function parseEvents(text: string): { events: StoredEvent[]; skipped: number } {
+  const events: StoredEvent[] = [];
+  let skipped = 0;
+  for (const line of text.split("\n")) {
+    if (line.trim() === "") continue;
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      skipped += 1;
+      continue;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      skipped += 1;
+      continue;
+    }
+    const record = value as Record<string, unknown>;
+    const ts = record.ts;
+    const kind = record.kind;
+    const at = typeof ts === "string" ? Date.parse(ts) : Number.NaN;
+    if (typeof ts !== "string" || typeof kind !== "string" || Number.isNaN(at)) {
+      skipped += 1;
+      continue;
+    }
+    const event: StoredEvent = {
+      ts,
+      at,
+      kind,
+      agent: typeof record.agent === "string" ? record.agent : "",
+    };
+    if (typeof record.repo === "string") event.repo = record.repo;
+    if (typeof record.module === "string") event.module = record.module;
+    const data = record.data;
+    if (typeof data === "object" && data !== null && !Array.isArray(data))
+      event.data = data as Record<string, unknown>;
+    events.push(event);
+  }
+  return { events, skipped };
+}
+
+/** `7h 00m 05s`. */
+export function formatSpan(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+}
+
+export interface NightStats {
+  start: string;
+  end: string;
+  endNote?: string;
+  spanMs: number;
+  span: string;
+  longestUnattended: { ms: number; text: string; from: string; to: string };
+  restartTimes: string[];
+  largestGap: { ms: number; text: string; from: string; to: string };
+  activeMinutes: number;
+  activeShare: number;
+  modules: {
+    started: number;
+    /** Outcomes of the started modules; they add up to `started`. */
+    outcomes: Record<Outcome, number>;
+    parkedReasons: { reason: string; count: number }[];
+    /** Modules parked by the controller that never had `module_started`. */
+    parkedBeforeStarting: number;
+    parkedBeforeStartingReasons: { reason: string; count: number }[];
+    /** Modules with an end event but neither `module_started` nor a controller park. */
+    endedWithoutStart: number;
+  };
+  pullRequests: { opened: number; merged: number; refused: number };
+  challengeRefusals: number;
+  spendUsd: number | null;
+  restarts: number;
+  skippedLines: number;
+}
+
+function isEnd(kind: string): kind is (typeof END_KINDS)[number] {
+  return (END_KINDS as readonly string[]).includes(kind);
+}
+
+export const OUTCOMES = ["merged", "parked", "refused", "skipped", "unfinished"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+
+interface ModuleTrack {
+  startAt?: number;
+  ends: StoredEvent[];
+}
+
+function reasonOf(event: StoredEvent): string {
+  const raw = event.data?.reason;
+  return (typeof raw === "string" && raw !== "" ? raw : "no reason recorded").slice(0, 80);
+}
+
+function grouped(reasons: readonly string[]): { reason: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const reason of reasons) counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  return [...counts.entries()]
+    .map(([reason, count]) => ({ reason, count }))
+    .toSorted((a, b) => b.count - a.count || compareCodeUnits(a.reason, b.reason));
+}
+
+/** The end of a started module: its last end from the pipeline, else its last end from any agent. */
+function finalEnd(ends: readonly StoredEvent[]): StoredEvent | undefined {
+  return ends.findLast((e) => e.agent === "pipeline") ?? ends.at(-1);
+}
+
+interface ModuleOutcomes {
+  started: number;
+  outcomes: Record<Outcome, number>;
+  parkedReasons: string[];
+  beforeStartReasons: string[];
+  endedWithoutStart: number;
+  intervals: [number, number][];
+}
+
+/** Counts each module once, keyed by repo + module; lanes run from first start to the final end. */
+function moduleOutcomes(events: readonly StoredEvent[], endAt: number): ModuleOutcomes {
+  const tracks = new Map<string, ModuleTrack>();
+  for (const event of events) {
+    const isStart = event.kind === KIND.moduleStarted;
+    if (!isStart && !isEnd(event.kind)) continue;
+    const key = `${event.repo ?? ""}\u0000${event.module ?? ""}`;
+    let track = tracks.get(key);
+    if (track === undefined) {
+      track = { ends: [] };
+      tracks.set(key, track);
+    }
+    if (isStart) track.startAt ??= event.at;
+    else track.ends.push(event);
+  }
+  const result: ModuleOutcomes = {
+    started: 0,
+    outcomes: { merged: 0, parked: 0, refused: 0, skipped: 0, unfinished: 0 },
+    parkedReasons: [],
+    beforeStartReasons: [],
+    endedWithoutStart: 0,
+    intervals: [],
+  };
+  for (const track of tracks.values()) {
+    if (track.startAt === undefined) {
+      const park = track.ends.findLast(
+        (e) => e.agent === "controller" && e.kind === "module_parked",
+      );
+      if (park === undefined) result.endedWithoutStart += 1;
+      else result.beforeStartReasons.push(reasonOf(park));
+      continue;
+    }
+    result.started += 1;
+    const end = finalEnd(track.ends);
+    if (end === undefined) {
+      result.outcomes.unfinished += 1;
+      result.intervals.push([track.startAt, endAt]);
+      continue;
+    }
+    const outcome = end.kind.slice("module_".length) as Outcome;
+    result.outcomes[outcome] += 1;
+    if (outcome === "parked") result.parkedReasons.push(reasonOf(end));
+    result.intervals.push([track.startAt, end.at]);
+  }
+  return result;
+}
+
+/** Restarts: `controller.started` after the start of the night by a process not seen before. */
+function restartsOf(events: readonly StoredEvent[], startAt: number, endAt: number): StoredEvent[] {
+  const seen = new Set<string>();
+  const out: StoredEvent[] = [];
+  for (const event of events) {
+    if (event.kind !== KIND.started) continue;
+    const pid = event.data?.pid;
+    const id = typeof pid === "number" || typeof pid === "string" ? String(pid) : undefined;
+    const fresh = id === undefined || !seen.has(id);
+    if (id !== undefined) seen.add(id);
+    if (fresh && event.at > startAt && event.at <= endAt) out.push(event);
+  }
+  return out;
+}
+
+/** The total length of the union of the intervals. */
+function unionMs(intervals: [number, number][]): number {
+  const sorted = intervals.filter(([a, b]) => b > a).toSorted((x, y) => x[0] - y[0]);
+  let total = 0;
+  let current: [number, number] | undefined;
+  for (const [a, b] of sorted) {
+    if (current === undefined || a > current[1]) {
+      if (current !== undefined) total += current[1] - current[0];
+      current = [a, b];
+    } else if (b > current[1]) {
+      current[1] = b;
+    }
+  }
+  if (current !== undefined) total += current[1] - current[0];
+  return total;
+}
+
+/** Stats of a night; `events` is not empty. */
+export function computeStats(events: readonly StoredEvent[], skippedLines = 0): NightStats {
+  const first = events[0];
+  const last = events.at(-1);
+  if (first === undefined || last === undefined) throw new Error("no events");
+  const startEvent = events.find((e) => e.kind === KIND.planned) ?? first;
+  const endedEvent = events.findLast((e) => e.kind === KIND.ended);
+  const endEvent = endedEvent ?? last;
+  const startAt = startEvent.at;
+  const endAt = Math.max(endEvent.at, startAt);
+
+  const restarts = restartsOf(events, startAt, endAt);
+  const cuts = [startAt, ...restarts.map((e) => e.at), endAt];
+  let longest = { ms: 0, from: startAt, to: startAt };
+  for (let i = 1; i < cuts.length; i += 1) {
+    const a = cuts[i - 1] ?? startAt;
+    const b = cuts[i] ?? endAt;
+    if (b - a > longest.ms) longest = { ms: b - a, from: a, to: b };
+  }
+
+  // Gaps only between events within start..end; earlier or later lines are not part of the night.
+  const inNight = events.filter((e) => e.at >= startAt && e.at <= endAt);
+  let gap = { ms: 0, from: startEvent.ts, to: startEvent.ts };
+  for (let i = 1; i < inNight.length; i += 1) {
+    const a = inNight[i - 1];
+    const b = inNight[i];
+    if (a === undefined || b === undefined) continue;
+    if (b.at - a.at > gap.ms) gap = { ms: b.at - a.at, from: a.ts, to: b.ts };
+  }
+
+  const modules = moduleOutcomes(events, endAt);
+  let opened = 0;
+  let challengeRefusals = 0;
+  let spend: number | null = null;
+  let nightRestarts = 0;
+  for (const event of events) {
+    if (isPullRequest(event)) {
+      opened += 1;
+    } else if (event.kind === KIND.challengeRefused) {
+      challengeRefusals += 1;
+    } else if (event.kind === KIND.budget) {
+      const spent = event.data?.spentUsd;
+      if (typeof spent === "number" && Number.isFinite(spent)) spend = spent;
+    } else if (event.kind === KIND.restarted) {
+      nightRestarts += 1;
+    }
+  }
+  const clipped = modules.intervals.map(([a, b]): [number, number] => [
+    Math.max(a, startAt),
+    Math.min(b, endAt),
+  ]);
+  const activeMs = unionMs(clipped);
+  const spanMs = endAt - startAt;
+
+  const stats: NightStats = {
+    start: startEvent.ts,
+    end: endEvent.ts,
+    spanMs,
+    span: formatSpan(spanMs),
+    longestUnattended: {
+      ms: longest.ms,
+      text: formatSpan(longest.ms),
+      from: new Date(longest.from).toISOString(),
+      to: new Date(longest.to).toISOString(),
+    },
+    restartTimes: restarts.map((e) => e.ts),
+    largestGap: { ...gap, text: formatSpan(gap.ms) },
+    activeMinutes: Math.round((activeMs / 60_000) * 10) / 10,
+    activeShare: spanMs === 0 ? 0 : Math.round((activeMs / spanMs) * 1000) / 10,
+    modules: {
+      started: modules.started,
+      outcomes: modules.outcomes,
+      parkedReasons: grouped(modules.parkedReasons),
+      parkedBeforeStarting: modules.beforeStartReasons.length,
+      parkedBeforeStartingReasons: grouped(modules.beforeStartReasons),
+      endedWithoutStart: modules.endedWithoutStart,
+    },
+    pullRequests: {
+      opened,
+      merged: modules.outcomes.merged,
+      refused: modules.outcomes.refused,
+    },
+    challengeRefusals,
+    spendUsd: spend,
+    restarts: nightRestarts,
+    skippedLines,
+  };
+  if (endedEvent === undefined) stats.endNote = "(no night_ended event)";
+  return stats;
+}
+
+export function formatStats(stats: NightStats): string[] {
+  const lines = [
+    `start: ${stats.start}`,
+    `end: ${stats.end}${stats.endNote === undefined ? "" : ` ${stats.endNote}`}`,
+    `span: ${stats.span}`,
+    `longest unattended stretch: ${stats.longestUnattended.text} (${stats.longestUnattended.from} to ${stats.longestUnattended.to})`,
+    `restart times: ${stats.restartTimes.length === 0 ? "none" : stats.restartTimes.join(", ")}`,
+    `largest gap: ${stats.largestGap.text} (${stats.largestGap.from} to ${stats.largestGap.to})`,
+    `active minutes: ${stats.activeMinutes} (${stats.activeShare}% of the span)`,
+    `modules: ${stats.modules.started} started (${OUTCOMES.map((k) => `${stats.modules.outcomes[k]} ${k}`).join(", ")}); ${stats.modules.parkedBeforeStarting} parked before starting`,
+  ];
+  for (const { reason, count } of stats.modules.parkedReasons)
+    lines.push(`  parked ${count}x: ${reason}`);
+  for (const { reason, count } of stats.modules.parkedBeforeStartingReasons)
+    lines.push(`  parked before starting ${count}x: ${reason}`);
+  if (stats.modules.endedWithoutStart > 0)
+    lines.push(`  ended without module_started: ${stats.modules.endedWithoutStart}`);
+  lines.push(
+    `pull requests opened: ${stats.pullRequests.opened}`,
+    `pull requests merged: ${stats.pullRequests.merged}`,
+    `pull requests refused: ${stats.pullRequests.refused}`,
+    `challenger refusals: ${stats.challengeRefusals}`,
+    `spend: ${stats.spendUsd === null ? "not recorded" : `$${stats.spendUsd.toFixed(2)}`}`,
+    `restarts: ${stats.restarts}`,
+  );
+  if (stats.skippedLines > 0) lines.push(`unreadable lines skipped: ${stats.skippedLines}`);
+  return lines;
+}
+
+/** Every file under `dir`, as `/`-separated paths relative to it, sorted by code unit. */
+async function listFiles(dir: string, prefix = ""): Promise<string[]> {
+  const out: string[] = [];
+  for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
+    const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...(await listFiles(dir, rel)));
+    else if (entry.isFile()) out.push(rel);
+  }
+  return out.toSorted(compareCodeUnits);
+}
+
+function hashFile(path: string): Promise<string> {
+  return new Promise((done, fail) => {
+    const hash = createHash("sha256");
+    createReadStream(path)
+      .on("data", (chunk) => hash.update(chunk))
+      .on("error", fail)
+      .on("end", () => done(hash.digest("hex")));
+  });
+}
+
+/** Hashes of every file in the epoch folder except `SHA256SUMS`, keyed by relative path. */
+export async function hashFolder(dir: string): Promise<Map<string, string>> {
+  const sums = new Map<string, string>();
+  for (const rel of await listFiles(dir)) {
+    if (rel === SUMS_FILE) continue;
+    sums.set(rel, await hashFile(join(dir, rel)));
+  }
+  return sums;
+}
+
+/** One `sha256sum` line; a name with a backslash or newline is escaped as `sha256sum` does. */
+export function sumLine(hash: string, path: string): string {
+  if (!path.includes("\\") && !path.includes("\n")) return `${hash}  ${path}`;
+  return `\\${hash}  ${path.replaceAll("\\", "\\\\").replaceAll("\n", "\\n")}`;
+}
+
+function unescapePath(path: string): string {
+  return path.replaceAll(/\\(\\|n)/g, (_all, c: string) => (c === "n" ? "\n" : "\\"));
+}
+
+/** Reads a `sha256sum` file; accepts the text (`  `) and binary (` *`) separators. */
+export function parseSums(text: string): { sums: Map<string, string>; bad: number } {
+  const sums = new Map<string, string>();
+  let bad = 0;
+  for (const line of text.split("\n")) {
+    if (line === "") continue;
+    const escaped = line.startsWith("\\");
+    const body = escaped ? line.slice(1) : line;
+    const hash = body.slice(0, 64);
+    const sep = body.slice(64, 66);
+    const path = body.slice(66);
+    if (!/^[0-9a-f]{64}$/.test(hash) || (sep !== "  " && sep !== " *") || path === "") {
+      bad += 1;
+      continue;
+    }
+    sums.set(escaped ? unescapePath(path) : path, hash);
+  }
+  return { sums, bad };
+}
+
+export async function writeSums(dir: string): Promise<number> {
+  const sums = await hashFolder(dir);
+  const lines = [...sums.entries()].map(([path, hash]) => sumLine(hash, path));
+  await writeFile(join(dir, SUMS_FILE), lines.length === 0 ? "" : `${lines.join("\n")}\n`);
+  return sums.size;
+}
+
+export interface VerifyResult {
+  files: number;
+  missing: string[];
+  added: string[];
+  changed: string[];
+  badLines: number;
+}
+
+export async function verifySums(dir: string): Promise<VerifyResult> {
+  const { sums: expected, bad } = parseSums(await readFile(join(dir, SUMS_FILE), "utf8"));
+  const actual = await hashFolder(dir);
+  const missing: string[] = [];
+  const changed: string[] = [];
+  for (const [path, hash] of expected) {
+    const now = actual.get(path);
+    if (now === undefined) missing.push(path);
+    else if (now !== hash) changed.push(path);
+  }
+  const added = [...actual.keys()].filter((path) => !expected.has(path));
+  return {
+    files: expected.size,
+    missing: missing.toSorted(compareCodeUnits),
+    added,
+    changed: changed.toSorted(compareCodeUnits),
+    badLines: bad,
+  };
+}
+
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+async function readEventsFile(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, "utf8");
+  } catch {
+    return undefined;
+  }
+}
+
+const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function main(argv: readonly string[], io: Io = consoleIo): Promise<number> {
+  let values: {
+    "runs-dir"?: string;
+    epoch?: string;
+    json?: boolean;
+    "write-sums"?: boolean;
+    verify?: boolean;
+  };
+  try {
+    ({ values } = parseArgs({
+      args: [...argv],
+      options: {
+        "runs-dir": { type: "string" },
+        epoch: { type: "string" },
+        json: { type: "boolean" },
+        "write-sums": { type: "boolean" },
+        verify: { type: "boolean" },
+      },
+      strict: true,
+      allowPositionals: false,
+    }));
+  } catch (error) {
+    io.err(`night-stats: ${(error as Error).message}`);
+    io.err(USAGE);
+    return 2;
+  }
+  const runsDir = values["runs-dir"];
+  const epoch = values.epoch;
+  if (runsDir === undefined || epoch === undefined || !EPOCH.test(epoch)) {
+    io.err("night-stats: --runs-dir and --epoch <YYYY-MM-DD> are required");
+    io.err(USAGE);
+    return 2;
+  }
+  const dir = resolve(runsDir, epoch);
+  const json = values.json === true;
+
+  if (values["write-sums"] === true || values.verify === true) {
+    if (!(await isDirectory(dir))) {
+      io.err(`night-stats: no night folder at ${dir}`);
+      return 2;
+    }
+    if (values["write-sums"] === true) {
+      const count = await writeSums(dir);
+      if (!json) io.out(`wrote ${join(dir, SUMS_FILE)} with ${count} files`);
+    }
+    if (values.verify !== true) {
+      if (json) io.out(JSON.stringify({ written: join(dir, SUMS_FILE) }));
+      return 0;
+    }
+    let result: VerifyResult;
+    try {
+      result = await verifySums(dir);
+    } catch {
+      io.err(`night-stats: cannot read ${join(dir, SUMS_FILE)}; run with --write-sums first`);
+      return 1;
+    }
+    const ok =
+      result.missing.length === 0 &&
+      result.added.length === 0 &&
+      result.changed.length === 0 &&
+      result.badLines === 0;
+    if (json) io.out(JSON.stringify({ ok, ...result }));
+    else {
+      for (const path of result.missing) io.err(`missing: ${path}`);
+      for (const path of result.added) io.err(`added: ${path}`);
+      for (const path of result.changed) io.err(`changed: ${path}`);
+      if (result.badLines > 0) io.err(`unreadable ${SUMS_FILE} lines: ${result.badLines}`);
+      if (ok) io.out(`all ${result.files} files match`);
+    }
+    return ok ? 0 : 1;
+  }
+
+  const eventsPath = join(dir, EVENTS_FILE);
+  const text = await readEventsFile(eventsPath);
+  if (text === undefined) {
+    io.err(`night-stats: no events file at ${eventsPath}`);
+    return 2;
+  }
+  const { events, skipped } = parseEvents(text);
+  if (events.length === 0) {
+    io.err(`night-stats: no events in ${eventsPath}`);
+    return 2;
+  }
+  const stats = computeStats(events, skipped);
+  if (json) io.out(JSON.stringify(stats));
+  else for (const line of formatStats(stats)) io.out(line);
+  return 0;
+}
+
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  process.exitCode = await main(process.argv.slice(2));
+}
