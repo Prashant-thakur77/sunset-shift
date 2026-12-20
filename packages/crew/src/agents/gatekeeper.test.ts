@@ -207,6 +207,49 @@ describe("gatekeep", () => {
     expect(kinds).toContain("gatekeeper.merged");
   });
 
+  it("holds a merge for a person when every check passes: ready, no merge, no receipt", async () => {
+    const w = world();
+    let merges = 0;
+    const deps = w.build();
+    const report = await gatekeep(
+      {
+        ...deps,
+        merge: async (m) => {
+          merges++;
+          return deps.merge(m);
+        },
+      },
+      { ...input, holdForApproval: true },
+    );
+    expect(report.state).toBe("ready");
+    expect(report.prNumber).toBe(1);
+    expect(report.headSha).toBe(HEAD);
+    expect(report.checks.map((c) => `${c.name}:${c.status}`)).toContain("sonar:passed");
+    expect(merges).toBe(0);
+    expect(FilePrRemote.read(w.remoteFile).merges).toBe(0);
+    expect(w.fake.comments["1"] ?? []).toHaveLength(0);
+    expect(readJsonLines(join(w.ctx.runDir, "receipts.jsonl"))).toHaveLength(0);
+    expect(readEvents(w.ctx.runDir).map((e) => e.kind)).toContain("gatekeeper.ready");
+  });
+
+  it("holds a merge when the head is not one a person approved, and merges an approved head", async () => {
+    const w = world();
+    const held = await gatekeep(w.build(), { ...input, approvedHeads: ["other"] });
+    expect(held.state).toBe("ready");
+    const merged = await gatekeep(w.build(), { ...input, approvedHeads: [HEAD] });
+    expect(merged.state).toBe("merged");
+  });
+
+  it("still refuses a failing check under holdForApproval", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({ releaseGate: async () => ({ consolidated: false, stage: "rejected" }) }),
+      { ...input, holdForApproval: true },
+    );
+    expect(report.state).toBe("refused");
+    expect(w.refusals[0]?.[0]?.reason).toBe("release_gate_failed");
+  });
+
   it("merges a codemod-only patch with release_gate not_applicable and never calls the gate", async () => {
     const w = world();
     const report = await gatekeep(w.build(), codemodOnly);

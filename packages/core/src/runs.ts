@@ -4,6 +4,7 @@
  */
 export {
   type AgentSpec,
+  AnthropicMessagesProvider,
   DurableRunController,
   type DurableRunRecord,
   DurableRunWorker,

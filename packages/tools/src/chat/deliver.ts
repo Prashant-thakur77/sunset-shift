@@ -399,7 +399,10 @@ export function dashboardLink(config: ChatConfig): string {
 
 function describe(subject: ApprovalSubject): string {
   // `pr` 0 is a request filed before the pull request exists: the head is then the patch hash.
-  const pull = subject.pr === 0 ? "patch" : `pull request #${subject.pr}, head`;
+  const pull =
+    subject.pr === 0
+      ? "patch"
+      : `pull request #${subject.pr} (https://github.com/${subject.repo}/pull/${subject.pr}), head`;
   return `${subject.repo} module ${subject.module}, ${pull} ${subject.head.slice(0, 12)}`;
 }
 
