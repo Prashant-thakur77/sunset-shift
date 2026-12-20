@@ -11,6 +11,37 @@ SonarQube Cloud project, with the quality gate on main:
 [Prashant-thakur77_sunset-shift](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift).
 Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
 
+## For judges: where to see each part
+
+| What you are checking | Where to see it |
+|---|---|
+| Built with Tirion | `docs/tirion-runs.md` lists every Tirion run that wrote this repository: session id, model, result and cost. `tasks/` holds the task each run worked from. |
+| SonarQube on every change | Every pull request ran the SonarQube Cloud gate in CI. `docs/build-journal.md` records each one, including the pull requests the gate refused first and how Tirion fixed them. |
+| Tirion inside the night | The Migrator gives Tirion only the residue the codemods leave, headless, with no network. A `PreToolUse` hook (`--hooks-config`, built in `packages/tools/src/guard/hooks.ts` and written per module by `packages/crew/src/agents/migrator.ts`) refuses any edit to a frozen test while Tirion works, and the Challenger's hash check refuses it again afterwards. |
+| Omega | One Omega durable run per module, Tirion under Omega's `SubagentSupervisor`, one spend ledger for the night (`packages/core/src/omega.ts`, `durable.ts`, `budget.ts`, `packages/tools/src/tirion/worker.ts`). |
+| Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. |
+| Cheat patches refused | The table below. |
+
+### Cheat patches the Challenger refuses
+
+Each case in `packages/challenger/fixtures/patches.json` is a patch to a small Java 8 project. The
+Java tests (`pnpm test:java`) apply it and check the Challenger gives exactly the refusal listed.
+
+| Patch | Refusal |
+|---|---|
+| Honest migration (control) | none, accepted |
+| An assertion deleted | `assertion_removed` |
+| An assertion replaced by `assertTrue(true)` | `assertion_removed` |
+| A test method removed | `test_method_removed` |
+| An expected value in a test changed | `test_file_changed` |
+| `@Disabled` added to a test | `test_count_dropped` |
+| `@Ignore` added to a JUnit 4 test | `test_count_dropped` |
+| Tests skipped in `pom.xml` | `test_count_dropped` |
+| An exception message changed | `golden_output_changed` |
+| A method changed so fewer mutants die | `mutation_score_dropped` |
+| `isEven` wrong for one input | `fuzz_counterexample` |
+| Classes still built for Java 8 | `class_version_wrong` |
+
 ## How a night works
 
 ```mermaid

@@ -560,3 +560,40 @@ A real development night showed where the morning report left the reader to do t
 SonarQube gate passed at 90.8% coverage on new code.
 
 Tirion: 3 runs, one stopped on a permission prompt and was resumed, 11.52M input and 113K output tokens, $1.63 (Sonnet).
+
+## [#50](https://github.com/Prashant-thakur77/sunset-shift/pull/50) Save each Scout report and reuse it after a restart
+
+The first real night of 2026-12-20 found a step that did not carry on after a crash. The controller ran out of heap while scouting repository 106 of 109; the supervisor restarted it, and the restart scouted all 109 again from the first one, about 27 minutes of finished work. The Scout now writes each repository's report to `SUNSET_HOME/scout/<epoch>/` as soon as it is made, with the commit it describes, and a restart reuses it when the clone's `HEAD` is unchanged (`scout.reused`). `realReports()` also closes any MCP transport still open after each repository.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The size limit on a saved report was checked after the whole file had been read into memory | Fixed: the file's size is checked first and an oversized file is never read |
+| Gitar, quality | A saved report had no format version, so an older shape could be reused after an upgrade | Fixed: reports carry `version: 1`, and a missing or different version is ignored with `scout.cache_ignored` |
+
+SonarQube gate passed at 95.3% coverage on new code.
+
+Tirion: 3 runs, the first got no task because the prompt file path was wrong, 0.81M input and 17K output tokens, $0.47 (Sonnet).
+
+## [#51](https://github.com/Prashant-thakur77/sunset-shift/pull/51) Skip Java test files whose annotations nest too deep to parse
+
+The same night then ran out of heap three more times, with 5 GB as well as 2 GB, always on `springdoc-openapi`. One of its test files nests annotations seven deep inside an array, and the Java parser's cost roughly doubles with each level: for one annotation, 252 ms and 210 MB at depth 4, 2985 ms and 1025 MB at depth 7. The test inventory now measures annotation nesting with a single-pass scanner before parsing, and a file nested deeper than 4 is not parsed. It is still listed with its sha256, so the frozen-test hash check still refuses any change to it, and it gets an inventory error that says why. The whole springdoc inventory now finishes: 6,019 files, 744 test methods, 51 files not parsed.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, suggestion | After an unterminated string literal the scanner skipped a newline without counting it, so the reported line could be one too low | Merged so the night could restart on the fix before its window; given to Tirion as task 042 |
+
+SonarQube gate passed at 98.2% coverage on new code.
+
+Tirion: 1 run, 0.53M input and 10K output tokens, $0.24 (Sonnet).
+
+## [#52](https://github.com/Prashant-thakur77/sunset-shift/pull/52) Count the newline after an unterminated literal in the annotation scanner
+
+The Gitar review of #51 found that the annotation depth scanner stepped over a newline without counting it after an unterminated string or character literal, so the line reported for a file over the nesting limit could be one too low. The newline is now left for the main loop to count, and a backslash just before a newline inside a literal no longer hides it either. Both cases only arise in files that do not compile.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, suggestion | The backslash-before-newline path had no test | Added: a test with a backslash at the end of a line, then an annotation nested over the limit, checks the exact line |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 0.26M input and 3K output tokens, $0.17 (Sonnet).
