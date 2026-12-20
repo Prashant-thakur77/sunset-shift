@@ -283,6 +283,32 @@ describe("manifest capture and lock", () => {
     expect(kinds(s.events)).toContain("sonar_unavailable");
   });
 
+  it("verifies a manifest stored as unavailable, unchanged, when issues can now be read", async () => {
+    const s = await setup();
+    const stored = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+    expect(stored.manifest.sonarIssues?.status).toBe("unavailable");
+    const issue = {
+      key: "a",
+      rule: "r",
+      severity: "MAJOR",
+      component: { untrusted: true as const, text: "c" },
+      message: { untrusted: true as const, text: "m" },
+    };
+    const later = captured(
+      await characterize(repoAt(s.root), MODULE, {
+        ...s.ctx,
+        openIssues: async () => ({ status: "ok", data: [issue] }),
+      }),
+    );
+    expect(later.created).toBe(false);
+    expect(later.hash).toBe(stored.hash);
+    expect(later.manifest.sonarIssues).toEqual({
+      status: "unavailable",
+      reason: expect.any(String),
+    });
+    expect(kinds(s.events)).not.toContain("manifest_tampered");
+  });
+
   it("records the open SonarQube keys, sorted, and survives an unavailable source", async () => {
     const issue = (key: string) => ({
       key,
