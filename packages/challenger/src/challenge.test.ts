@@ -350,6 +350,21 @@ describe("evaluate", () => {
     expect(reasons(evaluate(empty, o))).toEqual(["test_count_dropped"]);
   });
 
+  it("refuses a production class of the wrong version and accepts a manifest stored before test classes were excluded", async () => {
+    const o = await observed(clone(baseline));
+    expect(
+      reasons(
+        evaluate(manifest, { ...o, classes: [{ file: "target/classes/A.class", major: 52 }] }),
+      ),
+    ).toEqual(["class_version_wrong"]);
+    const stored: Manifest = {
+      ...manifest,
+      classVersion: { observed: [49, 61], target: 61, sourceClasses: [] },
+    };
+    const v = evaluate(stored, { ...o, classes: [{ file: "target/classes/A.class", major: 61 }] });
+    expect(reasons(v)).not.toContain("class_version_wrong");
+  });
+
   it("turns a runner error into build_failed", async () => {
     const dir = await copyFixture("throws");
     const v = await challenge(manifest, dir, {

@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readReactor } from "@sunset-shift/challenger";
 import {
   appendEvent,
   approvalStorePath,
@@ -36,10 +37,13 @@ import {
   type Admission,
   collectTemplates,
   createGitRunner,
+  dockerTransport,
   ensureClone,
   GithubClient,
   GithubMergeRemote,
   type GitRunner,
+  type McpTransport,
+  type Part,
   prepareWorktree,
   pushTemplates,
   requireAdmitted,
@@ -48,6 +52,7 @@ import {
   runTirion,
   SonarApi,
   SonarGate,
+  type SonarIssue,
   smokeCaps,
   vortexGate,
 } from "@sunset-shift/tools";
@@ -97,6 +102,8 @@ export interface WiringImpl {
   runAdmitTrial: typeof runAdmitTrial;
   runTirion: typeof runTirion;
   runMergeSaga: typeof runMergeSaga;
+  /** The SonarQube MCP server the Scout starts; default `dockerTransport` with the crew's variables. */
+  sonarMcp?: () => McpTransport;
 }
 
 const REAL_IMPL: WiringImpl = {
@@ -148,6 +155,110 @@ export function sonarProjectKey(organization: string, repo: string): string {
   return `${organization}_${repo.replace("/", "_")}`;
 }
 
+/** The SonarQube MCP image reads its URL from this variable; SonarCloud is the Web API's default too. */
+export const SONAR_MCP_URL = "https://sonarcloud.io";
+
+/**
+ * The environment of the SonarQube MCP container: the variables it reads, and the host's `PATH`,
+ * `HOME` and `DOCKER_HOST` when set. The values go to the child only, never to a command line, an
+ * event or an error. A missing crew variable is named by `readEnv`.
+ */
+export function sonarMcpEnv(env: EnvSource): Record<string, string | undefined> {
+  const crewEnv = readEnv(env);
+  return {
+    SONARQUBE_TOKEN: crewEnv.sonarToken,
+    SONARQUBE_ORG: crewEnv.sonarOrg,
+    SONARQUBE_URL: SONAR_MCP_URL,
+    PATH: env.PATH,
+    HOME: env.HOME,
+    DOCKER_HOST: env.DOCKER_HOST,
+  };
+}
+
+/** The file of a SonarQube component `<project key>:<path>`; undefined for any other form. */
+function componentFile(component: string, projectKey: string): string | undefined {
+  const prefix = `${projectKey}:`;
+  return component.startsWith(prefix) ? component.slice(prefix.length) : undefined;
+}
+
+/** A module path with no `./` and no trailing slash; the root module, `.`, is `""`. */
+function dirKey(path: string): string {
+  let out = path.startsWith("./") ? path.slice(2) : path;
+  while (out.endsWith("/")) out = out.slice(0, -1);
+  return out === "." ? "" : out;
+}
+
+/** Whether `file` lies in `dir`; `""` is the whole repository. */
+const under = (file: string, dir: string): boolean =>
+  dir === "" || file === dir || file.startsWith(`${dir}/`);
+
+/**
+ * The issues of one module: those whose file lies in its directory and not in a module of the same
+ * reactor nested inside it. Undefined when an issue names no file of the project, so the caller
+ * keeps them all rather than guess where they belong.
+ */
+export function moduleIssues(
+  issues: readonly SonarIssue[],
+  projectKey: string,
+  modulePath: string,
+  reactorPaths: readonly string[],
+): SonarIssue[] | undefined {
+  const own = dirKey(modulePath);
+  const nested = reactorPaths.map(dirKey).filter((dir) => dir !== own && under(dir, own));
+  const out: SonarIssue[] = [];
+  for (const issue of issues) {
+    const file = componentFile(issue.component.text, projectKey);
+    if (file === undefined) return undefined;
+    if (under(file, own) && !nested.some((dir) => under(file, dir))) out.push(issue);
+  }
+  return out;
+}
+
+export interface ModuleIssuesOptions {
+  api: Pick<SonarApi, "issues">;
+  projectKey: string;
+  /** Replaced in any message, so the token is never recorded. */
+  token: string;
+  module: { path: string };
+  /** Module paths of the repository's reactor, read when the issues are asked for. */
+  reactorPaths: () => Promise<readonly string[]>;
+  /** Told when the issues cannot be filtered by module; the issues are then kept whole. */
+  onUnfiltered: (reason: string) => void;
+}
+
+/**
+ * The open SonarQube issues of one module, for the Characterizer. A failure is an `unavailable` part
+ * with a short reason and no token; the capture goes on without the issues.
+ */
+export async function moduleOpenIssues(options: ModuleIssuesOptions): Promise<Part<SonarIssue[]>> {
+  const redact = (error: unknown): string => {
+    const message = error instanceof Error ? error.message : String(error);
+    return options.token === "" ? message : message.split(options.token).join("[redacted]");
+  };
+  let issues: SonarIssue[];
+  try {
+    issues = await options.api.issues({ projectKey: options.projectKey });
+  } catch (error) {
+    return {
+      status: "unavailable",
+      reason: `SonarQube issues could not be read: ${redact(error)}`,
+    };
+  }
+  let reactor: readonly string[];
+  try {
+    reactor = await options.reactorPaths();
+  } catch (error) {
+    // The issues are kept whole: the reactor is only needed to filter them by module.
+    const firstLine = redact(error).split("\n", 1)[0] ?? "";
+    options.onUnfiltered(`the reactor could not be read (${firstLine}); not filtered by module`);
+    return { status: "ok", data: issues };
+  }
+  const own = moduleIssues(issues, options.projectKey, options.module.path, reactor);
+  if (own !== undefined) return { status: "ok", data: own };
+  options.onUnfiltered("issues name no file of the project; not filtered by module");
+  return { status: "ok", data: issues };
+}
+
 /**
  * The Scout's report of each repository (all of the roster, or `only`): a fresh clone, then the
  * analysis. A repository that cannot be scouted is left out and gets a `scout.failed` event, so the
@@ -171,6 +282,8 @@ export async function realReports(
     token: crewEnv.sonarToken,
     tokenVariable: "SONAR_TOKEN",
   });
+  // The MCP server of the night: the Docker image with the crew's variables; a test replaces it.
+  const mcp = impl.sonarMcp ?? (() => dockerTransport(sonarMcpEnv(env)));
   const reports: Record<string, ScoutReport> = {};
   for (const entry of config.roster.repos) {
     if (only !== undefined && !only.includes(entry.repo)) continue;
@@ -196,7 +309,7 @@ export async function realReports(
           path: clone,
           sonar: { projectKey: sonarProjectKey(crewEnv.sonarOrg, entry.repo) },
         },
-        { epoch: options.epoch, emit, api },
+        { epoch: options.epoch, emit, api, mcp },
       );
     } catch (error) {
       emit({
@@ -289,6 +402,12 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     options.git ??
     createGitRunner({ env, tokenVariable: "GITHUB_TOKEN", timeoutMs: SNAPSHOT_TIMEOUT_MS });
   const impl = { ...REAL_IMPL, ...options.impl };
+  // The Web API: the Characterizer's source of open issues, as the Scout's fallback is its own.
+  const sonarApi = new SonarApi({
+    fetch: doFetch as never,
+    token: crewEnv.sonarToken,
+    tokenVariable: "SONAR_TOKEN",
+  });
   const modules = new Map<string, ModuleInput>();
   const keyOf = (repo: string, module: string) => `${repo}/${module}`;
   const packFor = (repo: string) => config.roster.repos.find((r) => r.repo === repo);
@@ -559,6 +678,16 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           runDir,
           emit,
           memory: createManifestMemory(sunsetPath(["memory", "manifests.json"], env)),
+          openIssues: () =>
+            moduleOpenIssues({
+              api: sonarApi,
+              projectKey: sonarProjectKey(crewEnv.sonarOrg, repo.name),
+              token: crewEnv.sonarToken,
+              module,
+              reactorPaths: async () => (await readReactor(repo.path)).modules.map((m) => m.path),
+              onUnfiltered: (reason) =>
+                event("characterizer", "sonar_issues_unfiltered", { module: module.id, reason }),
+            }),
           javaHome: jdkHome(8, env),
           targetClassVersion: classMajor,
           localRepo: sunsetPath(["m2"], env),

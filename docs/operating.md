@@ -8,7 +8,8 @@ stop it, what to look at in the morning and what to do when something goes wrong
 1. Fill in `.env` from `.env.example`. Set at least one of `SLACK_WEBHOOK_URL` and
    `DISCORD_WEBHOOK_URL`, so the sunrise report and approval requests reach a person. Java packs
    also need `JAVA8_HOME` and `JAVA17_HOME` (and `JAVA21_HOME` for `java21`) in the environment,
-   each pointing at a JDK, and `mvn` on the `PATH`. `TIRION_CONFIG_SET` picks the Tirion model
+   each pointing at a JDK, and `mvn` on the `PATH`. For SonarQube, run `docker pull mcp/sonarqube` once: the night then reads SonarQube through the
+   MCP server in Docker, and falls back to the Web API without it. `TIRION_CONFIG_SET` picks the Tirion model
    profile the Migrator runs with; leave it unset for Tirion's default.
 2. List the repositories in `config/roster.yml` and set the caps. A cap comes from
    `config/budget.json` (`nightUsd`, `repoUsd`) or from `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD`.
@@ -23,9 +24,12 @@ every check first; the person then gets a link to the pull request with its Sona
 results. If the pull request's head moves after the approval, that approval does not cover it and a
 new one is asked for.
 
-`paceBudget` (boolean, absent means false; true in `config/nightly.json`) spreads the nightly cap over
-the night window. A new module starts only while spent plus reserved is below the cap times the share
-of the window gone by, plus the per-repository cap. The 80% soft stop and the hard cap still win. While
+`paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
+the night window toward the soft stop. A new module starts only while spent plus reserved is below
+`headroom + max(0, target − headroom) × f`, where `target` is the cap times the 80% soft-stop ratio,
+`headroom` the per-repository cap and `f` the share of the window gone by. The allowance is the headroom
+at the window start and the soft-stop line at the window end; with a headroom at or above the soft-stop
+line it is the headroom all night. The 80% soft stop and the hard cap still win. While
 the crew holds work back it keeps polling, emits `budget_paced` once per hold (and `budget_unpaced`
 when work starts again), and the night still ends at no work or the window end. The morning report
 says how long pacing held the night.

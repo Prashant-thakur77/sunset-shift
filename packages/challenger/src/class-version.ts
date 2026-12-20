@@ -29,18 +29,23 @@ export interface ClassVersion {
 }
 
 export interface ClassScan {
-  /** Classes the build compiled: below a `target` directory and not a copy of a source file. */
+  /**
+   * Production classes: below a `target/classes` directory (of the module or of a reactor module
+   * below it) and not a copy of a source file. Test classes and other `target` output are not listed.
+   */
   classes: ClassVersion[];
   /** `.class` files of the source tree (outside `target`), such as test data. Never checked. */
   sourceClasses: string[];
 }
 
 const SKIP_DIRS = new Set([".git", "node_modules"]);
+/** Production output: a `target/classes` directory at any depth of the reactor. */
+const PRODUCTION_DIR = /(^|\/)target\/classes\//;
 
 /**
- * Every `.class` file below `root`, multi-release variants excluded. A class below `target` whose
- * SHA-256 equals a `.class` file of the source tree was copied there by the resources plugin and
- * is not counted.
+ * Every production `.class` file below `root` (see {@link ClassScan}), multi-release variants
+ * excluded. A production class whose SHA-256 equals a `.class` file of the source tree was copied
+ * there by the resources plugin and is not counted. Other `target` output is not read for versions.
  */
 export async function scanClasses(root: string): Promise<ClassScan> {
   const built: { file: string; bytes: Buffer }[] = [];
@@ -55,8 +60,8 @@ export async function scanClasses(root: string): Promise<ClassScan> {
         await visit(full, inTarget || entry.name === "target");
       } else if (entry.name.endsWith(".class")) {
         const bytes = await readFile(full);
-        if (inTarget) built.push({ file: rel, bytes });
-        else source.set(rel, sha256(bytes));
+        if (!inTarget) source.set(rel, sha256(bytes));
+        else if (PRODUCTION_DIR.test(rel)) built.push({ file: rel, bytes });
       }
     }
   };
