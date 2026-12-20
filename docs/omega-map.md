@@ -38,7 +38,7 @@ part named in its row. Search for the name if a line has moved.
 
 | Omega part | Where | What it does for the crew |
 |---|---|---|
-| `FileMemoryStore`, `createMemoryWriteGate` | [`packages/crew/src/learning/memory.ts:174-176`](../packages/crew/src/learning/memory.ts#L174-L176) | Lessons from refused modules carry to the next night. A write gate blocks poisoned entries. |
+| `FileMemoryStore`, `createMemoryWriteGate` | [`packages/crew/src/learning/memory.ts:176-187`](../packages/crew/src/learning/memory.ts#L176-L187) | Lessons from refused modules carry to the next night. A write gate blocks poisoned entries. |
 | `FileMemoryStore` | [`packages/core/src/manifest-memory.ts:56`](../packages/core/src/manifest-memory.ts#L56) | Write-once memory of each module's frozen-test manifest hash. A second, different hash for the same module and base commit is refused, so the frozen tests cannot be swapped after the fact. |
 | `createFutureAgiTraceSinkFromEnv`, `resolveOtelEgressFromEnv` | [`packages/core/src/tracing.ts:64-70`](../packages/core/src/tracing.ts#L64-L70) | Sends traces to Future AGI. It stays off until `FI_API_KEY` and `FI_SECRET_KEY` are set, and they are not set yet. |
 | `redactSecretsForRendering` | [`packages/core/src/tracing.ts:37`](../packages/core/src/tracing.ts#L37) | Removes secrets from every event before it is rendered or sent. |
