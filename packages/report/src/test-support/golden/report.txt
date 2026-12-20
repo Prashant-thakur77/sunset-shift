@@ -19,12 +19,8 @@ THE NIGHT IN FIVE LINES
 
 MERGED
 - acme/shop/core: acme/shop#12, receipt r-1
-    SonarQube ✓  Gitar ✓  Oracle ✓  Behaviour ✓  Release gate ✓
-    In words: SonarQube passed, Gitar passed, Oracle passed, Behaviour passed, Release gate passed.
     Changed: 14 files changed; 120 lines added, 45 removed; tests 212 before, 212 after; class file version 52 to 61.
 - acme/shop/web: acme/shop#13, receipt r-2
-    SonarQube ✓  Gitar ?  Oracle ?  Behaviour ?  Release gate –
-    In words: SonarQube passed, Gitar not known, Oracle not known, Behaviour not known, Release gate not applicable.
 - SonarQube issues: 3 introduced, 5 fixed. Gitar findings: 4 raised, 2 fixed.
 
 PULL REQUESTS

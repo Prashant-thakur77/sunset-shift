@@ -66,7 +66,9 @@ describe("other nights", () => {
     expect(text).toContain("Nothing went wrong.");
     expect(text).toContain("Nothing needs you.");
     expect(html).toContain("Nothing went wrong.");
-    expect(text).toContain("SonarQube ✓  Gitar ✓  Oracle ✓  Behaviour ✓  Release gate ✓");
+    expect(text).toContain("SonarQube ✓  Gitar ✓  Frozen oracle ✓  Behaviour ✓  Release gate ✓");
+    // Each pull request's checks are shown once, on its card.
+    expect(text.split("SonarQube ✓")).toHaveLength(2);
     // Unknown stays out: no 0 for what the events do not carry.
     expect(text).not.toContain("Changed:");
   });

@@ -99,8 +99,9 @@ describe("the report", () => {
     expect(gates).toEqual({ core: "passed", web: "not_applicable" });
     const { text } = renderAll(facts, templateSummary(facts));
     const lines = text.split("\n");
+    const cards = lines.slice(lines.indexOf("PULL REQUESTS"));
     const row = (module: string) =>
-      lines[lines.findIndex((l) => l.startsWith(`- acme/shop/${module}:`)) + 1] ?? "";
+      cards[cards.findIndex((l) => l.startsWith(`- acme/shop/${module}:`)) + 1] ?? "";
     expect(row("web")).toContain("Release gate –");
     expect(row("web")).not.toContain("Release gate ✓");
     expect(row("core")).toContain("Release gate ✓");

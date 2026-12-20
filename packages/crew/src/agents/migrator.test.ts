@@ -425,6 +425,16 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("leaves the cost out when an earlier call of the session was only estimated", async () => {
+    const s = await setup(["permission", "migrate"]);
+    const ctx = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });
+    await migrate(module(s), ctx);
+    const outcomes = s.events.filter((e) => e.kind === "tirion_outcome");
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]?.data).not.toHaveProperty("costUsd");
+    ctx.worker.budget.close();
+  });
+
   it("parks as before when a session is refused three times", async () => {
     const s = await setup(["permission"]);
     const ctx = context(s, {

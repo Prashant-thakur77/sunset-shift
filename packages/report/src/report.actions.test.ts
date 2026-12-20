@@ -126,7 +126,8 @@ describe("the morning report of a night with parks and refused attempts", () => 
   const lines = text.split("\n");
 
   it("starts with a verdict right after the greeting, in all three formats", () => {
-    const verdict = "Verdict: nothing is ready to merge; 1 approval would let 5 modules go on.";
+    const verdict =
+      "Verdict: nothing is ready to merge; 1 approval would let 5 modules go on, and 1 more thing needs you.";
     expect(lines[0]).toMatch(/^Good morning/);
     expect(lines[2]).toBe(verdict);
     expect(chat.split("\n")[1]).toBe(verdict);
@@ -284,6 +285,56 @@ describe("verdicts", () => {
     );
   });
 
+  it("lists a module once when two approvals wait for it", () => {
+    const night = makeNight();
+    emit(night, at("23:00", event("module_parked", "r", "a", { reason: "approval: merge" })));
+    const approval = (reason: string) => ({
+      status: "pending",
+      toolName: "merge",
+      reason,
+      runId: EPOCH,
+      metadata: { repo: "r", module: "a" },
+    });
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [approval("first"), approval("second")],
+    });
+    expect(facts.needItems).toHaveLength(1);
+  });
+
+  it("counts every need when approvals and other items wait", () => {
+    const night = makeNight();
+    emit(night, at("23:00", event("module_parked", "r", "a", { reason: "x" })));
+    emit(night, at("23:00", event("module_parked", "r", "b", { reason: "y" })));
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [
+        {
+          status: "pending",
+          toolName: "merge",
+          reason: "merge",
+          runId: EPOCH,
+          metadata: { repo: "r", module: "a" },
+        },
+      ],
+    });
+    expect(verdictLine(facts)).toBe(
+      "Verdict: nothing is ready to merge; 1 approval would let 1 module go on, and 1 more thing needs you.",
+    );
+  });
+
+  it("shows the real times in the configured zone, and compares in that zone", () => {
+    const night = makeNight();
+    emit(
+      night,
+      at("21:00", event("controller.planned", undefined, undefined, { modules: 1 }), "controller"),
+      at("05:00", event("controller.night_ended", undefined, undefined, {}), "controller"),
+    );
+    const window = { start: "22:00", end: "06:00", timeZone: "Europe/Berlin" };
+    const facts = collectFacts(EPOCH, { ...sourcesFor(night), window });
+    expect(facts.greeting.window.value).toBe("22:00 to 06:00 Europe/Berlin");
+  });
+
   it("says plainly when nothing happened", () => {
     const facts = collectFacts(EPOCH, sourcesFor(makeNight()));
     expect(verdictLine(facts)).toBe("Verdict: nothing merged and nothing needs you.");
@@ -308,6 +359,9 @@ describe("end of life and number helpers", () => {
     expect(tokenText(2_431_000)).toBe("2.4M");
     expect(tokenText(31_400)).toBe("31K");
     expect(tokenText(999)).toBe("999");
+    expect(tokenText(999_499)).toBe("999K");
+    expect(tokenText(999_500)).toBe("1.0M");
+    expect(tokenText(999_999)).toBe("1.0M");
     expect(numbersIn("1,732 days and 3 more, $12.50")).toEqual([1732, 3, 12.5]);
   });
 

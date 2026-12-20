@@ -45,7 +45,6 @@ export type Block =
       type: "merged";
       title: string;
       pullRequest: string;
-      checks: CheckChip[];
       changed: string;
       receipt: string | null;
     }
@@ -200,11 +199,14 @@ export function verdictLine(facts: NightFacts): string {
   const unblocked = approvals.reduce((sum, i) => sum + 1 + i.blocks.value.length, 0);
   if (merged === 0 && items.length === 0) return "Verdict: nothing merged and nothing needs you.";
   if (merged === 0) {
-    const go =
-      approvals.length === 0
-        ? `${plural(items.length, "thing")} need${items.length === 1 ? "s" : ""} you, see below`
-        : `${plural(approvals.length, "approval")} would let ${plural(unblocked, "module")} go on`;
-    return `Verdict: nothing is ready to merge; ${go}.`;
+    if (approvals.length === 0)
+      return `Verdict: nothing is ready to merge; ${plural(items.length, "thing")} need${items.length === 1 ? "s" : ""} you, see below.`;
+    const others = items.length - approvals.length;
+    const more =
+      others === 0
+        ? ""
+        : `, and ${others} more ${others === 1 ? "thing needs" : "things need"} you`;
+    return `Verdict: nothing is ready to merge; ${plural(approvals.length, "approval")} would let ${plural(unblocked, "module")} go on${more}.`;
   }
   const done = `${plural(merged, "module")} merged`;
   if (items.length === 0) return `Verdict: ${done}; nothing needs you.`;
@@ -222,8 +224,9 @@ export function withCommas(n: number): string {
 
 /** `2.4M`, `31K` or the plain count. */
 export function tokenText(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
+  const thousands = Math.round(n / 1_000);
+  if (n >= 1_000_000 || thousands >= 1_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${thousands}K`;
   return String(n);
 }
 
@@ -430,7 +433,6 @@ function mergedBlocks(facts: NightFacts): Block[] {
             type: "merged",
             title: clean(place(m)),
             pullRequest: clean(m.pullRequest.value ?? "pull request not recorded"),
-            checks: m.checks.value.map(chipOf),
             changed: clean(changedLine(m)),
             receipt: m.receipt.value === null ? null : clean(m.receipt.value),
           }),
@@ -622,8 +624,6 @@ function textBlock(b: Block): string[] {
     case "merged":
       return [
         `- ${b.title}: ${b.pullRequest}${b.receipt === null ? "" : `, receipt ${b.receipt}`}`,
-        `    ${checkRow(b.checks)}`,
-        `    In words: ${checkWords(b.checks)}.`,
         ...(b.changed === "" ? [] : [`    Changed: ${b.changed}`]),
       ];
     case "caught":
@@ -756,15 +756,9 @@ function htmlBlock(b: Block): string {
     case "log":
       return `<li class="log">${e(b.text)}</li>`;
     case "merged": {
-      const chips = b.checks
-        .map(
-          (c) =>
-            `<span class="chip ${CHIP_CLASS[c.state]}">${e(c.name)} ${e(c.symbol)}<span class="sr"> ${e(c.word)}</span></span>`,
-        )
-        .join("");
       const receipt = b.receipt === null ? "" : `, receipt ${e(b.receipt)}`;
       const changed = b.changed === "" ? "" : `<br>${e(b.changed)}`;
-      return `<li class="card merged"><span class="chip pass">merged</span> <strong>${e(b.title)}</strong>: ${e(b.pullRequest)}${receipt}<br>${chips}${changed}</li>`;
+      return `<li class="card merged"><span class="chip pass">merged</span> <strong>${e(b.title)}</strong>: ${e(b.pullRequest)}${receipt}${changed}</li>`;
     }
     case "caught": {
       const hunk = b.hunk.length === 0 ? "" : `<pre>${b.hunk.map(e).join("\n")}</pre>`;

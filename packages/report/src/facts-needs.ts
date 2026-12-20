@@ -67,8 +67,10 @@ export function groupNeeds(needs: readonly PersonFact[], options: GroupOptions):
     if (n.what.value === "parked") continue;
     const own = n.what.value.startsWith("approval:") ? byKey.get(keyOf(n)) : undefined;
     const entry = own === undefined ? undefined : roots.get(own);
-    if (entry !== undefined && entry.approval === undefined) entry.approval = n;
-    else standalone.push(n);
+    if (entry !== undefined) {
+      // A second approval for a root that already has one is the same need: not listed again.
+      entry.approval ??= n;
+    } else standalone.push(n);
   }
 
   const link = (label: string, url: string): { label: string; url: string } => ({ label, url });

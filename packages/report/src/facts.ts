@@ -691,7 +691,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     .reduce((most, e) => Math.max(most, amount(e.data, "modules")), 0);
   const handled = merged.length + refused.length + parked + skipped;
   const spentUsd = cents(nightSpentUsd(sources.budgetDir, epoch));
-  const realWindow = realWindowOf(events);
+  const realWindow = realWindowOf(events, sources.window?.timeZone);
   const configured =
     sources.window === undefined
       ? null

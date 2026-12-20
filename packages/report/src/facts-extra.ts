@@ -496,13 +496,25 @@ export function prCardsOf(
   return cards;
 }
 
-const hhmm = (ms: number): string => new Date(ms).toISOString().slice(11, 16);
+const hhmmIn =
+  (timeZone: string) =>
+  (ms: number): string =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(ms));
 
-/** `11:46 to 11:59 UTC`: the times of the night's first and last event; null for a night with none. */
-export function realWindowOf(events: readonly CrewEvent[]): string | null {
+/**
+ * `11:46 to 11:59 UTC`: the times of the night's first and last event, in the given zone (UTC when
+ * none); null for a night with none.
+ */
+export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
   const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
   if (times.length === 0) return null;
-  return `${hhmm(Math.min(...times))} to ${hhmm(Math.max(...times))} UTC`;
+  const at = hhmmIn(timeZone);
+  return `${at(Math.min(...times))} to ${at(Math.max(...times))} ${timeZone}`;
 }
 
 /** `Next night: 22:00 UTC, cap $12.00.`; a part the config does not give is said not to be set. */
