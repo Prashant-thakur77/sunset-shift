@@ -543,3 +543,20 @@ Every crew role was an Omega agent, but none had a real model: two hooks built f
 SonarQube gate passed at 86.2% coverage on new code.
 
 Tirion: 4 runs, one lost its connection, 5.17M input and 48K output tokens, $0.89 (Sonnet and Haiku).
+
+## [#47](https://github.com/Prashant-thakur77/sunset-shift/pull/47) Make the morning report a verdict, grouped actions and honest counts
+
+A real development night showed where the morning report left the reader to do the work: it printed the configured window instead of the night's real times, said nothing was refused after the Challenger refused two attempts, listed one parked dependency five times under "Needs you", and filled "What went wrong" with two missing optional keys. The report now opens with a verdict built from the facts, groups "Needs you" by root cause, counts refused attempts as well as refused modules, moves missing optional keys to one "Not configured" line, and gives each pull request one card with its checks, Tirion's cost and its tokens.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The cost of a session with a permission resume was recorded as a partial sum when an earlier call was only estimated | Fixed: when any call of the session was estimated, the cost is left out and the report says "not recorded" |
+| Gitar, bug | A second approval for the same parked module became a separate item | Fixed: every approval for a parked module attaches to it |
+| Gitar, bug | A window configured in a zone other than UTC was always replaced by the real UTC times | Fixed: the real times are shown in the configured zone |
+| Gitar, bug | The verdict counted only approvals when any approval existed | Fixed: it also counts the other needs |
+| Gitar, bug | Token counts just under a million printed as "1000K" | Fixed: they print as "1.0M" |
+| Review before merge | The merged and pull request sections repeated each check row | Fixed: each pull request's checks are shown once |
+
+SonarQube gate passed at 90.8% coverage on new code.
+
+Tirion: 3 runs, one stopped on a permission prompt and was resumed, 11.52M input and 113K output tokens, $1.63 (Sonnet).
