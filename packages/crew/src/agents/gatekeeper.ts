@@ -99,8 +99,6 @@ export interface GatekeeperDeps {
    * branch before the pull request is opened. `git` is a runner with its own timeout and buffer.
    */
   worktree?: { dir: string; baseCommit: string; git: GitRunner };
-  /** Author and committer time of the patch commit; fixed per night so a repeat is the same commit. */
-  commitDate?: string;
   /** A gate left out is `not_run`; a required one then stops the merge. */
   sonar?: GateFn;
   gitar?: GateFn;
@@ -568,7 +566,6 @@ async function pushPatch(
     message: input.pack === undefined ? input.title : `Migrate ${input.module} with ${input.pack}`,
     marker: `sunset-shift:patch:${key}`,
     files,
-    ...(deps.commitDate === undefined ? {} : { date: deps.commitDate }),
   });
   emit("patch_pushed", {
     branch: input.branch,

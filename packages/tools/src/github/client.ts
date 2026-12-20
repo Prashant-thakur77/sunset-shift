@@ -81,12 +81,6 @@ export type PatchFile =
   | { path: string; deleted: true }
   | { path: string; deleted?: false; content: Uint8Array; executable: boolean; symlink?: boolean };
 
-/** The author and committer of a migration commit; with a fixed date, a repeated commit is the same. */
-export const PATCH_AUTHOR = {
-  name: "Sunset Shift",
-  email: "sunset-shift@users.noreply.github.com",
-} as const;
-
 /**
  * The tree entries of a patch. A symlink or a binary file throws an error naming the path: the git
  * data API takes text content only, and a symlink would push a link target as a file.
@@ -491,8 +485,9 @@ export class GithubClient {
    * `createBranch`; the commit holds the patch on top of the base tree, with `marker` in the message
    * body and no marker file, so the pull request diff is only the migration. `reconcile` reads the
    * branch head: a head commit whose message holds `marker` is the finished write; a branch still at
-   * `baseSha` is not. With `date`, the commit is the same object when it is made again after a crash
-   * before the ref moved, so the branch never gets a second one. The ref is moved without force.
+   * `baseSha` is not. The commit carries no author or committer, so GitHub sets the token's account and the
+   * real time. A crash after the commit and before the ref move leaves a commit no branch points at;
+   * the retry makes a new one and moves the ref without force, so the branch gets exactly one.
    */
   async pushPatch(
     ctx: CrewContext,
@@ -503,8 +498,6 @@ export class GithubClient {
       message: string;
       marker: string;
       files: readonly PatchFile[];
-      /** ISO time of the author and committer; fixed, so a repeated commit has the same sha. */
-      date?: string;
     },
   ): Promise<{ sha: string }> {
     if (spec.files.length === 0) throw new Error(`the patch for ${spec.branch} is empty`);
@@ -540,19 +533,11 @@ export class GithubClient {
             tree: entries,
           }),
         );
-        const who =
-          spec.date === undefined
-            ? {}
-            : {
-                author: { ...PATCH_AUTHOR, date: spec.date },
-                committer: { ...PATCH_AUTHOR, date: spec.date },
-              };
         const commit = obj(
           await this.request("POST", `/repos/${this.repo}/git/commits`, {
             message: `${spec.message}\n\n${spec.marker}`,
             tree: str(tree.sha),
             parents: [parent],
-            ...who,
           }),
         );
         const sha = str(commit.sha);

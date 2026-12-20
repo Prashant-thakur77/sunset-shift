@@ -149,7 +149,6 @@ describe("GithubClient.pushPatch", () => {
     baseSha: "c0",
     message: "Migrate core with java17",
     marker: "sunset-shift:patch:abc",
-    date: "2026-12-20T00:00:00Z",
     files: [
       { path: "pom.xml", content: text("<new/>"), executable: false },
       { path: "run.sh", content: text("#!/bin/sh\n"), executable: true },
@@ -174,6 +173,8 @@ describe("GithubClient.pushPatch", () => {
       "run.sh": "100755",
     });
     expect(fake.writes).toEqual(["create_branch", "create_commit", "update_ref"]);
+    // No fixed author or committer: GitHub sets the token's account and the real time.
+    expect(commit).not.toHaveProperty("author");
     // A pull request can now be opened from the branch.
     const pr = await client(fake).openPullRequest(context(), {
       key: "pr",
@@ -186,7 +187,7 @@ describe("GithubClient.pushPatch", () => {
     expect(pr.headSha).toBe(sha);
   });
 
-  it("reconciles after a crash between the commit and the ref move, without a second commit", async () => {
+  it("after a crash between the commit and the ref move, leaves one commit on the branch", async () => {
     const fake = seed();
     const ctx = context();
     fake.killAfter = (op) => op === "create_commit";
@@ -194,9 +195,11 @@ describe("GithubClient.pushPatch", () => {
     expect(fake.branches["sunset/core"]).toBe("c0");
     fake.killAfter = () => false;
     const { sha } = await client(fake).pushPatch(ctx, spec);
-    const marked = Object.values(fake.commits).filter((c) => c.message.includes(spec.marker));
-    expect(marked).toHaveLength(1);
+    // The first commit stays behind with no branch on it; the branch holds only the retry's commit.
+    expect(fake.writes.filter((w) => w === "create_commit")).toHaveLength(2);
     expect(fake.branches["sunset/core"]).toBe(sha);
+    expect(fake.commits[sha]?.parents).toEqual(["c0"]);
+    expect(fake.commits[sha]?.message).toContain(spec.marker);
     expect(fake.writes.filter((w) => w === "update_ref")).toHaveLength(1);
     // Another night, with a fresh ledger, finds the commit by its marker and writes nothing.
     const before = fake.writes.length;

@@ -750,7 +750,6 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     });
     const deps = w.build({
       worktree: tree,
-      commitDate: "2026-12-20T00:00:00Z",
       sonar: async () => stopAfterPr,
       gitar: async () => stopAfterPr,
     });
@@ -803,6 +802,24 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     expect(w.fake.writes.filter((op) => op === "create_commit")).toHaveLength(1);
     expect(w.fake.pulls).toHaveLength(1);
     expect(w.fake.pulls[0]?.head.sha).toBe(w.fake.branches["sunset/core"]);
+  });
+
+  it("after a restart between the commit and the ref move, leaves one commit on the branch and one pull request", async () => {
+    const { w, deps } = pushWorld();
+    w.setKill((op) => op === "create_commit");
+    await expect(gatekeep(deps, patched)).rejects.toThrow(KilledError);
+    expect(w.fake.branches["sunset/core"]).toBe("c0");
+    w.setKill(() => false);
+    await gatekeep(deps, patched);
+    const head = w.fake.branches["sunset/core"] ?? "";
+    // The first attempt's commit stays behind with no branch on it; the branch holds only the retry.
+    expect(w.fake.writes.filter((op) => op === "create_commit")).toHaveLength(2);
+    expect(w.fake.writes.filter((op) => op === "update_ref")).toHaveLength(1);
+    expect(w.fake.commits[head]?.parents).toEqual(["c0"]);
+    expect(w.fake.commits[head]?.message).toContain("sunset-shift:patch:");
+    expect(w.fake.commits[head]).not.toHaveProperty("author");
+    expect(w.fake.pulls).toHaveLength(1);
+    expect(w.fake.pulls[0]?.head.sha).toBe(head);
   });
 
   it("refuses a binary file before any GitHub write, and the pipeline parks with its path", async () => {

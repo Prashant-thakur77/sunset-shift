@@ -597,10 +597,9 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       if (files.length > 0) {
         deps.pushTemplates = () => pushTemplates(ctx, client, input.base, files);
       }
-      // The patch is pushed to the module's branch before its pull request is opened; the night's
-      // date as commit time makes a commit made again after a crash the same commit.
+      // The patch is pushed to the module's branch before its pull request is opened. The commit
+      // has no fixed author: GitHub sets the token's account and the real time.
       deps.worktree = { dir: input.dir, baseCommit: input.baseCommit, git };
-      deps.commitDate = `${epoch}T00:00:00Z`;
       const gatekeeperEmit: Emit = (kind, data) => event("gatekeeper", kind, data);
       const targetJavaHome = jdkHome(jdkForClassMajor(input.pack.checks.classMajor), env);
       // The Challenger step on the head commit runs in the pack's mode: `test-migration` for the
