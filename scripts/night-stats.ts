@@ -150,6 +150,8 @@ export interface NightStats {
   longestUnattended: { ms: number; text: string; from: string; to: string };
   restartTimes: string[];
   largestGap: { ms: number; text: string; from: string; to: string };
+  /** Events whose `at` is earlier than that of the line before them, in file order. */
+  outOfOrder: { count: number; first?: { ts: string; previousTs: string } };
   activeMinutes: number;
   activeShare: number;
   modules: {
@@ -325,7 +327,23 @@ function unionMs(intervals: [number, number][]): number {
   return total;
 }
 
-/** Stats of a night; `events` is not empty. */
+/**
+ * Counts the events, in file order, whose `at` is earlier than the `at` of the event just before
+ * them; equal times are in order. `first` names the first such step back.
+ */
+export function outOfOrderOf(events: readonly StoredEvent[]): NightStats["outOfOrder"] {
+  const result: NightStats["outOfOrder"] = { count: 0 };
+  for (let i = 1; i < events.length; i += 1) {
+    const previous = events[i - 1];
+    const event = events[i];
+    if (previous === undefined || event === undefined || event.at >= previous.at) continue;
+    result.count += 1;
+    result.first ??= { ts: event.ts, previousTs: previous.ts };
+  }
+  return result;
+}
+
+/** Stats of a night; `events` is not empty and in file order. */
 export function computeStats(events: readonly StoredEvent[], skippedLines = 0): NightStats {
   const first = events[0];
   const last = events.at(-1);
@@ -402,6 +420,7 @@ export function computeStats(events: readonly StoredEvent[], skippedLines = 0): 
     },
     restartTimes: restarts.map((e) => e.ts),
     largestGap: { ...gap, text: formatSpan(gap.ms) },
+    outOfOrder: outOfOrderOf(events),
     activeMinutes: Math.round((activeMs / 60_000) * 10) / 10,
     activeShare: spanMs === 0 ? 0 : Math.round((activeMs / spanMs) * 1000) / 10,
     modules: {
@@ -434,6 +453,9 @@ export function formatStats(stats: NightStats): string[] {
     `longest unattended stretch: ${stats.longestUnattended.text} (${stats.longestUnattended.from} to ${stats.longestUnattended.to})`,
     `restart times: ${stats.restartTimes.length === 0 ? "none" : stats.restartTimes.join(", ")}`,
     `largest gap: ${stats.largestGap.text} (${stats.largestGap.from} to ${stats.largestGap.to})`,
+    stats.outOfOrder.first === undefined
+      ? "timestamps in order: yes"
+      : `timestamps out of order: ${stats.outOfOrder.count} (first ${stats.outOfOrder.first.ts}, after ${stats.outOfOrder.first.previousTs})`,
     `active minutes: ${stats.activeMinutes} (${stats.activeShare}% of the span)`,
     `modules: ${stats.modules.started} started (${OUTCOMES.map((k) => `${stats.modules.outcomes[k]} ${k}`).join(", ")}); ${stats.modules.parkedBeforeStarting} parked before starting`,
   ];

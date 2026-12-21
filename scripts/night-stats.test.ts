@@ -217,6 +217,51 @@ describe("night stats", () => {
     expect(out).toContain("  ended without module_started: 1");
   });
 
+  it("reports timestamps in order when no event steps back", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "controller.heartbeat" },
+      { min: 20, kind: "controller.night_ended" },
+    ]);
+    const { code, out } = await run();
+    expect(code).toBe(0);
+    const gapLine = out.findIndex((l) => l.startsWith("largest gap:"));
+    expect(out[gapLine + 1]).toBe("timestamps in order: yes");
+    const stats = JSON.parse((await run("--json")).out[0] ?? "{}");
+    expect(stats.outOfOrder).toEqual({ count: 0 });
+    expect("first" in stats.outOfOrder).toBe(false);
+  });
+
+  it("counts every event earlier than the line before it and names the first", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 30, kind: "controller.heartbeat" },
+      { min: 20, kind: "controller.heartbeat" },
+      { min: 40, kind: "controller.heartbeat" },
+      { min: 35, kind: "controller.heartbeat" },
+      { min: 50, kind: "controller.night_ended" },
+    ]);
+    const { code, out } = await run();
+    expect(code).toBe(0);
+    expect(out).toContain(`timestamps out of order: 2 (first ${at(20)}, after ${at(30)})`);
+    expect(out).not.toContain("timestamps in order: yes");
+    const stats = JSON.parse((await run("--json")).out[0] ?? "{}");
+    expect(stats.outOfOrder).toEqual({ count: 2, first: { ts: at(20), previousTs: at(30) } });
+  });
+
+  it("treats equal timestamps on neighbouring lines as in order", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "controller.heartbeat" },
+      { min: 10, kind: "controller.heartbeat" },
+      { min: 20, kind: "controller.night_ended" },
+    ]);
+    const { out } = await run();
+    expect(out).toContain("timestamps in order: yes");
+    const stats = JSON.parse((await run("--json")).out[0] ?? "{}");
+    expect(stats.outOfOrder).toEqual({ count: 0 });
+  });
+
   it("measures the largest gap only within start..end", async () => {
     await writeEvents([
       { min: -200, kind: "controller.heartbeat" },
