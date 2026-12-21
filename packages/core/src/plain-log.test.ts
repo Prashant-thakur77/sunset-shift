@@ -199,6 +199,17 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says the report keeps the night's text when the saved facts cannot be rendered", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const c = { agent: "clerk" } as const;
+    expect(text(ev("clerk.report_fallback", { error: "bad facts" }, c))).toEqual([
+      "the saved facts could not be rendered, the report keeps the night's text: bad facts",
+    ]);
+    expect(text(ev("clerk.report_fallback", undefined, c))).toEqual([
+      "the saved facts could not be rendered, the report keeps the night's text: ?",
+    ]);
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {
