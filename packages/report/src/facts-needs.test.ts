@@ -57,6 +57,58 @@ describe("short reasons", () => {
     expect(shortReason("short one")).toBe("short one");
   });
 
+  const booth =
+    "/home/u/.cache/sunset-shift/clones/sunset-shift-fleet__OpenBooth/src/main/java/org/openbooth/trigger/KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist";
+  const surefire =
+    "Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.12.4:test (default-test) on project jackcess: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+";
+
+  it("shows a leading path to a file by the file's name, before the cut", () => {
+    expect(shortReason(booth)).toBe(
+      "KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist",
+    );
+    expect(shortReason("/home/u/src/A.java:12: error: cannot find symbol")).toBe(
+      "A.java:12: error: cannot find symbol",
+    );
+    expect(shortReason("/home/u/x/A.java cannot find symbol")).toBe("A.java cannot find symbol");
+    const long = `${booth} ${"and more words ".repeat(20)}`;
+    const short = shortReason(long);
+    expect(short.startsWith("KeyPressTrigger.java:[4,26] package javafx")).toBe(true);
+    expect(short.length).toBeLessThanOrEqual(REASON_LIMIT);
+    expect(short).not.toContain("/home/");
+  });
+
+  it("drops a leading local path that names no file and hides every other one", () => {
+    expect(shortReason("<local path> cannot find symbol")).toBe("cannot find symbol");
+    expect(shortReason("/home/u/.cache/sunset-shift/clones/x cannot find symbol")).toBe(
+      "cannot find symbol",
+    );
+    expect(shortReason("cannot read /home/u/a/B.java or (/home/u/c)")).toBe(
+      "cannot read <local path> or <local path>",
+    );
+  });
+
+  it("says a failed Maven goal in short and drops a leading [ERROR]", () => {
+    const short =
+      "maven-surefire-plugin test failed: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+";
+    expect(shortReason(surefire)).toBe(short);
+    expect(shortReason(`[ERROR] ${surefire}`)).toBe(short);
+    expect(
+      shortReason("Failed to execute goal maven-enforcer-plugin:enforce on project a: rule broken"),
+    ).toBe("maven-enforcer-plugin enforce failed: rule broken");
+    expect(shortReason("[ERROR] Some problems were encountered while processing the POMs:")).toBe(
+      "Some problems were encountered while processing the POMs:",
+    );
+    for (const odd of [
+      "Failed to execute goal x",
+      "Failed to execute goal a:b:c:d (open on project a: x",
+      "Failed to execute goal a:b:c:d (e) in project a: x",
+      "Failed to execute goal a:b:c:d (e) on project a b: x",
+      "Failed to execute goal a:b:c:d (e) on project a",
+      "Failed to execute goal :d on project a: x",
+    ])
+      expect(shortReason(odd)).toBe(odd);
+  });
+
   it("keeps the full reason in the facts", () => {
     const night = makeNight();
     const reason = `capture_failed: no test ran; end of Maven output: ${"x ".repeat(200)}`;
@@ -213,6 +265,44 @@ describe("skipped modules by cause", () => {
     expect(skipped).not.toContain("<local path>");
     expect(markdown).toContain("**Does not compile on the old JDK (2)**");
     expect(html).toContain('<li class="card skip"><strong>Does not compile on the old JDK (2)');
+  });
+
+  it("shows the file name and the short Maven goal in every output, and no home folder", () => {
+    const night = makeNight();
+    const reasons: [string, string][] = [
+      [
+        "OpenBooth",
+        "/home/u/.cache/sunset-shift/clones/sunset-shift-fleet__OpenBooth/src/main/java/org/openbooth/trigger/KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist",
+      ],
+      [
+        "jackcess",
+        "Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.12.4:test (default-test) on project jackcess: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+",
+      ],
+    ];
+    for (const [repo, reason] of reasons)
+      emit(
+        night,
+        at("23:00", event("module_skipped", `sunset-shift-fleet/${repo}`, repo, { reason })),
+      );
+    const facts = collectFacts(EPOCH, sourcesFor(night));
+    const { text, markdown, html } = renderAll(facts, templateSummary(facts));
+    expect(text).toContain(
+      "- OpenBooth: KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist",
+    );
+    expect(text).toContain(
+      "- jackcess: maven-surefire-plugin test failed: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+",
+    );
+    for (const out of [text, markdown, html]) {
+      expect(out).not.toContain("/home/");
+      expect(out).not.toContain("local path");
+    }
+  });
+
+  it("shows a needed item's reason with its paths hidden before the cut", () => {
+    const reason = `compile_failed: /home/u/x/src/A.java:[4,26] ${"cannot find symbol ".repeat(12)}`;
+    const line = needLine(item("nalu-core", reason), "compile_failed");
+    expect(line.startsWith("nalu nalu-core: A.java:[4,26] cannot find symbol")).toBe(true);
+    expect(line).not.toContain("/home/");
   });
 });
 

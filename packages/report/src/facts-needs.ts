@@ -4,6 +4,7 @@
  * one item. Reads only the `PersonFact`s that `collectFacts` made.
  */
 import type { Fact, NeedItem, PersonFact } from "./facts.js";
+import { fileNameOf, hidePaths, LOCAL_PATH } from "./local-path.js";
 
 const DEPENDENCY_PREFIX = "dependency ";
 const PARKED_SUFFIX = " parked";
@@ -27,8 +28,10 @@ const MAVEN_TAIL = "; end of Maven output";
 /** The longest reason the report shows; the full reason stays in the facts and in `sunset status`. */
 export const REASON_LIMIT = 160;
 
-/** The placeholder the crew writes for a path on this machine; a reason that starts with it drops it. */
-const LOCAL_PATH = "<local path>";
+/** A line of Maven's own log starts with this; the report drops it. */
+const ERROR_MARK = "[ERROR] ";
+const GOAL_PREFIX = "Failed to execute goal ";
+const ON_PROJECT = " on project ";
 /** A run of this many hex characters or more is a hash; the report shows its first `HASH_SHOWN`. */
 export const HASH_MIN = 40;
 export const HASH_SHOWN = 12;
@@ -59,14 +62,56 @@ export function shortHashes(text: string): string {
 }
 
 /**
+ * `Failed to execute goal g:maven-surefire-plugin:2.12.4:test (default-test) on project x: rest`
+ * as `maven-surefire-plugin test failed: rest`; any other text as it is. Read without a pattern.
+ */
+export function shortGoal(text: string): string {
+  if (!text.startsWith(GOAL_PREFIX)) return text;
+  const rest = text.slice(GOAL_PREFIX.length);
+  const space = rest.indexOf(" ");
+  if (space <= 0) return text;
+  const parts = rest.slice(0, space).split(":");
+  const goal = parts.at(-1) ?? "";
+  const artifact = (parts.length >= 3 ? parts[1] : parts[0]) ?? "";
+  if (parts.length < 2 || goal === "" || artifact === "") return text;
+  let after = rest.slice(space);
+  if (after.startsWith(" (")) {
+    const close = after.indexOf(")");
+    if (close < 0) return text;
+    after = after.slice(close + 1);
+  }
+  if (!after.startsWith(ON_PROJECT)) return text;
+  const colon = after.indexOf(":", ON_PROJECT.length);
+  if (colon < 0 || after.slice(ON_PROJECT.length, colon).includes(" ")) return text;
+  const tail = after.slice(colon + 1).trim();
+  return `${artifact} ${goal} failed:${tail === "" ? "" : ` ${tail}`}`;
+}
+
+/**
+ * Local paths hidden, then a reason that starts with one shows the file's name (with its
+ * `:[line,col]` or `:line`) in its place, or drops the leading `<local path> ` when it names no file.
+ */
+export function hideReasonPaths(text: string): string {
+  const space = text.indexOf(" ");
+  const first = space < 0 ? text : text.slice(0, space);
+  const rest = space < 0 ? "" : text.slice(space + 1);
+  const file = fileNameOf(first);
+  const hidden = file === undefined ? hidePaths(text) : [file, hidePaths(rest)].join(" ").trim();
+  return hidden.startsWith(LOCAL_PATH) ? hidden.slice(LOCAL_PATH.length).trim() : hidden;
+}
+
+/**
  * A reason as the report shows it: without the Maven output after `; end of Maven output` and a
- * leading `<local path> `, hashes shortened, then at most `REASON_LIMIT` characters, cut at a word
- * boundary with `…`.
+ * leading `[ERROR] `, a failed Maven goal said in short, local paths hidden (a leading path to a
+ * file shown by the file's name, any other leading `<local path> ` dropped), hashes shortened, then
+ * at most `REASON_LIMIT` characters, cut at a word boundary with `…`. Paths are hidden before the
+ * cut, so the cut never counts a path the reader does not see.
  */
 export function shortReason(reason: string): string {
   const cut = reason.indexOf(MAVEN_TAIL);
   let head = (cut >= 0 ? reason.slice(0, cut) : reason).trim();
-  if (head.startsWith(LOCAL_PATH)) head = head.slice(LOCAL_PATH.length).trim();
+  if (head.startsWith(ERROR_MARK)) head = head.slice(ERROR_MARK.length).trim();
+  head = hideReasonPaths(shortGoal(head));
   head = shortHashes(head);
   if (head.length <= REASON_LIMIT) return head;
   const room = head.slice(0, REASON_LIMIT - 1);
