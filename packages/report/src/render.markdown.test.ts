@@ -10,6 +10,35 @@ describe("escapeMarkdown", () => {
     expect(escapeMarkdown("see https://example.org/a_b.")).toBe("see <https://example.org/a_b>.");
     expect(escapeMarkdown("a & b")).toBe("a &amp; b");
   });
+
+  it("hides local paths that start inside a word after =, : or a quote", () => {
+    expect(
+      escapeMarkdown(
+        'Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir="/home/u/.cache/sunset-shift/maven-runs/run-1/tmp"',
+      ),
+    ).toBe('Picked up JAVA\\_TOOL\\_OPTIONS: -Djava.io.tmpdir="\\<local path\\>"');
+    expect(escapeMarkdown("--file=/tmp/a.log")).toBe("--file=\\<local path\\>");
+    expect(escapeMarkdown("path:/home/u/a,")).toBe("path:\\<local path\\>,");
+    expect(escapeMarkdown("see '~/x'")).toBe("see \\<local path\\>");
+    expect(escapeMarkdown("dir=C:\\Users\\u\\x")).toBe("dir=\\<local path\\>");
+    expect(escapeMarkdown("dir=C:/Users/u")).toBe("dir=\\<local path\\>");
+    expect(escapeMarkdown("call(/opt/x)")).toBe("call(\\<local path\\>)");
+  });
+
+  it("hides a local path that comes before an address in the same word", () => {
+    expect(escapeMarkdown("--x=/home/u/a,https://h/a")).toBe("--x=\\<local path\\>,https://h/a");
+    expect(escapeMarkdown("--x=/home/u/a,https://h/a")).not.toContain("/home/u");
+  });
+
+  it("leaves addresses, repository names, coordinates and fractions alone", () => {
+    expect(escapeMarkdown("https://github.com/a/b")).toBe("<https://github.com/a/b>");
+    expect(escapeMarkdown("http://h/a?x=/b")).toBe("<http://h/a?x=/b>");
+    expect(escapeMarkdown("ftp://h/a")).toBe("ftp://h/a");
+    expect(escapeMarkdown("sunset-shift-fleet/nalu")).toBe("sunset-shift-fleet/nalu");
+    expect(escapeMarkdown("org.eclipse.keti:acs")).toBe("org.eclipse.keti:acs");
+    expect(escapeMarkdown("1/2")).toBe("1/2");
+    expect(escapeMarkdown("a=//b")).toBe("a=//b");
+  });
 });
 
 describe("code and local paths in the Markdown", () => {
@@ -32,7 +61,7 @@ describe("code and local paths in the Markdown", () => {
             {
               type: "need",
               text: "Look at ~/.cache/sunset-shift/wt/y",
-              action: "cat /home/someone/log",
+              action: "mvn -Djava.io.tmpdir=/home/someone/tmp cat /home/someone/log",
               links: [],
             },
           ],
@@ -45,6 +74,7 @@ describe("code and local paths in the Markdown", () => {
     expect(markdown).not.toContain("secretCall");
     expect(markdown).not.toContain("/home/someone");
     expect(markdown).not.toContain("~/.cache");
+    expect(markdown).toContain("`mvn -Djava.io.tmpdir=<local path> cat <local path>`");
     expect(markdown).toContain("local report.html");
     expect(markdown).not.toContain("```");
     const html = renderHtml(report, "2026-12-18");

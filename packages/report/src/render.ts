@@ -673,12 +673,57 @@ export function escapeMarkdown(value: string): string {
       if (isLocalPath(word)) return "\\<local path\\>";
       const url = linkWord(word);
       if (url !== undefined) return url;
-      return word
-        .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
-        .replace(/&/g, "&amp;")
-        .replace(/@/g, "&#64;");
+      const span = localPathSpan(word);
+      if (span !== undefined) {
+        return `${escapeWord(word.slice(0, span.start))}\\<local path\\>${escapeWord(word.slice(span.end))}`;
+      }
+      return escapeWord(word);
     })
     .join(" ");
+}
+
+function escapeWord(word: string): string {
+  return word
+    .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
+    .replace(/&/g, "&amp;")
+    .replace(/@/g, "&#64;");
+}
+
+/** A word with any local path in it (whole or inside) replaced by `mark`; other text kept as is. */
+function hidePathsInWord(word: string, mark: string): string {
+  if (isLocalPath(word)) return mark;
+  const span = localPathSpan(word);
+  return span === undefined ? word : `${word.slice(0, span.start)}${mark}${word.slice(span.end)}`;
+}
+
+const PATH_START = /^(?:\/[^/\s]|~\/|[A-Za-z]:[\\/])/;
+const PATH_LEAD = "=:(\"'`";
+const PATH_TAIL = "\"'`)]},;.";
+
+/**
+ * Where an absolute local path starts inside a word, right after `=`, `:`, `(` or a quote, and
+ * where it ends before any closing quote, bracket or `,;.`. Only the part of the word before an
+ * address (`scheme://`) is searched, so the address and all after it stay as they are.
+ */
+function localPathSpan(word: string): { start: number; end: number } | undefined {
+  const scope = word.slice(0, addressStart(word));
+  for (let i = 1; i < scope.length; i += 1) {
+    if (!PATH_LEAD.includes(scope.charAt(i - 1))) continue;
+    if (!PATH_START.test(scope.slice(i))) continue;
+    let end = scope.length;
+    while (end > i + 1 && PATH_TAIL.includes(scope.charAt(end - 1))) end -= 1;
+    return { start: i, end };
+  }
+  return undefined;
+}
+
+/** Where the first address in a word starts: its scheme letters before `://`, or the word's end. */
+function addressStart(word: string): number {
+  const sep = word.indexOf("://");
+  if (sep === -1) return word.length;
+  let start = sep;
+  while (start > 0 && /[A-Za-z]/.test(word.charAt(start - 1))) start -= 1;
+  return start;
 }
 
 /** A word that is an absolute local path (Unix, home-relative or Windows drive), possibly quoted. */
@@ -710,7 +755,7 @@ function markdownBlock(b: Block): string[] {
       return [
         `- ${m(b.text)} \`${b.action
           .split(" ")
-          .map((w) => (isLocalPath(w) ? "<local path>" : w))
+          .map((w) => hidePathsInWord(w, "<local path>"))
           .join(" ")
           .replaceAll("`", "'")}\``,
         ...b.links.map((l) => `  - ${m(l.label)}: ${linkMarkdown(l.url)}`),
