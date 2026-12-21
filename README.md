@@ -20,6 +20,23 @@ Every pull request and its Gitar review: [pull requests](https://github.com/Pras
 The project website, with a night replayed from its log and the numbers read from this repository:
 [sunset-shift.prashantthakur.dev](https://sunset-shift.prashantthakur.dev).
 
+## At a glance
+
+Each figure is counted from the file named beside it, or read from SonarQube Cloud on 21 December 2026.
+
+| What | Figure | Where it comes from |
+| --- | --- | --- |
+| Duplicate writes after forced crashes | 0 in 20 kills; 3 in 5 with the reconcile step off | `results/chaos.csv`, `results/chaos-control.csv` |
+| Pull requests that built the crew, each through the SonarQube gate | 64, of which the gate refused 5 first | `docs/build-journal.md` |
+| Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
+| Tirion runs that wrote the crew | 261, $124.29 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
+
+The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
+where Omega, SonarQube, Gitar and Tirion each do their part, with links to the code.
+
 ## Who it is for
 
 Teams that still run services on Java 8 and know the upgrade has to happen, but never have a free
@@ -326,6 +343,8 @@ flowchart LR
   (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
   line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
   call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
+- The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page lists
+  each of these with today's SonarQube Cloud figures and the Omega map, read when the site is built.
 - **Future AGI** makes Omega. Sending traces and evaluations to the Future AGI platform is written
   (`packages/core/src/tracing.ts`, `packages/report/src/evals.ts`) but switched off, because this
   entry has no platform keys (see What does not work yet).
