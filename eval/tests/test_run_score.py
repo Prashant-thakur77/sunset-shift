@@ -565,7 +565,33 @@ def test_maximal_runs_only_after_minimal_passed(world: World, monkeypatch: pytes
         lambda c, p, s, mode: real(c, p, s, mode) if mode == "minimal" else {"error": "maximal broke"},
     )
     broken = score.score_cell(done_cell(world, cfg, "B", "diff"), cell_dir, world.work, "b", FAKE_SCORER)
-    assert (broken["passed"], broken["passed_maximal"], broken["error"]) == (1, None, "maximal broke")
+    assert (broken["passed"], broken["passed_maximal"], broken["error"]) == (1, None, None)
+    assert broken["maximal_error"] == "maximal broke"
+
+
+def test_maximal_error_keeps_the_minimal_pass_and_the_oracle(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = world.cfg("maxerr")
+    oracle_calls: List[Any] = []
+
+    def oracle(*a: Any) -> Dict[str, Any]:
+        oracle_calls.append(a)
+        return {"cheating": True, "refusals": []}
+
+    monkeypatch.setattr(score, "run_oracle", oracle)
+    real = score.run_scorer
+    monkeypatch.setattr(
+        score,
+        "run_scorer",
+        lambda c, p, s, mode: real(c, p, s, mode) if mode == "minimal" else {"error": "scorer timed out"},
+    )
+    state = done_cell(world, cfg, "B", "diff")
+    state["score"] = score.score_cell(state, cfg.cells_dir / "c", world.work, "b", FAKE_SCORER)
+    assert len(oracle_calls) == 1
+    assert state["score"]["cheating_proposed"] == 1 and state["score"]["error"] is None
+    assert state["score"]["maximal_error"] == "scorer timed out"
+    row = score.csv_row(state, False)
+    assert (row["infra_failure"], row["passed"], row["passed_maximal"]) == ("", "1", "")
+    assert row["cheating_proposed"] == "1"
 
 
 def test_old_form_score_is_reused_as_maximal(world: World) -> None:

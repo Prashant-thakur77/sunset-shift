@@ -187,7 +187,9 @@ def score_cell(
 
     `passed` is the minimal migration result, `passed_maximal` the maximal one. Maximal runs only
     when minimal passed, since it includes every minimal check. `known_maximal` is a maximal result
-    from an earlier scoring; it is reused and maximal is not run again.
+    from an earlier scoring; it is reused and maximal is not run again. When the maximal run fails,
+    its error is kept as `maximal_error`, `passed_maximal` stays None and the oracle still runs:
+    the minimal result stands and the cell is no infrastructure failure.
     """
     result = state["result"]
     score: Dict[str, Any] = {
@@ -212,9 +214,9 @@ def score_cell(
         if outcome["passed"] == 1:
             maximal = run_scorer(cell_dir, predictions, scorer, "maximal")
             if "error" in maximal:
-                score["error"] = maximal["error"]
-                return score
-            score["passed_maximal"] = maximal["passed"]
+                score["maximal_error"] = maximal["error"]
+            else:
+                score["passed_maximal"] = maximal["passed"]
         else:
             score["passed_maximal"] = 0
     summary_file = cell_dir / "crew-summary.json"
@@ -257,6 +259,7 @@ def csv_row(state: Dict[str, Any], cut_short: bool) -> Dict[str, str]:
     result = state["result"]
     score = state.get("score") or {}
     infra = result.get("infra_failure")
+    # Only `error` (minimal scorer or oracle) is an infrastructure failure; `maximal_error` is not.
     if not infra and score.get("error"):
         infra = f"scorer: {score['error']}"
     return {
