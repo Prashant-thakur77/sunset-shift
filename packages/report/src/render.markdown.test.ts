@@ -25,6 +25,24 @@ describe("escapeMarkdown", () => {
     expect(escapeMarkdown("call(/opt/x)")).toBe("call(\\<local path\\>)");
   });
 
+  it("keeps a GitHub API path right after GitHub and a method", () => {
+    expect(escapeMarkdown("error: GitHub POST /repos/o/r/pulls answered HTTP 422")).toBe(
+      "error: GitHub POST /repos/o/r/pulls answered HTTP 422",
+    );
+    expect(escapeMarkdown("GitHub GET /orgs/o/repos")).toBe("GitHub GET /orgs/o/repos");
+    expect(escapeMarkdown("GitHub GET /users/u")).toBe("GitHub GET /users/u");
+    expect(escapeMarkdown("GitHub PATCH /user/emails")).toBe("GitHub PATCH /user/emails");
+  });
+
+  it("still hides a home-folder path that is not a GitHub API path", () => {
+    expect(escapeMarkdown("GitHub POST /home/u/repos/x")).toBe("GitHub POST \\<local path\\>");
+    expect(escapeMarkdown("POST /repos/o/r")).toBe("POST \\<local path\\>");
+    expect(escapeMarkdown("GitHub post /repos/o/r")).toBe("GitHub post \\<local path\\>");
+    expect(escapeMarkdown("GitHub POST x /repos/o/r")).toBe("GitHub POST x \\<local path\\>");
+    expect(escapeMarkdown("GitHub POST ~/repos/x")).toBe("GitHub POST \\<local path\\>");
+    expect(escapeMarkdown("GitHub POST /Users/u/repos")).toBe("GitHub POST \\<local path\\>");
+  });
+
   it("hides a local path that comes before an address in the same word", () => {
     expect(escapeMarkdown("--x=/home/u/a,https://h/a")).toBe("--x=\\<local path\\>,https://h/a");
     expect(escapeMarkdown("--x=/home/u/a,https://h/a")).not.toContain("/home/u");
@@ -59,10 +77,11 @@ describe("code and local paths in the Markdown", () => {
               hunk: ["-    secretCall(42);", "+    // /home/someone/work/Foo.java"],
             },
             {
-              type: "need",
-              text: "Look at ~/.cache/sunset-shift/wt/y",
+              type: "needs",
+              heading: "error (1)",
+              meaning: null,
               action: "mvn -Djava.io.tmpdir=/home/someone/tmp cat /home/someone/log",
-              links: [],
+              items: [{ text: "Look at ~/.cache/sunset-shift/wt/y", action: null, links: [] }],
             },
           ],
         },

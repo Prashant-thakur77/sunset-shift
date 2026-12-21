@@ -120,14 +120,14 @@ describe("other nights", () => {
     const { text, chat } = renderAll(facts, templateSummary(facts));
     expect(text).toContain("pnpm sunset resume --epoch 2026-12-18");
     expect(text).toContain("approve it in the chat message");
-    expect(text).toContain("Waiting 5 h 0 min");
+    expect(text).toContain("waited 5 h 0 min");
     expect(chat).toContain("Needs you:");
   });
 
-  it("the chat names three items and then 'and N more'", () => {
+  it("the chat names three causes and then 'and N more'", () => {
     const night = makeNight();
     for (const m of ["a", "b", "c", "d", "e"])
-      emit(night, at("03:00", event("module_parked", "r", m, { reason: "x" })));
+      emit(night, at("03:00", event("module_parked", "r", m, { reason: `code_${m}: x` })));
     const facts = collectFacts(EPOCH, sourcesFor(night));
     const { chat } = renderAll(facts, templateSummary(facts));
     expect(chat).toContain(", and 2 more.");
@@ -178,12 +178,33 @@ describe("helpers", () => {
     ];
     const picked = pickNightLines(lines).map((l) => l.slice(22));
     expect(picked).toEqual([
+      "night 2026-12-18 started: 1 module queued",
       "a: refused, one",
       "b: refused, two",
-      "c: refused, three",
       "e: merged as r#1",
       "night ended: 2 merged",
     ]);
+  });
+
+  it("counts a kill or a resume only after the night started", () => {
+    const line = (m: string) => `00:00  ${"x".padEnd(13)}  ${m}`;
+    const lines = [
+      line("process stopped"),
+      line("picked up again at scout"),
+      line("night 2026-12-20 started: 3 modules queued"),
+      line("a: refused, one"),
+      line("process stopped"),
+      line("night ended: 0 merged"),
+    ];
+    const picked = pickNightLines(lines).map((l) => l.slice(22));
+    expect(picked).toEqual([
+      "night 2026-12-20 started: 3 modules queued",
+      "a: refused, one",
+      "process stopped",
+      "night ended: 0 merged",
+    ]);
+    // With no start line, every kill and resume still counts.
+    expect(pickNightLines(lines.filter((_, i) => i !== 2))).toHaveLength(5);
   });
 
   it("draws a ten-cell bar and the check row", () => {

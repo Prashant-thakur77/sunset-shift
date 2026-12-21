@@ -204,23 +204,26 @@ export function messageOf(line: string): string {
 }
 
 /**
- * The five most important lines of the night by a fixed priority, shown in time order: the end of
- * the night, the first merge, every kill with its resume line, every refusal, the start. Within a
- * priority the earlier line comes first. A line that does not parse is never picked.
+ * The five most important lines of the night by a fixed priority, shown in time order: the start
+ * and the end of the night, the first merge, every kill with its resume line after the start, every
+ * refusal. Within a priority the earlier line comes first. A line that does not parse is never
+ * picked. A kill or resume before the night started (a scout run hours before) is not counted.
  */
 export function pickNightLines(lines: readonly string[], limit = 5): string[] {
   const ranked: { rank: number; index: number }[] = [];
+  const isStart = (message: string) => /^night .{1,12} started/.test(message);
+  const startIndex = lines.findIndex((line) => isStart(messageOf(line)));
   let firstMerge = true;
   lines.forEach((line, index) => {
     const message = messageOf(line);
-    if (message.startsWith("night ended")) ranked.push({ rank: 0, index });
+    if (message.startsWith("night ended") || index === startIndex) ranked.push({ rank: 0, index });
+    else if (isStart(message)) return;
     else if (message.includes("merged as") && firstMerge) {
       firstMerge = false;
       ranked.push({ rank: 1, index });
-    } else if (message.startsWith("process stopped") || message.startsWith("picked up again"))
-      ranked.push({ rank: 2, index });
-    else if (message.includes("refused")) ranked.push({ rank: 3, index });
-    else if (/^night .{1,12} started/.test(message)) ranked.push({ rank: 4, index });
+    } else if (message.startsWith("process stopped") || message.startsWith("picked up again")) {
+      if (index > startIndex) ranked.push({ rank: 2, index });
+    } else if (message.includes("refused")) ranked.push({ rank: 3, index });
   });
   return ranked
     .toSorted((a, b) => a.rank - b.rank || a.index - b.index)
@@ -506,15 +509,24 @@ const hhmmIn =
       hourCycle: "h23",
     }).format(new Date(ms));
 
+/** The event behind the `night <epoch> started: ...` line of `night-shift.log`. */
+export const NIGHT_START_KIND = "controller.planned";
+
 /**
- * `11:46 to 11:59 UTC`: the times of the night's first and last event, in the given zone (UTC when
- * none); null for a night with none.
+ * `11:46 to 11:59 UTC`: from the night's start event (the first, when there is none, such as an
+ * earlier scout run) to the last event, in the given zone (UTC when none); null for a night with no
+ * event.
  */
 export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
   const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
   if (times.length === 0) return null;
+  const started = events
+    .filter((e) => e.kind === NIGHT_START_KIND)
+    .map((e) => Date.parse(e.ts))
+    .filter((t) => !Number.isNaN(t));
+  const start = started.length > 0 ? Math.min(...started) : Math.min(...times);
   const at = hhmmIn(timeZone);
-  return `${at(Math.min(...times))} to ${at(Math.max(...times))} ${timeZone}`;
+  return `${at(start)} to ${at(Math.max(...times))} ${timeZone}`;
 }
 
 /** `Next night: 22:00 UTC, cap $12.00.`; a part the config does not give is said not to be set. */

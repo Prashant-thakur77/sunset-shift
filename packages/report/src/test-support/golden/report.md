@@ -8,7 +8,8 @@ Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
 
 ## Needs you
 
-- acme/api/billing (parked): waiting for approval. Waiting 2 h 0 min. To act: `pnpm sunset status --epoch 2026-12-18`
+- **Other causes (1)**: To act: `pnpm sunset status --epoch 2026-12-18`
+  - api billing: waiting for approval; waited 2 h 0 min
 
 ## Skipped
 
@@ -16,10 +17,10 @@ Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
 
 ## The night in five lines
 
+- 22:00  controller     night 2026-12-18 started: 3 repositories, 11 modules queued, cap $25.00
 - 22:52  clerk          acme/shop core: merged as acme/shop\#12
 - 03:12  system         process stopped
 - 03:13  system         picked up again at gatekeeper, acme/shop web (step 4); 3 finished steps read from the journal, 1 repeated
-- 04:00  system         process stopped
 - 05:00  controller     night ended: 2 merged, 1 refused, 1 waiting for a person; spent $7.50 of $25.00
 
 ## Merged

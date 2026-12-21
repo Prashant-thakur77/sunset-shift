@@ -154,9 +154,10 @@ describe("the morning report of a night with parks and refused attempts", () => 
   it("counts refused attempts as well as refused modules", () => {
     expect(facts.counts.refusedAttempts.value).toBe(2);
     expect(lines[4]).toBe(
-      `Nothing merged on ${EPOCH}: 0 modules refused (2 attempts refused by the Challenger, then parked), 9 parked, 1 skipped.`,
+      `Nothing merged on ${EPOCH}: 9 parked, 1 skipped; the Challenger refused 2 attempts, then the module parked.`,
     );
-    expect(chat).toContain("0 modules refused (2 attempts refused by the Challenger, then parked)");
+    expect(chat).toContain("the Challenger refused 2 attempts, then the module parked.");
+    expect(chat).not.toContain("0 modules");
   });
 
   it("lists each refused attempt under Caught with its gate and reason", () => {
@@ -179,9 +180,12 @@ describe("the morning report of a night with parks and refused attempts", () => 
       ["coverage", "cryptid-cli", "cryptid-core"],
     );
     const needs = text.split("NEEDS YOU\n")[1]?.split("\n\n")[0] ?? "";
-    expect(needs.split("\n").filter((l) => l.startsWith("- "))).toHaveLength(2);
-    expect(needs).toContain("Blocks 3 modules:");
-    expect(needs).toContain("Blocks 4 modules:");
+    const headings = needs.split("\n").filter((l) => l.startsWith("- "));
+    expect(headings).toHaveLength(2);
+    expect(headings[0]).toBe("- Waiting for your approval (1)");
+    expect(needs.split("\n").filter((l) => l.startsWith("    - "))).toHaveLength(2);
+    expect(needs).toContain("; blocks 3;");
+    expect(needs).toContain("; blocks 4;");
     expect(needs).not.toContain("dependency");
   });
 
