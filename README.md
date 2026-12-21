@@ -20,6 +20,7 @@ Every pull request and its Gitar review: [pull requests](https://github.com/Pras
 | Tirion inside the night | The Migrator gives Tirion only the residue the codemods leave, headless, with no network. A `PreToolUse` hook (`--hooks-config`, built in `packages/tools/src/guard/hooks.ts` and written per module by `packages/crew/src/agents/migrator.ts`) refuses any edit to a frozen test while Tirion works, and the Challenger's hash check refuses it again afterwards. |
 | Omega | One Omega durable run per module, Tirion under Omega's `SubagentSupervisor`, one spend ledger for the night, and the side-effect ledger under every external write. [`docs/omega-map.md`](docs/omega-map.md) lists each Omega part the crew calls, with its file and line. |
 | Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. CI also runs `scripts/chaos-soak.sh --kills 10` on every push, with the run id as the seed ([workflow](.github/workflows/ci.yml), [runs](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)). |
+| The night as it runs | [Night Control](https://night.prashantthakur.dev) shows the running night: module map, live log, durability counters and the approval inbox (an approval needs a token). Between nights it shows the last one. |
 | Cheat patches refused | The table below. |
 
 ### Cheat patches the Challenger refuses
