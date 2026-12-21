@@ -1,0 +1,61 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/spring-boot-hashids",
+    "module": "org.yanshen.springframework:springframework",
+    "baseCommit": "680009e9cddacdd6f421c4c80e65e5d94996cdca"
+  },
+  "hash": "af54914b81b481f446e45322e50c6c5063c55b41613db10c462eaa3b19068d4d",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read:  not find artifact org.yanshen.springframework:spring-boot-hashids:jar:1.0-SNAPSHOT\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :demo\n",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read:  not find artifact org.yanshen.springframework:spring-boot-hashids:jar:1.0-SNAPSHOT\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :demo\n"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "demo",
+        "spring-boot-hashids"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.yanshen.demo.DemoApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "unavailable",
+      "reason": "no SonarQube source is configured"
+    }
+  }
+}

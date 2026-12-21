@@ -1,0 +1,1062 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/enumstatemachine",
+    "module": "com.taozhugongboy:enumstatemachine",
+    "baseCommit": "d142597dab06ac620eafa819e685207ac5f6a592"
+  },
+  "hash": "571dba5df67d4f5ba990264918332b27638066d2f06ac1722c40c62bb6f3f8a5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "pitest-1.17.4.jar is not in the local Maven repository; run scripts/prime-maven.sh"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/com/alibaba/cola/cola-component-statemachine/4.3.1/cola-component-statemachine-4.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.2.2.RELEASE/spring-boot-starter-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.2.2.RELEASE/spring-boot-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.2.RELEASE/spring-context-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.2.RELEASE/spring-aop-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.2.RELEASE/spring-beans-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.2.RELEASE/spring-expression-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.2.2.RELEASE/spring-boot-autoconfigure-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.2.2.RELEASE/spring-boot-starter-logging-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.12.1/log4j-to-slf4j-2.12.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.12.1/log4j-api-2.12.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.29/jul-to-slf4j-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.2.RELEASE/spring-core-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.2.RELEASE/spring-jcl-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.25/snakeyaml-1.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.2.2.RELEASE/spring-boot-starter-test-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.2.2.RELEASE/spring-boot-test-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.2.2.RELEASE/spring-boot-test-autoconfigure-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.29/slf4j-api-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.2/jakarta.xml.bind-api-2.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.1/jakarta.activation-api-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.5.2/junit-jupiter-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.5.2/junit-jupiter-api-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.5.2/junit-platform-commons-1.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.5.2/junit-jupiter-params-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.5.2/junit-jupiter-engine-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/vintage/junit-vintage-engine/5.5.2/junit-vintage-engine-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.5.2/junit-platform-engine-1.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.1.0/mockito-junit-jupiter-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.13.2/assertj-core-3.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.1.0/mockito-core-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.4/byte-buddy-1.10.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.4/byte-buddy-agent-1.10.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.2.RELEASE/spring-test-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.3/xmlunit-core-2.6.3.jar"
+      ],
+      "sources": {
+        "com/taozhugongboy/enumstatemachine/SpringApplication.java": "ad851a7f270e26376d19b864647b2a131249b6a04e5f742fd3e457f51ea962f2",
+        "com/taozhugongboy/enumstatemachine/colaStateMachine/ApplyStatusEnum.java": "67af736571ca4ad9d1d5cb254fde3d7db5b918b4ed534f1c1254b233062b2d88",
+        "com/taozhugongboy/enumstatemachine/colaStateMachine/Event.java": "678d3eb7c7fceaa729593747a8967e67627c51c7a494e873fe2441e29450d164",
+        "com/taozhugongboy/enumstatemachine/colaStateMachine/LeaveContext.java": "62d91ca2a18554a01ff53f9ac14c22ac85f6a010ce321db34c2de9babf0c3d5d",
+        "com/taozhugongboy/enumstatemachine/colaStateMachine/StateMachineRegist.java": "2fd7f482cf042c71f55fba6429e8fba44ab7b0cef5a8d5b4bfd5f0f6d74a8c11",
+        "com/taozhugongboy/enumstatemachine/enumState/LeaveRequestStateEnum.java": "b2c775c591afa4fa56c00ac99b51b514443893632c951ec6c6f9a7ce429ebf53",
+        "com/taozhugongboy/enumstatemachine/stateDesignPattern/Context.java": "f4b95a5715c0af23ca799cec62302f90d53aeef9dcabf5e3ef7fb84735538f56",
+        "com/taozhugongboy/enumstatemachine/stateDesignPattern/SwitchState.java": "bb37eac7882c95d489f2c8ff27622ef109b739c2b56175f930e27d9b8ed71032",
+        "com/taozhugongboy/enumstatemachine/stateDesignPattern/TurnOffAction.java": "7bcd9cdc3be009f69d11a2c1debbc404141f5c25a3cd19957b827b8021d50043",
+        "com/taozhugongboy/enumstatemachine/stateDesignPattern/TurnOnAction.java": "14f933eea16b758484b5854f329a8f9dfc08e1a613cb13a43f57ac55adb69ec6"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/cd375afe97158efa6420e1de1547a779/classes",
+        "sha256": "cd375afe97158efa6420e1de1547a77951d1f0eaedd94dc976f7773669c1fc95"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#values()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#values()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getIdea()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getRefuseReason()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "params": [
+              "java.lang.Integer"
+            ]
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.StateMachineRegist#stateMachine()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#values()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOffAction#handle()",
+            "params": []
+          },
+          {
+            "id": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOnAction#handle()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|1",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|2",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|3",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|4",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|5",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|6",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|7",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "phbrVN"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|8",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "8^GPrJ|$"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|9",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "<s15_VFKAU"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|10",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "7p}RYe&B"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|11",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "X"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|12",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "CZ"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|13",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "cwpMp.u`J0c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|14",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "61c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|15",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "0=4}R%0"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)|16",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#valueOf(java.lang.String)",
+            "args": [
+              "8.u"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#values()|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum#values()",
+            "args": [],
+            "out": "returns [com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.LEAVE_SUBMIT,com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.LEADE_AUDIT_PASS,com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.LEADE_AUDIT_REFUSE,com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.HR_PASS,com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.HR_REFUSE,com.taozhugongboy.enumstatemachine.colaStateMachine.ApplyStatusEnum.END]"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|1",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|2",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|3",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|4",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|5",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|6",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|7",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "Y7;WaFn|\""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|8",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "HKN0 u"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|9",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "m]3b)6=X"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|10",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "p`s"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|11",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              ">1v"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|12",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "D\\"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|13",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "b8"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|14",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|15",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "93y1kH%.9CO"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)|16",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#valueOf(java.lang.String)",
+            "args": [
+              "E"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#values()|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.Event#values()",
+            "args": [],
+            "out": "returns [com.taozhugongboy.enumstatemachine.colaStateMachine.Event.EMPLOYEE_SUBMIT,com.taozhugongboy.enumstatemachine.colaStateMachine.Event.DIRECTLEADER_AUDIT,com.taozhugongboy.enumstatemachine.colaStateMachine.Event.HR_AUDIT]"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getIdea()|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getIdea()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getRefuseReason()|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#getRefuseReason()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|1",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|2",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|3",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|4",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|5",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|6",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-1506231260"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|7",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "269841455"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|8",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-901015895"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|9",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "16"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|10",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|11",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-715056024"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|12",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "2022867171"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|13",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-29"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|14",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "59405985"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)|15",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setIdea(java.lang.Integer)",
+            "args": [
+              "-1440262433"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|1",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|2",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|3",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|4",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|5",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|6",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|7",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "M"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|8",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "uKiYYMW5"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|9",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|10",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "M"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|11",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "*qV"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|12",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "Y3G_w>LG."
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|13",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "}p0-"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|14",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "4<P}qI/"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|15",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "1pf@V$h3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)|16",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.LeaveContext#setRefuseReason(java.lang.String)",
+            "args": [
+              "}b"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.colaStateMachine.StateMachineRegist#stateMachine()|0",
+            "id": "com.taozhugongboy.enumstatemachine.colaStateMachine.StateMachineRegist#stateMachine()",
+            "args": [],
+            "out": "returns com.alibaba.cola.statemachine.impl.StateMachineImpl"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|0",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|1",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|2",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|3",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|4",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|5",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|6",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|7",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|8",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              ",x7)S0~}N"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|9",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "HHX\\J7x!_"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|10",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "B;&F_sRDe"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|11",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "A-IZm"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|12",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "2>VjRBVS4"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|13",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "cmQWM091"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|14",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "NMo:"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|15",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "sWP.\\"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)|16",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#valueOf(java.lang.String)",
+            "args": [
+              "F$s\"R.k[w(b"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#values()|0",
+            "id": "com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum#values()",
+            "args": [],
+            "out": "returns [com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum.Submitted,com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum.Escalated,com.taozhugongboy.enumstatemachine.enumState.LeaveRequestStateEnum.Approved]"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOffAction#handle()|0",
+            "id": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOffAction#handle()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOnAction#handle()|0",
+            "id": "com.taozhugongboy.enumstatemachine.stateDesignPattern.TurnOnAction#handle()",
+            "args": [],
+            "out": "returns void"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.taozhugongboy.enumstatemachine.SpringApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "sha256": "c26dc8f64b31b3147fc4a12bc89bb84e31fb7f00872bec3a9b51494bbb54e181"
+        },
+        {
+          "path": "src/test/java/com/taozhugongboy/enumstatemachine/enums/EnumStateMachineDemo.java",
+          "sha256": "32f9a0e7f44662faa3b630c594a79a36586ea951905d28b31e818fb4a25348f3"
+        },
+        {
+          "path": "src/test/java/com/taozhugongboy/enumstatemachine/statePattern/StatePatternDemo.java",
+          "sha256": "755173f1651ecc0fda322783c906a081034239840c360ddc2e778354f09d6d53"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#employSubmitRequest/0",
+          "testId": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#employSubmitRequest",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "className": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest",
+          "name": "employSubmitRequest",
+          "line": 31,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditPass/0",
+          "testId": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditPass",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "className": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest",
+          "name": "leaderAuditPass",
+          "line": 44,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditNotPass/0",
+          "testId": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditNotPass",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "className": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest",
+          "name": "leaderAuditNotPass",
+          "line": 56,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditPass/0",
+          "testId": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditPass",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "className": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest",
+          "name": "hrAuditPass",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditNotPass/0",
+          "testId": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditNotPass",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java",
+          "className": "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest",
+          "name": "hrAuditNotPass",
+          "line": 81,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.enums.EnumStateMachineDemo#execute/0",
+          "testId": "com.taozhugongboy.enumstatemachine.enums.EnumStateMachineDemo#execute",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/enums/EnumStateMachineDemo.java",
+          "className": "com.taozhugongboy.enumstatemachine.enums.EnumStateMachineDemo",
+          "name": "execute",
+          "line": 20,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo#turnOn/0",
+          "testId": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo#turnOn",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/statePattern/StatePatternDemo.java",
+          "className": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo",
+          "name": "turnOn",
+          "line": 18,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo#turnOff/0",
+          "testId": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo#turnOff",
+          "file": "src/test/java/com/taozhugongboy/enumstatemachine/statePattern/StatePatternDemo.java",
+          "className": "com.taozhugongboy.enumstatemachine.statePattern.StatePatternDemo",
+          "name": "turnOff",
+          "line": 25,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditPass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditNotPass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#hrAuditNotPass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#employSubmitRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.taozhugongboy.enumstatemachine.cola.LeaveRequestTest#leaderAuditPass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 29,
+      "missed": 31,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "unavailable",
+      "reason": "no SonarQube source is configured"
+    }
+  }
+}

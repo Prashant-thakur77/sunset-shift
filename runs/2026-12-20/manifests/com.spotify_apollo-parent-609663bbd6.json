@@ -1,0 +1,2836 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/apollo",
+    "module": "com.spotify:apollo-parent",
+    "baseCommit": "55d2ed9882139f5277c2df54509b42d9d725679b"
+  },
+  "hash": "b71962b04be99af2938ad08911d19220e61ad07b0b976c04950860b90826cea2",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: [ERROR] \tCould not find artifact com.spotify:apollo-api:jar:1.20.5-SNAPSHOT\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :apollo-route\n",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: [ERROR] \tCould not find artifact com.spotify:apollo-api:jar:1.20.5-SNAPSHOT\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :apollo-route\n"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "apollo-api",
+        "apollo-api-impl",
+        "apollo-bom",
+        "apollo-core",
+        "apollo-entity",
+        "apollo-environment",
+        "apollo-extra",
+        "apollo-route",
+        "apollo-test",
+        "modules/metrics",
+        "modules/okhttp-client"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldRespondWithResponseMessageForOk": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldUnwrapMultiLineExceptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldLogExceptionsWhenReplying": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldRespondWithDetailMessageForExceptionsToNonClientCallers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldRespondWith500ForGeneralException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldRespondWithDetailMessageForSyncExceptionsToNonClientCallers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.dispatch.EndpointInvocationHandlerTest#shouldNotBlockOnFutures": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#verifyDummyConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#settingMultipleConfigResolversShouldFail6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#shouldResolveThroughResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#shouldCollectRegisteredRoutes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#customConfigResolverShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#shouldThrowIfUsedAfterInit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.EnvironmentFactoryTest#staticConfigShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.meta.ApplicationOrMetaRouterTest#shouldMatchMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.meta.MetaDescriptorTest#testLoadApolloVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.meta.OutgoingCallsGatheringClientTest#shouldGatherCallsWithServiceFromAuthority": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.meta.model.DefaultMetaGathererTest#testInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.GatheringEndpointRunnableFactoryTest#shouldGatherCalls": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.GatheringEndpointRunnableFactoryTest#shouldRunDelegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestContextsTest#shouldReturnEmptyCallerIdentity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestHandlerImplTest#shouldSetRequestContextMetadata": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestHandlerImplTest#shouldReplySafelyForExceptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestHandlerImplTest#shouldRunRequestRunnable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestHandlerImplTest#shouldRunEndpointRunnable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#testWrongMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#shouldReply500IfApplicationRouterValidMethodsThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#testRunsMatchedEndpoint": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#testMatchingFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#shouldReply500IfApplicationRouterMatchThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestRunnableImplTest#testWithMethodOptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestTrackerTest#shouldFailRequestsWhenClosed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.RequestTrackerTest#droppedAfterExpiration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.TrackedOngoingRequestImplTest#shouldNotReplyIfNotTracked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.TrackedOngoingRequestImplTest#shouldRegisterWithRequestTracker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.TrackingEndpointRunnableFactoryTest#shouldGatherCalls": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.request.TrackingEndpointRunnableFactoryTest#shouldRunDelegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#httpShouldNotSetContentLengthOrAppendPayloadForInvalidStatusCodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldNotSetContentTypeIfAbsent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldNotSerializeResponseByteString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#httpShouldSetContentLengthFor200": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldSerializeResponseObjectAsJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldCopyStatusCodeFromResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldSerializeCharSequenceAsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldNotSerializeByteString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#httpShouldNotAppendPayloadForHeadAnd200": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#contentTypeShouldAddToResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldSerializeResponseCharSequenceAsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldSetContentTypeIfPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#contentTypeShouldAddToNonResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldSerializeObjectAsJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#asShouldSerializeStringAsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#httpShouldSetContentLengthForHeadAnd200": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldSerializeResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldCopyHeadersFromResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#serializerShouldNotSerializeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewaresTest#httpShouldAppendPayloadFor200": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteEndpointTest#shouldReturnResultOfAsyncRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteEndpointTest#shouldReturnResultOfSyncRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteEndpointTest#shouldIncludeDocstringInEndpointInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteRuleBuilderTest#helperMethodsShouldProduceCorrectRoutes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteRuleBuilderTest#shouldCreateRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testEmptyConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testAsMapPreservesOrderFromConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testEntriesPreservesOrderFromConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testAsMapPreservesLetterCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testAsMapPreservesOrderForOverwrittenKeys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testEntriesPreservesLetterCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testEntriesPreservesOrderForOverwrittenKeys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testGetIsCaseInsensitiveLower": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.HeadersTest#testGetIsCaseInsensitiveUpper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldClearHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldSetTtl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnHeaderWithDefaultMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnFirstParameterValueWithDefaultImplementation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnNullForMissingParameterWithDefaultMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReplaceExistingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnNoPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnNullForMissingParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnNullForMissingHeaderWithDefaultMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldNotHaveTTLByDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnAllParameterValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnHeadersPreservingLetterCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnFirstParameterValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldAllowModifyingUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldMergeHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnHeaderCaseInsensitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RequestTest#shouldReturnNullForMissingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#shouldNotIgnoreCustomOk": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#shouldReturnHeaderEntriesPreservingLetterCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#shouldHaveSingletonOK": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#shouldReturnHeadersMapPreservingLetterCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#allowsOverrideHeaderValuesInHeadersMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#allowsAddingMultipleHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#allowsOverrideHeaderValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.ResponseTest#shouldReturnHeaderCaseInsensitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.RoutingEngineTest#shouldCompile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.StatusTest#shouldReplaceCRInReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.StatusTest#shouldAllowSettingReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.StatusTest#shouldReplaceNewlineInReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.StatusTest#shouldReplaceControlCharsInReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.AsyncHandlerTest#shouldMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.AsyncHandlerTest#shouldFlatMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.AsyncHandlerTest#shouldFlatMapSync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.MiddlewareTest#shouldCompose": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteTest#shouldSupportSupplyingDocStringValueType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RouteTest#shouldSupportSyncEndpointHandler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.SyncHandlerTest#shouldMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.SyncHandlerTest#shouldFlatMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testEnvConfigWithUnderscoresEverywhere": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testResolveInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testOverlaysExplicitConfigFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityMany": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testMultipleModules": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityStacked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testExtraModulesAreDeduped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testHelp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testHasExecutors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityConciseLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityConciseMany": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testArgsDone": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testExtraModulesAreDedupedButNotOnesLoadedWithModule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testExtraModules": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityQuietLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSimulateCtrlCWaitingForShutdown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testHelpFallthrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testCleanShutdown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testArgsAreInConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityConciseStacked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testModuleClassesAreLifecycleManaged": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSimulateCtrlCInterrupted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testUnresolved": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityQuietThenVerbose": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testUnresolvedMixed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testEnvConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testConfigSupportsEqualsValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSignalShutdown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testResolve": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testEnvConfigCustomPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testExceptionDuringInit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSyslogFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityQuiet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testInterrupt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testUsesConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testChildModuleClassesAreLifecycleManaged": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityLongMany": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityConcise": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSyslogTrue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testConfigSupportsColonValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testSyslog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testVerbosityConciseLongMany": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServiceImplTest#testEnvConfigWithLeadingUnderscores": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServicesTest#testRun": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServicesTest#testCtor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.core.ServicesTest#testUsingName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityCodecsTest#testWithCustomCodec": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityCodecsTest#testWithCustomContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityCodecsTest#testWithCustomJacksonMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityCodecsTest#testWithCustomCodecContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareCodecTest#testWithCustomCodec": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareCodecTest#testRequestContextIsPassedToCodec": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareCodecTest#testWithCustomJacksonMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareCodecTest#testWithCustomCodecContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testMissingPayloadResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadPayloadDirectAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponseAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponseEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponseOther": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testMissingPayloadDirect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testGetAsyncPersonResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadResponseAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testDirectAsyncOther": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadPayloadDirect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadPayloadResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testGetPersonResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadPayloadResponseAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testMissingPayloadResponseAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testBadResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testDirectPerson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testGetPerson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponseAsyncEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testResponseAsyncOther": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testGetAsyncPerson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testDirectAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testDirectOther": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.entity.EntityMiddlewareTest#testMissingPayloadDirectAsync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableMetaApiDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableIncomingRequestLoggingDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testBackendDomain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testBackendApolloDomain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableOutgoingRequestLoggingDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableMetaApi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testBackendDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableOutgoingRequestLogging": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testEnableIncomingRequestLogging": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloConfigTest#testBackendApolloBackend": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldHandleAppInit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldSetUpConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldUseEndpointRunnableFactoryDecorator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldGetFunctioningEnvironment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldUseRequestRunnableFactoryDecorator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ApolloEnvironmentModuleTest#shouldGetFunctioningEnvironmentInAppInit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ClientDecoratorTest#shouldBindDecoratedClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnValueForAvailableInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnEmptyForMissingBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnEmptyForMissingDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnEmptyForMissingString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnEmptyForMissingInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnValueForAvailableDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#optionalOrShouldReturnFirstIfPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnValueForAvailableBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#shouldReturnValueForAvailableString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ConfigUtilTest#optionalOrShouldReturnAlternativeIfFirstMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ServiceSettingClientTest#decoratorShouldAddService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.environment.ServiceSettingClientTest#decoratorShouldNotOverrideService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.concurrent.UtilTest#shouldConvertToFuture": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.concurrent.UtilTest#shouldConvertToStage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.concurrent.UtilTest#shouldHandleNullsFromStage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.concurrent.UtilTest#shouldPropagateExceptionsToStage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.concurrent.UtilTest#shouldPropagateExceptionsToFuture": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.OutcomeReportingOngoingRequestTest#shouldInvokeLoggerWhenReplyIsMade": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.OutcomeReportingOngoingRequestTest#shouldInvokeLoggerWhenRequestIsDropped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldLogSizeInBytesIfPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldLogRefererIfPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldLogRequestAndResponseByDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldSendRequestAndResponseToConsumerIfConfigured": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldLogDashIfNoReply": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.logging.extra.RequestLoggingDecoratorTest#shouldLogUserAgentIfPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.HtmlSerializerMiddlewaresTest#testException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.HtmlSerializerMiddlewaresTest#testHtmlSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.HtmlSerializerMiddlewaresTest#testHtmlSerializeResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.HtmlSerializerMiddlewaresTest#testHtmlSerializeResponseSync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.HtmlSerializerMiddlewaresTest#testHtmlSerializeSync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.JsonSerializerMiddlewaresTest#shouldJsonSerializeResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.JsonSerializerMiddlewaresTest#shouldJsonSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.JsonSerializerMiddlewaresTest#shouldJsonSerializeSync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.JsonSerializerMiddlewaresTest#shouldJsonSerializeResponseSync": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.JsonSerializerMiddlewaresTest#shouldJsonSerializeEmptyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionedRouteImplTest#shouldDisallowNegativeValidFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionedRouteImplTest#shouldDisallowEmptyRange1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionedRouteImplTest#shouldDisallowEmptyRange2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionedRouteImplTest#shouldDisallowNegativeRemovedIn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldAllowOverlappingUrisForDifferentMethods": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldCreateOneRouteForEachVersionExcludingTheVersionItIsRemovedIn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldPrependVersionToUriOfRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldFailForOverlappingVersions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldHandleComplexExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.VersionsTest#shouldStartWithProvidedFirstVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#verifyUnicodeInUriThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathWithPartialSegmentPatternWithUnicode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testPreservesOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldAllowDoubleSlashesInPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldReturnEmptyCollectionOnNonRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testHasArgumentsNames": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testGetExtractionCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchesEncoded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testPathSegmentCanNotHavePrefixOrSuffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldReturnAllConfiguredTargets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathWithPartialSegmentPatternOnBothSides": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathPlain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testDoesNotMatchPartialPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldThrowInvalidUriExceptionForBadParameterEncoding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testPathSegmentMustBeLast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testNoArgsNoMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testArgumentsWithSameNameThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchFailOnWrongMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testPathSegmentCanNotHaveSuffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchTrailingSlashInTemplate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchesEncodedUnicode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchMultiple": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testDecodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldReturnMethodsOnValidRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathWithPartialSegmentPatternPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testNoArgs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathWithPartialSegmentPatternSuffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathDoesNotDecode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#shouldThrowInvalidUriExceptionForBadPlaylistMosaicUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchPathWithPartialSegmentPatternFaild": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.route.RuleRouterTest#testMatchTrailingSlash": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.FakeOngoingRequestTest#shouldReturnRecentArrivalTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.FallbackClientTest#shouldFallBackIfNoResponseFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.ServiceHelperExtensionTest#shouldPropagateStringConfigValue{ServiceHelper}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.ServiceHelperExtensionTest#shouldPropagateIntegerConfigValue{ServiceHelper}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.ServiceHelperExtensionUsageTest#shouldFailToInstantiateTestClassWhenExtensionDeclaredUsingExtendWith": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.ServiceHelperExtensionUsageTest#shouldExecuteTestsWhenExtensionDeclaredProgrammatically": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldRespectCustomRequestMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSimulateDelay": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSupportNoPayloads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSupportTrackingRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReplyWithStatusOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReturnStatusCodeIntegers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReturnConstantReplies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldDisallowInfiniteIterativeReplies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldDisallowChangingDelayForResponseSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReturnIterativeRepliesWithVaryingStatusCodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSupportTrackingRequestsAndResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReturnIterativeReplies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSupportHeadersForResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldReturnConfiguredStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldClearSetupRequestsOnClear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldDisallowAddingDelayForResponseSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.StubClientTest#shouldSupportClearingRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#smokeTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldUseScheme": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldValidateScheme": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldWorkAfterRestart": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldAllowSemanticMetricRegistryResolution": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#smokeTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#testPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldCatchExceptionBeforeTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldResetConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#testCallServiceClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#callTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldDisallowRequestsBeforeStarted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldCatchErrorBeforeTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#testDomain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldTimeoutIfStartupIsSlow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldSupportRegisteringAdditionalModules": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldSeeConfigValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.helper.ServiceHelperTest#shouldOverrideConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ByteStringMatchersTest#utf8Matcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasNoQueryParametersMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasPayloadMatching": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasQueryParameterMatchingMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#shouldMatchUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasQueryParameterMatchingListMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasPayloadUtf8Matching": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasQueryParameterMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#shouldMatchService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#noHeadersMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasHeaderMatchingMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#shouldMatchServiceMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#shouldMatchUriMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#shouldMatchMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasHeaderMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RequestMatchersTest#hasHeaderEqualToMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasStatusMatcherMatchesResponseWithMatchingStatusType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasPayloadMatcherDoesCallPayloadMatcherWhenResponseHasNoPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasNoPayloadMatcherMatchesResponseWithoutPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#doesNotHaveHeaderMatcherDoesNotMatchResponseWithMatchingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasStatusMatcherDoesNotMatchResponseWithNonMatchingStatusType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasHeaderMatcherDoesNotMatchResponseWithNoHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasNoHeadersMatcherDoesNotMatchResponseWithSomeHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasHeaderMatcherMatchesResponseWithMultipleHeadersAndMatchingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasHeaderMatcherDoesNotMatchResponseWithHeaderNotMatchingValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasNoHeadersMatcherMatchesResponseWithoutHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasPayloadMatcherDoesNotMatchResponseWithNoPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasHeaderMatcherMatchesResponseWithMatchingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasPayloadMatcherDoesNotMatchResponseWithNonMatchingPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasPayloadMatcherMatchesResponseWithMatchingPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#doesNotHaveHeaderMatcherMatchesResponseWithNonMatchingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasNoPayloadMatcherDoesNotMatchesResponseWithPayload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#hasHeaderMatcherDoesNotMatchResponseWithMissingHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.ResponseMatchersTest#doesNotHaveHeaderMatcherMatchesResponseWithNoHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasMethod_shouldFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUriAndMethod_shouldMatchMethodAndPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasMethod_shouldMatchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUri_shouldMatchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUriAndMethod_shouldFailPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUri_shouldFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUriAndMethod_shouldFailMethodAndPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.RouteMatchersTest#hasUriAndMethod_shouldFailMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#withTypeCodeMatcherMatchesStatusTypeWithSameStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#reasonPhraseMatcherDoesNotMatchStatusTypeWithNonMatchingReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#belongsToFamilyMatcherMatchesStatusTypeWithSameFamily": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#reasonPhraseMatcherMatchesStatusTypeWithMatchingReasonPhrase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#belongsToFamilyMatcherDoesNotMatchStatusTypeWithDifferentFamily": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#withCodeMatcherMatchesStatusTypeWithSameStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#withCodeMatcherDoesNotMatchStatusTypeWithDifferentStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.test.unit.StatusTypeMatchersTest#withTypeCodeMatcherDoesNotMatchStatusTypeWithDifferentStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.ConfigTest$FfwdSettings#ffwdScheduleDefaultsToEvery39Seconds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.ConfigTest$FfwdSettings#agentConfigNoFlush": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.ConfigTest$FfwdSettings#ffwdScheduleCanBeSetFromConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldFinishOngoingRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldTrackResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldRunDelegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldTrackRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldTrackFanout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldForwardDrops": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsCollectingEndpointRunnableFactoryDecoratorTest#shouldCopyMetadataFromIncomingRequestContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTest#testJvmMetricSets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTrackingOngoingRequestTest#shouldForwardRepliesToDelegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTrackingOngoingRequestTest#shouldAccountForDrops": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTrackingOngoingRequestTest#shouldAccountForDownstreamRequestCountOnResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTrackingOngoingRequestTest#shouldAccountForResponses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.MetricsTrackingOngoingRequestTest#shouldForwardDropsToDelegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.RouteTransformMetricsExampleTest#shouldTrackResponsePayloadSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.DurationThresholdTrackerTest#markDurationThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.HistogramExpirationTest#shouldExpireOldValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.MetricsConfigTest#shouldEnableMetricsIfConfigured": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.MetricsConfigTest#testOverrideDefaultreservoirTtl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.MetricsConfigTest#shouldReturnDefaultIfNoConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.MetricsConfigTest#shouldEnablePrecreatingMetersForStatusCodesIfConfigured": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.MetricsConfigTest#testDefaultreservoirTtl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateRequestSizes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateRequestDurationOnDrop": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackDurationThresholdIndividual": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackOneMinErrorRatio": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackRequestDuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingFanout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingRequestRate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingRequestSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingRequestDuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFifteenMinErrorRatio4xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFifteenMinErrorRatio5xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldPrecreateMetersForDefinedStatusCodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateResponseSizes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingErrorRatio": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFiveMinErrorRatio": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackOneMinErrorRatio4xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackOneMinErrorRatio5xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackRequestRate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldNotTrackDurationThresholdNoConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldNotTrackDurationThresholdWrongEndpoint": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingDropRate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFanout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldSupportDisablingResponseSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateOneMinErrorRatio": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFifteenMinErrorRatio": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateOneMinErrorRatio4xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateOneMinErrorRatio5xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCalculateRequestDurationOnResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackDurationThresholdGlobal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldCountDroppedRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFiveMinErrorRatio4xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.metrics.semantic.SemanticServiceMetricsTest#shouldTrackFiveMinErrorRatio5xx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.ForwardingHttpClientTest#testSendOther": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.ForwardingHttpClientTest#testSendHttp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientModuleTest#testShouldInsertHttpClientDecorator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientModuleTest#testOkHttpClientIsConfigured": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testAuthContextPropagation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testSendWithCustomHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testSend": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testSendWithBody": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testSendWeirdStatus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.HttpClientTest#testTimeoutFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.MetricsHttpClientTest#testNonHttpRequestSentAsStandard": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.MetricsHttpClientTest#testHttpRequestExceptionPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.MetricsHttpClientTest#testHttpRequestReturnsCompletionStage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testFollowRedirects": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testWriteTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testConnectTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testMaxRequestsPerHost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testMaxRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.spotify.apollo.http.client.OkHttpClientProviderTest#testReadTimeout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 462,
+      "passed": 462,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

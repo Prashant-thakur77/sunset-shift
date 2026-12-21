@@ -1,0 +1,6 @@
+Good morning. While you slept (17:50 to 00:14 UTC), nothing was merged, and 2 things went wrong, see below.
+Verdict: nothing is ready to merge; 40 things need you, see below.
+Nothing merged on 2026-12-20: 0 modules refused (1 attempt refused by the Challenger, then parked), 112 parked, 8 skipped.
+Needs you: sunset-shift-fleet/dkpro-jwpl/org.dkpro.jwpl:dkpro-jwpl (parked, blocks 10 modules); sunset-shift-fleet/nalu/io.github.nalukit:nalu-parent (parked, blocks 8 modules); sunset-shift-fleet/myoss-starter-projects/app.myoss.cloud.boot:myoss-starter-projects (parked, blocks 6 modules), and 37 …
+Spent $2.97 of $12.00.
+Full report: runs/2026-12-20/report.html

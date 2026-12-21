@@ -1,0 +1,7 @@
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConfigTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseFactoryTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/datasource/DatabaseTypeTest.java
+src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriterTest.java

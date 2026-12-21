@@ -1,0 +1,62 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/TLVCodec",
+    "module": "com.dream.codec:tlv-parent",
+    "baseCommit": "c5c7ac4b8c3a9281c0b87e9ba20ea101d7dca58a"
+  },
+  "hash": "e5c7ca55bd503a6622a70d8c3101bcd32d7bb0628ce99401ad7029a1379aba0e",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: com/dream/codec/tlv/2.0.0/tlv-2.0.0.jar NOT allowed from central\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :tlv-spring-boot-starter\n",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: com/dream/codec/tlv/2.0.0/tlv-2.0.0.jar NOT allowed from central\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :tlv-spring-boot-starter\n"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "tlv",
+        "tlv-spring",
+        "tlv-spring-boot-starter"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.dream.codec.tlv.DemoTest#useDemo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "unavailable",
+      "reason": "SonarQube issues could not be read: fetch failed"
+    }
+  }
+}
