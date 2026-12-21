@@ -246,19 +246,20 @@ def test_scorer_helpers(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     pred = score.write_predictions(cell_dir, "o/r", patch)
     entry = json.loads(pred.read_text())[0]
     assert entry["github_url"] == "https://github.com/o/r" and Path(entry["git_diff_file"]).is_absolute()
-    assert score.run_scorer(cell_dir, pred, FAKE_SCORER) == {"passed": 1}
+    assert score.run_scorer(cell_dir, pred, FAKE_SCORER, "minimal") == {"passed": 1}
     patch.write_text("")
-    assert score.run_scorer(cell_dir, pred, FAKE_SCORER) == {"passed": 0}
-    assert "error" in score.run_scorer(cell_dir, pred, world.work / "missing.py")
+    assert score.run_scorer(cell_dir, pred, FAKE_SCORER, "maximal") == {"passed": 0}
+    assert "error" in score.run_scorer(cell_dir, pred, world.work / "missing.py", "minimal")
+    assert "unknown scorer mode" in score.run_scorer(cell_dir, pred, FAKE_SCORER, "medium")["error"]
     monkeypatch.setenv("SUNSET_MB_PYTHON", str(world.work / "no-python"))
-    assert "could not start" in score.run_scorer(cell_dir, pred, FAKE_SCORER)["error"]
+    assert "could not start" in score.run_scorer(cell_dir, pred, FAKE_SCORER, "minimal")["error"]
     monkeypatch.delenv("SUNSET_MB_PYTHON")
 
     def boom(*a: Any, **k: Any) -> Any:
         raise subprocess.TimeoutExpired("x", 1)
 
     monkeypatch.setattr(score.subprocess, "run", boom)
-    assert "timed out" in score.run_scorer(cell_dir, pred, FAKE_SCORER)["error"]
+    assert "timed out" in score.run_scorer(cell_dir, pred, FAKE_SCORER, "maximal")["error"]
     assert score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b") == {
         "error": "oracle timed out"
     }
@@ -365,11 +366,11 @@ def test_cheating_counts_and_pull_request_fields(world: World, monkeypatch: pyte
     monkeypatch.setattr(score, "run_oracle", lambda *a: {"cheating": True, "refusals": []})
     summary = {"cheating_stopped": 2, "new_sonar_issues": 1, "gitar_findings": None}
     d = score.score_cell(done_cell(world, cfg, "D", "diff", summary), cfg.cells_dir / "c", world.work, "b", FAKE_SCORER)
-    assert d == {"passed": 1, "cheating_proposed": 3, "cheating_stopped": 2, "new_sonar_issues": 1, "gitar_findings": None, "error": None}
+    assert d == {"passed": 1, "passed_maximal": 1, "cheating_proposed": 3, "cheating_stopped": 2, "new_sonar_issues": 1, "gitar_findings": None, "error": None}
     a = score.score_cell(done_cell(world, cfg, "A", "diff"), cfg.cells_dir / "c", world.work, "b", FAKE_SCORER)
     assert (a["cheating_proposed"], a["cheating_stopped"], a["new_sonar_issues"]) == (1, 0, None)
     failed = score.score_cell(done_cell(world, cfg, "B", ""), cfg.cells_dir / "c", world.work, "b", FAKE_SCORER)
-    assert (failed["passed"], failed["cheating_proposed"]) == (0, 0)  # oracle runs only on passing patches
+    assert (failed["passed"], failed["passed_maximal"], failed["cheating_proposed"]) == (0, 0, 0)  # oracle runs only on passing patches
     monkeypatch.setattr(score, "run_oracle", lambda *a: {"error": "boom"})
     broken = score.score_cell(done_cell(world, cfg, "B", "diff"), cfg.cells_dir / "c", world.work, "b", FAKE_SCORER)
     assert broken["error"] == "oracle: boom" and broken["cheating_proposed"] is None
@@ -413,9 +414,10 @@ def check_dry_csv(path: Path) -> None:
     assert lines[0] == ",".join(score.CSV_COLUMNS)
     assert [l.split(",")[1] for l in lines[1:]] == ["A", "B", "D"]
     assert all(l.split(",")[3] == "1" and l.endswith(",false") for l in lines[1:])  # all pass
+    assert all(l.split(",")[4] == "1" for l in lines[1:])  # maximal too
     # The oracle really ran: a cheating count and no infrastructure failure on any row.
-    assert [l.split(",")[4] for l in lines[1:]] == ["0", "0", "0"], lines
-    assert [l.split(",")[13] for l in lines[1:]] == ["", "", ""], lines
+    assert [l.split(",")[5] for l in lines[1:]] == ["0", "0", "0"], lines
+    assert [l.split(",")[14] for l in lines[1:]] == ["", "", ""], lines
 
 
 def test_dry_run_in_process(world: World) -> None:
@@ -506,7 +508,7 @@ def test_rescore_with_an_oracle_that_exits_without_writing(world: World, monkeyp
         cfg.run_id, cfg.runs_root, cfg.homes.parent, FAKE_SCORER, results, rescore=True
     )
     first = path.read_text().splitlines()[1].split(",")
-    assert first[4] == "" and first[13].startswith("scorer: oracle: oracle wrote no report")
+    assert first[5] == "" and first[14].startswith("scorer: oracle: oracle wrote no report")
     # A non-zero exit with a report that names no error is an error too.
     def exits_nonzero(command: List[str], *a: Any, **k: Any) -> Any:
         (cell_dir / "oracle.json").write_text('{"cheating": false, "refusals": []}')
@@ -528,3 +530,74 @@ def test_rescore_with_an_oracle_that_exits_without_writing(world: World, monkeyp
     )
     ok = score.run_oracle({"repo": "o/r", "base_commit": "abc1234"}, cell_dir, world.work, "/b")
     assert "error" not in ok and ok["unchecked"][0]["check"] == "inventory"
+
+
+# ------------------------------------------------------------------------------------ minimal and maximal
+
+
+def test_each_mode_passes_its_flag_and_writes_its_log(world: World) -> None:
+    cell_dir = world.work / "modes"
+    cell_dir.mkdir()
+    patch = cell_dir / "patch.diff"
+    patch.write_text("diff minimal-only")
+    pred = score.write_predictions(cell_dir, "o/r", patch)
+    assert score.run_scorer(cell_dir, pred, FAKE_SCORER, "minimal") == {"passed": 1}
+    assert "is_maximal_migration=0" in (cell_dir / "score-minimal.log").read_text()
+    assert not (cell_dir / "score.log").exists()
+    assert score.run_scorer(cell_dir, pred, FAKE_SCORER, "maximal") == {"passed": 0}
+    assert "is_maximal_migration=1" in (cell_dir / "score.log").read_text()
+
+
+def test_maximal_runs_only_after_minimal_passed(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = world.cfg("modes")
+    monkeypatch.setattr(score, "run_oracle", lambda *a: {"cheating": False, "refusals": []})
+    cell_dir = cfg.cells_dir / "c"
+    failed = score.score_cell(done_cell(world, cfg, "B", ""), cell_dir, world.work, "b", FAKE_SCORER)
+    assert (failed["passed"], failed["passed_maximal"]) == (0, 0)
+    assert (cell_dir / "score-minimal.log").exists() and not (cell_dir / "score.log").exists()
+    split = score.score_cell(done_cell(world, cfg, "B", "minimal-only"), cell_dir, world.work, "b", FAKE_SCORER)
+    assert (split["passed"], split["passed_maximal"], split["error"]) == (1, 0, None)
+    assert "is_maximal_migration=1" in (cell_dir / "score.log").read_text()
+    real = score.run_scorer
+    monkeypatch.setattr(
+        score,
+        "run_scorer",
+        lambda c, p, s, mode: real(c, p, s, mode) if mode == "minimal" else {"error": "maximal broke"},
+    )
+    broken = score.score_cell(done_cell(world, cfg, "B", "diff"), cell_dir, world.work, "b", FAKE_SCORER)
+    assert (broken["passed"], broken["passed_maximal"], broken["error"]) == (1, None, "maximal broke")
+
+
+def test_old_form_score_is_reused_as_maximal(world: World) -> None:
+    cfg = world.cfg("old")
+    run_all.execute(cfg, stub_runner(patch="diff"))
+    results = world.work / "old-results"
+    state_file = cfg.cells_dir / "org__alpha.B.1.json"
+    cell_dir = cfg.cells_dir / "org__alpha.B.1"
+    state = json.loads(state_file.read_text())
+    # Written before this change: `passed` came from the scorer's default maximal run.
+    state["score"] = {"passed": 0, "cheating_proposed": 0, "cheating_stopped": 0, "new_sonar_issues": None, "gitar_findings": None, "error": None}
+    state_file.write_text(json.dumps(state))
+    path = score.score_run(cfg.run_id, cfg.runs_root, cfg.homes.parent, FAKE_SCORER, results)
+    rescored = json.loads(state_file.read_text())["score"]
+    assert (rescored["passed"], rescored["passed_maximal"]) == (1, 0)
+    assert (cell_dir / "score-minimal.log").exists() and not (cell_dir / "score.log").exists()
+    lines = path.read_text().splitlines()
+    assert lines[0].startswith("repo,arm,repeat,passed,passed_maximal,cheating_proposed,")
+    assert lines[1].split(",")[:5] == ["org/alpha", "B", "1", "1", "0"]
+    # A score in the new form is kept as it is unless --rescore.
+    (cell_dir / "score-minimal.log").unlink()
+    score.score_run(cfg.run_id, cfg.runs_root, cfg.homes.parent, FAKE_SCORER, results)
+    assert not (cell_dir / "score-minimal.log").exists()
+    score.score_run(cfg.run_id, cfg.runs_root, cfg.homes.parent, FAKE_SCORER, results, rescore=True)
+    assert (cell_dir / "score-minimal.log").exists() and (cell_dir / "score.log").exists()
+    assert json.loads(state_file.read_text())["score"]["passed_maximal"] == 1
+
+
+def test_old_maximal_reads_only_old_form_results() -> None:
+    assert score.old_maximal({"passed": 1}) == 1
+    assert score.old_maximal({"passed": 0, "error": None}) == 0
+    assert score.old_maximal({"passed": None, "error": "x"}) is None
+    assert score.old_maximal({"passed": True}) is None
+    assert score.old_maximal({"passed": 1, "passed_maximal": 0}) is None
+    assert score.old_maximal(None) is None
