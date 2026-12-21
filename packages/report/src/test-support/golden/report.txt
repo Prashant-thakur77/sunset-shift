@@ -10,7 +10,8 @@ NEEDS YOU
     - api billing: waiting for approval; waited 2 h 0 min
 
 SKIPPED
-- acme/api/docs: listed in skipModules
+- Other (1)
+    - api docs: listed in skipModules
 
 THE NIGHT IN FIVE LINES
 - 22:00  controller     night 2026-12-18 started: 3 repositories, 11 modules queued, cap $25.00

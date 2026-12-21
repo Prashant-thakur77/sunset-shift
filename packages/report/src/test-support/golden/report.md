@@ -13,7 +13,8 @@ Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
 
 ## Skipped
 
-- acme/api/docs: listed in skipModules
+- **Other (1)**
+  - api docs: listed in skipModules
 
 ## The night in five lines
 
