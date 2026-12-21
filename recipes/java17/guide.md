@@ -3,6 +3,14 @@
 The OpenRewrite codemod has already run. You get its residue: compile errors with file and line,
 failing tests and dependency conflicts. Fix only those. Never edit, delete, disable or weaken a test.
 
+## Smallest change
+
+Make the smallest change that builds and passes the tests on Java 17. Raise a dependency, plugin
+or framework version only when the build or the tests fail without it, and then to the lowest
+version that works; the minimums under "Build plugins and libraries known to break on 17" are
+such cases. Do not move a framework such as Spring Boot to a new major or minor line unless
+there is no other way to build. Name each version you raised in your summary, with the reason.
+
 ## Removed Java EE and CORBA modules (JDK 11)
 
 - JAXB (`javax.xml.bind`): add `jakarta.xml.bind:jakarta.xml.bind-api` 2.3.x (keeps the `javax`
@@ -35,7 +43,7 @@ failing tests and dependency conflicts. Fix only those. Never edit, delete, disa
 
 ## Build plugins and libraries known to break on 17
 
-- Surefire and Failsafe: 2.22.2 or later (3.x preferred). Older versions miss JUnit 5 tests.
+- Surefire and Failsafe: 2.22.2 or later. Older versions miss JUnit 5 tests.
 - `maven-compiler-plugin`: 3.8.1 or later; set `maven.compiler.release` or `source`/`target` to 17.
 - Mockito: 3.x or later with `mockito-inline` or 5.x; Mockito 1 and 2 fail on 17.
 - Lombok: 1.18.22 or later.
