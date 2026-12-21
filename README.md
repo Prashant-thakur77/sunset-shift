@@ -22,17 +22,17 @@ The project website, with a night replayed from its log and the numbers read fro
 
 ## At a glance
 
-Each figure is read from a file in this repository, or from SonarQube Cloud on 21 December 2026.
+Each figure is counted from the file named beside it, or read from SonarQube Cloud on 21 December 2026.
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
-| Duplicate writes after forced crashes | 0 in 20 kills; 3 in 5 with the journal off | `results/chaos.csv`, `results/chaos-control.csv` |
+| Duplicate writes after forced crashes | 0 in 20 kills; 3 in 5 with the reconcile step off | `results/chaos.csv`, `results/chaos-control.csv` |
 | Pull requests that built the crew, each through the SonarQube gate | 64, of which the gate refused 5 first | `docs/build-journal.md` |
-| Gitar review findings while building it | 117, of which 108 were fixed before merge | `docs/build-journal.md` |
+| Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
-| Omega parts the crew calls | 40, each with its file and line | [`docs/omega-map.md`](docs/omega-map.md) |
+| Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
 | Tirion runs that wrote the crew | 261, $124.29 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| MigrationBench minimal migration, 29 held-out repositories | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
+| MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
 where Omega, SonarQube, Gitar and Tirion each do their part, with links to the code.
