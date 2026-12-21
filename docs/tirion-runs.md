@@ -4,8 +4,10 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-252 runs in 184 sessions. Total estimated cost: $122.11. The total adds the rounded figures in the
-table; a journal entry adds Tirion's exact amounts, so the two can differ by a cent.
+258 runs in 189 sessions. Total estimated cost: $123.60. The total adds, for each session, the
+figure of its last run, because that figure already includes the session's earlier runs; adding
+every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
+differ by a cent.
 
 Brief names: `tNNN` is the task file `tasks/NNN-*.md`, `prNNx` is a round of fixes for review
 findings on pull request #NN, and `mergeNN` resolved a merge conflict on pull request #NN.
@@ -266,3 +268,9 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-21 03:04 | `t055b` run 1 | task `tasks/055` | `sess_d133af2421d97c6d` | claude-opus-5-5 | success | $0.62 |
 | 2026-12-21 03:20 | `t056` run 1 | task `tasks/056` | `sess_df9ff4411990f39f` | claude-opus-5-5 | success | $0.70 |
 | 2026-12-21 03:35 | `pr72a` run 1 | fixes on [#72](https://github.com/Prashant-thakur77/sunset-shift/pull/72) | `sess_f3bc125db84da1de` | claude-opus-5-5 | success | $0.27 |
+| 2026-12-21 05:38 | `t057` run 1 | task `tasks/057` | `sess_0bc89e318b76d77e` | not reported | permission_fail | $0.15 |
+| 2026-12-21 05:39 | `t057` run 2 | task `tasks/057` | `sess_0bc89e318b76d77e` | claude-opus-5-5 | success | $0.19 |
+| 2026-12-21 05:51 | `t057b` run 1 | task `tasks/057` | `sess_0caa855c2715aea8` | claude-opus-5-5 | success | $0.20 |
+| 2026-12-21 06:10 | `pr74a` run 1 | fixes on [#74](https://github.com/Prashant-thakur77/sunset-shift/pull/74) | `sess_8f7026181ae06b28` | claude-haiku-5-5 | success | $0.10 |
+| 2026-12-21 06:25 | `t058` run 1 | task `tasks/058` | `sess_3c72a1d03c728d1c` | claude-opus-5-5 | success | $0.24 |
+| 2026-12-21 06:40 | `t059` run 1 | task `tasks/059` | `sess_4446532104a07232` | claude-opus-5-5 | success | $0.76 |

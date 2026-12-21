@@ -714,13 +714,13 @@ most a minute apart. No one touched it from 20:38 until it ended.
 | Started | 47: 0 merged, 39 parked, 8 skipped |
 | Parked before starting | 73, because a module they depend on parked |
 | Pull requests opened | 0 |
-| Spend | $2.79 |
+| Spend | $2.97 (the spend ledger and the `night_ended` event; this entry first said $2.79, the last `budget_checked` event, before the last runs settled) |
 
 What it showed, and what changed:
 
 | Finding | Result |
 | --- | --- |
-| No pull request was opened: the 6 modules that reached the Gatekeeper parked with `POST /pulls answered HTTP 422`, because nothing pushed the patch to its branch | #59 pushes the commit first. A compressed run on `enumstatemachine` with `main` on 21 December pushed the branch, opened [sunset-shift-fleet/enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), saw the fork's SonarQube gate pass and Gitar approve, and asked for the first-merge approval |
+| No pull request was opened: the 7 modules that reached the Gatekeeper parked with `POST /pulls answered HTTP 422`, because nothing pushed the patch to its branch | #59 pushes the commit first. A compressed run on `enumstatemachine` with `main` on 21 December pushed the branch, opened [sunset-shift-fleet/enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), saw the fork's SonarQube gate pass and Gitar approve, and asked for the first-merge approval |
 | The night ended five hours before the window closed: `maxModulesPerNight` was 120, so the controller planned 120 modules and carried the other 417 over | #63 raises it to 600; the window and the budget caps still end a night |
 | All 9 `same_patch` parks matched an earlier attempt whose Tirion run had failed or hit the session cost cap, so the patch had never been challenged | #65: a repeat counts only against a patch the Challenger refused |
 | 8 of 9 Test Keeper runs and 13 of 26 Migrator runs stopped at the session cost cap: $1.20 / (3 attempts × 2) = $0.20 a run | The next night runs with a larger repository cap |
@@ -818,3 +818,33 @@ Scoring arms A and B gave 0 of 58 scorable cells. The logs showed why: `eval/sco
 Tirion's sandbox has no pytest, so the eval tests (43 passed) ran outside it before each push. SonarQube gate passed at 100% coverage on new code.
 
 Tirion: 2 runs, 1.03M input and 16K output tokens, $0.97 (Opus).
+
+## [#74](https://github.com/Prashant-thakur77/sunset-shift/pull/74) Ask the Migrator for the smallest change that builds on Java 17
+
+Arm B of the benchmark failed `fleetman-webapp` and `TLVCodec`, which the recipes alone passed, because it raised Spring Boot and other versions further than Java 17 needed and broke the build. The Java 17 pack's guide, which every Migrator task file includes, now asks for the smallest change: raise a version only when the build or tests fail without it, and to the lowest version that works. The rule went in after arms A and B were scored and before arm D ran; `docs/deviations.md` says so. Tirion's permission guard refused the first attempt, which edited the Migrator's agent file under `.tirion/agents/`; the rule went into the pack guide instead.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, quality | The guide's "Surefire 2.22.2 or later (3.x preferred)" contradicted the lowest-version rule | Fixed: the line names only the minimum |
+
+SonarQube gate passed (no new code to cover).
+
+Tirion: 4 runs in 3 sessions, $0.49 (Opus; the fix on Haiku).
+
+## [#75](https://github.com/Prashant-thakur77/sunset-shift/pull/75) Report the night's final spend in night-stats
+
+`pnpm night:stats` took the spend from the last `budget_checked` event, which comes before the last runs settle: for 20 December it printed $2.79 while the morning report, which reads the spend ledger, said $2.97. It now takes the `spentUsd` of the controller's `night_ended` event and falls back to the last budget check only when there is none. The 20 December entry above is corrected.
+
+CI failed once on this pull request in a test it did not touch; the cause was a real bug, fixed in #76. The re-run passed.
+
+SonarQube gate passed at 94.7% coverage on new code; Gitar approved with no findings.
+
+Tirion: 1 run, $0.24 (Opus).
+
+## [#76](https://github.com/Prashant-thakur77/sunset-shift/pull/76) Keep lesson ids intact through Omega memory's secret guard
+
+Omega memory's write guard redacts any run of 13 to 19 digits, spaces and dashes that passes the Luhn check, as a possible card number. A random lesson id sometimes contains one (`mem_c1ce9c14-7544-4009-8805-54aef56ea051` became `mem_c1ce9c[REDACTED:pii.credit-card]aef56ea051`), and the crew stored each use of a lesson with the id as the record's content. When that happened, a refused module could not send the lesson it used back to `candidate`. The guard screens a record's `content` and only `metadata.fact`, so a use record now keeps the lesson id in `metadata.lessonId`; records written the old way are still read. The test uses that exact id with the real Omega store and guard.
+
+SonarQube gate passed at 100% coverage on new code; Gitar approved with no findings.
+
+Tirion: 1 run, $0.76 (Opus).

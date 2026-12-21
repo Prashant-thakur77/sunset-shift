@@ -192,7 +192,9 @@ repository.
 ## Tirion inside Omega
 
 Omega runs the night; Tirion does the one job that needs a coding agent. Each module's path through
-the crew is one Omega durable run, and each role is an Omega agent of its own.
+the crew is one Omega durable run, and each role is an Omega agent of its own. The role agents
+follow a fixed script: each calls its one tool. Tirion is the only part that writes code; the Clerk
+and Triage are the only roles that call a language model (see "How each service is used").
 
 ```mermaid
 flowchart LR
@@ -265,7 +267,7 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 - Arm D of the benchmark, the crew itself, has not been run yet. It runs after the 21 December
   night, on the same 30 repositories (see Measuring it).
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
-  merged nothing: it opened no pull request, because the 6 modules that reached the Gatekeeper got
+  merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
   what else it found. A six-hour night with merges has not been logged yet.
 - Future AGI keys are not set yet, so no traces or evaluations are sent there; the export code is in

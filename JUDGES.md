@@ -62,7 +62,7 @@ Kills the whole crew, one agent or the Tirion worker in turn, and writes one lin
 
 | What | Where |
 | --- | --- |
-| The six-hour unattended night | `runs/<date>/night-shift.log` (plain), `events.jsonl` (every event), `chaos.jsonl` when it ran with kills |
+| The unattended nights (the six-hour night is 2026-12-21, committed after it ends) | `runs/<date>/night-shift.log` (plain), `events.jsonl` (every event), `chaos.jsonl` when it ran with kills |
 | Morning report of that night | `runs/<date>/report.html` and `report.txt` |
 | SonarQube Cloud, quality gate on main | https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift |
 | Every pull request, what SonarQube and Gitar found, and how it was fixed | `docs/build-journal.md`, and the pull requests themselves |

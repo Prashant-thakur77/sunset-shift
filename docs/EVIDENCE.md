@@ -1,6 +1,6 @@
 # Evidence: what the checks stopped and what Tirion fixed
 
-Of 72 pull requests, SonarQube's gate failed 10 before they merged, CI failed 6, Gitar raised findings on 50; Tirion runs fixed 41 of them, and every merged pull request ended with the gate passed.
+Of 76 pull requests, SonarQube's gate failed 10 before they merged, CI failed 6, Gitar raised findings on 52; Tirion runs fixed 42 of them, and every merged pull request ended with the gate passed.
 
 Commits after the stop are those with a committer date after the first reviewed commit (the earliest commit with any CI, SonarQube Cloud or Gitar check run), or after a later commit whose check failed. Gitar keeps only its latest comment, so its first verdict cannot be dated.
 
@@ -59,5 +59,7 @@ Commits after the stop are those with a committer date after the first reviewed 
 | [#67](https://github.com/Prashant-thakur77/sunset-shift/pull/67) Add the 20 December night's logs and what it showed | Gitar review | 3; last: ✅ Approved | none | [`4c76922`](https://github.com/Prashant-thakur77/sunset-shift/commit/4c76922e6388ebb2983e7b3406659aeb6ca0fb68) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-21 |
 | [#68](https://github.com/Prashant-thakur77/sunset-shift/pull/68) Score a verified pull request that waits for the first-merge approval in arm D | Gitar review | 2; last: ✅ Approved | pr68a run 1 ([`sess_efaa0295144fe083`](tirion-runs.md)) | [`7b3f7ce`](https://github.com/Prashant-thakur77/sunset-shift/commit/7b3f7ce8d149b7977a30418b3117b25da596e76f) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-21 |
 | [#72](https://github.com/Prashant-thakur77/sunset-shift/pull/72) Score minimal migration as the headline and report maximal beside it | Gitar review | 1; last: ✅ Approved | pr72a run 1 ([`sess_f3bc125db84da1de`](tirion-runs.md)) | [`d1b3942`](https://github.com/Prashant-thakur77/sunset-shift/commit/d1b39427a624b366236532f96d8e375d999f7ad9) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-21 |
+| [#73](https://github.com/Prashant-thakur77/sunset-shift/pull/73) Add first benchmark results and journal entries for #70 to #72 | Gitar review | 1; last: ✅ Approved | none | [`0ad770c`](https://github.com/Prashant-thakur77/sunset-shift/commit/0ad770ce5d401ce39c433b4a0ff0b157be0346e4) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-21 |
+| [#74](https://github.com/Prashant-thakur77/sunset-shift/pull/74) Ask the Migrator for the smallest change that builds on Java 17 | Gitar review | 1; last: ✅ Approved | pr74a run 1 ([`sess_8f7026181ae06b28`](tirion-runs.md)) | [`ea55d48`](https://github.com/Prashant-thakur77/sunset-shift/commit/ea55d48e2078da330632f88ec539a86b9fd8fa63) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-21 |
 
-Generated 2026-12-21T05:34:48.448Z from [Prashant-thakur77/sunset-shift](https://github.com/Prashant-thakur77/sunset-shift) by `pnpm evidence`.
+Generated 2026-12-21T06:55:28.252Z from [Prashant-thakur77/sunset-shift](https://github.com/Prashant-thakur77/sunset-shift) by `pnpm evidence`.
