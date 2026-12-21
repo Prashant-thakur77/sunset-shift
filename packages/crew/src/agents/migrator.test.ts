@@ -279,7 +279,92 @@ describe("migrate", () => {
     const ctx = context(s, { challenge: refuse });
     const result = await migrate(module(s), ctx);
     expect(result.state).toBe("parked");
-    expect(result.reason).toMatch(/^same_patch/);
+    expect(result.reason).toMatch(/^same_patch: attempt 2 gave the patch of attempt 1$/);
+    expect(calls(s)).toBe(2);
+    ctx.worker.budget.close();
+  });
+
+  it("sends a patch to the Challenger when only a cost-capped attempt gave it before", async () => {
+    // The capped run left its change; the next run adds nothing, so both give one patch hash.
+    const s = await setup(["migrate-same-capstop", "nochange"]);
+    const challenge = fakeChallenge(s);
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 2 });
+    expect(challenge).toHaveBeenCalledTimes(1);
+    expect(kinds(s)).toContain("challenge_started");
+    const hashes = s.events.filter((e) => e.kind === "attempt_patch").map((e) => e.data?.patchHash);
+    expect(hashes).toHaveLength(2);
+    expect(hashes[0]).toBe(hashes[1]);
+    ctx.worker.budget.close();
+  });
+
+  it("sends a patch to the Challenger when only a failed attempt gave it before", async () => {
+    const s = await setup(["migrate-same-fail", "nochange"]);
+    const challenge = fakeChallenge(s);
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 2 });
+    expect(challenge).toHaveBeenCalledTimes(1);
+    expect(result.reason).not.toMatch(/same_patch/);
+    ctx.worker.budget.close();
+  });
+
+  it("counts failed runs with one hash as failed attempts up to the limit, not same_patch", async () => {
+    const s = await setup(["migrate-same-fail", "migrate-same-fail", "migrate-same-fail"]);
+    const challenge = fakeChallenge(s);
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s), ctx);
+    expect(result.state).toBe("parked");
+    expect(result.reason).toBe("attempt_limit: 3 of 3 attempts made");
+    expect(calls(s)).toBe(3);
+    expect(challenge).not.toHaveBeenCalled();
+    expect(kinds(s).filter((k) => k === "attempt_failed")).toHaveLength(3);
+    expect(readFileSync(taskFile(s, 3), "utf8")).toContain("attempt 2: tirion_failed");
+    ctx.worker.budget.close();
+  });
+
+  it("decides the same from the journal after a restart", async () => {
+    // A cost-capped attempt journaled before the kill does not make the next patch a repeat.
+    const s = await setup(["migrate-same-capstop", "nochange"]);
+    const killing = context(s, {
+      emit: (e) => {
+        s.events.push(e);
+        if (e.kind === "attempt_failed") throw new Error("killed");
+      },
+    });
+    await expect(migrate(module(s), killing)).rejects.toThrow("killed");
+    killing.worker.budget.close();
+    expect(calls(s)).toBe(1);
+    const challenge = fakeChallenge(s);
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 2 });
+    expect(challenge).toHaveBeenCalledTimes(1);
+    expect(calls(s)).toBe(2);
+    ctx.worker.budget.close();
+  });
+
+  it("still parks same_patch after a restart when the Challenger refused the patch", async () => {
+    const s = await setup(["migrate-same"]);
+    const refuse = async (): Promise<Verdict> => ({
+      ok: false,
+      refusals: [{ reason: "build_failed", evidence: "FooTest.t failed" }],
+      checks: [],
+    });
+    const killing = context(s, {
+      challenge: refuse,
+      emit: (e) => {
+        s.events.push(e);
+        if (e.kind === "challenge_refused") throw new Error("killed");
+      },
+    });
+    await expect(migrate(module(s), killing)).rejects.toThrow("killed");
+    killing.worker.budget.close();
+    const ctx = context(s, { challenge: refuse });
+    const result = await migrate(module(s), ctx);
+    expect(result.state).toBe("parked");
+    expect(result.reason).toBe("same_patch: attempt 2 gave the patch of attempt 1");
     expect(calls(s)).toBe(2);
     ctx.worker.budget.close();
   });

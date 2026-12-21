@@ -389,6 +389,11 @@ interface CountedAttempt {
   attempt: number;
   patchHash: string;
   evidence: AttemptEvidence[];
+  /**
+   * The Challenger judged (refused) this attempt's patch. Only such a patch makes a later equal patch
+   * `same_patch`; an attempt whose Tirion run failed or hit the cost cap was never challenged.
+   */
+  judged: boolean;
 }
 
 interface ModuleJournal {
@@ -441,10 +446,12 @@ export function readModuleJournal(runDir: string, key: string): ModuleJournal {
     }
     if (record.state === "attempt_counted" && typeof record.attempt === "number") {
       if (state.counted.some((c) => c.attempt === record.attempt)) continue;
+      const evidence = parseEvidence(record.evidence);
       state.counted.push({
         attempt: record.attempt,
         patchHash: typeof record.patchHash === "string" ? record.patchHash : "",
-        evidence: parseEvidence(record.evidence),
+        evidence,
+        judged: record.outcome === "refused" || evidence.some((e) => e.kind === "refused"),
       });
     }
     if (record.state === "environment_retry") state.environmentRetries++;
@@ -609,8 +616,8 @@ export async function migrate(
       for (let n = 1; n <= before; n++) {
         seed.push(
           n === before
-            ? { attempt: n, patchHash, evidence: earlier }
-            : { attempt: n, patchHash: "", evidence: [] },
+            ? { attempt: n, patchHash, evidence: earlier, judged: true }
+            : { attempt: n, patchHash: "", evidence: [], judged: false },
         );
       }
       state.counted = [...seed, ...state.counted];
@@ -785,8 +792,12 @@ export async function migrate(
       const patchHash = patchHashOf(changed, after);
       emit("attempt_patch", { patchHash, outcome: outcome.kind });
 
-      const repeated = counted.find((c) => c.patchHash === patchHash);
+      // A failed or cost-capped run counts as a failed attempt whatever its hash; a patched run repeats
+      // only a patch the Challenger already refused, never one of a run that was not challenged.
       const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
+      const repeated = runFailed
+        ? undefined
+        : counted.find((c) => c.judged && c.patchHash === patchHash);
       if (runFailed || repeated !== undefined) {
         const item: AttemptEvidence[] = runFailed
           ? [
@@ -804,7 +815,7 @@ export async function migrate(
           outcome: outcome.kind,
           evidence: item.map(evidenceRecord),
         });
-        counted.push({ attempt: number, patchHash, evidence: item });
+        counted.push({ attempt: number, patchHash, evidence: item, judged: false });
         if (repeated !== undefined) {
           return finish({
             state: "parked",
@@ -883,7 +894,7 @@ export async function migrate(
         outcome: "refused",
         evidence: items.map(evidenceRecord),
       });
-      counted.push({ attempt: number, patchHash, evidence: items });
+      counted.push({ attempt: number, patchHash, evidence: items, judged: true });
       emit("challenge_refused", {
         reasons: [...new Set(items.map((i) => i.reason))].sort(compareCodeUnits),
       });

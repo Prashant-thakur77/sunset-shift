@@ -137,6 +137,22 @@ switch (scenario) {
     writeFileSync(join(worktree, "src/main/java/Foo.java"), "class Foo { /* same */ }\n");
     completed({ change: false });
     break;
+  case "migrate-same-fail":
+    // The change of `migrate-same`, then a failed run: the worktree keeps the change.
+    writeFileSync(join(worktree, "src/main/java/Foo.java"), "class Foo { /* same */ }\n");
+    header();
+    process.stderr.write("error: build broke\n");
+    process.exit(1);
+    break;
+  case "migrate-same-capstop":
+    // The change of `migrate-same`, then the session cost cap, as `capstop`.
+    writeFileSync(join(worktree, "src/main/java/Foo.java"), "class Foo { /* same */ }\n");
+    header();
+    usage(66000);
+    outcome("cost_cap");
+    process.stderr.write("error: session cost cap reached (limits.session_cost_cap_usd)\n");
+    process.exit(1);
+    break;
   case "nocost":
     completed({ cost: null });
     break;
