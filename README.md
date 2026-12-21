@@ -183,7 +183,7 @@ First results, 21 December 2026, on the 30 held-out repositories
 | --- | --- | --- | --- |
 | A, recipes alone | 8 of 29 | 0 of 29 | $0 |
 | B, one Tirion run without the crew | 11 of 29 | 0 of 29 | $2.51 |
-| D, Sunset Shift | after the 21 December night | | |
+| D, Sunset Shift | not run yet | not run yet | not run yet |
 
 B passed 5 repositories that A failed, and A passed 2 that B failed: on `fleetman-webapp` and
 `TLVCodec`, B's version upgrades broke the build. Neither arm passes maximal migration on any
@@ -262,8 +262,8 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- The benchmark has scored arms A and B; arm D, the crew itself, is scored from the 21 December
-  night (see Measuring it).
+- Arm D of the benchmark, the crew itself, has not been run yet. It runs after the 21 December
+  night, on the same 30 repositories (see Measuring it).
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 6 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
