@@ -702,18 +702,28 @@ const PATH_TAIL = "\"'`)]},;.";
 
 /**
  * Where an absolute local path starts inside a word, right after `=`, `:`, `(` or a quote, and
- * where it ends before any closing quote, bracket or `,;.`. Words holding `://` are addresses.
+ * where it ends before any closing quote, bracket or `,;.`. Only the part of the word before an
+ * address (`scheme://`) is searched, so the address and all after it stay as they are.
  */
 function localPathSpan(word: string): { start: number; end: number } | undefined {
-  if (word.includes("://")) return undefined;
-  for (let i = 1; i < word.length; i += 1) {
-    if (!PATH_LEAD.includes(word.charAt(i - 1))) continue;
-    if (!PATH_START.test(word.slice(i))) continue;
-    let end = word.length;
-    while (end > i + 1 && PATH_TAIL.includes(word.charAt(end - 1))) end -= 1;
+  const scope = word.slice(0, addressStart(word));
+  for (let i = 1; i < scope.length; i += 1) {
+    if (!PATH_LEAD.includes(scope.charAt(i - 1))) continue;
+    if (!PATH_START.test(scope.slice(i))) continue;
+    let end = scope.length;
+    while (end > i + 1 && PATH_TAIL.includes(scope.charAt(end - 1))) end -= 1;
     return { start: i, end };
   }
   return undefined;
+}
+
+/** Where the first address in a word starts: its scheme letters before `://`, or the word's end. */
+function addressStart(word: string): number {
+  const sep = word.indexOf("://");
+  if (sep === -1) return word.length;
+  let start = sep;
+  while (start > 0 && /[A-Za-z]/.test(word.charAt(start - 1))) start -= 1;
+  return start;
 }
 
 /** A word that is an absolute local path (Unix, home-relative or Windows drive), possibly quoted. */

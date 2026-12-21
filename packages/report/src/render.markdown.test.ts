@@ -25,6 +25,11 @@ describe("escapeMarkdown", () => {
     expect(escapeMarkdown("call(/opt/x)")).toBe("call(\\<local path\\>)");
   });
 
+  it("hides a local path that comes before an address in the same word", () => {
+    expect(escapeMarkdown("--x=/home/u/a,https://h/a")).toBe("--x=\\<local path\\>,https://h/a");
+    expect(escapeMarkdown("--x=/home/u/a,https://h/a")).not.toContain("/home/u");
+  });
+
   it("leaves addresses, repository names, coordinates and fractions alone", () => {
     expect(escapeMarkdown("https://github.com/a/b")).toBe("<https://github.com/a/b>");
     expect(escapeMarkdown("http://h/a?x=/b")).toBe("<http://h/a?x=/b>");
