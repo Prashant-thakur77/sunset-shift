@@ -117,6 +117,43 @@ describe("night stats", () => {
     expect(stats.spendUsd).toBe(1.5);
   });
 
+  it("reports the spend of a later night_ended over an earlier budget_checked", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "budget_checked", data: { spentUsd: 2.785427 } },
+      { min: 13, kind: "controller.night_ended", data: { spentUsd: 1.25 } },
+      { min: 14, kind: "controller.night_ended", data: { spentUsd: 2.96935 } },
+    ]);
+    const { code, out } = await run();
+    expect(code).toBe(0);
+    expect(out).toContain("spend: $2.97");
+    const json = await run("--json");
+    expect(JSON.parse(json.out[0] ?? "{}").spendUsd).toBe(2.96935);
+  });
+
+  it("keeps the budget_checked spend when there is no night_ended event", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "budget_checked", data: { spentUsd: 0.5 } },
+      { min: 11, kind: "budget_checked", data: { spentUsd: 2.785427 } },
+    ]);
+    const { code, out } = await run();
+    expect(code).toBe(0);
+    expect(out).toContain("spend: $2.79");
+  });
+
+  it("keeps the budget_checked spend when night_ended has no numeric spentUsd", async () => {
+    await writeEvents([
+      { min: 0, kind: "controller.planned" },
+      { min: 10, kind: "budget_checked", data: { spentUsd: 2.785427 } },
+      { min: 12, kind: "controller.night_ended", data: { spentUsd: "2.97" } },
+      { min: 14, kind: "controller.night_ended" },
+    ]);
+    const { code, out } = await run();
+    expect(code).toBe(0);
+    expect(out).toContain("spend: $2.79");
+  });
+
   it("does not count crash downtime between a restart and the next module_started", async () => {
     await writeEvents([
       { min: 0, kind: "controller.started", data: { pid: 1 } },
