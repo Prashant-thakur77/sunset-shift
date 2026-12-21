@@ -1,5 +1,12 @@
 # Sunset Shift
 
+![Sunset Shift: clock out at sunset, wake up migrated](docs/img/sunset-shift.png)
+
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Prashant-thakur77_sunset-shift&metric=alert_status)](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Prashant-thakur77_sunset-shift&metric=coverage)](https://sonarcloud.io/component_measures?id=Prashant-thakur77_sunset-shift&metric=coverage)
+[![CI](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
+
 Sunset Shift is a crew of agents that moves code off end-of-life runtimes overnight, one module at a
 time, and merges only what independent checks accept.
 
@@ -12,6 +19,80 @@ SonarQube Cloud project, with the quality gate on main:
 Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
 The project website, with a night replayed from its log and the numbers read from this repository:
 [sunset-shift.prashantthakur.dev](https://sunset-shift.prashantthakur.dev).
+
+## Who it is for
+
+Teams that still run services on Java 8 and know the upgrade has to happen, but never have a free
+week for it. The work is wide and dull: hundreds of small changes across many modules, each easy to
+get slightly wrong. Sunset Shift does it at night, inside a budget you set, and hands you pull
+requests that independent checks have already accepted.
+
+It fits a platform team with dozens of repositories as well as one developer with one old service.
+Where a repository has tests, the new code is held to them. Before anything changes, the crew also
+records how the old code behaves, so it can be held to that too.
+
+## Try it in two minutes
+
+No keys and no network: the remote and Tirion are local stand-ins. You need Node 22.18+ and pnpm 12.
+
+```sh
+git clone https://github.com/Prashant-thakur77/sunset-shift
+cd sunset-shift
+pnpm install --frozen-lockfile
+scripts/judge-kill.sh --seed 12
+```
+
+This runs one night on the built-in fixtures, kills the whole crew with SIGKILL while it is opening a
+pull request, starts it again and counts what reached the remote. The pull request is opened once.
+To point the crew at your own repositories, see [Run it](#run-it).
+
+## What you get in the morning
+
+- One pull request per module that passed every check, merged or waiting for your yes.
+- For each module that did not pass, the check that refused it and the evidence, in plain words.
+- A report that opens with what needs you first, then the night in five lines, then what it cost.
+  Each night's report is also opened as an issue, for example
+  [the report for 20 December](https://github.com/sunset-shift-fleet/night-reports/issues/2).
+
+## Questions people ask
+
+### Can it edit my tests to make them pass?
+
+No. The original tests are frozen before any change. A hook refuses edits to them while Tirion
+works, and the Challenger checks them again afterwards. The cheat patches it refuses are listed in
+[a table below](#cheat-patches-the-challenger-refuses).
+
+### Will it merge something broken?
+
+A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release
+gate all accept the same commit. The first merge into a repository also waits for a person.
+Everything else is refused, and the reason is written into the report.
+
+### What does it cost?
+
+You set the cap with `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD`, and the crew refuses to start
+without one. It stops starting new modules at 80% of the cap. Mechanical changes are made by recipes
+and cost nothing; only what the recipes leave goes to Tirion. In the benchmark, one Tirion run on
+each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
+
+### What leaves my machine?
+
+The commands Tirion runs have no network and work in a disposable copy of the repository. Tirion
+itself sends the code it works on to its model through the Claude API. Pushes, pull requests,
+comments and chat messages go out through one gateway, `packages/core/src/effect.ts`, which records
+each of them. SonarQube Cloud and Gitar then read the pull request, as they would any other.
+
+### What if the machine dies in the middle of the night?
+
+Run `pnpm sunset resume` and it carries on. Every outside write is journaled first and checked
+against the remote after a restart, so nothing is sent twice. In 20 forced kills nothing was sent
+twice; with that check turned off, 5 kills sent 3 duplicates
+([`results/chaos.csv`](results/chaos.csv), [`results/chaos-control.csv`](results/chaos-control.csv)).
+
+### Which languages does it support?
+
+Java today: Java 8 to 17, with packs for Java 21, JUnit 5 and Spring Boot 3. Packs for Node, ESLint
+and Python are planned but not built.
 
 ## For judges: where to see each part
 
