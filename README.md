@@ -171,6 +171,24 @@ and cost limits: the recipes alone, one Tirion run without the crew, and Sunset 
 MigrationBench's own evaluator scores every arm, so the crew never grades itself. The evaluator
 needs Docker. Results go to `results/`, including the measure where Sunset Shift does worst.
 
+The headline is MigrationBench's minimal migration: `mvn clean verify` passes on Java 17, the
+classes are compiled for Java 17 and no test is lost. Maximal migration also requires every
+dependency to reach the versions MigrationBench lists, and is reported beside it.
+
+First results, 21 December 2026, on the 30 held-out repositories
+([`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv)). One repository,
+`datastax/native-protocol`, could not be scored: its base commit could not be checked out.
+
+| Arm | Minimal migration | Maximal migration | Cost |
+| --- | --- | --- | --- |
+| A, recipes alone | 8 of 29 | 0 of 29 | $0 |
+| B, one Tirion run without the crew | 11 of 29 | 0 of 29 | $2.51 |
+| D, Sunset Shift | not run yet | not run yet | not run yet |
+
+B passed 5 repositories that A failed, and A passed 2 that B failed: on `fleetman-webapp` and
+`TLVCodec`, B's version upgrades broke the build. Neither arm passes maximal migration on any
+repository.
+
 ## Tirion inside Omega
 
 Omega runs the night; Tirion does the one job that needs a coding agent. Each module's path through
@@ -244,8 +262,8 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- The harness is built, but the MigrationBench benchmark has not been run yet
-  (`tasks/024-evaluation.md`).
+- Arm D of the benchmark, the crew itself, has not been run yet. It runs after the 21 December
+  night, on the same 30 repositories (see Measuring it).
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 6 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
