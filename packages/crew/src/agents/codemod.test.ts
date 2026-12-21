@@ -331,6 +331,21 @@ describe("codemod", () => {
       expect(resolutionProblem(output(`${SIBLING}:1.0-SNAPSHOT`))).toBe(true);
     });
 
+    it("finds a foreign coordinate beside a reactor id", () => {
+      const line = (rest: string) => output(`${SIBLING}:1.0 ${rest}`);
+      expect(resolutionProblem(line("com.example.other:lib"), ids)).toBe(true);
+      expect(resolutionProblem(line("(org.foo:bar)"), ids)).toBe(true);
+      expect(resolutionProblem(line("'org.foo:bar'"), ids)).toBe(true);
+      expect(resolutionProblem(line("nodots:bar 1.x: a..b:c"), ids)).toBe(false);
+    });
+
+    it("checks a long line without dotted coordinates in linear time", () => {
+      const text = output(`${SIBLING}:1.0 ${"a.".repeat(25_000)}`);
+      const started = performance.now();
+      expect(resolutionProblem(text, ids)).toBe(false);
+      expect(performance.now() - started).toBeLessThan(200);
+    });
+
     it("does not excuse a foreign coordinate that merely contains a reactor id", () => {
       const core = new Set(["com.acme:core"]);
       expect(resolutionProblem(output("com.acme:core-extra:1.0 and com.acme:core:1.0"), core)).toBe(
