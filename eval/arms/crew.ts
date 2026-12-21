@@ -25,6 +25,7 @@ import {
 } from "@sunset-shift/core";
 import {
   type ArmArgs,
+  type ArmEmit,
   type ArmResult,
   armEmitter,
   armGit,
@@ -53,7 +54,9 @@ const NIGHT_MAX_BUFFER = 16 * 1024 * 1024;
 
 export interface OutcomeRecord {
   repo?: string;
+  module?: string;
   state?: string;
+  verdict?: { ok?: unknown };
   awaiting?: unknown;
   pullRequest?: number;
   refusals?: { reason?: string }[];
@@ -189,17 +192,136 @@ export function runNightProcess(
   });
 }
 
-/** The diff of the fork's default branch from the base commit, taken from a fresh clone. */
-export async function forkDiff(args: ArmArgs, fleetRepo: string): Promise<string> {
+/** A pull request that waits only for the first-merge approval, with an ok verdict. */
+export interface ApprovalHead {
+  module: string;
+  pullRequest: number;
+  head: string;
+}
+
+/**
+ * For each module of `repo` parked for approval with an ok verdict, its latest `approval_requested`
+ * event with a pull request and a head; in the order of those events.
+ */
+export function approvalHeads(
+  events: readonly CrewEvent[],
+  outcomes: readonly OutcomeRecord[],
+  repo: string,
+): ApprovalHead[] {
+  const waiting = new Set(
+    outcomes
+      .filter(
+        (o) =>
+          o.repo === repo &&
+          o.state === "parked" &&
+          o.awaiting === "approval" &&
+          o.verdict?.ok === true &&
+          typeof o.module === "string",
+      )
+      .map((o) => o.module),
+  );
+  const latest = new Map<string, { index: number; head: ApprovalHead }>();
+  events.forEach((event, index) => {
+    if (event.kind !== "approval_requested" || event.repo !== repo) return;
+    const module = event.module;
+    if (module === undefined || !waiting.has(module)) return;
+    const pr = event.data?.pullRequest;
+    const head = event.data?.head;
+    if (typeof pr !== "number" || !Number.isInteger(pr) || pr <= 0) return;
+    if (typeof head !== "string" || !/^[0-9a-f]{40,64}$/.test(head)) return;
+    latest.set(module, { index, head: { module, pullRequest: pr, head } });
+  });
+  return [...latest.values()].sort((a, b) => a.index - b.index).map((entry) => entry.head);
+}
+
+export interface ForkDiff {
+  diff: string;
+  /** Pull requests merged into the local clone for scoring. */
+  merged: number[];
+  /** Pull requests left out, with the reason. */
+  skipped: { pullRequest: number; why: string }[];
+}
+
+/** Fixed local identity of the scoring merge; the commit stays in the cell's clone. */
+const SCORING_MERGER = ["-c", "user.name=arm-d", "-c", "user.email=arm-d@localhost"];
+
+/**
+ * Merges each pull request head into the clone at `target`, in order. Only reads from the remote
+ * (fetch) and writes to the local clone below the cell directory; nothing is pushed.
+ */
+export async function mergeApprovalHeads(
+  target: string,
+  heads: readonly ApprovalHead[],
+  emit: ArmEmit,
+): Promise<Pick<ForkDiff, "merged" | "skipped">> {
+  // A fetch or merge of one pull request in a big repository: the same limits as other git steps.
+  const git = armGit(GIT_STEP_TIMEOUT_MS, GIT_STEP_MAX_BUFFER);
+  const merged: number[] = [];
+  const skipped: { pullRequest: number; why: string }[] = [];
+  const skip = (head: ApprovalHead, why: string): void => {
+    skipped.push({ pullRequest: head.pullRequest, why });
+    emit("approval_head_skipped", { module: head.module, pullRequest: head.pullRequest, why });
+  };
+  for (const head of heads) {
+    try {
+      await git({
+        cwd: target,
+        args: ["fetch", "--quiet", "origin", `pull/${head.pullRequest}/head`],
+      });
+    } catch {
+      skip(head, "fetch failed");
+      continue;
+    }
+    const fetched = (await git({ cwd: target, args: ["rev-parse", "FETCH_HEAD"] })).stdout.trim();
+    if (fetched !== head.head) {
+      skip(head, "head mismatch");
+      continue;
+    }
+    try {
+      await git({
+        cwd: target,
+        args: [...SCORING_MERGER, "merge", "--quiet", "--no-edit", "--no-ff", head.head],
+      });
+    } catch {
+      // A failed abort leaves the clone unusable for the next merge: let it fail the arm.
+      await git({ cwd: target, args: ["merge", "--abort"] });
+      skip(head, "conflict");
+      continue;
+    }
+    merged.push(head.pullRequest);
+    emit("approval_head_merged", { module: head.module, pullRequest: head.pullRequest });
+  }
+  return { merged, skipped };
+}
+
+/** The note naming the pull requests scored and skipped; empty when there were none. */
+export function approvalNote(fork: Pick<ForkDiff, "merged" | "skipped">): string {
+  if (fork.merged.length === 0 && fork.skipped.length === 0) return "";
+  const merged = fork.merged.map((n) => `#${n}`).join(", ") || "none";
+  const skipped = fork.skipped.map((s) => `#${s.pullRequest} (${s.why})`).join(", ");
+  return `scored PR heads awaiting first-merge approval: ${merged}${skipped === "" ? "" : `; skipped ${skipped}`}`;
+}
+
+/**
+ * The diff of the fork's default branch from the base commit, taken from a fresh clone, with the
+ * heads of pull requests that wait only for the first-merge approval merged into that local clone.
+ */
+export async function forkDiff(
+  args: ArmArgs,
+  fleetRepo: string,
+  heads: readonly ApprovalHead[] = [],
+  emit: ArmEmit = () => undefined,
+): Promise<ForkDiff> {
   const target = join(args.cellDir, "fork");
   const clone = armGit(GIT_STEP_TIMEOUT_MS, GIT_STEP_MAX_BUFFER);
   await clone({ args: ["clone", "--quiet", `${args.remoteBase}/${fleetRepo}`, target] });
+  const local = await mergeApprovalHeads(target, heads, emit);
   const diff = armGit(DIFF_TIMEOUT_MS, DIFF_MAX_BUFFER);
   const out = await diff({
     cwd: target,
     args: ["diff", "--binary", "--no-color", "--no-ext-diff", `${args.baseCommit}..HEAD`],
   });
-  return out.stdout;
+  return { diff: out.stdout, ...local };
 }
 
 /** The dry run only ever writes to a bare repository on this machine, never to a hosting service. */
@@ -301,7 +423,8 @@ export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise
     const outcomes = readOutcomes(join(runsDir, args.runDate, "outcomes"));
     const summary = summarize(events, outcomes, fleetRepo);
     writeAtomic(join(args.cellDir, "crew-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
-    const diff = await forkDiff(args, fleetRepo);
+    const fork = await forkDiff(args, fleetRepo, approvalHeads(events, outcomes, fleetRepo), emit);
+    const note = approvalNote(fork);
     const result: ArmResult = {
       ...emptyResult(args.cellDir),
       usd: inner?.usd ?? summary.usd,
@@ -309,9 +432,9 @@ export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise
       tokens_out: null,
       minutes: (Date.now() - started) / 60_000,
       needs_person: summary.needs_person,
-      notes: `crew states: ${summary.states.join(",") || "none"}`,
+      notes: `crew states: ${summary.states.join(",") || "none"}${note === "" ? "" : `; ${note}`}`,
     };
-    writeOutputs(args.cellDir, diff, result);
+    writeOutputs(args.cellDir, fork.diff, result);
     emit("arm_finished", { arm: "D", states: summary.states });
     return result;
   });

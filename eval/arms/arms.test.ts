@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
 import {
+  approvalHeads,
+  approvalNote,
   childPath,
   fakeCrew,
   fleetRepoFor,
@@ -311,8 +313,177 @@ describe("arm D: the crew", () => {
       }),
       "fleet/name",
     );
-    expect(diff).toContain("Foo.java");
+    expect(diff.diff).toContain("Foo.java");
+    expect(approvalNote(diff)).toBe("");
   }); // fmt: skip
+
+  describe("pull requests that wait for the first-merge approval", () => {
+    const roster = { rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n" };
+
+    /** Pushes a commit on the base changing `files` to `refs/pull/<n>/head` of the bare fork. */
+    function pullRequest(
+      r: { base: string; commit: string },
+      n: number,
+      files: Record<string, string>,
+      alsoMain = false,
+    ): string {
+      const work = join(r.base, `pr-${n}`);
+      git(r.base, "clone", "--quiet", join(r.base, "fleet", "name"), work);
+      git(work, "checkout", "--quiet", "--detach", r.commit);
+      for (const [path, text] of Object.entries(files)) writeFileSync(join(work, path), text);
+      git(work, "add", "-A");
+      git(work, "commit", "--quiet", "-m", `PR ${n}`);
+      git(work, "push", "--quiet", "origin", `HEAD:refs/pull/${n}/head`);
+      if (alsoMain) git(work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+      return git(work, "rev-parse", "HEAD").trim();
+    }
+
+    function night(
+      r: { base: string },
+      modules: { module: string; ok: boolean; pr: number; head: string }[],
+    ): string {
+      const dir = join(r.base, "night-approval");
+      const day = join(dir, "2031-05-05");
+      mkdirSync(join(day, "outcomes"), { recursive: true });
+      const lines = modules.map((m) =>
+        JSON.stringify({
+          ts: "t",
+          epoch: "2031-05-05",
+          agent: "gatekeeper",
+          kind: "approval_requested",
+          repo: "fleet/name",
+          module: m.module,
+          data: { key: "k", reason: "first_merge", pullRequest: m.pr, head: m.head },
+        }),
+      );
+      writeFileSync(join(day, "events.jsonl"), `${lines.join("\n")}\n`);
+      for (const m of modules) {
+        writeFileSync(
+          join(day, "outcomes", `${m.module}.json`),
+          JSON.stringify({
+            repo: "fleet/name",
+            module: m.module,
+            state: "parked",
+            awaiting: "approval",
+            verdict: { ok: m.ok },
+            pullRequest: m.pr,
+          }),
+        );
+      }
+      return dir;
+    }
+
+    const run = (r: { commit: string; remoteBase: string; cellDir: string }, fromNight: string) =>
+      runCrewArm(
+        armArgs({
+          fake: false,
+          fromNight,
+          baseCommit: r.commit,
+          remoteBase: r.remoteBase,
+          cellDir: r.cellDir,
+        }),
+        roster,
+      );
+
+    it("merges an ok head into the local clone and leaves a not-ok one out", async () => {
+      const r = remote();
+      const one = pullRequest(r, 1, { "src/main/java/Foo.java": "class Foo { int a; }\n" });
+      const two = pullRequest(r, 2, { "pom.xml": "<project/>\n" });
+      const result = await run(
+        r,
+        night(r, [
+          { module: "a", ok: true, pr: 1, head: one },
+          { module: "b", ok: false, pr: 2, head: two },
+        ]),
+      );
+      expect(result.infra_failure).toBeNull();
+      expect(result.needs_person).toBe(true);
+      const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
+      expect(diff).toContain("int a;");
+      expect(diff).not.toContain("pom.xml");
+      expect(result.notes).toContain("scored PR heads awaiting first-merge approval: #1");
+      expect(result.notes).not.toContain("#2");
+      expect(readFileSync(join(r.cellDir, "events.jsonl"), "utf8")).toContain(
+        "eval.approval_head_merged",
+      );
+      // Nothing is pushed: the fork's default branch is unchanged.
+      expect(git(join(r.base, "fleet", "name"), "rev-parse", "main").trim()).toBe(r.commit);
+    });
+
+    it("skips a head whose SHA differs from the event, and aborts a conflict", async () => {
+      const r = remote();
+      const one = pullRequest(r, 1, { "src/main/java/Foo.java": "class Foo { int a; }\n" });
+      const two = pullRequest(r, 2, { "src/main/java/Foo.java": "class Foo { int b; }\n" });
+      const three = pullRequest(r, 3, { "pom.xml": "<project/>\n" });
+      const result = await run(
+        r,
+        night(r, [
+          { module: "a", ok: true, pr: 1, head: one },
+          { module: "b", ok: true, pr: 2, head: two },
+          { module: "c", ok: true, pr: 3, head: one },
+          { module: "d", ok: true, pr: 4, head: three },
+        ]),
+      );
+      expect(result.infra_failure).toBeNull();
+      expect(result.notes).toContain(
+        "scored PR heads awaiting first-merge approval: #1; skipped #2 (conflict), #3 (head mismatch), #4 (fetch failed)",
+      );
+      const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
+      expect(diff).toContain("int a;");
+      expect(diff).not.toContain("int b;");
+      expect(diff).not.toContain("pom.xml");
+      const clone = join(r.cellDir, "fork");
+      expect(git(clone, "status", "--porcelain")).toBe("");
+    });
+
+    it("counts a head that is already in the default branch once", async () => {
+      const r = remote();
+      const one = pullRequest(r, 1, { "src/main/java/Foo.java": "class Foo { int a; }\n" }, true);
+      const result = await run(r, night(r, [{ module: "a", ok: true, pr: 1, head: one }]));
+      expect(result.infra_failure).toBeNull();
+      const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
+      expect(diff.split("int a;").length - 1).toBe(1);
+      expect(result.notes).toContain("#1");
+    });
+
+    it("takes the latest event of a module and keeps the order of the events", () => {
+      const sha = (c: string) => c.repeat(40);
+      const ev = (module: string, pr: number | undefined, head: string, repo = "fleet/name") => ({
+        ts: "t",
+        epoch: "e",
+        agent: "gatekeeper" as const,
+        kind: "approval_requested",
+        repo,
+        module,
+        data: pr === undefined ? { head } : { pullRequest: pr, head },
+      });
+      const out = (module: string, extra: Record<string, unknown> = {}) => ({
+        repo: "fleet/name",
+        module,
+        state: "parked",
+        awaiting: "approval",
+        verdict: { ok: true },
+        ...extra,
+      });
+      const heads = approvalHeads(
+        [
+          ev("b", 5, sha("b")),
+          ev("a", 1, sha("a")),
+          ev("a", 2, sha("c")),
+          ev("b", undefined, sha("d")),
+          ev("c", 3, "not-a-sha"),
+          ev("d", 4, sha("e"), "other/repo"),
+          ev("e", 6, sha("f")),
+        ],
+        [out("a"), out("b"), out("c"), out("d"), out("e", { awaiting: { why: "x" } })],
+        "fleet/name",
+      );
+      expect(heads).toEqual([
+        { module: "b", pullRequest: 5, head: sha("b") },
+        { module: "a", pullRequest: 2, head: sha("c") },
+      ]);
+    });
+  });
 
   it("reads a night that already ran without starting anything", async () => {
     const r = remote();
