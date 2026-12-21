@@ -609,3 +609,86 @@ The morning report lived in `runs/<epoch>/` and in an email, so there was no lin
 SonarQube gate passed at 93.6% coverage on new code.
 
 Tirion: 2 runs, 2.21M input and 32K output tokens, $0.77 (Sonnet).
+
+## [#56](https://github.com/Prashant-thakur77/sunset-shift/pull/56) Post the morning report to the night-reports repository
+
+The night's GitHub token belongs to the `sunset-shift-fleet` organization, so GitHub refused it on this repository with 403 and the report issue could not be posted. `reportIssueRepo` in `config/nightly.json` now names the public repository `sunset-shift-fleet/night-reports`, where the token may open issues, and the README links it.
+
+SonarQube gate passed (configuration and docs only).
+
+Tirion: 1 run, 0.14M input and 1K output tokens, $0.08 (Sonnet).
+
+## [#57](https://github.com/Prashant-thakur77/sunset-shift/pull/57) Add a report command that posts a finished night's issue
+
+`sunset report --epoch <date> [--post-issue]` renders a finished night's report again from its stored files and, with `--post-issue`, posts or finds its morning-report issue through `effect()`. It exits 0 when the issue is posted or found, 1 on a failure and 2 on a usage error. A night whose report issue failed (as on 20 December, before #56) can be posted afterwards without running the night again.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A usage error returned exit 2 whenever any argument was the word `report`, not only for the `report` command | Fixed: only the command name decides; a test runs `night` with `report` as a repository name |
+| Gitar, bug | A failure writing the report files after a successful post was reported as a failed post | Fixed: the post has its own failure path; a later write failure emits `clerk.report_write_failed` and the command still exits 0, because the issue exists |
+| CI | `plain-log.test.ts` found `clerk.report_write_failed` without a plain-log line | Fixed: the event has a formatter and a test |
+
+SonarQube gate passed at 88.6% coverage on new code.
+
+Tirion: 3 runs, 1.14M input and 23K output tokens, $0.86 (Sonnet, then Opus for the fixes).
+
+## [#58](https://github.com/Prashant-thakur77/sunset-shift/pull/58) Map each Omega part the crew uses to its code
+
+`docs/omega-map.md` lists every Omega part the crew calls (durable runs and stores, the tool journal, the side-effect ledger under `effect()`, the merge saga, the schedule and recovery commands, `SubagentSupervisor` and the delegated-work release gate for Tirion, the spend ledger, the permission controller, proof receipts and the promotion ledger, memory and Future AGI tracing), with the file and lines and what each does in a night. The README's judges table links it and notes that CI runs the ten-kill chaos soak on every push.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, suggestion | Several links pointed at a neighbouring line instead of the symbol named in the row | Fixed: each link is a line range that holds every part named in its row |
+
+SonarQube gate passed (docs only). Written without Tirion: documentation only.
+
+## [#59](https://github.com/Prashant-thakur77/sunset-shift/pull/59) Push the migration commit before opening its pull request
+
+On the 20 December night every module that reached the Gatekeeper parked with `POST /pulls answered HTTP 422`. Nothing pushed the module's patch to its branch: the worktree held the change uncommitted, and the GitHub fake accepted a pull request for a branch that did not exist, so no test caught it. The fake now refuses a missing head branch and a head equal to its base. `pushPatch` in the GitHub client creates the branch at the base commit and commits the patch with the git data API inside `effect()`, and its reconcile reads the branch head and the marker in the commit message. The Gatekeeper pushes before it opens the pull request. An empty patch now ends the module as skipped with no GitHub write.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Review before the PR | The first version wrote each commit under a fixed author address that belongs to someone else's GitHub account | Fixed: GitHub sets the author from the token; a retry after a crash still leaves one commit on the branch |
+| CI | `module_unchanged` and `gatekeeper.patch_pushed` had no plain-log line | Fixed: formatters and tests |
+| Gitar, bug | The push read every changed file, but the approved patch's hash skips `target/`, `node_modules/` and the scratch folders, so build output could park the module or change the pushed commit | Fixed: the push uses the same skip list as the hash; a test with an untracked `target/classes/A.class` pushes only `pom.xml` |
+| SonarQube gate | 3.2% duplicated new lines (limit 3%): `pushFiles` and `pushPatch` repeated the commit step | Fixed: one shared private method; duplication 0.0% |
+
+SonarQube gate passed at 95.1% coverage on new code after the duplication fix.
+
+Tirion: 5 runs, 4.18M input and 52K output tokens, $2.91 (Opus).
+
+## [#60](https://github.com/Prashant-thakur77/sunset-shift/pull/60) Add night stats and a checksum check for stored nights
+
+`pnpm night:stats --epoch <date>` reads a stored night's `events.jsonl` and prints when the night started and ended, its span, the longest stretch with no restart, the restart times, the largest gap between events inside the night, the minutes a module was running, each module's outcome counted once, the pull requests, the spend and the restarts. `--write-sums` writes a `SHA256SUMS` file for the night folder, and `--verify` names every changed, missing or added file and exits 1 if any differ, so a judge can check that `runs/` was not edited after the night.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| First real run | `largest gap` was measured over the whole file and reported a gap before the night started | Fixed: only gaps between events inside the night count |
+| First real run | Parked modules were counted three times, because the controller, the pipeline and the migrator each emit the end event | Fixed: one outcome per module, from the pipeline's last end event |
+| Gitar, bug | Module time ran through a crash, so downtime counted as active minutes | Fixed: a running module's time stops at a restart and starts again at its next `module_started` |
+| Gitar, bug | Symlinks were skipped, so `--verify` missed an added link | Fixed: `--write-sums` refuses a folder with a symlink and `--verify` reports one as added |
+| Gitar, bug | Any read error under `--verify` was reported as a missing `SHA256SUMS` | Fixed: only a missing sums file gives that message; other errors name their file |
+| Gitar, bug | A file name starting with two dots, such as `..env`, was rejected as unsafe | Fixed: only a `..` path segment is rejected |
+| Gitar, security | A symlinked `--runs-dir` could point outside the allowed roots | Fixed: the folder is resolved before the check and the real folder is used |
+| Gitar, suggestions | The night folder was returned before symlinks were resolved, and a bad folder name had a misleading message | Fixed |
+| SonarQube gate | Security rating C: `tssecurity:S8707`, a file path built from command-line arguments | Fixed in four rounds: checked dates and folders, then known roots, then paths rebuilt from a trusted root and checked names, and last the night folder name rebuilt from the parsed year, month and day. Nothing was suppressed and the gate was not changed |
+
+SonarQube gate passed at 93.2% coverage on new code, with no open issues.
+
+Tirion: 7 runs, 2.59M input and 87K output tokens, $3.66 (Opus).
+
+## [#61](https://github.com/Prashant-thakur77/sunset-shift/pull/61) Generate an evidence table of checks and Tirion fixes
+
+`pnpm evidence --repo <owner/name>` reads every pull request's commits, check runs and Gitar verdicts through `gh`, maps the fix runs in `docs/tirion-runs.md`, and writes `docs/EVIDENCE.md`: one summary line built only from counts it computed, and one row per pull request that a check stopped or Gitar commented on. `--save-cache` and `--from-cache` let the page be rebuilt offline.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| First real run | The script only looked for `gh` in the system folders | Fixed: `--gh <path>` and `EVIDENCE_GH` |
+| First real run | 28 pull requests with Tirion fix runs showed no fix commits, because Gitar deletes and reposts its comment on each push, so its first verdict cannot be dated | Fixed: commits are counted after the first reviewed commit, and the page says so |
+| Gitar, edge case | A cache with `"entries": null` fell back to live `gh` calls | Fixed: the cache shape is checked and a missing answer is an error |
+| Gitar, bug | The Gitar label was written into a table cell without escaping | Fixed: every cell is escaped |
+| SonarQube, code smell | A regular expression could backtrack | Fixed |
+
+SonarQube gate passed at 92.4% coverage on new code.
+
+Tirion: 4 runs, 1.13M input and 36K output tokens, $1.50 (Opus).
