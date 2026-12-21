@@ -26,8 +26,8 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
-| Duplicate writes after forced crashes | 0 in 20 kills; 3 in 5 with the reconcile step off | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 64, of which the gate refused 5 first | `docs/build-journal.md` |
+| Duplicate writes after forced crashes | 0 in 20 kills, 4 of them during a write and 5 just after one; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
+| Code pull requests that built the crew, each through the SonarQube gate | 64 with a journal entry, which records 5 gate refusals. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs over 76 pull requests including docs, counts 10 gate failures before merge | `docs/build-journal.md` |
 | Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
@@ -121,6 +121,7 @@ and Python are planned but not built.
 | Omega | One Omega durable run per module, Tirion under Omega's `SubagentSupervisor`, one spend ledger for the night, and the side-effect ledger under every external write. [`docs/omega-map.md`](docs/omega-map.md) lists each Omega part the crew calls, with its file and line. |
 | Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. CI also runs `scripts/chaos-soak.sh --kills 10` on every push, with the run id as the seed ([workflow](.github/workflows/ci.yml), [runs](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)). |
 | The night as it runs | [Night Control](https://night.prashantthakur.dev) shows the running night: module map, live log, durability counters and the approval inbox (an approval needs a token). Between nights it shows the last one. |
+| Tirion and SonarQube in one loop | A failed gate goes back to Tirion with its findings: see [How Tirion, SonarQube and Omega work together](#how-tirion-sonarqube-and-omega-work-together). |
 | Cheat patches refused | The table below. |
 
 ### Cheat patches the Challenger refuses
@@ -348,6 +349,28 @@ flowchart LR
 - **Future AGI** makes Omega. Sending traces and evaluations to the Future AGI platform is written
   (`packages/core/src/tracing.ts`, `packages/report/src/evals.ts`) but switched off, because this
   entry has no platform keys (see What does not work yet).
+
+## How Tirion, SonarQube and Omega work together
+
+The crew's Omega agents hand every patch the recipes cannot make to Tirion, and nothing merges until
+the SonarQube gate passes it. When the gate fails, its findings go back to Tirion.
+
+1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
+   or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L280)).
+2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
+   Challenger compare against ([`wiring.ts:246`](packages/crew/src/wiring.ts#L246-L260)).
+3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
+   ([`worker.ts:383`](packages/tools/src/tirion/worker.ts#L383)).
+4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
+   merge ([`gatekeeper.ts:351`](packages/crew/src/agents/gatekeeper.ts#L351)).
+5. Triage answers a failed gate or a blocking Gitar finding with `reprompt`
+   ([`triage.ts:175`](packages/crew/src/agents/triage.ts#L175-L185)), and the findings, with file and
+   line, go back to Tirion for another attempt
+   ([`pipeline.ts:651`](packages/crew/src/pipeline.ts#L651-L676)).
+
+Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
+([`config/nightly.json`](config/nightly.json), 3). Known mechanical changes, such as the OpenRewrite
+Java 17 recipes, are made without a model; they go through the same gate.
 
 ## Tools and models used to build it
 
