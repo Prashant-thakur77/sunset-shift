@@ -23,6 +23,8 @@ Nothing is staged and no made-up night is shown: the test fixture
 ## Before recording
 
 - The six-hour night has run and its `runs/<epoch>/` is committed.
-- `scripts/judge-kill.sh --seed 4` is recorded in one take, from a clean clone.
+- `scripts/judge-kill.sh --seed 4` is recorded in one take, from a clean clone. The seed picks where the
+  kill lands and the checks are the same for every seed. `README.md` and `JUDGES.md` use `--seed 12`,
+  which lands in the worst place: after the remote accepted a write, before the crew recorded it.
 - Numbers on screen come from files in the repository: `runs/`, `results/`, `docs/build-journal.md`
   and `docs/tirion-runs.md`.
