@@ -355,6 +355,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `the issue is posted, but writing the report files failed: ${reasonOf(event.data) ?? "?"}`,
     ),
+  "clerk.report_fallback": (event) =>
+    say(
+      "clerk",
+      event,
+      `the saved facts could not be rendered, the report keeps the night's text: ${reasonOf(event.data) ?? "?"}`,
+    ),
   "report.issue_posted": (event) =>
     say("clerk", event, `report posted as an issue: ${str(event.data, "url") ?? "?"}`),
   "report.issue_failed": (event) =>

@@ -1,6 +1,6 @@
 /**
- * `sunset report --epoch <epoch> [--post-issue]`: re-renders a finished night's report files from the
- * saved report the Clerk wrote, and with `--post-issue` posts the issue the Clerk could not. The post
+ * `sunset report --epoch <epoch> [--post-issue]`: renders a finished night's report files again from
+ * the saved facts with the current renderer, and with `--post-issue` posts the issue the Clerk could not. The post
  * goes through `postReportIssue`, so `effect()` keys it by repository and epoch like the Clerk: a second
  * run, or a night the Clerk already posted, finds the issue and opens no second one.
  *
@@ -18,7 +18,7 @@ import {
   readEvents,
   sunsetPath,
 } from "@sunset-shift/core";
-import { postReportIssue, renderAll } from "@sunset-shift/report";
+import { postReportIssue, type RenderedReport, renderAll } from "@sunset-shift/report";
 import { readSaved, SAVED_FILE, writeAtomic } from "./agents/clerk.js";
 
 export interface ReportCommandInput {
@@ -89,16 +89,33 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
   };
   const { rendered, facts, summary } = saved;
   const writeFile = input.writeFile ?? writeAtomic;
-  const write = (url: string | undefined): void => {
-    // The link is the only difference; the files are rewritten whole through a rename.
-    const shown = url === undefined ? rendered : renderAll(facts, summary.line, undefined, url);
+  let fellBack = false;
+  /**
+   * Renders every output from the saved facts with the current renderer, so a renderer fix reaches a
+   * stored night. Facts it cannot render (an older format, a render error) fall back to the text
+   * rendered during the night, said once by `clerk.report_fallback`. The saved file stays unchanged.
+   */
+  const render = (url: string | undefined): RenderedReport => {
+    if (!fellBack) {
+      try {
+        return renderAll(facts, summary.line, undefined, url);
+      } catch (error) {
+        fellBack = true;
+        emit("clerk.report_fallback", { error: firstLine(messageOf(error)) });
+      }
+    }
+    return rendered;
+  };
+  const write = (shown: RenderedReport): void => {
+    // The files are rewritten whole through a rename.
     writeFile(paths.html, shown.html);
     writeFile(paths.text, shown.text);
-    writeFile(paths.chat, rendered.chat);
-    writeFile(paths.markdown, rendered.markdown);
+    writeFile(paths.chat, shown.chat);
+    writeFile(paths.markdown, shown.markdown);
   };
+  const current = render(recordedIssueUrl(dir));
   try {
-    write(recordedIssueUrl(dir));
+    write(current);
   } catch (error) {
     const message = messageOf(error);
     emit("clerk.failed", { error: message });
@@ -115,7 +132,7 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
     try {
       issue = await postReportIssue(
         { epoch, agent: "clerk", runDir: dir, ...stores },
-        { repo, epoch, markdown: rendered.markdown },
+        { repo, epoch, markdown: current.markdown },
         { env, ...(input.fetch === undefined ? {} : { fetch: input.fetch }) },
       );
     } finally {
@@ -134,7 +151,7 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
   }
   emit("report.issue_posted", { url: issue.url, repo, source: issue.source });
   try {
-    write(issue.url);
+    write(render(issue.url));
   } catch (error) {
     // The issue exists, so the command still succeeds; the files keep their earlier contents.
     const message = messageOf(error);

@@ -209,6 +209,66 @@ describe("sunset report", () => {
     expect(s.github.requests).toEqual([]);
   });
 
+  /** Rewrites the saved report's JSON text and returns the new text. */
+  function editSaved(s: Awaited<ReturnType<typeof setup>>, edit: (json: string) => string): string {
+    const path = join(s.night.runDir, "report.saved.json");
+    const next = edit(readFileSync(path, "utf8"));
+    writeFileSync(path, next);
+    return next;
+  }
+
+  function postedBodies(s: Awaited<ReturnType<typeof setup>>): string[] {
+    return s.github.requests
+      .filter((r) => r.method === "POST" && r.path.endsWith("/issues"))
+      .map((r) => (r.body as { body: string }).body);
+  }
+
+  it("renders the stored facts with the current renderer for the files and the issue", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    // A local path the night's markdown kept, in the facts and the stored text alike.
+    const reason = JSON.stringify('Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir="/home/u/x"');
+    const savedText = editSaved(s, (json) =>
+      json.replaceAll("waiting for approval", reason.slice(1, -1)),
+    );
+    const stored = JSON.parse(savedText) as { rendered: { markdown: string } };
+    expect(stored.rendered.markdown).toContain('-Djava.io.tmpdir="/home/u/x"');
+    const result = await run(s, ARGS);
+    expect(result.code).toBe(0);
+    const markdown = readFileSync(join(s.night.runDir, "report.md"), "utf8");
+    expect(markdown).toContain("tmpdir");
+    expect(markdown).not.toContain("/home/u");
+    const bodies = postedBodies(s);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain("tmpdir");
+    expect(bodies[0]).not.toContain("/home/u");
+    expect(readFileSync(join(s.night.runDir, "report.saved.json"), "utf8")).toBe(savedText);
+    const kinds = readEvents(s.night.runDir).map((e) => e.kind);
+    expect(kinds).not.toContain("clerk.report_fallback");
+  });
+
+  it("falls back to the stored text with one clerk.report_fallback when the facts cannot render", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    const savedText = editSaved(s, (json) => {
+      const value = JSON.parse(json) as { facts: unknown };
+      value.facts = { older: true };
+      return JSON.stringify(value);
+    });
+    const stored = JSON.parse(savedText) as { rendered: { markdown: string; chat: string } };
+    const result = await run(s, ARGS);
+    expect(result.code).toBe(0);
+    expect(readFileSync(join(s.night.runDir, "report.md"), "utf8")).toBe(stored.rendered.markdown);
+    expect(readFileSync(join(s.night.runDir, "report.chat.txt"), "utf8")).toBe(
+      stored.rendered.chat,
+    );
+    expect(postedBodies(s)).toEqual([stored.rendered.markdown]);
+    const fallbacks = readEvents(s.night.runDir).filter((e) => e.kind === "clerk.report_fallback");
+    expect(fallbacks).toHaveLength(1);
+    expect(typeof fallbacks[0]?.data?.error).toBe("string");
+    expect(readFileSync(join(s.night.runDir, "report.saved.json"), "utf8")).toBe(savedText);
+  });
+
   it("parses the command", () => {
     expect(parseCommand(["report", "--epoch", EPOCH, "--post-issue"])).toEqual({
       name: "report",
