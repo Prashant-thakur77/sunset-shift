@@ -26,8 +26,8 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
-| Duplicate writes after forced crashes | 0 in 20 kills; 3 in 5 with the reconcile step off | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 64, of which the gate refused 5 first | `docs/build-journal.md` |
+| Duplicate writes after forced crashes | 0 in 20 kills, 4 of them during a write and 5 just after one; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
+| Code pull requests that built the crew, each through the SonarQube gate | 64, of which the gate refused 5 first. Docs and site pull requests are not counted; `docs/EVIDENCE.md` counts every pull request any check stopped | `docs/build-journal.md` |
 | Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
