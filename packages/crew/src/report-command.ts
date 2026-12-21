@@ -18,7 +18,7 @@ import {
   readEvents,
   sunsetPath,
 } from "@sunset-shift/core";
-import { postReportIssue, type RenderedReport, renderAll } from "@sunset-shift/report";
+import { escapeHtml, postReportIssue, type RenderedReport, renderAll } from "@sunset-shift/report";
 import { readSaved, SAVED_FILE, writeAtomic } from "./agents/clerk.js";
 
 export interface ReportCommandInput {
@@ -89,22 +89,24 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
   };
   const { rendered, facts, summary } = saved;
   const writeFile = input.writeFile ?? writeAtomic;
-  let fellBack = false;
+  let fallbackSaid = false;
   /**
    * Renders every output from the saved facts with the current renderer, so a renderer fix reaches a
-   * stored night. Facts it cannot render (an older format, a render error) fall back to the text
-   * rendered during the night, said once by `clerk.report_fallback`. The saved file stays unchanged.
+   * stored night. Every call tries the renderer again. Facts it cannot render (an older format, a
+   * render error) fall back to the text rendered during the night: markdown and chat as stored, html
+   * and text with the issue link put in. `clerk.report_fallback` is said once per command run. The
+   * saved file stays unchanged.
    */
   const render = (url: string | undefined): RenderedReport => {
-    if (!fellBack) {
-      try {
-        return renderAll(facts, summary.line, undefined, url);
-      } catch (error) {
-        fellBack = true;
+    try {
+      return renderAll(facts, summary.line, undefined, url);
+    } catch (error) {
+      if (!fallbackSaid) {
+        fallbackSaid = true;
         emit("clerk.report_fallback", { error: firstLine(messageOf(error)) });
       }
     }
-    return rendered;
+    return url === undefined ? rendered : withIssueLink(rendered, url);
   };
   const write = (shown: RenderedReport): void => {
     // The files are rewritten whole through a rename.
@@ -160,6 +162,45 @@ export async function runReportCommand(input: ReportCommandInput): Promise<numbe
   }
   input.out(`${issue.url}\n`);
   return REPORT_OK;
+}
+
+const TEXT_LINK_PREFIX = "This report: ";
+const HTML_LINK_PREFIX = "<p>This report: ";
+
+/**
+ * The stored html and text with the issue link where the renderer puts it: in the text after the
+ * summary paragraph, in the html before the first section. A link the stored text already holds is
+ * replaced. Markdown and chat stay as stored.
+ */
+export function withIssueLink(stored: RenderedReport, url: string): RenderedReport {
+  return { ...stored, text: textWithLink(stored.text, url), html: htmlWithLink(stored.html, url) };
+}
+
+function textWithLink(text: string, url: string): string {
+  const parts = text.split("\n\n");
+  const line = `${TEXT_LINK_PREFIX}${url}`;
+  // Greeting, verdict and summary come first; the link, when there is one, follows them.
+  if (parts[3]?.startsWith(TEXT_LINK_PREFIX) === true) parts[3] = line;
+  else parts.splice(Math.min(3, parts.length), 0, line);
+  return parts.join("\n\n");
+}
+
+function htmlWithLink(html: string, url: string): string {
+  const safe = url.startsWith("https://") || url.startsWith("http://");
+  const shown = safe
+    ? `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(url)}</a>`
+    : escapeHtml(url);
+  const paragraph = `${HTML_LINK_PREFIX}${shown}</p>\n`;
+  const existing = html.indexOf(HTML_LINK_PREFIX);
+  if (existing !== -1) {
+    const end = html.indexOf("</p>\n", existing);
+    if (end !== -1) return `${html.slice(0, existing)}${paragraph}${html.slice(end + 5)}`;
+  }
+  let at = html.indexOf("<section>");
+  if (at === -1) at = html.indexOf('\n<p class="closing">');
+  if (at === -1) at = html.indexOf("</body>");
+  if (at === -1) return `${html}${paragraph}`;
+  return `${html.slice(0, at)}${paragraph}${html.slice(at)}`;
 }
 
 function messageOf(error: unknown): string {

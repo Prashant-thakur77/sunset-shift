@@ -7,7 +7,7 @@ import { FakeGithub, redirectFetch } from "../../report/src/test-support/fake-gi
 import { EOL_PATH, EPOCH, fullNight, makeNight } from "../../report/src/test-support/fixtures.js";
 import { runClerk } from "./agents/clerk.js";
 import { main, parseCommand } from "./cli.js";
-import { runReportCommand } from "./report-command.js";
+import { runReportCommand, withIssueLink } from "./report-command.js";
 
 const evalClient = {
   async evaluate() {
@@ -267,6 +267,61 @@ describe("sunset report", () => {
     expect(fallbacks).toHaveLength(1);
     expect(typeof fallbacks[0]?.data?.error).toBe("string");
     expect(readFileSync(join(s.night.runDir, "report.saved.json"), "utf8")).toBe(savedText);
+  });
+
+  it("keeps the new issue link in the html and text when the facts cannot render", async () => {
+    const s = await setup();
+    await runClerk(s.base);
+    const savedText = editSaved(s, (json) => {
+      const value = JSON.parse(json) as { facts: unknown };
+      value.facts = { older: true };
+      return JSON.stringify(value);
+    });
+    const stored = JSON.parse(savedText) as { rendered: { markdown: string; chat: string } };
+    const result = await run(s, ARGS);
+    expect(result.code).toBe(0);
+    const url = "https://github.com/o/n/issues/1";
+    expect(result.out.trim()).toBe(url);
+    expect(readFileSync(join(s.night.runDir, "report.txt"), "utf8")).toContain(
+      `This report: ${url}`,
+    );
+    expect(readFileSync(join(s.night.runDir, "report.html"), "utf8")).toContain(
+      `<p>This report: <a href="${url}" rel="noopener">${url}</a></p>`,
+    );
+    expect(readFileSync(join(s.night.runDir, "report.md"), "utf8")).toBe(stored.rendered.markdown);
+    expect(readFileSync(join(s.night.runDir, "report.chat.txt"), "utf8")).toBe(
+      stored.rendered.chat,
+    );
+    const fallbacks = readEvents(s.night.runDir).filter((e) => e.kind === "clerk.report_fallback");
+    expect(fallbacks).toHaveLength(1);
+  });
+
+  it("puts the issue link into stored html and text once, replacing an earlier one", () => {
+    const stored = {
+      html: '<body>\n<p>s</p>\n<section>a</section>\n<p class="closing">c</p>\n</body>',
+      text: "g\n\nv\n\ns\n\nBODY\n",
+      markdown: "m",
+      chat: "c",
+      hash: "h",
+    };
+    const first = withIssueLink(stored, "https://x/1");
+    expect(first.text).toBe("g\n\nv\n\ns\n\nThis report: https://x/1\n\nBODY\n");
+    expect(first.html).toContain('<p>This report: <a href="https://x/1" rel="noopener">');
+    const second = withIssueLink(first, "https://x/2");
+    expect(second.text).toBe("g\n\nv\n\ns\n\nThis report: https://x/2\n\nBODY\n");
+    expect(second.html).not.toContain("https://x/1");
+    expect(second.html.split("This report:")).toHaveLength(2);
+    expect(second.markdown).toBe("m");
+    expect(second.chat).toBe("c");
+    const plain = withIssueLink({ ...stored, html: 'x\n<p class="closing">c</p>' }, "a<b");
+    expect(plain.html).toBe('x<p>This report: a&lt;b</p>\n\n<p class="closing">c</p>');
+    expect(withIssueLink({ ...stored, html: "x", text: "g" }, "u")).toMatchObject({
+      html: "x<p>This report: u</p>\n",
+      text: "g\n\nThis report: u",
+    });
+    expect(withIssueLink({ ...stored, html: "<p>s</p></body>" }, "u").html).toBe(
+      "<p>s</p><p>This report: u</p>\n</body>",
+    );
   });
 
   it("parses the command", () => {
