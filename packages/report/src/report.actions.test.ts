@@ -207,7 +207,7 @@ describe("the morning report of a night with parks and refused attempts", () => 
 
   it("lists skipped modules with their reason", () => {
     expect(facts.skippedModules.map((s) => s.reason.value)).toEqual(["listed in skipModules"]);
-    expect(text).toContain("- /w/cryptid/docs: listed in skipModules");
+    expect(text).toContain("- Other (1)\n    - cryptid docs: listed in skipModules");
     expect(html).toContain("listed in skipModules");
   });
 

@@ -27,13 +27,47 @@ const MAVEN_TAIL = "; end of Maven output";
 /** The longest reason the report shows; the full reason stays in the facts and in `sunset status`. */
 export const REASON_LIMIT = 160;
 
+/** The placeholder the crew writes for a path on this machine; a reason that starts with it drops it. */
+const LOCAL_PATH = "<local path>";
+/** A run of this many hex characters or more is a hash; the report shows its first `HASH_SHOWN`. */
+export const HASH_MIN = 40;
+export const HASH_SHOWN = 12;
+
+const isHex = (ch: string): boolean =>
+  (ch >= "0" && ch <= "9") || (ch >= "a" && ch <= "f") || (ch >= "A" && ch <= "F");
+
 /**
- * A reason as the report shows it: without the Maven output after `; end of Maven output`, then at
- * most `REASON_LIMIT` characters, cut at a word boundary with `…`.
+ * Every run of `HASH_MIN` or more hex characters shortened to its first `HASH_SHOWN` and `…`. Read
+ * character by character, so no pattern can backtrack on a long line.
+ */
+export function shortHashes(text: string): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    let end = i;
+    while (end < text.length && isHex(text.charAt(end))) end += 1;
+    if (end === i) {
+      out += text.charAt(i);
+      i += 1;
+      continue;
+    }
+    const run = text.slice(i, end);
+    out += run.length >= HASH_MIN ? `${run.slice(0, HASH_SHOWN)}…` : run;
+    i = end;
+  }
+  return out;
+}
+
+/**
+ * A reason as the report shows it: without the Maven output after `; end of Maven output` and a
+ * leading `<local path> `, hashes shortened, then at most `REASON_LIMIT` characters, cut at a word
+ * boundary with `…`.
  */
 export function shortReason(reason: string): string {
   const cut = reason.indexOf(MAVEN_TAIL);
-  const head = (cut >= 0 ? reason.slice(0, cut) : reason).trim();
+  let head = (cut >= 0 ? reason.slice(0, cut) : reason).trim();
+  if (head.startsWith(LOCAL_PATH)) head = head.slice(LOCAL_PATH.length).trim();
+  head = shortHashes(head);
   if (head.length <= REASON_LIMIT) return head;
   const room = head.slice(0, REASON_LIMIT - 1);
   const space = room.lastIndexOf(" ");
@@ -73,6 +107,30 @@ export function reasonAfterCode(reason: string, code: string): string {
 /** The group of items waiting for an approval; it comes first. */
 export const APPROVAL_GROUP = "approval";
 
+/** The group of Tirion runs stopped at their per-run cost cap, whatever role ran them. */
+export const COST_CAP_GROUP = "cost_cap";
+const COST_CAP_MARK = "ended cost_cap";
+
+/** The group a reason belongs to: `cost_cap` when a role ended at its cost cap, else its code. */
+export function causeOf(reason: string): string {
+  return reason.includes(COST_CAP_MARK) ? COST_CAP_GROUP : reasonCode(reason);
+}
+
+const CAP_FIGURES = /\$(\d+(?:\.\d+)?) of the \$(\d+(?:\.\d+)?) cap/;
+
+/**
+ * A cost-cap stop in a few words: `Test-keeper, $0.14 of the $0.20 cap`, the role and the figures
+ * read from the reason; the role alone when the figures are not in it, `Tirion` when no role is.
+ */
+export function costCapLine(reason: string): string {
+  const before = reason.slice(0, Math.max(0, reason.indexOf(COST_CAP_MARK))).trim();
+  const word = before.slice(before.lastIndexOf(" ") + 1);
+  const bare = word.endsWith(":") ? "" : word;
+  const role = bare === "" ? "Tirion" : `${bare.charAt(0).toUpperCase()}${bare.slice(1)}`;
+  const figures = CAP_FIGURES.exec(reason);
+  return figures === null ? role : `${role}, $${figures[1]} of the $${figures[2]} cap`;
+}
+
 /** What a cause means and what a person can do, per reason code. */
 export const CAUSES: Readonly<Record<string, { heading: string; meaning: string | null }>> = {
   [OTHER_GROUP]: { heading: "Other causes", meaning: null },
@@ -89,6 +147,11 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     heading: "The fix stopped changing",
     meaning:
       "Two attempts in a row gave the same patch, so the crew stopped. Read the last attempt and finish the change by hand or give the module a hint.",
+  },
+  [COST_CAP_GROUP]: {
+    heading: "Stopped at the cost cap for one run",
+    meaning:
+      "The role's Tirion run reached its per-run cost cap, which is the repository budget divided by attempts × 2. Raise REPO_BUDGET_USD or leave it for the next night.",
   },
   test_keeper_failed: {
     heading: "Tests could not be kept working",
@@ -138,7 +201,7 @@ export function groupByCause(items: readonly NeedItem[]): NeedGroup[] {
   if (approvals.length > 0) groups.set(APPROVAL_GROUP, approvals);
   for (const item of items) {
     if (item.approval.value) continue;
-    const code = reasonCode(item.reason.value);
+    const code = causeOf(item.reason.value);
     const list = groups.get(code) ?? [];
     list.push(item);
     groups.set(code, list);
@@ -158,6 +221,62 @@ export function groupByCause(items: readonly NeedItem[]): NeedGroup[] {
 export function shortRepo(repo: string): string {
   const at = repo.lastIndexOf("/");
   return at >= 0 && at < repo.length - 1 ? repo.slice(at + 1) : repo;
+}
+
+/** One module's name as shown: `nalu nalu-parent`, or `xsync` once when both parts are the same. */
+export function shortName(repo: string, module: string): string {
+  const r = shortRepo(repo);
+  const m = shortModule(module);
+  if (r === m) return r;
+  return [r, m].filter((s) => s !== "").join(" ");
+}
+
+/** The causes a skipped module's reason is grouped by, in the order they are tried. */
+export const SKIP_CAUSES: readonly { heading: string; marks: readonly string[] }[] = [
+  { heading: "JUnit version too old for the build's Surefire", marks: ["The used JUnit Version"] },
+  {
+    heading: "Does not compile on the old JDK",
+    marks: ["cannot find symbol", "unmappable character"],
+  },
+  { heading: "POM problems", marks: ["Some problems were encountered while processing the POMs"] },
+  { heading: "Build rule failed", marks: ["maven-enforcer-plugin"] },
+];
+export const SKIP_OTHER = "Other";
+
+/** `package x does not exist`, found without a pattern: `package ` before ` does not exist`. */
+const missingPackage = (reason: string): boolean => {
+  const start = reason.indexOf("package ");
+  return start >= 0 && reason.indexOf(" does not exist", start) > start;
+};
+
+/** The short cause of a skipped module, read from its reason; `Other` when none fits. */
+export function skipCause(reason: string): string {
+  for (const cause of SKIP_CAUSES) {
+    if (cause.marks.some((m) => reason.includes(m))) return cause.heading;
+    if (cause.heading === "Does not compile on the old JDK" && missingPackage(reason))
+      return cause.heading;
+  }
+  return SKIP_OTHER;
+}
+
+/**
+ * Items grouped by `skipCause` of their reason; groups keep the order of their first item, `Other`
+ * last. Made from the facts alone, so a stored night groups the same way.
+ */
+export function groupSkipped<T extends { reason: { value: string } }>(
+  items: readonly T[],
+): { heading: string; items: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const cause = skipCause(item.reason.value);
+    const list = groups.get(cause) ?? [];
+    list.push(item);
+    groups.set(cause, list);
+  }
+  const other = groups.get(SKIP_OTHER);
+  groups.delete(SKIP_OTHER);
+  if (other !== undefined) groups.set(SKIP_OTHER, other);
+  return [...groups].map(([heading, list]) => ({ heading, items: list }));
 }
 
 const keyOf = (p: PersonFact) => `${p.repo.value}\n${p.module.value}`;

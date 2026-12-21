@@ -17,11 +17,14 @@ import {
 } from "./facts.js";
 import { OPTIONAL_KEYS } from "./facts-extra.js";
 import {
+  COST_CAP_GROUP,
+  costCapLine,
   groupByCause,
+  groupSkipped,
   reasonAfterCode,
-  shortModule,
+  shortHashes,
+  shortName,
   shortReason,
-  shortRepo,
 } from "./facts-needs.js";
 
 /** A check of a merged module as shown: the symbol and its words, for text and HTML alike. */
@@ -37,6 +40,8 @@ export type Block =
   | {
       /** One cause of "Needs you": its heading with the count, what it means, the shared action. */
       type: "needs";
+      /** False for a group that waits for nobody, such as skipped modules; unset means true. */
+      waiting?: boolean;
       heading: string;
       meaning: string | null;
       action: string | null;
@@ -316,10 +321,11 @@ export function greetingLine(facts: NightFacts): string {
  * The code the group is named by is left out of the reason.
  */
 export function needLine(p: NeedItem, code: string): string {
-  const name =
-    [shortRepo(p.repo.value), shortModule(p.module.value)].filter((s) => s !== "").join(" ") ||
-    p.what.value;
-  const reason = shortReason(reasonAfterCode(p.reason.value, code));
+  const name = shortName(p.repo.value, p.module.value) || p.what.value;
+  const reason =
+    code === COST_CAP_GROUP
+      ? costCapLine(p.reason.value)
+      : shortReason(reasonAfterCode(p.reason.value, code));
   const parts = [reason === "" ? name : `${name}: ${reason}`];
   const blocks = p.blocks.value.length;
   if (blocks > 0) parts.push(`blocks ${blocks}`);
@@ -357,6 +363,28 @@ function needBlocks(items: readonly NeedItem[]): Block[] {
       })),
     };
   });
+}
+
+/** "Skipped" as one block per short cause, one line per module with its short reason. */
+function skippedBlocks(skipped: NightFacts["skippedModules"]): Block[] {
+  return groupSkipped(skipped).map(
+    (g): Block => ({
+      type: "needs",
+      waiting: false,
+      heading: clean(`${g.heading} (${g.items.length})`),
+      meaning: null,
+      action: null,
+      items: g.items.map((s) => {
+        const name = shortName(s.repo.value, s.module.value);
+        const reason = shortReason(s.reason.value);
+        return {
+          text: clean(reason === "" ? name : `${name}: ${reason}`),
+          action: null,
+          links: [],
+        };
+      }),
+    }),
+  );
 }
 
 function evalLine(e: EvalFact): string {
@@ -542,9 +570,11 @@ export function buildReport(
     (a): Block => ({
       type: "caught",
       title: clean(`${place(a)}${a.attempt.value === null ? "" : `, attempt ${a.attempt.value}`}`),
-      check: clean(`${a.gate.value}: ${a.reason.value}`),
+      check: clean(shortHashes(`${a.gate.value}: ${a.reason.value}`)),
       evidence: clean(
-        `${a.evidence.value === "" ? "" : `${a.evidence.value}. `}The module ended ${a.ended.value}.`,
+        shortHashes(
+          `${a.evidence.value === "" ? "" : `${a.evidence.value}. `}The module ended ${a.ended.value}.`,
+        ),
       ),
       hunk: [],
     }),
@@ -555,9 +585,11 @@ export function buildReport(
       (r): Block => ({
         type: "caught",
         title: clean(place(r)),
-        check: clean(r.reason.value),
+        check: clean(shortHashes(r.reason.value)),
         evidence: clean(
-          r.evidence.value === "" ? "No evidence line was recorded." : r.evidence.value,
+          shortHashes(
+            r.evidence.value === "" ? "No evidence line was recorded." : r.evidence.value,
+          ),
         ),
         hunk: r.hunk.value.slice(0, 12).map(cleanKeep),
       }),
@@ -590,19 +622,16 @@ export function buildReport(
       blocks:
         facts.skippedModules.length === 0
           ? [{ type: "text", text: "No module was skipped." }]
-          : facts.skippedModules.map(
-              (s): Block => ({
-                type: "text",
-                text: clean(`${place(s)}: ${s.reason.value}`),
-              }),
-            ),
+          : skippedBlocks(facts.skippedModules),
     },
     {
       heading: nightHeading(facts.nightLines.length),
       blocks:
         facts.nightLines.length === 0
           ? [{ type: "text", text: "The night left no lines." }]
-          : facts.nightLines.map((l): Block => ({ type: "log", text: cleanKeep(l.value) })),
+          : facts.nightLines.map(
+              (l): Block => ({ type: "log", text: cleanKeep(shortHashes(l.value)) }),
+            ),
     },
     { heading: "Merged", blocks: mergedBlocks(facts) },
     ...(facts.prCards.length === 0
@@ -617,7 +646,7 @@ export function buildReport(
       blocks:
         wrong.length === 0
           ? [{ type: "text", text: "Nothing went wrong." }]
-          : wrong.map((w): Block => ({ type: "text", text: clean(w) })),
+          : wrong.map((w): Block => ({ type: "text", text: clean(shortHashes(w)) })),
     },
     ...optional,
     {
@@ -993,7 +1022,11 @@ function htmlBlock(b: Block): string {
             `<li>${e(i.text)}${i.action === null ? "" : `. To act: <code>${e(i.action)}</code>`}${linksHtml(i.links)}</li>`,
         )
         .join("");
-      return `<li class="card need"><span class="chip wait">waiting for you</span> <strong>${e(b.heading)}</strong>${about}<ul>${items}</ul></li>`;
+      const chip =
+        b.waiting === false
+          ? '<li class="card skip">'
+          : '<li class="card need"><span class="chip wait">waiting for you</span> ';
+      return `${chip}<strong>${e(b.heading)}</strong>${about}<ul>${items}</ul></li>`;
     }
     case "card": {
       const chips = chipsHtml(b.checks);

@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { NeedItem } from "./facts.js";
 import { collectFacts } from "./facts.js";
 import { realWindowOf } from "./facts-extra.js";
-import { groupByCause, REASON_LIMIT, reasonCode, shortReason } from "./facts-needs.js";
+import {
+  costCapLine,
+  groupByCause,
+  groupSkipped,
+  REASON_LIMIT,
+  reasonCode,
+  shortHashes,
+  shortName,
+  shortReason,
+  skipCause,
+} from "./facts-needs.js";
 import { needLine, renderAll, templateSummary } from "./render.js";
 import { at, EPOCH, emit, event, makeNight, sourcesFor } from "./test-support/fixtures.js";
 
@@ -106,6 +116,130 @@ describe("Needs you by cause", () => {
     expect(markdown).toContain("**The fix stopped changing (3)**");
     expect(html).toContain("<strong>The fix stopped changing (3)</strong>");
     expect(chat).toContain("Needs you: The fix stopped changing (3).");
+  });
+});
+
+const CAP_REASON =
+  "test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_735395b97cfc87a2 error: session cost cap would be exceeded: $0.14 of the $0.20 cap spent · the next step could go past it";
+
+describe("cost-cap stops", () => {
+  it("groups them apart from failed tests, with the role and the cap figures", () => {
+    const groups = groupByCause([
+      item("a", "test_keeper_failed: test-keeper ended failed: exit 0 with no change"),
+      item("b", CAP_REASON),
+      item("c", "migrator ended cost_cap: session cost cap would be exceeded"),
+    ]);
+    expect(groups.map((g) => [g.code, g.items.length])).toEqual([
+      ["test_keeper_failed", 1],
+      ["cost_cap", 2],
+    ]);
+    expect(groups[1]?.heading).toBe("Stopped at the cost cap for one run");
+    expect(groups[1]?.meaning).toContain("REPO_BUDGET_USD");
+    expect(groups[1]?.meaning).toContain("attempts × 2");
+  });
+
+  it("reads the role and the figures, or the role alone", () => {
+    expect(costCapLine(CAP_REASON)).toBe("Test-keeper, $0.14 of the $0.20 cap");
+    expect(costCapLine("migrator ended cost_cap: stopped")).toBe("Migrator");
+    expect(costCapLine("error: ended cost_cap")).toBe("Tirion");
+    const line = needLine(
+      { ...item("xsync", CAP_REASON), repo: fact("sunset-shift-fleet/xsync") },
+      "cost_cap",
+    );
+    expect(line).toBe("xsync: Test-keeper, $0.14 of the $0.20 cap; waited 5 min");
+  });
+
+  it("renders the group the same way in every output", () => {
+    const night = makeNight();
+    emit(night, at("23:00", event("module_parked", "r", "a", { reason: CAP_REASON })));
+    const facts = collectFacts(EPOCH, sourcesFor(night));
+    const { text, markdown, html, chat } = renderAll(facts, templateSummary(facts));
+    const heading = "Stopped at the cost cap for one run (1)";
+    for (const out of [text, markdown, html, chat]) expect(out).toContain(heading);
+    for (const out of [text, markdown, html]) expect(out).toContain("$0.14 of the $0.20 cap");
+    expect(text).not.toContain("sess_735395b97cfc87a2");
+  });
+});
+
+describe("skipped modules by cause", () => {
+  const skip = (repo: string, module: string, reason: string) => ({
+    repo: fact(`sunset-shift-fleet/${repo}`),
+    module: fact(module),
+    reason: fact(reason),
+  });
+
+  it("reads a short cause from the reason", () => {
+    expect(
+      skipCause("on project Lumen: The used JUnit Version 4.11 is not supported anymore."),
+    ).toBe("JUnit version too old for the build's Surefire");
+    for (const r of [
+      "<local path> cannot find symbol",
+      "<local path> package javafx.scene.input does not exist",
+      "<local path> unmappable character for encoding UTF-8",
+    ])
+      expect(skipCause(r)).toBe("Does not compile on the old JDK");
+    expect(skipCause("[ERROR] Some problems were encountered while processing the POMs:")).toBe(
+      "POM problems",
+    );
+    expect(skipCause("Failed to execute goal org.apache.maven.plugins:maven-enforcer-plugin")).toBe(
+      "Build rule failed",
+    );
+    expect(skipCause("listed in skipModules")).toBe("Other");
+    expect(skipCause("package names exist")).toBe("Other");
+  });
+
+  it("groups them with a count, Other last, and shows each module once by its short name", () => {
+    const night = makeNight();
+    const reasons: [string, string, string][] = [
+      ["misc", "docs", "listed in skipModules"],
+      ["OpenBooth", "OpenBooth", "<local path> package javafx.scene.input does not exist"],
+      ["jackcess", "jackcess", "<local path> cannot find symbol"],
+    ];
+    for (const [repo, module, reason] of reasons)
+      emit(
+        night,
+        at("23:00", event("module_skipped", `sunset-shift-fleet/${repo}`, module, { reason })),
+      );
+    expect(
+      groupSkipped(reasons.map(([r, m, why]) => skip(r, m, why))).map((g) => g.heading),
+    ).toEqual(["Does not compile on the old JDK", "Other"]);
+    const facts = collectFacts(EPOCH, sourcesFor(night));
+    const { text, markdown, html } = renderAll(facts, templateSummary(facts));
+    const skipped = text.split("SKIPPED\n")[1]?.split("\n\n")[0] ?? "";
+    expect(skipped).toContain("- Does not compile on the old JDK (2)");
+    expect(skipped).toContain("    - OpenBooth: package javafx.scene.input does not exist");
+    expect(skipped).toContain("    - jackcess: cannot find symbol");
+    expect(skipped).toContain("- Other (1)");
+    expect(skipped).not.toContain("<local path>");
+    expect(markdown).toContain("**Does not compile on the old JDK (2)**");
+    expect(html).toContain('<li class="card skip"><strong>Does not compile on the old JDK (2)');
+  });
+});
+
+describe("names and hashes", () => {
+  it("shows a name once when the artifact is the repository's short name", () => {
+    expect(shortName("sunset-shift-fleet/xsync", "com.antkorwin:xsync")).toBe("xsync");
+    expect(shortName("sunset-shift-fleet/nalu", "io.github.nalukit:nalu-parent")).toBe(
+      "nalu nalu-parent",
+    );
+    expect(shortName("", "a:b")).toBe("b");
+  });
+
+  it("shortens runs of 40 or more hex characters in report lines, not in the facts", () => {
+    const hash = "f9f8753eb7169679a1486e15b7ed5f4c354b35dbc957888a341cbe5c70c451ed";
+    expect(shortHashes(`holds hash ${hash}.`)).toBe("holds hash f9f8753eb716….");
+    const sha1 = "a".repeat(40);
+    expect(shortHashes(`x ${sha1} ${"b".repeat(39)}`)).toBe(`x aaaaaaaaaaaa… ${"b".repeat(39)}`);
+    const reason = `manifest_tampered: manifest file is missing; memory holds hash ${hash}`;
+    expect(shortReason(reason)).toBe(
+      "manifest_tampered: manifest file is missing; memory holds hash f9f8753eb716…",
+    );
+    const night = makeNight();
+    emit(night, at("23:00", event("module_parked", "r", "a", { reason })));
+    const facts = collectFacts(EPOCH, sourcesFor(night));
+    expect(facts.needItems[0]?.reason.value).toBe(reason);
+    const { text, markdown, html } = renderAll(facts, templateSummary(facts));
+    for (const out of [text, markdown, html]) expect(out).not.toContain(hash);
   });
 });
 
