@@ -1,8 +1,8 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { JsonValue } from "@sunset-shift/core";
 import { beforeAll, describe, expect, it } from "vitest";
-import { buildNightView } from "./night.js";
+import { buildNightView, listEpochs } from "./night.js";
 import {
   EOL_FILE,
   EPOCH,
@@ -25,6 +25,49 @@ function sources(s: Scratch) {
     capUsd: 25,
   };
 }
+
+describe("listEpochs", () => {
+  function night(runsDir: string, epoch: string, writtenAtS?: number): void {
+    const dir = join(runsDir, epoch);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "manifest.json"), "{}");
+    if (writtenAtS === undefined) return;
+    const file = join(dir, "events.jsonl");
+    writeFileSync(file, "");
+    utimesSync(file, writtenAtS, writtenAtS);
+  }
+
+  it("puts the night written to last first, whatever its date", () => {
+    const { runsDir } = makeScratch("2026-12-21");
+    night(runsDir, "2026-12-21", 2_000_000_000);
+    night(runsDir, "2026-12-28", 1_900_000_000);
+    expect(listEpochs(runsDir)).toEqual(["2026-12-21", "2026-12-28"]);
+  });
+
+  it("puts folders without events.jsonl after every folder with one", () => {
+    const { runsDir } = makeScratch("2026-12-21");
+    night(runsDir, "2026-12-21", 2_000_000_000);
+    night(runsDir, "2026-12-28", 1_900_000_000);
+    night(runsDir, "2026-12-27");
+    night(runsDir, "2026-12-30");
+    mkdirSync(join(runsDir, "not-a-date"));
+    writeFileSync(join(runsDir, "2026-12-31"), "");
+    expect(listEpochs(runsDir)).toEqual(["2026-12-21", "2026-12-28", "2026-12-30", "2026-12-27"]);
+  });
+
+  it("keeps date order, newest first, for equal events times", () => {
+    const { runsDir } = makeScratch("2026-12-20");
+    night(runsDir, "2026-12-20", 2_000_000_000);
+    night(runsDir, "2026-12-22", 2_000_000_000);
+    night(runsDir, "2026-12-21", 2_000_000_000);
+    expect(listEpochs(runsDir)).toEqual(["2026-12-22", "2026-12-21", "2026-12-20"]);
+  });
+
+  it("is empty when the runs folder is absent", () => {
+    const { root } = makeScratch();
+    expect(listEpochs(join(root, "missing"))).toEqual([]);
+  });
+});
 
 describe("the burn-down", () => {
   it("counts a module that ends twice once, at its last terminal time", async () => {

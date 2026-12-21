@@ -113,12 +113,34 @@ function linksOf(event: CrewEvent, into: Links): void {
   }
 }
 
-/** The epochs that have a run directory, newest first. */
+/** The modification time of an epoch's `events.jsonl` in milliseconds, or null when it has none. */
+function eventsWrittenAt(runsDir: string, epoch: string): number | null {
+  const file = join(runsDir, epoch, "events.jsonl");
+  if (!existsSync(file)) return null;
+  const stat = statSync(file);
+  return stat.isFile() ? stat.mtimeMs : null;
+}
+
+/**
+ * The epochs that have a run directory, the night most recently written to first: ordered by the
+ * modification time of `events.jsonl`, latest first. Folders without an events file (seeded test
+ * nights holding only manifests) come after every folder that has one. Equal times, and the folders
+ * without an events file, keep date order, newest first. Night Control opens on the first entry.
+ */
 export function listEpochs(runsDir: string): string[] {
   if (!existsSync(runsDir)) return [];
   return readdirSync(runsDir)
     .filter((name) => EPOCH_PATTERN.test(name) && statSync(join(runsDir, name)).isDirectory())
-    .toSorted((a, b) => compareCodeUnits(b, a));
+    .map((name) => ({ name, writtenAt: eventsWrittenAt(runsDir, name) }))
+    .toSorted((a, b) => {
+      if (a.writtenAt !== b.writtenAt) {
+        if (a.writtenAt === null) return 1;
+        if (b.writtenAt === null) return -1;
+        return b.writtenAt - a.writtenAt;
+      }
+      return compareCodeUnits(b.name, a.name);
+    })
+    .map((entry) => entry.name);
 }
 
 function dependenciesOf(event: CrewEvent): string[] | undefined {
