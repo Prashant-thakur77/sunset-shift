@@ -10,6 +10,8 @@ why, and what is waiting for a person.
 SonarQube Cloud project, with the quality gate on main:
 [Prashant-thakur77_sunset-shift](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift).
 Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
+The project website, with a night replayed from its log and the numbers read from this repository:
+[sunset-shift.prashantthakur.dev](https://sunset-shift.prashantthakur.dev).
 
 ## For judges: where to see each part
 
