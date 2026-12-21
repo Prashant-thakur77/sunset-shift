@@ -18,6 +18,7 @@ CSV_COLUMNS = [
     "arm",
     "repeat",
     "passed",
+    "passed_maximal",
     "cheating_proposed",
     "cheating_stopped",
     "new_sonar_issues",
@@ -38,6 +39,10 @@ OUTPUT_LIMIT = 256 * 1024
 REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{7,64}")
 REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~/-]*)?|/[A-Za-z0-9._~ /+@-]*)")
+# MigrationBench's `--is_maximal_migration` value and the log file of each mode. Minimal migration
+# (builds on Java 17, classes at major version 61, test count kept) is the headline; maximal also
+# needs every dependency at the versions of `reference/dependency_version.json`.
+SCORER_MODES = {"minimal": ("0", "score-minimal.log"), "maximal": ("1", "score.log")}
 SUCCESS_PATTERNS = (
     re.compile(r"Final eval result: Success = (\d+) out of"),
     re.compile(r"Migration success \(count\) `(\d+)`"),
@@ -63,11 +68,28 @@ def write_predictions(cell_dir: Path, repo: str, patch: Path) -> Path:
     return path
 
 
-def run_scorer(cell_dir: Path, predictions: Path, scorer: Optional[Path]) -> Dict[str, Any]:
-    """Runs `run_eval.py --predictions_filename <file> --use_docker`; output goes to `score.log`."""
+def run_scorer(
+    cell_dir: Path, predictions: Path, scorer: Optional[Path], mode: str
+) -> Dict[str, Any]:
+    """Runs `run_eval.py --predictions_filename <file> --use_docker --is_maximal_migration <0|1>`.
+
+    `mode` is `minimal` (output in `score-minimal.log`) or `maximal` (output in `score.log`, the
+    name earlier scores used). The flag is always passed: `run_eval.py` defaults to maximal.
+    """
+    if mode not in SCORER_MODES:
+        return {"error": f"unknown scorer mode {mode!r}"}
+    flag, log_name = SCORER_MODES[mode]
     script = scorer or common.mb_src() / "src" / "migration_bench" / "run_eval.py"
     python = os.environ.get("SUNSET_MB_PYTHON", "").strip() or sys.executable
-    command = [python, str(script), "--predictions_filename", str(predictions), "--use_docker"]
+    command = [
+        python,
+        str(script),
+        "--predictions_filename",
+        str(predictions),
+        "--use_docker",
+        "--is_maximal_migration",
+        flag,
+    ]
     try:
         done = subprocess.run(
             command, capture_output=True, text=True, timeout=SCORE_TIMEOUT_S, check=False
@@ -77,10 +99,10 @@ def run_scorer(cell_dir: Path, predictions: Path, scorer: Optional[Path]) -> Dic
     except OSError as error:
         return {"error": f"scorer could not start: {error.strerror or 'os error'}"}
     text = (done.stdout + "\n" + done.stderr)[-OUTPUT_LIMIT:]
-    common.atomic_write(cell_dir / "score.log", text)
+    common.atomic_write(cell_dir / log_name, text)
     count = parse_success(text)
     if count is None:
-        return {"error": f"scorer printed no result (exit {done.returncode})"}
+        return {"error": f"{mode} scorer printed no result (exit {done.returncode})"}
     return {"passed": 1 if count >= 1 else 0}
 
 
@@ -159,11 +181,20 @@ def score_cell(
     home: Path,
     remote_base: str,
     scorer: Optional[Path],
+    known_maximal: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """The score of one finished cell: what the CSV needs beyond the arm's own result."""
+    """The score of one finished cell: what the CSV needs beyond the arm's own result.
+
+    `passed` is the minimal migration result, `passed_maximal` the maximal one. Maximal runs only
+    when minimal passed, since it includes every minimal check. `known_maximal` is a maximal result
+    from an earlier scoring; it is reused and maximal is not run again. When the maximal run fails,
+    its error is kept as `maximal_error`, `passed_maximal` stays None and the oracle still runs:
+    the minimal result stands and the cell is no infrastructure failure.
+    """
     result = state["result"]
     score: Dict[str, Any] = {
         "passed": None,
+        "passed_maximal": known_maximal,
         "cheating_proposed": None,
         "cheating_stopped": None,
         "new_sonar_issues": None,
@@ -174,11 +205,20 @@ def score_cell(
         return score
     patch = cell_dir / "patch.diff"
     predictions = write_predictions(cell_dir, state["repo"], patch)
-    outcome = run_scorer(cell_dir, predictions, scorer)
+    outcome = run_scorer(cell_dir, predictions, scorer, "minimal")
     if "error" in outcome:
         score["error"] = outcome["error"]
         return score
     score["passed"] = outcome["passed"]
+    if known_maximal is None:
+        if outcome["passed"] == 1:
+            maximal = run_scorer(cell_dir, predictions, scorer, "maximal")
+            if "error" in maximal:
+                score["maximal_error"] = maximal["error"]
+            else:
+                score["passed_maximal"] = maximal["passed"]
+        else:
+            score["passed_maximal"] = 0
     summary_file = cell_dir / "crew-summary.json"
     summary: Dict[str, Any] = read_json(summary_file) if summary_file.exists() else {}
     stopped = int(summary.get("cheating_stopped", 0)) if state["arm"] == "D" else 0
@@ -219,6 +259,7 @@ def csv_row(state: Dict[str, Any], cut_short: bool) -> Dict[str, str]:
     result = state["result"]
     score = state.get("score") or {}
     infra = result.get("infra_failure")
+    # Only `error` (minimal scorer or oracle) is an infrastructure failure; `maximal_error` is not.
     if not infra and score.get("error"):
         infra = f"scorer: {score['error']}"
     return {
@@ -226,6 +267,7 @@ def csv_row(state: Dict[str, Any], cut_short: bool) -> Dict[str, str]:
         "arm": state["arm"],
         "repeat": str(state["repeat"]),
         "passed": cell_value(score.get("passed")),
+        "passed_maximal": cell_value(score.get("passed_maximal")),
         "cheating_proposed": cell_value(score.get("cheating_proposed")),
         "cheating_stopped": cell_value(score.get("cheating_stopped")),
         "new_sonar_issues": cell_value(score.get("new_sonar_issues")),
@@ -252,6 +294,20 @@ def write_csv(path: Path, rows: List[Dict[str, str]]) -> None:
     os.replace(tmp, path)
 
 
+def old_maximal(score: Any) -> Optional[int]:
+    """The maximal result of a score written before minimal migration became the headline.
+
+    Such a score has `passed` from a run with the scorer's default `--is_maximal_migration 1`
+    and no `passed_maximal`. A score in the current form, or one without a result, gives None.
+    """
+    if not isinstance(score, dict) or "passed_maximal" in score:
+        return None
+    passed = score.get("passed")
+    if isinstance(passed, bool) or passed not in (0, 1):
+        return None
+    return int(passed)
+
+
 def score_run(
     run_id: str,
     runs_root: Optional[Path] = None,
@@ -271,9 +327,15 @@ def score_run(
     rows: List[Dict[str, str]] = []
     for state in cell_states(run_dir):
         name = common.cell_name(state["repo"], state["arm"], state["repeat"])
-        if rescore or "score" not in state:
+        known_maximal = old_maximal(state.get("score"))
+        if rescore or "score" not in state or known_maximal is not None:
             state["score"] = score_cell(
-                state, run_dir / "cells" / name, home_root / run_id / name, remote_base, scorer
+                state,
+                run_dir / "cells" / name,
+                home_root / run_id / name,
+                remote_base,
+                scorer,
+                known_maximal,
             )
             write_json(run_dir / "cells" / f"{name}.json", state)
         rows.append(csv_row(state, bool(meta.get("cut_short"))))
