@@ -16,6 +16,13 @@ import {
   type ProgressFact,
 } from "./facts.js";
 import { OPTIONAL_KEYS } from "./facts-extra.js";
+import {
+  groupByCause,
+  reasonAfterCode,
+  shortModule,
+  shortReason,
+  shortRepo,
+} from "./facts-needs.js";
 
 /** A check of a merged module as shown: the symbol and its words, for text and HTML alike. */
 export interface CheckChip {
@@ -28,10 +35,13 @@ export interface CheckChip {
 export type Block =
   | { type: "text"; text: string }
   | {
-      type: "need";
-      text: string;
-      action: string;
-      links: { label: string; url: string }[];
+      /** One cause of "Needs you": its heading with the count, what it means, the shared action. */
+      type: "needs";
+      heading: string;
+      meaning: string | null;
+      action: string | null;
+      /** One short line per item; `action` only when it differs from the group's. */
+      items: { text: string; action: string | null; links: { label: string; url: string }[] }[];
     }
   | { type: "log"; text: string }
   | {
@@ -122,7 +132,9 @@ export function escapeHtml(value: string): string {
 const usd = (value: number) => `$${value.toFixed(2)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** `2 attempts refused by the Challenger, then parked`; empty when no attempt was refused. */
+/**
+ * `the Challenger refused 2 attempts, then the module parked`; empty when no attempt was refused.
+ */
 function attemptClause(facts: NightFacts): string {
   const attempts = facts.refusedAttempts;
   if (attempts.length === 0) return "";
@@ -131,21 +143,32 @@ function attemptClause(facts: NightFacts): string {
   const then = [...tally.entries()]
     .filter(([state]) => state !== "refused")
     .toSorted((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const modules = new Set(attempts.map((a) => place(a))).size;
   const first = then[0];
   let tail = "";
-  if (first !== undefined && then.length === 1) tail = `, then ${first[0]}`;
+  if (first !== undefined && then.length === 1)
+    tail = `, then the ${modules === 1 ? "module" : "modules"} ${first[0]}`;
   else if (then.length > 1) tail = `, then ${then.map(([s, n]) => `${n} ${s}`).join(", ")}`;
-  return ` (${plural(attempts.length, "attempt")} refused by the Challenger${tail})`;
+  return `the Challenger refused ${plural(attempts.length, "attempt")}${tail}`;
 }
 
-/** The summary line from the template. */
+/**
+ * The summary line from the template. It names only the end states that are not zero, then the
+ * Challenger's refused attempts.
+ */
 export function templateSummary(facts: NightFacts): string {
   const { merged, refused, parked, skipped } = facts.counts;
   const epoch = facts.epoch.value;
-  const rest = `${plural(refused.value, "module")} refused${attemptClause(facts)}, ${parked.value} parked, ${skipped.value} skipped.`;
-  return merged.value === 0
-    ? `Nothing merged on ${epoch}: ${rest}`
-    : `Merged ${merged.value} on ${epoch}; ${rest}`;
+  const states: string[] = [];
+  if (refused.value > 0) states.push(`${plural(refused.value, "module")} refused`);
+  if (parked.value > 0) states.push(`${parked.value} parked`);
+  if (skipped.value > 0) states.push(`${skipped.value} skipped`);
+  const rest = [states.join(", "), attemptClause(facts)].filter((p) => p !== "").join("; ");
+  if (merged.value === 0)
+    return rest === "" ? `Nothing merged on ${epoch}.` : `Nothing merged on ${epoch}: ${rest}.`;
+  return rest === ""
+    ? `Merged ${merged.value} on ${epoch}.`
+    : `Merged ${merged.value} on ${epoch}; ${rest}.`;
 }
 
 function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
@@ -288,24 +311,52 @@ export function greetingLine(facts: NightFacts): string {
   return `Good morning. ${main}${tail}`;
 }
 
-function needLine(p: NeedItem): {
-  text: string;
-  action: string;
-  links: { label: string; url: string }[];
-} {
-  const who = place(p);
-  const waited =
-    p.waited.value === "not recorded"
-      ? "How long it waited is not recorded."
-      : `Waiting ${p.waited.value}.`;
-  const blocks = p.blocks.value;
-  const blocked =
-    blocks.length === 0 ? "" : ` Blocks ${plural(blocks.length, "module")}: ${blocks.join(", ")}.`;
-  return {
-    text: `${who === "" ? "" : `${who} `}(${p.what.value}): ${p.reason.value}.${blocked} ${waited} To act:`,
-    action: p.action.value,
-    links: p.links.value,
-  };
+/**
+ * One short line of a "Needs you" group: `nalu nalu-parent: <short reason>; blocks 5; waited 5 min`.
+ * The code the group is named by is left out of the reason.
+ */
+export function needLine(p: NeedItem, code: string): string {
+  const name =
+    [shortRepo(p.repo.value), shortModule(p.module.value)].filter((s) => s !== "").join(" ") ||
+    p.what.value;
+  const reason = shortReason(reasonAfterCode(p.reason.value, code));
+  const parts = [reason === "" ? name : `${name}: ${reason}`];
+  const blocks = p.blocks.value.length;
+  if (blocks > 0) parts.push(`blocks ${blocks}`);
+  parts.push(p.waited.value === "not recorded" ? "wait not recorded" : `waited ${p.waited.value}`);
+  return parts.join("; ");
+}
+
+/** The action most items of a group share, said once for the group; the first on a tie. */
+function sharedAction(items: readonly NeedItem[]): string | null {
+  const tally = new Map<string, number>();
+  for (const i of items) tally.set(i.action.value, (tally.get(i.action.value) ?? 0) + 1);
+  let best: string | null = null;
+  let most = 0;
+  for (const [action, n] of tally)
+    if (n > most) {
+      best = action;
+      most = n;
+    }
+  return best;
+}
+
+/** "Needs you" as one block per cause, approvals first. */
+function needBlocks(items: readonly NeedItem[]): Block[] {
+  return groupByCause(items).map((g): Block => {
+    const action = sharedAction(g.items);
+    return {
+      type: "needs",
+      heading: clean(`${g.heading} (${g.items.length})`),
+      meaning: g.meaning === null ? null : clean(g.meaning),
+      action: action === null ? null : clean(action),
+      items: g.items.map((i) => ({
+        text: clean(needLine(i, g.code)),
+        action: i.action.value === action ? null : clean(i.action.value),
+        links: i.links.value.map((l) => ({ label: clean(l.label), url: clean(l.url) })),
+      })),
+    };
+  });
 }
 
 function evalLine(e: EvalFact): string {
@@ -484,7 +535,7 @@ export function buildReport(
   const epoch = facts.epoch.value;
   const fullLink = link ?? `runs/${epoch}/report.html`;
   const greeting = clean(greetingLine(facts));
-  const needs = facts.needItems.map(needLine);
+  const needs = needBlocks(facts.needItems);
   const wrong = wentWrongLines(facts);
   const verdict = clean(verdictLine(facts));
   const attempts = facts.refusedAttempts.map(
@@ -532,17 +583,7 @@ export function buildReport(
   const sections: Section[] = [
     {
       heading: "Needs you",
-      blocks:
-        needs.length === 0
-          ? [{ type: "text", text: "Nothing needs you." }]
-          : needs.map(
-              (n): Block => ({
-                type: "need",
-                text: clean(n.text),
-                action: clean(n.action),
-                links: n.links.map((l) => ({ label: clean(l.label), url: clean(l.url) })),
-              }),
-            ),
+      blocks: needs.length === 0 ? [{ type: "text", text: "Nothing needs you." }] : needs,
     },
     {
       heading: "Skipped",
@@ -596,12 +637,12 @@ export function buildReport(
       blocks: costLines(facts).map((t): Block => ({ type: "text", text: clean(t) })),
     },
   ];
-  const shown = facts.needItems.slice(0, CHAT_NEEDS_LIMIT).map((p) => {
-    const blocks = p.blocks.value.length;
-    const held = blocks === 0 ? "" : `, blocks ${plural(blocks, "module")}`;
-    return clean(`${place(p) || p.what.value} (${p.what.value}${held})`);
-  });
-  const more = facts.needsMore.value > 0 ? `, and ${facts.needsMore.value} more` : "";
+  const groups = groupByCause(facts.needItems);
+  const shown = groups
+    .slice(0, CHAT_NEEDS_LIMIT)
+    .map((g) => clean(`${g.heading} (${g.items.length})`));
+  const hidden = groups.length - shown.length;
+  const more = hidden > 0 ? `, and ${hidden} more` : "";
   const needsChat =
     facts.needItems.length === 0 ? "Nothing needs you." : `Needs you: ${shown.join("; ")}${more}.`;
   const chat = [
@@ -627,8 +668,18 @@ function textBlock(b: Block): string[] {
   switch (b.type) {
     case "text":
       return [`- ${b.text}`];
-    case "need":
-      return [`- ${b.text} ${b.action}`, ...b.links.map((l) => `    ${l.label}: ${l.url}`)];
+    case "needs": {
+      const act = b.action === null ? "" : `To act: ${b.action}`;
+      const about = [b.meaning ?? "", act].filter((s) => s !== "").join(" ");
+      return [
+        `- ${b.heading}`,
+        ...(about === "" ? [] : [`    ${about}`]),
+        ...b.items.flatMap((i) => [
+          `    - ${i.text}${i.action === null ? "" : `. To act: ${i.action}`}`,
+          ...i.links.map((l) => `      ${l.label}: ${l.url}`),
+        ]),
+      ];
+    }
     case "log":
       return [`- ${b.text}`];
     case "card":
@@ -669,7 +720,8 @@ export function renderText(report: Report): string {
 export function escapeMarkdown(value: string): string {
   return value
     .split(" ")
-    .map((word) => {
+    .map((word, i, words) => {
+      if (isGitHubApiPath(words, i)) return escapeWord(word);
       if (isLocalPath(word)) return "\\<local path\\>";
       const url = linkWord(word);
       if (url !== undefined) return url;
@@ -687,6 +739,32 @@ function escapeWord(word: string): string {
     .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
     .replace(/&/g, "&amp;")
     .replace(/@/g, "&#64;");
+}
+
+const API_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
+const API_ROOTS = ["/repos/", "/orgs/", "/users/", "/user/"] as const;
+
+/**
+ * A word that is a GitHub API path right after `GitHub <METHOD>` (`GitHub POST /repos/o/r/pulls`):
+ * it names the remote, not a local file, so it is kept.
+ */
+function isGitHubApiPath(words: readonly string[], i: number): boolean {
+  const word = words[i] ?? "";
+  return (
+    i >= 2 &&
+    words[i - 2] === "GitHub" &&
+    API_METHODS.has(words[i - 1] ?? "") &&
+    API_ROOTS.some((root) => word.startsWith(root))
+  );
+}
+
+/** A command for Markdown inline code: local paths hidden, backticks made quotes. */
+function codeMarkdown(text: string): string {
+  const words = text.split(" ");
+  return `\`${words
+    .map((w, i) => (isGitHubApiPath(words, i) ? w : hidePathsInWord(w, "<local path>")))
+    .join(" ")
+    .replaceAll("`", "'")}\``;
 }
 
 /** A word with any local path in it (whole or inside) replaced by `mark`; other text kept as is. */
@@ -751,15 +829,17 @@ function markdownBlock(b: Block): string[] {
     case "text":
     case "log":
       return [`- ${m(b.text)}`];
-    case "need":
+    case "needs": {
+      const meaning = b.meaning === null ? "" : ` ${m(b.meaning)}`;
+      const act = b.action === null ? "" : ` To act: ${codeMarkdown(b.action)}`;
       return [
-        `- ${m(b.text)} \`${b.action
-          .split(" ")
-          .map((w) => hidePathsInWord(w, "<local path>"))
-          .join(" ")
-          .replaceAll("`", "'")}\``,
-        ...b.links.map((l) => `  - ${m(l.label)}: ${linkMarkdown(l.url)}`),
+        `- **${m(b.heading)}**${meaning === "" && act === "" ? "" : ":"}${meaning}${act}`,
+        ...b.items.flatMap((i) => [
+          `  - ${m(i.text)}${i.action === null ? "" : `. To act: ${codeMarkdown(i.action)}`}`,
+          ...i.links.map((l) => `    - ${m(l.label)}: ${linkMarkdown(l.url)}`),
+        ]),
       ];
+    }
     case "card":
       return [
         `| ${m(b.title)} | ${linkMarkdown(b.pullRequest)} | ${m(b.checks.length === 0 ? "not recorded" : checkWords(b.checks))} | ${m(b.usage)} |`,
@@ -903,8 +983,18 @@ function htmlBlock(b: Block): string {
   switch (b.type) {
     case "text":
       return `<li>${e(b.text)}</li>`;
-    case "need":
-      return `<li class="card need"><span class="chip wait">waiting for you</span> ${e(b.text)} <code>${e(b.action)}</code>${linksHtml(b.links)}</li>`;
+    case "needs": {
+      const meaning = b.meaning === null ? "" : ` ${e(b.meaning)}`;
+      const act = b.action === null ? "" : ` To act: <code>${e(b.action)}</code>`;
+      const about = meaning === "" && act === "" ? "" : `<br>${meaning}${act}`;
+      const items = b.items
+        .map(
+          (i) =>
+            `<li>${e(i.text)}${i.action === null ? "" : `. To act: <code>${e(i.action)}</code>`}${linksHtml(i.links)}</li>`,
+        )
+        .join("");
+      return `<li class="card need"><span class="chip wait">waiting for you</span> <strong>${e(b.heading)}</strong>${about}<ul>${items}</ul></li>`;
+    }
     case "card": {
       const chips = chipsHtml(b.checks);
       return `<li class="card merged"><strong>${e(b.title)}</strong>: ${linkHtml(b.pullRequest)}<br>${chips}<br>${e(b.usage)}</li>`;

@@ -125,6 +125,10 @@ before the stop is found and not opened again.
 The Clerk posts the sunrise report to the chat channel and, when the SMTP settings are filled in,
 emails it. The same report is in `runs/<epoch>/report.html` and `report.txt`. Read the first section,
 "Needs you", first: approvals waiting, modules parked for a person, and anything that went wrong.
+Its items are grouped by the code their reason starts with (`capture_failed`, `same_patch`, ...),
+approvals first, each group with a count, one sentence on what it means and its action said once;
+an item is one short line with its reason cut before the Maven output and at 160 characters. The
+full reason stays in the facts and in `pnpm sunset status`.
 
 Every night's log can be checked with `pnpm check:run-logs`: a time on every line, times in order,
 and no secret in the text.

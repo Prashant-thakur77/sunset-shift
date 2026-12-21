@@ -1,6 +1,6 @@
 Good morning. While you slept (22:00 to 05:00 UTC), the crew moved 2 of 11 modules to Java 17, and 6 things went wrong, see below.
 Verdict: 2 modules merged; 1 thing needs you.
 Merged 2 on 2026-12-18; 1 module refused, 1 parked, 1 skipped.
-Needs you: acme/api/billing (parked).
+Needs you: Other causes (1).
 Spent $7.50 of $25.00.
 Full report: runs/2026-12-18/report.html
