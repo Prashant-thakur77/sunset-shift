@@ -362,7 +362,10 @@ export function computeStats(events: readonly StoredEvent[], skippedLines = 0): 
   );
   let opened = 0;
   let challengeRefusals = 0;
-  let spend: number | null = null;
+  // The last `budget_checked` spend is only the fallback: runs settle after it, so the spend of the
+  // last `controller.night_ended` event, when numeric, is the night's final spend.
+  let budgetSpend: number | null = null;
+  let endedSpend: number | null = null;
   let nightRestarts = 0;
   for (const event of events) {
     if (isPullRequest(event)) {
@@ -371,7 +374,10 @@ export function computeStats(events: readonly StoredEvent[], skippedLines = 0): 
       challengeRefusals += 1;
     } else if (event.kind === KIND.budget) {
       const spent = event.data?.spentUsd;
-      if (typeof spent === "number" && Number.isFinite(spent)) spend = spent;
+      if (typeof spent === "number" && Number.isFinite(spent)) budgetSpend = spent;
+    } else if (event.kind === KIND.ended) {
+      const spent = event.data?.spentUsd;
+      if (typeof spent === "number" && Number.isFinite(spent)) endedSpend = spent;
     } else if (event.kind === KIND.restarted) {
       nightRestarts += 1;
     }
@@ -412,7 +418,7 @@ export function computeStats(events: readonly StoredEvent[], skippedLines = 0): 
       refused: modules.outcomes.refused,
     },
     challengeRefusals,
-    spendUsd: spend,
+    spendUsd: endedSpend ?? budgetSpend,
     restarts: nightRestarts,
     skippedLines,
   };
