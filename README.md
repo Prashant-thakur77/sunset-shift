@@ -243,8 +243,9 @@ flowchart LR
   (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
   line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
   call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
-- **Future AGI** receives traces and evaluations (`packages/core/src/tracing.ts`,
-  `packages/report/src/evals.ts`).
+- **Future AGI** makes Omega. Sending traces and evaluations to the Future AGI platform is written
+  (`packages/core/src/tracing.ts`, `packages/report/src/evals.ts`) but switched off, because this
+  entry has no platform keys (see What does not work yet).
 
 ## Tools and models used to build it
 
@@ -256,7 +257,7 @@ Almost all of it was built with the hackathon's own tools:
   `docs/tirion-runs.md`.
 - **SonarQube Cloud** checked every pull request against its quality gate.
 - **Gitar** reviewed every pull request.
-- **Omega** and **Future AGI** are the crew's runtime, memory, traces and evaluations.
+- **Omega**, from Future AGI, is the crew's runtime, durable journal and memory.
 
 Claude Code planned the work, wrote the task files and prompts Tirion worked from, wrote these docs,
 ran the checks and pull requests, and built the project website. Tirion wrote the crew's code.
@@ -271,8 +272,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
   what else it found. A six-hour night with merges has not been logged yet.
-- Future AGI keys are not set yet, so no traces or evaluations are sent there; the export code is in
-  `packages/core/src/tracing.ts` and starts sending as soon as `FI_API_KEY` and `FI_SECRET_KEY` are set.
+- Future AGI platform keys did not arrive before the deadline (the account is still on the
+  waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
+  night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and
+  `FI_SECRET_KEY` are set.
 
 ## How it was built
 
