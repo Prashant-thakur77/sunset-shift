@@ -789,3 +789,32 @@ On a fleet's first night every repository's first merge waits for a person, so a
 SonarQube gate passed at 97.0% coverage on new code.
 
 Tirion: 2 runs, 1.01M input and 17K output tokens, $0.96 (Opus).
+
+
+## [#70](https://github.com/Prashant-thakur77/sunset-shift/pull/70) Group the morning report's needs by cause and shorten its reasons
+
+The 20 December report listed 40 "Needs you" bullets, each ending in raw Maven output. They are now grouped by the code that starts the reason, approvals first; each group has a heading with its count, one sentence on what it means and what to do, and one short line per module. Reasons are cut before the raw Maven output and at 160 characters; GitHub API paths are no longer hidden as local paths. The summary line names only states that are not zero, the greeting's window starts at the night's start event, and the five-line excerpt keeps the night's start line and drops restarts from before it.
+
+Gitar approved with no findings. SonarQube gate passed at 92.5% coverage on new code.
+
+Tirion: 1 run, 2.11M input and 30K output tokens, $1.50 (Opus).
+
+## [#71](https://github.com/Prashant-thakur77/sunset-shift/pull/71) Group cost-cap stops and skipped modules in the morning report
+
+Rendering the 20 December report again after #70 showed four more noisy spots. Stops at a Tirion run's cost cap have their own group with the role and the cap figures; "Skipped" is grouped by cause; a reason that starts with a local file path shows only the file name and position, and a Maven goal failure reads `maven-surefire-plugin test failed: ...`; repeated names and long hashes are shortened. A first run cut the reason at 160 characters before hiding the path, which left lines like `<local path> package…`; a second run fixed the order before the pull request was opened.
+
+Gitar approved with no findings. SonarQube gate passed at 98.2% coverage on new code.
+
+Tirion: 2 runs, 2.26M input and 31K output tokens, $1.60 (Opus).
+
+## [#72](https://github.com/Prashant-thakur77/sunset-shift/pull/72) Score minimal migration as the headline and report maximal beside it
+
+Scoring arms A and B gave 0 of 58 scorable cells. The logs showed why: `eval/score.py` called MigrationBench's `run_eval.py` without `--is_maximal_migration`, which defaults to 1, so each patch also had to raise every dependency to MigrationBench's reference versions. `Contargo/contargo-types` built on Java 17 with 272 tests and still failed because `slf4j-api` stayed at 1.7.25. The crew's goal is the move to Java 17, MigrationBench's minimal migration. `passed` is now the minimal result; `passed_maximal` is the maximal result, run only after a minimal pass, and the maximal scores already taken are reused.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A maximal run that failed returned before the oracle and turned a minimal pass into an infrastructure failure | Fixed: the maximal error is kept apart and the oracle still runs |
+
+Tirion's sandbox has no pytest, so the eval tests (43 passed) ran outside it before each push. SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 1.03M input and 16K output tokens, $0.97 (Opus).
