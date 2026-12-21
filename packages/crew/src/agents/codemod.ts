@@ -483,7 +483,7 @@ export function resolutionProblem(
         rest = next;
       }
     }
-    return !(namesReactor && !FOREIGN_COORDINATE.test(rest));
+    return !(namesReactor && !hasForeignCoordinate(rest));
   });
 }
 
@@ -492,8 +492,36 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** `group.id:artifact`, a group with at least one dot; the parts cannot overlap, so no backtracking blow-up. */
-const FOREIGN_COORDINATE = /[A-Za-z][\w-]*(?:\.[\w-]+)+:[\w-]+/;
+const NAME_CHAR = /^[\w-]$/;
+const GROUP_CHAR = /^[\w.-]$/;
+
+/**
+ * True when the text holds a `group.id:artifact` coordinate: a token that starts with a letter, has at
+ * least one `.` (never doubled, never last) among letters, digits, `_`, `-` and `.` before a `:`, and
+ * at least one of letters, digits, `_` or `-` right after the `:`. One pass over the text, no regular
+ * expression with repetition, so the time is linear in the length of the line.
+ */
+function hasForeignCoordinate(text: string): boolean {
+  let runStart = 0; // start of the current run of group characters
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charAt(i);
+    if (GROUP_CHAR.test(ch)) continue;
+    if (ch === ":" && i > runStart && NAME_CHAR.test(text.charAt(i + 1))) {
+      if (groupBeforeColon(text.slice(runStart, i))) return true;
+    }
+    runStart = i + 1;
+  }
+  return false;
+}
+
+/** Whether a run of `[\w.-]` characters ends in `letter...dot...name`, with no empty dotted part. */
+function groupBeforeColon(run: string): boolean {
+  if (run.endsWith(".")) return false;
+  // Only the part after the last `..` can belong to a coordinate.
+  const tail = run.slice(run.lastIndexOf("..") + 1 || 0);
+  const start = tail.search(/[A-Za-z]/);
+  return start >= 0 && tail.indexOf(".", start) >= 0;
+}
 
 /** The `groupId:artifactId` of every module of the reactor under `dir`; empty when the POMs cannot be read. */
 async function reactorModuleIds(dir: string): Promise<Set<string>> {
