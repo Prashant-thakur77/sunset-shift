@@ -43,7 +43,7 @@ there is no other way to build. Name each version you raised in your summary, wi
 
 ## Build plugins and libraries known to break on 17
 
-- Surefire and Failsafe: 2.22.2 or later (3.x preferred). Older versions miss JUnit 5 tests.
+- Surefire and Failsafe: 2.22.2 or later. Older versions miss JUnit 5 tests.
 - `maven-compiler-plugin`: 3.8.1 or later; set `maven.compiler.release` or `source`/`target` to 17.
 - Mockito: 3.x or later with `mockito-inline` or 5.x; Mockito 1 and 2 fail on 17.
 - Lombok: 1.18.22 or later.
