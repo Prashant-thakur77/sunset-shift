@@ -692,3 +692,46 @@ Tirion: 7 runs, 2.59M input and 87K output tokens, $3.66 (Opus).
 SonarQube gate passed at 92.4% coverage on new code.
 
 Tirion: 4 runs, 1.13M input and 36K output tokens, $1.50 (Opus).
+
+## Fleet night, 20 December 2026 (UTC)
+
+The first full-fleet night, on `main` at e2381b5 (before #57 to #66), with a $12 night cap, a $1.20
+repository cap and Tirion on the `value` config set (Claude Sonnet 5.5). Its files are in
+[`runs/2026-12-20/`](../runs/2026-12-20/), and `pnpm night:stats --epoch 2026-12-20` prints the figures
+below from them.
+
+The controller started at 17:49 so the Scout could read 109 repositories before the window. Before
+the window it ran out of heap three times while scouting (18:17, 19:09, 19:43) and `scripts/supervise.sh`
+restarted it each time; three more restarts (18:37, 19:54, 20:38) were ours, to raise the heap limit to
+5 GB and to pick up fixes from `main`. Each start reused the Scout reports already saved
+(`runs/2026-12-20/supervise.log` lists every start and exit). The last start, at 20:38, planned the
+night at 22:01 and ended it with `no_work` at 00:14, after 2 h 13 min with no restart and events at
+most a minute apart. No one touched it from 20:38 until it ended.
+
+| Figure | Value |
+| --- | --- |
+| Planned | 120 modules in 45 repositories; 417 more carried over by `maxModulesPerNight` |
+| Started | 47: 0 merged, 39 parked, 8 skipped |
+| Parked before starting | 73, because a module they depend on parked |
+| Pull requests opened | 0 |
+| Spend | $2.79 |
+
+What it showed, and what changed:
+
+| Finding | Result |
+| --- | --- |
+| Every module that reached the Gatekeeper (6) parked with `POST /pulls answered HTTP 422`: nothing pushed the patch to its branch | #59 pushes the commit first. A compressed run on `enumstatemachine` with `main` on 21 December pushed the branch, opened [sunset-shift-fleet/enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), saw the fork's SonarQube gate pass and Gitar approve, and asked for the first-merge approval |
+| The night ended five hours before the window closed: `maxModulesPerNight` was 120 of the 538 modules the dispatcher scored | #63 raises it to 600; the window and the budget caps still end a night |
+| All 9 `same_patch` parks matched an earlier attempt whose Tirion run had failed or hit the session cost cap, so the patch had never been challenged | #65: a repeat counts only against a patch the Challenger refused |
+| 8 of 9 Test Keeper runs and 13 of 26 Migrator runs stopped at the session cost cap: $1.20 / (3 attempts × 2) = $0.20 a run | The next night runs with a larger repository cap |
+| `mvp4g2` failed to build on the old JDK with Maven 3.10.3, which rejects a duplicate dependency declaration that Maven 3.9.6 accepts | Nights and the evaluation now run Maven 3.9.6, MigrationBench's own version (`docs/deviations.md`) |
+| 2 modules parked `manifest_tampered: manifest file is missing`: Omega memory held a manifest hash captured in another runs folder, and this folder had no copy | The check did its job; the launch seeds the manifests into the night's folder first |
+| The morning report issue was refused (403): the night's token belongs to the fleet organisation | #56 moved the reports to [sunset-shift-fleet/night-reports](https://github.com/sunset-shift-fleet/night-reports); #57 posts a stored night's report, #64 and #66 hide local paths in it |
+
+The morning report was posted at 01:25 UTC on 21 December with
+`pnpm sunset report --epoch 2026-12-20 --post-issue` on `main` after #66, as
+[sunset-shift-fleet/night-reports#2](https://github.com/sunset-shift-fleet/night-reports/issues/2).
+That command appends its own events to `events.jsonl` and `night.log`. `SHA256SUMS` was written after
+it, when the folder was copied into this repository, so `pnpm night:stats --epoch 2026-12-20 --verify`
+checks the folder as committed. Tirion's session files (`tirion-subagent-sessions.json*`) stay out of
+the repository, as `.gitignore` says.

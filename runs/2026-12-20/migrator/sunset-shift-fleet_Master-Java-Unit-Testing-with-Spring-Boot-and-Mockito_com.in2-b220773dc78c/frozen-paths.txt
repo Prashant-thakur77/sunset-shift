@@ -1,0 +1,15 @@
+src/test/java/com/in28minutes/unittesting/unittesting/UnitTestingApplicationTests.java
+src/test/java/com/in28minutes/unittesting/unittesting/business/ItemBusinessServiceTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessMockTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessStubTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/controller/HelloWorldControllerTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerIT.java
+src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/data/ItemRepositoryTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/spike/AssertJTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/spike/HamcrestMatchersTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonAssertTest.java
+src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonPathTest.java
+src/test/resources/application.properties

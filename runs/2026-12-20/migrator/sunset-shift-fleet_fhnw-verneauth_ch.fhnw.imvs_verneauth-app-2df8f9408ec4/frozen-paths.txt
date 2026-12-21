@@ -1,0 +1,6 @@
+src/test/java/ch/fhnw/imvs/verneauth/auth/AuthServiceTest.java
+src/test/java/ch/fhnw/imvs/verneauth/auth/AuthStatisticServiceTest.java
+src/test/java/ch/fhnw/imvs/verneauth/auth/MqttTopicMatcherTest.java
+src/test/rest/rest-api-stats-auth.http
+src/test/rest/rest-api-user.http
+src/test/rest/rest-loadtest-prepare.http

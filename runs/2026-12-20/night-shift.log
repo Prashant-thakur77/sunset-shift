@@ -1,0 +1,831 @@
+17:50  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+17:50  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+17:50  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+17:50  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+17:51  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+17:51  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+17:51  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+17:51  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+17:52  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+17:52  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+17:52  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+17:52  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+17:52  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+17:53  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+17:53  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+17:53  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+17:54  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+17:54  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+17:54  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+17:54  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+17:54  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+17:55  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+17:55  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+17:55  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+17:55  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+17:56  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+17:56  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+17:56  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+17:56  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+17:57  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+17:57  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+17:57  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+17:57  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+17:58  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+17:58  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+17:58  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+17:58  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+17:58  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+17:59  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+17:59  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+17:59  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+18:00  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+18:00  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+18:00  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+18:00  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+18:01  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+18:01  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+18:01  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+18:02  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+18:02  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+18:02  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+18:02  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+18:03  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+18:03  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+18:03  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+18:03  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+18:04  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+18:04  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+18:04  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+18:04  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+18:05  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+18:05  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+18:05  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+18:05  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+18:05  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+18:06  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+18:06  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+18:06  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+18:06  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+18:08  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+18:08  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+18:08  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+18:08  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+18:08  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+18:09  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+18:09  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+18:09  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+18:10  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+18:10  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+18:10  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+18:10  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+18:11  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+18:11  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+18:11  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+18:12  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+18:12  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+18:12  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+18:12  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+18:12  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+18:13  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+18:13  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+18:13  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+18:13  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+18:14  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+18:14  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+18:14  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+18:14  scout          sunset-shift-fleet/tensquare: 16 modules, 1 test
+18:14  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+18:15  scout          sunset-shift-fleet/grizzly-spring-boot-starter: 3 modules, 7 tests
+18:15  scout          sunset-shift-fleet/signer: 1 module, 1 test
+18:15  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+18:15  scout          sunset-shift-fleet/cf-java-component: 7 modules, 65 tests
+18:16  scout          sunset-shift-fleet/jackcess: 1 module, 219 tests
+18:16  scout          sunset-shift-fleet/engage-api-client: 1 module, 31 tests
+18:16  scout          sunset-shift-fleet/titanite: 13 modules, 108 tests
+18:17  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+18:17  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+18:17  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+18:18  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+18:18  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+18:18  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+18:18  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+18:18  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+18:19  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+18:19  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+18:19  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+18:19  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+18:20  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+18:20  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+18:20  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+18:20  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+18:20  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+18:21  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+18:21  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+18:21  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+18:21  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+18:21  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+18:22  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+18:22  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+18:22  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+18:22  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+18:22  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+18:23  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+18:23  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+18:23  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+18:23  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+18:23  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+18:24  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+18:24  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+18:24  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+18:24  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+18:25  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+18:25  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+18:25  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+18:25  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+18:25  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+18:26  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+18:26  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+18:26  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+18:26  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+18:27  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+18:27  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+18:27  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+18:27  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+18:27  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+18:28  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+18:28  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+18:28  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+18:28  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+18:29  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+18:29  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+18:29  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+18:29  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+18:29  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+18:30  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+18:30  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+18:30  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+18:30  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+18:30  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+18:31  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+18:31  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+18:31  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+18:31  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+18:31  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+18:32  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+18:32  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+18:32  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+18:32  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+18:32  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+18:33  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+18:33  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+18:33  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+18:33  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+18:33  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+18:34  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+18:34  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+18:34  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+18:34  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+18:35  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+18:35  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+18:35  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+18:35  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+18:35  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+18:36  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+18:36  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+18:36  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+18:36  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+18:36  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+18:37  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+18:37  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+18:37  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+18:37  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+18:38  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+18:38  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+18:38  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+18:38  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+18:38  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+18:39  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+18:39  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+18:39  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+18:39  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+18:40  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+18:40  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+18:40  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+18:40  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+18:40  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+18:41  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+18:41  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+18:41  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+18:41  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+18:41  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+18:42  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+18:42  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+18:42  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+18:42  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+18:42  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+18:43  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+18:43  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+18:43  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+18:43  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+18:44  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+18:44  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+18:44  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+18:44  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+18:44  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+18:45  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+18:45  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+18:45  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+18:45  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+18:45  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+18:46  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+18:46  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+18:46  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+18:46  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+18:46  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+18:47  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+18:47  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+18:47  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+18:47  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+18:48  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+18:48  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+18:48  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+18:48  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+18:49  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+18:49  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+18:49  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+18:50  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+18:50  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+18:50  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+18:51  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+18:51  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+18:52  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+18:52  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+18:52  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+18:53  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+18:53  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+18:53  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+18:54  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+18:54  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+18:54  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+18:54  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+18:55  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+18:56  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+18:56  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+18:58  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+18:58  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+18:59  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+19:00  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+19:01  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+19:01  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+19:01  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+19:02  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+19:02  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+19:02  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+19:02  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+19:03  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+19:03  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+19:03  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+19:04  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+19:04  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+19:04  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+19:04  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+19:05  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+19:05  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+19:05  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+19:05  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+19:06  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+19:06  scout          sunset-shift-fleet/tensquare: 16 modules, 1 test
+19:06  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+19:06  scout          sunset-shift-fleet/grizzly-spring-boot-starter: 3 modules, 7 tests
+19:07  scout          sunset-shift-fleet/signer: 1 module, 1 test
+19:07  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+19:07  scout          sunset-shift-fleet/cf-java-component: 7 modules, 65 tests
+19:07  scout          sunset-shift-fleet/jackcess: 1 module, 219 tests
+19:08  scout          sunset-shift-fleet/engage-api-client: 1 module, 31 tests
+19:08  scout          sunset-shift-fleet/titanite: 13 modules, 108 tests
+19:10  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+19:10  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+19:11  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+19:11  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+19:11  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+19:12  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+19:13  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+19:14  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+19:14  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+19:14  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+19:15  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+19:15  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+19:16  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+19:16  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+19:16  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+19:17  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+19:17  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+19:17  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+19:18  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+19:18  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+19:18  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+19:18  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+19:18  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+19:19  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+19:19  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+19:19  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+19:19  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+19:20  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+19:20  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+19:20  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+19:20  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+19:20  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+19:21  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+19:21  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+19:21  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+19:22  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+19:22  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+19:22  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+19:23  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+19:23  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+19:23  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+19:23  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+19:24  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+19:24  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+19:24  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+19:24  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+19:24  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+19:25  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+19:25  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+19:25  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+19:25  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+19:26  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+19:26  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+19:26  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+19:26  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+19:26  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+19:27  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+19:27  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+19:27  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+19:27  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+19:28  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+19:28  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+19:28  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+19:28  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+19:28  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+19:29  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+19:29  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+19:29  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+19:29  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+19:29  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+19:30  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+19:30  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+19:30  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+19:30  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+19:31  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+19:31  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+19:31  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+19:31  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+19:32  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+19:32  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+19:32  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+19:32  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+19:33  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+19:33  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+19:33  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+19:33  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+19:34  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+19:34  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+19:34  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+19:34  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+19:34  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+19:35  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+19:35  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+19:35  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+19:35  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+19:36  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+19:36  scout          sunset-shift-fleet/tensquare: 16 modules, 1 test
+19:36  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+19:37  scout          sunset-shift-fleet/grizzly-spring-boot-starter: 3 modules, 7 tests
+19:37  scout          sunset-shift-fleet/signer: 1 module, 1 test
+19:37  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+19:38  scout          sunset-shift-fleet/cf-java-component: 7 modules, 65 tests
+19:39  scout          sunset-shift-fleet/jackcess: 1 module, 219 tests
+19:39  scout          sunset-shift-fleet/engage-api-client: 1 module, 31 tests
+19:40  scout          sunset-shift-fleet/titanite: 13 modules, 108 tests
+19:44  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+19:44  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+19:45  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+19:45  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+19:45  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+19:46  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+19:46  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+19:47  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+19:48  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+19:48  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+19:48  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+19:49  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+19:49  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+19:49  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+19:49  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+19:50  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+19:50  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+19:50  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+19:50  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+19:51  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+19:51  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+19:51  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+19:51  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+19:51  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+19:51  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+19:52  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+19:52  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+19:52  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+19:52  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+19:53  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+19:53  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+19:53  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+19:53  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+19:53  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+19:53  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+19:54  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+19:54  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+19:54  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+19:54  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+19:55  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+19:55  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+19:55  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+19:55  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+19:55  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+19:56  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+19:56  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+19:56  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+19:56  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+19:57  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+19:57  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+19:57  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+19:57  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+19:57  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+19:58  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+19:58  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+19:58  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+19:58  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+19:58  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+19:59  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+19:59  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+19:59  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+19:59  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+19:59  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+20:00  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+20:00  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+20:00  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+20:00  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+20:00  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+20:01  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+20:01  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+20:01  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+20:01  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+20:01  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+20:02  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+20:02  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+20:02  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+20:02  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+20:02  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+20:03  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+20:03  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+20:03  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+20:03  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+20:03  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+20:04  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+20:04  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+20:04  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+20:04  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+20:04  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+20:05  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+20:05  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+20:05  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+20:05  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+20:05  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+20:06  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+20:06  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+20:06  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+20:06  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+20:06  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+20:07  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+20:07  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+20:07  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+20:07  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+20:07  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+20:08  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+20:08  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+20:08  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+20:08  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+20:08  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+20:09  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+20:09  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+20:09  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+20:09  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+20:10  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+20:10  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+20:10  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+20:10  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+20:10  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+20:11  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+20:11  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+20:11  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+20:11  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+20:11  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+20:12  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+20:12  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+20:12  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+20:12  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+20:13  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+20:13  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+20:13  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+20:13  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+20:13  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+20:14  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+20:14  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+20:14  scout          sunset-shift-fleet/tensquare: 16 modules, 1 test
+20:14  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+20:14  scout          sunset-shift-fleet/grizzly-spring-boot-starter: 3 modules, 7 tests
+20:15  scout          sunset-shift-fleet/signer: 1 module, 1 test
+20:15  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+20:15  scout          sunset-shift-fleet/cf-java-component: 7 modules, 65 tests
+20:15  scout          sunset-shift-fleet/jackcess: 1 module, 219 tests
+20:15  scout          sunset-shift-fleet/engage-api-client: 1 module, 31 tests
+20:16  scout          sunset-shift-fleet/titanite: 13 modules, 108 tests
+20:16  scout          sunset-shift-fleet/springdoc-openapi: 25 modules, 744 tests
+20:16  scout          sunset-shift-fleet/spring-cloud-config-server-jwt: 1 module, 1 test
+20:17  scout          sunset-shift-fleet/SansOrm: 1 module, 84 tests
+20:17  scout          sunset-shift-fleet/keti: 4 modules, 335 tests
+20:40  system         process stopped
+20:40  system         picked up again at the last step (step 1); 0 finished steps read from the journal, 0 repeated
+22:01  controller     night 2026-12-20 started: 45 repositories, 120 modules queued, cap $12.00
+22:01  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: repository overrides apply: 3 attempts at most
+22:01  characterizer  handed the work for net.contargo:contargo-types to the codemod (attempt 0)
+22:01  codemod        sunset-shift-fleet/contargo-types net.contargo:contargo-types: codemod changed some files
+22:01  codemod        handed the patch for net.contargo:contargo-types to the gatekeeper (attempt 0)
+22:02  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: error: error: GitHub POST /repos/sunset-shift-fleet/contargo-types/pulls answered HTTP 422
+22:02  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/contargo-types/pulls answered HTTP 422
+22:02  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: repository overrides apply: 3 attempts at most
+22:02  characterizer  handed the work for com.taozhugongboy:enumstatemachine to the codemod (attempt 0)
+22:02  codemod        sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: codemod changed some files
+22:02  codemod        handed the patch for com.taozhugongboy:enumstatemachine to the gatekeeper (attempt 0)
+22:02  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: error: error: GitHub POST /repos/sunset-shift-fleet/enumstatemachine/pulls answered HTTP 422
+22:02  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/enumstatemachine/pulls answered HTTP 422
+22:02  controller     sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:spring-boot-hashids: repository overrides apply: 3 attempts at most
+22:02  characterizer  sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:spring-boot-hashids: line coverage 0: no test ran in the module
+22:03  controller     sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:spring-boot-hashids: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_dd1606ee6574b0ae error: session cost cap would be exceeded: $0.11 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:03  controller     sunset-shift-fleet/spring-boot-hashids org.yanshen.demo:demo: waiting for a person: dependency org.yanshen.springframework:spring-boot-hashids parked
+22:03  controller     sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:springframework: repository overrides apply: 3 attempts at most
+22:03  characterizer  handed the work for org.yanshen.springframework:springframework to the codemod (attempt 0)
+22:03  codemod        sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:springframework: codemod changed some files
+22:03  codemod        handed the patch for org.yanshen.springframework:springframework to the migrator (attempt 0)
+22:04  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:04  migrator       sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:springframework: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+22:05  challenger     sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:springframework: refused, build_failed, test_count_dropped
+22:05  controller     sunset-shift-fleet/spring-boot-hashids org.yanshen.springframework:springframework: waiting for a person: attempt_limit: 3 of 3 attempts made
+22:05  controller     sunset-shift-fleet/logstash-logback-encoder net.logstash.logback:logstash-logback-encoder: repository overrides apply: 3 attempts at most
+22:05  controller     sunset-shift-fleet/logstash-logback-encoder net.logstash.logback:logstash-logback-encoder: skipped: Failed to execute goal org.apache.maven.plugins:maven-enforcer-plugin:3.7.0:enforce (default) on project logstash-logback-encoder:
+22:05  controller     sunset-shift-fleet/logstash-logback-encoder net.logstash.logback:logstash-logback-encoder: skipped: Failed to execute goal org.apache.maven.plugins:maven-enforcer-plugin:3.7.0:enforce (default) on project logstash-logback-encoder:
+22:05  controller     sunset-shift-fleet/xsync com.antkorwin:xsync: repository overrides apply: 3 attempts at most
+22:06  controller     sunset-shift-fleet/xsync com.antkorwin:xsync: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_735395b97cfc87a2 error: session cost cap would be exceeded: $0.14 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:06  controller     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: repository overrides apply: 3 attempts at most
+22:09  characterizer  handed the work for com.lfkdsk:just-el to the codemod (attempt 0)
+22:09  codemod        sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: codemod changed some files
+22:09  codemod        handed the patch for com.lfkdsk:just-el to the migrator (attempt 0)
+22:10  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:10  migrator       sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+22:11  controller     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:11  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: repository overrides apply: 3 attempts at most
+22:11  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: waiting for a person: capture_failed: cannot capture: tests hidden by skipTests in pom.xml
+22:11  controller     sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: repository overrides apply: 3 attempts at most
+22:12  characterizer  sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: line coverage 0: no test ran in the module
+22:13  controller     sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: waiting for a person: test_keeper_failed: test-keeper ended failed: exit 0 with no change in the worktree
+22:13  controller     sunset-shift-fleet/es6draft com.github.anba:es6draft: repository overrides apply: 3 attempts at most
+22:13  characterizer  sunset-shift-fleet/es6draft com.github.anba:es6draft: line coverage 0: no test ran in the module
+22:14  controller     sunset-shift-fleet/es6draft com.github.anba:es6draft: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_329600f25d267390 error: session cost cap would be exceeded: $0.10 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:14  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: repository overrides apply: 3 attempts at most
+22:15  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_8707984ce92483ee error: session cost cap would be exceeded: $0.11 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:15  controller     sunset-shift-fleet/hashicorp-vault-plugin com.datapipe.jenkins.plugins:hashicorp-vault-plugin: repository overrides apply: 3 attempts at most
+22:16  controller     sunset-shift-fleet/hashicorp-vault-plugin com.datapipe.jenkins.plugins:hashicorp-vault-plugin: skipped: [ERROR] Some problems were encountered while processing the POMs:
+22:16  controller     sunset-shift-fleet/hashicorp-vault-plugin com.datapipe.jenkins.plugins:hashicorp-vault-plugin: skipped: [ERROR] Some problems were encountered while processing the POMs:
+22:16  controller     sunset-shift-fleet/jackcess com.healthmarketscience.jackcess:jackcess: repository overrides apply: 3 attempts at most
+22:16  controller     sunset-shift-fleet/jackcess com.healthmarketscience.jackcess:jackcess: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__jackcess/src/main/java/com/healthmarketscience/jackcess/impl/TableImpl.java:[22,24] cannot find symbol
+22:16  controller     sunset-shift-fleet/jackcess com.healthmarketscience.jackcess:jackcess: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__jackcess/src/main/java/com/healthmarketscience/jackcess/impl/TableImpl.java:[22,24] cannot find symbol
+22:16  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: repository overrides apply: 3 attempts at most
+22:17  characterizer  handed the work for com.whiteclarkegroup:liquibase-linter to the codemod (attempt 0)
+22:17  codemod        sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: codemod changed some files
+22:17  codemod        handed the patch for com.whiteclarkegroup:liquibase-linter to the gatekeeper (attempt 0)
+22:17  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: error: error: GitHub POST /repos/sunset-shift-fleet/liquibase-linter/pulls answered HTTP 422
+22:17  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/liquibase-linter/pulls answered HTTP 422
+22:17  controller     sunset-shift-fleet/rest-schemagen com.mercateo:common.rest.schemagen: repository overrides apply: 3 attempts at most
+22:18  controller     sunset-shift-fleet/rest-schemagen com.mercateo:common.rest.schemagen: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project common.rest.schemagen:
+22:18  controller     sunset-shift-fleet/rest-schemagen com.mercateo:common.rest.schemagen: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project common.rest.schemagen:
+22:18  controller     sunset-shift-fleet/vertx-maven-plugin io.reactiverse:vertx-maven-plugin: repository overrides apply: 3 attempts at most
+22:25  controller     sunset-shift-fleet/vertx-maven-plugin io.reactiverse:vertx-maven-plugin: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project vertx-maven-plugin: The used JUnit Version 4.8.2 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+22:25  controller     sunset-shift-fleet/vertx-maven-plugin io.reactiverse:vertx-maven-plugin: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project vertx-maven-plugin: The used JUnit Version 4.8.2 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+22:25  controller     sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: repository overrides apply: 3 attempts at most
+22:27  characterizer  handed the work for io.github.hexagonframework.data:spring-data-ebean to the codemod (attempt 0)
+22:27  codemod        sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: codemod changed some files
+22:27  codemod        handed the patch for io.github.hexagonframework.data:spring-data-ebean to the migrator (attempt 0)
+22:27  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:27  migrator       sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+22:28  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:28  migrator       a command outside the worktree was refused; continuing the same session (2 of 2)
+22:28  migrator       sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+22:28  controller     sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:28  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: repository overrides apply: 3 attempts at most
+22:29  characterizer  handed the work for com.monitorjbl:xlsx-streamer to the codemod (attempt 0)
+22:29  codemod        sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: codemod changed some files
+22:30  codemod        handed the patch for com.monitorjbl:xlsx-streamer to the gatekeeper (attempt 0)
+22:30  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: error: error: GitHub POST /repos/sunset-shift-fleet/excel-streaming-reader/pulls answered HTTP 422
+22:30  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/excel-streaming-reader/pulls answered HTTP 422
+22:30  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: repository overrides apply: 3 attempts at most
+22:31  characterizer  handed the work for dk.nversion:copybook4java to the codemod (attempt 0)
+22:31  codemod        sunset-shift-fleet/copybook4java dk.nversion:copybook4java: codemod changed some files
+22:31  codemod        handed the patch for dk.nversion:copybook4java to the migrator (attempt 0)
+22:32  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:32  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-plugin: waiting for a person: dependency dk.nversion:copybook4java parked
+22:32  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-test: waiting for a person: dependency dk.nversion:copybook4java parked
+22:32  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: repository overrides apply: 3 attempts at most
+22:32  characterizer  handed the work for dk.nversion:copybook4java-parent to the codemod (attempt 0)
+22:32  codemod        sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: codemod changed some files
+22:32  codemod        handed the patch for dk.nversion:copybook4java-parent to the migrator (attempt 0)
+22:33  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:33  controller     sunset-shift-fleet/keti org.eclipse.keti:acs: repository overrides apply: 3 attempts at most
+22:33  controller     sunset-shift-fleet/keti org.eclipse.keti:acs: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: on:jackson-bom:pom:2.12.7.1 in central (https://repo.maven.apache.org/maven2) @ org.springframework.boot:spring-boot-dependencies:1.5.3.RELEASE, /home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-dependencies/1.5.3.RELEASE/spring-boot-dependencies-1.5.3.RELEASE.pom, line 617, column 16 @ [ERROR] The build could not read 1 project -> [Help 1] [ERROR] [ERROR] The project org.eclipse.keti:acs:5.0.6-SNAPS
+22:33  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-model: waiting for a person: dependency org.eclipse.keti:acs parked
+22:33  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-commons: waiting for a person: dependency org.eclipse.keti:acs parked
+22:33  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-service: waiting for a person: dependency org.eclipse.keti:acs parked
+22:33  controller     sunset-shift-fleet/xgossip in.xnnyygn.xgossip:xgossip: repository overrides apply: 3 attempts at most
+22:34  controller     sunset-shift-fleet/xgossip in.xnnyygn.xgossip:xgossip: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_d183021cf9acee70 error: session cost cap would be exceeded: $0.14 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:34  controller     sunset-shift-fleet/lumen me.august:Lumen: repository overrides apply: 3 attempts at most
+22:34  controller     sunset-shift-fleet/lumen me.august:Lumen: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project Lumen: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+22:34  controller     sunset-shift-fleet/lumen me.august:Lumen: skipped: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project Lumen: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+22:34  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: repository overrides apply: 3 attempts at most
+22:37  characterizer  handed the work for com.expedia.adaptivealerting:adaptive-alerting to the codemod (attempt 0)
+22:38  codemod        sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: codemod changed some files
+22:38  codemod        handed the patch for com.expedia.adaptivealerting:adaptive-alerting to the migrator (attempt 0)
+22:39  migrator       sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: Tirion stopped at its spending cap of $0.20, cost $0.10; the attempt failed
+22:39  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:39  migrator       a command outside the worktree was refused; continuing the same session (2 of 2)
+22:39  migrator       sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: Tirion stopped at its spending cap of $0.20, cost $0.02; the attempt failed
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-anomdetect: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-metrics: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-kafka: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-modelservice: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+22:39  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-reporting: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+22:39  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-parent: repository overrides apply: 3 attempts at most
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: .................................... SKIPPED [INFO] NEBA core .......................................... SKIPPED [INFO] NEBA spring integration ............................ SKIPPED [INFO] NEBA AEM delivery .................................. SKIPPED [INFO] NEBA sling delivery ................................ SKIPPED [ERROR] NEBA parent POM .................................... FAILURE [ 0.228 s] [INFO] ------------------------------
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-api: waiting for a person: dependency io.neba:io.neba.neba-parent parked
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-core: waiting for a person: dependency io.neba:io.neba.neba-api parked
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-spring: waiting for a person: dependency io.neba:io.neba.neba-api parked
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-delivery-aem: waiting for a person: dependency io.neba:io.neba.neba-api parked
+22:40  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-delivery-sling: waiting for a person: dependency io.neba:io.neba.neba-delivery-aem parked
+22:40  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: repository overrides apply: 3 attempts at most
+22:41  characterizer  handed the work for app.myoss.cloud.boot:myoss-starter-projects to the codemod (attempt 0)
+22:41  codemod        sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: codemod changed some files
+22:41  codemod        handed the patch for app.myoss.cloud.boot:myoss-starter-projects to the migrator (attempt 0)
+22:42  migrator       sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: Tirion stopped at its spending cap of $0.20, cost $0.11; the attempt failed
+22:43  migrator       sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: Tirion stopped at its spending cap of $0.20, cost $0.09; the attempt failed
+22:43  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:44  migrator       a command outside the worktree was refused; continuing the same session (2 of 2)
+22:44  migrator       sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: Tirion stopped at its spending cap of $0.20, cost $0.02; the attempt failed
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: waiting for a person: same_patch: attempt 3 gave the patch of attempt 2
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-core: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-projects parked
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-apm: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-core parked
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-cache: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-core parked
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-web: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-webflux: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+22:44  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-webmvc: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+22:44  controller     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: repository overrides apply: 3 attempts at most
+22:45  characterizer  handed the work for com.in28minutes.unittesting:unit-testing to the codemod (attempt 0)
+22:45  codemod        sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: codemod changed some files
+22:45  codemod        handed the patch for com.in28minutes.unittesting:unit-testing to the migrator (attempt 0)
+22:45  controller     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+22:46  controller     sunset-shift-fleet/pheno4j com.graph:db: repository overrides apply: 3 attempts at most
+22:47  controller     sunset-shift-fleet/pheno4j com.graph:db: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_940d77975bce32ed error: session cost cap would be exceeded: $0.09 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:47  controller     sunset-shift-fleet/dropwizard-elasticsearch io.dropwizard.modules:dropwizard-elasticsearch: repository overrides apply: 3 attempts at most
+22:48  controller     sunset-shift-fleet/dropwizard-elasticsearch io.dropwizard.modules:dropwizard-elasticsearch: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_ade81a511188ddbe error: session cost cap would be exceeded: $0.12 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:48  controller     pacing: $2.25 spent, $2.18 allowed by now; next module at 22:52
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl-build waiting
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-build: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-api: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-mwdumper: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-parser: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-revisionmachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-tutorial: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-util: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-wikimachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-datamachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:48  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-timemachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+22:52  controller     pacing: work resumes
+22:52  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-parent: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: lugin.version' for org.apache.maven.plugins:maven-compiler-plugin is missing. @ line 15, column 21 [ERROR] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.mybatis.spring.boot:mybatis-spring-boot-starter:jar -> duplicate declaration of version 1.3.2 @ line 37, column 21 [WARNING] 'parent.relativePath' of POM io.github.skycloud-cn:fastdao-demo:0.0.1-SNAPSHOT (/home/prashant/.cache/sunset-shift/clone
+22:52  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-core: waiting for a person: dependency io.github.skycloud-cn:fastdao-parent parked
+22:52  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:jdbc-template-plus: waiting for a person: dependency io.github.skycloud-cn:fastdao-core parked
+22:52  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-demo: waiting for a person: dependency io.github.skycloud-cn:jdbc-template-plus parked
+22:52  controller     sunset-shift-fleet/engage-api-client com.silverpop:spapi-client: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/engage-api-client com.silverpop:spapi-client: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__engage-api-client/src/main/java/com/silverpop/api/client/ApiRunner.java:[4,14] unmappable character for encoding UTF-8
+22:52  controller     sunset-shift-fleet/engage-api-client com.silverpop:spapi-client: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__engage-api-client/src/main/java/com/silverpop/api/client/ApiRunner.java:[4,14] unmappable character for encoding UTF-8
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-parent: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: -plugin-domino-v2 .............................. SKIPPED [INFO] nalu-plugin-elemental2 ............................. SKIPPED [INFO] nalu-plugin-elemento ............................... SKIPPED [INFO] nalu-plugin-gwt .................................... SKIPPED [INFO] nalu-plugin-gwt-processor .......................... SKIPPED [INFO] nalu-parent ........................................ SUCCESS [ 0.528 s] [ERROR] nalu .............
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu: waiting for a person: dependency io.github.nalukit:nalu-parent parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-core-web: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-domino-v2: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-elemental2: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-elemento: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-gwt: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-gwt-processor: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-processor: waiting for a person: dependency io.github.nalukit:nalu parked
+22:52  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: target/classes [INFO] ------------------------------------------------------------------------ [INFO] Reactor Summary for simple-json-rpc 1.4-SNAPSHOT: [INFO] [INFO] simple-json-rpc-client ............................. SKIPPED [INFO] simple-json-rpc-server ............................. SKIPPED [INFO] simple-json-rpc .................................... SUCCESS [ 0.312 s] [ERROR] simple-json-rpc-core ..............................
+22:52  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-core: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+22:52  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-client: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+22:52  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-server: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: ----------------------------------- [INFO] Reactor Summary for lsql-parent 0.36.2: [INFO] [INFO] lsql-guice ......................................... SKIPPED [INFO] lsql-generation-tests .............................. SKIPPED [INFO] lsql-doc ........................................... SKIPPED [INFO] lsql-parent ........................................ SUCCESS [ 0.090 s] [ERROR] lsql-core ..........................................
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-core: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-doc: waiting for a person: dependency com.w11k.lsql:lsql-core parked
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-generation-tests: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+22:52  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-guice: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+22:52  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-parent: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir="/home/prashant/.cache/sunset-shift/maven-runs/run-1115729-2lOv93/tmp" [INFO] Scanning for projects... [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: junit:junit:jar -> version ${junit.version} vs 4.12 @ line 84, column 17 @ [ERROR] The build could not read 1 project -> [H
+22:52  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2: waiting for a person: dependency com.github.mvp4g:mvp4g2-parent parked
+22:52  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-processor: waiting for a person: dependency com.github.mvp4g:mvp4g2 parked
+22:52  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: repository overrides apply: 3 attempts at most
+23:27  characterizer  handed the work for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the codemod (attempt 0)
+23:27  codemod        sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: codemod changed some files
+23:29  codemod        handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the migrator (attempt 0)
+23:31  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion stopped at its spending cap of $0.20, cost $0.11; the attempt failed
+23:34  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+23:34  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+23:34  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+23:34  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+23:34  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: waiting for a person: same_patch: attempt 3 gave the patch of attempt 2
+23:34  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: repository overrides apply: 3 attempts at most
+23:35  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_ccfcff1fff4c76ef error: session cost cap would be exceeded: $0.12 of the $0.20 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+23:35  controller     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: repository overrides apply: 3 attempts at most
+23:36  characterizer  handed the work for com.zainabed.spring:zainabed-spring-security-jwt to the codemod (attempt 0)
+23:36  codemod        sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: codemod changed some files
+23:36  codemod        handed the patch for com.zainabed.spring:zainabed-spring-security-jwt to the migrator (attempt 0)
+23:37  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+23:37  migrator       a command outside the worktree was refused; continuing the same session (2 of 2)
+23:37  migrator       sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: Tirion stopped at its spending cap of $0.20, cost $0.00; the attempt failed
+23:37  controller     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+23:37  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: repository overrides apply: 3 attempts at most
+23:37  characterizer  handed the work for ch.fhnw.imvs:verneauth-app to the codemod (attempt 0)
+23:37  codemod        sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: codemod changed some files
+23:37  codemod        handed the patch for ch.fhnw.imvs:verneauth-app to the migrator (attempt 0)
+23:38  migrator       handed the patch for ch.fhnw.imvs:verneauth-app to the gatekeeper (attempt 1)
+23:38  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: error: error: GitHub POST /repos/sunset-shift-fleet/fhnw-verneauth/pulls answered HTTP 422
+23:38  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/fhnw-verneauth/pulls answered HTTP 422
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr: repository overrides apply: 3 attempts at most
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr: waiting for a person: manifest_tampered: manifest file is missing; memory holds hash f9f8753eb7169679a1486e15b7ed5f4c354b35dbc957888a341cbe5c70c451ed
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr-api: waiting for a person: dependency io.github.whilein:jexpr parked
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr-core: waiting for a person: dependency io.github.whilein:jexpr parked
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr-compiler: waiting for a person: dependency io.github.whilein:jexpr parked
+23:38  controller     sunset-shift-fleet/jexpr io.github.whilein:jexpr-tools: waiting for a person: dependency io.github.whilein:jexpr parked
+23:38  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache: repository overrides apply: 3 attempts at most
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache: waiting for a person: capture_failed: cannot capture: Maven timed out on the old JDK
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache-core: waiting for a person: dependency org.blazingcache:blazingcache parked
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache-jcache: waiting for a person: dependency org.blazingcache:blazingcache parked
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache-services: waiting for a person: dependency org.blazingcache:blazingcache parked
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache-website: waiting for a person: dependency org.blazingcache:blazingcache parked
+00:08  controller     sunset-shift-fleet/blazingcache org.blazingcache:blazingcache-website-skin: waiting for a person: dependency org.blazingcache:blazingcache parked
+00:08  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: repository overrides apply: 3 attempts at most
+00:08  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: waiting for a person: manifest_tampered: manifest file is missing; memory holds hash b965066016998d5b07c994ff5bd905d9ccdce7521dd47990f1ebf3a32816c945
+00:08  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-core: waiting for a person: dependency cryptid:cryptid-parent parked
+00:08  controller     sunset-shift-fleet/cryptid-java cryptid:coverage: waiting for a person: dependency cryptid:cryptid-core parked
+00:08  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-cli: waiting for a person: dependency cryptid:cryptid-core parked
+00:08  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: repository overrides apply: 3 attempts at most
+00:08  characterizer  handed the work for com.dream.codec:tlv-parent to the codemod (attempt 0)
+00:08  codemod        sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: codemod changed some files
+00:08  codemod        handed the patch for com.dream.codec:tlv-parent to the gatekeeper (attempt 0)
+00:08  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: error: error: GitHub POST /repos/sunset-shift-fleet/TLVCodec/pulls answered HTTP 422
+00:08  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/TLVCodec/pulls answered HTTP 422
+00:09  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv: waiting for a person: dependency com.dream.codec:tlv-parent parked
+00:09  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring: waiting for a person: dependency com.dream.codec:tlv parked
+00:09  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring-boot-starter: waiting for a person: dependency com.dream.codec:tlv parked
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: repository overrides apply: 3 attempts at most
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: NFO] ------------------------------------------------------------------------ [INFO] Reactor Summary for Dust 0.5-SNAPSHOT: [INFO] [INFO] dust-core .......................................... SKIPPED [INFO] dust-servlet ....................................... SKIPPED [INFO] dust-jaxrs ......................................... SKIPPED [INFO] dust-jaxrs-resteasy ................................ SKIPPED [INFO] dust-validation ........
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-core: waiting for a person: dependency se.l4.dust:dust-base parked
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-servlet: waiting for a person: dependency se.l4.dust:dust-base parked
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs: waiting for a person: dependency se.l4.dust:dust-base parked
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs-resteasy: waiting for a person: dependency se.l4.dust:dust-base parked
+00:09  controller     sunset-shift-fleet/dust se.l4.dust:dust-validation: waiting for a person: dependency se.l4.dust:dust-base parked
+00:09  controller     sunset-shift-fleet/OpenBooth org.openbooth:OpenBooth: repository overrides apply: 3 attempts at most
+00:09  controller     sunset-shift-fleet/OpenBooth org.openbooth:OpenBooth: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__OpenBooth/src/main/java/org/openbooth/trigger/KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist
+00:09  controller     sunset-shift-fleet/OpenBooth org.openbooth:OpenBooth: skipped: /home/prashant/.cache/sunset-shift/clones/sunset-shift-fleet__OpenBooth/src/main/java/org/openbooth/trigger/KeyPressTrigger.java:[4,26] package javafx.scene.input does not exist
+00:09  controller     sunset-shift-fleet/apollo com.spotify:apollo-bom: repository overrides apply: 3 attempts at most
+00:09  controller     sunset-shift-fleet/apollo com.spotify:apollo-bom: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: to restore the legacy weakest-wins merge [WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge [WARNING] Ignoring checksum poli
+00:09  controller     sunset-shift-fleet/apollo com.spotify:apollo-parent: repository overrides apply: 3 attempts at most
+00:10  characterizer  handed the work for com.spotify:apollo-parent to the codemod (attempt 0)
+00:10  codemod        sunset-shift-fleet/apollo com.spotify:apollo-parent: codemod changed some files
+00:10  codemod        handed the patch for com.spotify:apollo-parent to the migrator (attempt 0)
+00:13  migrator       handed the patch for com.spotify:apollo-parent to the gatekeeper (attempt 2)
+00:14  controller     sunset-shift-fleet/apollo com.spotify:apollo-parent: error: error: GitHub POST /repos/sunset-shift-fleet/apollo/pulls answered HTTP 422
+00:14  controller     sunset-shift-fleet/apollo com.spotify:apollo-parent: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/apollo/pulls answered HTTP 422
+00:14  controller     night ended: 0 merged, 0 refused, 112 waiting for a person; spent $2.97 of $12.00
+00:14  clerk          report not posted as an issue: forbidden
+00:14  clerk          report posted to chat (1 channel)
+01:25  clerk          report posted as an issue: https://github.com/sunset-shift-fleet/night-reports/issues/2
