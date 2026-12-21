@@ -673,12 +673,47 @@ export function escapeMarkdown(value: string): string {
       if (isLocalPath(word)) return "\\<local path\\>";
       const url = linkWord(word);
       if (url !== undefined) return url;
-      return word
-        .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
-        .replace(/&/g, "&amp;")
-        .replace(/@/g, "&#64;");
+      const span = localPathSpan(word);
+      if (span !== undefined) {
+        return `${escapeWord(word.slice(0, span.start))}\\<local path\\>${escapeWord(word.slice(span.end))}`;
+      }
+      return escapeWord(word);
     })
     .join(" ");
+}
+
+function escapeWord(word: string): string {
+  return word
+    .replace(/[\\`*_[\]<>|~#]/g, (ch) => `\\${ch}`)
+    .replace(/&/g, "&amp;")
+    .replace(/@/g, "&#64;");
+}
+
+/** A word with any local path in it (whole or inside) replaced by `mark`; other text kept as is. */
+function hidePathsInWord(word: string, mark: string): string {
+  if (isLocalPath(word)) return mark;
+  const span = localPathSpan(word);
+  return span === undefined ? word : `${word.slice(0, span.start)}${mark}${word.slice(span.end)}`;
+}
+
+const PATH_START = /^(?:\/[^/\s]|~\/|[A-Za-z]:[\\/])/;
+const PATH_LEAD = "=:(\"'`";
+const PATH_TAIL = "\"'`)]},;.";
+
+/**
+ * Where an absolute local path starts inside a word, right after `=`, `:`, `(` or a quote, and
+ * where it ends before any closing quote, bracket or `,;.`. Words holding `://` are addresses.
+ */
+function localPathSpan(word: string): { start: number; end: number } | undefined {
+  if (word.includes("://")) return undefined;
+  for (let i = 1; i < word.length; i += 1) {
+    if (!PATH_LEAD.includes(word.charAt(i - 1))) continue;
+    if (!PATH_START.test(word.slice(i))) continue;
+    let end = word.length;
+    while (end > i + 1 && PATH_TAIL.includes(word.charAt(end - 1))) end -= 1;
+    return { start: i, end };
+  }
+  return undefined;
 }
 
 /** A word that is an absolute local path (Unix, home-relative or Windows drive), possibly quoted. */
@@ -710,7 +745,7 @@ function markdownBlock(b: Block): string[] {
       return [
         `- ${m(b.text)} \`${b.action
           .split(" ")
-          .map((w) => (isLocalPath(w) ? "<local path>" : w))
+          .map((w) => hidePathsInWord(w, "<local path>"))
           .join(" ")
           .replaceAll("`", "'")}\``,
         ...b.links.map((l) => `  - ${m(l.label)}: ${linkMarkdown(l.url)}`),
