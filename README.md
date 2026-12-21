@@ -135,6 +135,8 @@ pnpm dashboard                           # Night Control on http://127.0.0.1:418
 
 Budget caps come from `config/budget.json` and the two variables, and the lower one wins. With no
 cap set, the crew refuses to start. Logs and the sunrise report go to `runs/<epoch>/`.
+`pnpm night:stats --runs-dir runs --epoch <epoch> [--write-sums | --verify]` prints a stored night's
+facts and writes or checks its `SHA256SUMS`, which `sha256sum -c` checks too.
 
 To work on the crew itself:
 

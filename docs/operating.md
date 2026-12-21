@@ -128,6 +128,28 @@ emails it. The same report is in `runs/<epoch>/report.html` and `report.txt`. Re
 Every night's log can be checked with `pnpm check:run-logs`: a time on every line, times in order,
 and no secret in the text.
 
+## Checking a stored night
+
+Three commands answer, from the files alone, how long a night ran unattended, how much of it the
+crew was working, and whether its folder changed afterwards:
+
+```sh
+pnpm night:stats --runs-dir runs --epoch 2026-12-20 [--json]   # span, longest unattended stretch, active minutes, outcomes
+pnpm night:stats --runs-dir runs --epoch 2026-12-20 --write-sums   # writes runs/2026-12-20/SHA256SUMS
+pnpm night:stats --runs-dir runs --epoch 2026-12-20 --verify       # exit 1 naming missing, added or changed files
+(cd runs/2026-12-20 && sha256sum -c SHA256SUMS)                    # the same check without the crew's code
+```
+
+`sha256sum -c` reports changed and missing files; only `--verify` also names files added after the
+sums were written. Exit codes: 0 success, 1 verification failed, 2 usage error or no events file.
+
+`--runs-dir` must point inside the working directory or `SUNSET_HOME`, also after following
+symlinks, and each folder name between that root and the runs dir may hold only `A-Z`, `a-z`,
+`0-9`, `.`, `_` and `-` (never a bare `.` or `..`); anything else, a space included, exits 2. The
+fleet's own paths, such as `~/.cache/sunset-shift/wt/night/runs`, pass. A file in the night folder
+whose name holds another character is never hashed: `--write-sums` refuses the folder and
+`--verify` reports it as added.
+
 ## When something goes wrong
 
 | What you see | What it means | What to do |
