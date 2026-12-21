@@ -247,8 +247,8 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 - The harness is built, but the MigrationBench benchmark has not been run yet
   (`tasks/024-evaluation.md`).
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
-  merged nothing: every pull request was refused with HTTP 422 because the patch was never pushed,
-  and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
+  merged nothing: it opened no pull request, because the 6 modules that reached the Gatekeeper got
+  HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
   what else it found. A six-hour night with merges has not been logged yet.
 - Future AGI keys are not set yet, so no traces or evaluations are sent there; the export code is in
   `packages/core/src/tracing.ts` and starts sending as soon as `FI_API_KEY` and `FI_SECRET_KEY` are set.

@@ -720,8 +720,8 @@ What it showed, and what changed:
 
 | Finding | Result |
 | --- | --- |
-| Every module that reached the Gatekeeper (6) parked with `POST /pulls answered HTTP 422`: nothing pushed the patch to its branch | #59 pushes the commit first. A compressed run on `enumstatemachine` with `main` on 21 December pushed the branch, opened [sunset-shift-fleet/enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), saw the fork's SonarQube gate pass and Gitar approve, and asked for the first-merge approval |
-| The night ended five hours before the window closed: `maxModulesPerNight` was 120 of the 538 modules the dispatcher scored | #63 raises it to 600; the window and the budget caps still end a night |
+| No pull request was opened: the 6 modules that reached the Gatekeeper parked with `POST /pulls answered HTTP 422`, because nothing pushed the patch to its branch | #59 pushes the commit first. A compressed run on `enumstatemachine` with `main` on 21 December pushed the branch, opened [sunset-shift-fleet/enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), saw the fork's SonarQube gate pass and Gitar approve, and asked for the first-merge approval |
+| The night ended five hours before the window closed: `maxModulesPerNight` was 120, so the controller planned 120 modules and carried the other 417 over | #63 raises it to 600; the window and the budget caps still end a night |
 | All 9 `same_patch` parks matched an earlier attempt whose Tirion run had failed or hit the session cost cap, so the patch had never been challenged | #65: a repeat counts only against a patch the Challenger refused |
 | 8 of 9 Test Keeper runs and 13 of 26 Migrator runs stopped at the session cost cap: $1.20 / (3 attempts × 2) = $0.20 a run | The next night runs with a larger repository cap |
 | `mvp4g2` failed to build on the old JDK with Maven 3.10.3, which rejects a duplicate dependency declaration that Maven 3.9.6 accepts | Nights and the evaluation now run Maven 3.9.6, MigrationBench's own version (`docs/deviations.md`) |
@@ -733,5 +733,6 @@ The morning report was posted at 01:25 UTC on 21 December with
 [sunset-shift-fleet/night-reports#2](https://github.com/sunset-shift-fleet/night-reports/issues/2).
 That command appends its own events to `events.jsonl` and `night.log`. `SHA256SUMS` was written after
 it, when the folder was copied into this repository, so `pnpm night:stats --epoch 2026-12-20 --verify`
-checks the folder as committed. Tirion's session files (`tirion-subagent-sessions.json*`) stay out of
-the repository, as `.gitignore` says.
+checks the folder as committed. Tirion's own session store (`tirion-subagent-sessions.json` and
+`tirion-subagent-sessions.json.encrypted`) stays out of the repository, as `.gitignore` says;
+`tirion-sessions.jsonl`, the crew's record of each Tirion session it started, is included.
