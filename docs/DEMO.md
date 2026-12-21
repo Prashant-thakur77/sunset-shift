@@ -4,19 +4,27 @@ At most 3 minutes. Every shot is a screen recording of a real run, a real pull r
 Nothing is staged and no made-up night is shown: the test fixture
 `packages/report/src/test-support/golden/night-shift.log` never appears.
 
-| Time | Shot | What it shows |
+| Order | Scene | What it shows |
 | --- | --- | --- |
-| 0:00-0:15 | The problem | Java 8 reached end of life in 2022 and still runs in many repositories. Moving a codebase is weeks of dull, risky work nobody wants. |
-| 0:15-0:35 | Clock out | `pnpm sunset night` started with a nightly budget, then the Night Control board filling up. |
-| 0:35-1:05 | Tirion builds it, SonarQube checks it | A task file handed to `tirion --prompt`, then a pull request of this repository with the SonarQube gate failing on a real issue, the fix, and the gate passing. One Gitar finding and its fix. `docs/tirion-runs.md` scrolled: every Tirion session that built the crew. |
-| 1:05-1:35 | The crew at work | The plain night log of the six-hour night: Scout, Codemod, Migrator handing a residue to Tirion, the Gatekeeper waiting for SonarQube and Gitar on a migrated repository's pull request. One refusal that goes back to the Migrator with evidence. |
-| 1:35-2:15 | Pull the plug | `scripts/judge-kill.sh --seed 12`: the kill lands during the Gatekeeper's write, the night starts again, and `repeated side effects 0` is read from the remote's own log. Then the control run with reconcile turned off, which does repeat a write. |
-| 2:15-2:45 | Morning report | The real report of that night in chat and as HTML: what merged, what was refused and why, what went wrong, what needs a person. |
-| 2:45-3:00 | Close | The SonarQube gate passing on main, the repository link, and the line: build it with Tirion, run it on Omega. |
+| 1 | Six in the evening | A railway signal box at sunset (drawn): the team logs off and their Java 8 code keeps running. The upgrade waits another quarter. |
+| 2 | Why it still runs | Two cited figures: the share of Java services in production still on Java 8 or 11 (Datadog, State of Java, 2026), and March 2022, when Java 8 left Oracle's Premier Support (Extended Support runs to December 2030). |
+| 3 | What it is | A night crew that moves code off old runtimes while you sleep, one module at a time, merging only what outside checks accept. |
+| 4 | Built by Tirion | A recorded Tirion run on a real task file (task 060, pull request #78), then a pull request of this repository where the SonarQube gate refuses duplicated code, the finding goes back to Tirion, and the fix passes. The counts from `docs/EVIDENCE.md`. |
+| 5 | The night crew on Omega | One durable Omega run per module, with a journal of every step, and the Night Control board. |
+| 6 | One module, followed | A real module from the 20 December night (`runs/2026-12-20/events.jsonl`): the Challenger refuses the patch (build failed, tests missing), Tirion tries again, and the module is parked, not merged. |
+| 7 | A pull request in the fleet | A pull request the crew opened, with the SonarQube scan and Gitar's approval. |
+| 8 | Under the hood | Omega's layers, cued as the narration names them. |
+| 9 | Pull the plug | `scripts/judge-kill.sh --seed 4`: the kill, the restart from the journal, `repeated side effects 0`; then the control run with reconcile off, which does repeat a write. |
+| 10 | Three ways on MigrationBench | The held-out results for the codemod alone, Tirion alone and the full crew, from `results/`. |
+| 11 | The night | The 21 December night's unattended hours, from `pnpm night:stats`. |
+| 12 | The morning report | The report of that night: what merged, what was refused and why, what needs a person. |
+| 13 | Close | What makes it different, then the repository and SonarQube links. |
 
 ## Before recording
 
 - The six-hour night has run and its `runs/<epoch>/` is committed.
-- `scripts/judge-kill.sh --seed 12` is recorded in one take, from a clean clone.
+- `scripts/judge-kill.sh --seed 4` is recorded in one take, from a clean clone. The seed picks where the
+  kill lands and the checks are the same for every seed. `README.md` and `JUDGES.md` use `--seed 12`,
+  which lands in the worst place: after the remote accepted a write, before the crew recorded it.
 - Numbers on screen come from files in the repository: `runs/`, `results/`, `docs/build-journal.md`
   and `docs/tirion-runs.md`.

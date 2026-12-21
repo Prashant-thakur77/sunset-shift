@@ -848,3 +848,23 @@ Omega memory's write guard redacts any run of 13 to 19 digits, spaces and dashes
 SonarQube gate passed at 100% coverage on new code; Gitar approved with no findings.
 
 Tirion: 1 run, $0.76 (Opus).
+
+## [#78](https://github.com/Prashant-thakur77/sunset-shift/pull/78) Report whether a night's timestamps are in order
+
+`pnpm night:stats` now says whether the log was written as the night happened: it counts, in file order, every event whose time is earlier than the line before it, and prints `timestamps in order: yes` or the count with the first step back. `--json` carries the same `outOfOrder` field. It is a report, not a check: `--verify` and the exit codes are unchanged. The 20 December log (8,841 events) is in order.
+
+This run was recorded for the demo video. The brief file was given to Tirion by a relative path the wrapper could not read, so the session received only the standing rules; it found `tasks/060-night-stats-order.md` in the clone and followed it. The wrapper now resolves the path.
+
+SonarQube gate passed at 100% coverage on new code (9 lines); Gitar approved with no findings.
+
+Tirion: 1 run, $0.30 (Opus).
+
+## [#79](https://github.com/Prashant-thakur77/sunset-shift/pull/79) Open Night Control on the night written to last
+
+Night Control opened on the run folder with the latest date name. The night clone also holds folders for test nights dated 27, 28 and 30 December, which the launcher seeds with manifests the crew needs, so during the 21 December night the page, and every approval link sent to chat, would have opened on a test night. Nights are now listed by when their `events.jsonl` was last written; folders without one come last, and ties keep date order. `?epoch=` is unchanged.
+
+Found while checking the launch: the 20 December logs committed in #67 also sat untracked in the night clone, which would have stopped the launcher's fast-forward. The clone's copy (identical apart from `SHA256SUMS` and two local Tirion session files) was archived before the launch.
+
+SonarQube gate passed; Gitar approved with no findings.
+
+Tirion: 1 run, $0.27 (Opus).
