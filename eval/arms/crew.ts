@@ -225,6 +225,8 @@ export function approvalHeads(
     if (event.kind !== "approval_requested" || event.repo !== repo) return;
     const module = event.module;
     if (module === undefined || !waiting.has(module)) return;
+    // Only the first-merge approval qualifies (task 053); a `not_earned` request does not.
+    if (event.data?.reason !== "first_merge") return;
     const pr = event.data?.pullRequest;
     const head = event.data?.head;
     if (typeof pr !== "number" || !Number.isInteger(pr) || pr <= 0) return;
@@ -283,6 +285,11 @@ export async function mergeApprovalHeads(
         args: [...SCORING_MERGER, "merge", "--quiet", "--no-edit", "--no-ff", head.head],
       });
     } catch {
+      // A merge can fail before it starts (unrelated histories): then there is nothing to abort.
+      if (!(await mergeInProgress(git, target))) {
+        skip(head, "merge failed");
+        continue;
+      }
       // A failed abort leaves the clone unusable for the next merge: let it fail the arm.
       await git({ cwd: target, args: ["merge", "--abort"] });
       skip(head, "conflict");
@@ -292,6 +299,17 @@ export async function mergeApprovalHeads(
     emit("approval_head_merged", { module: head.module, pullRequest: head.pullRequest });
   }
   return { merged, skipped };
+}
+
+/** Whether the clone at `target` holds a merge in progress (`MERGE_HEAD` exists). */
+async function mergeInProgress(git: ReturnType<typeof armGit>, target: string): Promise<boolean> {
+  try {
+    await git({ cwd: target, args: ["rev-parse", "-q", "--verify", "MERGE_HEAD"] });
+    return true;
+  } catch {
+    // `rev-parse -q --verify` exits non-zero when MERGE_HEAD is absent.
+    return false;
+  }
 }
 
 /** The note naming the pull requests scored and skipped; empty when there were none. */

@@ -340,7 +340,7 @@ describe("arm D: the crew", () => {
 
     function night(
       r: { base: string },
-      modules: { module: string; ok: boolean; pr: number; head: string }[],
+      modules: { module: string; ok: boolean; pr: number; head: string; reason?: string | null }[],
     ): string {
       const dir = join(r.base, "night-approval");
       const day = join(dir, "2031-05-05");
@@ -353,7 +353,13 @@ describe("arm D: the crew", () => {
           kind: "approval_requested",
           repo: "fleet/name",
           module: m.module,
-          data: { key: "k", reason: "first_merge", pullRequest: m.pr, head: m.head },
+          data: {
+            key: "k",
+            // `null` leaves the reason out; the default is the first-merge approval.
+            ...(m.reason === null ? {} : { reason: m.reason ?? "first_merge" }),
+            pullRequest: m.pr,
+            head: m.head,
+          },
         }),
       );
       writeFileSync(join(day, "events.jsonl"), `${lines.join("\n")}\n`);
@@ -436,6 +442,50 @@ describe("arm D: the crew", () => {
       expect(git(clone, "status", "--porcelain")).toBe("");
     });
 
+    it("merges nothing for an approval that is not the first-merge one", async () => {
+      const r = remote();
+      const one = pullRequest(r, 1, { "src/main/java/Foo.java": "class Foo { int a; }\n" });
+      const two = pullRequest(r, 2, { "pom.xml": "<project/>\n" });
+      const result = await run(
+        r,
+        night(r, [
+          { module: "a", ok: true, pr: 1, head: one, reason: "not_earned" },
+          { module: "b", ok: true, pr: 2, head: two, reason: null },
+        ]),
+      );
+      expect(result.infra_failure).toBeNull();
+      const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
+      expect(diff).not.toContain("int a;");
+      expect(diff).not.toContain("pom.xml");
+      expect(result.notes).not.toContain("scored PR heads");
+      expect(readFileSync(join(r.cellDir, "events.jsonl"), "utf8")).not.toContain(
+        "eval.approval_head_merged",
+      );
+    });
+
+    it("skips a head from an unrelated history as a failed merge and merges the next", async () => {
+      const r = remote();
+      const other = join(r.base, "unrelated");
+      const stray = makeRepo(other, { "Other.txt": "other\n" });
+      git(other, "push", "--quiet", join(r.base, "fleet", "name"), "HEAD:refs/pull/1/head");
+      const two = pullRequest(r, 2, { "src/main/java/Foo.java": "class Foo { int a; }\n" });
+      const result = await run(
+        r,
+        night(r, [
+          { module: "a", ok: true, pr: 1, head: stray },
+          { module: "b", ok: true, pr: 2, head: two },
+        ]),
+      );
+      expect(result.infra_failure).toBeNull();
+      expect(result.notes).toContain(
+        "scored PR heads awaiting first-merge approval: #2; skipped #1 (merge failed)",
+      );
+      const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
+      expect(diff).toContain("int a;");
+      expect(diff).not.toContain("Other.txt");
+      expect(git(join(r.cellDir, "fork"), "status", "--porcelain")).toBe("");
+    });
+
     it("counts a head that is already in the default branch once", async () => {
       const r = remote();
       const one = pullRequest(r, 1, { "src/main/java/Foo.java": "class Foo { int a; }\n" }, true);
@@ -448,14 +498,24 @@ describe("arm D: the crew", () => {
 
     it("takes the latest event of a module and keeps the order of the events", () => {
       const sha = (c: string) => c.repeat(40);
-      const ev = (module: string, pr: number | undefined, head: string, repo = "fleet/name") => ({
+      const ev = (
+        module: string,
+        pr: number | undefined,
+        head: string,
+        repo = "fleet/name",
+        reason: string | null = "first_merge",
+      ) => ({
         ts: "t",
         epoch: "e",
         agent: "gatekeeper" as const,
         kind: "approval_requested",
         repo,
         module,
-        data: pr === undefined ? { head } : { pullRequest: pr, head },
+        data: {
+          ...(reason === null ? {} : { reason }),
+          ...(pr === undefined ? {} : { pullRequest: pr }),
+          head,
+        },
       });
       const out = (module: string, extra: Record<string, unknown> = {}) => ({
         repo: "fleet/name",
@@ -474,6 +534,8 @@ describe("arm D: the crew", () => {
           ev("c", 3, "not-a-sha"),
           ev("d", 4, sha("e"), "other/repo"),
           ev("e", 6, sha("f")),
+          ev("a", 7, sha("1"), "fleet/name", "not_earned"),
+          ev("b", 8, sha("2"), "fleet/name", null),
         ],
         [out("a"), out("b"), out("c"), out("d"), out("e", { awaiting: { why: "x" } })],
         "fleet/name",
