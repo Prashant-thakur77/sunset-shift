@@ -830,3 +830,21 @@ Arm B of the benchmark failed `fleetman-webapp` and `TLVCodec`, which the recipe
 SonarQube gate passed (no new code to cover).
 
 Tirion: 4 runs in 3 sessions, $0.49 (Opus; the fix on Haiku).
+
+## [#75](https://github.com/Prashant-thakur77/sunset-shift/pull/75) Report the night's final spend in night-stats
+
+`pnpm night:stats` took the spend from the last `budget_checked` event, which comes before the last runs settle: for 20 December it printed $2.79 while the morning report, which reads the spend ledger, said $2.97. It now takes the `spentUsd` of the controller's `night_ended` event and falls back to the last budget check only when there is none. The 20 December entry above is corrected.
+
+CI failed once on this pull request in a test it did not touch; the cause was a real bug, fixed in #76. The re-run passed.
+
+SonarQube gate passed at 94.7% coverage on new code; Gitar approved with no findings.
+
+Tirion: 1 run, $0.24 (Opus).
+
+## [#76](https://github.com/Prashant-thakur77/sunset-shift/pull/76) Keep lesson ids intact through Omega memory's secret guard
+
+Omega memory's write guard redacts any run of 13 to 19 digits, spaces and dashes that passes the Luhn check, as a possible card number. A random lesson id sometimes contains one (`mem_c1ce9c14-7544-4009-8805-54aef56ea051` became `mem_c1ce9c[REDACTED:pii.credit-card]aef56ea051`), and the crew stored each use of a lesson with the id as the record's content. When that happened, a refused module could not send the lesson it used back to `candidate`. The guard screens a record's `content` and only `metadata.fact`, so a use record now keeps the lesson id in `metadata.lessonId`; records written the old way are still read. The test uses that exact id with the real Omega store and guard.
+
+SonarQube gate passed at 100% coverage on new code; Gitar approved with no findings.
+
+Tirion: 1 run, $0.76 (Opus).
