@@ -736,3 +736,56 @@ it, when the folder was copied into this repository, so `pnpm night:stats --epoc
 checks the folder as committed. Tirion's own session store (`tirion-subagent-sessions.json` and
 `tirion-subagent-sessions.json.encrypted`) stays out of the repository, as `.gitignore` says;
 `tirion-sessions.jsonl`, the crew's record of each Tirion session it started, is included.
+
+## [#63](https://github.com/Prashant-thakur77/sunset-shift/pull/63) Let a night plan every module the fleet has
+
+On 20 December `maxModulesPerNight` was 120, so the controller planned 120 modules, carried the other 417 over and ended the night with `no_work` at 00:14 UTC, five hours before the window closed. The limit is now 600; the window and the budget caps still end a night, and `docs/operating.md` says so.
+
+SonarQube gate passed (configuration and docs only).
+
+Tirion: 1 run, 0.16M input and 2K output tokens, $0.19 (Opus).
+
+## [#64](https://github.com/Prashant-thakur77/sunset-shift/pull/64) Hide local paths inside words in the report
+
+The 20 December report showed a home-folder path in a park reason taken from Maven output (`-Djava.io.tmpdir="..."`), because only a word that starts with a path was hidden. A path that starts after `=`, `:`, `(` or a quote inside a word is now replaced with `<local path>`; addresses, repository names and Maven coordinates are unchanged.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, edge case | A word holding a local path and then an address (`--x=/home/u/a,https://h/a`) was skipped whole | Fixed: only the part before the address is searched |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, 0.34M input and 10K output tokens, $0.48 (Opus).
+
+## [#65](https://github.com/Prashant-thakur77/sunset-shift/pull/65) Count a repeated patch only against one the Challenger refused
+
+All 9 `same_patch` parks on 20 December matched an earlier attempt whose Tirion run had failed or hit the session cost cap, so the repeated patch had never been challenged. `same_patch` now applies only when the earlier attempt with that hash was refused by the Challenger; a failed or cost-capped run counts as a failed attempt and the loop goes on to the attempt limit. The rule gives the same answer after a restart, from the journal's existing records.
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 1 run, 0.75M input and 9K output tokens, $0.53 (Opus).
+
+## [#66](https://github.com/Prashant-thakur77/sunset-shift/pull/66) Render a stored night's report with the current renderer
+
+`sunset report` wrote and posted the Markdown rendered during the night, so #64 never reached the 20 December report. Every output is now rendered again from the saved facts; `report.saved.json` is unchanged, and a file that cannot be rendered falls back to the stored text with a `clerk.report_fallback` event. With it the 20 December report was posted as [sunset-shift-fleet/night-reports#2](https://github.com/sunset-shift-fleet/night-reports/issues/2).
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | After one failed render every later write used the stored text, so the issue link was lost from the files written after the post | Fixed: each write renders again, and the fallback event is emitted once |
+
+SonarQube gate passed at 98.3% coverage on new code.
+
+Tirion: 2 runs, 1.04M input and 16K output tokens, $0.91 (Opus).
+
+## [#68](https://github.com/Prashant-thakur77/sunset-shift/pull/68) Score a verified pull request that waits for the first-merge approval in arm D
+
+On a fleet's first night every repository's first merge waits for a person, so arm D of the benchmark found nothing merged and would have scored every repository at zero. The arm now takes each module that parked verified and waiting for the first-merge approval, fetches its pull request head, checks the SHA against the `approval_requested` event and merges it into the arm's own local clone before taking the diff. Nothing is pushed; a SHA mismatch, a failed fetch or a failed merge skips that pull request, and the result's notes name each one scored or skipped.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | Any approval wait qualified, not only the first-merge one | Fixed: only `first_merge` approvals are merged |
+| Gitar, bug | A merge that failed without a conflict ran `git merge --abort`, which throws and failed the whole arm | Fixed: abort only when a merge is in progress; otherwise skip as `merge failed` and go on |
+
+SonarQube gate passed at 97.0% coverage on new code.
+
+Tirion: 2 runs, 1.01M input and 17K output tokens, $0.96 (Opus).
