@@ -25,6 +25,12 @@ export const LESSON_EXPIRY_NIGHTS = 14;
  */
 export const CANDIDATE_EXPIRY_NIGHTS = 60;
 const USE_PROTOCOL = "sunset-shift-lesson-use/v1";
+/**
+ * The content of a use record. The lesson id is kept in `metadata.lessonId`: Omega memory's write
+ * gate screens `content` (and only `metadata.fact`), and its credit-card detector rewrote a lesson
+ * id whose UUID held a Luhn-valid digit run, which broke the link from a refused module to the lesson.
+ */
+const USE_CONTENT = "lesson use";
 /** Most lessons one lookup returns. */
 export const MAX_LESSONS_PER_LOOKUP = 3;
 export const LESSON_PROTOCOL = "sunset-shift-lesson/v1";
@@ -150,6 +156,15 @@ function toLesson(record: MemoryRecord): Lesson | undefined {
     lastUsedEpoch: text(meta.lastUsedEpoch),
     uses: typeof meta.uses === "number" ? meta.uses : 0,
   };
+}
+
+/**
+ * The lesson id of a use record: `metadata.lessonId`, or `content` for a record written before the
+ * id moved to metadata.
+ */
+function useLessonId(record: MemoryRecord): string {
+  const id = text(record.metadata?.lessonId);
+  return id === "" ? record.content : id;
 }
 
 /** Whether the pull request proves a lesson: merged, and every required check passed. */
@@ -416,7 +431,10 @@ export class LessonMemory {
     return found;
   }
 
-  /** Saves one use in the store, keyed by repo, module and attempt; once per lesson. */
+  /**
+   * Saves one use in the store, keyed by repo, module and attempt; once per lesson. The lesson id
+   * goes in `metadata.lessonId`, which the write gate does not screen; see {@link USE_CONTENT}.
+   */
   private async saveUse(
     repo: string,
     module: string,
@@ -424,17 +442,17 @@ export class LessonMemory {
     lessonId: string,
   ): Promise<void> {
     const same = (await this.useRecords(repo, module)).find(
-      (r) => text(r.metadata?.attempt) === attempt && r.content === lessonId,
+      (r) => text(r.metadata?.attempt) === attempt && useLessonId(r) === lessonId,
     );
     if (same !== undefined) return;
     await this.store.put({
       kind: "procedural",
       scope: "workspace",
       workspaceId: WORKSPACE_ID,
-      content: lessonId,
+      content: USE_CONTENT,
       tags: ["lesson-use"],
       importance: 0.1,
-      metadata: { protocol: USE_PROTOCOL, repo, module, attempt },
+      metadata: { protocol: USE_PROTOCOL, repo, module, attempt, lessonId },
     });
   }
 
@@ -451,7 +469,7 @@ export class LessonMemory {
   private async takeUses(repo: string, module: string): Promise<string[]> {
     const records = await this.useRecords(repo, module);
     for (const record of records) await this.store.delete(record.id);
-    return [...new Set(records.map((r) => r.content))].sort(compareCodeUnits);
+    return [...new Set(records.map(useLessonId))].sort(compareCodeUnits);
   }
 
   /** The module merged: the lessons used in it stay active, and their saved uses are cleared. */

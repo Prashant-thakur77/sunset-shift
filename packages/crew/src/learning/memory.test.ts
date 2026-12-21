@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CrewEvent } from "@sunset-shift/core";
+import { type CrewEvent, FileMemoryStore } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LessonMemory, type LessonProposal, ledgerEpochs, nightsBetween } from "./memory.js";
 import { errorSignature } from "./signature.js";
 
@@ -272,6 +272,63 @@ describe("demotion and expiry", () => {
     const { memory } = open(epochs);
     await proven(memory);
     expect(await memory.sweep("2026-09-30")).toEqual([]);
+  });
+});
+
+describe("use records and the store's secret guard", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const options = (dir: string) => ({
+    file: join(dir, "lessons.json"),
+    emit: () => undefined,
+    env: {},
+    epochs: () => nights(30),
+  });
+
+  /** A proven lesson whose store id is `mem_<uuid>`: the next UUID the store draws is `uuid`. */
+  async function provenWithId(
+    memory: LessonMemory,
+    uuid: `${string}-${string}-${string}-${string}-${string}`,
+  ) {
+    vi.spyOn(globalThis.crypto, "randomUUID").mockReturnValueOnce(uuid);
+    return proven(memory);
+  }
+
+  it("keeps a lesson id with a Luhn-valid digit run through a save and a restart", async () => {
+    const { dir, memory } = open();
+    const lesson = await provenWithId(memory, "c1ce9c14-7544-4009-8805-54aef56ea051");
+    expect(lesson.id).toBe("mem_c1ce9c14-7544-4009-8805-54aef56ea051");
+    const use = { epoch: "2026-09-02", repo: "acme/other", module: "orders", attempt: "1" };
+    await memory.lessonsFor(SIGNATURE, use);
+    const ids = await new LessonMemory(options(dir)).recordRefused(use.repo, use.module, use.epoch);
+    expect(ids).toEqual(["mem_c1ce9c14-7544-4009-8805-54aef56ea051"]);
+    expect((await new LessonMemory(options(dir)).lessons())[0]?.status).toBe("candidate");
+  });
+
+  it("still reads a use record whose content is the lesson id", async () => {
+    const { dir, memory } = open();
+    const lesson = await provenWithId(memory, "abcdefab-cdef-4abc-8def-abcdefabcdef");
+    await new FileMemoryStore(join(dir, "lessons.json"), { encryption: false }).put({
+      kind: "procedural",
+      scope: "workspace",
+      workspaceId: "sunset-shift",
+      content: lesson.id,
+      tags: ["lesson-use"],
+      importance: 0.1,
+      metadata: {
+        protocol: "sunset-shift-lesson-use/v1",
+        repo: "acme/other",
+        module: "orders",
+        attempt: "1",
+      },
+    });
+    const restarted = new LessonMemory(options(dir));
+    expect(await restarted.recordRefused("acme/other", "orders", "2026-09-02")).toEqual([
+      lesson.id,
+    ]);
+    expect((await restarted.lessons())[0]?.status).toBe("candidate");
   });
 });
 
