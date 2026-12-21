@@ -868,3 +868,11 @@ Found while checking the launch: the 20 December logs committed in #67 also sat 
 SonarQube gate passed; Gitar approved with no findings.
 
 Tirion: 1 run, $0.27 (Opus).
+
+## [#83](https://github.com/Prashant-thakur77/sunset-shift/pull/83) Find foreign coordinates without a backtracking pattern
+
+SonarQube Cloud had one open issue left on main, a major `typescript:S8786` in `codemod.ts`: the pattern that looks for a `group.id:artifact` coordinate in a Maven output line was not anchored, so a long line of dotted words with no `:` made it retry from every position. It is now a single pass over the line that checks the run of characters before each `:`. Before merging, the old pattern and the new check were compared on 2,000,000 random short strings built from the characters that matter (letters, digits, `_`, `-`, `.`, `:`, spaces and brackets), with no difference. A test runs a 50,000-character line in under 200 ms.
+
+SonarQube gate passed at 96.9% coverage on new code (15 lines); Gitar approved with no findings and marked it medium risk, because it changes how the codemod reads Maven output.
+
+Tirion: 1 run, $0.12 (Sonnet).
