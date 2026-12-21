@@ -2,7 +2,7 @@
   "timezone": "UTC",
   "start": "22:00",
   "end": "05:00",
-  "maxModulesPerNight": 120,
+  "maxModulesPerNight": 600,
   "maxAttemptsPerModule": 3,
   "maxEnvironmentRetries": 2,
   "parallelModules": 1,
