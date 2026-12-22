@@ -527,6 +527,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `could not answer Gitar's finding: ${str(event.data, "reason") ?? "no detail"}`,
     ),
+  finding_answer_timeout: (event) => {
+    const head = str(event.data, "head");
+    const limit = num(event.data, "limitMs");
+    return say(
+      "controller",
+      event,
+      `Gitar gave no verdict on the answered finding${head === undefined ? "" : ` on ${head.slice(0, 12)}`}${limit === undefined ? "" : ` within ${goneText(limit)}`}; the module is parked`,
+    );
+  },
+  finding_answer_read_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not read Gitar's threads after the answer (${str(event.data, "message") ?? "no reason recorded"}); asked again at the next poll`,
+    ),
   resumed_from_checkpoint: (event) => {
     const attempt = num(event.data, "attempt");
     if (str(event.data, "stage") === "gates") {
@@ -1379,6 +1394,8 @@ export const QUIET_KINDS: readonly string[] = [
   // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
   "controller.started",
   "plain_log_failed",
+  // Repeats at every poll while Gitar has not read Tirion's answer; `finding_answer_timeout` says the end.
+  "finding_answer_waits",
 ];
 
 const quiet: ReadonlySet<string> = new Set(QUIET_KINDS);

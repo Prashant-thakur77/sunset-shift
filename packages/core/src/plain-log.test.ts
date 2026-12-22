@@ -496,6 +496,21 @@ describe("plain lines", () => {
     expect(text(ev("finding_answer_failed", { reason: "HTTP 502" }, at))).toEqual([
       "acme/shop core: could not answer Gitar's finding: HTTP 502",
     ]);
+    expect(
+      text(ev("finding_answer_timeout", { head: "0123456789abcdef", limitMs: 1_800_000 }, at)),
+    ).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding on 0123456789ab within 30 minutes; the module is parked",
+    ]);
+    expect(text(ev("finding_answer_timeout", undefined, at))).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding; the module is parked",
+    ]);
+    expect(text(ev("finding_answer_read_failed", { message: "HTTP 502" }, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (HTTP 502); asked again at the next poll",
+    ]);
+    expect(text(ev("finding_answer_read_failed", {}, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (no reason recorded); asked again at the next poll",
+    ]);
+    expect(plainLines(ev("finding_answer_waits", { unread: "1" }, at), "UTC")).toEqual([]);
   });
 
   it("says where a module goes on after a crash, and why a saved place was not used", () => {
