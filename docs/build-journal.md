@@ -1161,6 +1161,26 @@ Gitar approved it with no finding. SonarQube gate passed at 95.0% coverage on ne
 
 Tirion: 4 runs, $4.58 (Opus).
 
+## [#107](https://github.com/Prashant-thakur77/sunset-shift/pull/107) Five faults a rehearsal of the new code showed, and 47 more repositories
+
+The first hour of the second rehearsal on 22 December turned away or delayed sound work in five new ways.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Rehearsal, `Just-Evaluator` | A test process ended while writing its report, and the Migrator was told about malformed XML. The first session cost $0.47 and changed the wrong thing; the second got the real exception and fixed it in a minute | Fixed: the task names the test class and what can still be read of the exception. A cut-off report still never passes |
+| Rehearsal, `Just-Evaluator` | "Behaviour changed": a function that returns random numbers gave -37 and not -31. Its two baseline runs had happened to agree on one input | Fixed: a difference is run again on the old build first, and only what the old build repeats is compared |
+| Own review of that fix | In the fuzz step, a constant that became random would have been excused too | Fixed: only the old build decides |
+| Rehearsal, `liquibase-linter` | Two seconds after a push GitHub still named the old commit, and the module waited for a review that never comes | Fixed: the gates are asked about the pushed commit |
+| Rehearsal, `Just-Evaluator` | Tirion left a refused patch as it was, and the crew waited for the same scan and the same review again | Fixed: an unchanged patch is sent back at once, and the module waits for a person after the second one |
+| Rehearsal, `spring-data-ebean` | A session was stopped at $0.54 although $7 of the repository's budget were unused | Fixed: what an attempt does not use goes to the next one, with $3 as the most for one session |
+| CI | A test that waited one second for a review passed on the laptop and timed out on the runner | Fixed: it waits up to ten |
+
+The roster grows from 109 to 156 repositories, and a night runs three modules at a time instead of two.
+
+SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 11 runs, $10.34 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
