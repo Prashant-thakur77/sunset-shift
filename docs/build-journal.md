@@ -1392,6 +1392,20 @@ SonarQube gate passed at 94.1% coverage on new code.
 
 Tirion: 4 runs, $1.74 (Sonnet, on the plan, so an estimate).
 
+## [#127](https://github.com/Prashant-thakur77/sunset-shift/pull/127) The benchmark lost two results to a text comparison
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the scores of arm D | A pull request that passed every check and waits only for the first-merge approval is scored, by a rule from #68. The arm looked for the bare text `first_merge`, but the crew has always written a full sentence, `merge needs a person (first_merge): review …`. The rule had never applied to a real run, and `npm-proxy-adapter` and `conversation-kit` were scored with an empty patch | The event now carries its `cause` in a field of its own, and the arm reads that |
+| The old tests | They made up an event with the bare text, so they passed | One test hands the event of the real pipeline to the arm |
+| The two results | The run itself was sound; only the collection of the patch failed | The fixed rule was run over all 20 finished cells. It picks these two. Their patches come from the commits named in their events, and both are scored again |
+
+The first, empty patches and their scores are kept next to the new ones.
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, $0.49 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
