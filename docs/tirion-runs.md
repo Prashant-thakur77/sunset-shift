@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-379 runs in 298 sessions. Total estimated cost: $249.52. The total adds, for each session, the
+388 runs in 301 sessions. Total estimated cost: $254.72. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -395,3 +395,12 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-22 18:17 | `t112b` run 1 | task `tasks/112` | `sess_e9cb18ae8f563fcd` | claude-sonnet-5-5 | success | $1.40 |
 | 2026-12-22 18:23 | `t113` run 1 | task `tasks/113` | `sess_e7e74d71906b8994` | claude-sonnet-5-5 | success | $0.27 |
 | 2026-12-22 18:24 | `t113b` run 1 | task `tasks/113` | `sess_e7e74d71906b8994` | claude-sonnet-5-5 | success | $0.30 |
+| 2026-12-22 19:00 | `t114` run 1 | task `tasks/114` | `sess_68e298efe1428e76` | not reported | permission_fail | $1.48 |
+| 2026-12-22 19:01 | `t114` run 2 | task `tasks/114` | `sess_68e298efe1428e76` | claude-sonnet-5-5 | success | $2.29 |
+| 2026-12-22 19:09 | `t115` run 1 | task `tasks/115` | `sess_3d5395a2b4e20317` | claude-sonnet-5-5 | success | $0.50 |
+| 2026-12-22 19:10 | `t114b` run 1 | task `tasks/114` | `sess_68e298efe1428e76` | claude-sonnet-5-5 | success | $2.97 |
+| 2026-12-22 19:12 | `t115b` run 1 | task `tasks/115` | `sess_3d5395a2b4e20317` | claude-sonnet-5-5 | success | $1.03 |
+| 2026-12-22 19:13 | `t115c` run 1 | task `tasks/115` | `sess_3d5395a2b4e20317` | claude-sonnet-5-5 | success | $1.37 |
+| 2026-12-22 19:26 | `t115d` run 1 | task `tasks/115` | `sess_3d5395a2b4e20317` | claude-sonnet-5-5 | success | $1.74 |
+| 2026-12-22 19:41 | `t116` run 1 | task `tasks/116` | `sess_3241ebdf7e1e4069` | claude-sonnet-5-5 | success | $0.31 |
+| 2026-12-22 19:44 | `t116b` run 1 | task `tasks/116` | `sess_3241ebdf7e1e4069` | claude-sonnet-5-5 | success | $0.49 |
