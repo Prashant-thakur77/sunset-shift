@@ -20,7 +20,7 @@ import { compareGolden, type GoldenBaseline, recordGolden } from "./golden.js";
 import { sha256, toPosix } from "./inventory.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
-import { comparePit, type PitBaseline, runPit } from "./pit.js";
+import { comparePit, type JarFetcher, type PitBaseline, runPit } from "./pit.js";
 import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
@@ -31,6 +31,8 @@ export interface BehaviourBaseline {
   seed: number;
   golden?: GoldenBaseline;
   goldenNotRun?: string;
+  /** `environment` when `goldenNotRun` came from the machine; measured again on a later night. */
+  goldenNotRunCause?: CheckCause;
   pit: PitBaseline;
   /** The old build's classes, kept below SUNSET_HOME for the fuzz check. */
   oldClasses?: { path: string; sha256: string };
@@ -56,6 +58,10 @@ export interface BehaviourOptions {
   runner?: MavenRunner;
   /** Harness runner; default the real JVM harness compiled on the old JDK. */
   harness?: HarnessRunner;
+  /** Fetches a JAR PIT needs; default the pinned dependency plugin's `get`. */
+  fetchJar?: JarFetcher;
+  /** Replaces {@link runPit} on the old build, for tests. */
+  runPit?: typeof runPit;
   emit: EventSink;
 }
 
@@ -86,6 +92,7 @@ export const treeHash = (hashes: Record<string, string>): string =>
 
 const copyOptions = (javaHome: string, o: BehaviourOptions) => ({
   javaHome,
+  emit: o.emit,
   ...(o.localRepo === undefined ? {} : { localRepo: o.localRepo }),
   ...(o.offline === undefined ? {} : { offline: o.offline }),
   ...(o.runner === undefined ? {} : { runner: o.runner }),
@@ -109,12 +116,15 @@ export async function captureBehaviour(
   try {
     copy = await prepareWorkCopy(moduleDir, "old", copyOptions(options.javaHome, options));
   } catch (error) {
+    // No work copy: a directory that is missing or a class path that could not be read. Both are
+    // the machine's state at that moment, so the baseline is marked to be measured again.
     const reason = message(error);
-    emit("behaviour_capture_failed", { step: "work_copy", reason });
+    emit("behaviour_capture_failed", { step: "work_copy", reason, cause: "environment" });
     return {
       seed,
       goldenNotRun: reason,
-      pit: { status: "not_run", reason },
+      goldenNotRunCause: "environment",
+      pit: { status: "not_run", reason, cause: "environment" },
       oldClasspath: [],
       sources,
     };
@@ -125,6 +135,19 @@ export async function captureBehaviour(
     oldClasspath: copy.dependencies,
     sources,
   };
+  await recordGoldenInto(baseline, copy, options);
+  baseline.pit = await pitOf(copy, options, options.suiteGreen);
+  return baseline;
+}
+
+/** Records the golden outputs and the kept old classes into `baseline`; a failure is recorded. */
+async function recordGoldenInto(
+  baseline: BehaviourBaseline,
+  copy: WorkCopy,
+  options: BehaviourOptions & { javaHome: string },
+): Promise<void> {
+  const { emit } = options;
+  const seed = baseline.seed;
   try {
     const hash = treeHash(await fileHashes(copy.classesDir));
     const keep = sunsetPath(["baselines", hash.slice(0, 32), "classes"]);
@@ -153,22 +176,126 @@ export async function captureBehaviour(
     baseline.goldenNotRun = message(error);
     emit("behaviour_capture_failed", { step: "golden", reason: baseline.goldenNotRun });
   }
-  baseline.pit = await runPit(copy, {
-    javaHome: options.javaHome,
-    localRepo: options.localRepo ?? sunsetPath(["m2"]),
-    suiteGreen: options.suiteGreen,
+}
+
+const pitOptions = (options: BehaviourOptions & { javaHome: string }) => ({
+  javaHome: options.javaHome,
+  localRepo: options.localRepo ?? sunsetPath(["m2"]),
+  emit: options.emit,
+  ...(options.fetchJar === undefined ? {} : { fetch: options.fetchJar }),
+  ...(options.runner === undefined ? {} : { runner: options.runner }),
+  ...(options.offline === undefined ? {} : { offline: options.offline }),
+});
+
+/** The old build's PIT baseline; every failure is a `not_run` with an event. */
+async function pitOf(
+  copy: WorkCopy,
+  options: BehaviourOptions & { javaHome: string },
+  suiteGreen: boolean,
+): Promise<PitBaseline> {
+  const pit: PitBaseline = await (options.runPit ?? runPit)(copy, {
+    ...pitOptions(options),
+    suiteGreen,
   }).catch((error: unknown) => ({
     status: "not_run" as const,
     reason: message(error),
     ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
   }));
-  emit(
-    baseline.pit.status === "ran" ? "pit_recorded" : "behaviour_capture_failed",
-    baseline.pit.status === "ran"
-      ? { classes: baseline.pit.targetClasses }
-      : { step: "pit", reason: baseline.pit.reason },
+  options.emit(
+    pit.status === "ran" ? "pit_recorded" : "behaviour_capture_failed",
+    pit.status === "ran"
+      ? { classes: pit.targetClasses }
+      : {
+          step: "pit",
+          reason: pit.reason,
+          ...(pit.cause === undefined ? {} : { cause: pit.cause }),
+        },
   );
-  return baseline;
+  return pit;
+}
+
+/**
+ * Reasons of manifests written before `cause` existed that came from the machine, not from the
+ * module: a JAR that had not been fetched, a directory that was missing, a class path that could
+ * not be read. A red suite, no classes or PIT past its time limit are the module's own reasons.
+ */
+const OLD_ENVIRONMENT_REASONS = [
+  "is not in the local Maven repository",
+  "the test class path could not be read",
+  "ENOENT: no such file or directory",
+] as const;
+
+/** Whether a `not_run` baseline part came from the machine and may be measured again. */
+export function fromMachine(reason: string | undefined, cause: CheckCause | undefined): boolean {
+  if (cause === "environment") return true;
+  return reason !== undefined && OLD_ENVIRONMENT_REASONS.some((r) => reason.includes(r));
+}
+
+/** The parts of a stored baseline to measure again: `golden` (with the old classes) and `pit`. */
+export function remeasureParts(baseline: BehaviourBaseline | undefined): ("golden" | "pit")[] {
+  if (baseline === undefined) return [];
+  const parts: ("golden" | "pit")[] = [];
+  if (
+    baseline.golden === undefined &&
+    baseline.goldenNotRun !== undefined &&
+    fromMachine(baseline.goldenNotRun, baseline.goldenNotRunCause)
+  )
+    parts.push("golden");
+  if (baseline.pit.status === "not_run" && fromMachine(baseline.pit.reason, baseline.pit.cause))
+    parts.push("pit");
+  return parts;
+}
+
+/**
+ * Measures again, on the old JDK, the parts of `baseline` that were `not_run` because of the
+ * machine. What was recorded stays as it is; only those parts are filled in. `filled` names what
+ * now has a value; a part that is still `not_run` keeps its new reason and cause. Never throws.
+ */
+export async function remeasureBehaviour(
+  moduleDir: string,
+  baseline: BehaviourBaseline,
+  options: BehaviourOptions & { javaHome: string; suiteGreen: boolean },
+): Promise<{ baseline: BehaviourBaseline; filled: ("golden" | "pit")[] }> {
+  const { emit } = options;
+  const parts = remeasureParts(baseline);
+  if (parts.length === 0) return { baseline, filled: [] };
+  emit("behaviour_remeasure_started", { parts });
+  let copy: WorkCopy;
+  try {
+    copy = await prepareWorkCopy(moduleDir, "old", copyOptions(options.javaHome, options));
+  } catch (error) {
+    emit("behaviour_capture_failed", {
+      step: "work_copy",
+      reason: message(error),
+      cause: "environment",
+    });
+    return { baseline, filled: [] };
+  }
+  const next: BehaviourBaseline = structuredClone(baseline);
+  const filled: ("golden" | "pit")[] = [];
+  if (parts.includes("golden")) {
+    const fresh: BehaviourBaseline = {
+      seed: baseline.seed,
+      pit: baseline.pit,
+      oldClasspath: copy.dependencies,
+      sources: baseline.sources,
+    };
+    await recordGoldenInto(fresh, copy, options);
+    if (fresh.golden !== undefined && fresh.oldClasses !== undefined) {
+      next.golden = fresh.golden;
+      next.oldClasses = fresh.oldClasses;
+      next.oldClasspath = copy.dependencies;
+      delete next.goldenNotRun;
+      delete next.goldenNotRunCause;
+      filled.push("golden");
+    }
+  }
+  if (parts.includes("pit")) {
+    const pit = await pitOf(copy, options, options.suiteGreen);
+    if (pit.status === "ran") filled.push("pit");
+    next.pit = pit;
+  }
+  return { baseline: filled.length === 0 ? baseline : next, filled };
 }
 
 export const BEHAVIOUR_CHECKS = ["golden", "pit", "fuzz"] as const;
@@ -264,8 +391,7 @@ export async function challengeBehaviour(
   });
   await step("pit", async () => {
     const after = await runPit(copy, {
-      javaHome: options.javaHome,
-      localRepo: options.localRepo ?? sunsetPath(["m2"]),
+      ...pitOptions(options),
       suiteGreen: true,
       ...(baseline.pit.status === "ran" ? { targetClasses: baseline.pit.targetClasses } : {}),
     });
