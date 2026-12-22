@@ -60,6 +60,9 @@ import {
   type BuildInstructions,
   buildInstructions,
   permissionResumeNote,
+  refusalEventData,
+  refusedCommandKind,
+  refusedCommandNote,
   runCrewBuild,
 } from "./build-text.js";
 import {
@@ -736,24 +739,35 @@ export async function migrate(
         permissionResumes < MAX_PERMISSION_RESUMES
       ) {
         permissionResumes++;
+        // Only the build Tirion was told to run is run by the crew; any other refused command is
+        // compared, never run, and the session goes on without it.
+        const refusedCommand = outcome.refusedCommand;
+        const refusal = refusedCommandKind(refusedCommand, input.dir);
         emit("tirion_permission_resume", {
           attempt: number,
           resume: permissionResumes,
           maxResumes: MAX_PERMISSION_RESUMES,
+          ...refusalEventData(refusal, refusedCommand, env),
         });
         journal("permission_resume", { attempt: number, resume: permissionResumes });
-        const built = await runCrewBuild({
-          build: {
-            localRepo: localRepoOf(ctx, env),
-            javaHome: ctx.javaHome,
-            worktree: input.dir,
-          },
-          maven: ctx.maven ?? runMaven,
-          emit,
-          env,
-        });
+        const note =
+          refusal === "other"
+            ? refusedCommandNote()
+            : permissionResumeNote(
+                await runCrewBuild({
+                  build: {
+                    localRepo: localRepoOf(ctx, env),
+                    javaHome: ctx.javaHome,
+                    worktree: input.dir,
+                  },
+                  maven: ctx.maven ?? runMaven,
+                  emit,
+                  env,
+                  refusedCommand,
+                }),
+              );
         outcome = await runTirion(ctx.worker, {
-          ...tirionTask(`${runKey}:r${permissionResumes}`, permissionResumeNote(built)),
+          ...tirionTask(`${runKey}:r${permissionResumes}`, note),
           resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
         });
         if (outcome.costEstimated) anyEstimated = true;

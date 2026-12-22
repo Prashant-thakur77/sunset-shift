@@ -310,6 +310,12 @@ describe("plain lines", () => {
     expect(text(ev("tirion_permission_resume", { resume: 2, maxResumes: 3 }, at))[0]).toContain(
       "continuing the same session with the crew's build result (2 of 3)",
     );
+    expect(
+      text(ev("tirion_permission_resume", { resume: 1, maxResumes: 3, build: false }, at))[0],
+    ).toContain("the crew does not run it and continues the same session without it (1 of 3)");
+    expect(text(ev("crew_build_started", { goal: "test", command: "unknown" }, at))).toEqual([
+      "acme/shop core: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline",
+    ]);
   });
 
   it("formats every table entry, with and without data", () => {

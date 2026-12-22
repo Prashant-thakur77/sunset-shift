@@ -2,7 +2,7 @@
 
 Files: `packages/tools/src/tirion/worker.ts`, `packages/crew/src/agents/migrator.ts`, `packages/crew/src/agents/characterizer.ts`, `packages/crew/src/agents/build-text.ts`, `packages/crew/src/wiring.ts` if a dependency must be passed, `packages/core/src/plain-log.ts`, `docs/deviations.md` (the row "Tirion's per-run spending cap"), and their tests. Change nothing else. Do not commit.
 
-Seen today on a real module (`runs/2026-12-26`, `sess_e2628fb56962a31b`): the first run of a session with a cap of $1.00 cost $0.38 and ended on a refused permission. The crew resumed the session with `TIRION_SESSION_COST_CAP_USD=0.620186`. Tirion answered `session cost cap would be exceeded: $0.38 of the $0.62 cap spent` and stopped without a request.
+Seen on 22 December 2026 on a real module, in a daytime rehearsal whose folder has the future epoch `runs/2026-12-26` (`sess_e2628fb56962a31b`): the first run of a session with a cap of $1.00 cost $0.38 and ended on a refused permission. The crew resumed the session with `TIRION_SESSION_COST_CAP_USD=0.620186`. Tirion answered `session cost cap would be exceeded: $0.38 of the $0.62 cap spent` and stopped without a request.
 
 ## 1. The cap of a resumed session
 

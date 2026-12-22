@@ -378,6 +378,13 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   tirion_permission_resume: (event) => {
     const resume = num(event.data, "resume") ?? 1;
     const max = num(event.data, "maxResumes") ?? 3;
+    if (event.data?.build === false) {
+      return say(
+        event.agent,
+        event,
+        `a command of Tirion's that is not the build was refused; the crew does not run it and continues the same session without it (${resume} of ${max})`,
+      );
+    }
     return say(
       event.agent,
       event,
@@ -388,7 +395,9 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     say(
       event.agent,
       event,
-      "Tirion may not run the build, so the crew runs it itself in the worktree, offline",
+      event.data?.command === "unknown"
+        ? "Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline"
+        : "Tirion may not run the build, so the crew runs it itself in the worktree, offline",
     ),
   crew_build_done: (event) => {
     const data = event.data;

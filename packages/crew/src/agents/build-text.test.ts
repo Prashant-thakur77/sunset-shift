@@ -5,9 +5,16 @@ import {
   NOTE_OUTPUT_CHARS,
   outputExcerpt,
   permissionResumeNote,
+  refusalEventData,
+  refusedCommandKind,
+  refusedCommandNote,
   runCrewBuild,
+  shellWords,
   testCounts,
 } from "./build-text.js";
+
+/** A value in the shape of a GitHub token, put together at run time so no file holds one. */
+const FAKE_TOKEN = ["gh", "p_", "abcdefghijklmnop", "qrstuvwxyz0123"].join("");
 
 const build = {
   localRepo: "/s/m2",
@@ -109,7 +116,24 @@ describe("the crew's own build", () => {
       emit,
       env: {},
     });
-    expect(permissionResumeNote(timedOut)).toContain("did not finish within 10 minutes");
+    const note = permissionResumeNote(timedOut);
+    expect(note).toContain(
+      "The crew ran the build itself, but it was stopped at the time limit of 10 minutes, so it has no exit code. Here is the end of its output.",
+    );
+    expect(note).not.toContain("Exit code");
+    expect(note).not.toContain("null");
+    expect(note).toContain("[INFO] slow");
+    const killed = await runCrewBuild({
+      build,
+      maven: async () => result({ exitCode: null, outputTail: "[INFO] gone" }),
+      emit,
+      env: {},
+    });
+    const killedNote = permissionResumeNote(killed);
+    expect(killedNote).toContain(
+      "The crew ran the build itself, but it was stopped before it ended, so it has no exit code. Here is the end of its output.",
+    );
+    expect(killedNote).not.toContain("null");
     const noJdk = await runCrewBuild({
       build: { ...build, javaHome: undefined },
       maven: async () => result(),
@@ -119,5 +143,98 @@ describe("the crew's own build", () => {
     expect(noJdk).toMatchObject({ started: false, reason: "no JDK is configured" });
     expect(permissionResumeNote(noJdk)).toContain("could not start: no JDK is configured");
     expect(permissionResumeNote(noJdk)).not.toContain("```");
+  });
+
+  it("names the refused command in crew_build_started, redacted, or says it is unknown", async () => {
+    const events: { kind: string; data?: object }[] = [];
+    const emit = (kind: string, data?: object) => events.push({ kind, ...(data ? { data } : {}) });
+    await runCrewBuild({ build, maven: async () => result(), emit, env: {} });
+    await runCrewBuild({
+      build,
+      maven: async () => result(),
+      emit,
+      env: {},
+      refusedCommand: `mvn -Dt=${FAKE_TOKEN} test`,
+    });
+    const started = events.filter((e) => e.kind === "crew_build_started").map((e) => e.data);
+    expect(started[0]).toMatchObject({ command: "unknown" });
+    expect(JSON.stringify(started[1])).toContain("mvn -Dt=");
+    expect(JSON.stringify(started[1])).not.toContain(FAKE_TOKEN);
+  });
+});
+
+describe("the refused command", () => {
+  const wt = "/w/a b";
+  it.each([
+    "mvn test",
+    "mvn -o -B -Dmaven.repo.local=/w/x test",
+    "mvn test -B -o",
+    "mvn -q clean test -pl core",
+    "/opt/maven/bin/mvn -o test",
+    "JAVA_HOME=/jdk/17 PATH=/jdk/17/bin:/usr/bin mvn -o test",
+    "cd '/w/a b' && mvn -o -B test",
+    'cd "/w/a b" ; JAVA_HOME=/jdk mvn test -o',
+    "cd . && mvn test",
+    "mvn -o '-Dmaven.repo.local=/w/a b/.sunset-m2' test",
+    "mvn -o -Dmaven.repo.local=/w/a\\ b/.sunset-m2 test",
+  ])("is the build: %s", (command) => {
+    expect(refusedCommandKind(command, wt)).toBe("build");
+  });
+
+  it.each([
+    "mvn compile",
+    "mvn test verify",
+    "mvn -o",
+    "./mvnw test",
+    "mvn test | tee out",
+    "mvn test > /tmp/out",
+    "mvn test & sleep 1",
+    "mvn test $(id)",
+    'mvn "-Dx=$(id)" test',
+    "mvn test `id`",
+    "cd /tmp && mvn test",
+    "cd && mvn test",
+    "cd '/w/a b' && ls && mvn test",
+    "ls && mvn test",
+    "mvn test && rm -r x",
+    "echo mvn test",
+    "mvn 'test",
+    "mvn test\\",
+    "; mvn test",
+    '{"path":"a.txt"}',
+  ])("is not the build: %s", (command) => {
+    expect(refusedCommandKind(command, wt)).toBe("other");
+  });
+
+  it("is unknown when Tirion's output did not name it", () => {
+    expect(refusedCommandKind(undefined, wt)).toBe("unknown");
+    expect(refusedCommandKind("  ", wt)).toBe("unknown");
+  });
+
+  it("splits words with quotes and escapes, and refuses what is more than words", () => {
+    expect(shellWords(`cd "a \\"b" && x='1 2' y`)).toEqual([
+      ["cd", 'a "b'],
+      ["x=1 2", "y"],
+    ]);
+    expect(shellWords("''")).toEqual([[""]]);
+    expect(shellWords("a <b")).toBeUndefined();
+    expect(shellWords("")).toBeUndefined();
+  });
+
+  it("goes into the resume event redacted and cut, or as unknown", () => {
+    expect(refusalEventData("unknown", undefined, {})).toEqual({ build: true, command: "unknown" });
+    expect(refusalEventData("other", `cat ${FAKE_TOKEN}`, {})).toEqual({
+      build: false,
+      command: "cat [redacted]",
+    });
+    const long = refusalEventData("other", "x".repeat(900), {});
+    expect(String(long.command)).toHaveLength(503);
+  });
+
+  it("tells the session to go on without a refused command that is not the build", () => {
+    const note = refusedCommandNote();
+    expect(note).toContain("Do not run it again, and do not work around it");
+    expect(note).toContain("Go on with the task without it.");
+    expect(note).not.toContain("Exit code");
   });
 });
