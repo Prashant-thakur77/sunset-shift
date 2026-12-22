@@ -79,6 +79,14 @@ export interface CommandResult {
   timedOut: boolean;
   /** True when an output stream passed `maxOutputBytes` and the child was stopped. */
   overflow?: boolean;
+  /**
+   * True only when the program could not be started at all (`ENOENT`, `EACCES` and the like, from
+   * the child's `error` event before it had a process id). A child that started and was then
+   * killed never has it.
+   */
+  spawnError?: boolean;
+  /** The signal that ended the child, when something other than this runner killed it. */
+  signal?: NodeJS.Signals;
 }
 
 export type CommandRunner = (
@@ -146,7 +154,10 @@ function fail(name: CheckName, message: string, fix: string): CheckResult {
 
 function describeFailure(r: CommandResult): string {
   if (r.timedOut) return "timed out";
-  if (r.exitCode === null) return "could not be started";
+  if (r.spawnError === true) return "could not be started";
+  if (r.overflow === true) return "was stopped past the output limit";
+  if (r.signal !== undefined) return `was killed by ${r.signal}`;
+  if (r.exitCode === null) return "was killed";
   return `exited ${r.exitCode}`;
 }
 
@@ -357,8 +368,17 @@ export function tirionReason(output: string, env: EnvSource): string | undefined
   return redact(last, env).slice(0, TIRION_REASON_MAX);
 }
 
+/**
+ * The Tirion program the crew runs: `TIRION_BIN` when it is set and not empty, else `tirion` from
+ * `PATH`. The pre-flight, the worker's Vortex gate and the crew's wiring all use this one rule.
+ */
+export function tirionProgram(env: EnvSource): string {
+  return env.TIRION_BIN?.trim() || "tirion";
+}
+
 export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResult> {
-  const r = await deps.run("tirion", ["vortex", "status"], { timeoutMs: deps.timeoutMs });
+  const program = tirionProgram(deps.env);
+  const r = await deps.run(program, ["vortex", "status"], { timeoutMs: deps.timeoutMs });
   if (ok(r)) return pass("tirion", "tirion vortex status is ready");
   const output = `${r.stdout}\n${r.stderr}`;
   if (!r.timedOut && VORTEX_NOT_ENABLED.test(output)) {
@@ -366,6 +386,19 @@ export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResul
       name: "tirion",
       status: "warn",
       message: "Vortex is not enabled for the organization; the crew runs without Vortex",
+    };
+  }
+  if (r.spawnError === true) {
+    // The program could not be started: a setting of this machine, which asking again does not change.
+    // A child killed by a signal (the kernel out of memory, say) also has no exit code, but that is a
+    // fault of the moment: it stays `unreachable` below and is asked again.
+    return {
+      ...fail(
+        "tirion",
+        `tirion vortex status could not be started: ${program} was tried (from TIRION_BIN when set, else PATH)`,
+        "set TIRION_BIN to the Tirion program, or put tirion on PATH",
+      ),
+      cause: "misconfigured",
     };
   }
   const reason = tirionReason(output, deps.env);
@@ -794,13 +827,23 @@ export const runCommand: CommandRunner = (file, args, options) =>
     let timedOut = false;
     let overflow = false;
     let settled = false;
-    const finish = (exitCode: number | null) => {
+    const finish = (
+      exitCode: number | null,
+      ended: { spawnError?: true; signal?: NodeJS.Signals } = {},
+    ) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       stdout += outDecoder.end();
       stderr += errDecoder.end();
-      resolvePromise({ exitCode, stdout, stderr, timedOut, ...(overflow ? { overflow } : {}) });
+      resolvePromise({
+        exitCode,
+        stdout,
+        stderr,
+        timedOut,
+        ...(overflow ? { overflow } : {}),
+        ...ended,
+      });
     };
     const limit = options.maxOutputBytes ?? Number.POSITIVE_INFINITY;
     const child = spawn(file, [...args], {
@@ -844,8 +887,12 @@ export const runCommand: CommandRunner = (file, args, options) =>
       stderr += errDecoder.write(chunk);
       if (stderrBytes > limit) overflowed();
     });
-    child.on("error", () => finish(null));
-    child.on("close", (code) => finish(code));
+    // Without a process id the program never started (ENOENT, EACCES, ...); an `error` after the
+    // start (a failed kill, say) is not a failed start.
+    child.on("error", () => finish(null, child.pid === undefined ? { spawnError: true } : {}));
+    child.on("close", (code, signal) =>
+      finish(code, code === null && signal !== null ? { signal } : {}),
+    );
     child.stdin.on("error", () => undefined);
     if (options.until === undefined) child.stdin.end(options.input ?? "");
     else child.stdin.write(options.input ?? "");

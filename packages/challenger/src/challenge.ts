@@ -594,8 +594,8 @@ export async function challenge(
 }
 
 /**
- * Adds the check `package` to a verdict whose frozen oracle passed: `mvn package -DskipTests`,
- * offline, on the new JDK, with the test build's runner and repository. A module with packaging
+ * Adds the check `package` to a verdict whose frozen oracle passed: `mvn verify -DskipTests` (or
+ * `package` when the old code fails at `verify`), offline, on the new JDK, with the test build's runner and repository. A module with packaging
  * `pom` skips it. It counts only when the old code packaged; a failure then refuses the patch.
  */
 async function withPackage(
@@ -633,7 +633,16 @@ async function withPackage(
       ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
       ...(options.env === undefined ? {} : { env: options.env }),
       before,
+      // The old build decides: `verify` when it passed there, else `package` for both builds. A
+      // baseline without a goal was measured with `package`.
+      goal: before.goal ?? "package",
     };
+    if (packageOptions.goal === "package")
+      emit("package_fell_back", {
+        check: PACKAGE_CHECK,
+        goal: "package",
+        ...(before.verifyEvidence === undefined ? {} : { verifyEvidence: before.verifyEvidence }),
+      });
     now = await runPackage(worktree, packageOptions);
     // A patch may raise a plugin version nothing downloaded yet: once more online, in the sandbox,
     // and that result counts.

@@ -13,6 +13,7 @@ import {
   type Manifest,
   type MavenRunner,
   type MigrationSnapshot,
+  measurePackageBaseline,
   type PackageBaseline,
   type PackageOptions,
   type PackageOutcome,
@@ -279,12 +280,17 @@ function readPackageCache(file: string, baseCommit: string): PackageBaseline | u
   const status = value?.baseline?.status;
   if (value?.baseCommit !== baseCommit) return undefined;
   if (status !== "passed" && status !== "failed" && status !== "not_run") return undefined;
+  // A baseline without a goal was measured with `package`, before the check ran `verify`.
+  const goal = (value?.baseline as { goal?: unknown } | undefined)?.goal;
+  if (goal !== "verify" && goal !== "package") return undefined;
   return value?.baseline as PackageBaseline;
 }
 
 /**
- * The old JDK's `mvn package -DskipTests` of the base commit, measured once per module and base
- * commit and kept in its own file beside the manifest (the manifest and its hash stay as they are),
+ * The old JDK's `mvn verify -DskipTests` of the base commit (or `package` when it fails at
+ * `verify`, see `measurePackageBaseline`), measured once per module and base commit. A stored
+ * baseline without a goal was measured with `package` and is measured again. Measured once per
+ * module and base commit and kept in its own file beside the manifest (the manifest and its hash stay as they are),
  * like the `test-migration` snapshot. git writes the commit's files into a fresh folder below
  * SUNSET_HOME, which is built online and removed. A result the machine caused (`cause:
  * "environment"`) is not kept, so a later night measures it again. Safe to repeat after a crash.
@@ -317,14 +323,26 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
         ".",
       ],
     });
-    baseline = await (options.runPackage ?? runPackage)(dir, {
-      // The Challenger's local repository (`runMaven`'s default), as for the head commit. Online,
-      // as the other builds of the old code, so it fills that repository with what `package`
-      // needs; still in `runMaven`'s file sandbox.
-      javaHome: options.oldJavaHome,
-      online: true,
-      env: options.env,
-      ...(options.runner === undefined ? {} : { runner: options.runner }),
+    const build = options.runPackage ?? runPackage;
+    // `verify` first; when the old code fails there, `package` decides and both builds use it.
+    baseline = await measurePackageBaseline(async (goal) => {
+      const outcome = await build(dir, {
+        // The Challenger's local repository (`runMaven`'s default), as for the head commit.
+        // Online, as the other builds of the old code, so it fills that repository with what
+        // the phase needs; still in `runMaven`'s file sandbox.
+        javaHome: options.oldJavaHome,
+        online: true,
+        env: options.env,
+        goal,
+        ...(options.runner === undefined ? {} : { runner: options.runner }),
+      });
+      if (goal === "package")
+        options.emit("package_before_fell_back", {
+          module: options.module,
+          goal,
+          status: outcome.status,
+        });
+      return outcome;
     });
   } catch (error) {
     options.emit("package_before_failed", {
@@ -347,6 +365,7 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
     module: options.module,
     baseCommit: options.baseCommit,
     status: baseline.status,
+    goal: baseline.goal ?? "package",
   });
   return baseline;
 }

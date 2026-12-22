@@ -1,5 +1,6 @@
 export * from "./approvals.js";
 export * from "./budget.js";
+export * from "./build-log.js";
 export * from "./compare.js";
 export * from "./config.js";
 export * from "./durable.js";

@@ -3,7 +3,7 @@
  * which commit the last analysis saw; a result for any other commit is not a result. `NONE`, an
  * error, an unknown pull request or a missing analysis is never a pass. `fetch` is injected.
  */
-import { redact } from "@sunset-shift/core";
+import { buildLogFindings, redact } from "@sunset-shift/core";
 import type { FetchLike } from "../../sonar/api.js";
 import { parseIssuePage, type SonarIssue } from "../../sonar/types.js";
 import type { CheckRun } from "../client.js";
@@ -43,15 +43,13 @@ export interface ScanJobSource {
 export const SCAN_LOG_MAX_LINES = 20;
 export const SCAN_LOG_MAX_CHARS = 300;
 
-/** The first error lines (`[ERROR]` or `##[error]`) of a job log, cut and redacted. */
+/**
+ * The findings of a job log, cut and redacted: the lines that name a violation (PMD, CPD,
+ * Checkstyle, SpotBugs, the enforcer, compiler errors) first, then the other error lines (`[ERROR]`
+ * or `##[error]`), without Maven's help text or GitHub's timestamps. See {@link buildLogFindings}.
+ */
 export function scanLogFindings(log: string): string[] {
-  const out: string[] = [];
-  for (const raw of log.split("\n")) {
-    if (out.length >= SCAN_LOG_MAX_LINES) break;
-    if (!raw.includes("[ERROR]") && !raw.includes("##[error]")) continue;
-    out.push(redact(raw.trim()).slice(0, SCAN_LOG_MAX_CHARS));
-  }
-  return out;
+  return buildLogFindings(log, { maxLines: SCAN_LOG_MAX_LINES, maxChars: SCAN_LOG_MAX_CHARS });
 }
 
 /**
