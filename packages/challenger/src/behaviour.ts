@@ -357,6 +357,24 @@ export async function challengeBehaviour(
   const checks: Check[] = [];
   const refusals: Refusal[] = [];
   let changed = new Set<string>();
+  // The old build kept for the manifest, checked against its hash once; golden confirms its
+  // differences on it and fuzz runs against it.
+  let oldBuild: Promise<{ side: JvmSide } | { detail: string }> | undefined;
+  const keptOld = (): Promise<{ side: JvmSide } | { detail: string }> => {
+    oldBuild ??= (async () => {
+      const kept = baseline.oldClasses;
+      if (baseline.golden === undefined || kept === undefined)
+        return {
+          detail: `no old build to fuzz against: ${baseline.goldenNotRun ?? "not recorded"}`,
+        };
+      if (treeHash(await fileHashes(kept.path)) !== kept.sha256)
+        return {
+          detail: `the old build's classes at ${kept.path} do not match their hash in the manifest`,
+        };
+      return { side: sideOf(options.oldJavaHome, kept.path, baseline.oldClasspath) };
+    })();
+    return oldBuild;
+  };
   const step = async (name: string, body: () => Promise<{ check: Check; refusals: Refusal[] }>) => {
     emit("check_started", { check: name });
     try {
@@ -385,7 +403,12 @@ export async function challengeBehaviour(
         },
         refusals: [],
       };
-    const r = await compareGolden(harness, now, baseline.golden);
+    const old = await keptOld();
+    if ("detail" in old) emit("golden_confirm_unavailable", { reason: old.detail });
+    const r = await compareGolden(harness, now, baseline.golden, {
+      emit,
+      ...("side" in old ? { old: old.side } : {}),
+    });
     changed = r.changed;
     return r;
   });
@@ -399,29 +422,21 @@ export async function challengeBehaviour(
   });
   await step("fuzz", async () => {
     const golden = baseline.golden;
-    const kept = baseline.oldClasses;
-    if (golden === undefined || kept === undefined)
+    const old = await keptOld();
+    if (golden === undefined || "detail" in old)
       return {
         check: {
           name: "fuzz",
           status: "not_run",
-          detail: `no old build to fuzz against: ${baseline.goldenNotRun ?? "not recorded"}`,
-        },
-        refusals: [],
-      };
-    if (treeHash(await fileHashes(kept.path)) !== kept.sha256)
-      return {
-        check: {
-          name: "fuzz",
-          status: "not_run",
-          detail: `the old build's classes at ${kept.path} do not match their hash in the manifest`,
+          detail: "detail" in old ? old.detail : "no golden outputs",
         },
         refusals: [],
       };
     const after = await fileHashes(join(worktree, "src", "main", "java"));
     return fuzz(harness, {
-      old: sideOf(options.oldJavaHome, kept.path, baseline.oldClasspath),
+      old: old.side,
       now,
+      emit,
       baseline: golden,
       changedClasses: changedClasses(baseline.sources, after),
       alreadyChanged: changed,
