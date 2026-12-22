@@ -1,10 +1,19 @@
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createSqliteSideEffectLedger } from "@future-agi/omega-core/harness-os-society-scheduler";
 import { type CrewContext, durablePaths, EffectClaims } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import { FakeGithub, KilledError } from "../test-support/github-fake.js";
-import { GithubClient, GithubError, githubToken, parsePullRequest } from "./client.js";
+import {
+  GithubClient,
+  GithubError,
+  githubErrorDetail,
+  githubToken,
+  PR_MARKER_PREFIX,
+  parsePullRequest,
+  pullRequestMarkers,
+} from "./client.js";
 import { appendReceipt, receiptsFile, verifyReceipts } from "./receipts.js";
 import {
   collectTemplates,
@@ -136,6 +145,178 @@ describe("FakeGithub pull requests", () => {
   });
 });
 
+describe("GithubClient.openPullRequest on a branch with an open pull request", () => {
+  const OLD = "sunset-shift:pr:old";
+  const NEW = "sunset-shift:pr:new";
+  const spec = { key: "pr2", branch: "mig", base: "main", title: "T2", body: "B2", marker: NEW };
+  const seeded = (
+    pr: Partial<{ body: string; state: "open" | "closed"; merged: boolean; base: string }> = {},
+  ): FakeGithub => {
+    const fake = new FakeGithub();
+    fake.branches.mig = "c9";
+    fake.pulls.push({
+      number: 7,
+      head: { ref: "mig", sha: "c9" },
+      base: { ref: pr.base ?? "main" },
+      body: pr.body ?? `B1\n\n<!-- ${OLD} -->`,
+      state: pr.state ?? "open",
+      merged: pr.merged ?? false,
+    });
+    fake.next = 8;
+    return fake;
+  };
+  const events = (ctx: CrewContext): string[] => {
+    const file = join(ctx.runDir, "events.jsonl");
+    return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n") : [];
+  };
+
+  it("updates the crew's open pull request with one PATCH and keeps both markers", async () => {
+    const fake = seeded();
+    const ctx = context();
+    const pr = await client(fake).openPullRequest(ctx, spec);
+    expect(pr).toEqual({ number: 7, headSha: "c9" });
+    expect(fake.writes).toEqual(["mark_pull_request"]);
+    expect(fake.pulls).toHaveLength(1);
+    expect(fake.pulls[0]?.body).toBe(`B2\n\n<!-- ${OLD} -->\n<!-- ${NEW} -->`);
+    expect(events(ctx).some((line) => line.includes('"kind":"pull_request_updated"'))).toBe(true);
+    // Run again, another night: found by its marker, nothing written.
+    expect(await client(fake).openPullRequest(context(), spec)).toEqual(pr);
+    expect(fake.writes).toEqual(["mark_pull_request"]);
+  });
+
+  it("after a crash behind the PATCH, neither patches again nor posts", async () => {
+    const fake = seeded();
+    const ctx = context();
+    fake.killAfter = (op) => op === "mark_pull_request";
+    await expect(client(fake).openPullRequest(ctx, spec)).rejects.toThrow(KilledError);
+    fake.killAfter = () => false;
+    const pr = await client(fake).openPullRequest(ctx, spec);
+    expect(pr.number).toBe(7);
+    expect(fake.writes).toEqual(["mark_pull_request"]);
+    expect(fake.pulls).toHaveLength(1);
+  });
+
+  it("refuses a person's open pull request on the branch and writes nothing", async () => {
+    const fake = seeded({ body: "opened by hand" });
+    const ctx = context();
+    await expect(client(fake).openPullRequest(ctx, spec)).rejects.toThrow(
+      "pull request #7 is open from mig: a person's pull request already uses this branch",
+    );
+    expect(fake.writes).toEqual([]);
+    expect(fake.pulls[0]?.body).toBe("opened by hand");
+    expect(events(ctx).some((line) => line.includes('"kind":"pull_request_taken"'))).toBe(true);
+  });
+
+  it("posts a new pull request when the branch's one is closed or merged", async () => {
+    for (const old of [{ state: "closed" as const }, { state: "closed" as const, merged: true }]) {
+      const fake = seeded(old);
+      const pr = await client(fake).openPullRequest(context(), spec);
+      expect(pr.number).toBe(8);
+      expect(fake.writes).toEqual(["open_pull_request"]);
+    }
+  });
+
+  it("posts a new pull request when the open one has another base", async () => {
+    const fake = seeded({ base: "develop" });
+    const pr = await client(fake).openPullRequest(context(), spec);
+    expect(pr.number).toBe(8);
+    expect(fake.writes).toEqual(["open_pull_request"]);
+    expect(fake.pulls[0]?.body).toContain(OLD);
+  });
+
+  it("reads the markers of a body once each, skipping unfinished ones", () => {
+    expect(
+      pullRequestMarkers(
+        `x <!-- ${OLD} --> <!-- other --> <!-- ${OLD} --> <!-- ${PR_MARKER_PREFIX}a\nb --> <!-- ${NEW}`,
+      ),
+    ).toEqual([`<!-- ${OLD} -->`]);
+  });
+});
+
+describe("GithubClient.jobLog and check runs", () => {
+  const make = (answer: { ok: boolean; status: number; text?: string }) => {
+    const urls: string[] = [];
+    const c = new GithubClient({
+      repo: "fork/repo",
+      token: "secret-token",
+      fetch: async (url) => {
+        urls.push(url);
+        return {
+          ok: answer.ok,
+          status: answer.status,
+          json: async () => ({
+            check_runs: [
+              { id: 9, html_url: "https://h/job/9", name: "scan", head_sha: "abc" },
+              { name: "bare" },
+            ],
+          }),
+          ...(answer.text === undefined ? {} : { text: async () => answer.text ?? "" }),
+        };
+      },
+    });
+    return { c, urls };
+  };
+
+  it("reads a job's log as text and the id and URL of check runs", async () => {
+    const { c, urls } = make({ ok: true, status: 200, text: "[ERROR] x" });
+    expect(await c.jobLog(9)).toBe("[ERROR] x");
+    expect(urls[0]).toBe("https://api.github.com/repos/fork/repo/actions/jobs/9/logs");
+    const runs = await c.checkRuns("abc");
+    expect(runs.map((r) => [r.id, r.url])).toEqual([
+      [9, "https://h/job/9"],
+      [0, ""],
+    ]);
+  });
+
+  it("throws for a log it cannot read", async () => {
+    await expect(make({ ok: false, status: 410 }).c.jobLog(9)).rejects.toThrow("HTTP 410");
+    await expect(make({ ok: true, status: 200 }).c.jobLog(9)).rejects.toThrow("no text body");
+  });
+});
+
+describe("GithubClient.request errors", () => {
+  const answering = (status: number, json: () => Promise<unknown>): GithubClient =>
+    new GithubClient({
+      repo: "fork/repo",
+      token: "secret-token-value",
+      fetch: async () => ({ ok: false, status, json }),
+    });
+
+  it("adds GitHub's message and first error, redacted, on one line", async () => {
+    const leaked = `ghp_${"a".repeat(30)}`;
+    const c = answering(422, async () => ({
+      message: "Validation Failed",
+      errors: [
+        { message: `A pull request already exists for fork:mig.\n${leaked} secret-token-value` },
+        { message: "second" },
+      ],
+    }));
+    const error = await c.request("POST", "/repos/fork/repo/pulls", {}).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GithubError);
+    expect((error as GithubError).status).toBe(422);
+    const text = (error as GithubError).message;
+    expect(text).toBe(
+      "GitHub POST /repos/fork/repo/pulls answered HTTP 422: Validation Failed: A pull request already exists for fork:mig. [redacted] [redacted:GITHUB_TOKEN]",
+    );
+    expect(text).not.toContain(leaked);
+    expect(text).not.toContain("second");
+  });
+
+  it("keeps the detail to 200 characters and adds nothing for a body that is no JSON", async () => {
+    const long = answering(422, async () => ({ message: "x".repeat(500) }));
+    const error = (await long.request("GET", "/x").catch((e: unknown) => e)) as Error;
+    expect(error.message.length).toBe("GitHub GET /x answered HTTP 422: ".length + 200);
+    const broken = answering(502, async () => {
+      throw new SyntaxError("Unexpected token <");
+    });
+    await expect(broken.request("GET", "/x?a=1")).rejects.toThrow(
+      /^GitHub GET \/x answered HTTP 502$/,
+    );
+    expect(githubErrorDetail({ errors: [{ code: "invalid" }] }, "t")).toBe("");
+    expect(githubErrorDetail("plain", "t")).toBe("");
+  });
+});
+
 describe("GithubClient.pushPatch", () => {
   const text = (s: string) => new TextEncoder().encode(s);
   const seed = (): FakeGithub => {
@@ -205,6 +386,24 @@ describe("GithubClient.pushPatch", () => {
     const before = fake.writes.length;
     expect(await client(fake).pushPatch(context(), spec)).toEqual({ sha });
     expect(fake.writes).toHaveLength(before);
+  });
+
+  it("bases a new push on a moved base: the base is a second parent, the tree the new base's", async () => {
+    const fake = seed();
+    const first = await client(fake).pushPatch(context(), spec);
+    // A person merged a test pull request: main moved from c0 to c1, which adds a test file.
+    fake.trees.t1 = { ...fake.trees.t0, "FooTest.java": "test" };
+    fake.commits.c1 = { tree: "t1", parents: ["c0"], message: "merge tests" };
+    fake.branches.main = "c1";
+    const moved = { ...spec, key: "push-c1", baseSha: "c1", marker: "sunset-shift:patch:def" };
+    const { sha } = await client(fake).pushPatch(context(), moved);
+    expect(fake.branches["sunset/core"]).toBe(sha);
+    expect(fake.commits[sha]?.parents).toEqual([first.sha, "c1"]);
+    expect(fake.trees[fake.commits[sha]?.tree ?? ""]).toMatchObject({ "FooTest.java": "test" });
+    // Pushed again on the same base: one parent, the branch already holds c1.
+    const again = { ...moved, key: "push-c1-2", marker: "sunset-shift:patch:ghi" };
+    const next = await client(fake).pushPatch(context(), again);
+    expect(fake.commits[next.sha]?.parents).toEqual([sha]);
   });
 
   it("refuses a binary file, a symlink and an empty patch before any write", async () => {

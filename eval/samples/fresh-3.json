@@ -1,0 +1,150 @@
+{
+  "dataset": "AmazonScience/migration-bench-java-selected",
+  "excluded_by_licence": 0,
+  "excluded_in_fleet": 109,
+  "revision": "9ef0d9cefc1382fa5d639452a155b6137f55bbff",
+  "rows": [
+    {
+      "base_commit": "863e30bcdf1bb6144f875765685be255f9ad2d84",
+      "license": "Apache-2.0",
+      "num_loc": 2667,
+      "num_test_cases": 8,
+      "repo": "christophd/simulator-google-sheets"
+    },
+    {
+      "base_commit": "889b6354b156dc8661a457a88622b005c40790ff",
+      "license": "Apache-2.0",
+      "num_loc": 982,
+      "num_test_cases": 6,
+      "repo": "rht-labs/sonar-auth-openshift"
+    },
+    {
+      "base_commit": "3a291a9057aed0bbf037d59b9296020d23ae7754",
+      "license": "MIT",
+      "num_loc": 4340,
+      "num_test_cases": 6,
+      "repo": "pdtyreus/conversation-kit"
+    },
+    {
+      "base_commit": "5a010d8f375b59944ebc32325affb7bd1c07fc98",
+      "license": "Apache-2.0",
+      "num_loc": 17769,
+      "num_test_cases": 2,
+      "repo": "aehrc/snorocket"
+    },
+    {
+      "base_commit": "c00f158beb5eba245fbb5c4c18a2284d0ed1eccf",
+      "license": "Apache-2.0",
+      "num_loc": 5448,
+      "num_test_cases": 1,
+      "repo": "holon-platform/holon-examples"
+    },
+    {
+      "base_commit": "d4971485ac8d5aa0bcf9449c887b3756365ebd8a",
+      "license": "Apache-2.0",
+      "num_loc": 10173,
+      "num_test_cases": 83,
+      "repo": "ronenhamias/scalecube-services"
+    },
+    {
+      "base_commit": "87cb0aa946896f5ff2ca6907f2b0dd0d46cb3bcd",
+      "license": "Apache-2.0",
+      "num_loc": 6436,
+      "num_test_cases": 169,
+      "repo": "ljessendk/easybinder"
+    },
+    {
+      "base_commit": "0b224e88f8f1eaec6fe09502af61ec71960b35c7",
+      "license": "Apache-2.0",
+      "num_loc": 2692,
+      "num_test_cases": 1,
+      "repo": "snowtraces/poetry-web"
+    },
+    {
+      "base_commit": "875021a02ee430e33334868ef67c08c2b680d84d",
+      "license": "MIT",
+      "num_loc": 141763,
+      "num_test_cases": 74,
+      "repo": "rcsb/ciftools-java"
+    },
+    {
+      "base_commit": "3e78b8884b9710eb9ba50603557fda6b6da1b555",
+      "license": "MIT",
+      "num_loc": 12959,
+      "num_test_cases": 238,
+      "repo": "MTUHIDE/CoCoTemp"
+    },
+    {
+      "base_commit": "abe4244b9485936b1c2969c1a0e32a5b63040d7f",
+      "license": "Apache-2.0",
+      "num_loc": 8048,
+      "num_test_cases": 1,
+      "repo": "rvillars/edoras-one-initializr"
+    },
+    {
+      "base_commit": "a82844cf352d8c1f22a31338306cab373ad45d43",
+      "license": "MIT",
+      "num_loc": 8590,
+      "num_test_cases": 8,
+      "repo": "BillKiller/JavaFX-Plus"
+    },
+    {
+      "base_commit": "6b258fca68ea0b84eeb4d05bcb2cda20e210909d",
+      "license": "Apache-2.0",
+      "num_loc": 2586,
+      "num_test_cases": -2,
+      "repo": "leanstacks/spring-security-fundamentals"
+    },
+    {
+      "base_commit": "6fd834a9311db3c94e181216266712983e479743",
+      "license": "Apache-2.0",
+      "num_loc": 2712,
+      "num_test_cases": 24,
+      "repo": "codelibs/elasticsearch-langfield"
+    },
+    {
+      "base_commit": "3fc04e99033ca09dc71737a9e248453e02ddbfc4",
+      "license": "Apache-2.0",
+      "num_loc": 8471,
+      "num_test_cases": 7,
+      "repo": "phax/ph-xpath2"
+    },
+    {
+      "base_commit": "05d875a26e46455698556f8b44eedab9a0a686a5",
+      "license": "Apache-2.0",
+      "num_loc": 9127,
+      "num_test_cases": 9,
+      "repo": "cerner/common-kafka"
+    },
+    {
+      "base_commit": "f586fe744f6f010be4e5c9311577491093e32485",
+      "license": "MIT",
+      "num_loc": 3433,
+      "num_test_cases": 32,
+      "repo": "artipie/npm-proxy-adapter"
+    },
+    {
+      "base_commit": "f12efec5180243580bbeda55443d50cc43b0f4ed",
+      "license": "MIT",
+      "num_loc": 25303,
+      "num_test_cases": 1,
+      "repo": "yangjm/winlet"
+    },
+    {
+      "base_commit": "f08a0a13c1dea1ceb35f462ccaaf51e738f64ef8",
+      "license": "MIT",
+      "num_loc": 10735,
+      "num_test_cases": 39,
+      "repo": "pchudzik/springmock"
+    },
+    {
+      "base_commit": "c362912889ab9d160db860db5e368881e93f5726",
+      "license": "Apache-2.0",
+      "num_loc": 42324,
+      "num_test_cases": 1,
+      "repo": "phax/ph-css"
+    }
+  ],
+  "seed": 3,
+  "size": 20
+}

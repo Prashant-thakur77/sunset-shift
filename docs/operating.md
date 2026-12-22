@@ -16,6 +16,16 @@ stop it, what to look at in the morning and what to do when something goes wrong
    When both set one, the lower wins. With no cap at all the crew refuses to start.
 3. Run `scripts/preflight.sh`. It checks the tools, keys and caps and names anything missing. Fix
    everything it reports before the first night.
+4. Check that the harness's network cut, and the kill at the time limit inside it, work the way a
+   night runs them: under a systemd user unit, with bwrap required. From the workspace directory:
+
+   ```sh
+   systemd-run --user --wait --pipe --collect --same-dir --setenv=REQUIRE_BWRAP=1 pnpm exec vitest run packages/challenger/src/network-cut.test.ts
+   ```
+
+   `--same-dir` runs the unit in the current directory, so a space in the workspace path needs no
+   quoting. `pnpm` must be on the user manager's `PATH`, as it must be for the night's unit. With
+   `REQUIRE_BWRAP=1` the test fails, instead of skipping, when bwrap cannot be used.
 
 The night window, the module limits and the autonomy rule are in `config/nightly.json`. By default
 the window is 22:00 to 05:00 UTC, with 3 attempts per module and one module at a time. A night plans
@@ -23,7 +33,21 @@ at most `maxModulesPerNight` modules (600 in `config/nightly.json`), and it also
 end or at its budget cap, whichever comes first; modules not reached carry over to the next night. The first merge into each repository waits for a person. The crew opens the pull request and runs
 every check first; the person then gets a link to the pull request with its SonarQube and Gitar
 results. If the pull request's head moves after the approval, that approval does not cover it and a
-new one is asked for.
+new one is asked for. While the window is open the night looks at a waiting approval every 30
+seconds, and once the person approves or refuses, the module is merged or refused in the same night;
+modules that depend on it wait meanwhile instead of being parked. A night with nothing left but
+waiting approvals stays open until the window ends (a `--compressed` run ends at once with `no_work`
+unless given `--wait-approvals`), and an approval decided after the window is taken up by the next
+night, as before.
+
+A module whose new characterization tests wait in a test pull request is handled the same way. While
+the window is open the night looks at that pull request every 60 seconds (at most 10 looks per
+round, since each one asks GitHub). Once a person merges it, the module goes on in the same night
+from the characterizer; once it is closed, the module stays parked. Modules that depend on it wait
+meanwhile, and the same `--wait-approvals` rule applies to a compressed run.
+
+When Tirion's sandbox refuses a permission, the test writer resumes the same session up to twice,
+as the Migrator does, before it gives up on the module for the night.
 
 `paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
 the night window toward the soft stop. A new module starts only while spent plus reserved is below
@@ -93,10 +117,37 @@ supervisor does not retry it.
   its state and reason, what was in progress at the last heartbeat, `budget spent: $X`, and the
   modules carried over to the next night. It reads stored files only and starts nothing.
 - `pnpm dashboard` opens Night Control on http://127.0.0.1:4180, the same night as a live board.
+  See "Reading Night Control" below.
 - `runs/<epoch>/night-shift.log` has one plain line per step, `HH:MM agent message`.
   `runs/<epoch>/events.jsonl` has every event in full.
 - An approval request arrives in the chat channel with the evidence. Only someone on the approver
   list can approve.
+
+## Reading Night Control
+
+Night Control is one screen, dark by default (the small button switches to light).
+
+- **Header:** the night (a list of the stored nights; choosing one sets `?epoch=`), one sentence on
+  the shift (`On shift since 22:01 UTC, 1 h 20 min so far.`, `Off shift: worked 22:01 to 04:46 UTC,
+  6 h 44 min.`, or `Reading the repositories since 18:00 UTC. The shift opens at 22:00.`), the spend
+  against the night's own cap (from `controller.night_ended` or the last `budget_checked`; the
+  configured cap only when the events have none), the part of it that is an estimate, and the
+  repeated side effects. The shift's end is the night's end event; later events do not move it.
+- **Counts:** Merged, Refused, Waiting for you (parked with a pending approval), Parked, Skipped,
+  Running and Not started. Each is a toggle that filters the board.
+- **Board:** one line per repository, a track with one lamp per module in dependency order. Each
+  state has its own colour and shape; a running lamp glows amber. The text on the right is the
+  running step or the cause of the worst state. Repositories where nothing started are one collapsed
+  row. Choose a lamp (click, Enter or the arrow keys) to open its details; Escape closes them. The
+  chosen module is kept in the address as `&module=<repo>/<module>`, so a link can point at it.
+- **Needs you:** the pending approvals with Approve and Reject. The token field shows only when
+  something waits; the token stays in the page's memory.
+- **Live log:** the lines of `night-shift.log`; "Show every event" shows the raw kinds. When you
+  scroll up the log stops following; "Back to live" follows again.
+- **Durability** in one line and the **burn-down** with the start, midnight and the end in UTC.
+
+No local path leaves the server: reasons, evidence and log lines show `<local path>` in its place,
+the same rule as the morning report.
 
 ## Reaching Night Control from a phone
 

@@ -381,6 +381,29 @@ describe("gatekeep", () => {
     expect(w.refusals[0]).toEqual([{ reason: "sonar_gate_failed", evidence: "new_bugs 1" }]);
   });
 
+  it("sends the error lines of a failed scan job back to the Migrator", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        sonar: async () => ({
+          status: "failed",
+          reason: "scan_failed",
+          detail: "scan job scan ended failure",
+          findings: ["[ERROR] Unsupported class file major version 61"],
+        }),
+      }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(report.checks.find((c) => c.name === "sonar")?.detail).toBe(
+      "scan_failed: scan job scan ended failure",
+    );
+    expect(w.refusals[0]).toEqual([
+      { reason: "sonar_gate_failed", evidence: "[ERROR] Unsupported class file major version 61" },
+    ]);
+    expect(w.calls.challenge).toEqual([]);
+  });
+
   it("stops the merge after a push and runs the checks again on the new head", async () => {
     const w = world();
     let pushed = false;
@@ -788,6 +811,29 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     });
   });
 
+  it("pushes the same patch again on a moved base, based on the new commit", async () => {
+    const { w, tree, deps } = pushWorld();
+    await gatekeep(deps, patched);
+    const first = w.fake.branches["sunset/core"] ?? "";
+    // A person merged a test pull request: main moved from c0 to c1, and the module ran again there.
+    w.fake.trees.t1 = { ...w.fake.trees.t0, "FooTest.java": "test" };
+    w.fake.commits.c1 = { tree: "t1", parents: ["c0"], message: "merge tests" };
+    w.fake.branches.main = "c1";
+    const moved = w.build({
+      worktree: { ...tree, baseCommit: "c1" },
+      sonar: async () => stopAfterPr,
+      gitar: async () => stopAfterPr,
+    });
+    await gatekeep(moved, patched);
+    const head = w.fake.branches["sunset/core"] ?? "";
+    expect(head).not.toBe(first);
+    expect(w.fake.commits[head]?.parents).toEqual([first, "c1"]);
+    expect(w.fake.trees[w.fake.commits[head]?.tree ?? ""]).toMatchObject({
+      "FooTest.java": "test",
+      "a.txt": "new",
+    });
+  });
+
   it("after a restart between the push and the pull request, opens one pull request on one commit", async () => {
     const { w, deps } = pushWorld();
     w.setKill((op) => op === "update_ref");
@@ -875,6 +921,15 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     );
     const files = await readWorktreePatch(tree.git, tree.dir, "c0");
     expect(files.map((f) => f.path)).toEqual(["src/target.txt", "target"]);
+  });
+
+  it("keeps a source file in a target package and leaves a nested module's target/ out", async () => {
+    const source = "core/src/main/java/com/acme/target/Foo.java";
+    const tree = worktree("", `${source}\0core/target/classes/A.class\0`, {
+      [source]: "package com.acme.target;\n",
+    });
+    const files = await readWorktreePatch(tree.git, tree.dir, "c0");
+    expect(files.map((f) => f.path)).toEqual([source]);
   });
 
   it("reads deletions, untracked files and symlinks from the worktree", async () => {

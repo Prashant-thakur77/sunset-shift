@@ -9,6 +9,7 @@ import {
   parseBudget,
   parseNightly,
   parseRoster,
+  sessionCapUsd,
 } from "./config.js";
 import { sunsetPath } from "./paths.js";
 
@@ -84,6 +85,17 @@ describe("loadConfig", () => {
     const repoConfig = join(import.meta.dirname, "..", "..", "..", "config");
     const config = await loadConfig(repoConfig, { NIGHT_BUDGET_USD: "30", REPO_BUDGET_USD: "6" });
     expect(config.budget).toEqual({ nightUsd: 30, repoUsd: 6 });
+  });
+
+  it("ships 5 attempts and 2 parallel modules, and a session still gets $0.80 of an $8 cap", async () => {
+    const repoConfig = join(import.meta.dirname, "..", "..", "..", "config");
+    const config = await loadConfig(repoConfig, { NIGHT_BUDGET_USD: "30", REPO_BUDGET_USD: "8" });
+    expect(config.nightly.maxAttemptsPerModule).toBe(5);
+    expect(config.nightly.parallelModules).toBe(2);
+    const cap = sessionCapUsd(config.budget.repoUsd, config.nightly.maxAttemptsPerModule);
+    expect(cap).toBeCloseTo(0.8, 10);
+    expect(cap).toBeGreaterThanOrEqual(0.8 - 1e-9);
+    expect(sessionCapUsd(8, 0)).toBe(4);
   });
 
   it("names the file and field for an invalid value", async () => {
@@ -264,5 +276,15 @@ describe("autonomy settings", () => {
       configError(() => parseNightly(JSON.stringify({ ...nightly, firstMergeNeedsApproval: "no" })))
         .field,
     ).toBe("firstMergeNeedsApproval");
+  });
+
+  it("reads maxFaultsInRow and refuses one that is not a positive integer", () => {
+    expect(parseNightly(JSON.stringify({ ...nightly, maxFaultsInRow: 3 })).maxFaultsInRow).toBe(3);
+    expect(parseNightly(JSON.stringify(nightly)).maxFaultsInRow).toBeUndefined();
+    for (const bad of [0, 1.5, "3"]) {
+      expect(
+        configError(() => parseNightly(JSON.stringify({ ...nightly, maxFaultsInRow: bad }))).field,
+      ).toBe("maxFaultsInRow");
+    }
   });
 });

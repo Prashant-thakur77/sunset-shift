@@ -28,6 +28,7 @@ import {
   clockTime,
   compareCodeUnits,
   countEffects,
+  DEFAULT_MAX_FAULTS_IN_ROW,
   type Durable,
   DurableRunController,
   type DurableRunRecord,
@@ -45,6 +46,7 @@ import {
   ProviderRegistry,
   type RosterConfig,
   readEvents,
+  redact,
   releaseEpochLease,
   SOFT_STOP_RATIO,
   sunsetHome,
@@ -64,6 +66,7 @@ import {
   saveCarryOver,
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
+import { faultCause } from "./fault-cause.js";
 import {
   type EffectiveOverrides,
   overrideEvents,
@@ -71,6 +74,7 @@ import {
   resolveOverrides,
 } from "./overrides.js";
 import {
+  approvalKey,
   type ModuleEnd,
   type ModuleInput,
   type ModuleOutcome,
@@ -124,7 +128,13 @@ export const DEFAULT_RECOVER_STALE_MS = 120_000;
 /** After an abort, how long running modules get to reach a checkpoint before the night moves on. */
 export const DEFAULT_GRACE_MS = 5 * 60_000;
 
-export type NightEndReason = "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error";
+export type NightEndReason =
+  "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error" | "fault";
+
+/** Exit code of a process that stopped for a machine fault; `scripts/supervise.sh` starts it again. */
+export const EXIT_FAULT_RESTART = 75;
+/** Fault stops with one first line in one epoch after which the night ends with `fault`. */
+export const MAX_FAULT_STOPS = 3;
 
 export interface NightOptions {
   /** `YYYY-MM-DD`, the date of the night. */
@@ -139,6 +149,12 @@ export interface NightOptions {
   repos?: readonly string[];
   /** Skip waiting for the start time. Nothing else changes. */
   compressed?: boolean;
+  /**
+   * A compressed night with nothing left but approvals a person has not decided stays open for them
+   * until the window ends (`--wait-approvals`). Off by default: such a night ends with `no_work`. A
+   * night that is not compressed always waits for them while its window is open.
+   */
+  waitApprovals?: boolean;
   env?: EnvSource;
 }
 
@@ -150,8 +166,12 @@ export interface NightDeps {
   approvals: DispatcherDeps["approvals"];
   /** The pipeline's agents and contexts; it gets the open durable stores. */
   pipeline: (durable: Durable) => NightPipelineDeps;
-  /** The worktree, branch and pack of a planned module. */
-  moduleInput: (module: PlannedModule) => ModuleInput | Promise<ModuleInput>;
+  /**
+   * The worktree, branch and pack of a planned module. `start.fromStart` says the module starts again
+   * from its first step in this epoch, so its worktree follows the branch's newest commit even after a
+   * run of this epoch made it at an older one.
+   */
+  moduleInput: (module: PlannedModule, start?: ModuleStart) => ModuleInput | Promise<ModuleInput>;
   /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
   clerk: (epoch: string) => Promise<unknown>;
   /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
@@ -169,6 +189,27 @@ export interface NightDeps {
   pollMs?: number;
   recoverStaleAfterMs?: number;
   graceMs?: number;
+  /** Time between two looks at the approval of one waiting module, default 30 s of `now()`. */
+  approvalLookMs?: number;
+  /**
+   * The state of a module's test pull request (task 074), a remote read through the gateway. Without
+   * it a module parked for its test pull request waits for the next night, as before.
+   */
+  testPullRequestState?: (
+    repo: string,
+    pullRequest: string,
+  ) => Promise<"open" | "merged" | "closed">;
+  /** Time between two looks at the test pull request of one waiting module, default 60 s of `now()`. */
+  testPullRequestLookMs?: number;
+  /**
+   * Whether a person already merged or closed the pull request a module waits for an approval of: at
+   * most one GitHub read per call. Without it only the crew's approval store ends the wait.
+   */
+  approvalPullRequest?: (
+    repo: string,
+    module: string,
+    patchHash: string,
+  ) => Promise<"merged" | "closed" | undefined>;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
 }
@@ -187,6 +228,16 @@ export interface NightCounts {
 export type NightResult =
   | { status: "held"; epoch: string; holder: { pid: number; host: string } }
   | {
+      /**
+       * Stopped for machine faults in a row (task 067): nothing new started, the faulted modules
+       * were put back unended, and the process should exit with `exitCode` to be started again.
+       */
+      status: "restart";
+      epoch: string;
+      exitCode: typeof EXIT_FAULT_RESTART;
+      fault: FaultStop;
+    }
+  | {
       status: "finished";
       epoch: string;
       reason: NightEndReason;
@@ -197,11 +248,61 @@ export type NightResult =
       outcomes: ModuleOutcome[];
     };
 
+/** A row of machine faults that stopped the process. */
+export interface FaultStop {
+  /** Faults in the row. */
+  count: number;
+  /** `owner/name/module` of each faulted module, in the order they ended. */
+  modules: string[];
+  /** The first line of the first fault's reason. */
+  message: string;
+  /** The row's one cause: the first line without repository, module, paths, numbers and ids. */
+  cause: string;
+  /** This stop's number among the epoch's stops with the same cause, from 1. */
+  stop: number;
+}
+
 const MODEL_ID = "sunset-module-driver";
 const TOOL_NAME = "run_module";
 const KEY_META = "moduleKey";
-/** Runs per module: a run Omega cannot resume after a kill is followed by a new one. */
+/**
+ * Runs per module: a run Omega cannot resume after a kill is followed by a new one. They are counted
+ * from the run's `base` (the attempts before it), so a run started for a person's decision gets the
+ * same number of crash retries and waiting for a person never uses one up.
+ */
 const MAX_RUN_ATTEMPTS = 3;
+/** Time between two looks at the approval of a module parked for one (a local read). */
+export const APPROVAL_LOOK_MS = 30_000;
+/** Time between two looks at the test pull request of a waiting module (a remote read). */
+export const TEST_PR_LOOK_MS = 60_000;
+/** Remote looks at test pull requests in one round of the controller, at most. */
+export const MAX_TEST_PR_LOOKS_PER_ROUND = 10;
+
+/** How a run of a module starts, told to `NightDeps.moduleInput`. */
+export interface ModuleStart {
+  /** The module starts again from its first step in the same epoch (after its test pull request). */
+  fromStart: boolean;
+}
+
+/** A module parked by the characterizer until a person merges its test pull request. */
+function awaitsTestPullRequest(outcome: ModuleOutcome): boolean {
+  return (
+    outcome.state === "parked" &&
+    outcome.awaiting === "merge" &&
+    outcome.testPullRequest !== undefined &&
+    outcome.testPullRequest !== ""
+  );
+}
+
+/** A parked outcome the controller may go on with in the same night once a person decides. */
+function awaitsApproval(outcome: ModuleOutcome): boolean {
+  return (
+    outcome.state === "parked" &&
+    outcome.awaiting === "approval" &&
+    outcome.verdict !== undefined &&
+    outcome.patchHash !== undefined
+  );
+}
 
 /** The key of a module's durable run: epoch, repository and module. */
 export function moduleRunKey(epoch: string, repo: string, module: string): string {
@@ -214,11 +315,17 @@ function outcomeFile(dir: string, key: string): string {
   return join(dir, "outcomes", `${key}.json`);
 }
 
-function writeOutcome(dir: string, key: string, outcome: ModuleOutcome): void {
+/** Writes a module's outcome, every string redacted: refusals carry Maven and test output. */
+function writeOutcome(dir: string, key: string, outcome: ModuleOutcome, env: EnvSource): void {
   const file = outcomeFile(dir, key);
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(outcome));
+  writeFileSync(
+    tmp,
+    JSON.stringify(outcome, (_key, value: unknown) =>
+      typeof value === "string" ? redact(value, env) : value,
+    ),
+  );
   renameSync(tmp, file);
 }
 
@@ -239,7 +346,9 @@ function driverModel(): ModelProvider {
     id: MODEL_ID,
     supports: ["text"],
     async generate(request) {
-      if (request.messages.at(-1)?.role === "tool") return { content: "module ended" };
+      // One call per run: once a tool result is in the conversation the run answers, so a module is
+      // never run twice by the same run (a parked outcome may be one a run goes on from).
+      if (request.messages.some((m) => m.role === "tool")) return { content: "module ended" };
       const user = request.messages.findLast((m) => m.role === "user");
       const key = typeof user?.content === "string" ? user.content : "";
       return {
@@ -262,6 +371,10 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 function describe(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).split("\n", 1)[0] ?? "";
+}
+
+function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
 }
 
 const TERMINAL_RUN = new Set(["succeeded", "failed", "cancelled"]);
@@ -414,6 +527,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   let durable: Durable | undefined;
   let ownBudget: Budget | undefined;
   const overridesByRepo = new Map<string, EffectiveOverrides>();
+  // Set when the process stops for machine faults in a row and is to be started again.
+  let restart: FaultStop | undefined;
+  // The first line of the fault that ended the night (reason `fault`), for the end event.
+  let faultEnd: string | undefined;
 
   try {
     try {
@@ -495,14 +612,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         retired: nightPlan.retired.length,
       });
 
-      reason = await drive(nightPlan, durable, budget, counts, outcomes, carry, running);
+      const end = await drive(nightPlan, durable, budget, counts, outcomes, carry, running);
+      if (typeof end === "string") reason = end;
+      else restart = end;
     } catch (error) {
       reason = "error";
       log("controller.failed", { step: "night", message: describe(error) });
     }
 
     // 6. The carry-over, the night's end event, the Clerk, the lease.
-    if (nightPlan !== undefined) {
+    // A fault stop is not the night's end: the next process goes on with this epoch's state.
+    if (restart !== undefined) {
+      log("controller.fault_restart", { exitCode: EXIT_FAULT_RESTART, stop: restart.stop });
+    } else if (nightPlan !== undefined) {
       try {
         carryOverPath = saveCarryOver(
           epoch,
@@ -524,27 +646,35 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     } catch {
       // The ledger failed (it is why the night may have ended); the end event goes without spend.
     }
-    log("controller.night_ended", {
-      reason,
-      ...counts,
-      ...(finalStatus === undefined
-        ? {}
-        : { spentUsd: finalStatus.spentUsd, capUsd: finalStatus.capUsd }),
-    });
+    if (restart === undefined) {
+      log("controller.night_ended", {
+        reason,
+        ...counts,
+        ...(finalStatus === undefined
+          ? {}
+          : { spentUsd: finalStatus.spentUsd, capUsd: finalStatus.capUsd }),
+        ...(faultEnd === undefined ? {} : { fault: faultEnd }),
+      });
+    }
   } finally {
     clearInterval(timer);
     closeQuietly(durable);
     if (ownBudget !== undefined) closeQuietly(ownBudget);
   }
-  try {
-    await deps.clerk(epoch);
-  } catch (error) {
-    log("controller.failed", { step: "clerk", message: describe(error) });
+  if (restart === undefined) {
+    try {
+      await deps.clerk(epoch);
+    } catch (error) {
+      log("controller.failed", { step: "clerk", message: describe(error) });
+    }
   }
   try {
     releaseEpochLease(leasePath, epoch);
   } catch (error) {
     log("controller.failed", { step: "release_lease", message: describe(error) });
+  }
+  if (restart !== undefined) {
+    return { status: "restart", epoch, exitCode: EXIT_FAULT_RESTART, fault: restart };
   }
   return {
     status: "finished",
@@ -585,8 +715,27 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     outcomes: ModuleOutcome[],
     carry: ModuleOutcome[],
     running: Set<string>,
-  ): Promise<NightEndReason> {
+  ): Promise<NightEndReason | FaultStop> {
     const abort = new AbortController();
+    const maxFaults = options.nightly.maxFaultsInRow ?? DEFAULT_MAX_FAULTS_IN_ROW;
+    // Machine faults in a row (task 067), by module key in the order they ended. Their outcomes are
+    // held back: written when the row breaks or the night ends, never when the process stops for it.
+    // A row counts only faults of one cause: a fault of another cause starts a row of its own.
+    const row = new Map<string, { m: PlannedModule; outcome: ModuleOutcome }>();
+    let rowCause: string | undefined;
+    let faultRow: Omit<FaultStop, "stop"> | undefined;
+    const flushRow = (): void => {
+      for (const [key, held] of row) writeOutcome(dir, key, held.outcome, env);
+      row.clear();
+      rowCause = undefined;
+    };
+    // Modules an earlier stop of this epoch put back: after a restart, fresh modules start first.
+    const putBack = new Set<string>();
+    for (const e of readEvents(dir)) {
+      const names = e.kind === "controller.fault_stop" ? e.data?.modules : undefined;
+      if (!Array.isArray(names)) continue;
+      for (const n of names) if (typeof n === "string") putBack.add(n);
+    }
     const parallel = Math.max(1, options.nightly.parallelModules);
     const modules = nightPlan.modules;
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
@@ -637,7 +786,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     };
 
     // The Omega side: one tool that runs a module, one local model that calls it.
-    const tools = new ToolRegistry();
+    // A tool that throws fails its run ("raise"), so the controller sees a run that ended without an
+    // outcome and retries it; with Omega's default ("return") the model would get the error and the
+    // run would succeed without one.
+    const tools = new ToolRegistry({ toolErrors: "raise" });
     tools.register(
       tool({
         name: TOOL_NAME,
@@ -650,13 +802,45 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           if (planned === undefined) return { state: "unknown" };
           const name = `${planned.repo}/${planned.module}`;
           const stored = readOutcome(dir, key);
-          if (stored !== undefined) return { state: stored.state };
+          // A module parked for a person goes on from the decision, read here again so a run started
+          // before a restart goes on from it too; any other stored outcome is the module's end.
+          let decided: ModuleOutcome | undefined;
+          // Only after a test pull request does a module start again from its first step in the same
+          // epoch. An approval (approved or refused) goes on from the approved patch on its recorded
+          // base; a crash retry of a run and the environment retries inside the pipeline go on in
+          // the same worktree; a module carried from an earlier night is in a new epoch anyway.
+          let fromStart = false;
+          if (stored !== undefined && awaitsTestPullRequest(stored)) {
+            // Goes on only in a run submitted for a merged or closed test pull request; the run's own
+            // record says so, also after a restart. The run starts again at the characterizer, on
+            // the commit the merge made, which holds the new tests.
+            const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
+            if (seen === undefined) return { state: stored.state };
+            fromStart = true;
+          } else if (stored !== undefined) {
+            if (!awaitsApproval(stored)) return { state: stored.state };
+            const state = await deps.approvals.state(
+              approvalKey(planned.repo, planned.module, stored.patchHash ?? ""),
+            );
+            // A run submitted because a person merged or closed the pull request on GitHub goes on
+            // too; the pipeline reads the pull request again before it pushes anything.
+            const onGithub =
+              state === "approved" || state === "denied"
+                ? undefined
+                : await approvalDecisionOf(key, call);
+            if (state !== "approved" && state !== "denied" && onGithub === undefined) {
+              return { state: stored.state };
+            }
+            decided = stored;
+          }
+          // A held fault of the row is ended for this process, as a stored outcome is.
+          if (row.has(key)) return { state: "fault" };
           running.add(name);
           try {
             let outcome: ModuleOutcome;
             let lastBase: string | undefined;
             try {
-              const input = await deps.moduleInput(planned);
+              const input = await deps.moduleInput(planned, { fromStart });
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
               outcome = await runModule(
@@ -670,9 +854,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                           approveEverything: own.approveEverything,
                         },
                       }),
-                  ...(input.carried === undefined && planned.carried !== undefined
-                    ? { carried: planned.carried }
-                    : {}),
+                  ...(decided !== undefined
+                    ? { carried: decided }
+                    : input.carried === undefined && planned.carried !== undefined
+                      ? { carried: planned.carried }
+                      : {}),
                 },
                 {
                   ...pipelineDeps,
@@ -686,7 +872,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 planned.repo,
                 planned.module,
               );
-              outcome = failedOutcome(planned, `error: ${describe(error)}`);
+              // The crew's own step failed, not the repository: a machine fault (task 067).
+              outcome = {
+                ...failedOutcome(planned, `error: ${describe(error)}`),
+                machineFault: true,
+              };
             }
             if (abort.signal.aborted && outcome.awaiting === "budget") {
               stopped.add(key);
@@ -700,7 +890,46 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 ? { baseCommit: lastBase }
                 : {}),
             };
-            writeOutcome(dir, key, outcome);
+            if (outcome.machineFault === true) {
+              const cause = faultCause(outcome.reason, planned.repo, planned.module);
+              if (row.size > 0 && cause !== rowCause) {
+                if (faultRow !== undefined) {
+                  // The row already stopped the process; a fault of another cause ends as it is.
+                  log(
+                    "controller.fault_counted",
+                    { count: 1, limit: maxFaults, cause, outsideRow: true },
+                    planned.repo,
+                    planned.module,
+                  );
+                  writeOutcome(dir, key, outcome, env);
+                  markDone(planned, outcome);
+                  return { state: outcome.state };
+                }
+                // Another cause breaks the row: its held outcomes are written, a new row starts.
+                flushRow();
+              }
+              rowCause = cause;
+              row.set(key, { m: planned, outcome });
+              log(
+                "controller.fault_counted",
+                { count: row.size, limit: maxFaults, cause },
+                planned.repo,
+                planned.module,
+              );
+              if (faultRow === undefined && row.size >= maxFaults) {
+                const first = [...row.values()][0]?.outcome.reason ?? outcome.reason;
+                faultRow = {
+                  count: row.size,
+                  modules: [...row.values()].map((h) => `${h.m.repo}/${h.m.module}`),
+                  message: firstLine(first),
+                  cause,
+                };
+              }
+              return { state: "fault" };
+            }
+            // Any other end breaks the row; after a stop the row stays held for the restart.
+            if (faultRow === undefined) flushRow();
+            writeOutcome(dir, key, outcome, env);
             markDone(planned, outcome);
             return { state: outcome.state };
           } finally {
@@ -741,16 +970,276 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const n = r.metadata?.attempt;
       return typeof n === "number" ? n : 1;
     };
+    /** The attempts before the run's own count of crash retries began (0, or those before a decision). */
+    const baseOf = (r: DurableRunRecord): number => {
+      const n = r.metadata?.base;
+      return typeof n === "number" ? n : 0;
+    };
+    /** The run's place among its crash retries, from 1; compared with `MAX_RUN_ATTEMPTS`. */
+    const retriesOf = (r: DurableRunRecord): number => attemptOf(r) - baseOf(r);
+    /** What a crash retry of a run keeps: its base, and the decision it was started for. */
+    const retryMeta = (r: DurableRunRecord): JsonObject => {
+      const meta: JsonObject = {};
+      if (baseOf(r) > 0) meta.base = baseOf(r);
+      const approval = r.metadata?.approval;
+      const patchHash = r.metadata?.patchHash;
+      if (typeof approval === "string") meta.approval = approval;
+      if (typeof patchHash === "string") meta.patchHash = patchHash;
+      const testPullRequest = r.metadata?.testPullRequest;
+      const testPullRequestState = r.metadata?.testPullRequestState;
+      if (typeof testPullRequest === "string") meta.testPullRequest = testPullRequest;
+      if (typeof testPullRequestState === "string") {
+        meta.testPullRequestState = testPullRequestState;
+      }
+      return meta;
+    };
+    /**
+     * The test pull request state a run of the module was submitted for (`<key>:<attempt>`), when it
+     * was submitted for `pullRequest`; read from the durable run record, a local read.
+     */
+    const testDecisionOf = async (
+      key: string,
+      call: string,
+      pullRequest: string,
+    ): Promise<string | undefined> => {
+      const attempt = Number(call.slice(key.length + 1));
+      const runs = await durable.runs.list();
+      const run = runs.find((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt);
+      const state = run?.metadata?.testPullRequestState;
+      if (run?.metadata?.testPullRequest !== pullRequest) return undefined;
+      return state === "merged" || state === "closed" ? state : undefined;
+    };
+    /** The pull request decision (`pull_request_*`) the run `call` was submitted for; a local read. */
+    const approvalDecisionOf = async (key: string, call: string): Promise<string | undefined> => {
+      const attempt = Number(call.slice(key.length + 1));
+      const runs = await durable.runs.list();
+      const run = runs.find((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt);
+      const approval = run?.metadata?.approval;
+      return typeof approval === "string" && approval.startsWith("pull_request_")
+        ? approval
+        : undefined;
+    };
     /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
-    const submit = (m: PlannedModule, attempt: number) => {
+    const submit = (m: PlannedModule, attempt: number, extra: JsonObject = {}) => {
       const key = keyOf(m);
       return controller.submitIfAbsent(
         AGENT,
         { input: `${key}:${attempt}` },
         (existing) =>
           existing.some((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt),
-        { metadata: { [KEY_META]: key, attempt, repo: m.repo, module: m.module, epoch } },
+        {
+          metadata: { ...extra, [KEY_META]: key, attempt, repo: m.repo, module: m.module, epoch },
+        },
       );
+    };
+
+    // Modules parked for a person this round, and the modules that wait on one of them, by key (the
+    // value is the module awaited). Both are computed again every round.
+    let approvalWaits = new Set<string>();
+    let approvalHolds = new Map<string, string>();
+    const lastLook = new Map<string, number>();
+    const approvalLookMs = deps.approvalLookMs ?? APPROVAL_LOOK_MS;
+    const windowOpen = (): boolean => now().getTime() < windowEnd.getTime();
+    /**
+     * Ends a module whose run, going on with a decision (`what`), ended without an outcome after every
+     * attempt, as any such run does. The outcome keeps what it waits for (verdict, patch hash,
+     * `awaiting`, test pull request), so the next night goes on from the decision already seen. A
+     * restart finds the same outcome stored and records it again without a second event.
+     */
+    const endExhausted = (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord,
+      what: string,
+    ): "ended" => {
+      const failure: ModuleOutcome = {
+        ...stored,
+        reason: `error: the run for ${what} ${run.status} without an outcome after ${retriesOf(run)} attempts${run.error === undefined ? "" : ` (${firstLine(run.error)})`}`,
+        carryOver: true,
+      };
+      if (stored.reason !== failure.reason) {
+        log("module_parked", { reason: failure.reason }, m.repo, m.module);
+        writeOutcome(dir, keyOf(m), failure, env);
+      }
+      record(m, failure);
+      return "ended";
+    };
+    /**
+     * One round of a module whose stored outcome waits for a person: `running` when a run goes on with
+     * the decision, `ended` when that run ended without an outcome after every attempt, `waiting`
+     * otherwise. The approval is looked at once every `approvalLookMs`.
+     */
+    const approvalRound = async (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord | undefined,
+      slotFree: boolean,
+    ): Promise<"running" | "waiting" | "ended"> => {
+      const key = keyOf(m);
+      if (run !== undefined && !TERMINAL_RUN.has(run.status)) return "running";
+      const decision = run?.metadata?.approval;
+      if (
+        run !== undefined &&
+        typeof decision === "string" &&
+        run.metadata?.patchHash === stored.patchHash
+      ) {
+        // A run already went on with this decision. When it ended with an outcome, that outcome waits
+        // for another approval (a moved head): the next night looks at it, as before.
+        if (run.status === "succeeded") return "waiting";
+        if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
+          return endExhausted(m, stored, run, `the ${decision} decision`);
+        }
+        if (!slotFree) return "waiting";
+        // It ended without one (a crash): a crash retry, as for any run.
+        log(
+          "controller.resubmitted",
+          { attempt: attemptOf(run) + 1, status: run.status, approval: decision },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
+        return "running";
+      }
+      if (!slotFree) return "waiting";
+      const at = now().getTime();
+      const last = lastLook.get(key);
+      if (last !== undefined && at - last < approvalLookMs) return "waiting";
+      lastLook.set(key, at);
+      let state: string;
+      try {
+        state = await deps.approvals.state(approvalKey(m.repo, m.module, stored.patchHash ?? ""));
+      } catch (error) {
+        log(
+          "controller.failed",
+          { step: "approval_look", message: describe(error) },
+          m.repo,
+          m.module,
+        );
+        return "waiting";
+      }
+      if (state !== "approved" && state !== "denied" && deps.approvalPullRequest !== undefined) {
+        // A person may have merged or closed the pull request on GitHub: that ends the wait too, and
+        // the run reads the pull request again before it pushes anything.
+        try {
+          const onGithub = await deps.approvalPullRequest(m.repo, m.module, stored.patchHash ?? "");
+          if (onGithub !== undefined) state = `pull_request_${onGithub}`;
+        } catch (error) {
+          log(
+            "controller.failed",
+            { step: "approval_pull_request_look", message: describe(error) },
+            m.repo,
+            m.module,
+          );
+        }
+      }
+      if (state === "none" || state === "pending") return "waiting";
+      // The next attempt keeps Omega's tool journal apart; its crash retries count from it.
+      const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
+      log("controller.approval_seen", { decision: state, attempt }, m.repo, m.module);
+      await submit(m, attempt, {
+        base: attempt - 1,
+        approval: state,
+        patchHash: stored.patchHash ?? "",
+      });
+      return "running";
+    };
+    const lastTestLook = new Map<string, number>();
+    const testLookFailed = new Set<string>();
+    const testLookMs = deps.testPullRequestLookMs ?? TEST_PR_LOOK_MS;
+    // Remote looks made in the current round; set to 0 at the start of every round.
+    let testLooks = 0;
+    /**
+     * One round of a module whose stored outcome waits for the merge of its test pull request (task
+     * 074): `running` when a run goes on with a merged or closed pull request, `ended` when that run
+     * ended without an outcome after every attempt, `waiting` otherwise. The
+     * pull request is a remote read: once every `testLookMs` per module, at most
+     * `MAX_TEST_PR_LOOKS_PER_ROUND` in a round.
+     */
+    const testPullRequestRound = async (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord | undefined,
+      slotFree: boolean,
+    ): Promise<"running" | "waiting" | "ended"> => {
+      const key = keyOf(m);
+      const look = deps.testPullRequestState;
+      if (look === undefined) return "waiting";
+      if (run !== undefined && !TERMINAL_RUN.has(run.status)) return "running";
+      const pullRequest = stored.testPullRequest ?? "";
+      const decision = run?.metadata?.testPullRequestState;
+      if (
+        run !== undefined &&
+        typeof decision === "string" &&
+        run.metadata?.testPullRequest === pullRequest
+      ) {
+        // A run already went on with this pull request and state: the decision is used once.
+        if (run.status === "succeeded") return "waiting";
+        if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
+          return endExhausted(m, stored, run, `test pull request ${pullRequest} (${decision})`);
+        }
+        if (!slotFree) return "waiting";
+        log(
+          "controller.resubmitted",
+          {
+            attempt: attemptOf(run) + 1,
+            status: run.status,
+            testPullRequest: pullRequest,
+            ...(run.error === undefined ? {} : { error: run.error.split("\n", 1)[0] ?? "" }),
+          },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
+        return "running";
+      }
+      if (!slotFree || testLooks >= MAX_TEST_PR_LOOKS_PER_ROUND) return "waiting";
+      const at = now().getTime();
+      const last = lastTestLook.get(key);
+      if (last !== undefined && at - last < testLookMs) return "waiting";
+      lastTestLook.set(key, at);
+      testLooks += 1;
+      let state: string;
+      try {
+        state = await look(m.repo, pullRequest);
+      } catch (error) {
+        if (!testLookFailed.has(key)) {
+          testLookFailed.add(key);
+          log(
+            "controller.failed",
+            { step: "test_pull_request_look", pullRequest, message: describe(error) },
+            m.repo,
+            m.module,
+          );
+        }
+        return "waiting";
+      }
+      if (state !== "merged" && state !== "closed") return "waiting";
+      const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
+      log(
+        "controller.test_pull_request_seen",
+        { pullRequest, decision: state, attempt },
+        m.repo,
+        m.module,
+      );
+      await submit(m, attempt, {
+        base: attempt - 1,
+        testPullRequest: pullRequest,
+        testPullRequestState: state,
+      });
+      return "running";
+    };
+    /** The module, at any depth of `m`'s dependencies, that waits for a person; `undefined` if none. */
+    const awaitedBy = (m: PlannedModule, seen = new Set<string>()): string | undefined => {
+      for (const dep of m.dependsOn) {
+        if (seen.has(dep)) continue;
+        seen.add(dep);
+        const o = modules.find((x) => x.repo === m.repo && x.module === dep);
+        if (o === undefined || ended.has(keyOf(o))) continue;
+        if (approvalWaits.has(keyOf(o))) return dep;
+        const deeper = awaitedBy(o, seen);
+        if (deeper !== undefined) return deeper;
+      }
+      return undefined;
     };
 
     const record = (m: PlannedModule, outcome: ModuleOutcome): void => {
@@ -760,8 +1249,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       markDone(m, outcome);
     };
 
-    const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
-      if (end === "budget_stop" || end === "window_end") {
+    /** Stops the workers; at an abort, running modules first get the grace to reach a checkpoint. */
+    let workersStopped = false;
+    const stopWorkers = async (end: NightEndReason | "fault_stop"): Promise<void> => {
+      // A fault stop at its limit stops the workers before it ends the night: once is enough.
+      if (workersStopped) return;
+      workersStopped = true;
+      const aborting =
+        end === "budget_stop" || end === "window_end" || end === "fault" || end === "fault_stop";
+      if (aborting) {
         abort.abort();
         log("controller.abort", { reason: end });
         const deadline = Date.now() + graceMs;
@@ -780,12 +1276,64 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         new Promise<boolean>((resolve) => {
           graceTimer = setTimeout(
             () => resolve(false),
-            end === "budget_stop" || end === "window_end" ? graceMs : Math.max(graceMs, pollMs * 4),
+            aborting ? graceMs : Math.max(graceMs, pollMs * 4),
           );
         }),
       ]);
       clearTimeout(graceTimer);
       if (!waited) log("controller.workers_abandoned");
+    };
+
+    /**
+     * Machine faults in a row reached the limit (task 067). The stop is counted against earlier stops of
+     * the epoch with the same first line: below `MAX_FAULT_STOPS` the process stops with the row put
+     * back (its outcomes are never written, so the modules run again after the restart); at it the
+     * night ends with `fault`. The record is built from the row once the workers have stopped: a
+     * module of the same cause that faults while the running ones finish is held and put back too.
+     */
+    const stopForFault = async (
+      found: Omit<FaultStop, "stop">,
+    ): Promise<NightEndReason | FaultStop> => {
+      const earlier = readEvents(dir).filter(
+        (e) => e.kind === "controller.fault_stop" && e.data?.cause === found.cause,
+      ).length;
+      const stop = earlier + 1;
+      await stopWorkers(stop >= MAX_FAULT_STOPS ? "fault" : "fault_stop");
+      const held = [...row.values()];
+      const first = held[0]?.outcome.reason;
+      const fault: FaultStop = {
+        count: Math.max(held.length, found.count),
+        modules: held.length > 0 ? held.map((h) => `${h.m.repo}/${h.m.module}`) : found.modules,
+        message: first === undefined ? found.message : firstLine(first),
+        cause: found.cause,
+        stop,
+      };
+      log("controller.fault_stop", {
+        count: fault.count,
+        modules: fault.modules,
+        message: fault.message,
+        cause: fault.cause,
+        stop: fault.stop,
+        limit: MAX_FAULT_STOPS,
+      });
+      if (fault.stop >= MAX_FAULT_STOPS) {
+        faultEnd = fault.message;
+        log("controller.fault_ended", {
+          message: fault.message,
+          stops: fault.stop,
+          modules: fault.modules,
+        });
+        return finalize("fault");
+      }
+      // The row goes back: not ended, not written. Modules that ended otherwise keep their outcomes.
+      for (const key of row.keys()) ended.delete(key);
+      return fault;
+    };
+
+    const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
+      await stopWorkers(end);
+      // The night ends here: a row held back is a real end of its modules now.
+      flushRow();
       // Sort every module into an end state, a stop or never started.
       const level = budget.status().level;
       for (const m of modules) {
@@ -806,7 +1354,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           carry.push({ ...base, state: "parked", reason: `stopped at ${end}`, carryOver: true });
         } else {
           counts.notStarted += 1;
-          const why = hadRun ? `queued, not started: ${end}` : `not started: ${end}`;
+          const awaited = approvalHolds.get(key);
+          const why =
+            awaited !== undefined
+              ? `waited for the approval of ${awaited}, not started: ${end}`
+              : hadRun
+                ? `queued, not started: ${end}`
+                : `not started: ${end}`;
           carry.push({
             ...base,
             state: "parked",
@@ -869,17 +1423,40 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         if (seen === undefined || attemptOf(r) >= attemptOf(seen)) runsByKey.set(key, r);
       }
       let inflight = 0;
+      const deferred: { m: PlannedModule; run: DurableRunRecord }[] = [];
+      approvalWaits = new Set();
+      const waitingNow: { m: PlannedModule; stored: ModuleOutcome }[] = [];
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key)) continue;
+        const held = row.get(key);
+        if (held !== undefined) {
+          record(m, held.outcome);
+          continue;
+        }
         const stored = readOutcome(dir, key);
         if (stored !== undefined) {
+          // Parked for a person while the window is open: not ended yet (see below).
+          const forTestPullRequest =
+            awaitsTestPullRequest(stored) && deps.testPullRequestState !== undefined;
+          if ((awaitsApproval(stored) || forTestPullRequest) && windowOpen()) {
+            waitingNow.push({ m, stored });
+            continue;
+          }
           record(m, stored);
           continue;
         }
         const run = runsByKey.get(key);
         if (run === undefined) continue;
-        if (TERMINAL_RUN.has(run.status) && attemptOf(run) < MAX_RUN_ATTEMPTS) {
+        if (
+          TERMINAL_RUN.has(run.status) &&
+          retriesOf(run) < MAX_RUN_ATTEMPTS &&
+          putBack.has(`${m.repo}/${m.module}`)
+        ) {
+          // Put back by a fault stop: queued after the fresh modules this round can start, so one
+          // restart shows whether the fault is still there on modules that have not faulted.
+          deferred.push({ m, run });
+        } else if (TERMINAL_RUN.has(run.status) && retriesOf(run) < MAX_RUN_ATTEMPTS) {
           // Omega will not run a tool step again whose journal says it started (its effect is
           // indeterminate to Omega). `runModule` is safe to repeat (`effect()` and the outcome store),
           // so the module gets a new run with the next attempt number.
@@ -893,7 +1470,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             m.repo,
             m.module,
           );
-          await submit(m, attemptOf(run) + 1);
+          await submit(m, attemptOf(run) + 1, retryMeta(run));
           inflight += 1;
         } else if (TERMINAL_RUN.has(run.status)) {
           // The run ended without an outcome after every attempt.
@@ -902,12 +1479,27 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             `error: run ${run.status} without an outcome${run.error === undefined ? "" : ` (${run.error.split("\n", 1)[0]})`}`,
           );
           log("module_parked", { reason: failure.reason }, m.repo, m.module);
-          writeOutcome(dir, key, failure);
+          writeOutcome(dir, key, failure, env);
           record(m, failure);
         } else {
           inflight += 1;
         }
       }
+      // Modules parked for a person hold no slot and no budget while they wait; a decision takes a
+      // free slot, and the module runs again with its stored outcome as `carried`.
+      testLooks = 0;
+      for (const { m, stored } of waitingNow) {
+        const free = inflight < parallel && faultRow === undefined;
+        const run = runsByKey.get(keyOf(m));
+        const round = awaitsTestPullRequest(stored)
+          ? await testPullRequestRound(m, stored, run, free)
+          : await approvalRound(m, stored, run, free);
+        if (round === "running") inflight += 1;
+        else if (round === "waiting") approvalWaits.add(keyOf(m));
+      }
+
+      // Start no further module once the crew's own machine is at fault.
+      if (faultRow !== undefined) return stopForFault(faultRow);
 
       const status = budget.status();
       if (status.level === "hard_stop") return finalize("budget_stop");
@@ -930,9 +1522,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       let cycleWaiting = false;
       const forceGate = idleRound;
       idleRound = "none";
+      // Set again here, so a night that ends before this point keeps what the last round saw.
+      approvalHolds = new Map();
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key) || runsByKey.has(key)) continue;
+        if (approvalWaits.has(key)) continue;
+        // A dependency waits for a person: this module waits too, instead of being parked.
+        const awaited = awaitedBy(m);
+        if (awaited !== undefined) {
+          approvalHolds.set(key, awaited);
+          continue;
+        }
         const states = outcomeStates.get(m.repo) ?? new Map<string, ModuleEnd>();
         const pendingDep = m.dependsOn.some(
           (dep) =>
@@ -950,12 +1551,12 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         const verdict = dependencyGate(m, states);
         if (!verdict.run) {
           log("module_parked", { reason: verdict.outcome.reason }, m.repo, m.module);
-          writeOutcome(dir, key, verdict.outcome);
+          writeOutcome(dir, key, verdict.outcome, env);
           record(m, verdict.outcome);
           acted = true;
           continue;
         }
-        if (soft || inflight >= parallel) continue;
+        if (soft || inflight >= parallel || faultRow !== undefined) continue;
         if (pace?.blocked === true) {
           held = true;
           continue;
@@ -967,6 +1568,20 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           m.repo,
           m.module,
         );
+        inflight += 1;
+        acted = true;
+      }
+      // Modules put back by a fault stop take the places left, in plan order; with no module running
+      // one always starts, so the night goes on when nothing fresh can.
+      for (const { m, run } of deferred) {
+        if (inflight >= parallel) break;
+        log(
+          "controller.resubmitted",
+          { attempt: attemptOf(run) + 1, status: run.status, putBack: true },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
         inflight += 1;
         acted = true;
       }
@@ -1001,7 +1616,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           continue;
         }
         // A held module keeps the night open: the allowance will admit it.
-        if (!waiting && !held) return finalize("no_work");
+        if (!waiting && !held) {
+          // Nothing left but approvals: the night waits for them until the window ends, unless it is
+          // compressed and not asked to wait.
+          const forPeople = approvalWaits.size > 0;
+          if (!forPeople) return finalize("no_work");
+          if (options.compressed === true && options.waitApprovals !== true) {
+            return finalize("no_work");
+          }
+        }
       }
       await sleep(pollMs);
     }

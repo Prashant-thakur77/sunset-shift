@@ -103,6 +103,11 @@ const nightlySchema = z.strictObject({
   autonomyK: z.number().int().positive().optional(),
   /** Whether the first merge in a repository always needs approval. Default true. */
   firstMergeNeedsApproval: z.boolean().optional(),
+  /**
+   * Machine faults in a row, over different modules, at which the controller stops and restarts
+   * (task 067). Default 3.
+   */
+  maxFaultsInRow: z.number().int().positive().optional(),
   /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
   minLineCoverage: z.number().min(0).max(1).default(0.4),
   /** Port of the Night Control dashboard (task 019), linked from approval messages. Default 4180. */
@@ -117,6 +122,9 @@ const nightlySchema = z.strictObject({
 });
 
 export const DEFAULT_DASHBOARD_PORT = 4180;
+
+/** `maxFaultsInRow` of `nightly.json` when it is absent. */
+export const DEFAULT_MAX_FAULTS_IN_ROW = 3;
 
 /** The ids that may press Approve or Reject in chat. Empty by default: nobody may. */
 const approversSchema = z.strictObject({
@@ -156,6 +164,7 @@ export const GITAR_VERDICTS = [
   "Approved",
   "Approved with suggestions",
   "Changes requested",
+  "Blocked",
 ] as const;
 
 const minutes = z
@@ -187,7 +196,7 @@ export type GatesConfig = z.infer<typeof gatesSchema>;
 export const DEFAULT_GATES: GatesConfig = {
   requiredChecks: ["challenger", "sonar", "gitar", "release_gate"],
   gitar: {
-    blockingVerdicts: ["Changes requested"],
+    blockingVerdicts: ["Changes requested", "Blocked"],
     blockingKinds: ["Bug", "Security"],
     brokenRuleBlocks: true,
     timeoutMinutes: 45,
@@ -325,6 +334,14 @@ export function parseBudget(text: string, file: string, env: EnvSource): BudgetC
 }
 
 export const DEFAULT_AUTONOMY_K = 5;
+
+/**
+ * The cost cap of one Tirion session: the repository's cap over twice the attempts, so a module's
+ * attempts with a retry each stay inside the repository's cap.
+ */
+export function sessionCapUsd(repoUsd: number, maxAttemptsPerModule: number): number {
+  return repoUsd / (Math.max(1, maxAttemptsPerModule) * 2);
+}
 
 export interface AutonomySettings {
   k: number;

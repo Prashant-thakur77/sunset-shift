@@ -12,6 +12,8 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createGitRunner, GitError, type GitRunner } from "./run.js";
 import {
+  BUILD_OUTPUT_BEGIN,
+  BUILD_OUTPUT_END,
   clonePath,
   ensureClone,
   prepareWorktree,
@@ -19,6 +21,7 @@ import {
   resolveCommit,
   type WorktreeOptions,
   type WorktreeRequest,
+  withBuildOutputBlock,
 } from "./worktree.js";
 
 const CHILD = fileURLToPath(new URL("../test-support/clone-child.ts", import.meta.url));
@@ -128,8 +131,7 @@ describe("clone and worktree", () => {
 
     await writeFile(join(first.path, "a.txt"), "changed\n");
     await writeFile(join(first.path, "stray.txt"), "x");
-    // A caller asking for another base after a crash still gets the recorded one.
-    const again = await prepareWorktree(clone, { ...request, baseCommit: "0".repeat(40) }, options);
+    const again = await prepareWorktree(clone, request, options);
     expect(again.recreated).toBe(true);
     expect(again.baseCommit).toBe(commit);
     expect(await readFile(join(again.path, "a.txt"), "utf8")).toBe("one\n");
@@ -199,6 +201,64 @@ describe("clone and worktree", () => {
     expect(fresh).toMatchObject({ recreated: true, dirty: false });
     expect(await readFile(join(fresh.path, "a.txt"), "utf8")).toBe("one\n");
     expect(await exists(join(fresh.path, "new.txt"))).toBe(false);
+  });
+
+  it("starts a new epoch clean and keeps a restart or a carried approval", async () => {
+    const clone = clonePath("demo", env);
+    const seen: { kind: string; data?: unknown }[] = [];
+    const own: WorktreeOptions = { ...options, emit: (e) => seen.push(e) };
+    const request: WorktreeRequest = {
+      repo: "demo",
+      module: "epochs",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+      epoch: "2026-12-20",
+    };
+    const first = await prepareWorktree(clone, request, own);
+    await writeFile(join(first.path, "a.txt"), "migrated\n");
+
+    const restart = await prepareWorktree(clone, request, own);
+    expect(restart).toMatchObject({ recreated: false, dirty: true });
+    expect(seen.at(-1)).toMatchObject({
+      kind: "worktree_kept",
+      data: { keptFor: "same_epoch_restart" },
+    });
+
+    const carried = await prepareWorktree(
+      clone,
+      { ...request, epoch: "2026-12-21", carriedOver: "its approval was decided" },
+      own,
+    );
+    expect(carried).toMatchObject({ recreated: false, dirty: true });
+    expect(seen.at(-1)).toMatchObject({
+      kind: "worktree_kept",
+      data: { keptFor: "carried_over" },
+    });
+    expect(await readFile(join(carried.path, "a.txt"), "utf8")).toBe("migrated\n");
+
+    const next = await prepareWorktree(clone, { ...request, epoch: "2026-12-22" }, own);
+    expect(next).toMatchObject({ recreated: true, dirty: false });
+    expect(await readFile(join(next.path, "a.txt"), "utf8")).toBe("one\n");
+    expect(seen.map((e) => e.kind)).toContain("worktree_removed");
+    expect(seen.find((e) => e.kind === "worktree_removed")?.data).toEqual({
+      reason: "dirty from an earlier epoch: the module starts again from the first step",
+    });
+  });
+
+  it("makes a dirty worktree of a record without an epoch again", async () => {
+    const clone = clonePath("demo", env);
+    const request: WorktreeRequest = {
+      repo: "demo",
+      module: "old-record",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    };
+    const first = await prepareWorktree(clone, request, options);
+    await writeFile(join(first.path, "a.txt"), "migrated\n");
+    const next = await prepareWorktree(clone, { ...request, epoch: "2026-12-21" }, options);
+    expect(next).toMatchObject({ recreated: true, dirty: false });
   });
 
   it("recreates on keep when the base commit is not an ancestor of HEAD", async () => {
@@ -503,5 +563,80 @@ describe("git runner", () => {
     expect(seen[0]).toContain(`Basic ${Buffer.from("x-access-token:s3cret").toString("base64")}`);
     const failure = await runner({ args: ["no-such-subcommand", "s3cret"] }).catch((e: Error) => e);
     expect((failure as Error).message).not.toContain("s3cret");
+  });
+});
+
+describe("Maven build output", () => {
+  it("hides the target/ of each module, not a target package, and shows tracked changes", async () => {
+    const root = await fresh();
+    const origin = join(root, "origin repo");
+    await mkdir(join(origin, "lib", "target"), { recursive: true });
+    await mkdir(join(origin, "core", "src", "main", "java", "target"), { recursive: true });
+    await real({ args: ["init", "--quiet", "-b", "main"], cwd: origin });
+    await writeFile(join(origin, "a.txt"), "one\n");
+    for (const pom of ["pom.xml", "core/pom.xml", "lib/pom.xml"])
+      await writeFile(join(origin, pom), "<project/>\n");
+    // A pom.xml below a source root is not a module.
+    await writeFile(join(origin, "core", "src", "main", "java", "target", "pom.xml"), "<x/>\n");
+    await writeFile(join(origin, "lib", "target", "tracked.txt"), "kept\n");
+    await real({ args: ["add", "."], cwd: origin });
+    await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "first"], cwd: origin });
+    const commit = await resolveCommit(origin, "HEAD", real);
+    const env = { SUNSET_HOME: join(root, "home") };
+    const options: WorktreeOptions = { run: real, env, emit: () => undefined };
+    const clone = await ensureClone({ name: "tracked-target", url: origin }, options);
+    // An exclude of an older run: its bare `target/` line goes, the user's own lines stay.
+    const exclude = join(clone, ".git", "info", "exclude");
+    await mkdir(join(clone, ".git", "info"), { recursive: true });
+    await writeFile(exclude, "*.log\ntarget/\n");
+    const request: WorktreeRequest = {
+      repo: "tracked-target",
+      module: "m",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "recreate",
+    };
+    const made = await prepareWorktree(clone, request, options);
+    const lines = (await readFile(exclude, "utf8")).split("\n");
+    expect(lines).toContain("*.log");
+    expect(lines).not.toContain("target/");
+    const block = [
+      BUILD_OUTPUT_BEGIN,
+      "/core/target/",
+      "/lib/target/",
+      "/target/",
+      BUILD_OUTPUT_END,
+    ];
+    expect(lines.filter((l) => l.endsWith("target/") || l.startsWith("# sunset"))).toEqual(block);
+    // Build output at the root and in a nested module is not seen.
+    await mkdir(join(made.path, "target", "classes"), { recursive: true });
+    await writeFile(join(made.path, "target", "classes", "A.class"), "x");
+    await mkdir(join(made.path, "core", "target"), { recursive: true });
+    await writeFile(join(made.path, "core", "target", "report.xml"), "<r/>");
+    await writeFile(join(made.path, "lib", "target", "new.txt"), "untracked\n");
+    const status = async (): Promise<string> =>
+      (
+        await real({ args: ["status", "--porcelain", "--untracked-files=all"], cwd: made.path })
+      ).stdout.trim();
+    expect(await status()).toBe("");
+    // A tracked file below a folder named target still shows its change.
+    await writeFile(join(made.path, "lib", "target", "tracked.txt"), "changed\n");
+    expect(await status()).toBe("M lib/target/tracked.txt");
+    // A new source file in a package named target is seen.
+    await writeFile(join(made.path, "core", "src", "main", "java", "target", "Foo.java"), "x");
+    expect(await status()).toBe("M lib/target/tracked.txt\n?? core/src/main/java/target/Foo.java");
+    // Preparing again finds the same modules and leaves the file as it is.
+    const text = await readFile(exclude, "utf8");
+    await prepareWorktree(clone, { ...request, onDirty: "keep" }, options);
+    expect(await readFile(exclude, "utf8")).toBe(text);
+  });
+
+  it("replaces only the crew's block of build output paths", () => {
+    const old = `a\n${BUILD_OUTPUT_BEGIN}\n/x/target/\n${BUILD_OUTPUT_END}\nb\ntarget/\n`;
+    expect(withBuildOutputBlock(old, ["/target/"])).toBe(
+      `a\nb\n${BUILD_OUTPUT_BEGIN}\n/target/\n${BUILD_OUTPUT_END}\n`,
+    );
+    expect(withBuildOutputBlock(old, [])).toBe("a\nb\n");
+    expect(withBuildOutputBlock("", [])).toBe("");
   });
 });

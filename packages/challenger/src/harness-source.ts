@@ -7,13 +7,15 @@
  * caller starts it again at the next line.
  *
  * Before the first call it installs a security manager (`Guard`) that refuses target code starting
- * processes, writing or deleting files, reading files outside the JDK and the class path, sockets,
- * `exit` and replacing the manager. A call that ran into a refusal prints `refused` with the
- * permission, even when the target caught the `SecurityException`. A refusal of a thread outside
- * the running call's thread group (a pooled thread, or one left over from another call) adds
- * `refused_ambiguous` to the running call's line; the caller then runs that call again alone. When the manager cannot be
- * installed it prints a `guard` line and exits with status 4 before any target code runs. On JDK
- * 9 and later the JVM must be started with `-Djava.security.manager=allow`.
+ * processes, writing or deleting files, reading files outside the JDK, the class path and the
+ * exact paths below a jar's own folder that its manifest names in `Class-Path`, sockets, `exit`
+ * and replacing the manager. A call that ran into a refusal prints `refused` with the permission,
+ * even when the target caught the `SecurityException`. A refusal of a thread outside the running
+ * call's thread group (a pooled thread, or one left over from another call) adds
+ * `refused_ambiguous` to the running call's line; the caller then runs that call again alone.
+ * When the manager cannot be installed it prints a `guard` line and exits with status 4 before
+ * any target code runs. On JDK 9 and later the JVM must be started with
+ * `-Djava.security.manager=allow`.
  */
 export const HARNESS_CLASS = "SunsetHarness";
 
@@ -360,6 +362,8 @@ public final class SunsetHarness {
   static final class Guard extends SecurityManager {
     final Thread harness = Thread.currentThread();
     final List<String> readable = new ArrayList<String>();
+    /** Paths readable as they are, nothing below them: what jar manifests name. */
+    final Set<String> exact = new HashSet<String>();
 
     /** Installs the guard; returns why it could not, or null. */
     static String install() {
@@ -368,7 +372,9 @@ public final class SunsetHarness {
         g.root(System.getProperty("java.home"));
         File home = new File(System.getProperty("java.home"));
         if (home.getName().equals("jre")) g.root(home.getParent());
-        for (String e : System.getProperty("java.class.path").split(File.pathSeparator)) g.root(e);
+        String[] entries = System.getProperty("java.class.path").split(File.pathSeparator);
+        for (String e : entries) g.root(e);
+        g.manifestRoots(entries);
         g.root("/dev/random");
         g.root("/dev/urandom");
         // Load what a decision needs before the guard is in place.
@@ -387,8 +393,76 @@ public final class SunsetHarness {
       readable.add(new File(path).getCanonicalPath());
     }
 
+    /**
+     * Allows what the manifests of the class path's jars name in Class-Path, resolved against the
+     * jar's own location as the class loader does, following the named jars that exist, each jar
+     * once. The class loader opens these while it searches for a class, which on JDK 9 and later can
+     * happen during a call. An entry counts only when its canonical path lies below the canonical
+     * folder of the jar that names it, so a manifest cannot open / or a private file. Only that
+     * path becomes readable, also when it does not exist; neither the folder it is in nor, for a
+     * directory, the files in it do.
+     */
+    void manifestRoots(String[] entries) throws IOException {
+      Deque<File> todo = new ArrayDeque<File>();
+      for (String e : entries) if (!e.isEmpty()) todo.add(new File(e).getAbsoluteFile());
+      Set<String> seen = new HashSet<String>();
+      while (!todo.isEmpty()) {
+        File jar = todo.poll();
+        if (!jar.isFile() || !seen.add(jar.getCanonicalPath())) continue;
+        File folder = jar.getCanonicalFile().getParentFile();
+        if (folder == null) continue;
+        String below = folder.getPath().endsWith(File.separator) ? folder.getPath() : folder.getPath() + File.separator;
+        for (File named : classPathOf(jar)) {
+          String canonical = named.getCanonicalPath();
+          if (!canonical.startsWith(below) || canonical.length() == below.length()) continue;
+          exact.add(canonical);
+          exact.add(named.getAbsolutePath());
+          todo.add(named);
+        }
+      }
+    }
+
+    /**
+     * The files a jar's manifest names in Class-Path. An entry that is no file: URL after resolving,
+     * or cannot be parsed, is left out; a jar that cannot be read or has no manifest names none.
+     */
+    static List<File> classPathOf(File jar) {
+      List<File> out = new ArrayList<File>();
+      String value;
+      try {
+        java.util.jar.JarFile file = new java.util.jar.JarFile(jar, false);
+        try {
+          java.util.jar.Manifest m = file.getManifest();
+          value = m == null ? null : m.getMainAttributes().getValue(java.util.jar.Attributes.Name.CLASS_PATH);
+        } finally {
+          file.close();
+        }
+      } catch (IOException e) {
+        return out;
+      }
+      if (value == null) return out;
+      java.net.URL base;
+      try {
+        base = jar.toURI().toURL();
+      } catch (java.net.MalformedURLException e) {
+        return out;
+      }
+      StringTokenizer tokens = new StringTokenizer(value);
+      while (tokens.hasMoreTokens()) {
+        String entry = tokens.nextToken();
+        try {
+          java.net.URL url = new java.net.URL(base, entry);
+          if (url.getProtocol().equals("file")) out.add(new File(url.toURI()));
+        } catch (java.net.MalformedURLException | java.net.URISyntaxException | IllegalArgumentException e) {
+          // Left out, as the class loader leaves out an entry it cannot use.
+        }
+      }
+      return out;
+    }
+
     boolean mayRead(String name) {
       if (!new File(name).isAbsolute() || name.contains("..")) return false;
+      if (exact.contains(name)) return true;
       for (String r : readable)
         if (name.equals(r) || name.startsWith(r.endsWith(File.separator) ? r : r + File.separator)) return true;
       return false;

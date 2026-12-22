@@ -1,9 +1,5 @@
 import { join } from "node:path";
-import {
-  FileSubagentSessionStore,
-  type SubagentSessionRecord,
-  SubagentSupervisor,
-} from "@future-agi/omega-core";
+import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
   appendEvent,
   appendJsonLine,
@@ -14,6 +10,7 @@ import {
   checkTirion,
   defaultDeps,
   type EnvSource,
+  ensureStoreKey,
   type JsonObject,
   type JsonValue,
   readJsonLines,
@@ -21,6 +18,7 @@ import {
   runCommand,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
+import { holdWorktree } from "../git/worktree.js";
 import {
   invocationProblem,
   type TirionInvocation,
@@ -34,6 +32,7 @@ import {
   TirionStreamParser,
   type TirionStreamSummary,
 } from "./result.js";
+import { acquireSupervisor } from "./supervisor-pool.js";
 
 export type WorkerOutcomeKind =
   | "patched"
@@ -127,8 +126,6 @@ export const DEFAULT_RETRY_BASE_MS = 30_000;
 /** Lines of stderr kept as evidence. */
 export const STDERR_TAIL_LINES = 20;
 
-const SUPERVISOR_ID = "sunset-tirion-worker";
-
 /** Sent instead of the whole task when a session is resumed after an interruption. */
 export const RESUME_PROMPT =
   "The previous run was interrupted. Look at the current state of the worktree and finish the task you were given before.";
@@ -184,7 +181,11 @@ interface JournalState {
   started: boolean;
   finished: boolean;
   sessionId: string | null;
-  baseHead: string | null;
+  /**
+   * The `HEAD` the first `starting` record saw: `undefined` when none recorded it (an old journal or
+   * a first run), `null` when it was unborn (no commit yet), otherwise the commit.
+   */
+  baseHead: string | null | undefined;
   /** The outcome of the last `finished` record, when it holds a whole one. */
   outcome: WorkerOutcome | null;
   /** The outcome of the last `finished` record, even when a later run has started since. */
@@ -309,7 +310,7 @@ export function journalState(runDir: string, key: string): JournalState {
     started: false,
     finished: false,
     sessionId: null,
-    baseHead: null,
+    baseHead: undefined,
     outcome: null,
     lastFinished: null,
     finishedRuns: 0,
@@ -321,7 +322,11 @@ export function journalState(runDir: string, key: string): JournalState {
       state.started = true;
       state.finished = false;
       state.outcome = null;
-      if (typeof record.baseHead === "string" && state.baseHead === null) {
+      // The first recorded value wins, also a recorded unborn `HEAD` (`null`).
+      if (
+        state.baseHead === undefined &&
+        (typeof record.baseHead === "string" || record.baseHead === null)
+      ) {
         state.baseHead = record.baseHead;
       }
       if (typeof record.priorSessionId === "string" && typeof record.priorMicros === "number") {
@@ -373,17 +378,31 @@ export function subagentSessionFile(runDir: string): string {
   return join(runDir, "tirion-subagent-sessions.json");
 }
 
+/**
+ * Opens the session store of `runDir`. The store key is set first, in `process.env` where Omega reads
+ * it, so the store is never written with another key than the one the process keeps. The entry points
+ * set it already; this is the second guard.
+ */
+export function openSubagentSessionStore(runDir: string): FileSubagentSessionStore {
+  ensureStoreKey();
+  return new FileSubagentSessionStore(subagentSessionFile(runDir));
+}
+
 async function runOnce(
   ctx: TirionWorkerContext,
   task: TirionTask,
   invocation: TirionInvocation,
   onSession: (sessionId: string) => void,
+  onSwept: (count: number, supervisorId: string) => void,
 ): Promise<RunReport> {
   const env = ctx.env ?? process.env;
-  const supervisor = new SubagentSupervisor({
-    store: new FileSubagentSessionStore(subagentSessionFile(ctx.runDir)),
-    supervisorId: SUPERVISOR_ID,
+  // One supervisor per session file in the process, shared by concurrent modules and swept once when
+  // it is made; Omega refuses a second supervisor with the same id while one is active.
+  const lease = await acquireSupervisor(subagentSessionFile(ctx.runDir), {
+    openStore: () => openSubagentSessionStore(ctx.runDir),
+    onSwept: (count, supervisorId) => onSwept(count, supervisorId),
   });
+  const { supervisor } = lease;
   let sessionId: string | undefined;
   let schemaMismatch = false;
   const parser = new TirionStreamParser((id, version) => {
@@ -394,7 +413,6 @@ async function runOnce(
     }
   });
   try {
-    await supervisor.sweepStaleSessions("the crew process that ran it is gone");
     const started = await supervisor.start({
       task: invocation.prompt,
       profile: tirionProfile(invocation, env),
@@ -418,7 +436,7 @@ async function runOnce(
       subagentSessionId: started.id,
     };
   } finally {
-    supervisor.dispose();
+    lease.release();
   }
 }
 
@@ -438,10 +456,34 @@ interface Verdict {
   refusedCommand?: string;
 }
 
+/**
+ * The commit `HEAD` names, or `null` for an unborn `HEAD`: a repository made with `git init` and no
+ * commit (the codemod's `ensureOwnGitRoot`). Any other failure of `rev-parse` is thrown. A worktree
+ * on a detached `HEAD` always has a commit.
+ */
+export async function headCommit(git: WorkerGit, worktree: string): Promise<string | null> {
+  try {
+    return (await git(worktree, ["rev-parse", "--verify", "HEAD^{commit}"])).trim();
+  } catch (error) {
+    let branch: string;
+    try {
+      branch = (await git(worktree, ["symbolic-ref", "--quiet", "HEAD"])).trim();
+    } catch {
+      throw error;
+    }
+    if (!branch.startsWith("refs/heads/")) throw error;
+    // `for-each-ref` names nothing, with success, for a branch that has no commit yet.
+    const found = await git(worktree, ["for-each-ref", "--format=%(objectname)", branch]);
+    if (found.trim() === "") return null;
+    throw error;
+  }
+}
+
 async function worktreeChanged(git: WorkerGit, worktree: string, baseHead: string | null) {
   const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
   if (status.trim() !== "") return true;
-  if (baseHead === null) return false;
+  // Started on an unborn `HEAD`: any commit since then is a change; still unborn, the status decides.
+  if (baseHead === null) return (await headCommit(git, worktree)) !== null;
   const head = (await git(worktree, ["rev-parse", "HEAD"])).trim();
   return head !== baseHead;
 }
@@ -582,6 +624,16 @@ export async function runTirion(
   ctx: TirionWorkerContext,
   task: TirionTask,
 ): Promise<WorkerOutcome> {
+  // No worktree is removed or made again while a session of this process works in it.
+  const release = holdWorktree(task.worktree);
+  try {
+    return await runHeld(ctx, task);
+  } finally {
+    release();
+  }
+}
+
+async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<WorkerOutcome> {
   const env = ctx.env ?? process.env;
   const git = ctx.git ?? runGit;
   const sleep = ctx.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -752,11 +804,20 @@ export async function runTirion(
         emit("worktree_refused", { message: refusal });
         throw new WorktreeRefusedError(refusal);
       }
-      await git(task.worktree, ["reset", "--hard", "HEAD"]);
+      // `reset --hard HEAD` fails in a repository without any commit (an unborn `HEAD`): there it is
+      // skipped and `clean` still removes what the killed run wrote. Any other git failure is thrown.
+      const head = await headCommit(git, task.worktree);
+      if (head !== null) await git(task.worktree, ["reset", "--hard", "HEAD"]);
       await git(task.worktree, ["clean", "-ffdx"]);
-      emit("worktree_cleaned", { reason: "a previous run ended before reporting its session" });
+      emit("worktree_cleaned", {
+        reason: "a previous run ended before reporting its session",
+        reset: head !== null,
+      });
     }
-    const baseHead = previous.baseHead ?? (await git(task.worktree, ["rev-parse", "HEAD"])).trim();
+    // `HEAD` is read only when no earlier run recorded it; a recorded `null` (unborn) stays the base.
+    const baseHead =
+      previous.baseHead === undefined ? await headCommit(git, task.worktree) : previous.baseHead;
+    if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
     journal(ctx.runDir, task.key, "starting", {
       baseHead,
       worktree: task.worktree,
@@ -780,7 +841,10 @@ export async function runTirion(
             ? Math.round(task.maxUsd * 1_000_000)
             : (previous.settledMicros.get(resumeId) ?? 0);
       }
-      const spentMicros = micros + Math.max(settledEarlier, sessionMicros);
+      // What the resumed session itself has spent: the part of `spentMicros` that is its own.
+      const sessionSpentMicros =
+        resumeId === undefined ? 0 : Math.max(settledEarlier, sessionMicros);
+      const spentMicros = micros + sessionSpentMicros;
       const capUsd = Math.max(0, task.maxUsd - spentMicros / 1_000_000);
       if (capUsd < 0.000001) {
         // Nothing is left: starting Tirion would only be refused or overspend. What this call spent
@@ -811,18 +875,31 @@ export async function runTirion(
       }
       const invocation: TirionInvocation = {
         ...base,
-        sessionCostCapUsd: capUsd,
+        // Tirion's session cap counts all the session has spent, also before a resume: it gets what
+        // is left plus the session's own spend, so that spend is not taken off twice. A new session
+        // gets what is left. Never more than the run's `maxUsd`.
+        // Counted in whole micros, so that $0.62 left plus $0.38 spent is exactly $1.00.
+        sessionCostCapUsd: Math.min(
+          task.maxUsd,
+          (Math.round(capUsd * 1_000_000) + sessionSpentMicros) / 1_000_000,
+        ),
         prompt,
         ...(resumeId === undefined ? {} : { resumeSessionId: resumeId }),
       };
       // From here Tirion may spend money: an error after this point is charged as an estimate.
       launched = true;
       emit("started", { resume: resumeId ?? null, retry: retries });
-      const report = await runOnce(ctx, task, invocation, (id) => {
-        sessionId = id;
-        journal(ctx.runDir, task.key, "session", { sessionId: id });
-        emit("session", { sessionId: id });
-      });
+      const report = await runOnce(
+        ctx,
+        task,
+        invocation,
+        (id) => {
+          sessionId = id;
+          journal(ctx.runDir, task.key, "session", { sessionId: id });
+          emit("session", { sessionId: id });
+        },
+        (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
+      );
       const usage = report.summary.cost;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;
@@ -898,12 +975,20 @@ export async function runTirion(
       await settleUsd(ctx, runKey, 0, false, sessionId, emit);
       return finish(refused);
     }
-    // After a launch the cost of an interrupted worker is unknown: the whole reservation, as an
-    // estimate. Before a launch nothing was spent: settle 0.
-    const charged = launched ? task.maxUsd : 0;
+    // After Tirion announced a session the cost of an interrupted worker is unknown: the whole
+    // reservation, as an estimate. Launched without a session id announced, nothing reached the
+    // provider: settle what runs reported (0 when none did), not estimated, and answer `retry` so the
+    // failure is the machine's and not an attempt of the module. Before a launch nothing was spent.
+    const noSession = launched && sessionId === null;
+    const estimated = launched && !noSession;
+    let charged = 0;
+    if (estimated) charged = task.maxUsd;
+    else if (noSession) charged = (micros + sessionMicros) / 1_000_000;
+    const kind: WorkerOutcomeKind = noSession ? "retry" : "failed";
+    if (noSession) emit("no_session", { message, settledUsd: charged });
     const failed = outcome(
-      { kind: "failed", stopNight: false, evidence: `worker error: ${message}` },
-      { sessionId, retries, resumed, costUsd: charged, costEstimated: launched },
+      { kind, stopNight: false, evidence: `worker error: ${message}` },
+      { sessionId, retries, resumed, costUsd: charged, costEstimated: estimated },
     );
     // The run count advances so the next run has its own reservation key, but the record is not
     // final: a later call runs the task again.
@@ -913,7 +998,7 @@ export async function runTirion(
       settledMicros: Math.round(charged * 1_000_000),
       result: outcomeRecord({ ...failed, kind: "retry" }, env),
     });
-    await settleUsd(ctx, runKey, charged, launched, sessionId, emit);
+    await settleUsd(ctx, runKey, charged, estimated, sessionId, emit);
     return finish(failed);
   }
 }

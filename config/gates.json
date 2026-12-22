@@ -1,7 +1,7 @@
 {
   "requiredChecks": ["challenger", "sonar", "gitar", "release_gate"],
   "gitar": {
-    "blockingVerdicts": ["Changes requested"],
+    "blockingVerdicts": ["Changes requested", "Blocked"],
     "blockingKinds": ["Bug", "Security"],
     "brokenRuleBlocks": true,
     "timeoutMinutes": 45

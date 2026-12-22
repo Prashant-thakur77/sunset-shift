@@ -65,7 +65,11 @@ describe("the frozen-test hook", () => {
     });
     const { migrate: _fake, ...deps } = faked;
     const outcome = await runModule(
-      moduleInput("acme/app", "core", { dir: worktree, frozenTests: [testFile] }),
+      moduleInput("acme/app", "core", {
+        dir: worktree,
+        baseCommit: (await runGit(worktree, ["rev-parse", "HEAD"])).trim(),
+        frozenTests: [testFile],
+      }),
       deps,
     );
     budget.close();

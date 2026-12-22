@@ -1,0 +1,18 @@
+# Task 085: a module works on the newest base commit
+
+Read `AGENTS.md` first. Do not commit. Do not edit docs or any `.env*` file. Avoid command substitution in shell commands; the permission guard refuses it.
+
+Seen on 22 December, `sunset-shift-fleet/fleetman-webapp`: the crew opened a pull request with characterization tests, a person merged it (base went from `ad68bd5` to `b3dd5e4`), and the module started again. The manifest was captured at the merge commit and knows the new test methods. The module's worktree stayed at `ad68bd5`, where those files do not exist, so the codemod and attempt 1 were refused with `test_method_removed`. In attempt 2 Tirion copied the missing test files from git by itself, and the migration pull request then showed eight files where one changed.
+
+The cause is `prepareWorktree` in `packages/tools/src/git/worktree.ts`: `const baseCommit = record?.baseCommit ?? request.baseCommit;`. The record of an earlier run wins always, in the same night and in later nights. On this machine 15 of 77 recorded module worktrees are at a commit that is behind the branch they migrate; a new night would keep them there.
+
+1. The base commit the caller asks for wins, except where work goes on from the worktree as it is:
+   - a module carried over for an approval (`carriedOver`): the approved patch was made on the recorded base, so it stays;
+   - a restart in the same epoch in the middle of a module (a crash): the unfinished patch and Tirion's session belong to the recorded base, so it stays, unless the module starts from the first step.
+   Otherwise the worktree is made again at the requested commit when the recorded one differs, whether it is clean or dirty. Emit an event with both commits and add it to the plain log ("the branch moved from … to …; the module starts at the new commit").
+2. The caller says when a module starts from the first step in the same epoch. After a test pull request was merged (`testPullRequestState` in `night.ts`, `awaitsTestPullRequest`) it does. Find every other case where the pipeline starts a module again at the codemod in the same epoch (an approval that a person refused, an environment retry, a carried module) and decide each; write the reason as a short comment only where it is not obvious.
+3. Everything of the module that is keyed or cached by the old base commit must follow: the manifest key, `<slug>.migration-before.json`, the attempts journal and the evidence of earlier attempts, the Omega step cache, the open migration pull request's branch. An open migration pull request of an older base is updated by a new push, as now. Look at how the pushed commit's parent is chosen (`baseSha`) and check that the new push is based on the new commit, so the pull request shows only the migration.
+4. Safety: this deletes and makes worktrees again. Keep every containment check. A worktree is never removed while a session of this process works in it. A failed `git worktree add` after a removal must leave a state from which the next start recovers (the `creating` record already does this; add a test).
+5. Tests with real git repositories in temporary folders below the test's own home, as the neighbouring tests do: base moved with a clean worktree, base moved with a dirty one in a new epoch, same-epoch crash restart keeps, carried approval keeps, test pull request merged in the same epoch starts at the merge commit and the frozen tests list includes the merged test files.
+
+Run `pnpm typecheck`, `pnpm lint` and `pnpm exec vitest run --maxWorkers=4 packages/tools packages/crew packages/core`. New code has at least 80% line coverage. In the final text list the cases of part 2 with your decision for each.

@@ -23,6 +23,21 @@ export function configuredPort(root: string = REPO_ROOT): number {
   }
 }
 
+/** The night's window from `config/nightly.json`, or undefined when the file cannot be read. */
+export function configuredWindow(
+  root: string = REPO_ROOT,
+): { start: string; end: string; timeZone: string } | undefined {
+  const file = resolve(root, "config", "nightly.json");
+  try {
+    const nightly = parseNightly(readFileSync(file, "utf8"), file);
+    return { start: nightly.start, end: nightly.end, timeZone: nightly.timezone };
+  } catch (error) {
+    const first = (error instanceof Error ? error.message : "unreadable").split("\n", 1)[0] ?? "";
+    console.error(`window not read from ${file}: ${first.slice(0, 300)}`);
+    return undefined;
+  }
+}
+
 /** The night cap from `config/budget.json` and `NIGHT_BUDGET_USD`, or undefined when neither sets it. */
 function nightCap(env: NodeJS.ProcessEnv): number | undefined {
   try {
@@ -60,6 +75,7 @@ export async function launch(
     return { code: 2 };
   }
   const cap = nightCap(env);
+  const window = configuredWindow();
   // The token is read from the environment; only the variable's name is ever printed.
   const token = env.DASHBOARD_APPROVAL_TOKEN;
   let publicUrl: string | undefined;
@@ -79,6 +95,7 @@ export async function launch(
     ...(values["budget-dir"] === undefined ? {} : { budgetDir: resolve(values["budget-dir"]) }),
     ...(values["eol-file"] === undefined ? {} : { eolFile: resolve(values["eol-file"]) }),
     ...(cap === undefined ? {} : { capUsd: cap }),
+    ...(window === undefined ? {} : { window }),
   });
   console.log(`Night Control at ${dashboard.url}`);
   if (token === undefined || token === "")

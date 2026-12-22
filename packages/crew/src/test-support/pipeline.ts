@@ -64,6 +64,7 @@ export function codemodResult(extra: Partial<CodemodResult> = {}): CodemodResult
     changedFiles: [],
     residue: { compileErrors: [], failingTests: [], dependencyConflicts: [], forbiddenImports: [] },
     restoredTestFiles: [],
+    restoredWorkflowFiles: [],
     classMajors: [61],
     state: "codemod-only",
     reason: "ok",

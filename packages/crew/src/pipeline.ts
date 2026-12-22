@@ -17,6 +17,7 @@ import {
   autonomySettings,
   type Budget,
   type CrewEvent,
+  compareCodeUnits,
   effectKey,
   type JsonObject,
   listApprovals,
@@ -26,6 +27,7 @@ import {
   requestApproval,
   type Verdict,
 } from "@sunset-shift/core";
+import { type MergeRemote, reconcileDecision } from "@sunset-shift/saga";
 import type { RepoText } from "@sunset-shift/tools";
 import {
   type CharacterizeModule,
@@ -33,6 +35,8 @@ import {
   type CharacterizeResult,
   type CharacterizerContext,
   characterize,
+  NO_MANIFEST_RECORD,
+  restoreManifest,
 } from "./agents/characterizer.js";
 import {
   type CodemodContext,
@@ -61,6 +65,9 @@ import type { RecipePack } from "./recipes/pack.js";
 import { createRoleRunner, type HandoffJournal, type RoleName } from "./roles.js";
 
 export type Awaiting = "approval" | "merge" | "budget";
+
+/** A pull request as `MergeRemote.getPullRequest` reads it. */
+export type PullRequestState = Awaited<ReturnType<MergeRemote["getPullRequest"]>>;
 export type ModuleEnd = "merged" | "refused" | "parked" | "skipped";
 
 export interface ModuleOutcome {
@@ -100,6 +107,20 @@ export interface ModuleOutcome {
   baseCommit?: string;
   /** Which path wrote the patch; kept with a module carried over so the gate knows it later. */
   patchSource?: PatchSource;
+  /**
+   * The module ended because of the crew, not the repository (task 067): an internal error
+   * (`module_error`) or a worker that failed before a session started. A refusal, a budget stop, a
+   * cost cap, an approval, a dependency or a failed capture is never one. The controller counts
+   * these in a row and stops the process when its own machine is at fault.
+   */
+  machineFault?: boolean;
+  /**
+   * The test pull request a module parked by the characterizer waits on (task 074); the night
+   * controller goes on with the module in the same night once a person merges or closes it.
+   */
+  testPullRequest?: string;
+  /** `person`: a person merged the pull request on GitHub before the crew did. */
+  mergedBy?: "person";
 }
 
 export interface ModuleInput {
@@ -179,6 +200,28 @@ export interface ApprovalPort {
    * no pull request. A port without it puts no limit on the head.
    */
   head?(key: string): Promise<string | undefined>;
+  /**
+   * The pull request and head a person was asked about under `key`, whatever the decision;
+   * `undefined` when the request names no pull request.
+   */
+  review?(key: string): Promise<{ prNumber: number; headSha: string } | undefined>;
+}
+
+/** The pull request and head of the approval request `key` in the store. */
+export async function approvalReview(
+  storePath: string,
+  key: string,
+): Promise<{ prNumber: number; headSha: string } | undefined> {
+  const records = await listApprovals(storePath, { toolName: APPROVAL_ACTION });
+  for (const record of records) {
+    if (record.callId !== key) continue;
+    const pr = record.arguments?.pr;
+    const head = record.arguments?.head;
+    if (typeof pr === "number" && pr > 0 && typeof head === "string" && head !== "") {
+      return { prNumber: pr, headSha: head };
+    }
+  }
+  return undefined;
 }
 
 export function storeApprovals(
@@ -190,6 +233,7 @@ export function storeApprovals(
 ): ApprovalPort {
   return {
     state: (key) => approvalState(storePath, key),
+    review: (key) => approvalReview(storePath, key),
     head: async (key) => {
       const approved = (await listApprovals(storePath, { toolName: APPROVAL_ACTION })).find(
         (record) => record.callId === key && record.status === "approved",
@@ -268,6 +312,11 @@ export interface PipelineDeps {
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
   autonomy?: Pick<Autonomy, "approval" | "recordPass" | "recordRefusal" | "recordMerge">;
   approvals?: ApprovalPort;
+  /**
+   * Reads a pull request as the merge saga's remote does. With it, a module carried over for an
+   * approval reads its pull request before anything is pushed: a person may have merged or closed it.
+   */
+  pullRequest?: (repo: string, prNumber: number) => Promise<PullRequestState>;
   /** Handoffs already made in an earlier process; a replayed module emits none of them again. */
   handoffs?: HandoffJournal;
   now?: () => Date;
@@ -308,6 +357,16 @@ function missing(what: string): never {
   throw new Error(`${what} is not configured`);
 }
 
+/**
+ * The pull request body's line on workflow files the crew left as they were: one plain sentence that
+ * names them, or nothing when there are none.
+ */
+export function workflowNote(files: readonly string[]): string {
+  if (files.length === 0) return "";
+  const names = [...new Set(files)].sort(compareCodeUnits).map((f) => `\`${f}\``);
+  return `\nPlease update ${names.length === 1 ? "this workflow file" : "these workflow files"} to the new JDK by hand: ${names.join(", ")}.\n`;
+}
+
 /** Moves one module from its start to an end state. Never throws. */
 export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise<ModuleOutcome> {
   const { nightly } = deps;
@@ -326,6 +385,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let attempts = base.attempts;
   let environmentRetries = base.environmentRetries;
   let flakyReruns = 0;
+  // Workflow files the codemod or the Migrator put back: the pull request names them for a person.
+  const workflowFiles = new Set<string>();
 
   const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
     deps.emit({
@@ -475,16 +536,20 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       data.releaseGate = releaseGate ?? "unknown";
       if (outcome.receipt !== undefined) data.receipt = outcome.receipt;
       if (outcome.mergeCommit !== undefined) data.mergeCommit = outcome.mergeCommit;
+      if (outcome.mergedBy !== undefined) data.mergedBy = outcome.mergedBy;
     } else if (state === "refused") {
       // The Clerk shows the refusal reasons; the outcome keeps the full reason text.
       if (outcome.refusals.length > 0) {
         data.reason = [...new Set(outcome.refusals.map((r) => r.reason))].join(", ");
         data.detail = reason;
       }
-      data.evidence = outcome.refusals.map((r) => `${r.reason}: ${r.evidence}`).join("; ");
+      data.evidence = outcome.refusals
+        .map((r) => `${r.reason}: ${redact(firstLine(r.evidence))}`)
+        .join("; ");
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
       data.carryOver = outcome.carryOver;
+      if (outcome.machineFault === true) data.machineFault = true;
     }
     data.attempts = outcome.attempts;
     emit(`module_${state}`, data);
@@ -547,6 +612,90 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     });
   };
 
+  /**
+   * The pull request a person was asked about, read once with the merge saga's decision: merged at
+   * the head asked about ends the module as merged by a person, merged at another head parks it,
+   * closed is a person's refusal. `undefined` when the module goes on as before (no pull request
+   * named, no reader, or still open); `unread` when the read failed.
+   */
+  const pullRequestDecision = async (
+    hash: string,
+  ): Promise<ModuleOutcome | "unread" | undefined> => {
+    if (deps.pullRequest === undefined || approvals.review === undefined) return undefined;
+    const review = await approvals.review(approvalKey(input.repo, input.module, hash));
+    if (review === undefined) return undefined;
+    const { prNumber, headSha } = review;
+    let pr: PullRequestState;
+    try {
+      pr = await deps.pullRequest(input.repo, prNumber);
+    } catch (error) {
+      const message = firstLine(error instanceof Error ? error.message : String(error));
+      emit("pull_request_look_failed", { pullRequest: prNumber, message });
+      return "unread";
+    }
+    const decision = reconcileDecision(pr, headSha);
+    emit("pull_request_checked", { pullRequest: prNumber, state: pr.state, decision });
+    if (decision === "merged" && pr.mergeCommit !== undefined) {
+      emit("merged_by_person", {
+        pullRequest: prNumber,
+        mergeCommit: pr.mergeCommit,
+        head: headSha,
+      });
+      return finish("merged", `merged by a person on GitHub: pull request ${prNumber}`, {
+        pullRequest: prNumber,
+        mergeCommit: pr.mergeCommit,
+        mergedBy: "person",
+        carryOver: false,
+      });
+    }
+    if (decision === "merged") {
+      return park(`merged by a person: pull request ${prNumber} has no merge commit on GitHub`, {
+        pullRequest: prNumber,
+        carryOver: false,
+      });
+    }
+    if (decision === "merged_with_other_head") {
+      return park(
+        `merged by a person at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
+        { pullRequest: prNumber, carryOver: false },
+      );
+    }
+    if (decision === "closed_externally") {
+      return finish(
+        "refused",
+        `approval_denied: a person closed pull request ${prNumber} without merging it`,
+        { pullRequest: prNumber, carryOver: false },
+      );
+    }
+    return undefined;
+  };
+
+  /**
+   * The Gatekeeper's Challenger reads the manifest from this night's folder. A module approved on an
+   * earlier night has it in that night's folder: it is found by the memory's hash and copied here.
+   * `undefined` when the manifest is in place; `characterize` when the memory holds no record, so
+   * the module is characterized again; a parked outcome when the recorded file is missing or its
+   * hash differs, which the Characterizer refuses too.
+   */
+  const manifestForGate = async (): Promise<ModuleOutcome | "characterize" | undefined> => {
+    const ctx = deps.contexts?.characterizer;
+    if (ctx === undefined) return undefined;
+    const restored = await restoreManifest(
+      ctx,
+      { id: input.module, path: input.modulePath, packaging: input.moduleType },
+      { repo: input.repo, module: input.module, baseCommit: input.baseCommit },
+      emit,
+    );
+    if (restored.state === "present") return undefined;
+    if (restored.state === "copied") {
+      emit("manifest_restored", { fromEpoch: restored.fromEpoch });
+      return undefined;
+    }
+    emit("manifest_missing", { reason: restored.reason });
+    if (restored.reason === NO_MANIFEST_RECORD) return "characterize";
+    return park(`the recorded behaviour is missing: ${restored.reason}`, { carryOver: true });
+  };
+
   const lessonsMerged = async (): Promise<void> => {
     try {
       await deps.lessons?.recordMerged(input.repo, input.module);
@@ -587,7 +736,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           base: input.base,
           title: `Migrate ${input.module} with ${input.pack.name}`,
           pack: input.pack.name,
-          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
+          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n${workflowNote([...workflowFiles])}`,
           ...(input.pack.challengeMode === undefined
             ? {}
             : { challengeMode: input.pack.challengeMode }),
@@ -635,10 +784,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           repo: input.repo,
           module: input.module,
           attempt: attempts,
-          summary: refusals.map((r) => `${r.reason}: ${r.evidence}`).join("\n"),
+          summary: refusals.map((r) => `${r.reason}: ${firstLine(r.evidence)}`).join("\n"),
           sonarGateFailed: reasons.includes("sonar_gate_failed"),
           gitarBlocking: reasons.includes("gitar_blocking"),
-          findings: refusals.map((r) => r.evidence),
+          findings: refusals.map((r) => firstLine(r.evidence)),
           flakyReruns,
           environmentRetries,
           maxEnvironmentRetries: nightly.maxEnvironmentRetries,
@@ -666,6 +815,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             evidence: r.evidence,
             ...(r.file === undefined ? {} : { file: r.file }),
             ...(r.line === undefined ? {} : { line: r.line }),
+            ...(r.test === undefined ? {} : { test: r.test }),
+            ...(r.cause === undefined ? {} : { cause: r.cause }),
           }));
           const sent = await migrateLoop({
             round,
@@ -786,6 +937,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */
   const migrateLoop = async (
     retryFrom?: MigratorModule["retryFrom"],
+    codemodEvidence?: MigratorModule["codemodEvidence"],
   ): Promise<{ verdict: Verdict } | { end: ModuleOutcome }> => {
     if (manifest === undefined || residue === undefined) missing("the module's manifest");
     for (let i = 0; i <= nightly.maxEnvironmentRetries + maxAttempts; i++) {
@@ -796,6 +948,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         goal:
           input.goal ??
           `Make the module build and pass its tests with the ${input.pack.name} pack.`,
@@ -806,6 +959,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(codemodEvidence === undefined || codemodEvidence.length === 0
+          ? {}
+          : { codemodEvidence }),
       };
       const result = await asRole(
         "migrator",
@@ -817,6 +973,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       if (result.patchHash !== undefined) patchHash = result.patchHash;
       workerSessionId = result.workerSessionId;
       patchSource = "worker";
+      for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
       if (result.state === "passed") {
         if (result.verdict === undefined) {
@@ -828,6 +985,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         // An injection found in the repository's text needs a person, not another night.
         const injected =
           result.injection !== undefined || result.reason.startsWith("prompt_injection");
+        if (result.machineFault === true) {
+          return { end: park(result.reason, { machineFault: true }) };
+        }
         return { end: park(result.reason, injected ? { carryOver: false } : {}) };
       }
       // retry
@@ -858,46 +1018,76 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       carried.verdict !== undefined &&
       patchHash !== undefined
     ) {
+      // Before anything is pushed: a person may have merged or closed the pull request on GitHub.
+      const onGithub = await pullRequestDecision(patchHash);
+      if (onGithub !== undefined && onGithub !== "unread") return onGithub;
       const state = await approvals.state(approvalKey(input.repo, input.module, patchHash));
       emit("approval_checked", { state });
-      if (state === "approved") return mergeStep(carried.verdict, true);
-      if (state === "denied") {
-        return finish("refused", "approval_denied: a person refused the merge", {
-          refusals: carried.refusals,
-          // The person decided: there is nothing to try again.
-          carryOver: false,
-        });
-      }
-      if (state === "pending") {
-        return park(carried.reason, {
+      if (state === "approved" && onGithub === "unread") {
+        return park("approval: the pull request could not be read before the merge", {
           awaiting: "approval",
           carryOver: true,
           verdict: carried.verdict,
           keepNight: true,
         });
       }
-      return parkForApproval("approval was not on file", carried.verdict);
+      if (state === "approved") {
+        const restored = await manifestForGate();
+        if (restored === undefined) return mergeStep(carried.verdict, true);
+        if (restored !== "characterize") return restored;
+        // No recorded behaviour at all: back to the start of the pipeline, below.
+      } else if (state === "denied") {
+        return finish("refused", "approval_denied: a person refused the merge", {
+          refusals: carried.refusals,
+          // The person decided: there is nothing to try again.
+          carryOver: false,
+        });
+      } else if (state === "pending") {
+        return park(carried.reason, {
+          awaiting: "approval",
+          carryOver: true,
+          verdict: carried.verdict,
+          keepNight: true,
+        });
+      } else {
+        return parkForApproval("approval was not on file", carried.verdict);
+      }
     }
 
     // 1. characterize
     const stopBefore = budgetStop("characterize");
     if (stopBefore !== undefined) return stopBefore;
-    step("started", { step: "characterize" });
-    const captured = await asRole("characterizer", "module to characterize", () =>
-      doCharacterize(
-        { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
-        { id: input.module, path: input.modulePath, packaging: input.moduleType },
-      ),
-    );
-    step("finished", { step: "characterize", state: captured.state });
+    // A stop of kind `environment` is the machine's fault, not the module's: it is run again, up to
+    // the night's limit on environment retries, which ends the loop.
+    let captured: CharacterizeResult;
+    for (let run = 0; ; run++) {
+      step("started", run === 0 ? { step: "characterize" } : { step: "characterize", run });
+      captured = await asRole("characterizer", "module to characterize", () =>
+        doCharacterize(
+          { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
+          { id: input.module, path: input.modulePath, packaging: input.moduleType },
+        ),
+      );
+      step("finished", { step: "characterize", state: captured.state });
+      if (captured.state !== "stopped" || captured.kind !== "environment") break;
+      if (environmentRetries >= nightly.maxEnvironmentRetries) break;
+      environmentRetries++;
+      step("retry", { step: "characterize", environmentRetries, reason: captured.reason });
+    }
     if (captured.state === "skipped") return finish("skipped", captured.reason);
     if (captured.state === "awaiting_merge") {
       return park(`awaiting merge of test pull request ${captured.pullRequest}`, {
         awaiting: "merge",
         carryOver: true,
+        testPullRequest: String(captured.pullRequest),
       });
     }
     if (captured.state === "stopped") {
+      // The environment retries ran out on a worker that failed before a session: the crew's own
+      // fault, counted by the night controller (task 067). A provider outage is not this.
+      if (captured.noSession === true) {
+        return park(`${captured.kind}: ${captured.reason}`, { machineFault: true });
+      }
       const budget = /budget/i.test(`${captured.kind} ${captured.reason}`);
       return park(
         `${captured.kind}: ${captured.reason}`,
@@ -914,6 +1104,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         pack: input.pack,
         manifest,
         environmentRetries,
@@ -928,6 +1119,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       return park(`environment: codemod still failing after ${environmentRetries} retries`);
     }
     residue = result.residue;
+    for (const file of result.restoredWorkflowFiles) workflowFiles.add(file);
     const codemodEnds = result.state === "codemod-only" || result.state === "awaiting_approval";
     // The hash of no changed file: the codemod's patch is empty, so there is nothing to approve.
     if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();
@@ -946,7 +1138,26 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         return mergeStep(result.verdict, false);
       default: {
         // 3. migrate
-        const migrated = await migrateLoop();
+        // A refusal of the codemod's output (a module that no longer packages, say) reaches the
+        // Migrator with its evidence, as attempt 0.
+        const refusedBefore =
+          result.verdict === undefined || result.verdict.ok ? [] : result.verdict.refusals;
+        if (refusedBefore.length > 0) {
+          emit("codemod_refusals_sent", {
+            reasons: [...new Set(refusedBefore.map((r) => r.reason))].sort(compareCodeUnits),
+          });
+        }
+        const migrated = await migrateLoop(
+          undefined,
+          refusedBefore.map((r) => ({
+            attempt: 0,
+            kind: "refused" as const,
+            reason: r.reason,
+            evidence: r.evidence,
+            ...(r.file === undefined ? {} : { file: r.file }),
+            ...(r.line === undefined ? {} : { line: r.line }),
+          })),
+        );
         if ("end" in migrated) return migrated.end;
         return mergeStep(migrated.verdict, false);
       }
@@ -959,7 +1170,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     const reason = `error: ${redact(firstLine(describe(error))).slice(0, REASON_LIMIT)}`;
     try {
       emit("module_error", { reason });
-      return park(reason);
+      return park(reason, { machineFault: true });
     } catch {
       // The sink itself failed; the module still ends parked.
       return {
@@ -969,6 +1180,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         state: "parked",
         reason,
         carryOver: true,
+        machineFault: true,
       };
     }
   }

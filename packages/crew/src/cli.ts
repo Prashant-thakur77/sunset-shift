@@ -27,6 +27,8 @@ import {
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
+  ensureStoreKey,
+  type JsonObject,
   loadConfig,
   nightSpentUsd,
   readJsonLines,
@@ -40,7 +42,7 @@ import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
 import { runReportCommand } from "./report-command.js";
-import { realNight, realReports, type WiringOptions } from "./wiring.js";
+import { realNight, realReports, resolveNightGh, type WiringOptions } from "./wiring.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,6 +59,8 @@ export type Command =
       epoch: string;
       repos?: string[];
       compressed: boolean;
+      /** `--wait-approvals`: a compressed night waits for undecided approvals until its window ends. */
+      waitApprovals?: true;
       chaos?: string;
       runsDir?: string;
     }
@@ -71,8 +75,8 @@ export class UsageError extends Error {
 }
 
 const USAGE = [
-  "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <seed>] [--runs-dir <dir>]",
-  "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--runs-dir <dir>]",
+  "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--wait-approvals] [--chaos <seed>] [--runs-dir <dir>]",
+  "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--wait-approvals] [--runs-dir <dir>]",
   "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
   "       sunset report --epoch <YYYY-MM-DD> [--post-issue] [--runs-dir <dir>]",
 ].join("\n");
@@ -101,6 +105,9 @@ export function parseCommand(argv: readonly string[]): Command {
   const epoch = values.epoch;
   if (values["post-issue"] === true && name !== "report") {
     throw new UsageError("--post-issue belongs to report");
+  }
+  if (values["wait-approvals"] === true && name !== "night" && name !== "resume") {
+    throw new UsageError("--wait-approvals belongs to night and resume");
   }
   if (name === "report") {
     if (values.compressed === true || values.chaos !== undefined || values.repos !== undefined) {
@@ -140,6 +147,7 @@ export function parseCommand(argv: readonly string[]): Command {
       name,
       epoch: checkEpoch(epoch),
       compressed: values.compressed === true,
+      ...(values["wait-approvals"] === true ? { waitApprovals: true as const } : {}),
       ...(repos === undefined || repos.length === 0 ? {} : { repos }),
       ...(values.chaos === undefined ? {} : { chaos: values.chaos }),
       ...(runsDir === undefined ? {} : { runsDir }),
@@ -152,6 +160,7 @@ const OPTIONS = {
   epoch: { type: "string" },
   repos: { type: "string" },
   compressed: { type: "boolean" },
+  "wait-approvals": { type: "boolean" },
   chaos: { type: "string" },
   "runs-dir": { type: "string" },
   "post-issue": { type: "boolean" },
@@ -177,6 +186,8 @@ export interface CliHooks {
   chaos?: (start: ChaosStart) => void;
   /** The HTTP client of `report --post-issue`; default the global `fetch`. */
   fetch?: typeof fetch;
+  /** Sets the Omega store key in `process.env` once; default `ensureStoreKey`. */
+  storeKey?: () => ReturnType<typeof ensureStoreKey>;
 }
 
 export interface ChaosStart {
@@ -305,8 +316,16 @@ async function startReal(
   env: EnvSource,
   repoRoot: string,
 ): Promise<NightResult> {
-  const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot };
   const runDir = join(runsRoot, command.epoch);
+  // Before any work: a night that cannot merge would park every approved module at its last step.
+  const gh = resolveNightGh(env, (kind, data) =>
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch: command.epoch, agent: "controller", kind, data },
+      env,
+    ),
+  );
+  const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot, gh };
   const reports = await realReports(env, config, wiring, command.repos);
   // The Scout's packaging of each module, so a `pom` parent is known to the pipeline.
   const moduleTypes = new Map<string, string>();
@@ -327,6 +346,7 @@ async function startReal(
       budget: config.budget,
       reports,
       compressed: command.compressed,
+      ...(command.waitApprovals === true ? { waitApprovals: true } : {}),
       env,
       ...(command.repos === undefined ? {} : { repos: command.repos }),
     };
@@ -340,11 +360,38 @@ function summary(result: NightResult): string {
   if (result.status === "held") {
     return `night ${result.epoch}: lease held by pid ${result.holder.pid} on ${result.holder.host}`;
   }
+  if (result.status === "restart") {
+    const f = result.fault;
+    return `night ${result.epoch}: fault stop ${f.stop} after ${f.count} machine faults in a row (${f.message}); restarting`;
+  }
   const c = result.counts;
   return (
     `night ${result.epoch}: ${result.reason}; merged ${c.merged}, refused ${c.refused}, ` +
     `parked ${c.parked}, skipped ${c.skipped}, stopped ${c.stopped}, not started ${c.notStarted}`
   );
+}
+
+/**
+ * Sets `OMEGA_STORE_KEY` in `process.env`, where Omega reads it, before any Omega store is opened:
+ * every store of the process is then written and read with one key. A store opened first with Omega's
+ * own key file could not be read once the key changed.
+ */
+function setStoreKey(epoch: string, runDir: string, hooks: CliHooks, env: EnvSource): void {
+  const event = (kind: string, data: JsonObject) =>
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch, agent: "controller", kind, data },
+      env,
+    );
+  try {
+    const source = (hooks.storeKey ?? ensureStoreKey)();
+    event("controller.store_key", { source });
+  } catch (error) {
+    event("controller.store_key_failed", {
+      message: redact(error instanceof Error ? error.message : String(error), env),
+    });
+    throw error;
+  }
 }
 
 async function night(
@@ -396,6 +443,8 @@ async function night(
       throw error;
     }
   }
+  // Before the night, the chaos stand-in's included, opens any Omega store.
+  setStoreKey(command.epoch, join(runsRoot, command.epoch), hooks, env);
   const result = await (hooks.start ?? ((c, cfg, root) => startReal(c, cfg, root, env, repoRoot)))(
     command,
     config,
@@ -403,6 +452,8 @@ async function night(
   );
   io.out(`${summary(result)}\n`);
   if (result.status === "held") return EXIT_HELD;
+  // 75: `scripts/supervise.sh` starts the night again with the same epoch.
+  if (result.status === "restart") return result.exitCode;
   return result.reason === "error" ? EXIT_ERROR : EXIT_OK;
 }
 

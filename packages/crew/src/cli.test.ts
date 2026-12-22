@@ -46,6 +46,7 @@ const hooks = (extra: CliHooks = {}): CliHooks => ({
   repoRoot: home,
   io: { out: (t) => out.push(t), err: (t) => err.push(t) },
   loadConfig: async () => CONFIG,
+  storeKey: () => "env",
   ...extra,
 });
 
@@ -96,6 +97,12 @@ describe("parseCommand", () => {
       epoch: EPOCH,
       compressed: false,
     });
+    expect(parseCommand(["resume", "--epoch", EPOCH, "--wait-approvals"])).toEqual({
+      name: "resume",
+      epoch: EPOCH,
+      compressed: false,
+      waitApprovals: true,
+    });
     expect(parseCommand(["status"])).toEqual({ name: "status" });
     expect(parseCommand(["status", "--epoch", EPOCH])).toEqual({ name: "status", epoch: EPOCH });
   });
@@ -106,6 +113,7 @@ describe("parseCommand", () => {
     [["night", "--epoch", "2026-13-45"]],
     [["resume", "--epoch", EPOCH, "--chaos", "1"]],
     [["status", "--compressed"]],
+    [["status", "--wait-approvals"]],
     [["status", "extra"]],
     [[]],
     [["bogus"]],
@@ -162,6 +170,31 @@ describe("main night and resume", () => {
     expect(out.join("")).toContain("lease held by pid 42");
   });
 
+  it("exits 75 after a fault stop, and 0 for a night ended by a fault", async () => {
+    const code = await main(
+      ["night", "--epoch", EPOCH],
+      hooks({
+        start: async () => ({
+          status: "restart",
+          epoch: EPOCH,
+          exitCode: 75,
+          fault: {
+            count: 3,
+            modules: ["o/a/core"],
+            message: "error: disk full",
+            cause: "error: disk full",
+            stop: 1,
+          },
+        }),
+      }),
+    );
+    expect(code).toBe(75);
+    expect(out.join("")).toContain("error: disk full");
+    expect(
+      await main(["night", "--epoch", EPOCH], hooks({ start: async () => finished("fault") })),
+    ).toBe(0);
+  });
+
   it("exits 1 when the night ended with an error", async () => {
     expect(
       await main(["night", "--epoch", EPOCH], hooks({ start: async () => finished("error") })),
@@ -190,6 +223,49 @@ describe("main night and resume", () => {
       ),
     ).toBe(1);
     expect(await main(["report", "--epoch", "2026-13-45"], hooks())).toBe(2);
+  });
+
+  it("sets the store key before the night starts, with an event", async () => {
+    const order: string[] = [];
+    await main(
+      ["night", "--epoch", EPOCH, "--runs-dir", runs],
+      hooks({
+        storeKey: () => {
+          order.push("key");
+          return "file";
+        },
+        start: async () => {
+          order.push("start");
+          return finished("no_work");
+        },
+      }),
+    );
+    expect(order).toEqual(["key", "start"]);
+    const { readFileSync } = await import("node:fs");
+    const text = readFileSync(join(runs, EPOCH, "events.jsonl"), "utf8");
+    expect(text).toContain('"controller.store_key"');
+    expect(text).toContain('"source":"file"');
+  });
+
+  it("starts no night when the store key cannot be set, with an event", async () => {
+    let started = false;
+    const code = await main(
+      ["resume", "--epoch", EPOCH, "--runs-dir", runs],
+      hooks({
+        storeKey: () => {
+          throw new Error("OMEGA_STORE_KEY file k must have mode 0600");
+        },
+        start: async () => {
+          started = true;
+          return finished("no_work");
+        },
+      }),
+    );
+    expect(code).toBe(1);
+    expect(started).toBe(false);
+    const { readFileSync } = await import("node:fs");
+    const text = readFileSync(join(runs, EPOCH, "events.jsonl"), "utf8");
+    expect(text).toContain('"controller.store_key_failed"');
   });
 
   it("records the chaos seed in the first event", async () => {

@@ -16,6 +16,7 @@ import {
   type ProgressFact,
 } from "./facts.js";
 import { OPTIONAL_KEYS } from "./facts-extra.js";
+import { ABORT_EXIT_CODE, type SupervisorExits, type UnstartedSessions } from "./facts-machine.js";
 import {
   COST_CAP_GROUP,
   costCapLine,
@@ -306,7 +307,10 @@ function place(p: { repo: { value: string }; module: { value: string } }): strin
 /** Greeting and the one line. */
 export function greetingLine(facts: NightFacts): string {
   const g = facts.greeting;
-  const when = g.window.value === null ? "While you slept" : `While you slept (${g.window.value})`;
+  const scouting =
+    facts.scoutingSince.value === null ? "" : `; scouting from ${facts.scoutingSince.value}`;
+  const when =
+    g.window.value === null ? "While you slept" : `While you slept (${g.window.value}${scouting})`;
   const moved = g.moved.value;
   const main =
     moved === 0
@@ -416,15 +420,20 @@ function changedLine(m: NightFacts["merged"][number]): string {
 }
 
 function costLine(facts: NightFacts): string {
-  const { spentUsd, capUsd } = facts.cost;
+  const { spentUsd, capUsd, estimatedUsd } = facts.cost;
   const cap =
     capUsd.value === null ? "no cap was supplied" : `against a cap of ${usd(capUsd.value)}`;
-  return `Spent ${usd(spentUsd.value)}, ${cap}.`;
+  const estimate =
+    estimatedUsd.value > 0
+      ? `, of which ${usd(estimatedUsd.value)} is an estimate for sessions that reported no cost and ${usd(Math.max(0, spentUsd.value - estimatedUsd.value))} is measured`
+      : "";
+  return `Spent ${usd(spentUsd.value)}${estimate}, ${cap}.`;
 }
 
 function chatCost(facts: NightFacts): string {
-  const { spentUsd, capUsd } = facts.cost;
-  return `Spent ${usd(spentUsd.value)}${capUsd.value === null ? "" : ` of ${usd(capUsd.value)}`}.`;
+  const { spentUsd, capUsd, estimatedUsd } = facts.cost;
+  const estimate = estimatedUsd.value > 0 ? ` (${usd(estimatedUsd.value)} of it estimated)` : "";
+  return `Spent ${usd(spentUsd.value)}${capUsd.value === null ? "" : ` of ${usd(capUsd.value)}`}${estimate}.`;
 }
 
 function durationText(ms: number): string {
@@ -479,6 +488,26 @@ function progressBlock(p: ProgressFact): Block {
   };
 }
 
+/** `The crew's process stopped 3 times and the supervisor started it again; 2 of them ran out of memory (exit code 134).` */
+export function supervisorLine(s: SupervisorExits): string {
+  const head = `The crew's process stopped ${plural(s.stopped, "time")} and the supervisor started it again`;
+  if (s.aborted === 0) return `${head}.`;
+  const what = s.outOfMemory ? "ran out of memory" : "aborted";
+  const which = s.aborted === s.stopped && s.stopped === 1 ? "it" : `${s.aborted} of them`;
+  return `${head}; ${which} ${what} (exit code ${ABORT_EXIT_CODE}).`;
+}
+
+/** Tirion sessions that never started: a fault of the machine, not of the modules. */
+export function unstartedLine(u: UnstartedSessions): string {
+  const when = u.first === u.last ? `at ${u.first}` : `from ${u.first} to ${u.last}`;
+  const parked =
+    u.parked === 0
+      ? "no module was parked because of it"
+      : `${plural(u.parked, "module")} ${u.parked === 1 ? "was" : "were"} parked because of it`;
+  const said = u.message === "" ? "" : ` Tirion said: ${u.message}`;
+  return `${plural(u.count, "Tirion session")} never started (${when}), a fault of the machine and not of the modules; ${parked}.${said}`;
+}
+
 function wentWrongLines(facts: NightFacts): string[] {
   const lines: string[] = [];
   // The night's real problems come first: refusals that ended a module, parks, a budget stop.
@@ -499,6 +528,10 @@ function wentWrongLines(facts: NightFacts): string[] {
     lines.push(
       `The process was stopped ${plural(kills, "time")} and picked up again ${plural(restarts, "time")}. ${plural(repeated, "side effect")} ran more than once, of ${facts.effectsTotal.value} performed.`,
     );
+  const supervisor = facts.supervisor.value;
+  if (supervisor !== null && supervisor.stopped > 0) lines.push(supervisorLine(supervisor));
+  const unstarted = facts.unstarted.value;
+  if (unstarted !== null) lines.push(unstartedLine(unstarted));
   for (const n of facts.notRun) lines.push(`${n.name.value} did not run: ${n.detail.value}`);
   if (facts.retried.value > 0)
     lines.push(`${plural(facts.retried.value, "step")} ran again after a flaky or failed try.`);
@@ -516,7 +549,9 @@ function mergedBlocks(facts: NightFacts): Block[] {
           (m): Block => ({
             type: "merged",
             title: clean(place(m)),
-            pullRequest: clean(m.pullRequest.value ?? "pull request not recorded"),
+            pullRequest: clean(
+              `${m.pullRequest.value ?? "pull request not recorded"}${m.mergedBy?.value === "person" ? ", merged by a person on GitHub" : ""}`,
+            ),
             changed: clean(changedLine(m)),
             receipt: m.receipt.value === null ? null : clean(m.receipt.value),
           }),
@@ -548,6 +583,13 @@ function cardBlocks(facts: NightFacts): Block[] {
   });
 }
 
+/** The fault that ended the night, as one sentence; `undefined` when the night ended otherwise. */
+export function faultLine(facts: NightFacts): string | undefined {
+  const fault = facts.fault.value;
+  if (fault === null) return undefined;
+  return `Fault: the night stopped because the crew's own machine failed the same way after two restarts (${fault}). The rest of the plan is carried over; fix the fault, then run pnpm sunset resume --epoch ${facts.epoch.value}.`;
+}
+
 /** `The night in five lines`, or `The night in 3 lines` when it shows fewer than five. */
 export function nightHeading(shown: number): string {
   if (shown === 5) return "The night in five lines";
@@ -563,7 +605,11 @@ export function buildReport(
 ): Report {
   const epoch = facts.epoch.value;
   const fullLink = link ?? `runs/${epoch}/report.html`;
-  const greeting = clean(greetingLine(facts));
+  // A night ended by the crew's own fault says so before anything else (task 067).
+  const fault = faultLine(facts);
+  const greeting = clean(
+    fault === undefined ? greetingLine(facts) : `${fault} ${greetingLine(facts)}`,
+  );
   const needs = needBlocks(facts.needItems);
   const wrong = wentWrongLines(facts);
   const verdict = clean(verdictLine(facts));
@@ -614,6 +660,9 @@ export function buildReport(
           },
         ];
   const sections: Section[] = [
+    ...(fault === undefined
+      ? []
+      : [{ heading: "Fault", blocks: [{ type: "text", text: clean(fault) } as Block] }]),
     {
       heading: "Needs you",
       blocks: needs.length === 0 ? [{ type: "text", text: "Nothing needs you." }] : needs,

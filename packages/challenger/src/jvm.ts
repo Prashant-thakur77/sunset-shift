@@ -1,7 +1,8 @@
 /**
  * Runs the check harness on a JDK with explicit limits: `-Xmx512m`, headless, UTC, en_US, UTF-8,
  * a limit per call inside the harness and one for the process, a fresh temporary directory as
- * working directory and HOME, and no network when `unshare --net` works on this machine.
+ * working directory and HOME, and no network when `unshare --net` or `bwrap --unshare-net` works
+ * on this machine.
  */
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -84,7 +85,7 @@ export interface JvmSide {
 
 export interface HarnessResult<T> {
   rows: T[];
-  /** False when `unshare --net` was not available and the network was not cut. */
+  /** False when neither `unshare` nor `bwrap` could cut the network; true whichever did it. */
   isolated: boolean;
 }
 
@@ -107,24 +108,87 @@ export function outcomeText(o: Outcome | undefined): string {
   return `returns ${o.r ?? "?"}`;
 }
 
-let networkCut: Promise<boolean> | undefined;
+/** A tool that runs a command without network: `<command> ...args <program> ...programArgs`. */
+export interface NetworkCutter {
+  name: "unshare" | "bwrap";
+  command: string;
+  args: string[];
+}
 
-/** Whether `unshare --net --map-root-user` works here. Found out once per process. */
-export function canCutNetwork(): Promise<boolean> {
-  // A machine without `unshare` simply cannot cut the network: the probe answers false.
-  networkCut ??= Promise.resolve()
-    .then(() =>
-      run(systemProgram("unshare"), ["--net", "--map-root-user", "true"], {
-        // A probe that starts and ends at once; 10 s and 64 KiB are generous.
-        timeout: 10_000,
-        maxBuffer: 64 * 1024,
-      }),
-    )
-    .then(
-      () => true,
-      () => false,
-    );
-  return networkCut;
+/** Whether `command args` starts and ends with status 0. */
+export type CutterProbe = (command: string, args: readonly string[]) => Promise<boolean>;
+
+/**
+ * The cutters in the order they are tried. `bwrap` has its own AppArmor profile on Ubuntu. Its
+ * process namespace (`--unshare-pid`, with a matching `/proc`) is what ends the JVM: the namespace
+ * ends with bwrap's first process, so the SIGKILL at the limit takes everything below it.
+ * `--die-with-parent` alone does not; under a systemd user unit the program outlived bwrap.
+ */
+const CUTTERS: readonly { name: NetworkCutter["name"]; args: readonly string[] }[] = [
+  { name: "unshare", args: ["--net", "--map-root-user"] },
+  {
+    name: "bwrap",
+    args: [
+      "--dev-bind",
+      "/",
+      "/",
+      "--unshare-net",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+    ],
+  },
+];
+
+const startsAndEnds: CutterProbe = (command, args) =>
+  run(command, [...args], {
+    // A probe that starts and ends at once; 10 s and 64 KiB are generous.
+    timeout: 10_000,
+    killSignal: "SIGKILL",
+    maxBuffer: 64 * 1024,
+  }).then(
+    () => true,
+    () => false,
+  );
+
+/**
+ * The first cutter that works here, `unshare` then `bwrap`, or undefined. A tool that is not
+ * installed is skipped. `probe` and `locate` are injected in tests.
+ */
+export async function findNetworkCutter(
+  probe: CutterProbe = startsAndEnds,
+  locate: (name: string) => string = systemProgram,
+): Promise<NetworkCutter | undefined> {
+  for (const { name, args } of CUTTERS) {
+    let command: string;
+    let target: string;
+    try {
+      command = locate(name);
+      target = locate("true");
+    } catch {
+      continue;
+    }
+    if (await probe(command, [...args, target])) return { name, command, args: [...args] };
+  }
+  return undefined;
+}
+
+let cutter: Promise<NetworkCutter | undefined> | undefined;
+
+/** The tool that cuts the network for the harness, found once per process. */
+export function networkCutter(): Promise<NetworkCutter | undefined> {
+  cutter ??= findNetworkCutter();
+  return cutter;
+}
+
+/** The command and arguments that run `program args`, inside `cut` when there is one. */
+export function cutCommand(
+  cut: NetworkCutter | undefined,
+  program: string,
+  args: readonly string[],
+): [string, string[]] {
+  return cut === undefined ? [program, [...args]] : [cut.command, [...cut.args, program, ...args]];
 }
 
 /** Compiles the harness once on the old JDK, below `SUNSET_HOME/harness/<source hash>`. */
@@ -234,10 +298,11 @@ async function runJava(
       HARNESS_CLASS,
       ...args,
     ];
-    const isolated = await canCutNetwork();
-    const [command, commandArgs] = isolated
-      ? [systemProgram("unshare"), ["--net", "--map-root-user", java, ...jvmArgs]]
-      : [java, jvmArgs];
+    const cut = await networkCutter();
+    const isolated = cut !== undefined;
+    // Under bwrap the JVM runs in its own process namespace, which ends with bwrap's first process
+    // when the SIGKILL at the limit ends it.
+    const [command, commandArgs] = cutCommand(cut, java, jvmArgs);
     try {
       const { stdout, stderr } = await run(command, commandArgs, {
         cwd: env.TMPDIR,

@@ -30,14 +30,17 @@ import {
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { gitEnv } from "../git/run.js";
 import { MAX_TASK_BYTES } from "./profile.js";
+import { supervisorUsers } from "./supervisor-pool.js";
 import {
   isFinalOutcome,
   journalState,
+  openSubagentSessionStore,
   parseOutcome,
   RESUME_PROMPT,
   runGit,
   runTirion,
   sessionJournalFile,
+  subagentSessionFile,
   type TirionTask,
   type TirionWorkerContext,
   vortexGate,
@@ -318,15 +321,55 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
     }
   });
 
-  it("gives a resumed session what is left of its reservation", async () => {
+  it("gives a resumed session what is left plus its own spend, since Tirion counts the whole session", async () => {
     const s = await setup();
     const ctx = context(s);
     try {
-      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
-      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
+      await runTirion(ctx, task(s, "cancelcost 380000", { maxUsd: 1 }));
+      await runTirion(ctx, task(s, "cancelcost 380000", { maxUsd: 1 }));
       expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
         "1.000000",
-        "0.700000",
+        "1.000000",
+      ]);
+      expect(readEvents(s.runDir).filter((e) => e.kind === "tirion.cost_cap")).toEqual([]);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("gives a continued session of another key $1.00 after $0.38 spent, a fresh one $1.00", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      await runTirion(ctx, task(s, "patched", { maxUsd: 1, key: "fresh" }));
+      await runTirion(
+        ctx,
+        task(s, "patched", {
+          maxUsd: 1,
+          key: "continued",
+          resumeSession: { id: "sess_e2628fb56962a31b", spentUsd: 0.38 },
+        }),
+      );
+      expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
+        "1.000000",
+        "1.000000",
+      ]);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("gives a session with other spend on the task what is left plus its own spend", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      // 0.2 spent by the session, then 0.1 of another scope: 0.7 left, plus the session's 0.2.
+      const outcome = await runTirion(ctx, task(s, "retrysplit 200000 100000", { maxUsd: 1 }));
+      expect(outcome).toMatchObject({ kind: "patched", retries: 2 });
+      expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
+        "1.000000",
+        "1.000000",
+        "0.900000",
       ]);
     } finally {
       ctx.budget.close();
@@ -599,8 +642,38 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     try {
       const outcome = await runTirion(ctx, task(s, "patched"));
       expect(outcome).toMatchObject({ kind: "failed", costUsd: 1, costEstimated: true });
+      expect(outcome.sessionId).not.toBeNull();
       expect(calls(s)).toHaveLength(1);
       expect(nightSpentUsd(s.budgetDir, EPOCH)).toBeCloseTo(1, 6);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("settles 0, not estimated, as retry when a launched run fails before a session id", async () => {
+    const s = await setup();
+    // The store key file others can read is refused when the session store is opened, after launch.
+    vi.stubEnv("OMEGA_STORE_KEY", "");
+    writeFileSync(join(s.dir, "omega-store.key"), `${"a".repeat(44)}\n`, { mode: 0o644 });
+    chmodSync(join(s.dir, "omega-store.key"), 0o644);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "patched"));
+      expect(outcome).toMatchObject({
+        kind: "retry",
+        sessionId: null,
+        costUsd: 0,
+        costEstimated: false,
+      });
+      expect(outcome.evidence).toContain("must have mode 0600");
+      expect(calls(s)).toHaveLength(0);
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBe(0);
+      expect(ctx.budget.status()).toMatchObject({ reservedUsd: 0 });
+      const kinds = readEvents(s.runDir).map((e) => e.kind);
+      expect(kinds).toContain("tirion.no_session");
+      expect(kinds).toContain("tirion.settled");
+      const state = journalState(s.runDir, KEY);
+      expect(state.outcome !== null && isFinalOutcome(state.outcome)).toBe(false);
     } finally {
       ctx.budget.close();
     }
@@ -849,6 +922,155 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
     }
   });
 
+  /** Journals a run that started and was killed before Tirion named its session. */
+  const killedBeforeSession = (s: Setup) => {
+    mkdirSync(s.runDir, { recursive: true });
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", baseHead: null, ts: new Date().toISOString() })}\n`,
+    );
+  };
+
+  it("after a kill before the session id, skips the reset where HEAD has no commit and still cleans", async () => {
+    const dir = scratchDir("tirion");
+    vi.stubEnv("SUNSET_HOME", dir);
+    const worktree = join(dir, "worktrees", "unborn");
+    mkdirSync(worktree, { recursive: true });
+    await runGit(worktree, ["init", "-q"]);
+    const s: Setup = {
+      dir,
+      worktree,
+      runDir: join(dir, "runs", EPOCH),
+      budgetDir: join(dir, "budget"),
+    };
+    killedBeforeSession(s);
+    writeFileSync(join(worktree, "junk.txt"), "left by the killed run\n");
+    const gitCalls: string[][] = [];
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        gitCalls.push([...args]);
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({ kind: "failed", resumed: false });
+      expect(existsSync(join(worktree, "junk.txt"))).toBe(false);
+      expect(gitCalls.some((a) => a[0] === "reset")).toBe(false);
+      expect(gitCalls).toContainEqual(["clean", "-ffdx"]);
+      const cleaned = readEvents(s.runDir).find((e) => e.kind === "tirion.worktree_cleaned");
+      expect(cleaned?.data).toMatchObject({ reset: false });
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  /** A worktree in `SUNSET_HOME` whose repository has no commit yet (an unborn `HEAD`). */
+  const unbornSetup = async (): Promise<Setup> => {
+    const dir = scratchDir("tirion");
+    vi.stubEnv("SUNSET_HOME", dir);
+    const worktree = join(dir, "worktrees", "unborn");
+    mkdirSync(worktree, { recursive: true });
+    await runGit(worktree, ["init", "-q"]);
+    return { dir, worktree, runDir: join(dir, "runs", EPOCH), budgetDir: join(dir, "budget") };
+  };
+
+  it("after a restart, a commit made since a recorded unborn HEAD counts as a change", async () => {
+    const s = await unbornSetup();
+    killedBeforeSession(s);
+    // The killed run committed before it ended.
+    writeFileSync(join(s.worktree, "b.txt"), "committed by the killed run\n");
+    await runGit(s.worktree, ["add", "b.txt"]);
+    await runGit(s.worktree, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-q",
+      "-m",
+      "work",
+    ]);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({ kind: "patched" });
+      expect(journalState(s.runDir, KEY).baseHead).toBeNull();
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("after a restart, a still unborn HEAD without changes is unchanged", async () => {
+    const s = await unbornSetup();
+    killedBeforeSession(s);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({
+        kind: "failed",
+        evidence: "exit 0 with no change in the worktree",
+      });
+      expect(journalState(s.runDir, KEY).baseHead).toBeNull();
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("an old journal without a recorded base reads HEAD as before", () => {
+    const s: Setup = {
+      dir: "",
+      worktree: "",
+      runDir: join(scratchDir("tirion"), "runs", EPOCH),
+      budgetDir: "",
+    };
+    mkdirSync(s.runDir, { recursive: true });
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", ts: "2026-09-22T00:00:00Z" })}\n`,
+    );
+    expect(journalState(s.runDir, KEY).baseHead).toBeUndefined();
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", baseHead: "abc", ts: "2026-09-22T00:00:01Z" })}\n`,
+    );
+    expect(journalState(s.runDir, KEY).baseHead).toBe("abc");
+  });
+
+  it("after a kill before the session id, still resets a worktree with a commit and reports a git failure", async () => {
+    const s = await setup();
+    killedBeforeSession(s);
+    writeFileSync(join(s.worktree, "a.txt"), "changed by the killed run\n");
+    const ok = context(s);
+    try {
+      await runTirion(ok, task(s, "nochange"));
+      expect(readFileSync(join(s.worktree, "a.txt"), "utf8")).toBe("hello\n");
+      const cleaned = readEvents(s.runDir).find((e) => e.kind === "tirion.worktree_cleaned");
+      expect(cleaned?.data).toMatchObject({ reset: true });
+    } finally {
+      ok.budget.close();
+    }
+
+    const t = await setup();
+    killedBeforeSession(t);
+    const broken = context(t, {
+      git: async (cwd, args) => {
+        if (args[0] === "reset") throw new Error("git reset failed: index locked");
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      const outcome = await runTirion(broken, task(t, "nochange"));
+      expect(outcome.evidence).toContain("git reset failed: index locked");
+      expect(calls(t)).toHaveLength(0);
+      const events = readEvents(t.runDir);
+      expect(events.map((e) => e.kind)).toContain("tirion.error");
+      expect(events.map((e) => e.kind)).not.toContain("tirion.worktree_cleaned");
+    } finally {
+      broken.budget.close();
+    }
+  });
+
   it("a kill before the session id was reported starts fresh in a clean worktree", async () => {
     const s = await setup();
     await killDuring(s, "hang-before-header", () => existsSync(join(s.worktree, "junk.txt")));
@@ -866,5 +1088,81 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
     } finally {
       ctx.budget.close();
     }
+  });
+});
+
+/** A second committed worktree next to the first one of `s`. */
+async function secondWorktree(s: Setup, name: string): Promise<string> {
+  const worktree = join(s.dir, "worktrees", name);
+  mkdirSync(worktree, { recursive: true });
+  writeFileSync(join(worktree, "a.txt"), "hello\n");
+  await runGit(worktree, ["init", "-q"]);
+  await runGit(worktree, ["add", "a.txt"]);
+  await runGit(worktree, [
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-q",
+    "-m",
+    "init",
+  ]);
+  return worktree;
+}
+
+describe("runTirion with modules in parallel", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
+  it("two runs at once on one run directory both finish, each session with its own result", async () => {
+    const s = await setup();
+    const other = await secondWorktree(s, "other");
+    const ctx = context(s);
+    try {
+      const [one, two] = await Promise.all([
+        runTirion(ctx, task(s, "patched")),
+        runTirion(
+          ctx,
+          task(s, "patched", { module: "api", key: "acme/app:api:1", worktree: other }),
+        ),
+      ]);
+      expect(one.kind).toBe("patched");
+      expect(two.kind).toBe("patched");
+      const sessions = await openSubagentSessionStore(s.runDir).list();
+      const byModule = new Map(sessions.map((r) => [r.metadata?.module, r]));
+      expect(byModule.get("core")?.status).toBe("succeeded");
+      expect(byModule.get("api")?.status).toBe("succeeded");
+      expect(byModule.get("core")?.result?.exitCode).toBe(0);
+      expect(byModule.get("api")?.result?.exitCode).toBe(0);
+      expect(byModule.get("core")?.id).not.toBe(byModule.get("api")?.id);
+      expect(supervisorUsers(subagentSessionFile(s.runDir))).toBe(0);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("two run directories at once both finish", async () => {
+    const s = await setup();
+    const other = await secondWorktree(s, "other");
+    const ctx = context(s);
+    const otherRunDir = join(s.dir, "runs", "2026-09-23");
+    try {
+      const [one, two] = await Promise.all([
+        runTirion(ctx, task(s, "patched")),
+        runTirion(
+          { ...ctx, runDir: otherRunDir },
+          task(s, "patched", { module: "api", key: "acme/app:api:1", worktree: other }),
+        ),
+      ]);
+      expect([one.kind, two.kind]).toEqual(["patched", "patched"]);
+      expect(await openSubagentSessionStore(otherRunDir).list()).toHaveLength(1);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("a run that fails still releases its use of the supervisor", async () => {
+    const { s, outcome, events } = await run("badjson");
+    expect(outcome.kind).toBe("failed");
+    expect(supervisorUsers(subagentSessionFile(s.runDir))).toBe(0);
+    expect(events.filter((e) => e.kind === "tirion.sessions_swept")).toHaveLength(1);
   });
 });

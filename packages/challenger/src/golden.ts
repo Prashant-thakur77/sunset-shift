@@ -140,7 +140,7 @@ export async function recordGolden(
 }
 
 export const networkNote = (isolated: boolean): string =>
-  isolated ? "" : "; the network was not cut (unshare --net is not available here)";
+  isolated ? "" : "; the network was not cut (neither unshare nor bwrap may do it here)";
 
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(

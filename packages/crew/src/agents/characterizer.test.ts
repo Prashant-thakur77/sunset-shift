@@ -1,7 +1,12 @@
 import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type CaptureOptions, type Manifest, manifestHash } from "@sunset-shift/challenger";
+import {
+  type CaptureOptions,
+  type Manifest,
+  type MavenOptions,
+  manifestHash,
+} from "@sunset-shift/challenger";
 import {
   type CrewEvent,
   createManifestMemory,
@@ -25,6 +30,7 @@ import {
   fakeMemory,
   jacocoXml,
 } from "../test-support/characterizer.js";
+import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
 import {
   agentBody,
   type CharacterizeResult,
@@ -34,14 +40,23 @@ import {
   coverageRatio,
   firstErrorLine,
   isBuildOutput,
+  MAX_PERMISSION_RESUMES,
+  NO_MANIFEST_RECORD,
+  PERMISSION_REFUSED,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
   productionClasses,
   reactorRoots,
+  restoreManifest,
+  stateFile,
   storeManifest,
+  successorKey,
   testTreeOf,
 } from "./characterizer.js";
+
+/** A value in the shape of a GitHub token, put together at run time so no file holds one. */
+const FAKE_TOKEN = ["gh", "p_", "abcdefghijklmnop", "qrstuvwxyz0123"].join("");
 
 const closers: Array<{ close(): void }> = [];
 afterAll(() => {
@@ -91,6 +106,8 @@ async function setup(
       state.captures++;
       return fakeManifest("a");
     },
+    // State and worktrees stay below the scratch directory, never in the real SUNSET_HOME.
+    env: { SUNSET_HOME: join(root, "home") },
     ...overrides,
   };
   return {
@@ -446,6 +463,162 @@ describe("manifest capture and lock", () => {
     expect(manifestHash(stored.manifest)).toBe(first.hash);
   });
 
+  it("restores the manifest of an earlier epoch for the Gatekeeper, checked by its hash", async () => {
+    const s = await setup();
+    const empty = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-21") };
+    expect(await restoreManifest(empty, MODULE, KEY, () => undefined)).toEqual({
+      state: "missing",
+      reason: NO_MANIFEST_RECORD,
+    });
+    const first = await storeManifest(s.ctx, MODULE, KEY, fakeManifest("a"));
+    const next = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-23") };
+    const seen: string[] = [];
+    const restored = await restoreManifest(next, MODULE, KEY, (kind) => seen.push(kind));
+    expect(restored).toEqual({ state: "copied", fromEpoch: "2026-09-22" });
+    expect(seen).toContain("manifest_copied");
+    const copy = join(next.runDir, "manifests", basename(first.path));
+    expect(await readFile(copy, "utf8")).toBe(await readFile(first.path, "utf8"));
+    expect(await restoreManifest(next, MODULE, KEY, () => undefined)).toEqual({
+      state: "present",
+    });
+
+    // The earlier file edited with a consistent hash: not the recorded behaviour.
+    const doc = JSON.parse(await readFile(first.path, "utf8"));
+    doc.manifest.totals.passed = 99;
+    doc.hash = manifestHash(doc.manifest);
+    await writeFile(first.path, JSON.stringify(doc));
+    const tampered = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-20") };
+    const missing = await restoreManifest(tampered, MODULE, KEY, () => undefined);
+    expect(missing.state).toBe("missing");
+    expect(missing).toMatchObject({ reason: expect.stringContaining("differs") });
+  });
+
+  describe("a baseline not run because of the machine", () => {
+    const OLD_REASON =
+      "pitest-1.17.4.jar is not in the local Maven repository; run scripts/prime-maven.sh";
+    const RAN = { status: "ran", targetClasses: ["p.A"], mutators: "DEFAULTS", counts: {} };
+    const withPit = (reason: string): Manifest =>
+      ({
+        ...fakeManifest("a"),
+        inventory: { files: [{ path: "src/test/java/T.java", sha256: "1" }], methods: [] },
+        behaviour: {
+          seed: 1,
+          golden: { calls: [{ id: "p.A#f()", out: "r:1" }], unstableEntryPoints: [] },
+          pit: { status: "not_run", reason },
+          oldClasspath: ["/m2/x.jar"],
+          sources: {},
+        },
+      }) as unknown as Manifest;
+
+    /** Stores `manifest` on the night before, as an older night would have. */
+    async function stored(manifest: Manifest, overrides: Partial<CharacterizerContext> = {}) {
+      const s = await setup(overrides);
+      const before = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-21") };
+      const first = await storeManifest(before, MODULE, KEY, manifest);
+      return { s, first };
+    }
+
+    it("measures it again, fills in PIT only and records the new hash", async () => {
+      const old = withPit(OLD_REASON);
+      const calls: string[] = [];
+      const { s, first } = await stored(old, {
+        remeasure: async (_dir, baseline) => {
+          calls.push("remeasure");
+          return { baseline: { ...baseline, pit: RAN } as typeof baseline, filled: ["pit"] };
+        },
+      });
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(calls).toEqual(["remeasure"]);
+      expect(result.hash).not.toBe(first.hash);
+      expect(result.created).toBe(true);
+      expect(s.captures).toBe(0);
+      const doc = JSON.parse(await readFile(result.path, "utf8")) as {
+        hash: string;
+        manifest: Manifest;
+        remeasured: { from: string };
+      };
+      expect(doc.remeasured).toEqual({ from: first.hash });
+      expect(manifestHash(doc.manifest)).toBe(result.hash);
+      expect(doc.manifest.behaviour?.pit).toEqual(RAN);
+      // Inventory, golden outputs and everything else byte for byte as recorded.
+      const { behaviour: was, ...restWas } = old;
+      const { behaviour: now, ...restNow } = doc.manifest;
+      expect(JSON.stringify(restNow)).toBe(JSON.stringify(restWas));
+      expect(JSON.stringify(now?.golden)).toBe(JSON.stringify(was?.golden));
+      expect(now?.oldClasspath).toEqual(was?.oldClasspath);
+      // The memory record: the first hash stays, its successor is the new hash.
+      expect(await s.memory.get(KEY)).toEqual([first.hash]);
+      expect(await s.memory.get(successorKey(KEY, first.hash))).toEqual([result.hash]);
+      const event = s.events.find((e) => e.kind === "manifest_remeasured");
+      expect(event?.data).toEqual({ from: first.hash, hash: result.hash, filled: ["pit"] });
+      // The next night loads the new manifest and measures nothing again.
+      const next = { ...s.ctx, epoch: "2026-09-23", runDir: join(s.root, "runs", "2026-09-23") };
+      const again = captured(await characterize(repoAt(s.root), MODULE, next));
+      expect(again.hash).toBe(result.hash);
+      expect(again.created).toBe(false);
+      expect(calls).toEqual(["remeasure"]);
+    });
+
+    it("measures again at most once a night and keeps the manifest when nothing is filled", async () => {
+      let calls = 0;
+      const { s, first } = await stored(withPit(OLD_REASON), {
+        remeasure: async (_dir, baseline) => {
+          calls++;
+          return { baseline, filled: [] };
+        },
+      });
+      const a = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      const b = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect([a.hash, b.hash]).toEqual([first.hash, first.hash]);
+      expect(calls).toBe(1);
+      expect(kinds(s.events)).toContain("manifest_remeasure_failed");
+      expect(kinds(s.events)).toContain("manifest_remeasure_skipped");
+    });
+
+    it("completes a new measurement killed before its memory record", async () => {
+      // The completed manifest has nothing left to measure; a call would read the machine.
+      let remeasured = 0;
+      const { s, first } = await stored(withPit(OLD_REASON), {
+        remeasure: async (_dir, baseline) => {
+          remeasured++;
+          return { baseline, filled: [] };
+        },
+      });
+      const filled = { ...withPit(OLD_REASON) };
+      if (filled.behaviour) filled.behaviour = { ...filled.behaviour, pit: RAN as never };
+      const memory = { get: s.memory.get, putFirst: async () => "same" as const };
+      const written = await storeManifest(
+        { memory, runDir: s.ctx.runDir },
+        MODULE,
+        KEY,
+        filled,
+        first.hash,
+      );
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(result.hash).toBe(written.hash);
+      expect(await s.memory.get(successorKey(KEY, first.hash))).toEqual([written.hash]);
+      expect(kinds(s.events)).toContain("manifest_completed");
+      expect(remeasured).toBe(0);
+    });
+
+    it("leaves a baseline alone that is not run for the module's own reason", async () => {
+      let calls = 0;
+      const { s, first } = await stored(
+        withPit("PIT needs a green suite and not every frozen test passes on the old JDK"),
+        {
+          remeasure: async (_dir, baseline) => {
+            calls++;
+            return { baseline, filled: [] };
+          },
+        },
+      );
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(result.hash).toBe(first.hash);
+      expect(calls).toBe(0);
+      expect(kinds(s.events)).not.toContain("manifest_remeasure_started");
+    });
+  });
+
   it("excludes only the build output directory of the module and of its reactor modules", async () => {
     const root = await scratch("reactor");
     await mkdir(join(root, "api"), { recursive: true });
@@ -785,6 +958,10 @@ async function keeper(): Promise<Keeper> {
   );
   s.build.coverage = () => coverage.value;
   s.ctx.runDir = join(root, "runs", "2026-09-22");
+  s.ctx.env = { SUNSET_HOME: join(root, "home") };
+  // The test-keeper state of this test is below its own scratch directory.
+  const state = stateFile({ name, path: origin.dir, baseCommit: origin.base }, MODULE, s.ctx.env);
+  expect(state.startsWith(`${root}${sep}`)).toBe(true);
   return { s, origin, name, gateway, tasks, git: real, work, coverage };
 }
 
@@ -942,6 +1119,206 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(result).toMatchObject({ kind: "tests_failed" });
     expect((result as { reason: string }).reason).toContain("ATest failed");
     expect(red.gateway.opened).toHaveLength(0);
+  });
+
+  /** A keeper whose first session is refused `refusedCommand`, and the crew's builds it ran. */
+  async function refusedKeeper(refusedCommand?: string) {
+    const k = await keeper();
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    const refused: WorkerOutcome = {
+      ...patched(),
+      kind: "failed",
+      sessionId: "s1",
+      costUsd: 0.25,
+      refused: true,
+      evidence: "refused under fail-on-ask: tool shell",
+      ...(refusedCommand === undefined ? {} : { refusedCommand }),
+    };
+    const outcomes = [refused, patched()];
+    const normal = k.s.ctx.runner ?? fakeMaven(k.s.build);
+    const crewBuilds: MavenOptions[] = [];
+    k.s.ctx.runner = async (options) => {
+      if (!options.args.some((a) => a.startsWith("-Dmaven.repo.local.tail=")))
+        return normal(options);
+      crewBuilds.push(options);
+      return {
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1500,
+        reportFiles: [],
+        results: {},
+        outputTail: "[INFO] BUILD SUCCESS\n",
+      };
+    };
+    tk.run = async (task) => {
+      k.tasks.push(task);
+      await k.work.files(task.worktree);
+      return outcomes.shift() ?? patched();
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ state: "awaiting_merge" });
+    expect(k.tasks).toHaveLength(2);
+    const resume = k.s.events.find((e) => e.kind === "tirion_permission_resume");
+    const started = k.s.events.find((e) => e.kind === "crew_build_started");
+    return { k, crewBuilds, note: k.tasks[1]?.prompt ?? "", resume, started };
+  }
+
+  it("runs the crew's build when the refused command is the build Tirion was told to run", async () => {
+    const command = `cd . && JAVA_HOME=/jdk8 mvn test -o -B '-Dmaven.repo.local.tail=/s/m2' -Dtoken=${FAKE_TOKEN}`;
+    const { crewBuilds, note, resume, started } = await refusedKeeper(command);
+    expect(crewBuilds).toHaveLength(1);
+    expect(note).toContain("The crew ran the build itself. Here is the result. Exit code: 0.");
+    expect(resume?.data).toMatchObject({ build: true });
+    const shown = JSON.stringify([resume?.data, started?.data]);
+    expect(shown).toContain("mvn test -o -B");
+    expect(shown).not.toContain(FAKE_TOKEN);
+  });
+
+  it("runs no build when another command was refused, and says the task goes on without it", async () => {
+    const { crewBuilds, note, resume, started } = await refusedKeeper("cat /etc/passwd");
+    expect(crewBuilds).toHaveLength(0);
+    expect(started).toBeUndefined();
+    expect(note).toBe(
+      [
+        "Your last command was refused. Do not run it again, and do not work around it with another command or tool.",
+        "Keep every read and write inside the worktree.",
+        "",
+        "The crew did not run it and sends no result for it. Go on with the task without it.",
+      ].join("\n"),
+    );
+    expect(note).not.toContain("Exit code");
+    expect(resume?.data).toEqual({
+      attempt: 1,
+      resume: 1,
+      maxResumes: 3,
+      build: false,
+      command: "cat /etc/passwd",
+    });
+  });
+
+  it("runs the build as before when the refused command is unknown", async () => {
+    const { crewBuilds, resume, started } = await refusedKeeper();
+    expect(crewBuilds).toHaveLength(1);
+    expect(resume?.data).toMatchObject({ build: true, command: "unknown" });
+    expect(started?.data).toMatchObject({ command: "unknown" });
+  });
+
+  it("resumes the same session after a refused permission, then goes on with the patch", async () => {
+    const k = await keeper();
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    const refused: WorkerOutcome = {
+      ...patched(),
+      kind: "failed",
+      sessionId: "s1",
+      costUsd: 0.25,
+      evidence: `tirion: ${PERMISSION_REFUSED}`,
+    };
+    const outcomes = [refused, patched()];
+    const normal = k.s.ctx.runner ?? fakeMaven(k.s.build);
+    const crewBuilds: MavenOptions[] = [];
+    k.s.ctx.runner = async (options) => {
+      if (!options.args.some((a) => a.startsWith("-Dmaven.repo.local.tail=")))
+        return normal(options);
+      crewBuilds.push(options);
+      return {
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1500,
+        reportFiles: [],
+        results: {},
+        outputTail: `[INFO] Scanning\n[ERROR] ATest.java:[9,3] cannot find symbol, token ${FAKE_TOKEN}\n[INFO] BUILD FAILURE\n`,
+      };
+    };
+    tk.run = async (task) => {
+      k.tasks.push(task);
+      await k.work.files(task.worktree);
+      return outcomes.shift() ?? patched();
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
+    expect(k.tasks).toHaveLength(2);
+    const [first, second] = k.tasks;
+    expect(first?.resumeSession).toBeUndefined();
+    expect(second?.key).toBe(`${first?.key}:r1`);
+    // One build of the crew's own, on the old JDK, offline, in the test-keeper's worktree.
+    expect(crewBuilds).toHaveLength(1);
+    expect(crewBuilds[0]).toMatchObject({
+      cwd: first?.worktree,
+      javaHome: "/jdk8",
+      offline: true,
+      timeoutMs: CREW_BUILD_TIMEOUT_MS,
+    });
+    expect(crewBuilds[0]?.args.at(-1)).toBe("test");
+    const prompt = second?.prompt ?? "";
+    expect(prompt).toContain("do not try another way to run it");
+    expect(prompt).toContain("Exit code: 1.");
+    expect(prompt).toContain("[ERROR] ATest.java:[9,3] cannot find symbol");
+    expect(prompt).not.toContain(FAKE_TOKEN);
+    expect(kinds(k.s.events)).toEqual(
+      expect.arrayContaining(["crew_build_started", "crew_build_done"]),
+    );
+    expect(second?.resumeSession).toEqual({ id: "s1", spentUsd: 0.25 });
+    expect(second?.maxUsd).toBe(first?.maxUsd);
+    const resumes = k.s.events.filter((e) => e.kind === "tirion_permission_resume");
+    expect(resumes.map((e) => e.data)).toEqual([
+      { attempt: 1, resume: 1, maxResumes: 3, build: true, command: "unknown" },
+    ]);
+  });
+
+  it("ends as test_keeper_failed when every resume is refused", async () => {
+    const k = await keeper();
+    k.work.outcome = {
+      ...patched(),
+      kind: "failed",
+      evidence: `tirion: ${PERMISSION_REFUSED}`,
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({
+      kind: "test_keeper_failed",
+    });
+    expect(k.tasks).toHaveLength(1 + MAX_PERMISSION_RESUMES);
+    const key = k.tasks[0]?.key ?? "";
+    expect(k.tasks.map((t) => t.key)).toEqual([key, `${key}:r1`, `${key}:r2`, `${key}:r3`]);
+    expect(k.gateway.opened).toHaveLength(0);
+  });
+
+  it("treats a retry outcome of the test-keeper as a machine fault, not the module's failure", async () => {
+    const k = await keeper();
+    k.work.outcome = { ...patched(), kind: "retry", evidence: "no session started" };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "environment" });
+    const failed = k.s.events.find((e) => e.kind === "test_keeper_failed");
+    expect(failed?.data).toMatchObject({ outcome: "retry", cause: "environment" });
+    expect(k.gateway.opened).toHaveLength(0);
+  });
+
+  it("marks a retry without a session as the crew's own, and a provider outage not", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    k.work.outcome = {
+      ...patched(),
+      kind: "retry",
+      sessionId: null,
+      evidence: "worker error: store key refused",
+    };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({
+      kind: "environment",
+      noSession: true,
+    });
+    k.work.outcome = {
+      ...patched(),
+      kind: "retry",
+      sessionId: null,
+      evidence: "provider unreachable: error: provider unreachable",
+    };
+    const outage = await characterize(repo, MODULE, k.s.ctx);
+    expect(outage).toMatchObject({ kind: "environment" });
+    expect(outage).not.toHaveProperty("noSession");
   });
 
   it("stops when the pull request is closed or merges without a commit", async () => {
