@@ -7,6 +7,7 @@ import {
   type MavenOptions,
   manifestHash,
   SandboxRefusal,
+  UnreadableReportError,
 } from "@sunset-shift/challenger";
 import {
   type CrewEvent,
@@ -776,6 +777,41 @@ describe("build failures", () => {
     expect(await characterize(repoAt(none.root), MODULE, none.ctx)).toMatchObject({
       kind: "coverage_unavailable",
     });
+  });
+
+  it("stops for the machine when it cut off a baseline report, and fails on any other", async () => {
+    const ran = {
+      exitCode: 1,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      outputTail: "",
+    };
+    const cut = await setup({
+      runner: async () => {
+        throw new UnreadableReportError(
+          { ...ran, environmentCause: "No space left on device" },
+          [],
+        );
+      },
+    });
+    expect(await characterize(repoAt(cut.root), MODULE, cut.ctx)).toMatchObject({
+      state: "stopped",
+      kind: "environment",
+      reason: "No space left on device",
+    });
+    const failed = cut.events.find((e) => e.kind === "build_failed");
+    expect(failed?.data).toMatchObject({ cause: "environment" });
+    expect(kinds(cut.events)).not.toContain("characterize_failed");
+    const plain = await setup({
+      runner: async () => {
+        throw new UnreadableReportError(ran, []);
+      },
+    });
+    expect(await characterize(repoAt(plain.root), MODULE, plain.ctx)).toMatchObject({
+      kind: "capture_failed",
+    });
+    expect(kinds(plain.events)).toContain("characterize_failed");
   });
 
   it("ignores README.md in the runs directory and finds the manifest of another epoch", async () => {

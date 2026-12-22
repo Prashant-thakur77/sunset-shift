@@ -883,6 +883,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       }
       if (report.state === "ready") return { ready: report };
       if (report.state === "parked") {
+        // GitHub did not show the pushed commit in time: the machine's fault, tried again like one.
+        if (report.machineFault === true) {
+          return park(report.reason, { pullRequest: report.prNumber, machineFault: true });
+        }
         return park(report.reason, {
           pullRequest: report.prNumber,
           awaiting: "merge",
@@ -1284,6 +1288,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             evidence: r.evidence,
             ...(r.file === undefined ? {} : { file: r.file }),
             ...(r.line === undefined ? {} : { line: r.line }),
+            ...(r.test === undefined ? {} : { test: r.test }),
+            ...(r.cause === undefined ? {} : { cause: r.cause }),
           })),
         );
         if ("end" in migrated) return migrated.end;

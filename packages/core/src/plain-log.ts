@@ -449,6 +449,46 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `nothing to push, the worktree holds no change${base === undefined ? "" : ` over ${base}`}`,
     );
   },
+  head_waited: (event) => {
+    const seconds = num(event.data, "seconds");
+    return say(
+      "gatekeeper",
+      event,
+      `GitHub showed the pushed commit on the pull request after ${seconds === undefined ? "a wait" : plural(seconds, "second")}; the checks run on it`,
+    );
+  },
+  head_old: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `GitHub still shows ${str(event.data, "headSha") ?? "the old head"} after the push, waiting for the pushed commit`,
+    ),
+  head_not_shown: (event) => {
+    const seconds = num(event.data, "seconds");
+    return say(
+      "gatekeeper",
+      event,
+      `GitHub did not show the pushed commit on the pull request${seconds === undefined ? "" : ` within ${plural(seconds, "second")}`}; the module is tried again later`,
+    );
+  },
+  head_compare_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not compare the pull request's head with the pushed commit: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
+  head_changed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the pull request's head changed to ${str(event.data, "headSha") ?? "a new commit"} while the checks waited; they start again on it`,
+    ),
+  head_watch_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not look at the pull request's head while the checks waited: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
   check_not_run: (event) =>
     say(
       "gatekeeper",
