@@ -957,6 +957,23 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("parks at once as a machine fault when the Challenger's build cannot find Maven", async () => {
+    const s = await setup(["migrate"]);
+    const detail = "the build could not run on this machine: build sandbox: program not found: mvn";
+    const missing = vi.fn(
+      async (): Promise<Verdict> => ({
+        ok: false,
+        refusals: [],
+        checks: [{ name: "frozen_oracle", status: "not_run", detail, cause: "environment" }],
+      }),
+    );
+    const ctx = context(s, { challenge: missing });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "parked", machineFault: true });
+    expect(result.reason).toContain("program not found");
+    ctx.worker.budget.close();
+  });
+
   it("tells Tirion to build offline against the crew's repository, with the target JDK", async () => {
     const s = await setup(["migrate"]);
     const ctx = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });

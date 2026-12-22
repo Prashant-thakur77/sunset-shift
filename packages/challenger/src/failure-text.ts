@@ -7,6 +7,7 @@
 import { isAbsolute, relative } from "node:path";
 import { compareCodeUnits } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
+import { leavesBase } from "./sandbox.js";
 import { asArray, attr, methodName, parseXml, type XmlValue } from "./surefire.js";
 
 /** Each part of a cause (exception and innermost cause) is cut to this many characters. */
@@ -185,7 +186,7 @@ export interface CompilerError {
 function pathBelow(dir: string, file: string): string {
   if (dir === "") return toPosix(file);
   const rel = isAbsolute(file) ? relative(dir, file) : file;
-  return toPosix(rel.startsWith("..") ? file : rel);
+  return toPosix(leavesBase(rel) ? file : rel);
 }
 
 /**

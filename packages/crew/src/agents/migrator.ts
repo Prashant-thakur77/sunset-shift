@@ -14,14 +14,16 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, rm, stat } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
   groupFailures,
+  leavesBase,
   type Manifest,
   type MavenRunner,
+  MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
   runMaven,
 } from "@sunset-shift/challenger";
@@ -1066,6 +1068,17 @@ export async function migrate(
         environmentRetries++;
         journal("environment_retry", { attempt: number, check: machine.name });
         emit("challenge_environment", { check: machine.name, detail: redact(machine.detail, env) });
+        if (machine.detail.includes(MISSING_PROGRAM_TEXT)) {
+          // Maven is not on this machine: another attempt would not find it. The crew's own fault.
+          return finish({
+            state: "parked",
+            reason: `environment: ${redact(firstReasonLine(machine.detail), env)}`,
+            attempts,
+            environmentRetries,
+            patchHash,
+            machineFault: true,
+          });
+        }
         if (environmentRetries > ctx.maxEnvironmentRetries) {
           return finish({
             state: "parked",
@@ -1266,7 +1279,7 @@ async function restoreFrozen(
     for (const path of paths.filter((p) => !base.has(p))) {
       const full = resolve(input.dir, path);
       const inside = relative(input.dir, full);
-      if (inside === "" || inside.startsWith("..") || isAbsolute(inside))
+      if (inside === "" || leavesBase(inside))
         throw new Error(`frozen path ${path} is outside the worktree`);
       if (!existsSync(full)) continue;
       await rm(full, { force: true });

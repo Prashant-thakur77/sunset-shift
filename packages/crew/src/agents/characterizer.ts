@@ -24,6 +24,7 @@ import {
   type CaptureOptions,
   captureManifest,
   type EventSink,
+  isMissingProgram,
   type JarFetcher,
   type Manifest,
   type MavenResult,
@@ -231,6 +232,8 @@ export type CharacterizeResult =
       reason: string;
       /** The worker failed before a session started (`tirion.no_session`): the crew's own fault. */
       noSession?: true;
+      /** The machine failed, not the module (Maven not found): the crew's own fault. */
+      machineFault?: true;
     };
 
 /** A stored manifest that does not agree with its record. */
@@ -908,6 +911,11 @@ export async function characterize(
         reason: message,
       });
       return { state: "stopped", kind: "manifest_conflict", reason: error.message };
+    }
+    if (isMissingProgram(error)) {
+      // Maven is not on this machine: no build of the module could run, so it is no result of it.
+      emit("characterize_failed", { reason: message, cause: "machine" });
+      return { state: "stopped", kind: "capture_failed", reason: message, machineFault: true };
     }
     emit("characterize_failed", { reason: message });
     return { state: "stopped", kind: "capture_failed", reason: message };

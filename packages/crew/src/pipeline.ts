@@ -1085,7 +1085,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     if (captured.state === "stopped") {
       // The environment retries ran out on a worker that failed before a session: the crew's own
       // fault, counted by the night controller (task 067). A provider outage is not this.
-      if (captured.noSession === true) {
+      if (captured.noSession === true || captured.machineFault === true) {
         return park(`${captured.kind}: ${captured.reason}`, { machineFault: true });
       }
       const budget = /budget/i.test(`${captured.kind} ${captured.reason}`);
@@ -1125,7 +1125,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();
     switch (result.state) {
       case "parked":
-        return park(result.reason);
+        return park(result.reason, result.machineFault === true ? { machineFault: true } : {});
       case "awaiting_approval":
         patchSource = "codemod";
         if (result.verdict === undefined) return park("awaiting approval without a verdict");

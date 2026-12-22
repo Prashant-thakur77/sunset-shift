@@ -321,6 +321,23 @@ describe("path checks", () => {
     }
   });
 
+  it("refuses a runs dir whose own name starts with two dots", async () => {
+    // Both roots are `home` here, so `..runs` sits directly below each of them.
+    const refuse = hooks({
+      start: async () => {
+        throw new Error("must not start");
+      },
+    });
+    for (const argv of [
+      ["night", "--epoch", EPOCH, "--runs-dir", join(home, "..runs")],
+      ["status", "--runs-dir", join(home, "..runs")],
+    ]) {
+      err = [];
+      expect(await main(argv, refuse)).toBe(1);
+      expect(err.join("")).toContain("--runs-dir");
+    }
+  });
+
   it("refuses an epoch with a path in it", async () => {
     for (const cmd of ["night", "status"]) {
       err = [];

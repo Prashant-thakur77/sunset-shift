@@ -6,6 +6,7 @@ import {
   type Manifest,
   type MavenOptions,
   manifestHash,
+  SandboxRefusal,
 } from "@sunset-shift/challenger";
 import {
   type CrewEvent,
@@ -668,6 +669,24 @@ describe("manifest capture and lock", () => {
       reason: "no test ran",
     });
     expect(kinds(s.events)).toContain("characterize_failed");
+  });
+
+  it("marks a build whose Maven the sandbox cannot find as a machine fault", async () => {
+    const s = await setup({
+      runner: async () => {
+        throw Object.assign(new SandboxRefusal("build sandbox: program not found: mvn"), {
+          code: "ENOENT",
+        });
+      },
+    });
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toEqual({
+      state: "stopped",
+      kind: "capture_failed",
+      reason: "build sandbox: program not found: mvn",
+      machineFault: true,
+    });
+    const failed = s.events.find((e) => e.kind === "characterize_failed");
+    expect(failed?.data).toMatchObject({ cause: "machine" });
   });
 });
 

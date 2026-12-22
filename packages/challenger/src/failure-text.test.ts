@@ -114,16 +114,33 @@ describe("grouping failing tests", () => {
     ]);
   });
 
-  it("handles 5,000 failing tests in under a second", () => {
-    const xml = springDataEbeanReport(5000);
-    const started = performance.now();
-    const failures = readSurefireFailures([xml]);
-    const lines = groupFailures(
-      failures.map((f) => ({ test: `${f.className}#${f.name}`, cause: f.cause })),
-    );
-    expect(performance.now() - started).toBeLessThan(1000);
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatch(/^5000 tests: /);
+  it("grows less than quadratically: 5,000 failing tests take at most 15 times as long as 1,000", () => {
+    const group = (xml: string) =>
+      groupFailures(
+        readSurefireFailures([xml]).map((f) => ({
+          test: `${f.className}#${f.name}`,
+          cause: f.cause,
+        })),
+      );
+    // Best of three runs, so a pause of a shared machine or coverage does not decide.
+    const bestOfThree = (xml: string) => {
+      let best = Number.POSITIVE_INFINITY;
+      let lines: string[] = [];
+      for (let run = 0; run < 3; run++) {
+        const started = performance.now();
+        lines = group(xml);
+        best = Math.min(best, performance.now() - started);
+      }
+      return { best, lines };
+    };
+    const small = bestOfThree(springDataEbeanReport(1000));
+    const large = bestOfThree(springDataEbeanReport(5000));
+    expect(small.lines[0]).toMatch(/^1000 tests: /);
+    expect(large.lines).toHaveLength(1);
+    expect(large.lines[0]).toMatch(/^5000 tests: /);
+    // Linear work takes about 5 times as long, quadratic about 25 times. The 20 ms floor keeps
+    // timer noise on a fast run from deciding.
+    expect(large.best).toBeLessThanOrEqual(15 * Math.max(small.best, 20));
   });
 });
 

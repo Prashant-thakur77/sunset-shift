@@ -17,6 +17,7 @@ import {
   collectReports,
   findTargetDirs,
   firstMavenErrors,
+  isMissingProgram,
   type Manifest,
   type MavenResult,
   type MavenRunner,
@@ -107,6 +108,8 @@ export interface CodemodResult {
    * The caller keeps it with the module's state and passes it back as `environmentRetries`.
    */
   environmentRetries: number;
+  /** Maven is not on this machine: the crew's own fault, not the module's (task 086). */
+  machineFault?: true;
 }
 
 export interface CodemodInput {
@@ -738,6 +741,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       emit("codemod_step_started", { step: step.id, jdk: step.jdk });
       let run: MavenResult | undefined;
       let failure: string | undefined;
+      let missingProgram = false;
       try {
         run = await runner({
           ...maven,
@@ -751,6 +755,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           failure = "the plugin reported a resolution problem";
       } catch (error) {
         failure = errorText(error);
+        missingProgram = isMissingProgram(error);
       }
       if (failure !== undefined) {
         const tail = run === undefined ? "" : run.outputTail.slice(-MAX_TEXT).trim();
@@ -770,12 +775,17 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           classMajors: [],
         };
         if (machine === undefined) {
-          emit("module_parked", { reason: redact(reason, env) });
+          // Without Maven no step can run on this machine; a retry would not find it either.
+          emit("module_parked", {
+            reason: redact(reason, env),
+            ...(missingProgram ? { cause: "machine" } : {}),
+          });
           return {
             ...failed,
             state: "parked",
             reason: redact(reason, env),
             environmentRetries: retriedBefore,
+            ...(missingProgram ? { machineFault: true as const } : {}),
           };
         }
         return {

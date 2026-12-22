@@ -17,6 +17,11 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  missingSandboxMessage,
+  type SandboxStatus,
+  sandboxRequired,
+} from "@sunset-shift/challenger";
+import {
   type AgentSpec,
   acquireEpochLease,
   appendEvent,
@@ -212,6 +217,11 @@ export interface NightDeps {
   ) => Promise<"merged" | "closed" | undefined>;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
+  /**
+   * The file sandbox of the builds (`buildSandbox`). Said once per night as `build_sandbox`; with
+   * `SUNSET_REQUIRE_SANDBOX=1` a missing one ends the night before any work. Without it, no event.
+   */
+  sandbox?: () => Promise<SandboxStatus>;
 }
 
 export interface NightCounts {
@@ -311,8 +321,18 @@ export function moduleRunKey(epoch: string, repo: string, module: string): strin
     .digest("hex");
 }
 
+/** The night's state folder of `epoch`: `<SUNSET_HOME>/runs/<epoch>`. */
+export function nightStateDir(epoch: string, env: EnvSource = process.env): string {
+  return sunsetPath(["runs", epoch], env);
+}
+
+/** The folder the night writes its module outcomes to, below its state folder `dir`. */
+export function nightOutcomesDir(dir: string): string {
+  return join(dir, "outcomes");
+}
+
 function outcomeFile(dir: string, key: string): string {
-  return join(dir, "outcomes", `${key}.json`);
+  return join(nightOutcomesDir(dir), `${key}.json`);
 }
 
 /** Writes a module's outcome, every string redacted: refusals carry Maven and test output. */
@@ -449,7 +469,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   const heartbeatMs = deps.heartbeatMs ?? HEARTBEAT_INTERVAL_MS;
   const pollMs = deps.pollMs ?? DEFAULT_POLL_MS;
   const graceMs = deps.graceMs ?? DEFAULT_GRACE_MS;
-  const dir = sunsetPath(["runs", epoch], env);
+  const dir = nightStateDir(epoch, env);
   mkdirSync(dir, { recursive: true });
   writeRunTimeZone(dir, options.nightly.timezone);
 
@@ -534,6 +554,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
 
   try {
     try {
+      if (deps.sandbox !== undefined) {
+        const sandbox = await deps
+          .sandbox()
+          .catch((error: unknown): SandboxStatus => ({ active: false, reason: describe(error) }));
+        log(
+          "build_sandbox",
+          sandbox.active ? { active: true } : { active: false, reason: sandbox.reason },
+        );
+        // Before any work: the catch below says `controller.failed` and the night ends as an error.
+        if (!sandbox.active && sandboxRequired(env))
+          throw new Error(missingSandboxMessage(sandbox.reason));
+      }
       // Wait for the start of the night; `compressed` skips only this wait.
       if (options.compressed !== true) {
         const start = nightStart(epoch, options.nightly);
