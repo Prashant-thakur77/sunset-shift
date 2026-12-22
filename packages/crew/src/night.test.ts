@@ -210,6 +210,63 @@ describe("runNight", () => {
     );
   }, 60_000);
 
+  it("says once whether builds run in the file sandbox", async () => {
+    const home = scratchDir("night sandbox");
+    const events: CrewEvent[] = [];
+    const { options, deps } = nightFixture({ home, events });
+    finished(
+      await runNight(options, {
+        ...deps,
+        sandbox: async () => ({ active: false, reason: "bwrap is not installed" }),
+      }),
+    );
+    const said = events.filter((e) => e.kind === "build_sandbox");
+    expect(said.map((e) => e.data)).toEqual([{ active: false, reason: "bwrap is not installed" }]);
+    const plain = readFileSync(join(home, "runs", EPOCH, "night-shift.log"), "utf8");
+    expect(plain).toContain("builds run without a file sandbox: bwrap is not installed");
+  }, 60_000);
+
+  it("ends before any work when SUNSET_REQUIRE_SANDBOX=1 and the sandbox is missing", async () => {
+    const home = scratchDir("night sandbox required");
+    const events: CrewEvent[] = [];
+    const { options, deps } = nightFixture({ home, events });
+    const result = finished(
+      await runNight(
+        { ...options, env: { SUNSET_HOME: home, SUNSET_REQUIRE_SANDBOX: "1" } },
+        {
+          ...deps,
+          sandbox: async () => {
+            throw new Error("probe crashed");
+          },
+        },
+      ),
+    );
+    expect(result.reason).toBe("error");
+    expect(result.outcomes).toEqual([]);
+    expect(events.find((e) => e.kind === "build_sandbox")?.data).toEqual({
+      active: false,
+      reason: "probe crashed",
+    });
+    expect(events.some((e) => e.kind === "controller.planned")).toBe(false);
+    expect(
+      events.find((e) => e.kind === "controller.failed")?.data?.message as string | undefined,
+    ).toContain("SUNSET_REQUIRE_SANDBOX");
+  }, 60_000);
+
+  it("goes on when the required sandbox is there", async () => {
+    const home = scratchDir("night sandbox active");
+    const events: CrewEvent[] = [];
+    const { options, deps } = nightFixture({ home, events });
+    const result = finished(
+      await runNight(
+        { ...options, env: { SUNSET_HOME: home, SUNSET_REQUIRE_SANDBOX: "1" } },
+        { ...deps, sandbox: async () => ({ active: true, command: "/usr/bin/bwrap" }) },
+      ),
+    );
+    expect(result.reason).toBe("no_work");
+    expect(events.find((e) => e.kind === "build_sandbox")?.data).toEqual({ active: true });
+  }, 60_000);
+
   it("filters repositories with options.repos", async () => {
     const home = scratchDir("night repos");
     const { options, deps } = nightFixture({ home });

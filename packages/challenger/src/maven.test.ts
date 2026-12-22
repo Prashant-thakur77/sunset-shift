@@ -1,4 +1,4 @@
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { compareCodeUnits, sunsetHome } from "@sunset-shift/core";
@@ -8,6 +8,7 @@ import { scanClassVersions } from "./class-version.js";
 import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
 import { runMaven } from "./maven.js";
 import { recordingSink } from "./recording-sink.js";
+import { buildSandbox } from "./sandbox.js";
 import { readSurefireReports } from "./surefire.js";
 import {
   classBytes,
@@ -107,6 +108,8 @@ fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
         env: Record<string, string>;
         home: string[];
       };
+      // `bwrap --chdir` adds PWD, the working folder inside the sandbox; runMaven uses the same probe.
+      const sandboxed = (await buildSandbox()).active;
       expect(Object.keys(seen.env).sort(compareCodeUnits)).toEqual([
         "HOME",
         "JAVA_HOME",
@@ -114,9 +117,11 @@ fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
         "LANG",
         "LC_ALL",
         "PATH",
+        ...(sandboxed ? ["PWD"] : []),
         "TMPDIR",
         "TZ",
       ]);
+      if (sandboxed) expect(seen.env.PWD).toBe(await realpath(dir));
       const text = JSON.stringify(seen);
       for (const value of Object.values(secrets)) expect(text).not.toContain(value);
       expect(seen.home).toEqual([]);

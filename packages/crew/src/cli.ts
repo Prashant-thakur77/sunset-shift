@@ -20,6 +20,12 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
+  buildSandbox,
+  missingSandboxMessage,
+  type SandboxStatus,
+  sandboxRequired,
+} from "@sunset-shift/challenger";
+import {
   appendEvent,
   budgetDir,
   budgetFile,
@@ -288,6 +294,7 @@ const stdio: CliIo = {
 
 /** Whether `target` is `root` or below it, by `path.relative`. */
 function isInside(root: string, target: string): boolean {
+  // A folder whose own name starts with two dots (`..x`) is refused too, on purpose.
   const rel = relative(root, target);
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
@@ -309,6 +316,33 @@ function runsRootOf(
   return dir;
 }
 
+/**
+ * With `SUNSET_REQUIRE_SANDBOX=1`, a missing build sandbox stops the night before the Scout or any
+ * other work: the events say so, then the error ends the command.
+ */
+export async function requireSandbox(
+  epoch: string,
+  runDir: string,
+  env: EnvSource,
+  find: () => Promise<SandboxStatus> = buildSandbox,
+): Promise<void> {
+  if (!sandboxRequired(env)) return;
+  const sandbox = await find();
+  if (sandbox.active) return;
+  const message = missingSandboxMessage(sandbox.reason);
+  for (const [kind, data] of [
+    ["build_sandbox", { active: false, reason: sandbox.reason }],
+    ["controller.failed", { step: "sandbox", message }],
+  ] as const) {
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch, agent: "controller", kind, data: { ...data } },
+      env,
+    );
+  }
+  throw new Error(message);
+}
+
 async function startReal(
   command: Extract<Command, { name: "night" | "resume" }>,
   config: CrewConfig,
@@ -317,6 +351,7 @@ async function startReal(
   repoRoot: string,
 ): Promise<NightResult> {
   const runDir = join(runsRoot, command.epoch);
+  await requireSandbox(command.epoch, runDir, env);
   // Before any work: a night that cannot merge would park every approved module at its last step.
   const gh = resolveNightGh(env, (kind, data) =>
     appendEvent(
@@ -336,6 +371,7 @@ async function startReal(
   try {
     const deps: NightDeps = {
       ...real.deps,
+      sandbox: buildSandbox,
       // The controller's own log stays under SUNSET_HOME; this copy is the one in the runs folder.
       onEvent: (event: CrewEvent) => appendEvent(runDir, event, env),
     };

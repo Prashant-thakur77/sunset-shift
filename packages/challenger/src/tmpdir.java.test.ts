@@ -8,6 +8,15 @@
  * JVM for its properties (with the same `-D` arguments and `JAVA_TOOL_OPTIONS`) and then runs the
  * real one. Surefire's forks are routed through it with `-Djvm=`. PIT's minions run from the real
  * `java.home` and are not seen.
+ *
+ * The Maven builds of this test run with the build sandbox off: `challenge()` and
+ * `captureManifest()` get the runner they accept, `runMaven` with an inactive sandbox. Inside the
+ * sandbox the home folder and `SUNSET_HOME` are hidden, and only the real path of the JDK named as
+ * `javaHome` is mounted again. The copy above is that folder, so the real JDK its links and its
+ * script start (under the home folder, as with SDKMAN) and the log are out of reach. Keeping the
+ * sandbox on would need a full copy of each JDK, or a stand-in outside `JAVA_HOME` that Maven's own
+ * JVM never starts. The sandbox itself is tested in `sandbox.test.ts`; here only `java.io.tmpdir`
+ * matters, which `runMaven` sets the same way with or without it.
  */
 import { chmod, mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,6 +24,7 @@ import { sunsetHome, sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { challenge } from "./challenge.js";
 import { captureManifest } from "./manifest.js";
+import { type MavenRunner, runMaven } from "./maven.js";
 import { recordingSink } from "./recording-sink.js";
 import { applyPatch, copyFixture, scratch } from "./test-support/fixture.js";
 
@@ -50,6 +60,16 @@ exec "$real" "$@"
   return home;
 }
 
+/** `runMaven` without the build sandbox; see the comment at the top for why. */
+const unsandboxed: MavenRunner = (options) =>
+  runMaven({
+    ...options,
+    sandbox: {
+      active: false,
+      reason: "off in tmpdir.java.test.ts: the reporting JDK links into hidden folders",
+    },
+  });
+
 describe("temporary files of every JVM", () => {
   it("a whole challenge() with PIT reports java.io.tmpdir below SUNSET_HOME, never /tmp", async () => {
     const log = join(await scratch("tmpdir log"), "reports.txt");
@@ -59,6 +79,7 @@ describe("temporary files of every JVM", () => {
     const { emit } = recordingSink();
     const maven = {
       emit,
+      runner: unsandboxed,
       localRepo: sunsetPath(["m2"]),
       offline: true,
       timeoutMs: 600_000,
@@ -67,6 +88,7 @@ describe("temporary files of every JVM", () => {
     const captureDir = await copyFixture("tmpdir-capture");
     const manifest = await captureManifest(captureDir, {
       emit,
+      runner: unsandboxed,
       localRepo: maven.localRepo,
       offline: true,
       timeoutMs: maven.timeoutMs,
