@@ -27,12 +27,12 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Code pull requests that built the crew, each through the SonarQube gate | 85 with a journal entry, which records 5 gate refusals. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs over 76 pull requests including docs, counts 10 gate failures before merge | `docs/build-journal.md` |
+| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 86 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
 | Gitar findings while building it | 142 rows in the journal (a row can group several findings), 130 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.6% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 43,741 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| SonarQube Cloud on main | Gate passed, 92.7% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 45,405 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 351, $224.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| Java 8 to 17 migrations merged after every check passed | 5, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| Tirion runs that wrote the crew | 360, $234.58 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Java 8 to 17 migrations merged after every check passed | 8, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -55,6 +55,9 @@ first merge into a repository needs a person's yes;
 | [excel-streaming-reader#1](https://github.com/sunset-shift-fleet/excel-streaming-reader/pull/1) | Compiler plugin 3.1 to 3.16.0, Javadoc plugin 2.10.1 to 3.2.0, one pattern match | 3 (+6 −7) | 22 December, 14:10 |
 | [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1) | Spring Boot 2.4.0 to 2.5.14, and one setting that keeps the old order of `data.sql` | 2 (+5 −2) | 22 December, 14:11 |
 | [contargo-types#1](https://github.com/sunset-shift-fleet/contargo-types/pull/1) | Compiler plugin 3.5.1 to 3.16.0 with a Java 17 release, Mockito 1.10.19 to 3.12.4 | 1 (+4 −5) | 22 December, 14:26 |
+| [liquibase-linter#1](https://github.com/sunset-shift-fleet/liquibase-linter/pull/1) | Compiler release 17, PMD plugin 3.12.0 to 3.28.0, and the code its newer rules asked for | 9 (+23 −29) | 22 December, 15:08 |
+| [pheno4j#1](https://github.com/sunset-shift-fleet/pheno4j/pull/1) | PowerMock 1.6.6 to 2.0.9, and the bundled Neo4j started in its own JVM with the options Java 17 needs | 3 (+34 −16) | 22 December, 15:10 |
+| [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1) | Spring Boot 2.3.3 to 2.5.5, two Docker images moved to Java 17, the JUnit 4 engine kept | 3 (+10 −5) | 22 December, 15:11 |
 <!-- merged:end -->
 
 ## Who it is for

@@ -1097,7 +1097,7 @@ Three sound migrations were turned away by the crew's own faults, and one failur
 | Tirion, while fixing that | The stored outcome of a module held the same text unredacted | Fixed. The new redaction was then run over all 283 stored outcomes: none changed, so patch hashes and approvals stay valid |
 | Own review | The count of downloaded libraries was always 0 | Fixed: Maven gives a jar the server's date, so the change time is read |
 
-SonarQube gate passed at 93.8% coverage on new code.
+SonarQube gate passed at 93.8% coverage on new code. The last commit of this branch reached `main` inside #103, which was stacked on it: the test step of its own last CI run failed twice, so SonarQube never scanned that commit alone. #103 holds the same commit and passed CI, the gate and the review.
 
 Tirion: 4 runs, $4.83 (Opus).
 
@@ -1213,6 +1213,19 @@ SonarQube gate passed at 94.2% coverage on new code.
 
 Tirion: 2 runs, $4.29 (Opus).
 
+## [#111](https://github.com/Prashant-thakur77/sunset-shift/pull/111) A carried-over module keeps its place, and Tirion is asked before a module is given up
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Live restart by day, 14:21 UTC | `Just-Evaluator` went on at the gates as #109 promised. `enumstatemachine` began again, because the task for #109 had left out modules carried over from an earlier night, and those are most of a normal night | Fixed: they keep a checkpoint too |
+| The same restart | It began again in a worktree with Tirion's edits in it. The codemod ran over them and the patch was recorded as the codemod's, which skips the release gate. Its approval request was not granted | Fixed: a new start is a clean base commit, and a patch is the codemod's only when that can be shown |
+| Benchmark, `CoCoTemp`; night of 21 December, `adaptive-alerting` | The recipes had also changed test files. With the tests put back the code did not compile, and the module was parked before Tirion had seen it | Fixed: Tirion is asked to make the old tests work by changing main code and build files only |
+| Night of 21 December, `dkpro-jwpl` | The crew read two modules as needing each other, so all eleven modules of the repository waited | Fixed: the parent link wins, and a cycle never holds a night |
+
+SonarQube gate passed at 92.7% coverage on new code.
+
+Tirion: 2 runs, $4.58 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
@@ -1252,4 +1265,8 @@ The crew asks a person before the first merge into a repository, and before it r
 | [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1), migration | Approved | Spring Boot 2.4.0 to 2.5.14 with one setting that keeps the old order of `data.sql`; Gitar had found a version going down, and that was fixed on the way; 12 of 18 mutants killed before and after |
 | [contargo-types#1](https://github.com/sunset-shift-fleet/contargo-types/pull/1), migration | Approved | Java 17 release, compiler plugin 3.5.1 to 3.16.0, Mockito 1.10.19 to 3.12.4; every gate passed. The repository's own `pipeline` job fails because GitHub no longer runs `actions/cache@v1`, not because of the patch |
 | [enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), migration | Not approved | Gate and Gitar passed, but the crew had recorded the wrong author for the patch and so had skipped the release gate (#111). The module runs again after the fix |
+| [pheno4j#1](https://github.com/sunset-shift-fleet/pheno4j/pull/1), migration | Approved | Four attempts. Gitar twice asked what a 2017 Neo4j does on Java 17; Tirion then gave the two database profiles a JVM of their own with the opens Neo4j needs. No test covers that part, so the README's command was run by hand on Java 17: the graph built (280,512 nodes) and the server answered queries |
+| [liquibase-linter#1](https://github.com/sunset-shift-fleet/liquibase-linter/pull/1), migration | Approved | Four attempts. The project's own PMD rules refused three patches, SonarQube one (72.9% coverage on new code) and Gitar two; Tirion fixed each. The mutation score of the last patch was first measured too low, because the machine had lost 28 results, and passed when measured again (#112). Tests unchanged |
+| [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1), migration | Approved | Two attempts. Gitar saw that the image's build stage still used JDK 8 and Tirion moved it. Spring Boot 2.3.3 to 2.5.5, the first line with Java 17 support; 540 recorded calls give the same answers and the mutation score is unchanged (69 of 152) |
+| [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1), migration | Approved | One attempt, one file. Spring Boot 2.1.1 to 2.7.18 with the Spring Cloud line that belongs to it. The project's two tests start the server, through `main` and with the full context, and both pass on Java 17. SonarQube passed and Gitar approved without findings |
 | [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |

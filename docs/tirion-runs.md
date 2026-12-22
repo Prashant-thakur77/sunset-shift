@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-351 runs in 274 sessions. Total estimated cost: $224.52. The total adds, for each session, the
+360 runs in 283 sessions. Total estimated cost: $234.58. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -367,3 +367,12 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-22 14:08 | `t099` run 1 | task `tasks/099` | `sess_4782099e37095c80` | claude-opus-5-5 | success | $2.40 |
 | 2026-12-22 14:08 | `t100` run 1 | task `tasks/100` | `sess_98092c9679c2de23` | claude-opus-5-5 | success | $1.89 |
 | 2026-12-22 14:38 | `t101` run 1 | task `tasks/101` | `sess_5fc7840141fd8283` | claude-opus-5-5 | success | $2.00 |
+| 2026-12-22 14:48 | `t102` run 1 | task `tasks/102` | `sess_67e657772783c9ae` | claude-opus-5-5 | success | $2.58 |
+| 2026-12-22 14:56 | `t103` run 1 | task `tasks/103` | `sess_e2ccc80217d37fe2` | claude-opus-5-5 | success | $1.25 |
+| 2026-12-22 15:01 | `t103b` run 1 | task `tasks/103` | `sess_765c2915e022fc15` | claude-opus-5-5 | success | $0.30 |
+| 2026-12-22 15:03 | `t103c` run 1 | task `tasks/103` | `sess_7ee51ef825e09637` | claude-opus-5-5 | success | $0.15 |
+| 2026-12-22 15:07 | `t105` run 1 | task `tasks/105` | `sess_d81fe2b606afd430` | claude-opus-5-5 | success | $0.80 |
+| 2026-12-22 15:08 | `t104` run 1 | task `tasks/104` | `sess_051f9287b790920c` | not reported | budget_cap | $4.15 |
+| 2026-12-22 15:09 | `t103d` run 1 | task `tasks/103` | `sess_20d0ac0deb6f6caa` | claude-opus-5-5 | success | $0.37 |
+| 2026-12-22 15:14 | `t104b` run 1 | task `tasks/104` | `sess_cb2598976b045fe3` | claude-opus-5-5 | success | $0.26 |
+| 2026-12-22 15:17 | `t103e` run 1 | task `tasks/103` | `sess_87806bed6a7ee84c` | claude-opus-5-5 | success | $0.19 |
