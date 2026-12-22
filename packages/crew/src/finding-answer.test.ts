@@ -236,6 +236,19 @@ describe("answering a Gitar finding", () => {
     expect(plain).not.toContain("I'll");
   });
 
+  it("drops promise phrases only, never the single words later or will of evidence", () => {
+    const fixedLater = "The base branch was fixed later (commit 2a87c52).";
+    const noCompile = "This will not compile on Java 8.";
+    expect(cleanAnswer(fixedLater)).toBe(fixedLater);
+    expect(cleanAnswer(noCompile)).toBe(noCompile);
+    expect(cleanAnswer("We will fix it in a follow-up.")).toBe("");
+    expect(
+      cleanAnswer(
+        `${fixedLater} We\u2019ll update it. ${noCompile} It is going to be redone in a later change.`,
+      ),
+    ).toBe(`${fixedLater} ${noCompile}`);
+  });
+
   it("finds the section with or without markup, up to the next heading", () => {
     for (const heading of [
       "Answer to the reviewer",

@@ -533,7 +533,7 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     return say(
       "controller",
       event,
-      `Gitar gave no verdict on the answered finding${head === undefined ? "" : ` on ${head.slice(0, 12)}`}${limit === undefined ? "" : ` within ${goneText(limit)}`}; the module is parked`,
+      `Gitar gave no verdict on the answered finding${head === undefined ? "" : ` on ${head.slice(0, 12)}`}${limit === undefined ? "" : ` within ${goneText(limit)}`}; the finding counts as kept and Tirion gets one more attempt`,
     );
   },
   finding_answer_read_failed: (event) =>

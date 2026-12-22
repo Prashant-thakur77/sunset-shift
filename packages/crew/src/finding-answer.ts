@@ -83,22 +83,59 @@ function stripControls(text: string): string {
   }).join("");
 }
 
-/** Words that would read as a promise of later work: Gitar closes a finding on a promise. */
+/**
+ * Phrases that promise the crew's or the author's own later work: Gitar closes a finding on a
+ * promise. Phrases, not single words, so evidence such as "the base branch was fixed later" or
+ * "this will not compile on Java 8" stays. Matched on whole words of {@link words}.
+ */
 const PROMISES = [
-  " will ",
-  " will,",
-  "later",
-  "follow-up",
-  "follow up",
-  "going to",
-  "todo",
-  "we'll",
   "i'll",
-];
+  "we'll",
+  "i will",
+  "we will",
+  "i shall",
+  "we shall",
+  "going to",
+  "will follow up",
+  "will be fixed",
+  "will be addressed",
+  "will be handled",
+  "will be done",
+  "will fix",
+  "will address",
+  "will handle",
+  "will look",
+  "will update",
+  "will change",
+  "in a later change",
+  "in a later commit",
+  "in a later pull request",
+  "in a later pr",
+  "in a follow up",
+  "as a follow up",
+  "in a separate change",
+  "in a separate pull request",
+  "in a separate pr",
+  "fix it later",
+  "fix this later",
+  "fix that later",
+].map((p) => ` ${p} `);
+
+/** Lower case words of `text` between single spaces: letters, digits and apostrophes are kept. */
+function words(text: string): string {
+  const mapped = Array.from(text.toLowerCase(), (ch) => {
+    if (ch === "\u2019") return "'";
+    return ch === "'" || /^[\p{L}\p{N}]$/u.test(ch) ? ch : " ";
+  }).join("");
+  return ` ${mapped
+    .split(" ")
+    .filter((w) => w !== "")
+    .join(" ")} `;
+}
 
 const promises = (sentence: string): boolean => {
-  const lower = ` ${sentence.toLowerCase()} `;
-  return PROMISES.some((p) => lower.includes(p));
+  const text = words(sentence);
+  return PROMISES.some((p) => text.includes(p));
 };
 
 /** A line cut into sentences: each ends after `.`, `!` or `?` that a space or the line end follows. */

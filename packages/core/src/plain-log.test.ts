@@ -499,10 +499,10 @@ describe("plain lines", () => {
     expect(
       text(ev("finding_answer_timeout", { head: "0123456789abcdef", limitMs: 1_800_000 }, at)),
     ).toEqual([
-      "acme/shop core: Gitar gave no verdict on the answered finding on 0123456789ab within 30 minutes; the module is parked",
+      "acme/shop core: Gitar gave no verdict on the answered finding on 0123456789ab within 30 minutes; the finding counts as kept and Tirion gets one more attempt",
     ]);
     expect(text(ev("finding_answer_timeout", undefined, at))).toEqual([
-      "acme/shop core: Gitar gave no verdict on the answered finding; the module is parked",
+      "acme/shop core: Gitar gave no verdict on the answered finding; the finding counts as kept and Tirion gets one more attempt",
     ]);
     expect(text(ev("finding_answer_read_failed", { message: "HTTP 502" }, at))).toEqual([
       "acme/shop core: could not read Gitar's threads after the answer (HTTP 502); asked again at the next poll",
