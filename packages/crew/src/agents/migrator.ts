@@ -62,6 +62,7 @@ import {
   baseTreeFiles,
   changedFromBase,
   diffSnapshots,
+  isWorkflowPath,
   literalPathspec,
   patchHashOf,
   type Residue,
@@ -843,6 +844,24 @@ export async function migrate(
         files: changed.length,
         measuredAgainst: base.kind === "commit" ? "base" : "snapshot",
       });
+      if (base.kind === "snapshot") {
+        // The crew's token may not write workflow files, and without a base commit their earlier
+        // content is unknown, so they cannot be put back: the module is parked before any push.
+        const workflows = changed.filter(isWorkflowPath);
+        if (workflows.length > 0) {
+          emit("workflow_change_refused", {
+            files: workflows,
+            reason: "the worktree has no base commit to restore them from",
+          });
+          return finish({
+            state: "parked",
+            reason: `workflow_files: Tirion changed ${workflows.join(", ")}, which the crew may not push and cannot restore without a base commit`,
+            attempts,
+            environmentRetries,
+            patchHash,
+          });
+        }
+      }
 
       // A failed or cost-capped run counts as a failed attempt whatever its hash; a patched run repeats
       // only a patch the Challenger already refused, never one of a run that was not challenged.
@@ -994,9 +1013,11 @@ async function patchBase(
     emit("base_tree_failed", { reason: redact(errorText(error), env) });
     throw error;
   }
-  emit("base_tree_unavailable", { reason: "the worktree had no commit when the base was read" });
   const dir = input.dir;
   if (!existsSync(file)) {
+    // Only here is the snapshot taken because `HEAD` has no commit; a later read of the recorded one
+    // says nothing about `HEAD` now.
+    emit("base_tree_unavailable", { reason: "the worktree had no commit when the base was read" });
     const snapshot = await snapshotTree(dir);
     writeIfChanged(file, `${JSON.stringify(Object.fromEntries(snapshot))}\n`);
     emit("base_recorded", { files: snapshot.size });
@@ -1105,7 +1126,7 @@ async function restoreWorkflows(
   emit: (kind: string, data?: JsonObject) => void,
   env: EnvSource,
 ): Promise<string[]> {
-  // Without a base commit there is nothing to restore to.
+  // Without a base commit there is nothing to restore to: `migrate` parks a change to them instead.
   if (base.kind === "snapshot") return [];
   try {
     const files = await restoreWorkflowFiles(input.dir, base.files, git, base.commit);

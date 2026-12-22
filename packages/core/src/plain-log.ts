@@ -339,6 +339,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `git could not read the module's base commit (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was measured and the module is tried again`,
     ),
+  workflow_change_refused: (event) => {
+    const files = event.data?.files;
+    const named = Array.isArray(files) && files.length > 0 ? files.map(String).join(", ") : "";
+    return say(
+      "migrator",
+      event,
+      `Tirion changed workflow files${named === "" ? "" : ` (${named})`}, which the crew may not push and cannot put back without a base commit, so the module waits for a person`,
+    );
+  },
   // `controller.store_key_failed`, and the same failure before an admission or an Omega call.
   store_key_failed: (event) =>
     say(

@@ -453,6 +453,63 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("says the worktree had no commit only when it takes the snapshot, not on a later read of it", async () => {
+    const s = await setup(["migrate", "migrate"]);
+    const fresh = join(s.dir, "worktrees", "unborn");
+    mkdirSync(join(fresh, "src/main/java"), { recursive: true });
+    writeFileSync(join(fresh, "src/main/java/Foo.java"), "class Foo {}\n");
+    await runGit(fresh, ["init", "-q"]);
+    const killing = context(s, {
+      emit: (e) => {
+        if (e.kind === "challenge_started") throw new Error("killed");
+        s.events.push(e);
+      },
+    });
+    await expect(migrate(module(s, { dir: fresh, frozenTests: [] }), killing)).rejects.toThrow(
+      "killed",
+    );
+    killing.worker.budget.close();
+    expect(kinds(s).filter((k) => k === "base_tree_unavailable")).toHaveLength(1);
+    expect(existsSync(baseFile(s))).toBe(true);
+
+    // By the restart `HEAD` has a commit; the recorded snapshot stays the base, without the claim.
+    await commitAll(fresh, "tirion");
+    s.events.length = 0;
+    const ctx = context(s);
+    const result = await migrate(module(s, { dir: fresh, frozenTests: [] }), ctx);
+    expect(result.state).toBe("passed");
+    expect(kinds(s)).not.toContain("base_tree_unavailable");
+    expect(kinds(s)).not.toContain("base_recorded");
+    expect(s.events.find((e) => e.kind === "attempt_patch")?.data).toMatchObject({
+      measuredAgainst: "snapshot",
+    });
+    ctx.worker.budget.close();
+  });
+
+  it("parks a workflow change it cannot restore when the worktree has no base commit", async () => {
+    const s = await setup(["migrate-workflow"]);
+    const fresh = join(s.dir, "worktrees", "unborn");
+    mkdirSync(join(fresh, "src/main/java"), { recursive: true });
+    mkdirSync(join(fresh, ".github/workflows"), { recursive: true });
+    writeFileSync(join(fresh, "src/main/java/Foo.java"), "class Foo {}\n");
+    writeFileSync(join(fresh, ".github/workflows/ci.yml"), "java-version: 8\n");
+    await runGit(fresh, ["init", "-q"]);
+    const challenge = fakeChallenge(s);
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s, { dir: fresh, frozenTests: [] }), ctx);
+    const files = [".github/workflows/ci.yml", ".github/workflows/new.yml"];
+    expect(result.state).toBe("parked");
+    expect(result.reason).toMatch(/^workflow_files: /);
+    for (const file of files) expect(result.reason).toContain(file);
+    expect(challenge).not.toHaveBeenCalled();
+    expect(result.restoredWorkflowFiles).toBeUndefined();
+    expect(s.events.find((e) => e.kind === "workflow_change_refused")?.data).toMatchObject({
+      files,
+    });
+    expect(kinds(s)).toContain("module_parked");
+    ctx.worker.budget.close();
+  });
+
   it("still throws when restoring the workflow files fails", async () => {
     const s = await setup(["migrate-workflow"]);
     mkdirSync(join(s.worktree, ".github/workflows"), { recursive: true });

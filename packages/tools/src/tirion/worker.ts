@@ -786,9 +786,15 @@ export async function runTirion(
         emit("worktree_refused", { message: refusal });
         throw new WorktreeRefusedError(refusal);
       }
-      await git(task.worktree, ["reset", "--hard", "HEAD"]);
+      // `reset --hard HEAD` fails in a repository without any commit (an unborn `HEAD`): there it is
+      // skipped and `clean` still removes what the killed run wrote. Any other git failure is thrown.
+      const head = await headCommit(git, task.worktree);
+      if (head !== null) await git(task.worktree, ["reset", "--hard", "HEAD"]);
       await git(task.worktree, ["clean", "-ffdx"]);
-      emit("worktree_cleaned", { reason: "a previous run ended before reporting its session" });
+      emit("worktree_cleaned", {
+        reason: "a previous run ended before reporting its session",
+        reset: head !== null,
+      });
     }
     const baseHead = previous.baseHead ?? (await headCommit(git, task.worktree));
     if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
