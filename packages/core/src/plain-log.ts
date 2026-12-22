@@ -164,6 +164,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   },
   budget_unpaced: () => ({ agent: "controller", message: "pacing: work resumes" }),
   "controller.module_stopped": (event) => say("controller", event, "stopped, carried over"),
+  "controller.approval_seen": (event) => {
+    const name = event.module ?? "the module";
+    return {
+      agent: "controller",
+      message:
+        str(event.data, "decision") === "denied"
+          ? `a person refused ${name}, it is not merged`
+          : `a person approved ${name}, going on with the merge`,
+    };
+  },
   "chaos.plan": (event) => {
     const data = event.data;
     const moment = str(data, "moment");

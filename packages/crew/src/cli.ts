@@ -59,6 +59,8 @@ export type Command =
       epoch: string;
       repos?: string[];
       compressed: boolean;
+      /** `--wait-approvals`: a compressed night waits for undecided approvals until its window ends. */
+      waitApprovals?: true;
       chaos?: string;
       runsDir?: string;
     }
@@ -73,8 +75,8 @@ export class UsageError extends Error {
 }
 
 const USAGE = [
-  "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <seed>] [--runs-dir <dir>]",
-  "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--runs-dir <dir>]",
+  "usage: sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--wait-approvals] [--chaos <seed>] [--runs-dir <dir>]",
+  "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--wait-approvals] [--runs-dir <dir>]",
   "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
   "       sunset report --epoch <YYYY-MM-DD> [--post-issue] [--runs-dir <dir>]",
 ].join("\n");
@@ -103,6 +105,9 @@ export function parseCommand(argv: readonly string[]): Command {
   const epoch = values.epoch;
   if (values["post-issue"] === true && name !== "report") {
     throw new UsageError("--post-issue belongs to report");
+  }
+  if (values["wait-approvals"] === true && name !== "night" && name !== "resume") {
+    throw new UsageError("--wait-approvals belongs to night and resume");
   }
   if (name === "report") {
     if (values.compressed === true || values.chaos !== undefined || values.repos !== undefined) {
@@ -142,6 +147,7 @@ export function parseCommand(argv: readonly string[]): Command {
       name,
       epoch: checkEpoch(epoch),
       compressed: values.compressed === true,
+      ...(values["wait-approvals"] === true ? { waitApprovals: true as const } : {}),
       ...(repos === undefined || repos.length === 0 ? {} : { repos }),
       ...(values.chaos === undefined ? {} : { chaos: values.chaos }),
       ...(runsDir === undefined ? {} : { runsDir }),
@@ -154,6 +160,7 @@ const OPTIONS = {
   epoch: { type: "string" },
   repos: { type: "string" },
   compressed: { type: "boolean" },
+  "wait-approvals": { type: "boolean" },
   chaos: { type: "string" },
   "runs-dir": { type: "string" },
   "post-issue": { type: "boolean" },
@@ -331,6 +338,7 @@ async function startReal(
       budget: config.budget,
       reports,
       compressed: command.compressed,
+      ...(command.waitApprovals === true ? { waitApprovals: true } : {}),
       env,
       ...(command.repos === undefined ? {} : { repos: command.repos }),
     };
