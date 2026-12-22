@@ -20,7 +20,14 @@ import { compareGolden, type GoldenBaseline, recordGolden } from "./golden.js";
 import { sha256, toPosix } from "./inventory.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
-import { comparePit, type JarFetcher, type PitBaseline, runPit } from "./pit.js";
+import {
+  comparePit,
+  type JarFetcher,
+  lostSuspected,
+  type PitBaseline,
+  pitSummary,
+  runPit,
+} from "./pit.js";
 import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
@@ -193,14 +200,39 @@ async function pitOf(
   options: BehaviourOptions & { javaHome: string },
   suiteGreen: boolean,
 ): Promise<PitBaseline> {
-  const pit: PitBaseline = await (options.runPit ?? runPit)(copy, {
-    ...pitOptions(options),
-    suiteGreen,
-  }).catch((error: unknown) => ({
-    status: "not_run" as const,
-    reason: message(error),
-    ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
-  }));
+  const measure = (alone: boolean): Promise<PitBaseline> =>
+    (options.runPit ?? runPit)(copy, {
+      ...pitOptions(options),
+      suiteGreen,
+      ...(alone ? { alone } : {}),
+    }).catch((error: unknown) => ({
+      status: "not_run" as const,
+      reason: message(error),
+      ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
+    }));
+  let pit = await measure(false);
+  // Results the machine lost would make the old score too low and let a weaker suite through:
+  // measure once more, alone, and keep the run that lost fewer.
+  if (pit.status === "ran" && (pit.lost ?? 0) > 0) {
+    const first = pit;
+    const second = await measure(true);
+    options.emit("pit_measured_again", {
+      build: "old",
+      first: pitSummary(first, first),
+      second:
+        second.status === "ran"
+          ? pitSummary(first, second)
+          : { status: "not_run", reason: second.reason },
+    });
+    if (second.status === "ran" && (second.lost ?? 0) < (first.lost ?? 0)) pit = second;
+    const lost = pit.status === "ran" ? (pit.lost ?? 0) : 0;
+    if (lost > 0)
+      pit = {
+        status: "not_run",
+        cause: "environment",
+        reason: `PIT lost ${lost} mutation ${lost === 1 ? "result" : "results"} of the old build in two runs (run error, not started or still running), so its score would be too low`,
+      };
+  }
   options.emit(
     pit.status === "ran" ? "pit_recorded" : "behaviour_capture_failed",
     pit.status === "ran"
@@ -413,12 +445,29 @@ export async function challengeBehaviour(
     return r;
   });
   await step("pit", async () => {
-    const after = await runPit(copy, {
-      ...pitOptions(options),
-      suiteGreen: true,
-      ...(baseline.pit.status === "ran" ? { targetClasses: baseline.pit.targetClasses } : {}),
-    });
-    return comparePit(baseline.pit, after);
+    const measure = (alone: boolean): Promise<PitBaseline> =>
+      (options.runPit ?? runPit)(copy, {
+        ...pitOptions(options),
+        suiteGreen: true,
+        ...(baseline.pit.status === "ran" ? { targetClasses: baseline.pit.targetClasses } : {}),
+        ...(alone ? { alone } : {}),
+      });
+    const first = await measure(false);
+    if (!lostSuspected(baseline.pit, first)) return comparePit(baseline.pit, first);
+    // The score fell and the machine may have lost results: measure once more, alone. The second
+    // run counts; comparePit makes it `not_run` when results are still lost.
+    const second = await measure(true);
+    if (baseline.pit.status === "ran" && first.status === "ran")
+      emit("pit_measured_again", {
+        build: "new",
+        was: pitSummary(baseline.pit, baseline.pit),
+        first: pitSummary(baseline.pit, first),
+        second:
+          second.status === "ran"
+            ? pitSummary(baseline.pit, second)
+            : { status: "not_run", reason: second.reason },
+      });
+    return comparePit(baseline.pit, second);
   });
   await step("fuzz", async () => {
     const golden = baseline.golden;

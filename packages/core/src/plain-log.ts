@@ -926,6 +926,25 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `measured ${parts} of the old build again, which the machine had kept from running before`,
     );
   },
+  pit_measured_again: (event) => {
+    const data = event.data;
+    const runText = (key: string): string => {
+      const run = data?.[key];
+      if (run === undefined || run === null || typeof run !== "object" || Array.isArray(run))
+        return "?";
+      const killed = num(run, "killed");
+      const total = num(run, "total");
+      if (killed === undefined || total === undefined) return "not run";
+      const lost = num(run, "lost");
+      return `${killed} of ${total} killed${lost ? `, ${plural(lost, "result")} lost` : ""}`;
+    };
+    const old = str(data, "build") === "old";
+    return say(
+      old ? "characterizer" : "challenger",
+      event,
+      `measured the mutation score of the ${old ? "old" : "new"} build again, alone, as results may have been lost: ${runText("first")}, then ${runText("second")}`,
+    );
+  },
   manifest_remeasure_failed: (event) =>
     say(
       "characterizer",

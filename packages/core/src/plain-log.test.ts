@@ -102,6 +102,29 @@ describe("kinds", () => {
     expect(plainLines(ev("golden_confirm_unavailable", { reason: "no jar" }), "UTC")[0]).toContain(
       "could not ask the old build about a golden difference, so every difference stands: no jar",
     );
+    expect(
+      plainLines(
+        ev("pit_measured_again", {
+          build: "new",
+          first: { killed: 300, total: 549, lost: 28 },
+          second: { killed: 328, total: 577, lost: 0 },
+        }),
+        "UTC",
+      )[0],
+    ).toContain(
+      "measured the mutation score of the new build again, alone, as results may have been lost: 300 of 549 killed, 28 results lost, then 328 of 577 killed",
+    );
+    expect(
+      plainLines(
+        ev("pit_measured_again", { build: "old", first: { killed: 1, total: 2, lost: 1 } }),
+        "UTC",
+      )[0],
+    ).toContain(
+      "of the old build again, alone, as results may have been lost: 1 of 2 killed, 1 result lost, then ?",
+    );
+    expect(
+      plainLines(ev("pit_measured_again", { build: "old", first: {}, second: [] }), "UTC")[0],
+    ).toContain("lost: not run, then ?");
     expect(plainLines(ev("golden_confirm_failed", {}), "UTC")[0]).toContain(
       "every difference stands: no reason recorded",
     );
