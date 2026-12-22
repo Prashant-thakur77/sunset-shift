@@ -910,6 +910,50 @@ describe("runModule: approval", () => {
     expect(next.calls).toEqual(["gatekeep"]);
   });
 
+  const requested = (events: CrewEvent[]): CrewEvent | undefined =>
+    events.find((e) => e.kind === "approval_requested");
+
+  it("names the cause of the request apart from its sentence", async () => {
+    const never = {
+      recordPass: () => true,
+      recordRefusal: () => undefined,
+      recordMerge: () => undefined,
+    };
+    for (const reason of ["first_merge", "not_earned"] as const) {
+      const dir = home();
+      const run = fakeDeps({
+        approvals: storeApprovals(join(dir, "approvals", "permissions.json")),
+        autonomy: { approval: () => ({ needed: true, reason }), ...never },
+      });
+      await runModule(moduleInput("o/a", "m"), run.deps);
+      expect(requested(run.events)?.data).toMatchObject({ cause: reason });
+      expect(requested(run.events)?.data?.reason).toMatch(
+        new RegExp(`^merge needs a person \\(${reason}\\): review `),
+      );
+    }
+
+    const dir = home();
+    const all = fakeDeps({ approvals: storeApprovals(join(dir, "approvals", "permissions.json")) });
+    await runModule(moduleInput("o/a", "m", { overrides: { approveEverything: true } }), all.deps);
+    expect(requested(all.events)?.data).toMatchObject({ cause: "approve_everything" });
+  });
+
+  it("names head_moved as the cause when the head moved after the approval", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const first = fakeDeps({ ...needsApproval, approvals });
+    const parked = await runModule(moduleInput("o/a", "m"), first.deps);
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const moved = fakeDeps({
+      ...needsApproval,
+      approvals,
+      gatekeep: async () => ({ ...mergedReport(), headSha: "sha2", state: "ready" as const }),
+    });
+    await runModule(moduleInput("o/a", "m", { carried: parked }), moved.deps);
+    expect(requested(moved.events)?.data).toMatchObject({ cause: "head_moved", head: "sha2" });
+  });
+
   it("does not merge on an approval when the head moved after it", async () => {
     const dir = home();
     const store = join(dir, "approvals", "permissions.json");

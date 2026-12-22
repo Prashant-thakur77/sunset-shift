@@ -324,6 +324,17 @@ export interface ApprovalHead {
   head: string;
 }
 
+/** `cause` when the event has one; else the sentence of events written before `cause` existed. */
+function isFirstMergeRequest(data: CrewEvent["data"]): boolean {
+  const cause = data?.cause;
+  if (cause !== undefined) return cause === "first_merge";
+  const reason = data?.reason;
+  return (
+    typeof reason === "string" &&
+    (reason === "first_merge" || reason.startsWith("merge needs a person (first_merge)"))
+  );
+}
+
 /**
  * For each module of `repo` parked for approval with an ok verdict, its latest `approval_requested`
  * event with a pull request and a head; in the order of those events.
@@ -351,7 +362,7 @@ export function approvalHeads(
     const module = event.module;
     if (module === undefined || !waiting.has(module)) return;
     // Only the first-merge approval qualifies (task 053); a `not_earned` request does not.
-    if (event.data?.reason !== "first_merge") return;
+    if (!isFirstMergeRequest(event.data)) return;
     const pr = event.data?.pullRequest;
     const head = event.data?.head;
     if (typeof pr !== "number" || !Number.isInteger(pr) || pr <= 0) return;
