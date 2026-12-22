@@ -60,7 +60,6 @@ function prefixed(event: CrewEvent, rest: string): string {
   return place === "" ? rest : `${place}: ${rest}`;
 }
 
-/** The reason of an event, from the first of `reason`, `reasons`, `evidence`, `message`, `error`. */
 /**
  * The pull request of an event as a person reads it: a bare number becomes `#1`, a full reference
  * such as `acme/shop#12` stays as it is.
@@ -71,6 +70,7 @@ function pullRequestRef(data: JsonObject | undefined): string | undefined {
   return /^\d+$/.test(value) ? `#${value}` : value;
 }
 
+/** The reason of an event, from the first of `reason`, `reasons`, `evidence`, `message`, `error`. */
 function reasonOf(data: JsonObject | undefined): string | undefined {
   const reasons = data?.reasons;
   if (Array.isArray(reasons) && reasons.length > 0) return reasons.map(String).join(", ");
@@ -490,6 +490,36 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "controller",
       event,
       "the automatic rewrite's patch counts as Tirion's: the worktree could not be shown to be the base commit's, so the release gate applies",
+    ),
+  restored_tests_sent: (event) =>
+    say(
+      "controller",
+      event,
+      `the recipes also changed tests (${str(event.data, "files") ?? "files not recorded"}); they stay as they were, and the Migrator is asked to make main code and build files fit them`,
+    ),
+  "dispatcher.cycle_link_dropped": (event) =>
+    say(
+      "dispatcher",
+      event,
+      `does not wait for ${str(event.data, "dependency") ?? "a module"}: they wait for each other, and that one comes later`,
+    ),
+  "controller.cycle_link_dropped": (event) =>
+    say(
+      "controller",
+      event,
+      `does not wait for ${str(event.data, "dependency") ?? "a module"}: they wait for each other, and that one comes later`,
+    ),
+  worktree_lock_removed: (event) =>
+    say(
+      "controller",
+      event,
+      "removed a git lock a killed run had left in the worktree, so it can be reset",
+    ),
+  worktree_lock_kept: (event) =>
+    say(
+      "controller",
+      event,
+      `left a git lock in the worktree as it is (${reasonOf(event.data) ?? "no reason recorded"})`,
     ),
   worktree_reset_failed: (event) =>
     say(

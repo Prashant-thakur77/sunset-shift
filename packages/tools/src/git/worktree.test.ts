@@ -1,4 +1,14 @@
-import { mkdir, mkdtemp, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { moduleSlug, sunsetPath } from "@sunset-shift/core";
@@ -141,6 +151,50 @@ describe("clone and worktree", () => {
     await expect(
       resetWorktreeToBase(join(made.path, "a.txt"), commit, options, place),
     ).rejects.toThrow("not a directory");
+  });
+
+  it("removes a stale index.lock before a reset and keeps a fresh one of another process", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "locked",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    } as const;
+    const made = await prepareWorktree(clone, request, options);
+    const place = { repo: "demo", module: "locked" };
+    const gitDir = (
+      await real({ args: ["rev-parse", "--absolute-git-dir"], cwd: made.path })
+    ).stdout.trim();
+    const lock = join(gitDir, "index.lock");
+
+    // Left by a kill before this process started.
+    await writeFile(lock, "");
+    const old = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await utimes(lock, old, old);
+    await writeFile(join(made.path, "a.txt"), "edited\n");
+    expect(await resetWorktreeToBase(made.path, commit, options, place)).toEqual({ removed: 1 });
+    expect(await exists(lock)).toBe(false);
+    expect(events).toContain("worktree_lock_removed");
+
+    // A lock newer than this process may be another process's: it stays, and the reset fails.
+    await writeFile(lock, "");
+    await writeFile(join(made.path, "a.txt"), "edited again\n");
+    await expect(resetWorktreeToBase(made.path, commit, options, place)).rejects.toThrow();
+    expect(await exists(lock)).toBe(true);
+    expect(events).toContain("worktree_lock_kept");
+    expect(events).toContain("worktree_reset_failed");
+
+    // A lock that is a symbolic link is never followed nor removed.
+    await rm(lock);
+    const target = join(root, "lock target");
+    await writeFile(target, "");
+    await symlink(target, lock);
+    await expect(resetWorktreeToBase(made.path, commit, options, place)).rejects.toThrow();
+    expect(await exists(target)).toBe(true);
+    await rm(lock);
+    expect(await resetWorktreeToBase(made.path, commit, options, place)).toEqual({ removed: 1 });
   });
 
   it("excludes .sunset-m2 and .sunset-tmp from git in a new and in a reused worktree", async () => {

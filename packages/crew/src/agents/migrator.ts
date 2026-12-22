@@ -87,7 +87,9 @@ import {
   isWorkflowPath,
   literalPathspec,
   patchHashOf,
+  RESTORED_TESTS_REASON,
   type Residue,
+  type RestoredTestFile,
   restoreWorkflowFiles,
   snapshotTree,
 } from "./codemod.js";
@@ -347,6 +349,47 @@ export function failureSignature(pack: string, residue: Residue): string {
   if (residue.forbiddenImports.length > 0) kinds.push("forbidden-imports");
   if (residue.unexplainedFailure !== undefined) kinds.push("unexplained");
   return `${pack}:${kinds.join(",")}`;
+}
+
+/** Test files and compile errors named in {@link restoredTestsEvidence}, each at most. */
+export const RESTORED_TESTS_SHOWN = 20;
+
+/**
+ * Attempt-0 evidence for a module whose recipes also changed test files: they are restored and frozen,
+ * and with them the module does not compile. Names the files and the first compile errors (at most
+ * {@link RESTORED_TESTS_SHOWN} each, every line cut by `evidenceText`), and says the build must work
+ * with the tests as they were, by changing only main code and build files.
+ */
+export function restoredTestsEvidence(
+  files: readonly RestoredTestFile[],
+  residue: Residue,
+): AttemptEvidence {
+  const named = [...files]
+    .sort((a, b) => compareCodeUnits(a.file, b.file))
+    .map((f) => `- ${f.file} (${f.change} by the recipes)`);
+  const errors = residue.compileErrors
+    .map((e) => `- ${e.file}:${e.line}: ${firstLine(e.message.text)}`)
+    .sort(compareCodeUnits);
+  const capped = (lines: string[], what: string): string[] =>
+    lines.length > RESTORED_TESTS_SHOWN
+      ? [
+          ...lines.slice(0, RESTORED_TESTS_SHOWN),
+          `- … ${lines.length - RESTORED_TESTS_SHOWN} more ${what}`,
+        ]
+      : lines;
+  return {
+    attempt: 0,
+    kind: "refused",
+    reason: RESTORED_TESTS_REASON,
+    evidence: [
+      `the recipes changed ${files.length} test file(s); they are restored as in the base commit and frozen, and with them the module does not compile`,
+      "Make the build work with these tests as they were, by changing only main code and build files (pom.xml): for example another version of a library, a dependency the recipes removed, or an API the recipes renamed in main code. Never edit the tests.",
+      "Restored test files:",
+      ...capped(named, "files"),
+      "Compile errors:",
+      ...capped(errors, "errors"),
+    ].join("\n"),
+  };
 }
 
 /** Residue as lines of text, in a fixed order. */

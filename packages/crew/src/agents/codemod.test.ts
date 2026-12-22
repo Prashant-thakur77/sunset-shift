@@ -33,6 +33,7 @@ import {
   parseDependencyConflicts,
   parseFailingTests,
   patchHashOf,
+  RESTORED_TESTS_REASON,
   residueIsEmpty,
   resolutionProblem,
   snapshotTree,
@@ -425,15 +426,21 @@ describe("codemod", () => {
     expect(kinds(events)).toContain("approval_required");
   });
 
-  it("parks a module that does not compile once its test files are restored", async () => {
+  it("hands a module that does not compile once its test files are restored to the Migrator", async () => {
     const { result, events } = await run({
       editTests: true,
       buildExit: 1,
       buildOutput: "[ERROR] src/test/java/a/ATest.java:[3,1] cannot find symbol\n",
     });
-    expect(result.state).toBe("parked");
+    expect(result.state).toBe("migrator");
+    expect(result.reason.startsWith(RESTORED_TESTS_REASON)).toBe(true);
     expect(result.reason).toContain("does not compile");
-    expect(kinds(events)).toContain("module_parked");
+    expect(result.restoredTestFiles.length).toBeGreaterThan(0);
+    expect(result.residue.compileErrors.length).toBeGreaterThan(0);
+    expect(kinds(events)).toContain("handed_to_migrator");
+    expect(kinds(events)).not.toContain("module_parked");
+    const handed = events.find((e) => e.kind === "handed_to_migrator");
+    expect(handed?.data?.restored).toEqual(result.restoredTestFiles.map((r) => r.file));
   });
 
   it("returns compile errors, failing tests and conflicts as data", async () => {

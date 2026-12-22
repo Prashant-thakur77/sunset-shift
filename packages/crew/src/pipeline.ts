@@ -44,6 +44,7 @@ import {
   type CodemodResult,
   codemod,
   EMPTY_PATCH_HASH,
+  RESTORED_TESTS_REASON,
 } from "./agents/codemod.js";
 import {
   type GatekeeperDeps,
@@ -58,6 +59,7 @@ import {
   type MigratorModule,
   type MigratorResult,
   migrate,
+  restoredTestsEvidence,
 } from "./agents/migrator.js";
 import { type Decision, type Failure, type TriageContext, triage } from "./agents/triage.js";
 import {
@@ -129,6 +131,11 @@ export interface ModuleOutcome {
   testPullRequest?: string;
   /** `person`: a person merged the pull request on GitHub before the crew did. */
   mergedBy?: "person";
+  /**
+   * Test files the recipes changed, restored and frozen, with which the module did not compile after
+   * the codemod; the Migrator was asked to make the build work with them (task 102).
+   */
+  restoredTestFiles?: string[];
 }
 
 export interface ModuleInput {
@@ -491,6 +498,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let flakyReruns = 0;
   // Workflow files the codemod or the Migrator put back: the pull request names them for a person.
   const workflowFiles = new Set<string>();
+  // Test files the recipes changed that were restored and broke the compile: named in the outcome.
+  let restoredTests: string[] = [];
 
   const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
     deps.emit({
@@ -642,6 +651,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       ...(patchHash === undefined ? {} : { patchHash }),
       ...(workerSessionId === undefined ? {} : { workerSessionId }),
       ...(patchSource === undefined ? {} : { patchSource }),
+      ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       state,
       reason,
       ...rest,
@@ -671,6 +681,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       data.carryOver = outcome.carryOver;
       if (outcome.machineFault === true) data.machineFault = true;
     }
+    if (state !== "merged" && outcome.restoredTestFiles !== undefined)
+      data.restoredTestFiles = outcome.restoredTestFiles.join(", ");
     data.attempts = outcome.attempts;
     dropCheckpoint(outcome);
     emit(`module_${state}`, data);
@@ -1461,6 +1473,16 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ...(r.test === undefined ? {} : { test: r.test }),
           ...(r.cause === undefined ? {} : { cause: r.cause }),
         }));
+        // Recipes that also changed tests: the restored, frozen tests must compile against main code
+        // and build files the Migrator changes (task 102).
+        if (
+          result.reason.startsWith(RESTORED_TESTS_REASON) &&
+          result.restoredTestFiles.length > 0
+        ) {
+          restoredTests = result.restoredTestFiles.map((r) => r.file).sort(compareCodeUnits);
+          codemodEvidence.push(restoredTestsEvidence(result.restoredTestFiles, result.residue));
+          emit("restored_tests_sent", { files: restoredTests.join(", ") });
+        }
         await saveCheckpoint("migrate", { evidence: codemodEvidence });
         return afterMigrate(await migrateLoop(undefined, codemodEvidence));
       }
@@ -1546,6 +1568,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     flakyReruns = cp.flakyReruns;
     round = cp.round;
     for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
+    // The restored test files the codemod's evidence named stay named in the outcome after a restart.
+    for (const e of cp.evidence ?? []) {
+      if (e.reason !== RESTORED_TESTS_REASON) continue;
+      restoredTests = e.evidence
+        .split("\n")
+        .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
+        .filter((file): file is string => file !== undefined);
+    }
     emit("resumed_from_checkpoint", {
       stage: cp.stage,
       // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.

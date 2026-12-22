@@ -595,18 +595,67 @@ export async function resetWorktreeToBase(
   if (!info.isDirectory()) throw new Error("the worktree path is not a directory");
   assertWorktreeInHome(path, options.env);
   const emit = emitter(options);
-  const status = await options.run({
-    args: ["status", "--porcelain", "--untracked-files=all"],
-    cwd: path,
-  });
-  const removed = status.stdout.split("\n").filter((line) => line.trim() !== "").length;
-  await options.run({ args: ["reset", "--hard", "--quiet", baseCommit], cwd: path });
-  await options.run({ args: ["clean", "-ffdxq"], cwd: path });
   const where = [place.repo, place.module, 1] as const;
-  await excludeSafely(path, options, emit, where);
-  await ensureScratch(path);
-  emit("worktree_reset", { path, baseCommit, removed }, ...where);
-  return { removed };
+  try {
+    await clearStaleIndexLock(path, options, emit, where);
+    const status = await options.run({
+      args: ["status", "--porcelain", "--untracked-files=all"],
+      cwd: path,
+    });
+    const removed = status.stdout.split("\n").filter((line) => line.trim() !== "").length;
+    await options.run({ args: ["reset", "--hard", "--quiet", baseCommit], cwd: path });
+    await options.run({ args: ["clean", "-ffdxq"], cwd: path });
+    await excludeSafely(path, options, emit, where);
+    await ensureScratch(path);
+    emit("worktree_reset", { path, baseCommit, removed }, ...where);
+    return { removed };
+  } catch (error) {
+    emit("worktree_reset_failed", { path, message: describeError(error) }, ...where);
+    throw error;
+  }
+}
+
+/** When this process started, in milliseconds since the epoch. */
+const PROCESS_START_MS = performance.timeOrigin;
+
+/**
+ * Removes the `index.lock` a killed git command left in the worktree's git folder, so a reset after a
+ * crash is not stopped by it. Only where no process of the crew can hold it any more: the worktree is
+ * the crew's own (below `SUNSET_HOME/worktrees`, checked by the caller), no session of this process
+ * works in it, and the lock is older than the start of this process. A lock that is a symbolic link
+ * or not a file, or a newer one, which another process may hold, is left for git to report.
+ */
+async function clearStaleIndexLock(
+  path: string,
+  options: WorktreeOptions,
+  emit: ReturnType<typeof emitter>,
+  where: readonly [string, string, number],
+): Promise<void> {
+  const { stdout } = await options.run({ args: ["rev-parse", "--absolute-git-dir"], cwd: path });
+  const lock = join(stdout.trim(), "index.lock");
+  let info: Awaited<ReturnType<typeof lstat>>;
+  try {
+    info = await lstat(lock); // never follows a link
+  } catch {
+    return; // no lock
+  }
+  const keep = (reason: string): void => emit("worktree_lock_kept", { lock, reason }, ...where);
+  if (info.isSymbolicLink()) return keep("the lock is a symbolic link");
+  if (!info.isFile()) return keep("the lock is not a file");
+  if (isWorktreeHeld(path)) return keep("a session of this process works in the worktree");
+  if (info.mtimeMs >= PROCESS_START_MS) return keep("the lock is newer than this process");
+  // The git folder of a crew worktree lies in its clone below SUNSET_HOME/clones.
+  try {
+    assertCloneInHome(dirname(lock), options.env);
+  } catch {
+    return keep("the git folder is not below SUNSET_HOME/clones");
+  }
+  await rm(lock); // unlinks the entry itself; a link put there meanwhile is not followed
+  emit(
+    "worktree_lock_removed",
+    { lock, modifiedAt: new Date(info.mtimeMs).toISOString() },
+    ...where,
+  );
 }
 
 const MAX_BROKEN = 3;

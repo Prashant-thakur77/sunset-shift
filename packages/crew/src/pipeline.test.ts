@@ -3,9 +3,11 @@ import { basename, join } from "node:path";
 import { appendEvent, type CrewEvent, type Refusal, resolveApproval } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { collectFacts } from "@sunset-shift/report";
+import { untrusted } from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { storeManifest } from "./agents/characterizer.js";
-import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
+import { type CodemodResult, EMPTY_PATCH_HASH, RESTORED_TESTS_REASON } from "./agents/codemod.js";
+import type { AttemptEvidence } from "./agents/migrator.js";
 import type { TriageContext } from "./agents/triage.js";
 import {
   gateFindingOf,
@@ -338,6 +340,45 @@ describe("runModule: migrate", () => {
     });
     await runModule(moduleInput("o/a", "m"), deps);
     expect(seen).toEqual({ frozenTests: ["src/test/java/FooTest.java"], module: "m" });
+  });
+
+  it("hands restored tests that do not compile to the Migrator and names them in the outcome", async () => {
+    const restoredResult = (): CodemodResult => ({
+      ...needsMigrator(),
+      reason: `${RESTORED_TESTS_REASON}: the codemod changed 2 test file(s); with them restored the module does not compile`,
+      restoredTestFiles: [
+        { file: "src/test/java/b/BTest.java", change: "modified" },
+        { file: "src/test/java/a/ATest.java", change: "deleted" },
+      ],
+      residue: {
+        compileErrors: [
+          { file: "src/test/java/a/ATest.java", line: 3, message: untrusted("cannot find symbol") },
+        ],
+        failingTests: [],
+        dependencyConflicts: [],
+        forbiddenImports: [],
+      },
+    });
+    let evidence: readonly AttemptEvidence[] = [];
+    const { deps, events } = fakeDeps({
+      codemod: async () => restoredResult(),
+      migrate: async (i) => {
+        evidence = i.codemodEvidence ?? [];
+        return migrated({ state: "parked", reason: "attempt_limit: 3 of 3" });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]?.reason).toBe(RESTORED_TESTS_REASON);
+    expect(evidence[0]?.evidence).toContain(
+      "- src/test/java/a/ATest.java (deleted by the recipes)",
+    );
+    expect(evidence[0]?.evidence).toContain("src/test/java/a/ATest.java:3: cannot find symbol");
+    expect(outcome).toMatchObject({
+      state: "parked",
+      restoredTestFiles: ["src/test/java/a/ATest.java", "src/test/java/b/BTest.java"],
+    });
+    expect(events.map((e) => e.kind)).toContain("restored_tests_sent");
   });
 
   it("lets the Migrator ask how many modules of the repository are not finished", async () => {

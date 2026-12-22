@@ -79,6 +79,39 @@ describe("readReactor", () => {
     expect(kid?.dependsOn).toEqual(["g:root"]);
   });
 
+  it("keeps the parent link when the root uses a module that has it as parent (dkpro-jwpl)", async () => {
+    const repo = await scratch("reactor");
+    await write(
+      join(repo, "build", "pom.xml"),
+      `<project><parent><groupId>g</groupId><artifactId>root</artifactId><version>1</version></parent><artifactId>build</artifactId></project>`,
+    );
+    // A grandchild used by the root: the link up through `lib` wins as well.
+    await write(
+      join(repo, "lib", "pom.xml"),
+      `<project><parent><groupId>g</groupId><artifactId>root</artifactId><version>1</version></parent><artifactId>lib</artifactId><packaging>pom</packaging><modules><module>leaf</module></modules></project>`,
+    );
+    await write(
+      join(repo, "lib", "leaf", "pom.xml"),
+      `<project><parent><groupId>g</groupId><artifactId>lib</artifactId><version>1</version></parent><artifactId>leaf</artifactId><dependencies><dependency><groupId>g</groupId><artifactId>build</artifactId></dependency></dependencies></project>`,
+    );
+    await write(
+      join(repo, "pom.xml"),
+      pom(
+        "root",
+        `<packaging>pom</packaging><modules><module>build</module><module>lib</module></modules>
+         <dependencies><dependency><groupId>g</groupId><artifactId>leaf</artifactId></dependency></dependencies>
+         <build><pluginManagement><plugins><plugin><groupId>g</groupId><artifactId>build</artifactId><version>1</version></plugin></plugins></pluginManagement></build>`,
+      ),
+    );
+    const reactor = await readReactor(repo);
+    const by = (id: string) => reactor.modules.find((m) => m.id === id)?.dependsOn;
+    expect(by("g:root")).toEqual([]);
+    expect(by("g:build")).toEqual(["g:root"]);
+    expect(by("g:lib")).toEqual(["g:root"]);
+    // A dependency between siblings is no cycle and stays.
+    expect(by("g:leaf")).toEqual(["g:build", "g:lib"]);
+  });
+
   it("reports a malformed POM and a DOCTYPE without throwing", async () => {
     const repo = await scratch("reactor");
     await write(

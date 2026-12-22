@@ -65,6 +65,7 @@ import {
   writeRunTimeZone,
 } from "@sunset-shift/core";
 import {
+  breakCycles,
   type DispatcherDeps,
   dependencyGate,
   doneEntryOf,
@@ -856,7 +857,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     }
     let lastNetworkLook = Date.now();
     const parallel = Math.max(1, options.nightly.parallelModules);
-    const modules = nightPlan.modules;
+    // A plan stored before cycles were broken still holds them: the later links are not waited for.
+    const broken = breakCycles(nightPlan.modules);
+    const modules = broken.modules;
+    for (const link of broken.dropped) {
+      log(
+        "controller.cycle_link_dropped",
+        { dependency: link.dependency, reason: "dependency cycle: later module not waited for" },
+        link.repo,
+        link.module,
+      );
+    }
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
       moduleRunKey(epoch, m.repo, m.module);
     const byKey = new Map(modules.map((m) => [keyOf(m), m]));
