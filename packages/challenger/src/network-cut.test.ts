@@ -112,7 +112,16 @@ describe("the kill at the time limit", () => {
       if (name === "unshare") throw new Error("only bwrap is tested here");
       return locate(name);
     }).catch(() => undefined);
-    if (cut?.name !== "bwrap") return ctx.skip();
+    // A night under a systemd user unit sets REQUIRE_BWRAP=1 so this guarantee cannot go unchecked;
+    // elsewhere the test skips with a reason.
+    if (process.env.REQUIRE_BWRAP === "1") {
+      expect(cut?.name, "REQUIRE_BWRAP=1 but the probe did not choose bwrap").toBe("bwrap");
+    } else if (cut?.name !== "bwrap") {
+      return ctx.skip(
+        "bwrap could not be used here; set REQUIRE_BWRAP=1 to make this test fail instead of skipping",
+      );
+    }
+    if (cut?.name !== "bwrap") return;
     const dir = await scratch("cut");
     const beats = join(dir, "beats");
     const standIn = join(dir, "java");

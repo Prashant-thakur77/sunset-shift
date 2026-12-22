@@ -16,6 +16,16 @@ stop it, what to look at in the morning and what to do when something goes wrong
    When both set one, the lower wins. With no cap at all the crew refuses to start.
 3. Run `scripts/preflight.sh`. It checks the tools, keys and caps and names anything missing. Fix
    everything it reports before the first night.
+4. Check that the harness's network cut, and the kill at the time limit inside it, work the way a
+   night runs them: under a systemd user unit, with bwrap required. From the workspace directory:
+
+   ```sh
+   systemd-run --user --wait --pipe --collect --same-dir --setenv=REQUIRE_BWRAP=1 pnpm exec vitest run packages/challenger/src/network-cut.test.ts
+   ```
+
+   `--same-dir` runs the unit in the current directory, so a space in the workspace path needs no
+   quoting. `pnpm` must be on the user manager's `PATH`, as it must be for the night's unit. With
+   `REQUIRE_BWRAP=1` the test fails, instead of skipping, when bwrap cannot be used.
 
 The night window, the module limits and the autonomy rule are in `config/nightly.json`. By default
 the window is 22:00 to 05:00 UTC, with 3 attempts per module and one module at a time. A night plans
