@@ -86,6 +86,30 @@ describe("kinds", () => {
     expect(plainLines(placed, "UTC")[0]).toContain("o/r m: the branch moved from x to ?;");
   });
 
+  it("says when the old build does not repeat a difference or cannot be asked", () => {
+    const challenger = { agent: "pipeline" as const, repo: "o/r", module: "m" };
+    expect(
+      plainLines(ev("golden_confirmed", { unstable: ["a", "b"] }, challenger), "UTC")[0],
+    ).toContain(
+      "o/r m: the old build does not repeat its own result for 2 golden calls, so they are not held against the migration: a, b",
+    );
+    expect(plainLines(ev("golden_confirmed", { unstable: [] }, challenger), "UTC")[0]).toContain(
+      "o/r m: the old build repeats its own result for every golden difference, so each one stands",
+    );
+    expect(
+      plainLines(ev("fuzz_unconfirmed", { calls: ["a", "b", "c", "d", "e"] }), "UTC")[0],
+    ).toContain("for 5 fuzz calls, so they are no counterexample: a, b, c and 2 more");
+    expect(plainLines(ev("golden_confirm_unavailable", { reason: "no jar" }), "UTC")[0]).toContain(
+      "could not ask the old build about a golden difference, so every difference stands: no jar",
+    );
+    expect(plainLines(ev("golden_confirm_failed", {}), "UTC")[0]).toContain(
+      "every difference stands: no reason recorded",
+    );
+    expect(plainLines(ev("fuzz_confirm_failed", { reason: "timeout" }), "UTC")[0]).toContain(
+      "about a fuzz difference, so every difference stands: timeout",
+    );
+  });
+
   it("keeps formatted kinds out of the quiet list", () => {
     const quiet = new Set(QUIET_KINDS);
     for (const kind of Object.keys(PLAIN_FORMATTERS)) expect(quiet.has(kind), kind).toBe(false);

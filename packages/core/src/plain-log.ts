@@ -92,6 +92,43 @@ const refused: PlainFormatter = (event) => {
   return say("challenger", event, `refused${detail === "" ? "" : `, ${detail}`}`);
 };
 
+/** The first three strings of a list, with how many more there are; `undefined` for none. */
+function someOf(value: unknown): string | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const shown = value.slice(0, 3).map(String).join(", ");
+  return value.length > 3 ? `${shown} and ${value.length - 3} more` : shown;
+}
+
+/** Calls whose difference the old build does not repeat: `kind` names the check, `key` the list. */
+function notRepeated(kind: string, key: string, verdict: string): PlainFormatter {
+  return (event) => {
+    const calls = event.data?.[key];
+    const listed = someOf(calls);
+    if (listed === undefined)
+      return say(
+        "challenger",
+        event,
+        `the old build repeats its own result for every ${kind} difference, so each one stands`,
+      );
+    const count = Array.isArray(calls) ? calls.length : 0;
+    return say(
+      "challenger",
+      event,
+      `the old build does not repeat its own result for ${plural(count, `${kind} call`)}, so ${verdict}: ${listed}`,
+    );
+  };
+}
+
+/** The old build could not be asked about a difference, so every difference stands. */
+function oldNotAsked(kind: string): PlainFormatter {
+  return (event) =>
+    say(
+      "challenger",
+      event,
+      `could not ask the old build about a ${kind} difference, so every difference stands: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    );
+}
+
 const parked: PlainFormatter = (event) =>
   say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
 
@@ -608,6 +645,11 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
     ),
+  golden_confirmed: notRepeated("golden", "unstable", "they are not held against the migration"),
+  golden_confirm_failed: oldNotAsked("golden"),
+  golden_confirm_unavailable: oldNotAsked("golden"),
+  fuzz_unconfirmed: notRepeated("fuzz", "calls", "they are no counterexample"),
+  fuzz_confirm_failed: oldNotAsked("fuzz"),
   worktree_base_moved: (event) => {
     const module = event.module ?? str(event.data, "module");
     const place = [event.repo, module].filter((part) => part !== undefined).join(" ");
