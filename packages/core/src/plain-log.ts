@@ -42,6 +42,14 @@ function plural(n: number, one: string, many: string = `${one}s`): string {
 
 const usd = (value: number): string => `$${value.toFixed(2)}`;
 
+/** `less than a minute`, `1 minute`, `12 minutes`, `2 h 5 min`. */
+export function goneText(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 1) return "less than a minute";
+  if (minutes < 60) return plural(minutes, "minute");
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 /** `acme/shop core`, `acme/shop` or an empty string. */
 function where(event: CrewEvent): string {
   return [event.repo, event.module].filter((part) => part !== undefined).join(" ");
@@ -194,6 +202,25 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `night stopped for the crew's own fault after ${plural(num(event.data, "stops") ?? 0, "stop")}: ${str(event.data, "message") ?? "no message"}`,
   }),
+  "controller.network_lost": (event) => {
+    const raw = event.data?.services;
+    const names = Array.isArray(raw) ? raw.filter((s) => typeof s === "string") : [];
+    const which = names.length === 0 ? "no service" : names.join(" and ");
+    return {
+      agent: "controller",
+      message: `the network is gone: ${which} cannot be reached; nothing new starts until it is back`,
+    };
+  },
+  "controller.network_back": (event) => ({
+    agent: "controller",
+    message: `the network is back after ${goneText(num(event.data, "goneMs") ?? 0)}; work goes on`,
+  }),
+  "controller.network_put_back": (event) =>
+    say(
+      "controller",
+      event,
+      `put back unended while the network is gone (${num(event.data, "putBacks") ?? 1} of ${num(event.data, "limit") ?? 3})`,
+    ),
   "controller.failed": (event) =>
     say(
       "controller",
@@ -419,6 +446,33 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  resumed_from_checkpoint: (event) => {
+    const attempt = num(event.data, "attempt");
+    if (str(event.data, "stage") === "gates") {
+      return say(
+        "controller",
+        event,
+        `goes on at the gates with the patch of ${attempt === undefined || attempt === 0 ? "the automatic rewrite" : `attempt ${attempt}`}; nothing before it is done again`,
+      );
+    }
+    return say(
+      "controller",
+      event,
+      `goes on with the Migrator${attempt === undefined ? "" : ` at attempt ${attempt}`}`,
+    );
+  },
+  checkpoint_not_used: (event) =>
+    say(
+      "controller",
+      event,
+      `starts from the beginning: the saved place was not used, ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  checkpoint_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not ${str(event.data, "step") === "remove" ? "remove" : "save"} its place in the night (${reasonOf(event.data) ?? "no reason recorded"}); after a crash it starts from the beginning`,
+    ),
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -437,6 +491,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
   },
+  package_retried_online: (event) =>
+    say(
+      "challenger",
+      event,
+      "the packaging build lacked an artifact offline and ran once more online",
+    ),
+  package_not_checked: (event) =>
+    say(
+      event.agent,
+      event,
+      `goes on with packaging not checked, the machine failed it again: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    ),
   "sonar.scan_failed": (event) =>
     say(
       "gatekeeper",
@@ -556,6 +622,71 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion's run ${why} but left a new patch; the Challenger judges it`,
     );
   },
+  failed_session_accepted: (event) => {
+    const checks = event.data?.checks;
+    const count = Array.isArray(checks) ? checks.length : 0;
+    return say(
+      "gatekeeper",
+      event,
+      `Tirion's session ended as failed, but the patch passed all ${plural(count, "check")}, so the crew approves it`,
+    );
+  },
+  tirion_admission_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `Tirion's admission trial failed (${reasonOf(event.data) ?? "no reason recorded"}); the next module asks again`,
+    ),
+  // `tirion.vortex_retry`: `tirion vortex status` could not be asked and is asked again.
+  vortex_retry: (event) => {
+    const next = num(event.data, "try");
+    const tries = num(event.data, "tries");
+    const waitMs = num(event.data, "waitMs");
+    const which =
+      next === undefined
+        ? "again"
+        : `again (try ${next}${tries === undefined ? "" : ` of ${tries}`})`;
+    const wait = waitMs === undefined ? "" : ` in ${Math.round(waitMs / 1000)} s`;
+    return say(
+      "migrator",
+      event,
+      `tirion vortex status could not be asked (${str(event.data, "message") ?? "no reason recorded"}), so it is asked ${which}${wait}`,
+    );
+  },
+  // `tirion.scratch_removed`: the crew's scratch folder is never part of a patch.
+  scratch_removed: (event) =>
+    say(
+      "migrator",
+      event,
+      "Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger",
+    ),
+  // `tirion.scratch_kept`: a folder of that name that the repository tracks is its own.
+  scratch_kept: (event) =>
+    say(
+      "migrator",
+      event,
+      "the repository itself tracks a folder named like the crew's scratch folder, so it is left alone and checked like any other",
+    ),
+  scratch_remove_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `the crew's scratch folder could not be removed (${reasonOf(event.data) ?? "no reason recorded"}); the checks still skip it`,
+    ),
+  // `challenger.scratch_check_failed`: git could not say whether the scratch folder is tracked.
+  scratch_check_failed: (event) =>
+    say(
+      "challenger",
+      event,
+      `git could not say whether the repository tracks the scratch folder (${reasonOf(event.data) ?? "no reason recorded"}), so the class scan skips it`,
+    ),
+  // `tirion.task_too_large`: the module's task text does not fit one argument.
+  task_too_large: (event) =>
+    say(
+      "migrator",
+      event,
+      `the module's task text is too large to hand to Tirion (${reasonOf(event.data) ?? "no reason recorded"}), so the module is parked; the machine is fine`,
+    ),
   // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
   no_session: (event) => {
     const settled = num(event.data, "settledUsd") ?? 0;
@@ -838,6 +969,9 @@ export const QUIET_KINDS: readonly string[] = [
   "behaviour_not_run",
   "behaviour_remeasure_started",
   "budget_checked",
+  // The module's place is saved and removed at every step; only a resume or an unused place is told.
+  "checkpoint_removed",
+  "checkpoint_written",
   "build_done",
   "build_failed",
   "build_started",

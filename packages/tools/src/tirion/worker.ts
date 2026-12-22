@@ -5,7 +5,6 @@ import {
   appendJsonLine,
   assertWorktreeInHome,
   type Budget,
-  type CheckResult,
   type CommandRunner,
   checkTirion,
   defaultDeps,
@@ -16,12 +15,14 @@ import {
   readJsonLines,
   redact,
   runCommand,
+  type TirionCheckResult,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
 import { holdWorktree } from "../git/worktree.js";
 import {
   invocationProblem,
   type TirionInvocation,
+  taskTooLarge,
   tirionProfile,
   tirionSandbox,
 } from "./profile.js";
@@ -32,6 +33,7 @@ import {
   TirionStreamParser,
   type TirionStreamSummary,
 } from "./result.js";
+import { clearScratch, ensureScratchDir } from "./scratch.js";
 import { acquireSupervisor } from "./supervisor-pool.js";
 
 export type WorkerOutcomeKind =
@@ -141,27 +143,91 @@ export const runGit: WorkerGit = async (cwd, args) => (await sharedGit({ cwd, ar
 // ---------------------------------------------------------------------------------------------
 // Vortex gate
 
+/** Emits a worker event of the caller that started a round of the gate. */
+export type VortexEmit = (kind: string, data: JsonObject) => void;
+
 export interface VortexGate {
-  /** The `tirion vortex status` check, run once per gate. */
-  check(): Promise<CheckResult>;
+  /**
+   * The `tirion vortex status` check. A `pass` or `warn` is kept for the night; a `fail` is not, so
+   * the next caller asks again. `emit` hears the second and later tries of a round it started.
+   */
+  check(emit?: VortexEmit): Promise<TirionCheckResult>;
 }
 
+/** Tries of one round when the check could not be asked. */
+export const VORTEX_TRIES = 3;
+/** The wait before the second and the third try. */
+export const VORTEX_WAITS_MS: readonly number[] = [5_000, 20_000];
+
+export interface VortexGateOptions {
+  /** Default {@link VORTEX_TRIES}. */
+  tries?: number;
+  /** The wait before try 2, 3, ...; the last one repeats. Default {@link VORTEX_WAITS_MS}. */
+  waitsMs?: readonly number[];
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 /**
- * Runs `tirion vortex status` once, before the first task of a night, with the decision of
- * `preflight`: ready passes, "not enabled for organization" is a warning, anything else fails.
+ * Runs `tirion vortex status` before the first task of a night, with the decision of `preflight`:
+ * ready passes, "not enabled for organization" is a warning, anything else fails. Only a `pass` or a
+ * `warn` is kept. A check that could not be asked is tried again, up to `tries` times; an answer about
+ * the settings is not. Callers that ask while a round runs share it. A `fail` goes to the callers of
+ * its round and is dropped, so the next module asks again.
  */
 export function vortexGate(
   run: CommandRunner = runCommand,
   env: EnvSource = process.env,
   timeoutMs = 20_000,
+  options: VortexGateOptions = {},
 ): VortexGate {
-  let pending: Promise<CheckResult> | undefined;
+  const tries = options.tries ?? VORTEX_TRIES;
+  const waits = options.waitsMs ?? VORTEX_WAITS_MS;
+  const sleep = options.sleep ?? realSleep;
+  let kept: TirionCheckResult | undefined;
+  let round: Promise<TirionCheckResult> | undefined;
+
+  const ask = async (): Promise<TirionCheckResult> => {
+    try {
+      return await checkTirion({ ...defaultDeps(env), run, timeoutMs });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        name: "tirion",
+        status: "fail",
+        cause: "unreachable",
+        message: `tirion vortex status could not be run: ${redact(message, env).slice(0, 200)}`,
+      };
+    }
+  };
+
+  const askRound = async (emit: VortexEmit | undefined): Promise<TirionCheckResult> => {
+    let result = await ask();
+    for (let next = 2; next <= tries && isUnreachable(result); next++) {
+      const waitMs = waits[Math.min(next - 2, waits.length - 1)] ?? 0;
+      emit?.("vortex_retry", { try: next, tries, waitMs, message: result.message });
+      await sleep(waitMs);
+      result = await ask();
+    }
+    if (result.status !== "fail") kept = result;
+    return result;
+  };
+
   return {
-    check() {
-      pending ??= checkTirion({ ...defaultDeps(env), run, timeoutMs });
-      return pending;
+    check(emit) {
+      if (kept !== undefined) return Promise.resolve(kept);
+      round ??= askRound(emit).finally(() => {
+        round = undefined;
+      });
+      return round;
     },
   };
+}
+
+/** A failed check that could not be asked, as opposed to an answer about the settings. */
+export function isUnreachable(result: TirionCheckResult): boolean {
+  return result.status === "fail" && result.cause === "unreachable";
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -715,12 +781,34 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     ...(ctx.command === undefined ? {} : { command: ctx.command }),
   };
   const problem = invocationProblem(base);
+  if (problem !== undefined && taskTooLarge(base.prompt) !== undefined) {
+    // The task text comes from the module (its evidence and repository text): its own problem,
+    // never a fault of the machine or of the settings. Nothing ran and nothing is charged.
+    emit("task_too_large", { message: problem });
+    return finish(outcome({ kind: "too_large", stopNight: false, evidence: problem }));
+  }
   if (problem !== undefined) {
     return finish(outcome({ kind: "misconfigured", stopNight: false, evidence: problem }));
   }
 
-  const vortex = await ctx.vortex.check();
-  emit("vortex_checked", { status: vortex.status, message: vortex.message });
+  const vortex = await ctx.vortex.check(emit);
+  emit("vortex_checked", {
+    status: vortex.status,
+    message: vortex.message,
+    ...(vortex.cause === undefined ? {} : { cause: vortex.cause }),
+    ...(vortex.reason === undefined ? {} : { reason: vortex.reason }),
+  });
+  if (isUnreachable(vortex)) {
+    // A fault of the machine or the network, not of the settings: the same outcome as a worker that
+    // failed before a session, so the crew runs the module again under its environment limit.
+    return finish(
+      outcome({
+        kind: "retry",
+        stopNight: false,
+        evidence: `worker error: Vortex could not be asked: ${vortex.message}`,
+      }),
+    );
+  }
   if (vortex.status === "fail") {
     return finish(
       outcome({
@@ -769,6 +857,16 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
   // What this call has spent and not yet settled under its own reservation key: the cost of its runs,
   // or the whole reservation when a run reported no cost. A resumed session reports the cost of the
   // whole session, so what finished runs of it settled earlier is taken off, never below zero.
+  /** Removes the worktree's scratch folder (see `clearScratch`); true when it was removed. */
+  const removeScratch = async (baseHead: string | null): Promise<boolean> => {
+    const result = await clearScratch(git, task.worktree, baseHead, env);
+    if (result.status === "removed") emit("scratch_removed", { link: result.link });
+    else if (result.status === "tracked") emit("scratch_kept", { reason: "tracked at the base" });
+    else if (result.status === "failed") {
+      emit("scratch_remove_failed", { message: redact(result.message, env) });
+    }
+    return result.status === "removed";
+  };
   const callUsd = (): number => {
     if (!priced) return task.maxUsd;
     const earlier = sessionId === null ? 0 : (previous.settledMicros.get(sessionId) ?? 0);
@@ -818,6 +916,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     const baseHead =
       previous.baseHead === undefined ? await headCommit(git, task.worktree) : previous.baseHead;
     if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
+    let scratchCleared = false;
     journal(ctx.runDir, task.key, "starting", {
       baseHead,
       worktree: task.worktree,
@@ -888,18 +987,26 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       };
       // From here Tirion may spend money: an error after this point is charged as an estimate.
       launched = true;
+      // A retry after a removal gets its scratch folder (TMPDIR) again.
+      if (scratchCleared) await ensureScratchDir(task.worktree);
       emit("started", { resume: resumeId ?? null, retry: retries });
-      const report = await runOnce(
-        ctx,
-        task,
-        invocation,
-        (id) => {
-          sessionId = id;
-          journal(ctx.runDir, task.key, "session", { sessionId: id });
-          emit("session", { sessionId: id });
-        },
-        (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
-      );
+      let report: Awaited<ReturnType<typeof runOnce>>;
+      try {
+        report = await runOnce(
+          ctx,
+          task,
+          invocation,
+          (id) => {
+            sessionId = id;
+            journal(ctx.runDir, task.key, "session", { sessionId: id });
+            emit("session", { sessionId: id });
+          },
+          (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
+        );
+      } finally {
+        // The session has ended: what Tirion left in the scratch folder is not part of the patch.
+        scratchCleared = await removeScratch(baseHead);
+      }
       const usage = report.summary.cost;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;

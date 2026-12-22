@@ -25,6 +25,7 @@ import {
   type AgentSpec,
   acquireEpochLease,
   appendEvent,
+  awaitNetwork,
   type Budget,
   type BudgetConfig,
   type BudgetStatus,
@@ -42,6 +43,9 @@ import {
   type JsonObject,
   leaseFile,
   type ModelProvider,
+  NETWORK_LOOK_MS,
+  NetworkOutage,
+  type NetworkWatch,
   type NightlyConfig,
   nightEnd,
   nightStart,
@@ -71,6 +75,7 @@ import {
   saveCarryOver,
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
+import { checkpointFile, removeCheckpoint, worktreePatchHash } from "./checkpoint.js";
 import { faultCause } from "./fault-cause.js";
 import {
   type EffectiveOverrides,
@@ -134,7 +139,17 @@ export const DEFAULT_RECOVER_STALE_MS = 120_000;
 export const DEFAULT_GRACE_MS = 5 * 60_000;
 
 export type NightEndReason =
-  "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error" | "fault";
+  "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error" | "fault" | "stopped";
+
+/**
+ * Put-backs of one module for a lost network in one night (task 096); its next fault while the
+ * network is gone counts as any machine fault does, so the wait cannot loop for ever on one module.
+ */
+export const MAX_NETWORK_PUT_BACKS = 3;
+
+/** An outcome the controller may put back while the network is gone (task 096). */
+const putBackable = (outcome: ModuleOutcome): boolean =>
+  outcome.machineFault === true || outcome.reason.startsWith("environment:");
 
 /** Exit code of a process that stopped for a machine fault; `scripts/supervise.sh` starts it again. */
 export const EXIT_FAULT_RESTART = 75;
@@ -222,6 +237,19 @@ export interface NightDeps {
    * `SUNSET_REQUIRE_SANDBOX=1` a missing one ends the night before any work. Without it, no event.
    */
   sandbox?: () => Promise<SandboxStatus>;
+  /**
+   * The network watch (task 096). A module that ends with a machine fault while it finds no service
+   * is put back unended and the night waits for the network. Without it, no wait.
+   */
+  network?: Pick<NetworkWatch, "look">;
+  /** Real time between two looks at a lost network, default 30 s. */
+  networkLookMs?: number;
+  /**
+   * A stop asked for while the night runs (a drain). Running modules get the grace to reach a
+   * checkpoint, nothing new starts, and the night ends with reason `stopped`; it acts at once, also
+   * while the night waits for the network.
+   */
+  stop?: AbortSignal;
 }
 
 export interface NightCounts {
@@ -519,6 +547,22 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
 
   if (taken.tookOver !== undefined) recordTakeover(dir, epoch, taken.tookOver, emit, now());
 
+  // The network (task 096): an outage open in the night's events goes on in this process.
+  const outage = new NetworkOutage(readEvents(dir), (kind, data) => log(kind, data), now);
+  const networkLookMs = deps.networkLookMs ?? NETWORK_LOOK_MS;
+  const stopAsked = (): boolean => deps.stop?.aborted === true;
+  const networkFailed = (error: unknown): void =>
+    log("controller.failed", { step: "network_look", message: describe(error) });
+  /** One look at the network; a watch that throws counts as up, as the night was before it. */
+  const networkUp = async (watch: Pick<NetworkWatch, "look">): Promise<boolean> => {
+    try {
+      return await outage.look(watch);
+    } catch (error) {
+      networkFailed(error);
+      return true;
+    }
+  };
+
   const beat = (): void => {
     const inProgress: JsonObject[] = [...progress.entries()]
       .filter(([key]) => running.has(key))
@@ -527,6 +571,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       inProgress,
       spentUsd: budgetHandle?.status().spentUsd ?? 0,
       timeLeftMs: timeLeftMs(),
+      // The night is not hung: it waits for the network.
+      ...(outage.since === undefined
+        ? {}
+        : { waitingFor: "network", networkLostSince: outage.since.toISOString() }),
     });
   };
   const running = new Set<string>();
@@ -572,6 +620,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         while (now().getTime() < start.getTime() && now().getTime() < windowEnd.getTime()) {
           await sleep(pollMs);
         }
+      }
+      // No network at the start: wait for it before the stores, the plan and the first module. The
+      // window's end and a stop end the wait at once; the loop below then ends the night.
+      if (deps.network !== undefined) {
+        await awaitNetwork({
+          watch: deps.network,
+          outage,
+          lookMs: networkLookMs,
+          pollMs,
+          open: () => now().getTime() < windowEnd.getTime() && !stopAsked(),
+          sleep,
+          onFailed: networkFailed,
+        });
       }
 
       // 2. The stores and the plan.
@@ -768,6 +829,20 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       if (!Array.isArray(names)) continue;
       for (const n of names) if (typeof n === "string") putBack.add(n);
     }
+    // Put-backs for a lost network (task 096), from the night's events so a restart keeps them: how
+    // many each module had, and the attempt of the run each was put back from (that run is held until
+    // the network is back, then followed by a run whose crash retries count from 1 again).
+    const networkPutBacks = new Map<string, number>();
+    const networkHeld = new Map<string, number>();
+    for (const e of readEvents(dir)) {
+      if (e.kind !== "controller.network_put_back" || e.repo === undefined) continue;
+      if (e.module === undefined) continue;
+      const k = moduleRunKey(epoch, e.repo, e.module);
+      networkPutBacks.set(k, (networkPutBacks.get(k) ?? 0) + 1);
+      const attempt = e.data?.attempt;
+      if (typeof attempt === "number") networkHeld.set(k, attempt);
+    }
+    let lastNetworkLook = Date.now();
     const parallel = Math.max(1, options.nightly.parallelModules);
     const modules = nightPlan.modules;
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
@@ -876,6 +951,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // A held fault of the row is ended for this process, as a stored outcome is.
           if (row.has(key)) return { state: "fault" };
           running.add(name);
+          // The module's place in this night (task 100): a run after a crash goes on from it.
+          const checkpointPath = checkpointFile(dir, key);
           try {
             let outcome: ModuleOutcome;
             let lastBase: string | undefined;
@@ -903,6 +980,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 {
                   ...pipelineDeps,
                   handoffs: fileHandoffJournal(join(dir, "handoffs", `${key}.json`)),
+                  checkpoint: {
+                    path: checkpointPath,
+                    presentPatchHash: () => worktreePatchHash(input.dir, input.baseCommit),
+                    // A module this process may put back keeps its place; see below.
+                    keep: (o) =>
+                      deps.network !== undefined && stored === undefined && putBackable(o),
+                  },
                 },
               );
             } catch (error) {
@@ -930,6 +1014,48 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 ? { baseCommit: lastBase }
                 : {}),
             };
+            // A machine fault, or environment retries used up, while no service can be reached: the
+            // module goes back unended (task 096). Nothing is written, so neither the row, its
+            // environment retries nor its crash retries see it. A module parked for a person (a stored
+            // outcome) ends as it does today.
+            const putBacks = networkPutBacks.get(key) ?? 0;
+            if (
+              deps.network !== undefined &&
+              stored === undefined &&
+              (outcome.machineFault === true || outcome.reason.startsWith("environment:")) &&
+              putBacks < MAX_NETWORK_PUT_BACKS &&
+              (outage.lost || !(await networkUp(deps.network)))
+            ) {
+              lastNetworkLook = Date.now();
+              const attempt = Number(call.slice(key.length + 1));
+              networkPutBacks.set(key, putBacks + 1);
+              networkHeld.set(key, attempt);
+              log(
+                "controller.network_put_back",
+                {
+                  attempt,
+                  putBacks: putBacks + 1,
+                  limit: MAX_NETWORK_PUT_BACKS,
+                  reason: firstLine(outcome.reason),
+                },
+                planned.repo,
+                planned.module,
+              );
+              return { state: "network" };
+            }
+            // Not put back: the module ended, and its place goes with it.
+            if (putBackable(outcome)) {
+              try {
+                removeCheckpoint(checkpointPath);
+              } catch (error) {
+                log(
+                  "controller.checkpoint_failed",
+                  { step: "remove", reason: firstLine(describe(error)) },
+                  planned.repo,
+                  planned.module,
+                );
+              }
+            }
             if (outcome.machineFault === true) {
               const cause = faultCause(outcome.reason, planned.repo, planned.module);
               if (row.size > 0 && cause !== rowCause) {
@@ -1296,7 +1422,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       if (workersStopped) return;
       workersStopped = true;
       const aborting =
-        end === "budget_stop" || end === "window_end" || end === "fault" || end === "fault_stop";
+        end === "budget_stop" ||
+        end === "window_end" ||
+        end === "fault" ||
+        end === "fault_stop" ||
+        end === "stopped";
       if (aborting) {
         abort.abort();
         log("controller.abort", { reason: end });
@@ -1464,6 +1594,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       }
       let inflight = 0;
       const deferred: { m: PlannedModule; run: DurableRunRecord }[] = [];
+      const networkWaits: { m: PlannedModule; run: DurableRunRecord }[] = [];
       approvalWaits = new Set();
       const waitingNow: { m: PlannedModule; stored: ModuleOutcome }[] = [];
       for (const m of modules) {
@@ -1488,6 +1619,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         }
         const run = runsByKey.get(key);
         if (run === undefined) continue;
+        // Put back for the network: held until it is back, then run again below.
+        if (TERMINAL_RUN.has(run.status) && networkHeld.get(key) === attemptOf(run)) {
+          networkWaits.push({ m, run });
+          continue;
+        }
+        // While the network is gone nothing new starts, a crash retry neither.
+        if (outage.lost && TERMINAL_RUN.has(run.status)) continue;
         if (
           TERMINAL_RUN.has(run.status) &&
           retriesOf(run) < MAX_RUN_ATTEMPTS &&
@@ -1529,7 +1667,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       // free slot, and the module runs again with its stored outcome as `carried`.
       testLooks = 0;
       for (const { m, stored } of waitingNow) {
-        const free = inflight < parallel && faultRow === undefined;
+        const free = inflight < parallel && faultRow === undefined && !outage.lost;
         const run = runsByKey.get(keyOf(m));
         const round = awaitsTestPullRequest(stored)
           ? await testPullRequestRound(m, stored, run, free)
@@ -1540,6 +1678,38 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
 
       // Start no further module once the crew's own machine is at fault.
       if (faultRow !== undefined) return stopForFault(faultRow);
+      if (stopAsked()) return finalize("stopped");
+
+      // The network is gone (task 096): running modules go on, nothing new starts. One look every
+      // `networkLookMs`; the window's end, the budget and a stop act at once.
+      if (outage.lost && deps.network !== undefined) {
+        if (budget.status().level === "hard_stop") return finalize("budget_stop");
+        if (!windowOpen()) return finalize("window_end");
+        if (Date.now() - lastNetworkLook >= networkLookMs) {
+          lastNetworkLook = Date.now();
+          await networkUp(deps.network);
+        }
+        if (outage.lost) {
+          await sleep(pollMs);
+          continue;
+        }
+      }
+      // Back: the modules put back for it take the free places first. Their new run's crash retries
+      // count from 1 (`base`), so the outage used up none of them.
+      let resumed = false;
+      for (const { m, run } of networkWaits) {
+        if (inflight >= parallel) break;
+        const attempt = attemptOf(run) + 1;
+        log(
+          "controller.resubmitted",
+          { attempt, status: run.status, network: true },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attempt, { ...retryMeta(run), base: attempt - 1 });
+        inflight += 1;
+        resumed = true;
+      }
 
       const status = budget.status();
       if (status.level === "hard_stop") return finalize("budget_stop");
@@ -1557,7 +1727,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           })
         : undefined;
       let held = false;
-      let acted = false;
+      let acted = resumed;
       let waiting = false;
       let cycleWaiting = false;
       const forceGate = idleRound;

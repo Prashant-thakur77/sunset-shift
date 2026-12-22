@@ -25,6 +25,7 @@ import {
   type MavenRunner,
   MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
+  packagingOnlyMachineFault,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -50,6 +51,8 @@ import {
   frozenListText,
   headCommit,
   type InjectionHit,
+  isTaskTooLarge,
+  MAX_TASK_BYTES,
   type PromptInjectionClient,
   type RepoText,
   requireAdmitted,
@@ -412,11 +415,120 @@ export function evidenceLines(items: readonly AttemptEvidence[]): string[] {
       );
       out.push(...lines.map((l) => `attempt ${attempt}: ${kind}: failing ${l}`));
     }
-    for (const e of mine.filter((x) => x.test === undefined && !x.evidence.includes("\n"))) {
-      out.push(evidenceLine(e));
-    }
+    out.push(
+      ...singleLines(mine.filter((x) => x.test === undefined && !x.evidence.includes("\n"))),
+    );
   }
   return out;
+}
+
+/** How many files a grouped evidence line names. */
+export const GROUP_FILES_SHOWN = 5;
+const FILE_MARK = "<file>";
+
+/** The evidence text with its own file name replaced by a mark: equal for refusals that differ by file. */
+function withoutFile(e: AttemptEvidence): string {
+  return e.file === undefined || e.file === ""
+    ? e.evidence
+    : e.evidence.split(e.file).join(FILE_MARK);
+}
+
+/**
+ * One-line evidence of one attempt, in the order given. Refusals with a file, the same kind and reason
+ * and the same text apart from the file name are one line: the reason, the text once, how many there
+ * are and the first {@link GROUP_FILES_SHOWN} files.
+ */
+function singleLines(items: readonly AttemptEvidence[]): string[] {
+  const groups = new Map<string, AttemptEvidence[]>();
+  const order: (AttemptEvidence | string)[] = [];
+  for (const e of items) {
+    if (e.file === undefined) {
+      order.push(e);
+      continue;
+    }
+    const key = JSON.stringify([e.kind, e.reason, withoutFile(e)]);
+    const group = groups.get(key);
+    if (group === undefined) {
+      groups.set(key, [e]);
+      order.push(key);
+    } else group.push(e);
+  }
+  return order.map((entry) => {
+    if (typeof entry !== "string") return evidenceLine(entry);
+    const group = groups.get(entry) ?? [];
+    const [first] = group;
+    if (first === undefined) return "";
+    if (group.length === 1) return evidenceLine(first);
+    const files = [...new Set(group.map((e) => e.file ?? ""))].sort(compareCodeUnits);
+    const shown = files.slice(0, GROUP_FILES_SHOWN).join(", ");
+    const more = files.length > GROUP_FILES_SHOWN ? ", …" : "";
+    return `attempt ${first.attempt}: ${first.kind} ${first.reason}: ${withoutFile(first)} (${group.length} files: ${shown}${more})`;
+  });
+}
+
+/** The refusal evidence of a task is at most this many UTF-8 bytes (see {@link evidenceText}). */
+export const MAX_EVIDENCE_BYTES = 32 * 1024;
+/** One evidence line is at most this many UTF-8 bytes. */
+export const MAX_EVIDENCE_LINE_BYTES = 4 * 1024;
+const CUT_MARK = " …(cut)";
+
+const utf8Bytes = (text: string): number => Buffer.byteLength(text, "utf8");
+
+/** `text` cut to at most `max` UTF-8 bytes, at a code point and marked; unchanged when it fits. */
+export function clipLine(text: string, max: number = MAX_EVIDENCE_LINE_BYTES): string {
+  if (utf8Bytes(text) <= max) return text;
+  const room = max - utf8Bytes(CUT_MARK);
+  let used = 0;
+  let out = "";
+  for (const ch of text) {
+    const size = utf8Bytes(ch);
+    if (used + size > room) break;
+    used += size;
+    out += ch;
+  }
+  return `${out}${CUT_MARK}`;
+}
+
+function omittedLine(count: number, max: number): string {
+  return `… ${count} ${count === 1 ? "line" : "lines"} of evidence left out to stay within ${max} bytes`;
+}
+
+/**
+ * The evidence lines of {@link evidenceLines} as text of at most `max` UTF-8 bytes, each line at most
+ * {@link MAX_EVIDENCE_LINE_BYTES}. When it is over, the latest attempt keeps the most: older attempts
+ * are cut to their first line first (oldest first), then lines of the latest are left out from the
+ * end, then what is left of the older ones; never part of a line. One last line says how many lines
+ * were left out. The same evidence always gives the same text.
+ */
+export function evidenceText(
+  items: readonly AttemptEvidence[],
+  max: number = MAX_EVIDENCE_BYTES,
+): string {
+  const sorted = sortEvidence(items);
+  const attempts = [...new Set(sorted.map((e) => e.attempt))].sort((a, b) => a - b);
+  const blocks = attempts.map((attempt) =>
+    evidenceLines(sorted.filter((e) => e.attempt === attempt)).map((l) => clipLine(l)),
+  );
+  // Bytes of the kept lines, each with its newline.
+  let size = blocks.flat().reduce((sum, line) => sum + utf8Bytes(line) + 1, 0);
+  let omitted = 0;
+  const over = () =>
+    size - 1 + (omitted === 0 ? 0 : utf8Bytes(omittedLine(omitted, max)) + 1) > max;
+  const drop = (block: string[], keep: number) => {
+    while (over() && block.length > keep) {
+      const line = block.pop() ?? "";
+      size -= utf8Bytes(line) + 1;
+      omitted++;
+    }
+  };
+  const older = blocks.slice(0, -1);
+  const latest = blocks.at(-1) ?? [];
+  for (const block of older) drop(block, 1);
+  drop(latest, 0);
+  for (const block of older) drop(block, 0);
+  const lines = blocks.flat();
+  if (omitted > 0) lines.push(omittedLine(omitted, max));
+  return lines.join("\n");
 }
 
 /** Lessons for a task: active only, sorted by id, at most {@link MAX_LESSONS}. */
@@ -460,23 +572,46 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
     "Lessons",
     lessons.length === 0 ? "None." : lessons.map((l) => `- ${l.text.trim()}`).join("\n"),
   );
+  const head = parts.join("\n");
   const evidence = sortEvidence(attempt.evidence);
-  section(
-    "refusal_evidence",
-    evidence.length === 0
-      ? "None."
-      : dataBlock("earlier attempts", evidenceLines(evidence).join("\n")),
-  );
   const texts = [...module.repoTexts].sort(byCode);
-  section(
-    "Repository text",
-    texts.length === 0
-      ? "None."
-      : texts
-          .map((t) => dataBlock(t.line === undefined ? t.source : `${t.source}:${t.line}`, t.text))
-          .join("\n"),
+  const blocks = texts.map((t) =>
+    dataBlock(t.line === undefined ? t.source : `${t.source}:${t.line}`, t.text),
   );
-  return `${parts.join("\n").trimEnd()}\n`;
+  // The task never passes MAX_TASK_BYTES: repository text goes first (from the end), then more of
+  // the evidence, each with a line that says so. What is left over is for `invocationProblem`.
+  const render = (evidenceMax: number, keptTexts: number): string => {
+    const tail: string[] = [];
+    const add = (title: string, body: string) => tail.push(`## ${title}`, "", body.trimEnd(), "");
+    let evidenceBody = "None.";
+    if (evidence.length > 0) {
+      const text = evidenceText(evidence, evidenceMax);
+      evidenceBody = dataBlock("earlier attempts", text);
+      if (evidenceMax < MAX_EVIDENCE_BYTES) {
+        evidenceBody += `\n\nThe evidence was cut to ${evidenceMax} bytes so that the task stays within ${MAX_TASK_BYTES} bytes.`;
+      }
+    }
+    add("refusal_evidence", evidenceBody);
+    let textBody = blocks.length === 0 ? "None." : blocks.slice(0, keptTexts).join("\n");
+    if (keptTexts < blocks.length) {
+      const left = blocks.length - keptTexts;
+      const note = `${left} of ${blocks.length} repository texts left out so that the task stays within ${MAX_TASK_BYTES} bytes.`;
+      textBody = keptTexts === 0 ? note : `${textBody}\n\n${note}`;
+    }
+    add("Repository text", textBody);
+    return `${[head, ...tail].join("\n").trimEnd()}\n`;
+  };
+  const fits = (text: string) => Buffer.byteLength(text, "utf8") <= MAX_TASK_BYTES;
+  let kept = blocks.length;
+  let task = render(MAX_EVIDENCE_BYTES, kept);
+  while (!fits(task) && kept > 0) {
+    kept--;
+    task = render(MAX_EVIDENCE_BYTES, kept);
+  }
+  for (let max = MAX_EVIDENCE_BYTES / 2; !fits(task) && max >= 256; max /= 2) {
+    task = render(max, 0);
+  }
+  return task;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1159,7 +1294,18 @@ export async function migrate(
         };
       }
       const refused = !verdict.ok && verdict.refusals.length > 0;
-      const machine = refused ? undefined : verdict.checks.find((c) => c.cause === "environment");
+      // Packaging the machine could not check, alone, after a retry: go on with it reported not_run.
+      const packagingOnly =
+        environmentRetries >= 1 ? packagingOnlyMachineFault(verdict) : undefined;
+      if (packagingOnly !== undefined)
+        emit("package_not_checked", {
+          detail: redact(packagingOnly.detail, env),
+          environmentRetries,
+        });
+      const machine =
+        refused || packagingOnly !== undefined
+          ? undefined
+          : verdict.checks.find((c) => c.cause === "environment");
       if (machine !== undefined) {
         environmentRetries++;
         journal("environment_retry", { attempt: number, check: machine.name });
@@ -1316,6 +1462,12 @@ function notCounted(outcome: WorkerOutcome): Pick<MigratorResult, "state" | "rea
     case "cancelled":
     case "budget_refused":
       return { state: "retry", reason: `tirion ${outcome.kind}; not counted as an attempt` };
+    case "too_large":
+      // A task text over one argument's limit is the module's, never a misconfigured machine.
+      if (isTaskTooLarge(outcome.evidence)) {
+        return { state: "parked", reason: `task_too_large: ${outcome.evidence}` };
+      }
+      return { state: "parked", reason: `tirion_${outcome.kind}: ${outcome.evidence}` };
     default:
       return { state: "parked", reason: `tirion_${outcome.kind}: ${outcome.evidence}` };
   }

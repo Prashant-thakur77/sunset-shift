@@ -1,4 +1,4 @@
-import { chmod, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { compareCodeUnits, sunsetHome } from "@sunset-shift/core";
@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { readBuildSettings } from "./build-settings.js";
 import { scanClassVersions } from "./class-version.js";
 import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
-import { runMaven } from "./maven.js";
+import { EMPTY_SETTINGS, emptySettingsFile, type MavenRunner, runMaven } from "./maven.js";
 import { recordingSink } from "./recording-sink.js";
 import { buildSandbox } from "./sandbox.js";
 import { readSurefireReports } from "./surefire.js";
@@ -138,6 +138,50 @@ fs.writeFileSync(process.env.HOME + "/.m2-written", "x");
     }
   });
 
+  it("runs without credentials on an empty settings file only when asked", async () => {
+    const command = await fakeMvn(await scratch("bin"));
+    const run = async (noCredentials: boolean): Promise<string[]> => {
+      const dir = await copyFixture("settings");
+      await runMaven({
+        cwd: dir,
+        args: ["package"],
+        javaHome: "/jdk 8",
+        timeoutMs: 20_000,
+        offline: !noCredentials,
+        ...(noCredentials ? { noCredentials: true } : {}),
+        command,
+      });
+      return (JSON.parse(await readFile(join(dir, "args.json"), "utf8")) as { args: string[] })
+        .args;
+    };
+    const settings = await emptySettingsFile();
+    const online = await run(true);
+    const s = online.indexOf("-s");
+    const gs = online.indexOf("-gs");
+    expect(online[s + 1]).toBe(settings);
+    expect(online[gs + 1]).toBe(settings);
+    expect(online).not.toContain("-o");
+    const offline = await run(false);
+    expect(offline).toContain("-o");
+    expect(offline).not.toContain("-s");
+    expect(offline).not.toContain("-gs");
+  });
+
+  it("writes an empty settings file with no server, again when it was changed", async () => {
+    const env = { SUNSET_HOME: await scratch("settings home") };
+    const path = await emptySettingsFile(env);
+    expect(path).toBe(await realpath(join(env.SUNSET_HOME, "maven", "empty-settings.xml")));
+    const text = await readFile(path, "utf8");
+    expect(text).toBe(EMPTY_SETTINGS);
+    expect(text).toContain('<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"/>');
+    expect(text).not.toContain("server");
+    await writeFile(path, "<settings><servers><server><id>x</id></server></servers></settings>");
+    expect(await emptySettingsFile(env)).toBe(path);
+    expect(await readFile(path, "utf8")).toBe(EMPTY_SETTINGS);
+    expect(await emptySettingsFile(env)).toBe(path);
+    expect(await readdir(join(env.SUNSET_HOME, "maven"))).toEqual(["empty-settings.xml"]);
+  });
+
   it("kills a run that exceeds its time limit", async () => {
     const dir = await copyFixture("hang");
     const command = await fakeMvn(await scratch("bin"));
@@ -201,6 +245,20 @@ describe("manifest", () => {
     await expect(
       captureManifest(dir, { ...opts, runner: fakeRunner(52, results, 1) }),
     ).rejects.toThrow("no failing test");
+    const withTail =
+      (outputTail: string): MavenRunner =>
+      async (options) => ({ ...(await fakeRunner(52, results, 1)(options)), outputTail });
+    await expect(
+      captureManifest(dir, {
+        ...opts,
+        runner: withTail("[INFO] x\n[ERROR] Failed to execute goal enforcer\n[ERROR]\n"),
+      }),
+    ).rejects.toThrow(
+      "Maven exited 1 on the old JDK with no failing test: [ERROR] Failed to execute goal enforcer",
+    );
+    await expect(
+      captureManifest(dir, { ...opts, runner: withTail("[INFO] BUILD FAILURE") }),
+    ).rejects.toThrow("with no failing test; end of Maven output:\n[INFO] BUILD FAILURE");
     const failing = { ...results, "C#x": { executed: 1, passed: 0, failed: 1, skipped: 0 } };
     expect(
       (await captureManifest(dir, { ...opts, runner: fakeRunner(52, failing, 1) })).failingBefore,

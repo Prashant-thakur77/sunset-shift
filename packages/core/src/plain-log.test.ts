@@ -252,6 +252,18 @@ describe("plain lines", () => {
     expect(text(ev("failed_run_judged", {}, m))[0]).toMatch(/^Tirion's run failed /);
   });
 
+  it("says that the crew approves a failed session's patch that passed every check", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    const data = { sessionRecordId: "s1", checks: ["maven-test", "lint"] };
+    expect(text(ev("release_gate.failed_session_accepted", data, g))).toEqual([
+      "Tirion's session ended as failed, but the patch passed all 2 checks, so the crew approves it",
+    ]);
+    expect(text(ev("failed_session_accepted", { checks: ["maven-test"] }, g))).toEqual([
+      "Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it",
+    ]);
+  });
+
   it("names the package check and a failed scan job in plain words", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const g = { agent: "gatekeeper" } as const;
@@ -421,6 +433,34 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says where a module goes on after a crash, and why a saved place was not used", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(text(ev("resumed_from_checkpoint", { stage: "gates", attempt: 3 }, at))).toEqual([
+      "acme/shop core: goes on at the gates with the patch of attempt 3; nothing before it is done again",
+    ]);
+    expect(text(ev("resumed_from_checkpoint", { stage: "gates", attempt: 0 }, at))[0]).toContain(
+      "the patch of the automatic rewrite",
+    );
+    expect(text(ev("resumed_from_checkpoint", { stage: "migrate", attempt: 2 }, at))).toEqual([
+      "acme/shop core: goes on with the Migrator at attempt 2",
+    ]);
+    expect(text(ev("resumed_from_checkpoint", { stage: "migrate" }, at))).toEqual([
+      "acme/shop core: goes on with the Migrator",
+    ]);
+    expect(text(ev("checkpoint_not_used", { reason: "it is of another base commit" }, at))).toEqual(
+      [
+        "acme/shop core: starts from the beginning: the saved place was not used, it is of another base commit",
+      ],
+    );
+    expect(text(ev("checkpoint_not_used", undefined, at))[0]).toContain("no reason recorded");
+    expect(text(ev("checkpoint_failed", { step: "write", reason: "disk full" }, at))[0]).toContain(
+      "could not save its place in the night (disk full)",
+    );
+    expect(text(ev("checkpoint_failed", { step: "remove" }, at))[0]).toContain("could not remove");
+    expect(text(ev("checkpoint_written", { stage: "gates" }, at))).toEqual([]);
+  });
+
   it("says the Migrator gets the refusals of the automatic rewrite, with and without reasons", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const at = { repo: "acme/shop", module: "core", agent: "controller" } as const;
@@ -468,6 +508,13 @@ describe("plain lines", () => {
     expect(text(ev("tirion.no_session", { settledUsd: 0.25 }, at))[0]).toContain(
       "only the $0.25 Tirion reported was charged",
     );
+    const retry = { try: 2, tries: 3, waitMs: 5000, message: "tirion vortex status timed out" };
+    expect(text(ev("tirion.vortex_retry", retry, at))).toEqual([
+      "acme/shop core: tirion vortex status could not be asked (tirion vortex status timed out), so it is asked again (try 2 of 3) in 5 s",
+    ]);
+    expect(text(ev("tirion.vortex_retry", {}, at))).toEqual([
+      "acme/shop core: tirion vortex status could not be asked (no reason recorded), so it is asked again",
+    ]);
     expect(
       text(ev("base_tree_failed", { reason: "git ls-tree failed: object store unreadable" }, at)),
     ).toEqual([

@@ -2,9 +2,16 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
-import { type CrewEvent, openBudget, type Verdict } from "@sunset-shift/core";
+import { type CommandRunner, type CrewEvent, openBudget, type Verdict } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
-import { type Admission, runGit, type TirionWorkerContext, untrusted } from "@sunset-shift/tools";
+import {
+  type Admission,
+  MAX_TASK_BYTES,
+  runGit,
+  type TirionWorkerContext,
+  untrusted,
+  vortexGate,
+} from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
 import { EMPTY_PATCH_HASH } from "./codemod.js";
@@ -228,6 +235,31 @@ describe("migrate, no session", () => {
     expect(second.reason).toMatch(/^environment: .*the worker failed before a session/);
     expect(kinds(s)).toContain("tirion_environment");
     expect(kinds(s)).not.toContain("tirion_no_session");
+    ctx.worker.budget.close();
+  });
+
+  it("retries a module whose Vortex check could not be asked three times, not misconfigured", async () => {
+    const s = await setup(["migrate"]);
+    const base = context(s, { maxEnvironmentRetries: 1 });
+    const run = vi.fn<CommandRunner>(async () => ({
+      exitCode: 1,
+      stdout: "",
+      stderr: "could not reach sonarcloud.io",
+      timedOut: false,
+    }));
+    const ctx = {
+      ...base,
+      worker: { ...base.worker, vortex: vortexGate(run, {}, 1_000, { sleep: async () => {} }) },
+    };
+    const first = await migrate(module(s), ctx);
+    expect(first).toMatchObject({ state: "retry", attempts: 0, environmentRetries: 1 });
+    expect(first.reason).not.toMatch(/misconfigured/);
+    expect(run).toHaveBeenCalledTimes(3);
+    const second = await migrate(module(s), ctx);
+    expect(run).toHaveBeenCalledTimes(6);
+    expect(second).toMatchObject({ state: "parked", machineFault: true });
+    expect(second.reason).toContain("Vortex could not be asked");
+    expect(kinds(s)).toContain("tirion_environment");
     ctx.worker.budget.close();
   });
 
@@ -959,6 +991,25 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("goes on after one retry when packaging alone was not checked for the machine", async () => {
+    const s = await setup(["migrate"]);
+    const packaging = vi.fn(
+      async (): Promise<Verdict> => ({
+        ok: true,
+        checks: [
+          { name: "frozen_oracle", status: "passed", detail: "ok" },
+          { name: "package", status: "not_run", detail: "no network", cause: "environment" },
+        ],
+      }),
+    );
+    const ctx = context(s, { challenge: packaging });
+    expect(await migrate(module(s), ctx)).toMatchObject({ state: "retry", environmentRetries: 1 });
+    const second = await migrate(module(s), ctx);
+    expect(second).toMatchObject({ state: "passed", environmentRetries: 1 });
+    expect(second.verdict?.checks.find((c) => c.name === "package")?.status).toBe("not_run");
+    ctx.worker.budget.close();
+  });
+
   it("parks at once as a machine fault when the Challenger's build cannot find Maven", async () => {
     const s = await setup(["migrate"]);
     const detail = "the build could not run on this machine: build sandbox: program not found: mvn";
@@ -1471,6 +1522,42 @@ describe("buildTask", () => {
       { ...attempt, lessons: [], evidence: [] },
     );
     expect(text.match(/None\./g)?.length).toBe(6);
+  });
+
+  it("stays within MAX_TASK_BYTES with a huge repository text, and says what was left out", () => {
+    const huge = {
+      ...input(),
+      repoTexts: [
+        { source: "README.md", line: 1, text: "short" },
+        { source: "z.md", text: "y".repeat(MAX_TASK_BYTES * 2) },
+      ],
+    };
+    const text = buildTask(huge, attempt);
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+    expect(text).toContain("README.md:1");
+    expect(text).toContain("1 of 2 repository texts left out");
+    expect(text).toContain("test_method_removed");
+    expect(buildTask(huge, attempt)).toBe(text);
+  });
+
+  it("cuts the evidence too when the rest of the task is large", () => {
+    const big = {
+      ...input(),
+      pack: {
+        name: "java17",
+        guide: { path: "guide.md", text: "g".repeat(MAX_TASK_BYTES - 20_000) },
+      },
+    };
+    const evidence = Array.from({ length: 400 }, (_, i) => ({
+      attempt: 1,
+      kind: "refused" as const,
+      reason: `r${String(i).padStart(3, "0")}`,
+      evidence: "e".repeat(200),
+    }));
+    const text = buildTask(big, { ...attempt, evidence });
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+    expect(text).toContain("The evidence was cut to");
+    expect(text).toContain("lines of evidence left out");
   });
 
   it("keeps at most three active lessons and builds a signature", () => {

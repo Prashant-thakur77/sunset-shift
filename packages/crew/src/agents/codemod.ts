@@ -25,6 +25,7 @@ import {
   type MavenRunner,
   type MigrationSnapshot,
   type PackageBaseline,
+  packagingOnlyMachineFault,
   type ReportFile,
   readCompilerErrors,
   readReactor,
@@ -1007,9 +1008,17 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     }
     // A refusal is the module's fault whatever else failed; only a verdict without one can be retried.
     const refused = !verdict.ok && verdict.refusals.length > 0;
-    const machineCheck = refused
-      ? undefined
-      : verdict.checks.find((c) => c.cause === "environment");
+    // Packaging the machine could not check, alone, after a retry: go on with it reported not_run.
+    const packagingOnly = retriedBefore >= 1 ? packagingOnlyMachineFault(verdict) : undefined;
+    if (packagingOnly !== undefined)
+      emit("package_not_checked", {
+        detail: redact(packagingOnly.detail, env),
+        environmentRetries: retriedBefore,
+      });
+    const machineCheck =
+      refused || packagingOnly !== undefined
+        ? undefined
+        : verdict.checks.find((c) => c.cause === "environment");
     if (machineCheck !== undefined) {
       const reason = `the machine failed during the check ${machineCheck.name}, not the module; retry later: ${redact(machineCheck.detail, env)}`;
       return { ...base, ...machineFailure(reason, { check: machineCheck.name }), verdict };

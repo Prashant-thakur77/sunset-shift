@@ -146,6 +146,7 @@ export async function runAdmitTrial(options: AdmitTrialOptions): Promise<AdmitTr
     if (outcome.kind !== "patched" || outcome.subagentSessionId === undefined) {
       return { dir, admission, gate: null, stage: `worker ${outcome.kind}` };
     }
+    // No `acceptFailedSession`: a worker is admitted only on a session that succeeded.
     const gate = await releaseGate(ctx, {
       worktree,
       baseRef,

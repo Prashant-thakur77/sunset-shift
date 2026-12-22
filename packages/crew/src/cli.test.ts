@@ -434,6 +434,24 @@ describe("main status", () => {
     expect(text).toMatch(/carry-over:\n {2}o\/b\/core: parked \(tests_failed\)/);
   });
 
+  it("says that the night waits for the network", async () => {
+    fixture();
+    writeFileSync(
+      join(runs, EPOCH, "events.jsonl"),
+      JSON.stringify({
+        ts: "2026-09-22T23:05:00Z",
+        epoch: EPOCH,
+        agent: "controller",
+        kind: "controller.heartbeat",
+        data: { inProgress: [], waitingFor: "network", networkLostSince: "2026-09-22T23:01:00Z" },
+      }),
+    );
+    expect(await main(["status", "--runs-dir", runs], hooks())).toBe(0);
+    expect(out.join("")).toContain(
+      "waiting for the network since 2026-09-22T23:01:00Z (heartbeat 2026-09-22T23:05:00Z)",
+    );
+  });
+
   it("takes an epoch and starts nothing", async () => {
     fixture();
     expect(await main(["status", "--epoch", EPOCH, "--runs-dir", runs], hooks())).toBe(0);
