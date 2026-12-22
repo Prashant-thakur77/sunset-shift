@@ -698,6 +698,16 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         stores.close();
       }
     },
+    // The same gateway status call the characterizer's `waitForMerge` makes (task 074).
+    testPullRequestState: async (repo, pullRequest) => {
+      const gateway = githubGateway({
+        client: github(repo),
+        git,
+        base: packFor(repo)?.branch ?? DEFAULT_BASE,
+        emit: (kind, data) => event("controller", kind, data),
+      });
+      return (await gateway.status(pullRequest)).state;
+    },
     readOverrides: async (repo) => {
       const [owner, name] = repo.split("/");
       if (owner === undefined || name === undefined) throw new Error("repo must be owner/name");

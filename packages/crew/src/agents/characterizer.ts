@@ -60,6 +60,21 @@ import {
 import { buildInstructions } from "./build-text.js";
 import { noSessionRetry } from "./no-session.js";
 
+/** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
+export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
+
+/** Resumes of the same Tirion session after a refused permission, per attempt. */
+export const MAX_PERMISSION_RESUMES = 2;
+
+/** Sent to the resumed session: fixed text, no data from the run. */
+export const PERMISSION_RESUME_NOTE =
+  "Your last command was refused because it reached outside the worktree. Do not run it again. Keep every read and write inside the worktree, and use the worktree's temporary directory for scratch files. Continue the task.";
+
+/** A failed Tirion session whose evidence says its sandbox refused a permission. */
+export function isPermissionRefusal(outcome: WorkerOutcome): boolean {
+  return outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED);
+}
+
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
 export const DEFAULT_MIN_LINE_COVERAGE = 0.4;
 /** Longest reason kept from build output, which comes from the repository and is untrusted. */
@@ -1064,17 +1079,41 @@ class Run {
       }),
     ].join("\n");
     const attempt = 1;
-    const outcome = await run({
+    const runKey = `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`;
+    const task = (key: string, text: string): TirionTask => ({
       repo: repo.name,
       module: module.id,
       attempt,
-      key: `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`,
-      prompt,
+      key,
+      prompt: text,
       worktree: wt.path,
       timeoutS: tk.timeoutS,
+      // The cap of the whole session: a resume is told what the session spent already.
       maxUsd: tk.maxUsd,
       ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
+    let outcome = await run(task(runKey, prompt));
+    // A refused command is told to the same session, as the Migrator does (task 074). Each resume has
+    // its own key; only reported costs reduce the cap of the resume.
+    let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
+    let permissionResumes = 0;
+    while (
+      isPermissionRefusal(outcome) &&
+      outcome.sessionId !== null &&
+      permissionResumes < MAX_PERMISSION_RESUMES
+    ) {
+      permissionResumes++;
+      emit("tirion_permission_resume", {
+        attempt,
+        resume: permissionResumes,
+        maxResumes: MAX_PERMISSION_RESUMES,
+      });
+      outcome = await run({
+        ...task(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
+        resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
+      });
+      if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+    }
     if (outcome.kind === "retry") {
       // Tirion asked for a retry, or the run failed before a session started: nothing reached the
       // provider and the module did not fail. A machine fault, run again under the environment limit.

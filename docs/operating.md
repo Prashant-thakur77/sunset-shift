@@ -40,6 +40,15 @@ waiting approvals stays open until the window ends (a `--compressed` run ends at
 unless given `--wait-approvals`), and an approval decided after the window is taken up by the next
 night, as before.
 
+A module whose new characterization tests wait in a test pull request is handled the same way. While
+the window is open the night looks at that pull request every 60 seconds (at most 10 looks per
+round, since each one asks GitHub). Once a person merges it, the module goes on in the same night
+from the characterizer; once it is closed, the module stays parked. Modules that depend on it wait
+meanwhile, and the same `--wait-approvals` rule applies to a compressed run.
+
+When Tirion's sandbox refuses a permission, the test writer resumes the same session up to twice,
+as the Migrator does, before it gives up on the module for the night.
+
 `paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
 the night window toward the soft stop. A new module starts only while spent plus reserved is below
 `headroom + max(0, target − headroom) × f`, where `target` is the cap times the 80% soft-stop ratio,

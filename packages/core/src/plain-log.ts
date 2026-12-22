@@ -174,6 +174,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
           : `a person approved ${name}, going on with the merge`,
     };
   },
+  "controller.test_pull_request_seen": (event) => {
+    const pr = str(event.data, "pullRequest") ?? "?";
+    return {
+      agent: "controller",
+      message:
+        str(event.data, "decision") === "closed"
+          ? `the test pull request ${pr} was closed; the module goes on`
+          : `the test pull request ${pr} was merged; the module goes on`,
+    };
+  },
   "chaos.plan": (event) => {
     const data = event.data;
     const moment = str(data, "moment");

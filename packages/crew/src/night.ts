@@ -186,6 +186,16 @@ export interface NightDeps {
   graceMs?: number;
   /** Time between two looks at the approval of one waiting module, default 30 s of `now()`. */
   approvalLookMs?: number;
+  /**
+   * The state of a module's test pull request (task 074), a remote read through the gateway. Without
+   * it a module parked for its test pull request waits for the next night, as before.
+   */
+  testPullRequestState?: (
+    repo: string,
+    pullRequest: string,
+  ) => Promise<"open" | "merged" | "closed">;
+  /** Time between two looks at the test pull request of one waiting module, default 60 s of `now()`. */
+  testPullRequestLookMs?: number;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
 }
@@ -249,6 +259,20 @@ const KEY_META = "moduleKey";
 const MAX_RUN_ATTEMPTS = 3;
 /** Time between two looks at the approval of a module parked for one (a local read). */
 export const APPROVAL_LOOK_MS = 30_000;
+/** Time between two looks at the test pull request of a waiting module (a remote read). */
+export const TEST_PR_LOOK_MS = 60_000;
+/** Remote looks at test pull requests in one round of the controller, at most. */
+export const MAX_TEST_PR_LOOKS_PER_ROUND = 10;
+
+/** A module parked by the characterizer until a person merges its test pull request. */
+function awaitsTestPullRequest(outcome: ModuleOutcome): boolean {
+  return (
+    outcome.state === "parked" &&
+    outcome.awaiting === "merge" &&
+    outcome.testPullRequest !== undefined &&
+    outcome.testPullRequest !== ""
+  );
+}
 
 /** A parked outcome the controller may go on with in the same night once a person decides. */
 function awaitsApproval(outcome: ModuleOutcome): boolean {
@@ -296,7 +320,9 @@ function driverModel(): ModelProvider {
     id: MODEL_ID,
     supports: ["text"],
     async generate(request) {
-      if (request.messages.at(-1)?.role === "tool") return { content: "module ended" };
+      // One call per run: once a tool result is in the conversation the run answers, so a module is
+      // never run twice by the same run (a parked outcome may be one a run goes on from).
+      if (request.messages.some((m) => m.role === "tool")) return { content: "module ended" };
       const user = request.messages.findLast((m) => m.role === "user");
       const key = typeof user?.content === "string" ? user.content : "";
       return {
@@ -750,7 +776,12 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // A module parked for a person goes on from the decision, read here again so a run started
           // before a restart goes on from it too; any other stored outcome is the module's end.
           let decided: ModuleOutcome | undefined;
-          if (stored !== undefined) {
+          if (stored !== undefined && awaitsTestPullRequest(stored)) {
+            // Goes on only in a run submitted for a merged or closed test pull request; the run's own
+            // record says so, also after a restart. The run starts again at the characterizer.
+            const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
+            if (seen === undefined) return { state: stored.state };
+          } else if (stored !== undefined) {
             if (!awaitsApproval(stored)) return { state: stored.state };
             const state = await deps.approvals.state(
               approvalKey(planned.repo, planned.module, stored.patchHash ?? ""),
@@ -910,7 +941,29 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const patchHash = r.metadata?.patchHash;
       if (typeof approval === "string") meta.approval = approval;
       if (typeof patchHash === "string") meta.patchHash = patchHash;
+      const testPullRequest = r.metadata?.testPullRequest;
+      const testPullRequestState = r.metadata?.testPullRequestState;
+      if (typeof testPullRequest === "string") meta.testPullRequest = testPullRequest;
+      if (typeof testPullRequestState === "string") {
+        meta.testPullRequestState = testPullRequestState;
+      }
       return meta;
+    };
+    /**
+     * The test pull request state a run of the module was submitted for (`<key>:<attempt>`), when it
+     * was submitted for `pullRequest`; read from the durable run record, a local read.
+     */
+    const testDecisionOf = async (
+      key: string,
+      call: string,
+      pullRequest: string,
+    ): Promise<string | undefined> => {
+      const attempt = Number(call.slice(key.length + 1));
+      const runs = await durable.runs.list();
+      const run = runs.find((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt);
+      const state = run?.metadata?.testPullRequestState;
+      if (run?.metadata?.testPullRequest !== pullRequest) return undefined;
+      return state === "merged" || state === "closed" ? state : undefined;
     };
     /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
     const submit = (m: PlannedModule, attempt: number, extra: JsonObject = {}) => {
@@ -991,6 +1044,88 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         base: attempt - 1,
         approval: state,
         patchHash: stored.patchHash ?? "",
+      });
+      return "running";
+    };
+    const lastTestLook = new Map<string, number>();
+    const testLookFailed = new Set<string>();
+    const testLookMs = deps.testPullRequestLookMs ?? TEST_PR_LOOK_MS;
+    // Remote looks made in the current round; set to 0 at the start of every round.
+    let testLooks = 0;
+    /**
+     * One round of a module whose stored outcome waits for the merge of its test pull request (task
+     * 074): `running` when a run goes on with a merged or closed pull request, `waiting` otherwise. The
+     * pull request is a remote read: once every `testLookMs` per module, at most
+     * `MAX_TEST_PR_LOOKS_PER_ROUND` in a round.
+     */
+    const testPullRequestRound = async (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord | undefined,
+      slotFree: boolean,
+    ): Promise<"running" | "waiting"> => {
+      const key = keyOf(m);
+      const look = deps.testPullRequestState;
+      if (look === undefined) return "waiting";
+      if (run !== undefined && !TERMINAL_RUN.has(run.status)) return "running";
+      const pullRequest = stored.testPullRequest ?? "";
+      const decision = run?.metadata?.testPullRequestState;
+      if (
+        run !== undefined &&
+        typeof decision === "string" &&
+        run.metadata?.testPullRequest === pullRequest
+      ) {
+        // A run already went on with this pull request and state: the decision is used once.
+        if (run.status === "succeeded" || retriesOf(run) >= MAX_RUN_ATTEMPTS || !slotFree) {
+          return "waiting";
+        }
+        log(
+          "controller.resubmitted",
+          {
+            attempt: attemptOf(run) + 1,
+            status: run.status,
+            testPullRequest: pullRequest,
+            ...(run.error === undefined ? {} : { error: run.error.split("\n", 1)[0] ?? "" }),
+          },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
+        return "running";
+      }
+      if (!slotFree || testLooks >= MAX_TEST_PR_LOOKS_PER_ROUND) return "waiting";
+      const at = now().getTime();
+      const last = lastTestLook.get(key);
+      if (last !== undefined && at - last < testLookMs) return "waiting";
+      lastTestLook.set(key, at);
+      testLooks += 1;
+      let state: string;
+      try {
+        state = await look(m.repo, pullRequest);
+      } catch (error) {
+        if (!testLookFailed.has(key)) {
+          testLookFailed.add(key);
+          log(
+            "controller.failed",
+            { step: "test_pull_request_look", pullRequest, message: describe(error) },
+            m.repo,
+            m.module,
+          );
+        }
+        return "waiting";
+      }
+      if (state !== "merged" && state !== "closed") return "waiting";
+      const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
+      log(
+        "controller.test_pull_request_seen",
+        { pullRequest, decision: state, attempt },
+        m.repo,
+        m.module,
+      );
+      await submit(m, attempt, {
+        base: attempt - 1,
+        testPullRequest: pullRequest,
+        testPullRequestState: state,
       });
       return "running";
     };
@@ -1203,7 +1338,9 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         const stored = readOutcome(dir, key);
         if (stored !== undefined) {
           // Parked for a person while the window is open: not ended yet (see below).
-          if (awaitsApproval(stored) && windowOpen()) {
+          const forTestPullRequest =
+            awaitsTestPullRequest(stored) && deps.testPullRequestState !== undefined;
+          if ((awaitsApproval(stored) || forTestPullRequest) && windowOpen()) {
             waitingNow.push({ m, stored });
             continue;
           }
@@ -1251,9 +1388,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       }
       // Modules parked for a person hold no slot and no budget while they wait; a decision takes a
       // free slot, and the module runs again with its stored outcome as `carried`.
+      testLooks = 0;
       for (const { m, stored } of waitingNow) {
         const free = inflight < parallel && faultRow === undefined;
-        const round = await approvalRound(m, stored, runsByKey.get(keyOf(m)), free);
+        const run = runsByKey.get(keyOf(m));
+        const round = awaitsTestPullRequest(stored)
+          ? await testPullRequestRound(m, stored, run, free)
+          : await approvalRound(m, stored, run, free);
         if (round === "running") inflight += 1;
         else approvalWaits.add(keyOf(m));
       }

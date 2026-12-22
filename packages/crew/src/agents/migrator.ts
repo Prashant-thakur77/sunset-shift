@@ -56,7 +56,13 @@ import {
 } from "@sunset-shift/tools";
 import type { RecipePack } from "../recipes/pack.js";
 import { type BuildInstructions, buildInstructions } from "./build-text.js";
-import { firstErrorLine } from "./characterizer.js";
+import {
+  firstErrorLine,
+  isPermissionRefusal,
+  MAX_PERMISSION_RESUMES,
+  PERMISSION_REFUSED,
+  PERMISSION_RESUME_NOTE,
+} from "./characterizer.js";
 import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
 import { noSessionRetry } from "./no-session.js";
 
@@ -170,19 +176,8 @@ export interface MigratorContext {
   resolveTimeoutMs?: number;
 }
 
-/** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
-export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
-
-/** Resumes of the same Tirion session after a refused permission, per attempt. */
-export const MAX_PERMISSION_RESUMES = 2;
-
-/** Sent to the resumed session: fixed text, no data from the run. */
-export const PERMISSION_RESUME_NOTE =
-  "Your last command was refused because it reached outside the worktree. Do not run it again. Keep every read and write inside the worktree, and use the worktree's temporary directory for scratch files. Continue the task.";
-
-function isPermissionRefusal(outcome: WorkerOutcome): boolean {
-  return outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED);
-}
+// The permission resume constants live with the characterizer, which uses them too (task 074).
+export { MAX_PERMISSION_RESUMES, PERMISSION_REFUSED, PERMISSION_RESUME_NOTE };
 /** Downloading the dependencies of a real module takes minutes; the Challenger's builds get 30. */
 export const DEFAULT_RESOLVE_TIMEOUT_MS = 30 * 60_000;
 /** Console tail kept to name the first error of a failed resolution. */
