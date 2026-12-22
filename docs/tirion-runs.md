@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-261 runs in 192 sessions. Total estimated cost: $124.29. The total adds, for each session, the
+351 runs in 274 sessions. Total estimated cost: $224.52. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -277,3 +277,93 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-21 08:20 | `t060` run 1 | task `tasks/060` | `sess_7d9fc270147d0d9f` | claude-opus-5-5 | success | $0.30 |
 | 2026-12-21 08:34 | `t061` run 1 | task `tasks/061` | `sess_e8533c9f5f68a82f` | claude-opus-5-5 | success | $0.27 |
 | 2026-12-21 14:07 | `t062` run 1 | task `tasks/062` | `sess_72e174a588b725f6` | claude-sonnet-5-5 | success | $0.12 |
+| 2026-12-22 09:43 | `t065` run 1 | task `tasks/065` | `sess_933862b3e6dccceb` | claude-opus-5-5 | success | $0.86 |
+| 2026-12-22 09:44 | `t063` run 1 | task `tasks/063` | `sess_8237f4b285973f20` | claude-opus-5-5 | success | $1.78 |
+| 2026-12-22 09:46 | `pr88a` run 1 | fixes on [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88) | `sess_ccafd049babf3c46` | claude-opus-5-5 | success | $0.28 |
+| 2026-12-22 09:46 | `t064` run 1 | task `tasks/064` | `sess_eb2efc8b0fc53846` | claude-opus-5-5 | success | $2.06 |
+| 2026-12-22 09:52 | `t067` run 1 | task `tasks/067` | `sess_b3b92b4222303ba3` | claude-opus-5-5 | success | $2.51 |
+| 2026-12-22 09:55 | `t066` run 1 | task `tasks/066` | `sess_0c3f4fef9a0c5699` | claude-opus-5-5 | success | $1.68 |
+| 2026-12-22 09:56 | `pr88b` run 1 | fixes on [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88) | `sess_be86e99ad02707b4` | claude-opus-5-5 | success | $0.24 |
+| 2026-12-22 09:59 | `pr89a` run 1 | fixes on [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89) | `sess_bd6915eacfe30df5` | claude-opus-5-5 | success | $1.42 |
+| 2026-12-22 09:59 | `t070` run 1 | task `tasks/070` | `sess_5375718e1ab3f843` | claude-opus-5-5 | success | $0.49 |
+| 2026-12-22 10:01 | `t067b` run 1 | task `tasks/067` | `sess_a32f9ba3610b4473` | claude-opus-5-5 | success | $1.87 |
+| 2026-12-22 10:02 | `t071` run 1 | task `tasks/071` | `sess_f9e8aed1471ea354` | claude-opus-5-5 | success | $0.55 |
+| 2026-12-22 10:04 | `pr90a` run 1 | fixes on [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90) | `sess_3001d72642f08b96` | claude-opus-5-5 | success | $1.90 |
+| 2026-12-22 10:04 | `t071b` run 1 | task `tasks/071` | `sess_69feba447d7ef8b8` | claude-opus-5-5 | success | $0.22 |
+| 2026-12-22 10:10 | `t069` run 1 | task `tasks/069` | `sess_d2e56183b4b8f196` | claude-opus-5-5 | success | $3.78 |
+| 2026-12-22 10:10 | `t068` run 1 | task `tasks/068` | `sess_db485926329d869f` | claude-opus-5-5 | success | $1.81 |
+| 2026-12-22 10:11 | `pr91a` run 1 | fixes on [#91](https://github.com/Prashant-thakur77/sunset-shift/pull/91) | `sess_cdff8484f745c9ea` | claude-opus-5-5 | success | $0.41 |
+| 2026-12-22 10:15 | `t072` run 1 | task `tasks/072` | `sess_d87d9b9ca2c14aa0` | claude-opus-5-5 | success | $2.11 |
+| 2026-12-22 10:16 | `pr92a` run 1 | fixes on [#92](https://github.com/Prashant-thakur77/sunset-shift/pull/92) | `sess_25766b102fa4bbfb` | not reported | permission_fail | $0.20 |
+| 2026-12-22 10:16 | `pr92a` run 2 | fixes on [#92](https://github.com/Prashant-thakur77/sunset-shift/pull/92) | `sess_25766b102fa4bbfb` | claude-opus-5-5 | success | $0.24 |
+| 2026-12-22 10:18 | `t072b` run 1 | task `tasks/072` | `sess_6e1f2b33b88923dc` | not reported | permission_fail | $0.44 |
+| 2026-12-22 10:18 | `pr90b` run 1 | fixes on [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90) | `sess_19ee8eb3c7063d88` | claude-opus-5-5 | success | $1.44 |
+| 2026-12-22 10:18 | `t072b` run 2 | task `tasks/072` | `sess_6e1f2b33b88923dc` | claude-opus-5-5 | success | $0.48 |
+| 2026-12-22 10:21 | `pr90c` run 1 | fixes on [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90) | `sess_e762b193b39a9b6f` | claude-opus-5-5 | success | $0.16 |
+| 2026-12-22 10:22 | `t069b` run 1 | task `tasks/069` | `sess_a69de303e82f4d91` | claude-opus-5-5 | success | $2.84 |
+| 2026-12-22 10:23 | `t068b` run 1 | task `tasks/068` | `sess_e49a2f32788eb923` | claude-opus-5-5 | success | $0.35 |
+| 2026-12-22 10:32 | `t073` run 1 | task `tasks/073` | `sess_429aa2619e805b6a` | claude-opus-5-5 | success | $0.79 |
+| 2026-12-22 10:32 | `t069c` run 1 | task `tasks/069` | `sess_880a5d7057f51abd` | claude-opus-5-5 | success | $1.16 |
+| 2026-12-22 10:41 | `pr95a` run 1 | fixes on [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) | `sess_9c37c829f3ed1b05` | claude-opus-5-5 | success | $0.85 |
+| 2026-12-22 10:42 | `t074` run 1 | task `tasks/074` | `sess_ba00d69e52bba2e4` | claude-opus-5-5 | success | $2.34 |
+| 2026-12-22 10:53 | `pr95b` run 1 | fixes on [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) | `sess_52be25467f2ac3f6` | claude-opus-5-5 | success | $0.25 |
+| 2026-12-22 10:55 | `t076` run 1 | task `tasks/076` | `sess_f8882eeeb6ddf274` | claude-opus-5-5 | success | $0.76 |
+| 2026-12-22 10:58 | `t074b` run 1 | task `tasks/074` | `sess_7c0e9cb426fbea5e` | claude-opus-5-5 | success | $2.76 |
+| 2026-12-22 10:58 | `t075` run 1 | task `tasks/075` | `sess_fd4dc81cca68993f` | not reported | incomplete | $2.27 |
+| 2026-12-22 11:08 | `t077` run 1 | task `tasks/077` | `sess_2bdbc630c1312150` | claude-opus-5-5 | success | $0.54 |
+| 2026-12-22 11:09 | `pr98a` run 1 | fixes on [#98](https://github.com/Prashant-thakur77/sunset-shift/pull/98) | `sess_f7f5ca8f354ff234` | claude-opus-5-5 | success | $0.16 |
+| 2026-12-22 11:20 | `t078` run 1 | task `tasks/078` | `sess_60b60ece3791c8e7` | claude-opus-5-5 | success | $0.57 |
+| 2026-12-22 11:28 | `t078b` run 1 | task `tasks/078` | `sess_7bcb3b4be567d59d` | claude-opus-5-5 | success | $1.29 |
+| 2026-12-22 11:32 | `pr100a` run 1 | fixes on [#100](https://github.com/Prashant-thakur77/sunset-shift/pull/100) | `sess_cf28f460fc8bce1e` | claude-opus-5-5 | success | $1.31 |
+| 2026-12-22 11:42 | `t080` run 1 | task `tasks/080` | `sess_5028f37e1ec0f0fb` | claude-opus-5-5 | success | $3.52 |
+| 2026-12-22 12:03 | `t080b` run 1 | task `tasks/080` | `sess_b64ec0937f352abd` | claude-opus-5-5 | success | $0.54 |
+| 2026-12-22 12:08 | `t081` run 1 | task `tasks/081` | `sess_3428c2c9760558ee` | not reported | permission_fail | $1.81 |
+| 2026-12-22 12:09 | `t080c` run 1 | task `tasks/080` | `sess_43f4b8284d1a969f` | claude-opus-5-5 | success | $1.64 |
+| 2026-12-22 12:13 | `pr100b` run 1 | fixes on [#100](https://github.com/Prashant-thakur77/sunset-shift/pull/100) | `sess_19f9ea4df6a062b2` | claude-opus-5-5 | success | $0.73 |
+| 2026-12-22 12:14 | `t083` run 1 | task `tasks/083` | `sess_1f9d422b057ec5bb` | not reported | permission_fail | $0.20 |
+| 2026-12-22 12:14 | `t083` run 2 | task `tasks/083` | `sess_1f9d422b057ec5bb` | not reported | permission_fail | $0.28 |
+| 2026-12-22 12:14 | `t080d` run 1 | task `tasks/080` | `sess_4399769d1287b9b1` | claude-opus-5-5 | success | $0.20 |
+| 2026-12-22 12:17 | `t082` run 1 | task `tasks/082` | `sess_af76c4511a3a5fa3` | claude-opus-5-5 | success | $2.15 |
+| 2026-12-22 12:19 | `t083` run 3 | task `tasks/083` | `sess_1f9d422b057ec5bb` | not reported | permission_fail | $1.51 |
+| 2026-12-22 12:20 | `t081` run 2 | task `tasks/081` | `sess_3428c2c9760558ee` | claude-opus-5-5 | success | $5.62 |
+| 2026-12-22 12:20 | `t083` run 4 | task `tasks/083` | `sess_1f9d422b057ec5bb` | not reported | permission_fail | $1.99 |
+| 2026-12-22 12:24 | `t080e` run 1 | task `tasks/080` | `sess_0163a797de73056d` | claude-opus-5-5 | success | $0.41 |
+| 2026-12-22 12:26 | `t083` run 5 | task `tasks/083` | `sess_1f9d422b057ec5bb` | not reported | permission_fail | $2.67 |
+| 2026-12-22 12:27 | `t083` run 6 | task `tasks/083` | `sess_1f9d422b057ec5bb` | claude-opus-5-5 | success | $2.76 |
+| 2026-12-22 12:29 | `t084` run 1 | task `tasks/084` | `sess_042b23294d13aad4` | claude-opus-5-5 | success | $1.95 |
+| 2026-12-22 12:31 | `t085` run 1 | task `tasks/085` | `sess_6484f7f574a6d41b` | claude-opus-5-5 | success | $2.45 |
+| 2026-12-22 12:32 | `t083b` run 1 | task `tasks/083` | `sess_965bb805e4edad3d` | claude-opus-5-5 | success | $0.23 |
+| 2026-12-22 12:32 | `t084b` run 1 | task `tasks/084` | `sess_c100e0e03a598c62` | claude-opus-5-5 | success | $0.24 |
+| 2026-12-22 12:38 | `t083c` run 1 | task `tasks/083` | `sess_d3f8962750958c95` | claude-opus-5-5 | success | $0.52 |
+| 2026-12-22 12:40 | `t084c` run 1 | task `tasks/084` | `sess_32557d08b32433dc` | claude-opus-5-5 | success | $0.46 |
+| 2026-12-22 12:42 | `t084d` run 1 | task `tasks/084` | `sess_cd9dce46669f5b23` | claude-opus-5-5 | success | $0.67 |
+| 2026-12-22 12:44 | `pr102a` run 1 | fixes on [#102](https://github.com/Prashant-thakur77/sunset-shift/pull/102) | `sess_fc330e77a0f61c38` | claude-opus-5-5 | success | $0.83 |
+| 2026-12-22 12:45 | `t083d` run 1 | task `tasks/083` | `sess_3dee0e794560b068` | claude-opus-5-5 | success | $0.37 |
+| 2026-12-22 12:51 | `t083e` run 1 | task `tasks/083` | `sess_65e16915ac74c88d` | claude-opus-5-5 | success | $0.35 |
+| 2026-12-22 12:53 | `t082c` run 1 | task `tasks/082` | `sess_49e974774fa1759f` | claude-opus-5-5 | success | $0.18 |
+| 2026-12-22 12:56 | `t086` run 1 | task `tasks/086` | `sess_afebeb9d2f7f8b60` | claude-opus-5-5 | success | $1.81 |
+| 2026-12-22 13:04 | `t090` run 1 | task `tasks/090` | `sess_bc1e39fb34bab1ec` | claude-opus-5-5 | success | $1.07 |
+| 2026-12-22 13:05 | `t088` run 1 | task `tasks/088` | `sess_513acde8dccaede6` | claude-opus-5-5 | success | $1.85 |
+| 2026-12-22 13:08 | `t083f` run 1 | task `tasks/083` | `sess_8b15434a583f4410` | claude-opus-5-5 | success | $0.46 |
+| 2026-12-22 13:09 | `t089` run 1 | task `tasks/089` | `sess_91dc189f92e2fc19` | not reported | incomplete | $1.62 |
+| 2026-12-22 13:10 | `t090b` run 1 | task `tasks/090` | `sess_6c124a14fef5b4d2` | claude-opus-5-5 | success | $0.23 |
+| 2026-12-22 13:11 | `t092` run 1 | task `tasks/092` | `sess_659b00c152b4fe71` | claude-opus-5-5 | success | $1.70 |
+| 2026-12-22 13:11 | `t091` run 1 | task `tasks/091` | `sess_0a4bf7d93a0217d9` | claude-opus-5-5 | success | $1.52 |
+| 2026-12-22 13:12 | `t086b` run 1 | task `tasks/086` | `sess_da9c8429d7a86f5a` | claude-opus-5-5 | success | $0.27 |
+| 2026-12-22 13:15 | `t093` run 1 | task `tasks/093` | `sess_660b5ae690c4e3b0` | claude-opus-5-5 | success | $1.68 |
+| 2026-12-22 13:15 | `t088b` run 1 | task `tasks/088` | `sess_2fc1179c7da2026c` | claude-opus-5-5 | success | $1.23 |
+| 2026-12-22 13:16 | `t090c` run 1 | task `tasks/090` | `sess_9d42903f43fe3390` | claude-opus-5-5 | success | $0.33 |
+| 2026-12-22 13:17 | `t087` run 1 | task `tasks/087` | `sess_e0406a6604ca44a4` | claude-opus-5-5 | success | $0.49 |
+| 2026-12-22 13:17 | `t083g` run 1 | task `tasks/083` | `sess_754690422fee6314` | claude-opus-5-5 | success | $0.19 |
+| 2026-12-22 13:17 | `t088c` run 1 | task `tasks/088` | `sess_3cd723c5d6e6589c` | claude-opus-5-5 | success | $0.14 |
+| 2026-12-22 13:20 | `t092b` run 1 | task `tasks/092` | `sess_9bbdf8dcfdf7320c` | claude-opus-5-5 | success | $0.81 |
+| 2026-12-22 13:33 | `t095` run 1 | task `tasks/095` | `sess_482398f2f82b4f42` | claude-opus-5-5 | success | $0.18 |
+| 2026-12-22 13:36 | `t094` run 1 | task `tasks/094` | `sess_d947695812ac3628` | claude-opus-5-5 | success | $1.69 |
+| 2026-12-22 13:47 | `t097` run 1 | task `tasks/097` | `sess_e822f160385dfc66` | claude-opus-5-5 | success | $1.84 |
+| 2026-12-22 13:48 | `t096` run 1 | task `tasks/096` | `sess_e5b62d85647e3462` | claude-opus-5-5 | success | $2.70 |
+| 2026-12-22 13:48 | `t097b` run 1 | task `tasks/097` | `sess_22602cea6c3319ee` | claude-opus-5-5 | success | $0.21 |
+| 2026-12-22 13:49 | `t098` run 1 | task `tasks/098` | `sess_2a524d0b875635e0` | claude-opus-5-5 | success | $1.11 |
+| 2026-12-22 14:06 | `t097c` run 1 | task `tasks/097` | `sess_3430fa4f9f2d8f58` | claude-opus-5-5 | success | $0.50 |
+| 2026-12-22 14:08 | `t099` run 1 | task `tasks/099` | `sess_4782099e37095c80` | claude-opus-5-5 | success | $2.40 |
+| 2026-12-22 14:08 | `t100` run 1 | task `tasks/100` | `sess_98092c9679c2de23` | claude-opus-5-5 | success | $1.89 |
+| 2026-12-22 14:38 | `t101` run 1 | task `tasks/101` | `sess_5fc7840141fd8283` | claude-opus-5-5 | success | $2.00 |

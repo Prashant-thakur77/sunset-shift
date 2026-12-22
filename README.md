@@ -22,20 +22,40 @@ The project website, with a night replayed from its log and the numbers read fro
 
 ## At a glance
 
-Each figure is counted from the file named beside it, or read from SonarQube Cloud on 21 December 2026.
+Each figure is counted from the file named beside it, or read from SonarQube Cloud on 22 December 2026.
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Code pull requests that built the crew, each through the SonarQube gate | 64 with a journal entry, which records 5 gate refusals. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs over 76 pull requests including docs, counts 10 gate failures before merge | `docs/build-journal.md` |
-| Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Code pull requests that built the crew, each through the SonarQube gate | 85 with a journal entry, which records 5 gate refusals. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs over 76 pull requests including docs, counts 10 gate failures before merge | `docs/build-journal.md` |
+| Gitar findings while building it | 142 rows in the journal (a row can group several findings), 130 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.6% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 43,741 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 261, $124.29 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 351, $224.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Java 8 to 17 migrations merged after every check passed | 5, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
 where Omega, SonarQube, Gitar and Tirion each do their part, with links to the code.
+
+## What it has merged
+
+The fleet is 156 public Java 8 repositories, forked into
+[sunset-shift-fleet](https://github.com/sunset-shift-fleet). Each pull request below was opened by
+the crew and merged after SonarQube, Gitar, the frozen tests and the behaviour checks accepted the
+same commit. They were merged in day runs on 22 December that tested the crew between two nights. The
+first merge into a repository needs a person's yes;
+[who gave it, and why](docs/build-journal.md#who-approves), is in the journal.
+
+<!-- merged:start -->
+| Repository | What had to change | Files | Merged (UTC) |
+| --- | --- | --- | --- |
+| [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1) | Java 17, and one test JVM option that Spring 4.0's own copy of cglib needs there | 1 (+10 −1) | 22 December, 09:33 |
+| [spring-boot-helloWorld#1](https://github.com/sunset-shift-fleet/spring-boot-helloWorld/pull/1) | Spring Boot 2.1.3 to 2.7.18, the Docker image moved to Java 17, the JUnit 4 engine kept so the old tests still run | 2 (+9 −3) | 22 December, 11:50 |
+| [excel-streaming-reader#1](https://github.com/sunset-shift-fleet/excel-streaming-reader/pull/1) | Compiler plugin 3.1 to 3.16.0, Javadoc plugin 2.10.1 to 3.2.0, one pattern match | 3 (+6 −7) | 22 December, 14:10 |
+| [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1) | Spring Boot 2.4.0 to 2.5.14, and one setting that keeps the old order of `data.sql` | 2 (+5 −2) | 22 December, 14:11 |
+| [contargo-types#1](https://github.com/sunset-shift-fleet/contargo-types/pull/1) | Compiler plugin 3.5.1 to 3.16.0 with a Java 17 release, Mockito 1.10.19 to 3.12.4 | 1 (+4 −5) | 22 December, 14:26 |
+<!-- merged:end -->
 
 ## Who it is for
 
@@ -379,7 +399,7 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
    ([`pipeline.ts:920`](packages/crew/src/pipeline.ts#L920-L948)).
 
 Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
-([`config/nightly.json`](config/nightly.json), 3). Known mechanical changes, such as the OpenRewrite
+([`config/nightly.json`](config/nightly.json), 5). Known mechanical changes, such as the OpenRewrite
 Java 17 recipes, are made without a model; they go through the same gate.
 
 ## Tools and models used to build it
