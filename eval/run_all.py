@@ -458,7 +458,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--arms", required=True)
     parser.add_argument("--repeats", required=True, type=int)
     parser.add_argument("--max-usd", required=True, type=float)
-    parser.add_argument("--sample", choices=["heldout", "dev"], default="heldout")
+    parser.add_argument("--sample", choices=["heldout", "dev", "fresh"], default="heldout")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--sample-file", type=Path, default=None)
     parser.add_argument("--yes", action="store_true")
