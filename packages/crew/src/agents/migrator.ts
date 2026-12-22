@@ -29,6 +29,7 @@ import {
   runMaven,
 } from "@sunset-shift/challenger";
 import {
+  type AccountRefusal,
   appendJsonLine,
   attemptCapUsd,
   type CrewEvent,
@@ -189,6 +190,8 @@ export interface MigratorResult {
    * 067). Not journaled as final, so the module runs again after a restart.
    */
   machineFault?: boolean;
+  /** The provider refused the account (task 104); state `retry`, nothing counted. */
+  accountRefused?: AccountRefusal;
   /**
    * Tirion's own last answer (its outcome's plain words, redacted), on a passed patch or one that
    * repeats a judged patch. The pipeline hands it back as data when the patch did not change.
@@ -1179,6 +1182,22 @@ export async function migrate(
         });
       }
 
+      if (outcome.accountRefused !== undefined) {
+        // The provider refused the account (task 104): no attempt and no environment retry is
+        // counted; the controller holds the night and the module keeps its place.
+        emit("tirion_account_refused", {
+          attempt: number,
+          cause: outcome.accountRefused.cause,
+          detail: outcome.accountRefused.detail,
+        });
+        return finish({
+          state: "retry",
+          reason: `account_refused: the provider refused the account (${outcome.accountRefused.cause})`,
+          attempts,
+          environmentRetries,
+          accountRefused: outcome.accountRefused,
+        });
+      }
       if (noSessionRetry(outcome)) {
         // The worker itself failed before Tirion started a session (`tirion.no_session`, task 063): no
         // attempt was made. Run again under the environment limit; once that is spent the fault is the

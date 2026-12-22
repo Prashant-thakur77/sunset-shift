@@ -37,6 +37,8 @@ import {
   usageOf,
 } from "./facts-extra.js";
 import {
+  type AccountHolds,
+  accountHoldsOf,
   estimatedUsdOf,
   type NetworkOutages,
   networkOutagesOf,
@@ -290,6 +292,8 @@ export interface NightFacts {
   repoFaults: Fact<RepoFault[]>;
   /** How often and how long the network was gone (task 096); null when it never was. */
   networkOutages?: Fact<NetworkOutages | null>;
+  /** How often, how long and why the model account was refused (task 104); null when never. */
+  accountHolds?: Fact<AccountHolds | null>;
   /** `Next night: 22:00 UTC, cap $12.00.` from the config. */
   nextNight: Fact<string>;
   kills: Fact<number>;
@@ -722,6 +726,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
   );
   const repoFaults = repoFaultsOf(events);
   const outages = networkOutagesOf(events);
+  const holds = accountHoldsOf(events);
   // One "What went wrong" line each: modules that ended refused, parks, retries, restarts, a budget
   // stop, then the checks that failed or did not run.
   const wentWrong =
@@ -778,6 +783,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     networkOutages: {
       value: outages,
       source: `${eventsSource}#controller.network_lost, controller.network_back`,
+    },
+    accountHolds: {
+      value: holds,
+      source: `${eventsSource}#controller.account_refused, controller.account_back`,
     },
     nextNight: nextNightOf(sources),
     kills: count(eventCount(REPORT_EVENT_TYPES.killed), REPORT_EVENT_TYPES.killed),

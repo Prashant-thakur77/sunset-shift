@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import {
   type AgentName,
+  accountNoticeText,
   appendEvent,
   approvalStorePath,
   type CrewContext,
@@ -21,8 +22,10 @@ import {
   type ChatPostResult,
   chatConfigFromEnv,
   deliverReport,
+  postAccountNotice,
   postApprovalRequest,
 } from "@sunset-shift/tools";
+import type { AccountNotice } from "./night.js";
 
 /** Called with the request an approval port has just filed. */
 export type ApprovalNotifier = (
@@ -111,6 +114,34 @@ export async function postChatReport(
   } catch (error) {
     log("clerk.chat_report_failed", { posted: 0, failed: 0, reason: safeMessage(error) });
   }
+}
+
+/**
+ * The chat message of a hold of the model account (task 104), once per hold: the hold's key is the
+ * post's key. A failed post is an event, never a stop: it never throws.
+ */
+export function chatAccountNotifier(
+  env: EnvSource,
+  options: ChatOptions,
+  runDir: string,
+): (notice: AccountNotice) => Promise<void> {
+  return async (notice) => {
+    const log = logTo(runDir, notice.epoch, "controller", env);
+    let stores: ReturnType<typeof openEffectStores> | undefined;
+    try {
+      stores = openEffectStores(sunsetPath(["runs", notice.epoch], env));
+      const ctx: CrewContext = { epoch: notice.epoch, agent: "controller", runDir, ...stores };
+      const text = accountNoticeText(notice.refusal, notice.since);
+      const results = await postAccountNotice(ctx, { key: notice.key, text }, options);
+      const { posted, failed } = summarize(results);
+      if (failed === 0) log("chat_account_posted", { key: notice.key, channels: posted });
+      else log("chat_account_failed", { key: notice.key, reason: "a channel did not take it" });
+    } catch (error) {
+      log("chat_account_failed", { key: notice.key, reason: safeMessage(error) });
+    } finally {
+      stores?.close();
+    }
+  };
 }
 
 /**

@@ -19,6 +19,7 @@ import {
 import { OPTIONAL_KEYS } from "./facts-extra.js";
 import {
   ABORT_EXIT_CODE,
+  type AccountHolds,
   type NetworkOutages,
   type RepoFault,
   type SupervisorExits,
@@ -522,6 +523,20 @@ export function networkLine(n: NetworkOutages): string {
   return `The network was gone ${times} for ${goneText(n.goneMs)}${all}; the crew waited for it and went on.`;
 }
 
+const ACCOUNT_CAUSE_WORDS: Readonly<Record<string, string>> = {
+  credit: "no credit left",
+  credentials: "a key the provider refused",
+  unavailable: "the provider overloaded",
+};
+
+/** `The model account was refused once for 20 minutes (no credit left); the crew held and went on.` */
+export function accountLine(h: AccountHolds): string {
+  const times = h.count === 1 ? "once" : `${h.count} times`;
+  const all = h.count === 1 ? "" : " in all";
+  const why = h.causes.map((c) => ACCOUNT_CAUSE_WORDS[c] ?? c).join(", ");
+  return `The model account was refused ${times} for ${goneText(h.heldMs)}${all} (${why}); the crew held the night and went on.`;
+}
+
 /** Repositories the machine could not clone or scout, each with its reason: none of it ran. */
 export function repoFaultLine(faults: readonly RepoFault[]): string {
   const named = faults
@@ -559,6 +574,8 @@ function wentWrongLines(facts: NightFacts): string[] {
   if (repoFaults.length > 0) lines.push(repoFaultLine(repoFaults));
   const outages = facts.networkOutages?.value ?? null;
   if (outages !== null) lines.push(networkLine(outages));
+  const holds = facts.accountHolds?.value ?? null;
+  if (holds !== null) lines.push(accountLine(holds));
   for (const n of facts.notRun) lines.push(`${n.name.value} did not run: ${n.detail.value}`);
   if (facts.retried.value > 0)
     lines.push(`${plural(facts.retried.value, "step")} ran again after a flaky or failed try.`);
