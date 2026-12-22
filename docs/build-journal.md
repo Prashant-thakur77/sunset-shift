@@ -1337,6 +1337,18 @@ SonarQube gate passed at 100% coverage on new code.
 
 Tirion: 1 run, $0.17 (Sonnet).
 
+## [#122](https://github.com/Prashant-thakur77/sunset-shift/pull/122) See the work order before the first night
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Asking what a team needs before it trusts a night | The first thing the crew ever showed about a repository was a pull request on it | `pnpm sunset scan <folder or owner/name>` prints the modules in order, the tests that hold them and the known trouble spots. It needs no keys and no model, runs nothing from the repository and changes nothing |
+| Running it on seven real repositories | The test fixtures passed, but a missing repository gave a raw Git message, waiting lists repeated modules, a project with its POMs in subfolders was called "not Maven", and Groovy or Kotlin tests were counted as no tests at all | Fixed in a second round of the same Tirion session |
+| Gitar | An option written before the command makes a usage error exit with 1 instead of 2 | The message and the failure were the same. The number was put right in #123 |
+
+SonarQube gate passed at 93.8% coverage on new code.
+
+Tirion: 2 runs, $1.40 (Sonnet).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
