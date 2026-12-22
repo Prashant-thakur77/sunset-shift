@@ -1156,6 +1156,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             evidence: r.evidence,
             ...(r.file === undefined ? {} : { file: r.file }),
             ...(r.line === undefined ? {} : { line: r.line }),
+            ...(r.test === undefined ? {} : { test: r.test }),
+            ...(r.cause === undefined ? {} : { cause: r.cause }),
           })),
         );
         if ("end" in migrated) return migrated.end;

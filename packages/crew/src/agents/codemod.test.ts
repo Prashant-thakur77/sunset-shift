@@ -1,10 +1,12 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  CUT_OFF,
   evaluatePackage,
   type Manifest,
   type MavenOptions,
   type MavenResult,
+  UnreadableReportError,
 } from "@sunset-shift/challenger";
 import {
   type CrewEvent,
@@ -75,7 +77,16 @@ interface Behaviour {
   failingReport?: boolean;
   buildThrows?: boolean;
   editWorkflows?: boolean;
+  /** Writes a report cut in an `<error>`, one cut before any `<testcase>` and an empty one. */
+  cutReports?: boolean;
+  /** Throws as `runMaven` does when a report cannot be read. */
+  throwUnreadable?: boolean;
 }
+
+const CUT_IN_ERROR = `<testsuite name="a.CutTest"><testcase classname="a.CutTest" name="reflects"><error type="java.lang.reflect.InaccessibleObjectException" message="Unable to make field accessible @TOKEN@">java.lang.reflect.InaccessibleObjectException
+	at x
+Caused by: java.lang.IllegalAccessException: module java.base does not open java.lang
+	at y`;
 
 const WORKFLOWS = join(".github", "workflows");
 const LEFTOVER = "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker";
@@ -157,7 +168,22 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
         `<testsuite name="a.ATest"><testcase classname="a.ATest" name="reads"><error type="java.lang.reflect.InaccessibleObjectException" message="Unable to make field private final byte[] java.lang.String.value accessible"/></testcase><testcase classname="a.ATest" name="ok"/></testsuite>`,
       );
     }
-    return { ...result, exitCode: b.buildExit ?? 0, outputTail: b.buildOutput ?? "" };
+    if (b.cutReports) {
+      const reports = join(dir, "target", "surefire-reports");
+      await mkdir(reports, { recursive: true });
+      await writeFile(
+        join(reports, "TEST-a.CutTest.xml"),
+        CUT_IN_ERROR.replace("@TOKEN@", ENV.GITHUB_TOKEN),
+      );
+      await writeFile(join(reports, "TEST-a.EarlyTest.xml"), '<testsuite name="a.EarlyTest">');
+      await writeFile(join(reports, "TEST-a.EmptyTest.xml"), "");
+    }
+    const ran = { ...result, exitCode: b.buildExit ?? 0, outputTail: b.buildOutput ?? "" };
+    if (b.throwUnreadable) {
+      const { results: _results, ...rest } = ran;
+      throw new UnreadableReportError(rest, []);
+    }
+    return ran;
   };
 }
 
@@ -605,6 +631,30 @@ describe("codemod", () => {
     expect(kinds(thrown.events)).toContain("build_failed");
   });
 
+  it("names a cut-off report's test and cause and never says the build could not start", async () => {
+    for (const throwUnreadable of [true, false]) {
+      const { result, events } = await run({
+        buildExit: 1,
+        failingReport: true,
+        cutReports: true,
+        throwUnreadable,
+        buildOutput: "[ERROR] There are test failures.",
+      });
+      expect(result.residue.unexplainedFailure).toBeUndefined();
+      const tests = result.residue.failingTests.map((t) => t.id);
+      expect(tests).toEqual(["a.CutTest", "a.EarlyTest", "a.EmptyTest", "a.ATest#reads"]);
+      const cut = result.residue.failingTests[0]?.message.text ?? "";
+      expect(cut).toContain("InaccessibleObjectException");
+      expect(cut).toContain("caused by java.lang.IllegalAccessException");
+      expect(cut).not.toContain(FAKE_TOKEN);
+      expect(result.residue.failingTests[2]?.message.text).toBe(CUT_OFF);
+      expect(JSON.stringify(result.residue)).not.toContain("could not start");
+      expect(kinds(events)).toContain("build_done");
+      expect(kinds(events).includes("build_report_unreadable")).toBe(throwUnreadable);
+      expect(result.state).toBe("migrator");
+    }
+  });
+
   it("hands to the migrator when the Challenger refuses or fails", async () => {
     const refused = await run(
       {},
@@ -941,10 +991,38 @@ describe("residue parsers", () => {
     ]);
   });
 
-  it("skips malformed reports and reads testsuites wrappers", () => {
+  it("names malformed reports and reads testsuites wrappers", () => {
     const xml = `<testsuites><testsuite name="S"><testcase name="t"><failure/></testcase></testsuite></testsuites>`;
     expect(parseFailingTests(["<broken", xml], clean)).toEqual([
+      { id: "(unknown)", message: clean(CUT_OFF) },
       { id: "S#t", message: clean("failed without a message") },
+    ]);
+  });
+
+  it("keeps readable failures and names each cut-off report by its test class", () => {
+    const xml = `<testsuite name="S"><testcase name="t"><failure message="m"/></testcase></testsuite>`;
+    expect(
+      parseFailingTests(
+        [
+          { file: "t/TEST-S.xml", xml },
+          { file: "t/TEST-a.CutTest.xml", xml: CUT_IN_ERROR },
+          { file: "t/TEST-a.EarlyTest.xml", xml: '<testsuite name="a.EarlyTest">' },
+          { file: "t/TEST-a.TxtTest.xml", xml: "", txt: "x <<< ERROR!\njava.lang.Error: txt" },
+          { file: "t/TEST-a.EmptyTest.xml", xml: "" },
+        ],
+        clean,
+      ),
+    ).toEqual([
+      {
+        id: "a.CutTest",
+        message: clean(
+          "java.lang.reflect.InaccessibleObjectException: Unable to make field accessible @TOKEN@; caused by java.lang.IllegalAccessException: module java.base does not open java.lang",
+        ),
+      },
+      { id: "a.EarlyTest", message: clean(CUT_OFF) },
+      { id: "a.EmptyTest", message: clean(CUT_OFF) },
+      { id: "a.TxtTest", message: clean("java.lang.Error: txt") },
+      { id: "S#t", message: clean("m") },
     ]);
   });
 

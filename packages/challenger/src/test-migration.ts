@@ -30,6 +30,7 @@ import {
   type Verdict,
 } from "@sunset-shift/core";
 import type { EventSink } from "./behaviour.js";
+import { readReportFailures } from "./failure-text.js";
 import { countDirectAssertions, sha256, toPosix } from "./inventory.js";
 import {
   type Annotation,
@@ -39,7 +40,14 @@ import {
   type Token,
 } from "./java-source.js";
 import { canonicalJson, type Manifest } from "./manifest.js";
-import { collectReports, type MavenRunner, runMaven } from "./maven.js";
+import {
+  buildErrorText,
+  collectReports,
+  loadReportFiles,
+  type MavenRunner,
+  runMaven,
+  UnreadableReportError,
+} from "./maven.js";
 import { comparePit, type PitBaseline, runPit } from "./pit.js";
 import {
   asArray,
@@ -700,7 +708,7 @@ export function evaluateTestMigration(
   if (after.results instanceof Error) {
     refusals.push({
       reason: "build_failed",
-      evidence: `the new build could not run: ${after.results.message}`,
+      evidence: buildErrorText(after.results, "the new build could not run"),
     });
     checks.push({
       name: "test_migration_results",
@@ -764,16 +772,21 @@ export async function challengeTestMigration(
     if (build.timedOut) results = new Error(`Maven timed out after ${build.durationMs} ms`);
     else {
       const reports = await collectReports(worktree, started);
-      results =
-        reports.xml.length === 0
-          ? new Error(`no Surefire reports; Maven exited ${build.exitCode}`)
-          : readSurefireReports(reports.xml);
+      const failures = readReportFailures(await loadReportFiles(worktree, reports));
+      const { results: _results, failureCauses: _causes, ...ran } = build;
+      if (reports.xml.length === 0)
+        results = new Error(`no Surefire reports; Maven exited ${build.exitCode}`);
+      else if (failures.some((f) => f.unreadable === true))
+        // A cut-off report is a failed check; its text names what can still be read.
+        results = new UnreadableReportError({ ...ran, reportFiles: reports.files }, failures);
+      else results = readSurefireReports(reports.xml);
     }
   } catch (error) {
     results = error instanceof Error ? error : new Error(String(error));
   }
   if (results instanceof Error) {
-    results = new Error(redact(results.message));
+    if (results instanceof UnreadableReportError) results.message = redact(results.message);
+    else results = new Error(redact(results.message));
     emit("check_failed", { check: "test_migration_results", detail: results.message });
   }
   let pit: PitBaseline | undefined;

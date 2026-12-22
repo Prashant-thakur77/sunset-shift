@@ -196,6 +196,31 @@ describe("runModule: codemod", () => {
     expect(events.map((e) => e.kind)).toContain("codemod_refusals_sent");
   });
 
+  it("passes the test and cause of a codemod refusal on to the Migrator", async () => {
+    const sent: unknown[] = [];
+    const refusal = {
+      reason: "build_failed" as const,
+      evidence: "a.CutTest: its test report cannot be read",
+      test: "a.CutTest",
+      cause: "java.lang.reflect.InaccessibleObjectException: Unable to make field accessible",
+      file: "pom.xml",
+      line: 3,
+    };
+    const { deps } = fakeDeps({
+      codemod: async () =>
+        codemodResult({
+          state: "migrator",
+          verdict: { ok: false, refusals: [refusal], checks: [] },
+        }),
+      migrate: async (input) => {
+        sent.push(input.codemodEvidence);
+        return migrated();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(sent).toEqual([[{ attempt: 0, kind: "refused", ...refusal }]]);
+  });
+
   it("parks codemod-only without an ok verdict, parked codemod, and a missing verdict", async () => {
     const bad = fakeDeps({
       codemod: async () =>

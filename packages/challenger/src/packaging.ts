@@ -5,7 +5,7 @@
  */
 import { type Check, type Refusal, redact } from "@sunset-shift/core";
 import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
-import { runMaven } from "./maven.js";
+import { buildErrorText, runMaven } from "./maven.js";
 import { readReactor } from "./reactor.js";
 import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 
@@ -163,10 +163,13 @@ export async function runPackage(dir: string, options: PackageOptions): Promise<
       ...(options.before === undefined ? {} : { before: options.before }),
     });
   } catch (error) {
-    const reason = redact(error instanceof Error ? error.message : String(error), options.env);
+    const reason = redact(
+      error instanceof Error ? buildErrorText(error) : `Maven could not run: ${String(error)}`,
+      options.env,
+    );
     return {
       status: "not_run",
-      reason: `Maven could not run: ${reason}`,
+      reason,
       ...(errorEnvironmentCause(error) === undefined ? {} : { cause: "environment" as const }),
     };
   }

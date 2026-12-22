@@ -18,19 +18,22 @@ import {
   findTargetDirs,
   firstMavenErrors,
   isMissingProgram,
+  loadReportFiles,
   type Manifest,
   type MavenResult,
   type MavenRunner,
   type MigrationSnapshot,
   type PackageBaseline,
+  type ReportFile,
   readCompilerErrors,
   readReactor,
-  readSurefireFailures,
+  readReportFailures,
   runMaven,
   scanClassVersions,
   snapshotForMigration,
   type TestMigrationOptions,
   toPosix,
+  UnreadableReportError,
 } from "@sunset-shift/challenger";
 import {
   assertWorktreeInHome,
@@ -279,16 +282,25 @@ export function parseDependencyConflicts(output: string, clean: Clean): Dependen
 
 /**
  * Failed and errored test cases of the Surefire reports below `dir`, each with its root cause:
- * the exception and the innermost `Caused by:` of its stack trace (`rootCause`).
+ * the exception and the innermost `Caused by:` of its stack trace (`rootCause`). A report that
+ * cannot be parsed gives one entry with its test class (from `TEST-<class>.xml`) as the id and what
+ * can still be read as its cause; those come first.
  */
-export function parseFailingTests(xmls: readonly string[], clean: Clean): FailingTest[] {
+export function parseFailingTests(
+  reports: readonly (string | ReportFile)[],
+  clean: Clean,
+): FailingTest[] {
   const byId = new Map<string, string>();
-  for (const f of readSurefireFailures(xmls, true)) {
-    const id = `${f.className}#${f.name}`;
+  const cut = new Set<string>();
+  const files = reports.map((r) => (typeof r === "string" ? { file: "", xml: r } : r));
+  for (const f of readReportFailures(files)) {
+    const id = f.unreadable === true ? f.className : `${f.className}#${f.name}`;
+    if (f.unreadable === true) cut.add(id);
     if (!byId.has(id)) byId.set(id, f.cause);
   }
+  const rank = (id: string): number => (cut.has(id) ? 0 : 1);
   return [...byId.entries()]
-    .sort((a, b) => compareCodeUnits(a[0], b[0]))
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || compareCodeUnits(a[0], b[0]))
     .slice(0, MAX_ITEMS)
     .map(([id, text]) => ({ id, message: clean(text) }));
 }
@@ -871,7 +883,13 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         tailChars: BUILD_TAIL_CHARS,
       });
     } catch (error) {
-      build = error instanceof Error ? error : new Error(String(error));
+      if (error instanceof UnreadableReportError) {
+        // Maven ran; a cut-off report is named below with what can still be read of it.
+        build = { ...error.build, results: {} };
+        emit("build_report_unreadable", {
+          classes: error.failures.filter((f) => f.unreadable === true).map((f) => f.className),
+        });
+      } else build = error instanceof Error ? error : new Error(String(error));
     }
     const residue: Residue = { ...empty };
     if (build instanceof Error) {
@@ -880,7 +898,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     } else {
       residue.compileErrors = parseCompileErrors(build.outputTail, input.dir, clean);
       residue.dependencyConflicts = parseDependencyConflicts(build.outputTail, clean);
-      residue.failingTests = parseFailingTests((await collectReports(input.dir)).xml, clean);
+      const reports = await collectReports(input.dir);
+      residue.failingTests = parseFailingTests(await loadReportFiles(input.dir, reports), clean);
       emit("build_done", {
         exitCode: build.exitCode,
         timedOut: build.timedOut,
