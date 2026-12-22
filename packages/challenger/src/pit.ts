@@ -191,23 +191,39 @@ export function comparePit(
     ...(before.lost ? [`${lostText(before.lost)} in the old build's run`] : []),
   ];
   const raw = `killed ${now.killed} of ${now.total} (${percent(now).toFixed(1)}%), was ${was.killed} of ${was.total} (${percent(was).toFixed(1)}%), mutators ${before.mutators}, classes ${before.targetClasses.join(", ")}${lostNote.length === 0 ? "" : `; ${lostNote.join("; ")}`}`;
-  const dropped = percent(now) + tolerancePoints < percent(was);
-  if (dropped && (after.lost ?? 0) > 0)
+  if (!(percent(now) + tolerancePoints < percent(was)))
+    return { check: { name: "pit", status: "passed", detail: raw }, refusals: [] };
+  // Decided by the bound: every result the new run lost counts as killed (the best the new suite
+  // can score), every result the old run lost counts as survived (the worst the old suite can
+  // score), so lost results never make the old score look higher than it was. Lost results are
+  // counted for the whole run, so the bound is in total, as the score is compared.
+  const newLost = after.lost ?? 0;
+  const oldLost = before.lost ?? 0;
+  const best = { killed: now.killed + newLost, total: now.total + newLost };
+  const worst = { killed: was.killed, total: was.total + oldLost };
+  if (percent(best) + tolerancePoints < percent(worst)) {
+    const bound =
+      newLost + oldLost === 0
+        ? raw
+        : `${raw}; still dropped with ${newLost} lost ${newLost === 1 ? "result" : "results"} of this run counted as killed and ${oldLost} of the old build's run as survived: at most ${best.killed} of ${best.total} (${percent(best).toFixed(1)}%), at least ${worst.killed} of ${worst.total} (${percent(worst).toFixed(1)}%)`;
     return {
-      check: {
-        name: "pit",
-        status: "not_run",
-        cause: "environment",
-        detail: `the machine lost ${after.lost} mutation ${after.lost === 1 ? "result" : "results"}, so the score is not measured: ${raw}`,
-      },
-      refusals: [],
+      check: { name: "pit", status: "failed", detail: bound },
+      refusals: [{ reason: "mutation_score_dropped", evidence: bound }],
     };
-  if (dropped)
-    return {
-      check: { name: "pit", status: "failed", detail: raw },
-      refusals: [{ reason: "mutation_score_dropped", evidence: raw }],
-    };
-  return { check: { name: "pit", status: "passed", detail: raw }, refusals: [] };
+  }
+  const lostBy = [
+    ...(newLost > 0 ? [`${newLost} in this run`] : []),
+    ...(oldLost > 0 ? [`${oldLost} in the old build's run`] : []),
+  ].join(" and ");
+  return {
+    check: {
+      name: "pit",
+      status: "not_run",
+      cause: "environment",
+      detail: `the machine lost ${newLost + oldLost} mutation ${newLost + oldLost === 1 ? "result" : "results"} (${lostBy}), which may explain the drop, so the score is not measured: ${raw}`,
+    },
+    refusals: [],
+  };
 }
 
 /** A JAR of a Maven repository by its coordinates. */

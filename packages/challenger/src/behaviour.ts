@@ -455,7 +455,8 @@ export async function challengeBehaviour(
     const first = await measure(false);
     if (!lostSuspected(baseline.pit, first)) return comparePit(baseline.pit, first);
     // The score fell and the machine may have lost results: measure once more, alone. The second
-    // run counts; comparePit makes it `not_run` when results are still lost.
+    // run counts; comparePit makes it `not_run` only when the results still lost could explain the
+    // drop, and refuses it when even all of them counted as killed leave the score too low.
     const second = await measure(true);
     if (baseline.pit.status === "ran" && first.status === "ran")
       emit("pit_measured_again", {
