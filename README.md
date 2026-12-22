@@ -99,6 +99,15 @@ pnpm sunset scan <folder, owner/name or https://github.com/owner/name> [--json]
 
 This reads the repository without keys, config, a model or a build, and lists its modules in the order a night would take them, which ones need migrating and where the known trouble spots are. It changes and sends nothing.
 
+On GitHub, two lines in a workflow put the same work order on the run's summary page. It needs no secret:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: Prashant-thakur77/sunset-shift@main
+```
+
+`with: repository:` takes a subfolder or another public repository.
+
 ## What you get in the morning
 
 - One pull request per module that passed every check, merged or waiting for your yes.

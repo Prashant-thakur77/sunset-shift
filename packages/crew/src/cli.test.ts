@@ -225,6 +225,13 @@ describe("main night and resume", () => {
     expect(await main(["report", "--epoch", "2026-13-45"], hooks())).toBe(2);
   });
 
+  it("exits 2 on a usage error of scan or report when an option comes first", async () => {
+    expect(await main(["--json", "scan", "a", "b"], hooks())).toBe(2);
+    expect(await main(["--epoch", "2026-13-45", "report"], hooks())).toBe(2);
+    expect(await main(["--bogus", "scan", "a"], hooks())).toBe(2);
+    expect(await main(["--json", "night", "--epoch", "2026-12-20"], hooks())).toBe(1);
+  });
+
   it("sets the store key before the night starts, with an event", async () => {
     const order: string[] = [];
     await main(
