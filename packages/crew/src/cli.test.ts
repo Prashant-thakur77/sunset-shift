@@ -97,6 +97,12 @@ describe("parseCommand", () => {
       epoch: EPOCH,
       compressed: false,
     });
+    expect(parseCommand(["resume", "--epoch", EPOCH, "--wait-approvals"])).toEqual({
+      name: "resume",
+      epoch: EPOCH,
+      compressed: false,
+      waitApprovals: true,
+    });
     expect(parseCommand(["status"])).toEqual({ name: "status" });
     expect(parseCommand(["status", "--epoch", EPOCH])).toEqual({ name: "status", epoch: EPOCH });
   });
@@ -107,6 +113,7 @@ describe("parseCommand", () => {
     [["night", "--epoch", "2026-13-45"]],
     [["resume", "--epoch", EPOCH, "--chaos", "1"]],
     [["status", "--compressed"]],
+    [["status", "--wait-approvals"]],
     [["status", "extra"]],
     [[]],
     [["bogus"]],

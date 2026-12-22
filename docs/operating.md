@@ -33,7 +33,12 @@ at most `maxModulesPerNight` modules (600 in `config/nightly.json`), and it also
 end or at its budget cap, whichever comes first; modules not reached carry over to the next night. The first merge into each repository waits for a person. The crew opens the pull request and runs
 every check first; the person then gets a link to the pull request with its SonarQube and Gitar
 results. If the pull request's head moves after the approval, that approval does not cover it and a
-new one is asked for.
+new one is asked for. While the window is open the night looks at a waiting approval every 30
+seconds, and once the person approves or refuses, the module is merged or refused in the same night;
+modules that depend on it wait meanwhile instead of being parked. A night with nothing left but
+waiting approvals stays open until the window ends (a `--compressed` run ends at once with `no_work`
+unless given `--wait-approvals`), and an approval decided after the window is taken up by the next
+night, as before.
 
 `paceBudget` (boolean, absent means false; true in `config/nightly.json`) paces the nightly budget over
 the night window toward the soft stop. A new module starts only while spent plus reserved is below

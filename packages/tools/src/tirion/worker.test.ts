@@ -922,6 +922,78 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
     }
   });
 
+  /** A worktree in `SUNSET_HOME` whose repository has no commit yet (an unborn `HEAD`). */
+  const unbornSetup = async (): Promise<Setup> => {
+    const dir = scratchDir("tirion");
+    vi.stubEnv("SUNSET_HOME", dir);
+    const worktree = join(dir, "worktrees", "unborn");
+    mkdirSync(worktree, { recursive: true });
+    await runGit(worktree, ["init", "-q"]);
+    return { dir, worktree, runDir: join(dir, "runs", EPOCH), budgetDir: join(dir, "budget") };
+  };
+
+  it("after a restart, a commit made since a recorded unborn HEAD counts as a change", async () => {
+    const s = await unbornSetup();
+    killedBeforeSession(s);
+    // The killed run committed before it ended.
+    writeFileSync(join(s.worktree, "b.txt"), "committed by the killed run\n");
+    await runGit(s.worktree, ["add", "b.txt"]);
+    await runGit(s.worktree, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-q",
+      "-m",
+      "work",
+    ]);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({ kind: "patched" });
+      expect(journalState(s.runDir, KEY).baseHead).toBeNull();
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("after a restart, a still unborn HEAD without changes is unchanged", async () => {
+    const s = await unbornSetup();
+    killedBeforeSession(s);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({
+        kind: "failed",
+        evidence: "exit 0 with no change in the worktree",
+      });
+      expect(journalState(s.runDir, KEY).baseHead).toBeNull();
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("an old journal without a recorded base reads HEAD as before", () => {
+    const s: Setup = {
+      dir: "",
+      worktree: "",
+      runDir: join(scratchDir("tirion"), "runs", EPOCH),
+      budgetDir: "",
+    };
+    mkdirSync(s.runDir, { recursive: true });
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", ts: "2026-09-22T00:00:00Z" })}\n`,
+    );
+    expect(journalState(s.runDir, KEY).baseHead).toBeUndefined();
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", baseHead: "abc", ts: "2026-09-22T00:00:01Z" })}\n`,
+    );
+    expect(journalState(s.runDir, KEY).baseHead).toBe("abc");
+  });
+
   it("after a kill before the session id, still resets a worktree with a commit and reports a git failure", async () => {
     const s = await setup();
     killedBeforeSession(s);

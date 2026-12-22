@@ -73,6 +73,7 @@ import {
   resolveOverrides,
 } from "./overrides.js";
 import {
+  approvalKey,
   type ModuleEnd,
   type ModuleInput,
   type ModuleOutcome,
@@ -147,6 +148,12 @@ export interface NightOptions {
   repos?: readonly string[];
   /** Skip waiting for the start time. Nothing else changes. */
   compressed?: boolean;
+  /**
+   * A compressed night with nothing left but approvals a person has not decided stays open for them
+   * until the window ends (`--wait-approvals`). Off by default: such a night ends with `no_work`. A
+   * night that is not compressed always waits for them while its window is open.
+   */
+  waitApprovals?: boolean;
   env?: EnvSource;
 }
 
@@ -177,6 +184,8 @@ export interface NightDeps {
   pollMs?: number;
   recoverStaleAfterMs?: number;
   graceMs?: number;
+  /** Time between two looks at the approval of one waiting module, default 30 s of `now()`. */
+  approvalLookMs?: number;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
 }
@@ -232,8 +241,24 @@ export interface FaultStop {
 const MODEL_ID = "sunset-module-driver";
 const TOOL_NAME = "run_module";
 const KEY_META = "moduleKey";
-/** Runs per module: a run Omega cannot resume after a kill is followed by a new one. */
+/**
+ * Runs per module: a run Omega cannot resume after a kill is followed by a new one. They are counted
+ * from the run's `base` (the attempts before it), so a run started for a person's decision gets the
+ * same number of crash retries and waiting for a person never uses one up.
+ */
 const MAX_RUN_ATTEMPTS = 3;
+/** Time between two looks at the approval of a module parked for one (a local read). */
+export const APPROVAL_LOOK_MS = 30_000;
+
+/** A parked outcome the controller may go on with in the same night once a person decides. */
+function awaitsApproval(outcome: ModuleOutcome): boolean {
+  return (
+    outcome.state === "parked" &&
+    outcome.awaiting === "approval" &&
+    outcome.verdict !== undefined &&
+    outcome.patchHash !== undefined
+  );
+}
 
 /** The key of a module's durable run: epoch, repository and module. */
 export function moduleRunKey(epoch: string, repo: string, module: string): string {
@@ -722,7 +747,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           if (planned === undefined) return { state: "unknown" };
           const name = `${planned.repo}/${planned.module}`;
           const stored = readOutcome(dir, key);
-          if (stored !== undefined) return { state: stored.state };
+          // A module parked for a person goes on from the decision, read here again so a run started
+          // before a restart goes on from it too; any other stored outcome is the module's end.
+          let decided: ModuleOutcome | undefined;
+          if (stored !== undefined) {
+            if (!awaitsApproval(stored)) return { state: stored.state };
+            const state = await deps.approvals.state(
+              approvalKey(planned.repo, planned.module, stored.patchHash ?? ""),
+            );
+            if (state !== "approved" && state !== "denied") return { state: stored.state };
+            decided = stored;
+          }
           // A held fault of the row is ended for this process, as a stored outcome is.
           if (row.has(key)) return { state: "fault" };
           running.add(name);
@@ -744,9 +779,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                           approveEverything: own.approveEverything,
                         },
                       }),
-                  ...(input.carried === undefined && planned.carried !== undefined
-                    ? { carried: planned.carried }
-                    : {}),
+                  ...(decided !== undefined
+                    ? { carried: decided }
+                    : input.carried === undefined && planned.carried !== undefined
+                      ? { carried: planned.carried }
+                      : {}),
                 },
                 {
                   ...pipelineDeps,
@@ -858,16 +895,134 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const n = r.metadata?.attempt;
       return typeof n === "number" ? n : 1;
     };
+    /** The attempts before the run's own count of crash retries began (0, or those before a decision). */
+    const baseOf = (r: DurableRunRecord): number => {
+      const n = r.metadata?.base;
+      return typeof n === "number" ? n : 0;
+    };
+    /** The run's place among its crash retries, from 1; compared with `MAX_RUN_ATTEMPTS`. */
+    const retriesOf = (r: DurableRunRecord): number => attemptOf(r) - baseOf(r);
+    /** What a crash retry of a run keeps: its base, and the decision it was started for. */
+    const retryMeta = (r: DurableRunRecord): JsonObject => {
+      const meta: JsonObject = {};
+      if (baseOf(r) > 0) meta.base = baseOf(r);
+      const approval = r.metadata?.approval;
+      const patchHash = r.metadata?.patchHash;
+      if (typeof approval === "string") meta.approval = approval;
+      if (typeof patchHash === "string") meta.patchHash = patchHash;
+      return meta;
+    };
     /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
-    const submit = (m: PlannedModule, attempt: number) => {
+    const submit = (m: PlannedModule, attempt: number, extra: JsonObject = {}) => {
       const key = keyOf(m);
       return controller.submitIfAbsent(
         AGENT,
         { input: `${key}:${attempt}` },
         (existing) =>
           existing.some((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt),
-        { metadata: { [KEY_META]: key, attempt, repo: m.repo, module: m.module, epoch } },
+        {
+          metadata: { ...extra, [KEY_META]: key, attempt, repo: m.repo, module: m.module, epoch },
+        },
       );
+    };
+
+    // Modules parked for a person this round, and the modules that wait on one of them, by key (the
+    // value is the module awaited). Both are computed again every round.
+    let approvalWaits = new Set<string>();
+    let approvalHolds = new Map<string, string>();
+    const lastLook = new Map<string, number>();
+    const approvalLookMs = deps.approvalLookMs ?? APPROVAL_LOOK_MS;
+    const windowOpen = (): boolean => now().getTime() < windowEnd.getTime();
+    /**
+     * One round of a module whose stored outcome waits for a person: `running` when a run goes on with
+     * the decision, `ended` when that run ended without an outcome after every attempt, `waiting`
+     * otherwise. The approval is looked at once every `approvalLookMs`.
+     */
+    const approvalRound = async (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord | undefined,
+      slotFree: boolean,
+    ): Promise<"running" | "waiting" | "ended"> => {
+      const key = keyOf(m);
+      if (run !== undefined && !TERMINAL_RUN.has(run.status)) return "running";
+      const decision = run?.metadata?.approval;
+      if (
+        run !== undefined &&
+        typeof decision === "string" &&
+        run.metadata?.patchHash === stored.patchHash
+      ) {
+        // A run already went on with this decision. When it ended with an outcome, that outcome waits
+        // for another approval (a moved head): the next night looks at it, as before.
+        if (run.status === "succeeded") return "waiting";
+        if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
+          // It ended without an outcome after every attempt: the module ends this night as any such
+          // run does. The outcome keeps what waits for the person (verdict, patch hash, `awaiting`),
+          // so the next night goes on from the decision already given. A restart finds the same
+          // outcome stored and records it again without a second event.
+          const failure: ModuleOutcome = {
+            ...stored,
+            reason: `error: the run for the ${decision} decision ${run.status} without an outcome after ${retriesOf(run)} attempts${run.error === undefined ? "" : ` (${firstLine(run.error)})`}`,
+            carryOver: true,
+          };
+          if (stored.reason !== failure.reason) {
+            log("module_parked", { reason: failure.reason }, m.repo, m.module);
+            writeOutcome(dir, key, failure);
+          }
+          record(m, failure);
+          return "ended";
+        }
+        if (!slotFree) return "waiting";
+        // It ended without one (a crash): a crash retry, as for any run.
+        log(
+          "controller.resubmitted",
+          { attempt: attemptOf(run) + 1, status: run.status, approval: decision },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
+        return "running";
+      }
+      if (!slotFree) return "waiting";
+      const at = now().getTime();
+      const last = lastLook.get(key);
+      if (last !== undefined && at - last < approvalLookMs) return "waiting";
+      lastLook.set(key, at);
+      let state: string;
+      try {
+        state = await deps.approvals.state(approvalKey(m.repo, m.module, stored.patchHash ?? ""));
+      } catch (error) {
+        log(
+          "controller.failed",
+          { step: "approval_look", message: describe(error) },
+          m.repo,
+          m.module,
+        );
+        return "waiting";
+      }
+      if (state !== "approved" && state !== "denied") return "waiting";
+      // The next attempt keeps Omega's tool journal apart; its crash retries count from it.
+      const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
+      log("controller.approval_seen", { decision: state, attempt }, m.repo, m.module);
+      await submit(m, attempt, {
+        base: attempt - 1,
+        approval: state,
+        patchHash: stored.patchHash ?? "",
+      });
+      return "running";
+    };
+    /** The module, at any depth of `m`'s dependencies, that waits for a person; `undefined` if none. */
+    const awaitedBy = (m: PlannedModule, seen = new Set<string>()): string | undefined => {
+      for (const dep of m.dependsOn) {
+        if (seen.has(dep)) continue;
+        seen.add(dep);
+        const o = modules.find((x) => x.repo === m.repo && x.module === dep);
+        if (o === undefined || ended.has(keyOf(o))) continue;
+        if (approvalWaits.has(keyOf(o))) return dep;
+        const deeper = awaitedBy(o, seen);
+        if (deeper !== undefined) return deeper;
+      }
+      return undefined;
     };
 
     const record = (m: PlannedModule, outcome: ModuleOutcome): void => {
@@ -878,7 +1033,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     };
 
     /** Stops the workers; at an abort, running modules first get the grace to reach a checkpoint. */
+    let workersStopped = false;
     const stopWorkers = async (end: NightEndReason | "fault_stop"): Promise<void> => {
+      // A fault stop at its limit stops the workers before it ends the night: once is enough.
+      if (workersStopped) return;
+      workersStopped = true;
       const aborting =
         end === "budget_stop" || end === "window_end" || end === "fault" || end === "fault_stop";
       if (aborting) {
@@ -912,7 +1071,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
      * Machine faults in a row reached the limit (task 067). The stop is counted against earlier stops of
      * the epoch with the same first line: below `MAX_FAULT_STOPS` the process stops with the row put
      * back (its outcomes are never written, so the modules run again after the restart); at it the
-     * night ends with `fault`.
+     * night ends with `fault`. The record is built from the row once the workers have stopped: a
+     * module of the same cause that faults while the running ones finish is held and put back too.
      */
     const stopForFault = async (
       found: Omit<FaultStop, "stop">,
@@ -920,7 +1080,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const earlier = readEvents(dir).filter(
         (e) => e.kind === "controller.fault_stop" && e.data?.cause === found.cause,
       ).length;
-      const fault: FaultStop = { ...found, stop: earlier + 1 };
+      const stop = earlier + 1;
+      await stopWorkers(stop >= MAX_FAULT_STOPS ? "fault" : "fault_stop");
+      const held = [...row.values()];
+      const first = held[0]?.outcome.reason;
+      const fault: FaultStop = {
+        count: Math.max(held.length, found.count),
+        modules: held.length > 0 ? held.map((h) => `${h.m.repo}/${h.m.module}`) : found.modules,
+        message: first === undefined ? found.message : firstLine(first),
+        cause: found.cause,
+        stop,
+      };
       log("controller.fault_stop", {
         count: fault.count,
         modules: fault.modules,
@@ -938,7 +1108,6 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         });
         return finalize("fault");
       }
-      await stopWorkers("fault_stop");
       // The row goes back: not ended, not written. Modules that ended otherwise keep their outcomes.
       for (const key of row.keys()) ended.delete(key);
       return fault;
@@ -968,7 +1137,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           carry.push({ ...base, state: "parked", reason: `stopped at ${end}`, carryOver: true });
         } else {
           counts.notStarted += 1;
-          const why = hadRun ? `queued, not started: ${end}` : `not started: ${end}`;
+          const awaited = approvalHolds.get(key);
+          const why =
+            awaited !== undefined
+              ? `waited for the approval of ${awaited}, not started: ${end}`
+              : hadRun
+                ? `queued, not started: ${end}`
+                : `not started: ${end}`;
           carry.push({
             ...base,
             state: "parked",
@@ -1032,6 +1207,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       }
       let inflight = 0;
       const deferred: { m: PlannedModule; run: DurableRunRecord }[] = [];
+      approvalWaits = new Set();
+      const waitingNow: { m: PlannedModule; stored: ModuleOutcome }[] = [];
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key)) continue;
@@ -1042,6 +1219,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         }
         const stored = readOutcome(dir, key);
         if (stored !== undefined) {
+          // Parked for a person while the window is open: not ended yet (see below).
+          if (awaitsApproval(stored) && windowOpen()) {
+            waitingNow.push({ m, stored });
+            continue;
+          }
           record(m, stored);
           continue;
         }
@@ -1049,13 +1231,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         if (run === undefined) continue;
         if (
           TERMINAL_RUN.has(run.status) &&
-          attemptOf(run) < MAX_RUN_ATTEMPTS &&
+          retriesOf(run) < MAX_RUN_ATTEMPTS &&
           putBack.has(`${m.repo}/${m.module}`)
         ) {
           // Put back by a fault stop: queued after the fresh modules this round can start, so one
           // restart shows whether the fault is still there on modules that have not faulted.
           deferred.push({ m, run });
-        } else if (TERMINAL_RUN.has(run.status) && attemptOf(run) < MAX_RUN_ATTEMPTS) {
+        } else if (TERMINAL_RUN.has(run.status) && retriesOf(run) < MAX_RUN_ATTEMPTS) {
           // Omega will not run a tool step again whose journal says it started (its effect is
           // indeterminate to Omega). `runModule` is safe to repeat (`effect()` and the outcome store),
           // so the module gets a new run with the next attempt number.
@@ -1069,7 +1251,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             m.repo,
             m.module,
           );
-          await submit(m, attemptOf(run) + 1);
+          await submit(m, attemptOf(run) + 1, retryMeta(run));
           inflight += 1;
         } else if (TERMINAL_RUN.has(run.status)) {
           // The run ended without an outcome after every attempt.
@@ -1083,6 +1265,14 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         } else {
           inflight += 1;
         }
+      }
+      // Modules parked for a person hold no slot and no budget while they wait; a decision takes a
+      // free slot, and the module runs again with its stored outcome as `carried`.
+      for (const { m, stored } of waitingNow) {
+        const free = inflight < parallel && faultRow === undefined;
+        const round = await approvalRound(m, stored, runsByKey.get(keyOf(m)), free);
+        if (round === "running") inflight += 1;
+        else if (round === "waiting") approvalWaits.add(keyOf(m));
       }
 
       // Start no further module once the crew's own machine is at fault.
@@ -1109,9 +1299,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       let cycleWaiting = false;
       const forceGate = idleRound;
       idleRound = "none";
+      // Set again here, so a night that ends before this point keeps what the last round saw.
+      approvalHolds = new Map();
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key) || runsByKey.has(key)) continue;
+        if (approvalWaits.has(key)) continue;
+        // A dependency waits for a person: this module waits too, instead of being parked.
+        const awaited = awaitedBy(m);
+        if (awaited !== undefined) {
+          approvalHolds.set(key, awaited);
+          continue;
+        }
         const states = outcomeStates.get(m.repo) ?? new Map<string, ModuleEnd>();
         const pendingDep = m.dependsOn.some(
           (dep) =>
@@ -1159,7 +1358,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           m.repo,
           m.module,
         );
-        await submit(m, attemptOf(run) + 1);
+        await submit(m, attemptOf(run) + 1, retryMeta(run));
         inflight += 1;
         acted = true;
       }
@@ -1194,7 +1393,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           continue;
         }
         // A held module keeps the night open: the allowance will admit it.
-        if (!waiting && !held) return finalize("no_work");
+        if (!waiting && !held) {
+          // Nothing left but approvals: the night waits for them until the window ends, unless it is
+          // compressed and not asked to wait.
+          const forPeople = approvalWaits.size > 0;
+          if (!forPeople) return finalize("no_work");
+          if (options.compressed === true && options.waitApprovals !== true) {
+            return finalize("no_work");
+          }
+        }
       }
       await sleep(pollMs);
     }
