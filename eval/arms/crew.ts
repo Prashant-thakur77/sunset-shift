@@ -6,9 +6,19 @@
  * Tirion session whose result is pushed to a local bare fork.
  */
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  constants,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   type CrewContext,
@@ -23,6 +33,7 @@ import {
   SYSTEM_PROGRAM_PATH,
   sunsetHome,
 } from "@sunset-shift/core";
+import { nightOutcomesDir, nightStateDir } from "@sunset-shift/crew";
 import {
   type ArmArgs,
   type ArmEmit,
@@ -60,6 +71,9 @@ export interface OutcomeRecord {
   awaiting?: unknown;
   pullRequest?: number;
   refusals?: { reason?: string }[];
+  reason?: string;
+  /** The crew's own machine failed, not the module (task 067). */
+  machineFault?: boolean;
 }
 
 export interface CrewSummary {
@@ -125,9 +139,120 @@ export function readOutcomes(dir: string): OutcomeRecord[] {
   return out;
 }
 
-/** `PATH` of the night's child: only the fixed system folders. */
-export function childPath(): string {
-  return SYSTEM_PROGRAM_PATH;
+/**
+ * The outcomes of the night of `args.runDate`. The night writes them below its state folder
+ * (`nightStateDir` of the crew, from SUNSET_HOME, which the night child inherits), not in the runs
+ * directory: a night this arm ran is read there. `--from-night` reads `<runs-dir>/<date>/outcomes`
+ * and falls back to that state folder when the runs directory holds none.
+ */
+export function readNightOutcomes(
+  args: Pick<ArmArgs, "runDate" | "fromNight">,
+  runsDir: string,
+  env: NodeJS.ProcessEnv = process.env,
+): OutcomeRecord[] {
+  if (args.fromNight !== undefined) {
+    const stored = readOutcomes(nightOutcomesDir(join(runsDir, args.runDate)));
+    if (stored.length > 0) return stored;
+  }
+  return readOutcomes(nightOutcomesDir(nightStateDir(args.runDate, env)));
+}
+
+/** Whether `path` is a file this process may run. */
+function isExecutableFile(path: string): boolean {
+  try {
+    if (!statSync(path).isFile()) return false;
+    accessSync(path, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `PATH` of the night's child: the fixed system folders, then `<MAVEN_HOME>/bin` when `MAVEN_HOME`
+ * is set. That has to be an absolute folder that holds an executable `bin/mvn`; the error names the
+ * variable, never its value. `systemPath` is the list of system folders; tests pass their own so the
+ * result does not depend on what this machine has installed there.
+ */
+export function childPath(
+  env: NodeJS.ProcessEnv = process.env,
+  systemPath: string = SYSTEM_PROGRAM_PATH,
+): string {
+  const home = env.MAVEN_HOME;
+  if (home === undefined || home === "") return systemPath;
+  if (!isAbsolute(home) || !isExecutableFile(join(home, "bin", "mvn"))) {
+    throw new Error(
+      "MAVEN_HOME must be the absolute path of a folder that holds an executable bin/mvn",
+    );
+  }
+  return `${systemPath}${delimiter}${join(home, "bin")}`;
+}
+
+/** The first executable `name` in the folders of `path`, or undefined. */
+export function findOnPath(name: string, path: string): string | undefined {
+  for (const dir of path.split(delimiter)) {
+    if (dir === "" || !isAbsolute(dir)) continue;
+    const candidate = join(dir, name);
+    if (isExecutableFile(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+/**
+ * Before a night starts: the programs it needs, `mvn` on the night's `PATH` and Tirion (`TIRION_BIN`,
+ * absolute, or `tirion` on that `PATH`). Returns what is missing, or undefined when both are there.
+ * Throws when `MAVEN_HOME` is not usable. `systemPath` as in `childPath`.
+ */
+export function missingNightProgram(
+  env: NodeJS.ProcessEnv = process.env,
+  systemPath: string = SYSTEM_PROGRAM_PATH,
+): string | undefined {
+  const path = childPath(env, systemPath);
+  if (findOnPath("mvn", path) === undefined) {
+    return "program not found: mvn (not in the system folders; set MAVEN_HOME)";
+  }
+  const tirion = env.TIRION_BIN?.trim() ?? "";
+  if (tirion !== "") {
+    if (!isAbsolute(tirion) || !isExecutableFile(tirion)) {
+      return "program not found: tirion (TIRION_BIN is not an absolute path of an executable file)";
+    }
+    return undefined;
+  }
+  if (findOnPath("tirion", path) === undefined) {
+    return "program not found: tirion (not on the night's PATH; set TIRION_BIN)";
+  }
+  return undefined;
+}
+
+/** Outcome kinds of the crew that end a module for a reason of the code, not of the machine. */
+const MODULE_END_EVENTS = new Set(["merged", "module_merged", "module_refused", "module_skipped"]);
+
+/**
+ * The machine fault that ended the night for `repo`, or undefined when the crew gave a result. A
+ * fault: no module of the repository has an outcome (a row of machine faults is held back and never
+ * written when it stops the night), or every outcome is a machine fault. Its reason is the one of the
+ * last `module_parked` event of the repository. A module refused or parked because of its code is a
+ * result.
+ */
+export function nightMachineFault(
+  events: readonly CrewEvent[],
+  outcomes: readonly OutcomeRecord[],
+  repo: string,
+): string | undefined {
+  const mine = outcomes.filter((o) => o.repo === repo);
+  if (mine.some((o) => o.machineFault !== true)) return undefined;
+  const mineEvents = events.filter((e) => e.repo === repo);
+  // Events of a night read back may show a result whose outcome file is not there.
+  if (mine.length === 0 && mineEvents.some((e) => MODULE_END_EVENTS.has(e.kind))) return undefined;
+  const parked = mineEvents.filter((e) => e.kind === "module_parked").at(-1);
+  const reason = parked?.data?.reason;
+  if (typeof reason === "string" && reason !== "") return `machine fault: ${reason}`;
+  const last = mine.at(-1)?.reason;
+  if (last !== undefined && last !== "") return `machine fault: ${last}`;
+  // A repository whose clone or Scout failed has no module at all: name that reason.
+  const scout = mineEvents.filter((e) => e.kind === "scout.failed").at(-1)?.data?.message;
+  if (typeof scout === "string" && scout !== "") return `machine fault: no Scout report: ${scout}`;
+  return `the night left no outcome for ${repo}`;
 }
 
 /** Absolute path of tsx's CLI entry file, resolved from the repository root. */
@@ -411,6 +536,16 @@ export interface CrewArmDeps {
   /** Text of `config/roster.yml`; default: the file. */
   rosterText?: string;
   night?: typeof runNightProcess;
+  /**
+   * What the night is missing before it starts (`missingNightProgram`). Default: that check when the
+   * real night runs; none for an injected `night`, which starts no program.
+   */
+  preflight?: () => string | undefined;
+  /**
+   * Environment whose SUNSET_HOME holds the night's state folder (`nightStateDir`); default: this
+   * process's, which the night child inherits.
+   */
+  env?: NodeJS.ProcessEnv;
 }
 
 export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise<ArmResult> {
@@ -430,6 +565,14 @@ export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise
       if (inner.infra_failure !== null) throw new Error(inner.infra_failure);
     } else if (args.fromNight === undefined) {
       mkdirSync(args.cellDir, { recursive: true });
+      const preflight =
+        deps.preflight ??
+        (deps.night === undefined ? () => missingNightProgram() : () => undefined);
+      const missing = preflight();
+      if (missing !== undefined) {
+        emit("night_not_started", { reason: missing });
+        throw new Error(`the night cannot start: ${missing}`);
+      }
       const night = deps.night ?? runNightProcess;
       const code = await night(args, fleetRepo, join(args.cellDir, "night-stdout.log"));
       emit("night_exited", { code });
@@ -437,10 +580,14 @@ export async function runCrewArm(args: ArmArgs, deps: CrewArmDeps = {}): Promise
       if (code !== 0) throw new Error(`the night ended with exit code ${String(code)}`);
     }
     const events = readEvents(join(runsDir, args.runDate));
-    // The outcomes sit beside the events of the same night, in the runs directory that was read.
-    const outcomes = readOutcomes(join(runsDir, args.runDate, "outcomes"));
+    const outcomes = readNightOutcomes(args, runsDir, deps.env);
     const summary = summarize(events, outcomes, fleetRepo);
     writeAtomic(join(args.cellDir, "crew-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+    const fault = args.fake ? undefined : nightMachineFault(events, outcomes, fleetRepo);
+    if (fault !== undefined) {
+      emit("night_machine_fault", { reason: redact(fault, process.env) });
+      throw new Error(fault);
+    }
     const fork = await forkDiff(args, fleetRepo, approvalHeads(events, outcomes, fleetRepo), emit);
     const note = approvalNote(fork);
     const result: ArmResult = {

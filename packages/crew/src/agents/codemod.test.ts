@@ -826,6 +826,35 @@ describe("codemod", () => {
     expect(kinds(events)).toContain("module_retry");
   });
 
+  it("parks as a machine fault when the sandbox cannot find Maven", async () => {
+    const dir = await moduleDir();
+    const events: CrewEvent[] = [];
+    const result = await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: (e) => events.push(e),
+        env: ENV,
+        runner: async () => {
+          throw Object.assign(new Error("build sandbox: program not found: mvn"), {
+            code: "ENOENT",
+          });
+        },
+      },
+    );
+    expect(result).toMatchObject({ state: "parked", machineFault: true });
+    const parked = events.find((e) => e.kind === "module_parked");
+    expect(parked?.data).toMatchObject({ cause: "machine" });
+  });
+
   it("emits codemod_failed and throws when the directory cannot be read", async () => {
     const events: CrewEvent[] = [];
     const dir = await moduleDir();

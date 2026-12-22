@@ -321,8 +321,18 @@ export function moduleRunKey(epoch: string, repo: string, module: string): strin
     .digest("hex");
 }
 
+/** The night's state folder of `epoch`: `<SUNSET_HOME>/runs/<epoch>`. */
+export function nightStateDir(epoch: string, env: EnvSource = process.env): string {
+  return sunsetPath(["runs", epoch], env);
+}
+
+/** The folder the night writes its module outcomes to, below its state folder `dir`. */
+export function nightOutcomesDir(dir: string): string {
+  return join(dir, "outcomes");
+}
+
 function outcomeFile(dir: string, key: string): string {
-  return join(dir, "outcomes", `${key}.json`);
+  return join(nightOutcomesDir(dir), `${key}.json`);
 }
 
 /** Writes a module's outcome, every string redacted: refusals carry Maven and test output. */
@@ -459,7 +469,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   const heartbeatMs = deps.heartbeatMs ?? HEARTBEAT_INTERVAL_MS;
   const pollMs = deps.pollMs ?? DEFAULT_POLL_MS;
   const graceMs = deps.graceMs ?? DEFAULT_GRACE_MS;
-  const dir = sunsetPath(["runs", epoch], env);
+  const dir = nightStateDir(epoch, env);
   mkdirSync(dir, { recursive: true });
   writeRunTimeZone(dir, options.nightly.timezone);
 

@@ -23,6 +23,7 @@ import {
   leavesBase,
   type Manifest,
   type MavenRunner,
+  MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
   runMaven,
 } from "@sunset-shift/challenger";
@@ -1067,6 +1068,17 @@ export async function migrate(
         environmentRetries++;
         journal("environment_retry", { attempt: number, check: machine.name });
         emit("challenge_environment", { check: machine.name, detail: redact(machine.detail, env) });
+        if (machine.detail.includes(MISSING_PROGRAM_TEXT)) {
+          // Maven is not on this machine: another attempt would not find it. The crew's own fault.
+          return finish({
+            state: "parked",
+            reason: `environment: ${redact(firstReasonLine(machine.detail), env)}`,
+            attempts,
+            environmentRetries,
+            patchHash,
+            machineFault: true,
+          });
+        }
         if (environmentRetries > ctx.maxEnvironmentRetries) {
           return finish({
             state: "parked",

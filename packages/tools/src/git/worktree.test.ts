@@ -10,7 +10,17 @@ import {
   waitForLine,
 } from "@sunset-shift/core/test-support";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createGitRunner, GitError, type GitRunner } from "./run.js";
+import {
+  CLONE_TIMEOUT_MS,
+  createGitRunner,
+  formatLimit,
+  GIT_TIMEOUT_MS,
+  GitError,
+  type GitRunner,
+  gitSubcommand,
+  gitTimeoutMs,
+  isTransientGitError,
+} from "./run.js";
 import {
   BUILD_OUTPUT_BEGIN,
   BUILD_OUTPUT_END,
@@ -528,6 +538,135 @@ describe("worktree safety", () => {
   });
 });
 
+describe("a clone that fails", () => {
+  const timedOut = () =>
+    new GitError("git clone failed: time limit of 10 minutes reached", undefined, "timeout");
+
+  /** A runner whose clone calls answer in turn from `answers`: an error is thrown. */
+  function scripted(answers: (Error | undefined)[]): { run: GitRunner; clones: () => number } {
+    let clones = 0;
+    const run: GitRunner = async (call) => {
+      if (call.args[0] !== "clone") return real(call);
+      const answer = answers[clones];
+      clones++;
+      // Each try leaves a partial folder, as a killed git does.
+      const partial = call.args.at(-1) ?? "";
+      await mkdir(join(partial, ".git"), { recursive: true });
+      await writeFile(join(partial, `try-${clones}`), "x");
+      if (answer !== undefined) throw answer;
+      return { stdout: "", stderr: "" };
+    };
+    return { run, clones: () => clones };
+  }
+
+  async function setUp(answers: (Error | undefined)[]) {
+    const root = await fresh();
+    const env = { SUNSET_HOME: join(root, "home") };
+    const events: { kind: string; data?: unknown }[] = [];
+    const waits: number[] = [];
+    const runner = scripted(answers);
+    const options: WorktreeOptions = {
+      run: runner.run,
+      env,
+      emit: (e) => events.push({ kind: e.kind, data: e.data }),
+      cloneRetryWaitMs: 5,
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+    };
+    return { env, events, waits, runner, options };
+  }
+
+  it("tries a clone stopped at its time limit once more, from a removed partial folder", async () => {
+    const t = await setUp([timedOut(), undefined]);
+    const path = await ensureClone(
+      { name: "big", url: "https://example.invalid/big.git" },
+      t.options,
+    );
+    expect(t.runner.clones()).toBe(2);
+    expect(t.waits).toEqual([5]);
+    // Only the second try's files: the first try's partial folder was removed before it.
+    expect((await readdir(path)).filter((n) => n.startsWith("try-"))).toEqual(["try-2"]);
+    expect(t.events.map((e) => e.kind)).toEqual([
+      "clone_retry",
+      "clone_partial_removed",
+      "clone_done",
+    ]);
+    expect(JSON.stringify(t.events[0]?.data)).toContain("time limit of 10 minutes reached");
+  });
+
+  it("tries a clone that failed for the network once more", async () => {
+    const net = new GitError(
+      "git clone failed: fatal: unable to access: Could not resolve host: x",
+      128,
+    );
+    const t = await setUp([net, undefined]);
+    await ensureClone({ name: "net", url: "https://example.invalid/net.git" }, t.options);
+    expect(t.runner.clones()).toBe(2);
+  });
+
+  it("throws the second failure with a clone_failed event naming the time limit", async () => {
+    const t = await setUp([timedOut(), timedOut()]);
+    await expect(
+      ensureClone({ name: "lost", url: "https://example.invalid/lost.git" }, t.options),
+    ).rejects.toThrow("time limit of 10 minutes reached");
+    expect(t.runner.clones()).toBe(2);
+    expect(t.events.at(-1)?.kind).toBe("clone_failed");
+    expect(await exists(clonePath("lost", t.env))).toBe(false);
+  });
+
+  it("does not try again a clone that failed for another reason", async () => {
+    const t = await setUp([new GitError("git clone failed: repository not found", 128)]);
+    await expect(
+      ensureClone({ name: "gone", url: "https://example.invalid/gone.git" }, t.options),
+    ).rejects.toThrow("repository not found");
+    expect(t.runner.clones()).toBe(1);
+    expect(t.waits).toEqual([]);
+    expect(t.events.map((e) => e.kind)).toEqual(["clone_failed"]);
+  });
+});
+
+describe("git time limits", () => {
+  it("gives a clone and a fetch ten minutes and other commands their own limit", () => {
+    expect(CLONE_TIMEOUT_MS).toBe(600_000);
+    expect(gitTimeoutMs(["clone", "--quiet", "--", "u", "d"])).toBe(CLONE_TIMEOUT_MS);
+    expect(gitTimeoutMs(["fetch", "--prune", "origin"])).toBe(CLONE_TIMEOUT_MS);
+    expect(gitTimeoutMs(["-c", "a.b=c", "fetch", "origin"])).toBe(CLONE_TIMEOUT_MS);
+    expect(gitTimeoutMs(["-C", "/x", "clone"])).toBe(CLONE_TIMEOUT_MS);
+    expect(gitTimeoutMs(["status"])).toBe(GIT_TIMEOUT_MS);
+    expect(gitTimeoutMs(["rev-parse", "HEAD"], { timeoutMs: 5_000 })).toBe(5_000);
+    // A longer limit of the runner is kept; a transfer limit set wins.
+    expect(gitTimeoutMs(["fetch"], { timeoutMs: 20 * 60_000 })).toBe(20 * 60_000);
+    expect(gitTimeoutMs(["clone"], { timeoutMs: 5_000, transferTimeoutMs: 50 })).toBe(50);
+    expect(gitSubcommand(["--version"])).toBe("git");
+  });
+
+  it("says that the time limit was reached when it stopped git", async () => {
+    // `hash-object --stdin` waits on its open input until the limit stops it.
+    const runner = createGitRunner({ allowLocal: true, timeoutMs: 200 });
+    const failure = await runner({ args: ["hash-object", "--stdin"] }).catch((e: Error) => e);
+    expect(failure).toBeInstanceOf(GitError);
+    expect((failure as GitError).message).toContain(
+      "git hash-object failed: time limit of 200 ms reached",
+    );
+    expect((failure as GitError).failure).toBe("timeout");
+    expect((failure as GitError).exitCode).toBeUndefined();
+    expect(isTransientGitError(failure)).toBe(true);
+    expect(formatLimit(CLONE_TIMEOUT_MS)).toBe("10 minutes");
+    expect(formatLimit(60_000)).toBe("1 minute");
+    expect(formatLimit(5_000)).toBe("5 s");
+  });
+
+  it("tells a network failure from others", () => {
+    expect(isTransientGitError(new GitError("git fetch failed: fatal: early EOF", 128))).toBe(true);
+    expect(isTransientGitError(new GitError("git clone failed: not found", 128))).toBe(false);
+    expect(isTransientGitError(new GitError("git clone failed: x", undefined, "buffer"))).toBe(
+      false,
+    );
+    expect(isTransientGitError(new Error("Could not resolve host"))).toBe(false);
+  });
+});
+
 describe("git runner", () => {
   it("redacts secrets in the first line of git's stderr", async () => {
     const runner = createGitRunner({
@@ -548,6 +687,8 @@ describe("git runner", () => {
     const failure = await runner({ args: ["--version"] }).catch((e: Error) => e);
     expect(failure).toBeInstanceOf(GitError);
     expect((failure as GitError).exitCode).toBeUndefined();
+    expect((failure as GitError).failure).toBe("buffer");
+    expect((failure as Error).message).not.toContain("time limit");
   });
 
   it("passes the token only through the environment", async () => {

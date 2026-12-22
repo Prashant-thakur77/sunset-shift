@@ -21,7 +21,7 @@ import {
   SCRATCH_DIR,
   sunsetPath,
 } from "@sunset-shift/core";
-import { GitError, type GitRunner } from "./run.js";
+import { GitError, type GitRunner, isTransientGitError } from "./run.js";
 
 /**
  * The `info/exclude` line older runs wrote for Maven's build output: a `target` folder at any depth,
@@ -93,7 +93,22 @@ export interface WorktreeOptions {
   env?: EnvSource;
   /** Receives one event per step and per failure. */
   emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void;
+  /** Wait before the second try of a clone. Default {@link CLONE_RETRY_WAIT_MS}. */
+  cloneRetryWaitMs?: number;
+  /** Waits `ms`; tests inject one that does not. */
+  sleep?: (ms: number) => Promise<void>;
 }
+
+/** A short wait before a clone that failed for the network or the time limit is tried again. */
+export const CLONE_RETRY_WAIT_MS = 30_000;
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((done) => {
+    setTimeout(done, ms);
+  });
+
+const describeError = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 const emitter =
   (options: WorktreeOptions) =>
@@ -126,7 +141,9 @@ export const clonePath = (name: string, env?: EnvSource): string =>
 
 /**
  * Clones `url` into `SUNSET_HOME/clones/<name>`. An existing complete clone is kept (and fetched
- * when `refresh` is set). A `.partial` directory left by a killed run is removed first.
+ * when `refresh` is set). A `.partial` directory left by a killed run is removed first. A clone that
+ * fails for the network or its time limit is tried once more after a short wait, its partial folder
+ * removed again first; a second failure is thrown with a `clone_failed` event.
  */
 export async function ensureClone(
   input: { name: string; url: string; refresh?: boolean },
@@ -144,23 +161,32 @@ export async function ensureClone(
       } else emit("clone_reused", {}, input.name);
       return target;
     }
-    if (await isDirectory(partial)) {
+    const removePartial = async (): Promise<void> => {
+      if (!(await isDirectory(partial))) return;
       assertCloneInHome(partial, options.env);
       await rm(partial, { recursive: true, force: true });
       emit("clone_partial_removed", {}, input.name);
-    }
+    };
+    await removePartial();
     await mkdir(dirname(target), { recursive: true });
     // `--` ends options so a URL can never be read as one.
-    await options.run({ args: ["clone", "--quiet", "--", input.url, partial] });
+    const clone = () => options.run({ args: ["clone", "--quiet", "--", input.url, partial] });
+    try {
+      await clone();
+    } catch (error) {
+      // One more try for a failure of the network or the time limit, after a short wait.
+      if (!isTransientGitError(error)) throw error;
+      const waitMs = options.cloneRetryWaitMs ?? CLONE_RETRY_WAIT_MS;
+      emit("clone_retry", { message: describeError(error), waitMs }, input.name);
+      await (options.sleep ?? sleep)(waitMs);
+      await removePartial();
+      await clone();
+    }
     await rename(partial, target);
     emit("clone_done", {}, input.name);
     return target;
   } catch (error) {
-    emit(
-      "clone_failed",
-      { message: error instanceof Error ? error.message : String(error) },
-      input.name,
-    );
+    emit("clone_failed", { message: describeError(error) }, input.name);
     throw error;
   }
 }

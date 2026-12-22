@@ -161,9 +161,25 @@ export class EnvironmentError extends Error {
   }
 }
 
+/** Start of the message of the sandbox's refusal of a program it cannot find (`SandboxRefusal`). */
+export const MISSING_PROGRAM_TEXT = "build sandbox: program not found";
+
+/**
+ * Whether `error` says the build's program (Maven) is not on this machine: the sandbox's refusal,
+ * or a spawn that failed with `ENOENT`. A fault of the machine, never of the module.
+ */
+export function isMissingProgram(error: unknown): boolean {
+  const fields = error as { code?: unknown; syscall?: unknown } | null;
+  if (fields?.code !== "ENOENT") return false;
+  const message = error instanceof Error ? error.message : "";
+  if (message.startsWith(MISSING_PROGRAM_TEXT)) return true;
+  return typeof fields.syscall === "string" && fields.syscall.startsWith("spawn");
+}
+
 /** The machine trouble behind an error: its own marker, an errno code, or its message. */
 export function errorEnvironmentCause(error: unknown): string | undefined {
   if (error instanceof EnvironmentError) return error.cause_;
+  if (isMissingProgram(error)) return error instanceof Error ? error.message : MISSING_PROGRAM_TEXT;
   const code = (error as { code?: unknown } | null)?.code;
   const byCode = typeof code === "string" ? ERRNO_TEXTS[code] : undefined;
   if (byCode !== undefined) return byCode;

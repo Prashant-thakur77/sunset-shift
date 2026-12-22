@@ -23,8 +23,13 @@ export interface GitCall {
 /** Runs git; tests inject a fake. */
 export type GitRunner = (call: GitCall) => Promise<GitResult>;
 
-/** A clone of a big repository can take minutes; every other call takes seconds. */
+/**
+ * A clone or fetch of a big repository (145 MB and more) takes minutes; every other call takes
+ * seconds. Ten minutes: a clone or a fetch is stopped there, other calls keep their own limit.
+ */
 export const CLONE_TIMEOUT_MS = 10 * 60_000;
+/** The subcommands that move a repository over the network and get {@link CLONE_TIMEOUT_MS}. */
+const TRANSFER_SUBCOMMANDS: ReadonlySet<string> = new Set(["clone", "fetch"]);
 /** One minute covers a cold cache on a big worktree. */
 export const GIT_TIMEOUT_MS = 60_000;
 /** A status listing of a large worktree stays below 16 MiB; `rev-parse` prints a line. */
@@ -66,8 +71,10 @@ export function gitEnv(
 export interface GitRunnerOptions {
   /** Allow `file://` and local-path clones. Tests only. */
   allowLocal?: boolean;
-  /** Default {@link GIT_TIMEOUT_MS}. */
+  /** Default {@link GIT_TIMEOUT_MS}. Not for `clone` and `fetch`: see `transferTimeoutMs`. */
   timeoutMs?: number;
+  /** Limit of `clone` and `fetch`. Default {@link CLONE_TIMEOUT_MS}, or `timeoutMs` when longer. */
+  transferTimeoutMs?: number;
   /** Default {@link GIT_MAX_BUFFER}. */
   maxBuffer?: number;
   /** Environment read for `HOME` and the token. Default `process.env`. */
@@ -78,15 +85,96 @@ export interface GitRunnerOptions {
 
 const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
 
+/**
+ * The git subcommand of `args`: the first argument that is not an option, skipping the value of a
+ * leading `-c` or `-C`. "git" when there is none.
+ */
+export function gitSubcommand(args: readonly string[]): string {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] ?? "";
+    if (arg === "-c" || arg === "-C") {
+      i++;
+      continue;
+    }
+    if (!arg.startsWith("-")) return arg;
+  }
+  return "git";
+}
+
+/** The time limit of a call with `args`: transfers get the longer one. */
+export function gitTimeoutMs(
+  args: readonly string[],
+  options: Pick<GitRunnerOptions, "timeoutMs" | "transferTimeoutMs"> = {},
+): number {
+  const plain = options.timeoutMs ?? GIT_TIMEOUT_MS;
+  if (!TRANSFER_SUBCOMMANDS.has(gitSubcommand(args))) return plain;
+  return options.transferTimeoutMs ?? Math.max(CLONE_TIMEOUT_MS, plain);
+}
+
+/** How a git call failed when git did not end it itself. */
+export type GitFailure = "timeout" | "buffer";
+
 /** A failed git call. `exitCode` is set only when git itself ran and exited with that code. */
 export class GitError extends Error {
   constructor(
     message: string,
     readonly exitCode?: number,
+    /** `timeout`: stopped at its time limit; `buffer`: its output passed the buffer limit. */
+    readonly failure?: GitFailure,
   ) {
     super(message);
     this.name = "GitError";
   }
+}
+
+/**
+ * Lower-case pieces of git's text when the network failed, not the repository or the command:
+ * plain substrings, no pattern.
+ */
+const NETWORK_TEXTS: readonly string[] = [
+  "could not resolve host",
+  "failed to connect",
+  "connection timed out",
+  "connection reset",
+  "connection refused",
+  "operation timed out",
+  "network is unreachable",
+  "early eof",
+  "rpc failed",
+  "the remote end hung up unexpectedly",
+  "unexpected disconnect",
+  "gnutls",
+  "ssl_read",
+  "tls connection",
+  "http/2 stream",
+  "returned error: 5",
+];
+
+/** Whether a git failure is one a second try can cure: the time limit or the network. */
+export function isTransientGitError(error: unknown): boolean {
+  if (!(error instanceof GitError)) return false;
+  if (error.failure === "timeout") return true;
+  const text = error.message.toLowerCase();
+  return NETWORK_TEXTS.some((piece) => text.includes(piece));
+}
+
+/** Why Node ended the call, when it did: the buffer limit has its own code, else a kill on time. */
+function failureOf(error: {
+  code?: unknown;
+  killed?: boolean | undefined;
+}): GitFailure | undefined {
+  if (error.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") return "buffer";
+  return error.killed === true ? "timeout" : undefined;
+}
+
+/** A time limit as people read it: whole minutes, else seconds, else milliseconds. */
+export function formatLimit(ms: number): string {
+  if (ms >= 60_000 && ms % 60_000 === 0) {
+    const min = ms / 60_000;
+    return `${min} minute${min === 1 ? "" : "s"}`;
+  }
+  if (ms >= 1000 && ms % 1000 === 0) return `${ms / 1000} s`;
+  return `${ms} ms`;
 }
 
 /** The real runner. Every call has a timeout and a buffer limit. */
@@ -96,13 +184,14 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
   return ({ args, cwd, env: extra }) =>
     new Promise((resolvePromise, reject) => {
       const token = options.tokenVariable === undefined ? undefined : source[options.tokenVariable];
+      const timeout = gitTimeoutMs(args, options);
       execFile(
         systemProgram("git"),
         [...GIT_SAFE_ARGS, ...config, ...args],
         {
           ...(cwd === undefined ? {} : { cwd }),
           env: gitEnv(source, token, extra),
-          timeout: options.timeoutMs ?? GIT_TIMEOUT_MS,
+          timeout,
           maxBuffer: options.maxBuffer ?? GIT_MAX_BUFFER,
           encoding: "utf8",
         },
@@ -112,13 +201,18 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
             return;
           }
           // The message names the git subcommand only: arguments may hold a URL.
-          const sub = args.find((a) => !a.startsWith("-")) ?? "git";
+          const sub = gitSubcommand(args);
           // Git's text can hold a URL with credentials: it is redacted before it is kept.
           const text = redact(firstLine(stderr) || firstLine(error.message), source);
           // A timeout or a buffer overflow has no exit code of git's own: `killed` or a string code.
           const exitCode =
             typeof error.code === "number" && error.killed !== true ? error.code : undefined;
-          reject(new GitError(`git ${sub} failed: ${text}`, exitCode));
+          const failure = failureOf(error);
+          const said =
+            failure === "timeout"
+              ? `time limit of ${formatLimit(timeout)} reached${text === "" ? "" : ` (${text})`}`
+              : text;
+          reject(new GitError(`git ${sub} failed: ${said}`, exitCode, failure));
         },
       );
     });
