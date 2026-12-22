@@ -27,6 +27,8 @@ import {
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
+  ensureStoreKey,
+  type JsonObject,
   loadConfig,
   nightSpentUsd,
   readJsonLines,
@@ -177,6 +179,8 @@ export interface CliHooks {
   chaos?: (start: ChaosStart) => void;
   /** The HTTP client of `report --post-issue`; default the global `fetch`. */
   fetch?: typeof fetch;
+  /** Sets the Omega store key in `process.env` once; default `ensureStoreKey`. */
+  storeKey?: () => ReturnType<typeof ensureStoreKey>;
 }
 
 export interface ChaosStart {
@@ -347,6 +351,29 @@ function summary(result: NightResult): string {
   );
 }
 
+/**
+ * Sets `OMEGA_STORE_KEY` in `process.env`, where Omega reads it, before any Omega store is opened:
+ * every store of the process is then written and read with one key. A store opened first with Omega's
+ * own key file could not be read once the key changed.
+ */
+function setStoreKey(epoch: string, runDir: string, hooks: CliHooks, env: EnvSource): void {
+  const event = (kind: string, data: JsonObject) =>
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch, agent: "controller", kind, data },
+      env,
+    );
+  try {
+    const source = (hooks.storeKey ?? ensureStoreKey)();
+    event("controller.store_key", { source });
+  } catch (error) {
+    event("controller.store_key_failed", {
+      message: redact(error instanceof Error ? error.message : String(error), env),
+    });
+    throw error;
+  }
+}
+
 async function night(
   command: Extract<Command, { name: "night" | "resume" }>,
   hooks: CliHooks,
@@ -396,6 +423,8 @@ async function night(
       throw error;
     }
   }
+  // Before the night, the chaos stand-in's included, opens any Omega store.
+  setStoreKey(command.epoch, join(runsRoot, command.epoch), hooks, env);
   const result = await (hooks.start ?? ((c, cfg, root) => startReal(c, cfg, root, env, repoRoot)))(
     command,
     config,
