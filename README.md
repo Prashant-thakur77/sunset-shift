@@ -145,7 +145,8 @@ twice; with that check turned off, 5 kills sent 3 duplicates
 ### Which languages does it support?
 
 Java today: Java 8 to 17, with packs for Java 21, JUnit 5 and Spring Boot 3. Packs for Node, ESLint
-and Python are planned but not built.
+and Python are planned but not built. On Maven a new migration is a folder of data, not new code:
+[CONTRIBUTING.md](CONTRIBUTING.md) shows how to add one.
 
 ## For judges: where to see each part
 
