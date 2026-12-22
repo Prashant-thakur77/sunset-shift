@@ -131,14 +131,38 @@ const isCode = (word: string): boolean => {
 
 /**
  * The code a reason starts with: the word before its first colon (`capture_failed: ...`), else its
- * `dependency` for a `dependency x parked` reason, else `other`.
+ * `dependency` for a `dependency x parked` reason, a bare code or list of codes (`gitar_blocking`,
+ * `sonar_gate_failed, gitar_blocking`: the first), the code of a sentence the crew writes without one
+ * (`REASON_PREFIXES`), else `other`.
  */
 export function reasonCode(reason: string): string {
   const text = reason.trim();
   const colon = text.indexOf(":");
   if (colon > 0 && isCode(text.slice(0, colon))) return text.slice(0, colon);
-  return text.startsWith(DEPENDENCY_PREFIX) ? "dependency" : OTHER_GROUP;
+  if (text.startsWith(DEPENDENCY_PREFIX)) return "dependency";
+  const comma = text.indexOf(",");
+  const first = comma < 0 ? text : text.slice(0, comma);
+  if (first.includes("_") && isCode(first)) return first;
+  for (const [prefix, code] of REASON_PREFIXES) if (text.startsWith(prefix)) return code;
+  return OTHER_GROUP;
 }
+
+/**
+ * Reasons the crew writes as a sentence without a code (`packages/crew/src`), with the code they are
+ * grouped under: the codemod's (`agents/codemod.ts`), the pipeline's wait for a test pull request
+ * (`pipeline.ts`) and Maven's own failure line.
+ */
+const REASON_PREFIXES: readonly (readonly [string, string])[] = [
+  ["the codemod changed ", "codemod_tests"],
+  ["codemod step ", "codemod_failed"],
+  ["codemod-only without an ok verdict", "codemod_failed"],
+  ["awaiting merge of test pull request", "awaiting_merge"],
+  ["Failed to execute goal ", "build_failed"],
+  ["[ERROR] ", "build_failed"],
+  ["gatekeeper loop limit", "attempt_limit"],
+  ["migrator retry limit", "attempt_limit"],
+  ["awaiting approval without a verdict", "approval"],
+];
 
 /** The group of reasons that start with no code. */
 export const OTHER_GROUP = "other";
@@ -223,7 +247,70 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     meaning:
       "The module waits for another module that did not finish. Deal with that module first.",
   },
+  gitar_blocking: {
+    heading: "Gitar asked for changes",
+    meaning:
+      "Gitar's review of the pull request asked for changes. Read its comments on the pull request and answer them or change the patch.",
+  },
+  sonar_gate_failed: {
+    heading: "SonarQube's quality gate failed",
+    meaning:
+      "The pull request did not pass the SonarQube quality gate. Read the new issues SonarQube lists for it and fix them.",
+  },
+  awaiting_merge: {
+    heading: "A pull request waits for you to merge it",
+    meaning:
+      "The crew opened a pull request that only a person may merge. Review and merge it; the module goes on in the next night.",
+  },
+  codemod_tests: {
+    heading: "The recipe changed test files that then did not compile",
+    meaning:
+      "The recipe's codemod changed test files; with them restored the module does not compile. Look at the recipe's change to the tests.",
+  },
+  codemod_failed: {
+    heading: "A recipe step failed",
+    meaning:
+      "A step of the migration recipe failed. Read its output and fix the module or the recipe.",
+  },
+  build_failed: {
+    heading: "The build failed",
+    meaning: "Maven stopped with an error. Read the build output and fix the build.",
+  },
+  release_gate_failed: { heading: "The release gate stopped the change", meaning: null },
+  vortex_unresolved: { heading: "Vortex found a problem it could not resolve", meaning: null },
+  required_check_not_passed: { heading: "A required check did not pass", meaning: null },
+  prompt_injection: { heading: "The repository tried to instruct the crew", meaning: null },
+  test_file_changed: { heading: "The change edited a frozen test", meaning: null },
+  test_method_removed: { heading: "The change removed a test", meaning: null },
+  test_count_dropped: { heading: "Fewer tests ran after the change", meaning: null },
+  assertion_removed: { heading: "The change removed an assertion", meaning: null },
+  golden_output_changed: { heading: "The program's output changed", meaning: null },
+  mutation_score_dropped: { heading: "The tests catch fewer mutants than before", meaning: null },
+  class_version_wrong: { heading: "Classes were built for the wrong Java version", meaning: null },
+  fuzz_counterexample: { heading: "Fuzzing found a difference in behaviour", meaning: null },
+  production_file_changed: {
+    heading: "A test migration changed production code",
+    meaning: null,
+  },
+  test_migration_mismatch: { heading: "The test migration did not match its tests", meaning: null },
+  challenge_mode_mismatch: { heading: "The Challenger checked in the wrong mode", meaning: null },
+  head_kept_moving: { heading: "The pull request kept changing under the checks", meaning: null },
+  flaky_rerun_spent: { heading: "A flaky test failed again after its rerun", meaning: null },
+  approval_denied: { heading: "Refused by a person", meaning: null },
+  environment: { heading: "The machine failed, not the module", meaning: null },
+  budget_refused: { heading: "The budget refused the work", meaning: null },
+  permission_refused: { heading: "A command was refused by the permission rules", meaning: null },
+  exit_75_retries_spent: { heading: "Tirion kept failing for a temporary reason", meaning: null },
+  exit_143_unsplittable: { heading: "Tirion was killed on work too small to split", meaning: null },
+  environment_retries_spent: { heading: "The machine kept failing", meaning: null },
+  night_limit: { heading: "Left for the next night", meaning: null },
 };
+
+/** A code no heading names, said as words: `weird_code` as `Weird code`. */
+export function codeWords(code: string): string {
+  const words = code.split("_").join(" ").trim();
+  return words === "" ? code : `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
 
 export interface NeedGroup {
   /** The reason code, or `approval`. */
