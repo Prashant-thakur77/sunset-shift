@@ -366,17 +366,17 @@ The crew's Omega agents hand every patch the recipes cannot make to Tirion, and 
 the SonarQube gate passes it. When the gate fails, its findings go back to Tirion.
 
 1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
-   or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L280)).
+   or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L281)).
 2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
-   Challenger compare against ([`wiring.ts:246`](packages/crew/src/wiring.ts#L246-L260)).
+   Challenger compare against ([`wiring.ts:261`](packages/crew/src/wiring.ts#L261-L288)).
 3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
-   ([`worker.ts:383`](packages/tools/src/tirion/worker.ts#L383)).
+   ([`worker.ts:401`](packages/tools/src/tirion/worker.ts#L401-L416)).
 4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
-   merge ([`gatekeeper.ts:351`](packages/crew/src/agents/gatekeeper.ts#L351)).
+   merge ([`gatekeeper.ts:388`](packages/crew/src/agents/gatekeeper.ts#L388)).
 5. Triage answers a failed gate or a blocking Gitar finding with `reprompt`
-   ([`triage.ts:175`](packages/crew/src/agents/triage.ts#L175-L185)), and the findings, with file and
+   ([`triage.ts:176`](packages/crew/src/agents/triage.ts#L176-L185)), and the findings, with file and
    line, go back to Tirion for another attempt
-   ([`pipeline.ts:651`](packages/crew/src/pipeline.ts#L651-L676)).
+   ([`pipeline.ts:920`](packages/crew/src/pipeline.ts#L920-L948)).
 
 Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
 ([`config/nightly.json`](config/nightly.json), 3). Known mechanical changes, such as the OpenRewrite
