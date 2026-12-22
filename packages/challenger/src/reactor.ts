@@ -10,7 +10,6 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { compareCodeUnits } from "@sunset-shift/core";
 import { resolveProperties } from "./build-settings.js";
-import { isWithin } from "./sandbox.js";
 import { asArray, parseXml, type XmlNode, type XmlValue } from "./surefire.js";
 
 export interface JavaLevel {
@@ -183,7 +182,11 @@ export async function readReactor(repoRoot: string): Promise<Reactor> {
   const parsed = new Map<string, Pom | null>();
   const rel = (path: string): string => posix(relative(root, path)) || ".";
 
-  const inside = (path: string): boolean => isWithin(root, path);
+  // A folder whose own name starts with two dots (`..x`) is refused too, on purpose.
+  const inside = (path: string): boolean => {
+    const r = relative(root, path);
+    return r === "" || (!r.startsWith("..") && !isAbsolute(r));
+  };
 
   const loadPom = async (pomPath: string, chain: readonly string[]): Promise<Pom | null> => {
     if (parsed.has(pomPath)) return parsed.get(pomPath) ?? null;

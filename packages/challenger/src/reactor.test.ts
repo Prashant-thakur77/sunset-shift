@@ -42,7 +42,7 @@ describe("readReactor", () => {
     ]);
   });
 
-  it("accepts a module whose folder name starts with two dots", async () => {
+  it("refuses a module whose folder name starts with two dots", async () => {
     const repo = await scratch("reactor");
     await write(join(repo, "..mod", "pom.xml"), pom("dots"));
     await write(
@@ -50,8 +50,8 @@ describe("readReactor", () => {
       pom("root", "<packaging>pom</packaging><modules><module>..mod</module></modules>"),
     );
     const reactor = await readReactor(repo);
-    expect(reactor.problems).toEqual([]);
-    expect(reactor.modules.map((m) => m.id)).toEqual(["g:dots", "g:root"]);
+    expect(reactor.problems.map((p) => p.message)).toEqual(["module path leaves the repository"]);
+    expect(reactor.modules.map((m) => m.id)).toEqual(["g:root"]);
   });
 
   it("reads Java level from the compiler plugin and inherits it from the parent", async () => {
