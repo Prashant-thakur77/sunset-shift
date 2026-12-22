@@ -8,6 +8,7 @@
 
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { PACKAGE_CHECK } from "@sunset-shift/challenger";
 import {
   appendEvent,
   type ChallengeMode,
@@ -343,14 +344,19 @@ async function run(
   const maxRounds = deps.maxRounds ?? 3;
   let headSha = pr.headSha;
   let checks: GateReportCheck[] = [];
+  /** The Challenger's own checks that did not run on the head it accepted. */
+  let challengeNotRun: Array<{ name: string; reason: string }> = [];
   const report = (rest: Partial<GatekeeperReport> & { state: GatekeeperReport["state"] }) =>
     ({
       prNumber: pr.number,
       headSha,
       checks,
-      notRun: checks
-        .filter((c) => c.status === "not_run")
-        .map((c) => ({ name: c.name, reason: c.detail })),
+      notRun: [
+        ...checks
+          .filter((c) => c.status === "not_run")
+          .map((c) => ({ name: c.name, reason: c.detail })),
+        ...challengeNotRun,
+      ],
       ...rest,
     }) as GatekeeperReport;
 
@@ -368,6 +374,7 @@ async function run(
     seenHead = undefined;
     emit("round", { round, headSha });
     checks = [];
+    challengeNotRun = [];
     const refusals: Refusal[] = [];
     const set = (name: GateCheckName, status: GateReportStatus, detail: string) => {
       checks.push({ name, status, detail });
@@ -422,8 +429,23 @@ async function run(
         });
         return report({ state: "parked", reason: "challenge_mode_mismatch" });
       }
-      if (verdict.ok) set("challenger", "passed", `challenger accepts ${headSha}`);
-      else {
+      if (verdict.ok) {
+        // A check the Challenger could not run (packaging on a machine fault) is said, not hidden.
+        const notChecked = verdict.checks.filter(
+          (c) => c.name === PACKAGE_CHECK && c.status === "not_run",
+        );
+        challengeNotRun = notChecked.map((c) => ({
+          name: `challenger.${c.name}`,
+          reason: c.detail,
+        }));
+        set(
+          "challenger",
+          "passed",
+          notChecked.length === 0
+            ? `challenger accepts ${headSha}`
+            : `challenger accepts ${headSha}; not checked: ${notChecked.map((c) => `${c.name} (${c.detail})`).join("; ")}`,
+        );
+      } else {
         set("challenger", "failed", `${verdict.refusals.length} refusal(s) on ${headSha}`);
         return refuse(deps, input, emit, report, verdict.refusals, checks);
       }

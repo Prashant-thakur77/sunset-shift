@@ -25,6 +25,7 @@ import {
   type MavenRunner,
   MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
+  packagingOnlyMachineFault,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -1159,7 +1160,18 @@ export async function migrate(
         };
       }
       const refused = !verdict.ok && verdict.refusals.length > 0;
-      const machine = refused ? undefined : verdict.checks.find((c) => c.cause === "environment");
+      // Packaging the machine could not check, alone, after a retry: go on with it reported not_run.
+      const packagingOnly =
+        environmentRetries >= 1 ? packagingOnlyMachineFault(verdict) : undefined;
+      if (packagingOnly !== undefined)
+        emit("package_not_checked", {
+          detail: redact(packagingOnly.detail, env),
+          environmentRetries,
+        });
+      const machine =
+        refused || packagingOnly !== undefined
+          ? undefined
+          : verdict.checks.find((c) => c.cause === "environment");
       if (machine !== undefined) {
         environmentRetries++;
         journal("environment_retry", { attempt: number, check: machine.name });

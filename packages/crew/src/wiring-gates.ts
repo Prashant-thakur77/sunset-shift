@@ -128,6 +128,9 @@ export function workerReleaseGate(
           sessionId,
           checks: releaseChecks(options),
           lesson: `lesson:${moduleSlug(options.module)}-migration`,
+          // A patch is judged by the crew's own checks: a session that ended `failed` is approved
+          // when every check passed (task 102). Only this gate sets it, not the admission trial.
+          acceptFailedSession: true,
         },
       );
       options.emit("release_gate_finished", {
@@ -283,7 +286,7 @@ function readPackageCache(file: string, baseCommit: string): PackageBaseline | u
  * The old JDK's `mvn package -DskipTests` of the base commit, measured once per module and base
  * commit and kept in its own file beside the manifest (the manifest and its hash stay as they are),
  * like the `test-migration` snapshot. git writes the commit's files into a fresh folder below
- * SUNSET_HOME, which is built offline and removed. A result the machine caused (`cause:
+ * SUNSET_HOME, which is built online and removed. A result the machine caused (`cause:
  * "environment"`) is not kept, so a later night measures it again. Safe to repeat after a crash.
  */
 export async function packageBaseline(options: PackageBaselineOptions): Promise<PackageBaseline> {
@@ -315,8 +318,11 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
       ],
     });
     baseline = await (options.runPackage ?? runPackage)(dir, {
-      // The Challenger's local repository (`runMaven`'s default), as for the head commit.
+      // The Challenger's local repository (`runMaven`'s default), as for the head commit. Online,
+      // as the other builds of the old code, so it fills that repository with what `package`
+      // needs; still in `runMaven`'s file sandbox.
       javaHome: options.oldJavaHome,
+      online: true,
       env: options.env,
       ...(options.runner === undefined ? {} : { runner: options.runner }),
     });

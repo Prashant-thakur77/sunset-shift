@@ -32,6 +32,7 @@ import {
   parseGates,
   readDashboardPublicUrl,
   readEnv,
+  redact,
   runCommand,
   SYSTEM_PROGRAM_DIRS,
   sessionCapUsd,
@@ -533,6 +534,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       tokenVariable: "GITHUB_TOKEN",
     });
 
+  // Only an admitted Tirion is kept for the night: a trial that failed or was refused is dropped, so
+  // the next run asks again (task 094).
   let admission: Promise<Admission> | undefined;
   const ensureAdmission = (): Promise<Admission> => {
     admission ??= (async () => {
@@ -546,7 +549,13 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       });
       requireAdmitted(result.admission);
       return result.admission;
-    })();
+    })().catch((error: unknown) => {
+      admission = undefined;
+      event("controller", "tirion_admission_failed", {
+        reason: redact(error instanceof Error ? error.message : String(error), env).slice(0, 200),
+      });
+      throw error;
+    });
     return admission;
   };
 

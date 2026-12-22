@@ -1,6 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { isGap, parseJava } from "./java-source.js";
+import { inventoryJava } from "./inventory.js";
+import { isGap, JavaParseError, parseJava, tokenize } from "./java-source.js";
 import { methodName } from "./surefire.js";
+import { testMethodsOf } from "./test-migration.js";
+
+describe("tokenize of a file without code", () => {
+  const commentOnly = "// Licensed to someone\n/*\n * nothing here\n */\n\n";
+
+  it("gives no tokens for a comment-only and an empty file, without parsing", () => {
+    const parser = () => {
+      throw new Error("must not parse");
+    };
+    expect(tokenize(commentOnly, parser)).toEqual([]);
+    expect(tokenize("", parser)).toEqual([]);
+    expect(tokenize(commentOnly)).toEqual([]);
+    expect(tokenize("  \n")).toEqual([]);
+  });
+
+  it("lets the callers read a file with no classes", () => {
+    for (const source of [commentOnly, ""]) {
+      expect(parseJava(source)).toEqual({ packageName: "", classes: [], methods: [] });
+      expect(inventoryJava("A.java", source)).toEqual([]);
+      expect(testMethodsOf("A.java", source)).toEqual([]);
+    }
+  });
+
+  it("still refuses a file that ends inside an open comment", () => {
+    expect(() => tokenize("// x\n/* open")).toThrow(JavaParseError);
+  });
+});
 
 describe("isGap", () => {
   it("accepts whitespace and comments only", () => {

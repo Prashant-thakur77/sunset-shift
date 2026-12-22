@@ -270,6 +270,48 @@ describe("tirion", () => {
     };
     expect((await checkTirion(deps({ run: goodRun(() => slow) }))).status).toBe("fail");
   });
+
+  it("tells an answer about the settings from a check that could not be asked", async () => {
+    const cause = async (result: CommandResult) =>
+      (await checkTirion(deps({ run: goodRun(() => result) }))).cause;
+    for (const text of [
+      "Vortex is off in the settings",
+      "error: no SonarQube connection",
+      "no SonarQube project for this folder",
+      "the SonarQube token was refused",
+      "token expired",
+    ]) {
+      expect(await cause(done(1, "", text))).toBe("misconfigured");
+    }
+    for (const result of [
+      TIMEOUT,
+      done(null),
+      done(1, "", "could not check Vortex"),
+      done(1, "", "could not reach sonarcloud.io"),
+      done(1, "", "getaddrinfo ENOTFOUND sonarcloud.io"),
+      done(1, "", "connect ECONNREFUSED"),
+      done(2, "", "something nobody knows"),
+      done(1),
+      { ...TIMEOUT, stderr: "Vortex is off in the settings" },
+    ]) {
+      expect(await cause(result)).toBe("unreachable");
+    }
+  });
+
+  it("says why with the last line that is not a hint, redacted and cut", async () => {
+    const run = goodRun(() =>
+      done(1, "checking\n", `could not reach host with ${SECRET}\n\nnext: run tirion login\n`),
+    );
+    const r = await checkTirion(deps({ run }));
+    expect(r.reason).toBe("could not reach host with [redacted:SONAR_TOKEN]");
+    expect(r.message).toBe(`tirion vortex status exited 1: ${r.reason}`);
+    expect(r.message).not.toContain(SECRET);
+    const long = await checkTirion(deps({ run: goodRun(() => done(1, "x".repeat(500))) }));
+    expect(long.reason).toHaveLength(200);
+    const silent = await checkTirion(deps({ run: goodRun(() => done(1, "next: retry")) }));
+    expect(silent.reason).toBeUndefined();
+    expect(silent.message).toBe("tirion vortex status exited 1");
+  });
 });
 
 describe("sonarqube", () => {
@@ -522,6 +564,36 @@ describe("run and output", () => {
     expect(text).toContain("the check crashed");
     expect(text).toContain("fix:");
     expect(text).toContain("Pre-flight failed:");
+  });
+
+  it("waits for the network before the checks, and runs them when the wait is over", async () => {
+    const err: string[] = [];
+    const answers = [false, true];
+    const network = {
+      look: async () => ({
+        up: answers.shift() ?? true,
+        unreachable: ["GitHub", "SonarQube Cloud"],
+      }),
+    };
+    await main(["--json"], deps({ network, networkLookMs: 5 }), {
+      out: () => undefined,
+      err: (t) => err.push(t),
+    });
+    expect(err).toEqual([
+      "the network is gone (GitHub and SonarQube Cloud cannot be reached); waiting for it\n",
+      "the network is back\n",
+    ]);
+    const broken = {
+      look: async () => {
+        throw new Error("broke");
+      },
+    };
+    const later: string[] = [];
+    await main(["--json"], deps({ network: broken, networkWaitMs: 0 }), {
+      out: () => undefined,
+      err: (t) => later.push(t),
+    });
+    expect(later).toEqual(["the network watch failed; the checks run now\n"]);
   });
 
   it("prints JSON", async () => {

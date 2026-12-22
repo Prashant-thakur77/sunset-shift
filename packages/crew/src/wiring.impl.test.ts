@@ -311,6 +311,42 @@ describe("realNight with fakes", () => {
     expect(kinds()).toContain("tirion_admission_started");
   });
 
+  it("does not keep a failed admission for the night: the next run asks again", async () => {
+    let trials = 0;
+    let ctx: Record<string, unknown> | undefined;
+    const { night } = setup(
+      {
+        characterize: (async (_r: unknown, _m: unknown, c: Record<string, unknown>) => {
+          ctx = c;
+          return { state: "skipped", reason: "fake" };
+        }) as never,
+        runAdmitTrial: (async () => {
+          trials++;
+          if (trials === 1) throw new Error("could not reach the provider");
+          return {
+            admission: { kit: { ready: true, status: "passed", gates: [], adapterId: "t" } },
+          };
+        }) as never,
+        runTirion: (async () => ({ kind: "patched" })) as never,
+      },
+      {},
+      env({ TIRION_BIN: "/bin/tirion-fake" }),
+    );
+    const durable = { ledger: "L", claims: "C", journal: "J" } as never;
+    const pipeline = night.deps.pipeline(durable);
+    await night.deps.moduleInput(planned("o/a", "core", { packs: ["java17"] }));
+    await pipeline.characterize?.(
+      { name: "o/a", path: "/clone", baseCommit: "b" },
+      { id: "core", path: "." },
+    );
+    const keeper = ctx?.testKeeper as { run: (task: { prompt: string }) => Promise<unknown> };
+    await expect(keeper.run({ prompt: "one" })).rejects.toThrow(/could not reach/);
+    expect(kinds()).toContain("tirion_admission_failed");
+    await expect(keeper.run({ prompt: "two" })).resolves.toMatchObject({ kind: "patched" });
+    await keeper.run({ prompt: "three" });
+    expect(trials).toBe(2);
+  });
+
   it("characterizes a module that was never prepared with the default class version", async () => {
     let ctx: Record<string, unknown> | undefined;
     const { night } = setup({

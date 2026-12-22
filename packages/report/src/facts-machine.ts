@@ -142,6 +142,38 @@ export function repoFaultsOf(events: readonly CrewEvent[]): RepoFault[] {
   return faults.toSorted((a, b) => compareCodeUnits(a.repo, b.repo));
 }
 
+export interface NetworkOutages {
+  /** Outages: `controller.network_lost` events. */
+  count: number;
+  /** Milliseconds gone in all; an outage the night ended in counts up to the night's last event. */
+  goneMs: number;
+}
+
+/**
+ * The night's network outages (task 096), from `controller.network_lost` and
+ * `controller.network_back`; null when the network was never gone.
+ */
+export function networkOutagesOf(events: readonly CrewEvent[]): NetworkOutages | null {
+  let count = 0;
+  let goneMs = 0;
+  let openSince: number | undefined;
+  for (const e of events) {
+    if (e.kind === "controller.network_lost") {
+      count += 1;
+      const at = Date.parse(e.ts);
+      openSince = Number.isNaN(at) ? undefined : at;
+    } else if (e.kind === "controller.network_back") {
+      const gone = e.data?.goneMs;
+      if (typeof gone === "number" && Number.isFinite(gone) && gone > 0) goneMs += gone;
+      openSince = undefined;
+    }
+  }
+  if (count === 0) return null;
+  const lastAt = Date.parse(events.at(-1)?.ts ?? "");
+  if (openSince !== undefined && !Number.isNaN(lastAt)) goneMs += Math.max(0, lastAt - openSince);
+  return { count, goneMs };
+}
+
 /** Dollars settled as an estimate (`tirion.settled` with `estimated: true`). */
 export function estimatedUsdOf(events: readonly CrewEvent[]): number {
   let total = 0;

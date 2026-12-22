@@ -13,6 +13,13 @@ import {
   parseNightly,
   parseRoster,
 } from "./config.js";
+import {
+  awaitNetwork,
+  NETWORK_LOOK_MS,
+  NetworkOutage,
+  type NetworkWatch,
+  networkWatch,
+} from "./network.js";
 import { epochDate } from "./night.js";
 import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
 import { redact } from "./redact.js";
@@ -108,7 +115,19 @@ export interface PreflightDeps {
   spentTonight: () => Promise<number>;
   timeoutMs: number;
   minRemainingUsd: number;
+  /**
+   * The network watch (task 096): with none of its services reachable, the checks wait for the
+   * network first, so a short outage does not fail the GitHub and SonarQube checks.
+   */
+  network?: Pick<NetworkWatch, "look">;
+  /** Real time between two looks while the network is gone; default 30 s. */
+  networkLookMs?: number;
+  /** Longest wait for the network before the checks run anyway; default 3 h. */
+  networkWaitMs?: number;
 }
+
+/** Longest wait of the pre-flight for the network; past it the checks run and say what fails. */
+export const PREFLIGHT_NETWORK_WAIT_MS = 3 * 60 * 60 * 1000;
 
 export const MIN_DISK_BYTES = 20 * 1024 ** 3;
 export const MIN_REMAINING_USD = 1;
@@ -287,21 +306,83 @@ export async function checkDisk(deps: PreflightDeps): Promise<CheckResult> {
 
 export const VORTEX_NOT_ENABLED = /Vortex is not enabled for organization/;
 
-export async function checkTirion(deps: PreflightDeps): Promise<CheckResult> {
+/**
+ * Why `tirion vortex status` failed: `misconfigured` when it ran and answered about the settings (asking
+ * again gives the same answer), `unreachable` when it could not be asked (a timeout, a network or DNS
+ * error, an exit with a text nobody knows), which a later try may answer.
+ */
+export type TirionFailureCause = "misconfigured" | "unreachable";
+
+export interface TirionCheckResult extends CheckResult {
+  /** Set on a `fail`. */
+  cause?: TirionFailureCause;
+  /** The last line of the command's own output, redacted and cut; absent when it printed none. */
+  reason?: string;
+}
+
+/** The longest reason kept from the command's output. */
+export const TIRION_REASON_MAX = 200;
+
+/** Answers about the settings, in lower case: the command ran and the settings are wrong. */
+const TIRION_SETTINGS_ANSWERS: readonly string[] = [
+  "vortex is off in the settings",
+  "no sonarqube connection",
+  "no sonarqube project",
+];
+const TOKEN_REFUSALS: readonly string[] = ["refused", "rejected", "revoked", "invalid", "expired"];
+
+/** Whether the output of `tirion vortex status` is an answer about its settings. */
+export function isTirionSettingsAnswer(output: string): boolean {
+  return output
+    .toLowerCase()
+    .split("\n")
+    .some(
+      (line) =>
+        TIRION_SETTINGS_ANSWERS.some((answer) => line.includes(answer)) ||
+        (line.includes("token") && TOKEN_REFUSALS.some((word) => line.includes(word))),
+    );
+}
+
+/**
+ * The last non-empty line of the output that is not a `next:` hint, redacted and cut to
+ * {@link TIRION_REASON_MAX} characters; `undefined` when there is none.
+ */
+export function tirionReason(output: string, env: EnvSource): string | undefined {
+  const lines = output
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.toLowerCase().startsWith("next:"));
+  const last = lines.at(-1);
+  if (last === undefined) return undefined;
+  return redact(last, env).slice(0, TIRION_REASON_MAX);
+}
+
+export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResult> {
   const r = await deps.run("tirion", ["vortex", "status"], { timeoutMs: deps.timeoutMs });
   if (ok(r)) return pass("tirion", "tirion vortex status is ready");
-  if (!r.timedOut && VORTEX_NOT_ENABLED.test(`${r.stdout}\n${r.stderr}`)) {
+  const output = `${r.stdout}\n${r.stderr}`;
+  if (!r.timedOut && VORTEX_NOT_ENABLED.test(output)) {
     return {
       name: "tirion",
       status: "warn",
       message: "Vortex is not enabled for the organization; the crew runs without Vortex",
     };
   }
-  return fail(
-    "tirion",
-    `tirion vortex status ${describeFailure(r)}`,
-    "run `tirion vortex status` and fix what it reports",
-  );
+  const reason = tirionReason(output, deps.env);
+  const answered = !r.timedOut && r.exitCode !== null && isTirionSettingsAnswer(output);
+  const cause: TirionFailureCause = answered ? "misconfigured" : "unreachable";
+  const what = `tirion vortex status ${describeFailure(r)}`;
+  return {
+    ...fail(
+      "tirion",
+      reason === undefined ? what : `${what}: ${reason}`,
+      answered
+        ? "run `tirion vortex status` and fix what it reports"
+        : "tirion vortex status could not be asked; check the network and run it again",
+    ),
+    cause,
+    ...(reason === undefined ? {} : { reason }),
+  };
 }
 
 // sonarqube
@@ -668,6 +749,29 @@ export async function main(
   for (const name of parsed.skip) {
     io.err(`warning: skipping the ${name} check\n`);
   }
+  if (deps.network !== undefined) {
+    const end = Date.now() + (deps.networkWaitMs ?? PREFLIGHT_NETWORK_WAIT_MS);
+    const outage = new NetworkOutage(
+      [],
+      (kind, data) => {
+        const services = Array.isArray(data.services) ? data.services.join(" and ") : "";
+        io.err(
+          kind.endsWith("lost")
+            ? `the network is gone (${services} cannot be reached); waiting for it\n`
+            : "the network is back\n",
+        );
+      },
+      () => new Date(),
+    );
+    await awaitNetwork({
+      watch: deps.network,
+      outage,
+      lookMs: deps.networkLookMs ?? NETWORK_LOOK_MS,
+      pollMs: Math.min(1_000, deps.networkLookMs ?? NETWORK_LOOK_MS),
+      open: () => Date.now() < end,
+      onFailed: () => io.err("the network watch failed; the checks run now\n"),
+    });
+  }
   const results = await runPreflight(deps, { skip: parsed.skip });
   const text = parsed.json
     ? `${JSON.stringify({ ok: exitCodeFor(results) === 0, checks: results }, null, 2)}\n`
@@ -792,6 +896,7 @@ export function defaultDeps(
     },
     timeoutMs: DEFAULT_TIMEOUT_MS,
     minRemainingUsd: MIN_REMAINING_USD,
+    network: networkWatch(),
   };
 }
 

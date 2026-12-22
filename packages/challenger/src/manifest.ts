@@ -11,6 +11,7 @@ import { scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import { type MavenRunner, runMaven } from "./maven.js";
+import { errorLines } from "./packaging.js";
 import type { TestOutcome, TestResults } from "./surefire.js";
 
 export interface Manifest {
@@ -130,8 +131,14 @@ async function capture(
     );
   }
   if (run.exitCode !== 0 && failingBefore.length === 0) {
+    // Maven's own first [ERROR] lines, redacted and cut, say why; else the end of its output.
+    const lines = errorLines(run.outputTail);
+    const tail = redact(run.outputTail.slice(-1500)).trim();
+    let why = "";
+    if (lines.length > 0) why = `: ${lines.join("\n")}`;
+    else if (tail !== "") why = `; end of Maven output:\n${tail}`;
     throw new Error(
-      `cannot capture: Maven exited ${run.exitCode} on the old JDK with no failing test`,
+      `cannot capture: Maven exited ${run.exitCode} on the old JDK with no failing test${why}`,
     );
   }
   const scan = await scanClasses(moduleDir);

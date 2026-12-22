@@ -271,6 +271,26 @@ describe("gatekeep", () => {
     expect(readEvents(w.ctx.runDir).map((e) => e.kind)).toContain("gatekeeper.check.release_gate");
   });
 
+  it("shows packaging the Challenger could not check in the report and the not-run list", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        challenge: async () => ({
+          ok: true,
+          checks: [
+            { name: "package", status: "not_run", detail: "no network", cause: "environment" },
+          ],
+        }),
+      }),
+      codemodOnly,
+    );
+    expect(report.state).toBe("merged");
+    expect(report.checks.find((c) => c.name === "challenger")?.detail).toContain(
+      "not checked: package (no network)",
+    );
+    expect(report.notRun).toContainEqual({ name: "challenger.package", reason: "no network" });
+  });
+
   it("passes the worker session to the release gate of a Migrator patch", async () => {
     const w = world();
     const sessions: string[] = [];
