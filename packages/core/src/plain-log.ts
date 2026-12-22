@@ -341,6 +341,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `no change needed, ${str(event.data, "reason") ?? "the patch is empty"}`,
     ),
+  unchanged_patch: (event) => {
+    const hash = str(event.data, "patchHash");
+    const gate = str(event.data, "gate") ?? "the gate";
+    return say(
+      "controller",
+      event,
+      `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
+    );
+  },
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,

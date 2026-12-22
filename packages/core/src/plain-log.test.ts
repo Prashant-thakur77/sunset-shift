@@ -292,6 +292,19 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says that an unchanged patch was not pushed or checked again", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(
+      text(ev("unchanged_patch", { patchHash: "0123456789abcdef", gate: "SonarQube" }, at)),
+    ).toEqual([
+      "acme/shop core: Tirion left the patch 0123456789ab unchanged, so it was not pushed again and SonarQube was not asked again",
+    ]);
+    expect(text(ev("unchanged_patch", undefined, at))).toEqual([
+      "acme/shop core: Tirion left the patch unchanged, so it was not pushed again and the gate was not asked again",
+    ]);
+  });
+
   it("says the Migrator gets the refusals of the automatic rewrite, with and without reasons", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const at = { repo: "acme/shop", module: "core", agent: "controller" } as const;

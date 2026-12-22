@@ -8,10 +8,12 @@ import { storeManifest } from "./agents/characterizer.js";
 import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
 import type { TriageContext } from "./agents/triage.js";
 import {
+  gateFindingOf,
   type ModuleOutcome,
   type PipelineDeps,
   runModule,
   storeApprovals,
+  unchangedEvidence,
   workflowNote,
 } from "./pipeline.js";
 import { fakeManifest, fakeMemory } from "./test-support/characterizer.js";
@@ -459,6 +461,201 @@ describe("runModule: gatekeeper and triage", () => {
     const parked = await runModule(moduleInput("o/a", "m", { carried }), inline.deps);
     expect(parked.state).toBe("parked");
     expect(parked.reason).toMatch(/cannot send back/);
+  });
+
+  describe("a patch Tirion left unchanged after a gate's finding", () => {
+    const sonar: Refusal = { reason: "sonar_gate_failed", evidence: "1 new bug\nat Foo.java:3" };
+
+    /** Gatekeeper fake: refuses `p1` for the SonarQube finding, merges anything else. */
+    const gates = (seen: string[]) => async (i: { patchHash: string }) => {
+      seen.push(i.patchHash);
+      return i.patchHash === "p1"
+        ? {
+            ...refusedReport([sonar]),
+            checks: [{ name: "sonar" as const, status: "failed" as const, detail: "1 new bug" }],
+          }
+        : mergedReport();
+    };
+
+    it("is not pushed again: the Migrator gets one more attempt with the news", async () => {
+      const gated: string[] = [];
+      const sent: Parameters<NonNullable<PipelineDeps["migrate"]>>[0][] = [];
+      const hashes = ["p1", "p1", "p2"];
+      const { deps, events } = fakeDeps({
+        ...migratorDeps,
+        gatekeep: gates(gated),
+        migrate: async (i) => {
+          sent.push(i);
+          return migrated({
+            attempts: sent.length,
+            patchHash: hashes[sent.length - 1] ?? "p9",
+            answer: "nothing needs to change",
+          });
+        },
+      });
+      const outcome = await runModule(moduleInput("o/a", "m"), deps);
+      expect(outcome).toMatchObject({ state: "merged", attempts: 3, patchHash: "p2" });
+      // p1 was checked once; the unchanged p1 never reached the Gatekeeper.
+      expect(gated).toEqual(["p1", "p2"]);
+      const unchanged = events.filter((e) => e.kind === "unchanged_patch");
+      expect(unchanged).toHaveLength(1);
+      expect(unchanged[0]?.data).toMatchObject({ patchHash: "p1", gate: "SonarQube", attempts: 2 });
+      const third = sent[2]?.retryFrom;
+      expect(third).toMatchObject({ round: 2, attempts: 2, patchHash: "p1" });
+      const news = third?.evidence[0];
+      expect(news).toMatchObject({ reason: "unchanged_patch", kind: "refused", attempt: 2 });
+      expect(news?.evidence).toContain("The patch did not change");
+      expect(news?.evidence).toContain("still blocks the merge");
+      expect(news?.evidence).toContain("Finding: 1 new bug");
+      expect(news?.evidence).toContain("Tirion's last answer: nothing needs to change");
+      // The gate's own finding is still handed on after the news.
+      expect(third?.evidence[1]).toMatchObject({ reason: "sonar_gate_failed" });
+    });
+
+    it("parks the module, in a plain sentence, when the patch stays unchanged twice", async () => {
+      const gated: string[] = [];
+      let n = 0;
+      const { deps, events } = fakeDeps({
+        ...migratorDeps,
+        gatekeep: gates(gated),
+        migrate: async () => {
+          n++;
+          // The Migrator's own repeat check parks a judged patch: the same news either way.
+          return n === 3
+            ? migrated({
+                state: "parked",
+                reason: "same_patch: attempt 3 gave the patch of attempt 2",
+                attempts: 3,
+                patchHash: "p1",
+              })
+            : migrated({ attempts: n, patchHash: "p1" });
+        },
+      });
+      const outcome = await runModule(moduleInput("o/a", "m"), deps);
+      expect(gated).toEqual(["p1"]);
+      expect(outcome.state).toBe("parked");
+      expect(outcome.reason).toBe(
+        'SonarQube still blocks the merge with the finding "1 new bug", and Tirion left the patch unchanged twice.',
+      );
+      expect(outcome.attempts).toBe(3);
+      expect(outcome.pullRequest).toBe(8);
+      expect(events.filter((e) => e.kind === "unchanged_patch")).toHaveLength(2);
+    });
+
+    it("ends at the attempt limit, never later", async () => {
+      const gated: string[] = [];
+      let n = 0;
+      const { deps } = fakeDeps({
+        ...migratorDeps,
+        gatekeep: gates(gated),
+        migrate: async () => {
+          n++;
+          return migrated({ attempts: n === 1 ? 1 : 3, patchHash: "p1" });
+        },
+      });
+      const outcome = await runModule(moduleInput("o/a", "m"), deps);
+      expect(outcome.state).toBe("refused");
+      expect(outcome.reason).toMatch(/^attempt_limit/);
+      expect(n).toBe(2);
+      expect(gated).toEqual(["p1"]);
+    });
+
+    it("checks the same patch again after a failed scan job, a refusal that is not a gate's, or for a waiting approval", async () => {
+      const scanFailed = {
+        ...refusedReport([{ reason: "sonar_gate_failed", evidence: "scan job failed" }]),
+        checks: [
+          { name: "sonar" as const, status: "failed" as const, detail: "scan_failed: job failed" },
+        ],
+      };
+      for (const first of [scanFailed, refusedReport([REFUSAL])]) {
+        const reports = [first, mergedReport()];
+        const gated: string[] = [];
+        const { deps, events } = fakeDeps({
+          ...migratorDeps,
+          triage: async () => ({
+            action: "reprompt",
+            source: "rule",
+            rule: "gate_findings",
+            reason: "r",
+          }),
+          gatekeep: async (i) => {
+            gated.push(i.patchHash);
+            return reports.shift() ?? mergedReport();
+          },
+          migrate: async (i) =>
+            migrated({ attempts: (i.retryFrom?.attempts ?? 0) + 1, patchHash: "p1" }),
+        });
+        const outcome = await runModule(moduleInput("o/a", "m"), deps);
+        expect(outcome.state).toBe("merged");
+        expect(gated).toEqual(["p1", "p1"]);
+        expect(kinds(events)).not.toContain("unchanged_patch");
+      }
+
+      // A merge held for a person: the same patch is pushed and checked again, as before.
+      const held: boolean[] = [];
+      const { deps, events } = fakeDeps({
+        ...migratorDeps,
+        autonomy: {
+          approval: () => ({ needed: true, reason: "first_merge" }),
+          recordPass: () => true,
+          recordRefusal: () => undefined,
+          recordMerge: () => undefined,
+        },
+        approvals: { state: async () => "none", request: async () => undefined },
+        gatekeep: async (i) => {
+          held.push(i.holdForApproval === true);
+          return held.length === 1
+            ? {
+                ...refusedReport([sonar]),
+                checks: [{ name: "sonar" as const, status: "failed" as const, detail: "1 bug" }],
+              }
+            : { ...mergedReport(), state: "ready" as const };
+        },
+        migrate: async (i) =>
+          migrated({ attempts: (i.retryFrom?.attempts ?? 0) + 1, patchHash: "p1" }),
+      });
+      const outcome = await runModule(moduleInput("o/a", "m"), deps);
+      expect(outcome).toMatchObject({ state: "parked", awaiting: "approval" });
+      expect(held).toEqual([true, true]);
+      expect(kinds(events)).not.toContain("unchanged_patch");
+    });
+  });
+
+  it("names a gate's finding only for a refusal of SonarQube or Gitar that a patch can answer", () => {
+    const failed = (name: "sonar" | "gitar", detail: string) => ({
+      name,
+      status: "failed" as const,
+      detail,
+    });
+    const sonar: Refusal = { reason: "sonar_gate_failed", evidence: "1 new bug\ndetail" };
+    const gitar: Refusal = { reason: "gitar_blocking", evidence: "rename this" };
+    const both = {
+      ...refusedReport([sonar, gitar]),
+      checks: [failed("sonar", "1 new bug"), failed("gitar", "blocks")],
+    };
+    expect(gateFindingOf(both, "p1", "abc")).toEqual({
+      patchHash: "p1",
+      baseCommit: "abc",
+      gate: "Gitar and SonarQube",
+      finding: "1 new bug; rename this",
+    });
+    expect(gateFindingOf(both, "", "abc")).toBeUndefined();
+    expect(gateFindingOf(mergedReport(), "p1", "abc")).toBeUndefined();
+    expect(gateFindingOf(refusedReport([]), "p1", "abc")).toBeUndefined();
+    expect(gateFindingOf(refusedReport([sonar, REFUSAL]), "p1", "abc")).toBeUndefined();
+    const scan = { ...refusedReport([sonar]), checks: [failed("sonar", "scan_failed: job")] };
+    expect(gateFindingOf(scan, "p1", "abc")).toBeUndefined();
+    const notRun = {
+      ...refusedReport([sonar]),
+      checks: [{ name: "sonar" as const, status: "not_run" as const, detail: "" }],
+    };
+    expect(gateFindingOf(notRun, "p1", "abc")).toBeUndefined();
+    const found = gateFindingOf(refusedReport([sonar]), "p1", "abc");
+    expect(found?.gate).toBe("SonarQube");
+    if (found === undefined) throw new Error("no finding");
+    expect(unchangedEvidence(found, 2, undefined).evidence).toContain(
+      "Tirion's last answer: none recorded",
+    );
   });
 
   it("reruns once as flaky and follows retry", async () => {

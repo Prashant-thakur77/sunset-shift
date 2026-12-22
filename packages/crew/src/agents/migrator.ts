@@ -178,6 +178,11 @@ export interface MigratorResult {
    * 067). Not journaled as final, so the module runs again after a restart.
    */
   machineFault?: boolean;
+  /**
+   * Tirion's own last answer (its outcome's plain words, redacted), on a passed patch or one that
+   * repeats a judged patch. The pipeline hands it back as data when the patch did not change.
+   */
+  answer?: string;
 }
 
 export interface MigratorContext {
@@ -1036,6 +1041,7 @@ export async function migrate(
             attempts: counted.length,
             environmentRetries,
             patchHash,
+            answer: redact(outcome.evidence, env),
           });
         }
         emit("attempt_failed", { reason: "tirion failed" });
@@ -1105,6 +1111,7 @@ export async function migrate(
             attempts: attempts + 1,
             environmentRetries,
             patchHash,
+            answer: redact(outcome.evidence, env),
           }),
           verdict,
           ...(outcome.subagentSessionId === undefined
