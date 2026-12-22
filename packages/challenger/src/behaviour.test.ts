@@ -1,8 +1,15 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { JsonObject } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
-import { captureBehaviour, challengeBehaviour, changedClasses } from "./behaviour.js";
+import {
+  captureBehaviour,
+  challengeBehaviour,
+  changedClasses,
+  fromMachine,
+  remeasureBehaviour,
+  remeasureParts,
+} from "./behaviour.js";
 import { forbiddenReferences, readClassRefs, taintedClasses } from "./classfile.js";
 import { fuzz } from "./fuzz.js";
 import { compareGolden, recordGolden } from "./golden.js";
@@ -26,6 +33,7 @@ import {
   shrinkInput,
   type Value,
 } from "./values.js";
+import { prepareWorkCopy } from "./workcopy.js";
 
 const CALC = "com.example.calc.Calculator";
 const POINTS = [
@@ -63,6 +71,13 @@ async function moduleDir(name: string, source = "class Calculator {}"): Promise<
   );
   await writeFile(join(dir, "pom.xml"), "<project/>");
   return dir;
+}
+
+/** An empty Maven repository beside `moduleDir(...)`, so no test reads the machine's own. */
+async function emptyRepo(moduleDir: string): Promise<string> {
+  const repo = join(dirname(moduleDir), "m2");
+  await mkdir(repo, { recursive: true });
+  return repo;
 }
 
 const harnessFor = (newImpls: Record<string, Impl>) =>
@@ -435,9 +450,10 @@ describe("PIT", () => {
     expect(
       await runPit(copy, { javaHome: "/j", localRepo: "/r", suiteGreen: false, home: "/a" }),
     ).toMatchObject({ reason: expect.stringContaining("green") });
+    const fetch = async () => ({ ok: false, detail: "offline" });
     expect(
-      await runPit(copy, { javaHome: "/j", localRepo: "/r", suiteGreen: true, home: "/a" }),
-    ).toMatchObject({ reason: expect.stringContaining("prime-maven") });
+      await runPit(copy, { javaHome: "/j", localRepo: "/r", suiteGreen: true, home: "/a", fetch }),
+    ).toMatchObject({ reason: expect.stringContaining("prime-maven"), cause: "environment" });
     expect(pitJars("/r", copy.dependencies).at(-1)).toBe(
       "/r/org/junit/platform/junit-platform-launcher/1.13.4/junit-platform-launcher-1.13.4.jar",
     );
@@ -449,6 +465,169 @@ describe("PIT", () => {
 });
 
 const { emit } = recordingSink();
+
+describe("work copy", () => {
+  it("builds a module with no target in the copy and leaves the module alone", async () => {
+    const dir = await moduleDir("no target");
+    await rm(join(dir, "target"), { recursive: true, force: true });
+    const seen: string[][] = [];
+    const events: string[] = [];
+    const copy = await prepareWorkCopy(dir, "old", {
+      javaHome: "/jdk8",
+      runner: async (o) => {
+        seen.push([...o.args]);
+        return classpathRunner(o);
+      },
+      emit: (kind) => events.push(kind),
+    });
+    expect(seen[0]?.[0]).toBe("test-compile");
+    expect(events).toEqual(["work_copy_built"]);
+    // Nothing compiled in the fake build: both directories are there and empty.
+    expect(await readdir(copy.classesDir)).toEqual([]);
+    expect(await readdir(copy.testClassesDir)).toEqual([]);
+    await expect(stat(join(dir, "target"))).rejects.toThrow("ENOENT");
+  });
+
+  it("copies a built module's target without building", async () => {
+    const dir = await moduleDir("with target");
+    const seen: string[][] = [];
+    const copy = await prepareWorkCopy(dir, "old", {
+      javaHome: "/jdk8",
+      runner: async (o) => {
+        seen.push([...o.args]);
+        return classpathRunner(o);
+      },
+    });
+    expect(seen[0]?.includes("test-compile")).toBe(false);
+    expect(await readdir(copy.classesDir)).toEqual(["com"]);
+  });
+});
+
+describe("measuring a stored baseline again", () => {
+  const OLD_REASON = `pitest-1.17.4.jar is not in the local Maven repository; run scripts/prime-maven.sh`;
+
+  it("knows the machine's reasons, marked or from old manifests, and not the module's", () => {
+    expect(fromMachine(OLD_REASON, undefined)).toBe(true);
+    expect(fromMachine("lstat '/c/target': ENOENT: no such file or directory", undefined)).toBe(
+      true,
+    );
+    expect(fromMachine("the test class path could not be read: x", undefined)).toBe(true);
+    expect(fromMachine("anything", "environment")).toBe(true);
+    for (const reason of [
+      "PIT needs a green suite and not every frozen test passes on the old JDK",
+      "the module has no classes to mutate",
+      "PIT ran past 1800000 ms",
+      "PIT failed: DefaultCoverageGenerator.calculateCoverage",
+    ])
+      expect(fromMachine(reason, undefined)).toBe(false);
+    expect(remeasureParts(undefined)).toEqual([]);
+  });
+
+  it("fills in the PIT baseline and keeps the golden outputs", async () => {
+    const dir = await moduleDir("remeasure");
+    const localRepo = await emptyRepo(dir);
+    const harness = harnessFor(oldImpls);
+    const baseline = await captureBehaviour(dir, {
+      javaHome: "/jdk8",
+      localRepo,
+      suiteGreen: true,
+      runner: classpathRunner,
+      harness,
+      fetchJar: async () => ({ ok: false, detail: "offline" }),
+      emit,
+    });
+    expect(baseline.pit).toMatchObject({ status: "not_run", cause: "environment" });
+    const old = { ...baseline, pit: { status: "not_run" as const, reason: OLD_REASON } };
+    const golden = JSON.stringify(old.golden);
+    const events: string[] = [];
+    const ran = {
+      status: "ran" as const,
+      targetClasses: ["p.A"],
+      mutators: "DEFAULTS",
+      counts: {},
+    };
+    const result = await remeasureBehaviour(dir, old, {
+      javaHome: "/jdk8",
+      localRepo,
+      suiteGreen: true,
+      runner: classpathRunner,
+      harness,
+      emit: (kind) => events.push(kind),
+      runPit: async () => ran,
+    });
+    expect(result.filled).toEqual(["pit"]);
+    expect(result.baseline.pit).toEqual(ran);
+    expect(JSON.stringify(result.baseline.golden)).toBe(golden);
+    expect(old.pit.status).toBe("not_run");
+    expect(events).toContain("behaviour_remeasure_started");
+  });
+
+  it("fills in a behaviour baseline that never got a work copy", async () => {
+    const dir = await moduleDir("remeasure whole");
+    const localRepo = await emptyRepo(dir);
+    const harness = harnessFor(oldImpls);
+    const old = {
+      seed: 1,
+      goldenNotRun: "the test class path could not be read: x",
+      pit: { status: "not_run" as const, reason: "the test class path could not be read: x" },
+      oldClasspath: [],
+      sources: {},
+    };
+    const result = await remeasureBehaviour(dir, old, {
+      javaHome: "/jdk8",
+      suiteGreen: true,
+      runner: classpathRunner,
+      harness,
+      emit,
+      localRepo,
+      fetchJar: async () => ({ ok: false, detail: "offline" }),
+    });
+    expect(result.filled).toEqual(["golden"]);
+    expect(result.baseline.golden).toBeDefined();
+    expect(result.baseline.goldenNotRun).toBeUndefined();
+    expect(result.baseline.pit).toMatchObject({ status: "not_run", cause: "environment" });
+  });
+
+  it("leaves a baseline alone that is not run for the module's own reason", async () => {
+    const old = {
+      seed: 1,
+      pit: { status: "not_run" as const, reason: "the module has no classes to mutate" },
+      oldClasspath: [],
+      sources: {},
+    };
+    const result = await remeasureBehaviour("/nowhere", old, {
+      javaHome: "/jdk8",
+      suiteGreen: true,
+      emit,
+    });
+    expect(result).toEqual({ baseline: old, filled: [] });
+  });
+
+  it("keeps the baseline when no work copy can be made", async () => {
+    const old = {
+      seed: 1,
+      pit: { status: "not_run" as const, reason: OLD_REASON },
+      oldClasspath: [],
+      sources: {},
+    };
+    const events: string[] = [];
+    const result = await remeasureBehaviour(await moduleDir("remeasure fails"), old, {
+      javaHome: "/jdk8",
+      suiteGreen: true,
+      runner: async () => ({
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "x",
+      }),
+      emit: (kind) => events.push(kind),
+    });
+    expect(result).toEqual({ baseline: old, filled: [] });
+    expect(events).toContain("behaviour_capture_failed");
+  });
+});
 
 describe("captureManifest", () => {
   it("adds the redacted end of Maven's output when no test ran", async () => {

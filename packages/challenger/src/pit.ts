@@ -9,10 +9,12 @@ import { access, readdir, readFile } from "node:fs/promises";
 import { basename, delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { type Check, compareCodeUnits, type Refusal, redact, sunsetHome } from "@sunset-shift/core";
+import type { EventSink } from "./behaviour.js";
 import { JVM_FLAGS } from "./jvm.js";
+import { type MavenRunner, runMaven } from "./maven.js";
 import { environmentCause, errorEnvironmentCause, withRunDir } from "./run-dir.js";
 import { asArray, attr, parseXml, type XmlValue } from "./surefire.js";
-import type { WorkCopy } from "./workcopy.js";
+import { DEPENDENCY_PLUGIN, type WorkCopy } from "./workcopy.js";
 
 const run = promisify(execFile);
 
@@ -134,19 +136,39 @@ export function comparePit(
   return { check: { name: "pit", status: "passed", detail: raw }, refusals: [] };
 }
 
-const jar = (repo: string, group: string, artifact: string, version: string): string =>
-  join(repo, ...group.split("."), artifact, version, `${artifact}-${version}.jar`);
+/** A JAR of a Maven repository by its coordinates. */
+export interface JarArtifact {
+  group: string;
+  artifact: string;
+  version: string;
+}
+
+/** `group:artifact:version`, the form `dependency:get` takes. */
+export const coordinates = (a: JarArtifact): string => `${a.group}:${a.artifact}:${a.version}`;
+
+const jarPath = (repo: string, a: JarArtifact): string =>
+  join(repo, ...a.group.split("."), a.artifact, a.version, `${a.artifact}-${a.version}.jar`);
 
 /** The JARs PIT needs from the local repository, given the module's test class path. */
 export function pitJars(repo: string, dependencies: readonly string[]): string[] {
+  return pitArtifacts(dependencies).map((a) => jarPath(repo, a));
+}
+
+/** The artifacts of {@link pitJars}, in the same order. */
+export function pitArtifacts(dependencies: readonly string[]): JarArtifact[] {
+  const jar = (group: string, artifact: string, version: string): JarArtifact => ({
+    group,
+    artifact,
+    version,
+  });
   const jars = ["pitest", "pitest-entry", "pitest-command-line"].map((a) =>
-    jar(repo, "org.pitest", a, PIT_VERSION),
+    jar("org.pitest", a, PIT_VERSION),
   );
   // PIT's own dependencies (pitest-entry needs commons-text, which needs commons-lang3), in the
   // versions their POMs name; they come after the three PIT jars and before the plugin.
   jars.push(
-    jar(repo, "org.apache.commons", "commons-text", COMMONS_TEXT_VERSION),
-    jar(repo, "org.apache.commons", "commons-lang3", COMMONS_LANG3_VERSION),
+    jar("org.apache.commons", "commons-text", COMMONS_TEXT_VERSION),
+    jar("org.apache.commons", "commons-lang3", COMMONS_LANG3_VERSION),
   );
   const names = dependencies.map((d) => basename(d));
   const engine = names.find((n) => n.startsWith("junit-platform-engine-"));
@@ -154,10 +176,10 @@ export function pitJars(repo: string, dependencies: readonly string[]): string[]
   // JUnit 5 plugin, which needs the Platform, would stop the coverage run. With the Platform (JUnit
   // 5, and JUnit 4 through the Vintage engine) the plugin runs every test.
   if (engine === undefined) return jars;
-  jars.push(jar(repo, "org.pitest", "pitest-junit5-plugin", PIT_JUNIT5_PLUGIN_VERSION));
+  jars.push(jar("org.pitest", "pitest-junit5-plugin", PIT_JUNIT5_PLUGIN_VERSION));
   if (!names.some((n) => n.startsWith("junit-platform-launcher-"))) {
     const version = engine.slice("junit-platform-engine-".length, -".jar".length);
-    if (version) jars.push(jar(repo, "org.junit.platform", "junit-platform-launcher", version));
+    if (version) jars.push(jar("org.junit.platform", "junit-platform-launcher", version));
   }
   return jars;
 }
@@ -188,6 +210,105 @@ export interface PitOptions {
   /** False when the module's tests did not all pass on this JDK. */
   suiteGreen: boolean;
   home?: string;
+  /** Fetches a missing JAR; default {@link mavenJarFetcher} with the options below. */
+  fetch?: JarFetcher;
+  runner?: MavenRunner;
+  offline?: boolean;
+  emit?: EventSink;
+}
+
+/** Fetches one artifact into the local repository. Resolves with the outcome, never rejects. */
+export type JarFetcher = (artifact: JarArtifact) => Promise<{ ok: boolean; detail: string }>;
+
+/**
+ * `dependency:get` of one artifact cannot take longer than this: one JAR from Maven Central takes
+ * seconds, a slow mirror a minute or two.
+ */
+export const FETCH_TIMEOUT_MS = 5 * 60_000;
+
+/**
+ * The pinned dependency plugin's `get`, with the same Maven, settings, local repository and
+ * environment as every other Maven call of this package (`runMaven`: argument array, allow-listed
+ * environment, time limit). It runs in an empty run directory, because `runMaven` clears `target`
+ * directories below its working directory and the work copy must keep its own.
+ */
+export function mavenJarFetcher(options: {
+  javaHome: string;
+  localRepo: string;
+  offline?: boolean;
+  runner?: MavenRunner;
+}): JarFetcher {
+  return async (artifact) => {
+    try {
+      const result = await withRunDir("pit-runs", (cwd) =>
+        (options.runner ?? runMaven)({
+          cwd,
+          args: [
+            `${DEPENDENCY_PLUGIN}:get`,
+            `-Dartifact=${coordinates(artifact)}`,
+            "-Dtransitive=false",
+          ],
+          javaHome: options.javaHome,
+          timeoutMs: FETCH_TIMEOUT_MS,
+          localRepo: options.localRepo,
+          ...(options.offline === undefined ? {} : { offline: options.offline }),
+        }),
+      );
+      if (result.timedOut) return { ok: false, detail: `Maven ran past ${FETCH_TIMEOUT_MS} ms` };
+      if (result.exitCode !== 0)
+        return {
+          ok: false,
+          detail: `Maven exited ${result.exitCode}: ${redact(result.outputTail.slice(-400))}`,
+        };
+      return { ok: true, detail: "fetched" };
+    } catch (error) {
+      return { ok: false, detail: redact(error instanceof Error ? error.message : String(error)) };
+    }
+  };
+}
+
+/**
+ * Fetches in flight in this process, by local repository and coordinates. Two checks that miss the
+ * same JAR at the same moment share one fetch instead of writing the same file twice. Across
+ * processes Maven's resolver writes to a temporary file and renames it, so a reader never sees a
+ * half-written JAR; each side looks for the file again afterwards, whoever fetched it.
+ */
+const inFlight = new Map<string, Promise<{ ok: boolean; detail: string }>>();
+
+const exists = (path: string): Promise<boolean> =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
+
+/** Fetches `artifact` once when `path` is missing, then looks again. True when it is there. */
+async function ensureJar(
+  path: string,
+  artifact: JarArtifact,
+  localRepo: string,
+  fetch: JarFetcher,
+  emit: EventSink,
+): Promise<boolean> {
+  if (await exists(path)) return true;
+  const id = `${localRepo}\u0000${coordinates(artifact)}`;
+  let pending = inFlight.get(id);
+  if (pending === undefined) {
+    pending = fetch(artifact).catch((error: unknown) => ({
+      ok: false,
+      detail: redact(error instanceof Error ? error.message : String(error)),
+    }));
+    inFlight.set(id, pending);
+    void pending.finally(() => inFlight.delete(id));
+  }
+  const outcome = await pending;
+  const found = await exists(path);
+  if (found) emit("pit_jar_fetched", { artifact: coordinates(artifact) });
+  else
+    emit("pit_jar_fetch_failed", {
+      artifact: coordinates(artifact),
+      reason: outcome.ok ? "Maven reported success but the JAR is still missing" : outcome.detail,
+    });
+  return found;
 }
 
 /** Runs PIT in the work copy. Every reason it cannot run becomes a `not_run` baseline. */
@@ -209,16 +330,24 @@ export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBa
       status: "not_run",
       reason: "PIT needs a green suite and not every frozen test passes on the old JDK",
     };
+  const artifacts = pitArtifacts(copy.dependencies);
   const jars = pitJars(options.localRepo, copy.dependencies);
-  for (const j of jars) {
-    if (
-      !(await access(j).then(
-        () => true,
-        () => false,
-      ))
-    )
+  const fetch =
+    options.fetch ??
+    mavenJarFetcher({
+      javaHome: options.javaHome,
+      localRepo: options.localRepo,
+      ...(options.offline === undefined ? {} : { offline: options.offline }),
+      ...(options.runner === undefined ? {} : { runner: options.runner }),
+    });
+  const emit: EventSink = options.emit ?? (() => undefined);
+  for (const [i, j] of jars.entries()) {
+    const artifact = artifacts[i];
+    if (artifact === undefined) continue;
+    if (!(await ensureJar(j, artifact, options.localRepo, fetch, emit)))
       return {
         status: "not_run",
+        cause: "environment",
         reason: `${basename(j)} is not in the local Maven repository; run scripts/prime-maven.sh`,
       };
   }
