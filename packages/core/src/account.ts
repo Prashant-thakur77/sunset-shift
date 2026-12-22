@@ -6,7 +6,7 @@
 import { EventSpan } from "./span.js";
 import type { CrewEvent, JsonObject } from "./types.js";
 
-/** `credit`: no money on the account; `credentials`: the key is refused; `unavailable`: overloaded. */
+/** `credit`: no money on the account; `credentials`: the key is refused; `unavailable`: overloaded or a plan at its limit. */
 export type AccountRefusalCause = "credit" | "credentials" | "unavailable";
 
 export const ACCOUNT_REFUSAL_CAUSES: readonly AccountRefusalCause[] = [
@@ -42,7 +42,7 @@ export function accountAdvice(cause: AccountRefusalCause): string {
     case "credentials":
       return "store a working key for the model provider";
     case "unavailable":
-      return "nothing: the provider is overloaded and the crew waits for it";
+      return "nothing: the provider is busy, or the plan is at its usage limit, and the crew waits for it";
   }
 }
 
@@ -54,7 +54,7 @@ export function accountWhat(cause: AccountRefusalCause): string {
     case "credentials":
       return "the model provider refuses the key";
     case "unavailable":
-      return "the model provider is overloaded";
+      return "the model provider is busy or the plan is at its usage limit";
   }
 }
 

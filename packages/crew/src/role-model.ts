@@ -8,6 +8,9 @@
  * A call the ledger refuses, that fails or that times out throws; the caller falls back (the template
  * line, `park`). Each such outcome has a `role_model_failed` event, and an unavailable model has one
  * `role_model_unavailable` event that names the reason and never a value.
+ *
+ * With `MODEL_PROVIDER=claude_code` the provider is `createTirionProvider` (the sign-in of the Claude Code
+ * program, no key); the ledger wraps it the same way.
  */
 import {
   type AgentSpec,
@@ -24,6 +27,11 @@ import {
   redact,
   ToolRegistry,
 } from "@sunset-shift/core";
+import {
+  createTirionProvider,
+  TIRION_MODEL_MAX_OUTPUT_TOKENS,
+  TIRION_PROVIDER_NAME,
+} from "./tirion-model.js";
 
 /** Price per million tokens of the models a role may use: $0.10 input and $0.50 output for `claude-haiku-5-5`. */
 export const ROLE_MODEL_PRICES: BudgetedModelOptions["priceTable"] = {
@@ -34,6 +42,13 @@ export const ROLE_MODEL_PRICES: BudgetedModelOptions["priceTable"] = {
 export const ROLE_MODEL_MAX_OUTPUT_TOKENS = 300;
 /** The Clerk's limit for one call; Triage has its own `modelTimeoutMs`. */
 export const CLERK_MODEL_TIMEOUT_MS = 30_000;
+/** Triage's limit with `claude_code`: a call through Tirion needs more than 30 s to be sure of its answer. */
+export const TIRION_TRIAGE_TIMEOUT_MS = 45_000;
+
+/** Whether the night's model calls go through Tirion (`MODEL_PROVIDER=claude_code`). */
+export function usesTirionModel(env: EnvSource): boolean {
+  return env.MODEL_PROVIDER?.trim() === TIRION_PROVIDER_NAME;
+}
 
 export type ModelRole = "clerk" | "triage";
 
@@ -91,17 +106,27 @@ export function createRoleModel(options: RoleModelOptions): RoleModel | undefine
     return undefined;
   };
   let provider = options.provider;
+  const viaTirion = usesTirionModel(env);
+  const maxOutputTokens = viaTirion ? TIRION_MODEL_MAX_OUTPUT_TOKENS : ROLE_MODEL_MAX_OUTPUT_TOKENS;
   if (provider === undefined) {
-    if (env.MODEL_PROVIDER?.trim() !== "anthropic") return unavailable("provider_not_anthropic");
-    const key = env.MODEL_API_KEY?.trim();
-    if (key === undefined || key === "") return unavailable("MODEL_API_KEY_missing");
-    provider = new AnthropicMessagesProvider({
-      id: roleModel,
-      model: roleModel,
-      authMode: "apiKey",
-      token: () => key,
-      maxTokens: ROLE_MODEL_MAX_OUTPUT_TOKENS,
-    });
+    if (viaTirion) {
+      provider = createTirionProvider({
+        model: roleModel,
+        env,
+        onEvent: (kind, data) => event(kind, data),
+      });
+    } else {
+      if (env.MODEL_PROVIDER?.trim() !== "anthropic") return unavailable("provider_not_anthropic");
+      const key = env.MODEL_API_KEY?.trim();
+      if (key === undefined || key === "") return unavailable("MODEL_API_KEY_missing");
+      provider = new AnthropicMessagesProvider({
+        id: roleModel,
+        model: roleModel,
+        authMode: "apiKey",
+        token: () => key,
+        maxTokens: ROLE_MODEL_MAX_OUTPUT_TOKENS,
+      });
+    }
   }
   if (ROLE_MODEL_PRICES[roleModel] === undefined) return unavailable("model_has_no_price");
 
@@ -135,7 +160,7 @@ export function createRoleModel(options: RoleModelOptions): RoleModel | undefine
         const run = runtime.run(
           roleModelAgent(role, budgeted.id),
           { input: prompt, signal: controller.signal },
-          { modelSettings: { maxOutputTokens: ROLE_MODEL_MAX_OUTPUT_TOKENS } },
+          { modelSettings: { maxOutputTokens } },
         );
         // The limit wins the race; a later rejection of the aborted run is already handled here.
         run.catch(() => undefined);

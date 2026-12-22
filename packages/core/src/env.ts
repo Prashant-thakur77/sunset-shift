@@ -48,6 +48,21 @@ export const REQUIRED_ENV: readonly EnvName[] = [
   "TARGET_ORG",
 ];
 
+/** The `MODEL_PROVIDER` whose model calls go through Tirion's sign-in, so no `MODEL_API_KEY` is needed. */
+export const KEYLESS_MODEL_PROVIDER = "claude_code";
+
+/** Whether `MODEL_PROVIDER` of `source` is {@link KEYLESS_MODEL_PROVIDER}. */
+export function isKeylessProvider(source: EnvSource): boolean {
+  return source.MODEL_PROVIDER?.trim() === KEYLESS_MODEL_PROVIDER;
+}
+
+/** {@link REQUIRED_ENV} for `source`: without `MODEL_API_KEY` when the provider is `claude_code`. */
+export function requiredEnv(source: EnvSource): readonly EnvName[] {
+  return isKeylessProvider(source)
+    ? REQUIRED_ENV.filter((name) => name !== "MODEL_API_KEY")
+    : REQUIRED_ENV;
+}
+
 export interface EnvProblem {
   variable: EnvName;
   reason: string;
@@ -91,7 +106,8 @@ export interface SmtpEnv {
 
 export interface CrewEnv {
   modelProvider: string;
-  modelApiKey: string;
+  /** Absent when `MODEL_PROVIDER` is `claude_code`, also when the variable is set. */
+  modelApiKey?: string;
   sonarToken: string;
   sonarOrg: string;
   githubToken: string;
@@ -332,9 +348,12 @@ function readSmtp(r: Reader): SmtpEnv | undefined {
 /** Read and validate the crew's environment. Throws `EnvError` listing every problem. */
 export function readEnv(source: EnvSource = process.env): CrewEnv {
   const r = new Reader(source);
+  const modelProvider = r.required("MODEL_PROVIDER");
   const env: CrewEnv = {
-    modelProvider: r.required("MODEL_PROVIDER"),
-    modelApiKey: r.required("MODEL_API_KEY"),
+    modelProvider,
+    ...(modelProvider === KEYLESS_MODEL_PROVIDER
+      ? {}
+      : { modelApiKey: r.required("MODEL_API_KEY") }),
     sonarToken: r.required("SONAR_TOKEN"),
     sonarOrg: r.required("SONAR_ORG"),
     githubToken: r.required("GITHUB_TOKEN"),
