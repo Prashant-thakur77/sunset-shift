@@ -252,6 +252,18 @@ describe("plain lines", () => {
     expect(text(ev("failed_run_judged", {}, m))[0]).toMatch(/^Tirion's run failed /);
   });
 
+  it("says that the crew approves a failed session's patch that passed every check", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    const data = { sessionRecordId: "s1", checks: ["maven-test", "lint"] };
+    expect(text(ev("release_gate.failed_session_accepted", data, g))).toEqual([
+      "Tirion's session ended as failed, but the patch passed all 2 checks, so the crew approves it",
+    ]);
+    expect(text(ev("failed_session_accepted", { checks: ["maven-test"] }, g))).toEqual([
+      "Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it",
+    ]);
+  });
+
   it("names the package check and a failed scan job in plain words", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const g = { agent: "gatekeeper" } as const;

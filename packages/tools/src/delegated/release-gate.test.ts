@@ -1,8 +1,15 @@
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openBudget, readEvents, systemProgram } from "@sunset-shift/core";
+import {
+  type CommandRunner,
+  type JsonObject,
+  openBudget,
+  readEvents,
+  runCommand,
+  systemProgram,
+} from "@sunset-shift/core";
 import { CHILD_PROCESS_TEST_TIMEOUT_MS, scratchDir } from "@sunset-shift/core/test-support";
 import { beforeAll, describe, expect, it } from "vitest";
 import { runGit, runTirion } from "../tirion/worker.js";
@@ -27,7 +34,7 @@ const EPOCH = "2026-10-01";
 
 beforeAll(() => chmodSync(FAKE, 0o755));
 
-async function patchedWorktree(): Promise<{
+async function patchedWorktree(scenario = "patched"): Promise<{
   ctx: DelegatedContext;
   worktree: string;
   baseRef: string;
@@ -35,7 +42,8 @@ async function patchedWorktree(): Promise<{
 }> {
   const dir = scratchDir("gate");
   const worktree = join(dir, "worktrees", "repo");
-  await mkdir(worktree, { recursive: true });
+  // `src/main/java` for the `migrate-same-fail` scenario, which writes `Foo.java` there.
+  await mkdir(join(worktree, "src", "main", "java"), { recursive: true });
   writeFileSync(join(worktree, "a.txt"), "hello\n");
   await runGit(worktree, ["init", "-q"]);
   await runGit(worktree, ["add", "a.txt"]);
@@ -66,13 +74,13 @@ async function patchedWorktree(): Promise<{
         module: "m",
         attempt: 1,
         key: "r:m:1",
-        prompt: "patched",
+        prompt: scenario,
         worktree,
         timeoutS: 60,
         maxUsd: 1,
       },
     );
-    expect(outcome.kind).toBe("patched");
+    if (scenario === "patched") expect(outcome.kind).toBe("patched");
     expect(outcome.subagentSessionId).toBeDefined();
     return {
       ctx: { epoch: EPOCH, runDir },
@@ -91,6 +99,59 @@ const grep = (worktree: string, id: string, word: string): GateCheck => ({
   cwd: worktree,
   timeoutMs: 10_000,
 });
+
+/** `a.txt` still says hello and `Foo.java` is the one `migrate-same-fail` writes. */
+const fooCheck = (worktree: string): GateCheck => ({
+  id: "foo",
+  command: [systemProgram("grep"), "-q", "same", join("src", "main", "java", "Foo.java")],
+  cwd: worktree,
+  timeoutMs: 10_000,
+});
+
+const valueAfter = (args: readonly string[], flag: string): string | undefined => {
+  const at = args.indexOf(flag);
+  return at < 0 ? undefined : args[at + 1];
+};
+
+/** The `delegated-work <sub>` of an omega call, wherever the CLI's own arguments end. */
+const subcommand = (args: readonly string[]): string | undefined =>
+  valueAfter(args, "delegated-work");
+
+/**
+ * The real omega CLI, with every call's arguments kept. With `sessionStatus`, the status the
+ * `from-subagent` answer reports is replaced, as a session recorded with that status reads.
+ */
+function omegaSpy(sessionStatus?: string): { run: CommandRunner; review: () => readonly string[] } {
+  const calls: (readonly string[])[] = [];
+  const run: CommandRunner = async (file, args, options) => {
+    calls.push(args);
+    const result = await runCommand(file, args, options);
+    if (sessionStatus === undefined || subcommand(args) !== "from-subagent") return result;
+    const json = JSON.parse(result.stdout) as { record: { artifact: JsonObject } };
+    json.record.artifact.status = sessionStatus;
+    return { ...result, stdout: JSON.stringify(json) };
+  };
+  const review = (): readonly string[] => {
+    const found = calls.filter((args) => subcommand(args) === "review");
+    expect(found).toHaveLength(1);
+    return found[0] ?? [];
+  };
+  return { run, review };
+}
+
+/** The status the session record of the store holds. */
+async function sessionStatus(ctx: DelegatedContext, id: string): Promise<unknown> {
+  const { json } = await omegaJson(ctx, [
+    "delegated-work",
+    "get",
+    id,
+    "--store",
+    omegaStores(ctx).delegatedWork,
+    "--json",
+  ]);
+  const record = json.record as { artifact?: { status?: unknown } } | undefined;
+  return record?.artifact?.status;
+}
 
 describe("validateGateInput", () => {
   const ok: ReleaseGateInput = {
@@ -111,6 +172,11 @@ describe("validateGateInput", () => {
       "unknown check keys: status",
     );
     expect(() => validateGateInput({ ...ok, lesson: " " })).toThrow("lesson");
+    expect(() => validateGateInput({ ...ok, acceptFailedSession: true })).not.toThrow();
+    expect(() => validateGateInput({ ...ok, acceptFailedSession: false })).not.toThrow();
+    expect(() => validateGateInput({ ...ok, acceptFailedSession: "yes" } as never)).toThrow(
+      "acceptFailedSession must be a boolean",
+    );
     const check = ok.checks[0] as GateCheck;
     expect(() => validateGateInput({ ...ok, checks: [check, check] })).toThrow("twice");
     expect(() => validateGateInput({ ...ok, checks: [{ ...check, id: "" }] })).toThrow("check id");
@@ -186,6 +252,104 @@ describe("releaseGate with the real omega CLI", {
     });
     expect(timed.consolidated).toBe(false);
     expect(timed.checks[0]).toMatchObject({ status: "failed", timedOut: true });
+  });
+
+  it("approves a failed session's patch that passed every check when asked", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree("migrate-same-fail");
+    const spy = omegaSpy();
+    const result = await releaseGate(
+      { ...ctx, run: spy.run },
+      {
+        worktree,
+        baseRef,
+        sessionId,
+        checks: [grep(worktree, "hello", "hello"), fooCheck(worktree)],
+        lesson: "lesson:x",
+        acceptFailedSession: true,
+      },
+    );
+    expect(result.stage).toBe("consolidated");
+    expect(result.consolidated).toBe(true);
+    expect(result.statuses.review).toBe("approved");
+    const review = spy.review();
+    expect(valueAfter(review, "--status")).toBe("approved");
+    expect(review).toContain(
+      "info: the worker session ended as failed; approved by the crew because all 2 checks passed",
+    );
+    expect(await sessionStatus(ctx, result.records.session)).toBe("failed");
+    const accepted = readEvents(ctx.runDir).find(
+      (e) => e.kind === "release_gate.failed_session_accepted",
+    );
+    expect(accepted?.data).toEqual({
+      sessionRecordId: result.records.session,
+      checks: ["hello", "foo"],
+    });
+  });
+
+  it("keeps a failed session's patch with a failed check from consolidating", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree("migrate-same-fail");
+    const spy = omegaSpy();
+    const result = await releaseGate(
+      { ...ctx, run: spy.run },
+      {
+        worktree,
+        baseRef,
+        sessionId,
+        checks: [fooCheck(worktree), grep(worktree, "missing", "nowhere-in-file")],
+        lesson: "lesson:x",
+        acceptFailedSession: true,
+      },
+    );
+    expect(result.consolidated).toBe(false);
+    expect(result.statuses.review).toBe("changes_requested");
+    expect(spy.review()).not.toContain("--status");
+    expect(readEvents(ctx.runDir).map((e) => e.kind)).not.toContain(
+      "release_gate.failed_session_accepted",
+    );
+  });
+
+  it("keeps a failed session's patch from consolidating without the option", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree("migrate-same-fail");
+    const spy = omegaSpy();
+    const result = await releaseGate(
+      { ...ctx, run: spy.run },
+      { worktree, baseRef, sessionId, checks: [fooCheck(worktree)], lesson: "lesson:x" },
+    );
+    expect(result.consolidated).toBe(false);
+    expect(result.statuses.review).toBe("changes_requested");
+    expect(spy.review()).not.toContain("--status");
+  });
+
+  it("does not approve a session recorded as timed_out", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree("migrate-same-fail");
+    // The session store holds `failed`; the gate is shown `timed_out`, as a timed-out session reads.
+    const spy = omegaSpy("timed_out");
+    const result = await releaseGate(
+      { ...ctx, run: spy.run },
+      {
+        worktree,
+        baseRef,
+        sessionId,
+        checks: [fooCheck(worktree)],
+        lesson: "lesson:x",
+        acceptFailedSession: true,
+      },
+    );
+    expect(result.consolidated).toBe(false);
+    expect(spy.review()).not.toContain("--status");
+    const recorded = readEvents(ctx.runDir).filter(
+      (e) => e.kind === "release_gate.session_recorded",
+    );
+    expect(recorded.at(-1)?.data).toMatchObject({ status: "timed_out" });
+  });
+
+  it("is not asked to accept a failed session by the admission trial", () => {
+    const source = readFileSync(
+      fileURLToPath(new URL("./admit-trial.ts", import.meta.url)),
+      "utf8",
+    );
+    expect(source).toContain("releaseGate(ctx, {");
+    expect(source).not.toContain("acceptFailedSession:");
   });
 
   it("fails when a check changes the patch", async () => {

@@ -128,6 +128,9 @@ export function workerReleaseGate(
           sessionId,
           checks: releaseChecks(options),
           lesson: `lesson:${moduleSlug(options.module)}-migration`,
+          // A patch is judged by the crew's own checks: a session that ended `failed` is approved
+          // when every check passed (task 102). Only this gate sets it, not the admission trial.
+          acceptFailedSession: true,
         },
       );
       options.emit("release_gate_finished", {
