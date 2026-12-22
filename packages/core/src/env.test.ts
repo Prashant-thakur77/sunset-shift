@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, readEnv } from "./env.js";
+import { EnvError, REQUIRED_ENV, readEnv, requiredEnv } from "./env.js";
 
 const base = {
   MODEL_PROVIDER: "anthropic",
@@ -98,6 +98,32 @@ describe("readEnv", () => {
     const error = envError({ ...rest, GITHUB_TOKEN: "   " });
     expect(error.variables).toEqual(["MODEL_API_KEY", "GITHUB_TOKEN"]);
     expect(error.message).toContain("MODEL_API_KEY: is not set");
+  });
+
+  it("needs no MODEL_API_KEY with the claude_code provider, set or not", () => {
+    const { MODEL_API_KEY: _omitted, ...rest } = base;
+    const expected = {
+      modelProvider: "claude_code",
+      sonarToken: "sonar-token-value",
+      sonarOrg: "example-org",
+      githubToken: "github-token-value",
+      targetOrg: "example-org",
+    };
+    expect(readEnv({ ...rest, MODEL_PROVIDER: "claude_code" })).toEqual(expected);
+    const withKey = readEnv({ ...base, MODEL_PROVIDER: " claude_code " });
+    expect(withKey).toEqual(expected);
+    expect("modelApiKey" in withKey).toBe(false);
+  });
+
+  it("still names the other missing variables with the claude_code provider", () => {
+    const error = envError({ MODEL_PROVIDER: "claude_code" });
+    expect(error.variables).toEqual(["SONAR_TOKEN", "SONAR_ORG", "GITHUB_TOKEN", "TARGET_ORG"]);
+  });
+
+  it("lists the required variables by provider", () => {
+    expect(requiredEnv({ MODEL_PROVIDER: "anthropic" })).toContain("MODEL_API_KEY");
+    expect(requiredEnv({ MODEL_PROVIDER: "claude_code" })).not.toContain("MODEL_API_KEY");
+    expect(requiredEnv({})).toEqual(REQUIRED_ENV);
   });
 
   it("names invalid variables without printing their values", () => {
