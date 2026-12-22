@@ -1038,6 +1038,8 @@ Found in a rehearsal on 22 December. `Just-Evaluator` passed every check and was
 
 When the rehearsal went on with this change, it updated `Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1` in place.
 
+SonarQube gate passed at 99.0% coverage on new code.
+
 Tirion: 2 runs, $0.92 (Opus).
 
 ## [#99](https://github.com/Prashant-thakur77/sunset-shift/pull/99) Go on the same night once a test pull request is merged
@@ -1054,6 +1056,24 @@ SonarQube gate passed at 91.1% coverage on new code. Gitar had no finding.
 
 Tirion: 2 runs, $5.10 (Opus).
 
+## Rehearsal, 22 December 2026 (daytime)
+
+Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
+
+Most of what stopped modules was the crew's own fault. Each fault was fixed before the next night:
+
+| Seen in the rehearsal | Cause | Fixed in |
+| --- | --- | --- |
+| "HTTP 422" for a module that had passed every check | A second pull request from a branch that already had one | #98 |
+| Attempts used up on a build that Tirion's sandbox refused | The session ended on the refused command and the crew gave it nothing back | #100 |
+| "Behaviour changed" for a module whose behaviour was the same | The check's own sandbox kept the class loader from a jar that a manifest named | the pull request after #100 |
+| A 20-minute wait for a scan that had failed in its third minute | The gate asked SonarQube only and never looked at the job | the packaging pull request |
+| All tests pass, and the module can no longer be packaged | No check built the archive | the packaging pull request |
+| With two modules at once, the second could not start Tirion | Each run opened an Omega supervisor under one id | the merge pull request |
+| An approved merge could not run | `gh` was looked for in system folders only, and here it is in the user's own | the merge pull request |
+
+One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. A person set JDK 17 in the workflows of seven fleet repositories on their `sunset-base` branch, as part of setting a repository up.
+
 ## Who approves
 
 The crew asks a person before the first merge into a repository, and before it relies on tests it wrote itself. On 22 December the owner handed the reading of those requests in the `sunset-shift-fleet` repositories to the coding assistant named in the README. Each diff is read before the decision, and nothing with a failed scan or a blocking review is merged by hand.
@@ -1062,4 +1082,5 @@ The crew asks a person before the first merge into a repository, and before it r
 | --- | --- | --- |
 | [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1), migration | Approved | Gate, Gitar, frozen tests and behaviour checks all passed on the same commit |
 | [fleetman-webapp#1](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/1), 681 lines of new tests | Merged | Tests only; they pin the locale and the time zone, record present quirks as they are, and the scan and Gitar passed |
+| [spring-boot-helloWorld#1](https://github.com/sunset-shift-fleet/spring-boot-helloWorld/pull/1), migration | Merged by the owner | Spring Boot 2.1.3 to 2.7.18 and Java 17, the Docker image to match, the JUnit 4 engine kept; the scan, Gitar and every check passed. The owner pressed Merge on GitHub 23 seconds after the crew asked, before the assistant had read it |
 | [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |
