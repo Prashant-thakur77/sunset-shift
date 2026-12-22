@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ChallengeOptions } from "@sunset-shift/challenger";
+import type { ChallengeOptions, MavenOptions, MavenRunner } from "@sunset-shift/challenger";
 import { compareCodeUnits, sunsetPath, type Verdict } from "@sunset-shift/core";
 import { createGitRunner, type ReleaseGateInput } from "@sunset-shift/tools";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -276,6 +276,52 @@ describe("the base-commit snapshot", () => {
       JSON.stringify({ baseCommit: "other", baseline: { status: "passed" } }),
     );
     expect((await packageBaseline(options)).status).toBe("failed");
+    expect(seen).toHaveLength(2);
+  });
+
+  it("packages the base commit online, keeps a still missing artifact and not a lost network", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    const r = recorder();
+    const seen: MavenOptions[] = [];
+    let outputTail = "";
+    const runner: MavenRunner = async (o) => {
+      seen.push(o);
+      return {
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail,
+      };
+    };
+    const options = {
+      runDir,
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      runner,
+    };
+    outputTail = "[ERROR] Plugin x:y:9 could not be resolved: Unknown host repo.maven.apache.org";
+    const offline = await packageBaseline({ ...options, module: "net" });
+    expect(offline).toMatchObject({ status: "not_run", cause: "environment" });
+    expect(seen[0]).toMatchObject({ args: ["package", "-DskipTests"], offline: false });
+    expect(r.events.map((e) => e.kind)).toContain("package_before_not_kept");
+
+    outputTail = "[ERROR] Could not find artifact x:y:jar:9 in central";
+    const missing = await packageBaseline({ ...options, module: "gone" });
+    expect(missing).toMatchObject({ status: "not_run" });
+    expect(missing).not.toHaveProperty("cause");
+    expect(seen[1]?.offline).toBe(false);
+    expect(JSON.parse(readFileSync(packageBeforeFile(runDir, "gone"), "utf8"))).toEqual({
+      baseCommit: commit,
+      baseline: missing,
+    });
+    expect(await packageBaseline({ ...options, module: "gone" })).toEqual(missing);
     expect(seen).toHaveLength(2);
   });
 

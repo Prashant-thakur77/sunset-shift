@@ -795,6 +795,22 @@ describe("codemod", () => {
     expect(kinds(third.events)).not.toContain("module_retry");
   });
 
+  it("goes on after one retry when packaging alone was not checked for the machine", async () => {
+    const packaging: Verdict = {
+      ok: true,
+      checks: [
+        { name: "pit", status: "passed", detail: "ok" },
+        { name: "package", status: "not_run", detail: "Unknown host", cause: "environment" },
+      ],
+    };
+    const first = await run({}, packaging);
+    expect(first.result).toMatchObject({ state: "retry", environmentRetries: 1 });
+    const second = await run({}, packaging, undefined, 1);
+    expect(second.result).toMatchObject({ state: "codemod-only", environmentRetries: 1 });
+    expect(kinds(second.events)).toContain("package_not_checked");
+    expect(kinds(second.events)).not.toContain("module_retry");
+  });
+
   it("still hands to the migrator when a refusal comes with a machine failure", async () => {
     const { result } = await run(
       {},

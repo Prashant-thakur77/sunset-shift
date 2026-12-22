@@ -3,7 +3,7 @@
  * on the new JDK). It counts only when the old code packaged on the old JDK, measured once per
  * module and base commit by the caller and passed in as a {@link PackageBaseline}.
  */
-import { type Check, type Refusal, redact } from "@sunset-shift/core";
+import { type Check, type Refusal, redact, type Verdict } from "@sunset-shift/core";
 import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
 import { buildErrorText, runMaven } from "./maven.js";
 import { readReactor } from "./reactor.js";
@@ -33,6 +33,8 @@ export interface PackageContext {
   timeoutMs?: number;
   /** The old build of the same module, when it was measured. */
   before?: PackageBaseline;
+  /** Whether the build could download what it needed; default offline. */
+  online?: boolean;
 }
 
 /** What one packaging build of a module showed. */
@@ -54,6 +56,11 @@ export interface PackageOptions {
   env?: Readonly<Record<string, string | undefined>>;
   /** The old build of the same module, which decides what a time-out means. */
   before?: PackageBaseline;
+  /**
+   * Run Maven online, so it downloads what the phase needs into the local repository; still in
+   * the file sandbox of `runMaven`. Default `false`: offline (`-o`).
+   */
+  online?: boolean;
 }
 
 /** A duration in words: seconds below a minute, else minutes with one decimal. */
@@ -98,6 +105,36 @@ function timedOutOutcome(result: MavenResult, context: PackageContext): PackageO
  */
 const OFFLINE_MISSING = ["in offline mode", "has not been downloaded from it before"] as const;
 
+/** The reason of an offline build that lacked an artifact; an online build may still find it. */
+export const OFFLINE_MISSING_REASON =
+  "an artifact the build needs is missing from the offline local repository";
+
+/**
+ * Texts an online Maven prints when it cannot reach a repository: the machine has no network, an
+ * environment failure, not a finding about the module.
+ */
+export const NETWORK_TEXTS = [
+  "Could not transfer artifact",
+  "Unknown host",
+  "Connection refused",
+  "Network is unreachable",
+] as const;
+
+/** Texts an online Maven prints when a repository it reached does not hold an artifact. */
+const ONLINE_MISSING = [
+  "Could not find artifact",
+  "could not be resolved",
+  "was not found in",
+] as const;
+
+/** The reason of an online build whose artifact no repository holds. */
+export const ONLINE_MISSING_REASON = "an artifact the build needs could not be found online either";
+
+/** Whether `outcome` is the offline build's missing artifact, which an online build may find. */
+export function missingOffline(outcome: PackageOutcome): boolean {
+  return outcome.status === "not_run" && outcome.reason === OFFLINE_MISSING_REASON;
+}
+
 /** The first `[ERROR]` lines of Maven's console tail, each cut and redacted. */
 export function errorLines(
   tail: string,
@@ -129,13 +166,29 @@ export function packageOutcome(
   if (result.exitCode === 0 && !result.timedOut)
     return { status: "passed", durationMs: result.durationMs };
   if (result.timedOut) return timedOutOutcome(result, context);
-  if (OFFLINE_MISSING.some((text) => result.outputTail.includes(text)))
+  const lines = errorLines(result.outputTail, env);
+  if (context.online !== true && OFFLINE_MISSING.some((text) => result.outputTail.includes(text)))
+    return { status: "not_run", reason: OFFLINE_MISSING_REASON, cause: "environment" };
+  const network = NETWORK_TEXTS.find((text) => result.outputTail.includes(text));
+  if (network !== undefined)
     return {
       status: "not_run",
-      reason: "an artifact the build needs is missing from the offline local repository",
+      reason: `the build could not reach a Maven repository: ${network}`,
       cause: "environment",
     };
-  const lines = errorLines(result.outputTail, env);
+  // Reached and not found: the build itself names what no repository holds, not the machine. When
+  // the old build packaged, the patch asked for it (a plugin or library raised to a version that
+  // does not exist): a packaging failure, with the `[ERROR]` lines naming it. Without a passed old
+  // build (the base build itself) nothing is known about the patch.
+  if (
+    context.online === true &&
+    context.before?.status !== "passed" &&
+    ONLINE_MISSING.some((text) => result.outputTail.includes(text))
+  )
+    return {
+      status: "not_run",
+      reason: `${ONLINE_MISSING_REASON}${lines.length > 0 ? `: ${lines.join("\n")}` : ""}`,
+    };
   return {
     status: "failed",
     evidence:
@@ -145,7 +198,7 @@ export function packageOutcome(
   };
 }
 
-/** Runs `mvn package -DskipTests` offline in `dir`; never throws. */
+/** Runs `mvn package -DskipTests` in `dir`, offline unless `online`; never throws. */
 export async function runPackage(dir: string, options: PackageOptions): Promise<PackageOutcome> {
   const maven: MavenOptions = {
     cwd: dir,
@@ -154,13 +207,14 @@ export async function runPackage(dir: string, options: PackageOptions): Promise<
     // A packaging build compiles and builds the archive only; the Challenger's own 30 minutes for
     // a Maven run leave room for a first run with a large module.
     timeoutMs: options.timeoutMs ?? PACKAGE_TIMEOUT_MS,
-    offline: true,
+    offline: options.online !== true,
     ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
   };
   try {
     return packageOutcome(await (options.runner ?? runMaven)(maven), options.env, {
       timeoutMs: maven.timeoutMs,
       ...(options.before === undefined ? {} : { before: options.before }),
+      ...(options.online === true ? { online: true } : {}),
     });
   } catch (error) {
     const reason = redact(
@@ -186,6 +240,21 @@ export async function onlyPomPackaging(dir: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * The packaging check of `verdict` when it is the verdict's only fault, a `not_run` the machine
+ * caused while every other check passed; otherwise `undefined`. After one environment retry such a
+ * module goes on with packaging reported as not checked, so packaging alone cannot park it.
+ */
+export function packagingOnlyMachineFault(
+  verdict: Pick<Verdict, "ok" | "checks">,
+): Check | undefined {
+  if (!verdict.ok) return undefined;
+  const pack = verdict.checks.find((c) => c.name === PACKAGE_CHECK);
+  if (pack?.status !== "not_run" || pack.cause !== "environment") return undefined;
+  const othersPassed = verdict.checks.every((c) => c === pack || c.status === "passed");
+  return othersPassed ? pack : undefined;
 }
 
 /** The check and its refusals from the old and the new outcome. Pure. */

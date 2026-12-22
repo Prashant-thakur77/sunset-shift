@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { readBuildSettings } from "./build-settings.js";
 import { scanClassVersions } from "./class-version.js";
 import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
-import { runMaven } from "./maven.js";
+import { type MavenRunner, runMaven } from "./maven.js";
 import { recordingSink } from "./recording-sink.js";
 import { buildSandbox } from "./sandbox.js";
 import { readSurefireReports } from "./surefire.js";
@@ -201,6 +201,20 @@ describe("manifest", () => {
     await expect(
       captureManifest(dir, { ...opts, runner: fakeRunner(52, results, 1) }),
     ).rejects.toThrow("no failing test");
+    const withTail =
+      (outputTail: string): MavenRunner =>
+      async (options) => ({ ...(await fakeRunner(52, results, 1)(options)), outputTail });
+    await expect(
+      captureManifest(dir, {
+        ...opts,
+        runner: withTail("[INFO] x\n[ERROR] Failed to execute goal enforcer\n[ERROR]\n"),
+      }),
+    ).rejects.toThrow(
+      "Maven exited 1 on the old JDK with no failing test: [ERROR] Failed to execute goal enforcer",
+    );
+    await expect(
+      captureManifest(dir, { ...opts, runner: withTail("[INFO] BUILD FAILURE") }),
+    ).rejects.toThrow("with no failing test; end of Maven output:\n[INFO] BUILD FAILURE");
     const failing = { ...results, "C#x": { executed: 1, passed: 0, failed: 1, skipped: 0 } };
     expect(
       (await captureManifest(dir, { ...opts, runner: fakeRunner(52, failing, 1) })).failingBefore,
