@@ -760,7 +760,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     };
 
     // The Omega side: one tool that runs a module, one local model that calls it.
-    const tools = new ToolRegistry();
+    // A tool that throws fails its run ("raise"), so the controller sees a run that ended without an
+    // outcome and retries it; with Omega's default ("return") the model would get the error and the
+    // run would succeed without one.
+    const tools = new ToolRegistry({ toolErrors: "raise" });
     tools.register(
       tool({
         name: TOOL_NAME,
@@ -987,6 +990,30 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     const approvalLookMs = deps.approvalLookMs ?? APPROVAL_LOOK_MS;
     const windowOpen = (): boolean => now().getTime() < windowEnd.getTime();
     /**
+     * Ends a module whose run, going on with a decision (`what`), ended without an outcome after every
+     * attempt, as any such run does. The outcome keeps what it waits for (verdict, patch hash,
+     * `awaiting`, test pull request), so the next night goes on from the decision already seen. A
+     * restart finds the same outcome stored and records it again without a second event.
+     */
+    const endExhausted = (
+      m: PlannedModule,
+      stored: ModuleOutcome,
+      run: DurableRunRecord,
+      what: string,
+    ): "ended" => {
+      const failure: ModuleOutcome = {
+        ...stored,
+        reason: `error: the run for ${what} ${run.status} without an outcome after ${retriesOf(run)} attempts${run.error === undefined ? "" : ` (${firstLine(run.error)})`}`,
+        carryOver: true,
+      };
+      if (stored.reason !== failure.reason) {
+        log("module_parked", { reason: failure.reason }, m.repo, m.module);
+        writeOutcome(dir, keyOf(m), failure);
+      }
+      record(m, failure);
+      return "ended";
+    };
+    /**
      * One round of a module whose stored outcome waits for a person: `running` when a run goes on with
      * the decision, `ended` when that run ended without an outcome after every attempt, `waiting`
      * otherwise. The approval is looked at once every `approvalLookMs`.
@@ -1009,21 +1036,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         // for another approval (a moved head): the next night looks at it, as before.
         if (run.status === "succeeded") return "waiting";
         if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
-          // It ended without an outcome after every attempt: the module ends this night as any such
-          // run does. The outcome keeps what waits for the person (verdict, patch hash, `awaiting`),
-          // so the next night goes on from the decision already given. A restart finds the same
-          // outcome stored and records it again without a second event.
-          const failure: ModuleOutcome = {
-            ...stored,
-            reason: `error: the run for the ${decision} decision ${run.status} without an outcome after ${retriesOf(run)} attempts${run.error === undefined ? "" : ` (${firstLine(run.error)})`}`,
-            carryOver: true,
-          };
-          if (stored.reason !== failure.reason) {
-            log("module_parked", { reason: failure.reason }, m.repo, m.module);
-            writeOutcome(dir, key, failure);
-          }
-          record(m, failure);
-          return "ended";
+          return endExhausted(m, stored, run, `the ${decision} decision`);
         }
         if (!slotFree) return "waiting";
         // It ended without one (a crash): a crash retry, as for any run.
@@ -1071,7 +1084,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     let testLooks = 0;
     /**
      * One round of a module whose stored outcome waits for the merge of its test pull request (task
-     * 074): `running` when a run goes on with a merged or closed pull request, `waiting` otherwise. The
+     * 074): `running` when a run goes on with a merged or closed pull request, `ended` when that run
+     * ended without an outcome after every attempt, `waiting` otherwise. The
      * pull request is a remote read: once every `testLookMs` per module, at most
      * `MAX_TEST_PR_LOOKS_PER_ROUND` in a round.
      */
@@ -1080,7 +1094,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       stored: ModuleOutcome,
       run: DurableRunRecord | undefined,
       slotFree: boolean,
-    ): Promise<"running" | "waiting"> => {
+    ): Promise<"running" | "waiting" | "ended"> => {
       const key = keyOf(m);
       const look = deps.testPullRequestState;
       if (look === undefined) return "waiting";
@@ -1093,9 +1107,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         run.metadata?.testPullRequest === pullRequest
       ) {
         // A run already went on with this pull request and state: the decision is used once.
-        if (run.status === "succeeded" || retriesOf(run) >= MAX_RUN_ATTEMPTS || !slotFree) {
-          return "waiting";
+        if (run.status === "succeeded") return "waiting";
+        if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
+          return endExhausted(m, stored, run, `test pull request ${pullRequest} (${decision})`);
         }
+        if (!slotFree) return "waiting";
         log(
           "controller.resubmitted",
           {

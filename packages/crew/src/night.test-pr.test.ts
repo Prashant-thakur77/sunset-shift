@@ -2,6 +2,7 @@ import type { BudgetStatus, CrewEvent } from "@sunset-shift/core";
 import { resetToolJournalDefaultsForTests, scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CharacterizeResult } from "./agents/characterizer.js";
+import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
 import {
   approvalNight,
@@ -152,6 +153,61 @@ describe("a test pull request merged during the night", () => {
       expect(night.characterized).toEqual(["core", "core"]);
       expect(kinds(events, "controller.test_pull_request_seen")[0]?.data).toMatchObject({
         decision: "closed",
+      });
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
+
+  it("ends the module visibly once its run crashes until no attempt is left", async () => {
+    const home = scratchDir("night test pr run crashes");
+    const events: CrewEvent[] = [];
+    const c = clock(10_000);
+    let state: PrState = "open";
+    try {
+      const base = nightFixture({ home, repos: ["o/merged"], events, now: c.now });
+      const night = prNight(
+        base,
+        () => state,
+        async () => {
+          state = "merged";
+          return state;
+        },
+        {
+          // Once the pull request is merged, every run that goes on with it crashes: its module input
+          // fails, and the event the controller writes for that failure throws, outside the module's
+          // error handling.
+          moduleInput: (m) => {
+            if (state === "merged") throw new Error("the worktree is gone");
+            return base.deps.moduleInput(m);
+          },
+          onEvent: (e) => {
+            events.push(e);
+            if (e.kind === "module_parked" && String(e.data?.reason).includes("worktree is gone")) {
+              throw new Error("the event sink is gone");
+            }
+          },
+        },
+      );
+      const result = finished(await runNight(night.options, night.deps));
+      expect(result.reason).toBe("no_work");
+      const ended = kinds(events, "module_parked").filter(
+        (e) => e.agent === "controller" && String(e.data?.reason).startsWith("error: the run for"),
+      );
+      expect(ended).toHaveLength(1);
+      expect(ended[0]?.data?.reason).toMatch(
+        /^error: the run for test pull request 7 \(merged\) failed without an outcome after 3 attempts/,
+      );
+      expect(kinds(events, "controller.resubmitted")).toHaveLength(2);
+      expect(kinds(events, "controller.test_pull_request_seen")).toHaveLength(1);
+      expect(result.counts).toMatchObject({ merged: 0, parked: 1 });
+      // The next night goes on from the merged pull request.
+      expect(loadCarryOver(EPOCH, night.options.env)[0]).toMatchObject({
+        state: "parked",
+        awaiting: "merge",
+        testPullRequest: "7",
+        carryOver: true,
+        reason: ended[0]?.data?.reason,
       });
     } finally {
       c.stop();
