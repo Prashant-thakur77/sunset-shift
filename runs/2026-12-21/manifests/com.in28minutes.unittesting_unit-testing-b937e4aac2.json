@@ -1,0 +1,1138 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito",
+    "module": "com.in28minutes.unittesting:unit-testing",
+    "baseCommit": "1f21226f9954ecbdad8255cf456a15713be7a3a3"
+  },
+  "hash": "d58c898c68cbf9cf6780ab0a7acfb7902d41d6e4a86b0aa06612f725fcb55ff6",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.in28minutes.unittesting.unittesting.UnitTestingApplication",
+          "com.in28minutes.unittesting.unittesting.business.ItemBusinessService",
+          "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl",
+          "com.in28minutes.unittesting.unittesting.controller.HelloWorldController",
+          "com.in28minutes.unittesting.unittesting.controller.ItemController",
+          "com.in28minutes.unittesting.unittesting.data.ItemRepository",
+          "com.in28minutes.unittesting.unittesting.data.SomeDataService",
+          "com.in28minutes.unittesting.unittesting.model.Item"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.in28minutes.unittesting.unittesting.model.Item": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.in28minutes.unittesting.unittesting.business.ItemBusinessService": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.in28minutes.unittesting.unittesting.controller.ItemController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.in28minutes.unittesting.unittesting.controller.HelloWorldController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.4.0/spring-boot-starter-web-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.4.0/spring-boot-starter-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.4.0/spring-boot-starter-logging-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.3/log4j-to-slf4j-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.27/snakeyaml-1.27.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.4.0/spring-boot-starter-json-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.11.3/jackson-databind-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.11.3/jackson-annotations-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.11.3/jackson-core-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.11.3/jackson-datatype-jdk8-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.11.3/jackson-datatype-jsr310-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.11.3/jackson-module-parameter-names-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.4.0/spring-boot-starter-tomcat-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.39/tomcat-embed-core-9.0.39.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.39/tomcat-embed-websocket-9.0.39.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.3.1/spring-web-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.3.1/spring-beans-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.3.1/spring-webmvc-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.3.1/spring-aop-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.3.1/spring-context-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.3.1/spring-expression-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-data-jpa/2.4.0/spring-boot-starter-data-jpa-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-aop/2.4.0/spring-boot-starter-aop-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.6/aspectjweaver-1.9.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jdbc/2.4.0/spring-boot-starter-jdbc-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/3.4.5/HikariCP-3.4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.3.1/spring-jdbc-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/transaction/jakarta.transaction-api/1.3.3/jakarta.transaction-api-1.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/persistence/jakarta.persistence-api/2.2.3/jakarta.persistence-api-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/hibernate-core/5.4.23.Final/hibernate-core-5.4.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.24.0-GA/javassist-3.24.0-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.18/byte-buddy-1.10.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/antlr/antlr/2.7.7/antlr-2.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/jandex/2.1.3.Final/jandex-2.1.3.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/dom4j/dom4j/2.1.3/dom4j-2.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/common/hibernate-commons-annotations/5.1.2.Final/hibernate-commons-annotations-5.1.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/jaxb-runtime/2.3.3/jaxb-runtime-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/txw2/2.3.3/txw2-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/istack/istack-commons-runtime/3.0.11/istack-commons-runtime-3.0.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-jpa/2.4.1/spring-data-jpa-2.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.4.1/spring-data-commons-2.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-orm/5.3.1/spring-orm-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.3.1/spring-tx-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.3.1/spring-aspects-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.200/h2-1.4.200.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-devtools/2.4.0/spring-boot-devtools-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.4.0/spring-boot-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.4.0/spring-boot-autoconfigure-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.4.0/spring-boot-starter-test-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.4.0/spring-boot-test-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.4.0/spring-boot-test-autoconfigure-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.18.1/assertj-core-3.18.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.7.0/junit-jupiter-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.7.0/junit-jupiter-api-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.7.0/junit-platform-commons-1.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.7.0/junit-jupiter-params-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.7.0/junit-jupiter-engine-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.7.0/junit-platform-engine-1.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.6.0/mockito-core-3.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.18/byte-buddy-agent-1.10.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/3.1/objenesis-3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.6.0/mockito-junit-jupiter-3.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.3.1/spring-core-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.3.1/spring-jcl-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.3.1/spring-test-5.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar"
+      ],
+      "sources": {
+        "com/in28minutes/unittesting/unittesting/UnitTestingApplication.java": "0aa376de010164bc8865fc754e361d0e5d85767f722157eda109f925e95ebdfd",
+        "com/in28minutes/unittesting/unittesting/business/ItemBusinessService.java": "ab27ac7315645b210de40798d72fd65c61263394e6a505738dd1d98d47483419",
+        "com/in28minutes/unittesting/unittesting/business/SomeBusinessImpl.java": "1e8f58b612bab53cb3206985240dee580f4f19b49c073176b24919cc8d80918f",
+        "com/in28minutes/unittesting/unittesting/controller/HelloWorldController.java": "e9a174d213b139860da2c7e57f482ae16774ec940ad3fbcd88d8f4e4f8bab49f",
+        "com/in28minutes/unittesting/unittesting/controller/ItemController.java": "be80047c5cce86769650062c38123258202dc816dcf4f2225b6e70842a104fd4",
+        "com/in28minutes/unittesting/unittesting/data/ItemRepository.java": "d684d4ad40439db55d15dd9ba66c843664597d4364ab35bf2c48328eaace4f3c",
+        "com/in28minutes/unittesting/unittesting/data/SomeDataService.java": "9bc64c7d0656d97221cbffd602e789bbb2ed5af978898d296dea3d68ad58de34",
+        "com/in28minutes/unittesting/unittesting/model/Item.java": "d6e226ca22e4ccd358ba66b2d5aa9d92ae46bee06e5d449f9fc4457e8b7ad299"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/de1cfcc2b35880738a79c1c36c02bd11/classes",
+        "sha256": "de1cfcc2b35880738a79c1c36c02bd117ea1fcf92b82298d8fb362afe678eb4a"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retreiveHardcodedItem()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retrieveAllItems()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "params": [
+              "int[]"
+            ]
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSumUsingDataService()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.controller.HelloWorldController#helloWorld()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#dummyItem()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#itemFromBusinessService()",
+            "params": []
+          },
+          {
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#retrieveAllItems()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retreiveHardcodedItem()|0",
+            "id": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retreiveHardcodedItem()",
+            "args": [],
+            "out": "returns com.in28minutes.unittesting.unittesting.model.Item:\"Item[1, Ball, 10, 100]\""
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retrieveAllItems()|0",
+            "id": "com.in28minutes.unittesting.unittesting.business.ItemBusinessService#retrieveAllItems()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|0",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              []
+            ],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|1",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|2",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "0"
+              ]
+            ],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|3",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "0",
+                "1",
+                "-1",
+                "-2147483648",
+                "2147483647"
+              ]
+            ],
+            "out": "returns Integer:-1"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|4",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "1387092456",
+                "1397495433"
+              ]
+            ],
+            "out": "returns Integer:-1510379407"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|5",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "-50",
+                "1867525913"
+              ]
+            ],
+            "out": "returns Integer:1867525863"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|6",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              []
+            ],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|7",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "-13",
+                "-35",
+                "5",
+                "-1012760515"
+              ]
+            ],
+            "out": "returns Integer:-1012760558"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|8",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "-1351560610"
+              ]
+            ],
+            "out": "returns Integer:-1351560610"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|9",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "-10",
+                "-440729431",
+                "42"
+              ]
+            ],
+            "out": "returns Integer:-440729399"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|10",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              []
+            ],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|11",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "42",
+                "-33",
+                "-19"
+              ]
+            ],
+            "out": "returns Integer:-10"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|12",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "551623715",
+                "-1530917248",
+                "4",
+                "-55"
+              ]
+            ],
+            "out": "returns Integer:-979293584"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])|13",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSum(int[])",
+            "args": [
+              [
+                "13"
+              ]
+            ],
+            "out": "returns Integer:13"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSumUsingDataService()|0",
+            "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessImpl#calculateSumUsingDataService()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.controller.HelloWorldController#helloWorld()|0",
+            "id": "com.in28minutes.unittesting.unittesting.controller.HelloWorldController#helloWorld()",
+            "args": [],
+            "out": "returns \"Hello World\""
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.controller.ItemController#dummyItem()|0",
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#dummyItem()",
+            "args": [],
+            "out": "returns com.in28minutes.unittesting.unittesting.model.Item:\"Item[1, Ball, 10, 100]\""
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.controller.ItemController#itemFromBusinessService()|0",
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#itemFromBusinessService()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.in28minutes.unittesting.unittesting.controller.ItemController#retrieveAllItems()|0",
+            "id": "com.in28minutes.unittesting.unittesting.controller.ItemController#retrieveAllItems()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.in28minutes.unittesting.unittesting.UnitTestingApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/UnitTestingApplicationTests.java",
+          "sha256": "e9296bed1d8087eee70059d4f6014169296af70b1ceae219826ad65ea429ad89"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/business/ItemBusinessServiceTest.java",
+          "sha256": "c9b19b26659acdd54454697cbd66b69b2f2562e20ef9d97912086109ac26d43c"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "sha256": "fabee740839df66f0a789966a41569afcf2bc158fd2c5045cc8b312f8c1fcc7f"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessMockTest.java",
+          "sha256": "ab71e0db89d9e3fe3a4e7fa9e6adecc38d0752ee5fdd46c72adba2665221dfe7"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessStubTest.java",
+          "sha256": "b4e5461c9d81d6ba730001e44bed21db2b5cefca16ad13534717392fa1b36c77"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessTest.java",
+          "sha256": "9e4a04de605149131c3ade25cfc6ccb84421bdba16c121d6e03c16961c4dad6b"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/controller/HelloWorldControllerTest.java",
+          "sha256": "1e22689cbb3bea4ae01fc23835e6227350a17911ffd0e471ff4689c53f7f8cd1"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerIT.java",
+          "sha256": "005da1d0fc96783b3403bfb79ff3a51c28020902ed6f659bc426a707971983e9"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java",
+          "sha256": "570a5eef28d93b5fd39978c0bf8eec7d9c06bbffa3d62b8bdb9af7dbb592ccef"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/data/ItemRepositoryTest.java",
+          "sha256": "b2f0c27c3352b91cb0341c23155ac95b2f892a95f09524251de35bcf292c3b1a"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/spike/AssertJTest.java",
+          "sha256": "9dfa25e716c637b6c3205e013edb0a47da209c6378e79cfd6c240c79d95d4429"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/spike/HamcrestMatchersTest.java",
+          "sha256": "c99201e260af1cccfbeac07a8ca1cc414299fd3fbd203864000ab22ab6d32de4"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonAssertTest.java",
+          "sha256": "0a4082511a2d4d7f3de84e72eda39c1c8b04f3c9f9309ba10130ec502c830ff7"
+        },
+        {
+          "path": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonPathTest.java",
+          "sha256": "8da2b6d86af083883af9cbec56a573d4e98c23936af9836864ee18dc9598dc57"
+        },
+        {
+          "path": "src/test/resources/application.properties",
+          "sha256": "25869a81f3c7e003989dbd8465ccd5c973a04a17fe87267abb0962401fe84a60"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.in28minutes.unittesting.unittesting.UnitTestingApplicationTests#contextLoads/0",
+          "testId": "com.in28minutes.unittesting.unittesting.UnitTestingApplicationTests#contextLoads",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/UnitTestingApplicationTests.java",
+          "className": "com.in28minutes.unittesting.unittesting.UnitTestingApplicationTests",
+          "name": "contextLoads",
+          "line": 11,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ItemBusinessServiceTest#retrieveAllItems_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ItemBusinessServiceTest#retrieveAllItems_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ItemBusinessServiceTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ItemBusinessServiceTest",
+          "name": "retrieveAllItems_basic",
+          "line": 28,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#size_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#size_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "size_basic",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnDifferentValues/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnDifferentValues",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "returnDifferentValues",
+          "line": 33,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithParameters/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithParameters",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "returnWithParameters",
+          "line": 41,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": "@Disabled"
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithGenericParameters/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithGenericParameters",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "returnWithGenericParameters",
+          "line": 48,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#verificationBasics/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#verificationBasics",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "verificationBasics",
+          "line": 56,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#argumentCapturing/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#argumentCapturing",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "argumentCapturing",
+          "line": 71,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#multipleArgumentCapturing/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#multipleArgumentCapturing",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "multipleArgumentCapturing",
+          "line": 85,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#mocking/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#mocking",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "mocking",
+          "line": 104,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.ListMockTest#spying/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.ListMockTest#spying",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/ListMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.ListMockTest",
+          "name": "spying",
+          "line": 116,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest",
+          "name": "calculateSumUsingDataService_basic",
+          "line": 24,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_empty/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_empty",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest",
+          "name": "calculateSumUsingDataService_empty",
+          "line": 30,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_oneValue/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_oneValue",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessMockTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest",
+          "name": "calculateSumUsingDataService_oneValue",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessStubTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest",
+          "name": "calculateSumUsingDataService_basic",
+          "line": 33,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_empty/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_empty",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessStubTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest",
+          "name": "calculateSumUsingDataService_empty",
+          "line": 42,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_oneValue/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_oneValue",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessStubTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest",
+          "name": "calculateSumUsingDataService_oneValue",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest",
+          "name": "calculateSum_basic",
+          "line": 11,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_empty/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_empty",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest",
+          "name": "calculateSum_empty",
+          "line": 19,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_oneValue/0",
+          "testId": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_oneValue",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/business/SomeBusinessTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest",
+          "name": "calculateSum_oneValue",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.HelloWorldControllerTest#helloWorld_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.HelloWorldControllerTest#helloWorld_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/HelloWorldControllerTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.HelloWorldControllerTest",
+          "name": "helloWorld_basic",
+          "line": 22,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.ItemControllerIT#contextLoads/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.ItemControllerIT#contextLoads",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerIT.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.ItemControllerIT",
+          "name": "contextLoads",
+          "line": 18,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#dummyItem_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#dummyItem_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest",
+          "name": "dummyItem_basic",
+          "line": 32,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#itemFromBusinessService_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#itemFromBusinessService_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest",
+          "name": "itemFromBusinessService_basic",
+          "line": 47,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_basic/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_basic",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest",
+          "name": "retrieveAllItems_basic",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_noitems/0",
+          "testId": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_noitems",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/controller/ItemControllerTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest",
+          "name": "retrieveAllItems_noitems",
+          "line": 83,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindAll/0",
+          "testId": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindAll",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/data/ItemRepositoryTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest",
+          "name": "testFindAll",
+          "line": 20,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindOne/0",
+          "testId": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindOne",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/data/ItemRepositoryTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest",
+          "name": "testFindOne",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.AssertJTest#learning/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.AssertJTest#learning",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/AssertJTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.AssertJTest",
+          "name": "learning",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 2,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.HamcrestMatchersTest#learning/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.HamcrestMatchersTest#learning",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/HamcrestMatchersTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.HamcrestMatchersTest",
+          "name": "learning",
+          "line": 22,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictTrue_ExactMatchExceptForSpaces/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictTrue_ExactMatchExceptForSpaces",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonAssertTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest",
+          "name": "jsonAssert_StrictTrue_ExactMatchExceptForSpaces",
+          "line": 12,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictFalse/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictFalse",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonAssertTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest",
+          "name": "jsonAssert_StrictFalse",
+          "line": 18,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_WithoutEscapeCharacters/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_WithoutEscapeCharacters",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonAssertTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest",
+          "name": "jsonAssert_WithoutEscapeCharacters",
+          "line": 24,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.in28minutes.unittesting.unittesting.spike.JsonPathTest#learning/0",
+          "testId": "com.in28minutes.unittesting.unittesting.spike.JsonPathTest#learning",
+          "file": "src/test/java/com/in28minutes/unittesting/unittesting/spike/JsonPathTest.java",
+          "className": "com.in28minutes.unittesting.unittesting.spike.JsonPathTest",
+          "name": "learning",
+          "line": 15,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.in28minutes.unittesting.unittesting.UnitTestingApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ItemBusinessServiceTest#retrieveAllItems_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#size_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#verificationBasics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnDifferentValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#argumentCapturing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#spying": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithGenericParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#multipleArgumentCapturing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#mocking": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.ListMockTest#returnWithParameters": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessMockTest#calculateSumUsingDataService_oneValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessStubTest#calculateSumUsingDataService_oneValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.business.SomeBusinessTest#calculateSum_oneValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.controller.HelloWorldControllerTest#helloWorld_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#dummyItem_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#itemFromBusinessService_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.controller.ItemControllerTest#retrieveAllItems_noitems": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.data.ItemRepositoryTest#testFindOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.AssertJTest#learning": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.HamcrestMatchersTest#learning": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictTrue_ExactMatchExceptForSpaces": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_WithoutEscapeCharacters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.JsonAssertTest#jsonAssert_StrictFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.in28minutes.unittesting.unittesting.spike.JsonPathTest#learning": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 1
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 41,
+      "missed": 4,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOXBtyKEsU7_AKuf2B",
+        "AaKOXBvEKEsU7_AKuf2C",
+        "AaKOXBvHKEsU7_AKuf2D"
+      ]
+    }
+  }
+}

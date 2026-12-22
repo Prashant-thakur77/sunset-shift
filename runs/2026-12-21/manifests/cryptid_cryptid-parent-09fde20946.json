@@ -1,0 +1,232 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/cryptid-java",
+    "module": "cryptid:cryptid-parent",
+    "baseCommit": "5b46069ed1bc82ebed1340f3509b4e9a2d9f4258"
+  },
+  "hash": "b965066016998d5b07c994ff5bd905d9ccdce7521dd47990f1ebf3a32816c945",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: h cryptid/cryptid-core/1.0.0/cryptid-core-1.0.0.jar NOT allowed from central\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :cryptid-cli\n",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: h cryptid/cryptid-core/1.0.0/cryptid-core-1.0.0.jar NOT allowed from central\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :cryptid-cli\n"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "cryptid-core/pom.xml:argLine": [
+          "${jacocoAgent}"
+        ],
+        "cryptid-core/pom.xml:include": [
+          "**/*Spec.java"
+        ]
+      },
+      "modules": [
+        "coverage",
+        "cryptid-cli",
+        "cryptid-core"
+      ],
+      "files": {}
+    },
+    "results": {
+      "cryptid.complex.ComplexSpec#": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#modAdd should be commutative.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#additiveInverse should result in the additive inverse.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The power of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo power of complex numbers should work well.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_5 | modMulScalar should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The multiplicative inverse of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_7 | Multiplying": {
+        "executed": 48,
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo of two Complex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#GF_131 | E": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#RFC 5091": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#RFC 5091 predefined extract should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 287,
+      "passed": 287,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        49,
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "unavailable",
+      "reason": "no SonarQube source is configured"
+    }
+  }
+}

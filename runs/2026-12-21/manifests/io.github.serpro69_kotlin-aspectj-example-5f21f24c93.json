@@ -1,0 +1,269 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/kotlin-aspectj-maven-example",
+    "module": "io.github.serpro69:kotlin-aspectj-example",
+    "baseCommit": "62acaa88cd5181d24111c5bcddc9fb2369b5dc21"
+  },
+  "hash": "35c2e24b2739a2eaf3c83c04b79e05fc9714d0fe5ca7368a408951dc96dd4643",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "io.github.serpro69.kotlinacj.DeepThought",
+          "io.github.serpro69.kotlinacj.DeepThoughtAspect",
+          "io.github.serpro69.kotlinacj.FellowshipOfTheRing",
+          "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "io.github.serpro69.kotlinacj.DeepThoughtAspect": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "io.github.serpro69.kotlinacj.DeepThought": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "io.github.serpro69.kotlinacj.FellowshipOfTheRing": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        }
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.3.40/kotlin-stdlib-jdk8-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib/1.3.40/kotlin-stdlib-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib-common/1.3.40/kotlin-stdlib-common-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.3.40/kotlin-stdlib-jdk7-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-test-junit/1.3.40/kotlin-test-junit-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-test-annotations-common/1.3.40/kotlin-test-annotations-common-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-test/1.3.40/kotlin-test-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-test-common/1.3.40/kotlin-test-common-1.3.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjrt/1.9.1/aspectjrt-1.9.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.1/aspectjweaver-1.9.1.jar"
+      ],
+      "sources": {
+        "io/github/serpro69/kotlinacj/FellowshipOfTheRing.java": "2a06326649a59563b9d56e823968ee9df6033291e6f9b47fc21be8ec11b46aa4",
+        "io/github/serpro69/kotlinacj/FellowshipOfTheRingAspect.java": "26985c4669b72f2c4bd0e64940b50ea43d657831b68bf107048f948f2d5074f6"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/0cc5cef283e5746c65047bf14f6c53fd/classes",
+        "sha256": "0cc5cef283e5746c65047bf14f6c53fda15e448848cba116d314c555dcf9dad6"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "io.github.serpro69.kotlinacj.DeepThought#theAnswerToTheUltimateQuestionOfLifeUniverseAndEverything()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#aspectOf()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#deepThought()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#hasAspect()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRing#getRingBearer()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#aspectOf()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#decideWhoIsTakingTheRing()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#frodo()",
+            "params": []
+          },
+          {
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#hasAspect()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "io.github.serpro69.kotlinacj.DeepThought#theAnswerToTheUltimateQuestionOfLifeUniverseAndEverything()|0",
+            "id": "io.github.serpro69.kotlinacj.DeepThought#theAnswerToTheUltimateQuestionOfLifeUniverseAndEverything()",
+            "args": [],
+            "out": "returns \"42\""
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.DeepThoughtAspect#aspectOf()|0",
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#aspectOf()",
+            "args": [],
+            "out": "returns io.github.serpro69.kotlinacj.DeepThoughtAspect"
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.DeepThoughtAspect#deepThought()|0",
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#deepThought()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.DeepThoughtAspect#hasAspect()|0",
+            "id": "io.github.serpro69.kotlinacj.DeepThoughtAspect#hasAspect()",
+            "args": [],
+            "out": "returns Boolean:true"
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.FellowshipOfTheRing#getRingBearer()|0",
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRing#getRingBearer()",
+            "args": [],
+            "out": "returns \"Frodo\""
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#aspectOf()|0",
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#aspectOf()",
+            "args": [],
+            "out": "returns io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect"
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#decideWhoIsTakingTheRing()|0",
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#decideWhoIsTakingTheRing()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#frodo()|0",
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#frodo()",
+            "args": [],
+            "out": "returns \"Frodo\""
+          },
+          {
+            "key": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#hasAspect()|0",
+            "id": "io.github.serpro69.kotlinacj.FellowshipOfTheRingAspect#hasAspect()",
+            "args": [],
+            "out": "returns Boolean:true"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/io/github/serpro69/kotlinacj/JavaTest.java",
+          "sha256": "f084b4a435b52e389e44ca189530ea918b224579f40da6cde2def4c5daa4f586"
+        },
+        {
+          "path": "src/test/kotlin/io/github/serpro69/kotlinacj/Test.kt",
+          "sha256": "0defbce9badb3c16a98e45de303682fbb6baf8558474e4fcbd4301d2be5f0c43"
+        }
+      ],
+      "methods": [
+        {
+          "id": "io.github.serpro69.kotlinacj.JavaTest#testFrodo/0",
+          "testId": "io.github.serpro69.kotlinacj.JavaTest#testFrodo",
+          "file": "src/test/java/io/github/serpro69/kotlinacj/JavaTest.java",
+          "className": "io.github.serpro69.kotlinacj.JavaTest",
+          "name": "testFrodo",
+          "line": 10,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "io.github.serpro69.kotlinacj.JavaTest#testFrodo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.serpro69.kotlinacj.Test#testTheUltimateQuestion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 9,
+      "missed": 5,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

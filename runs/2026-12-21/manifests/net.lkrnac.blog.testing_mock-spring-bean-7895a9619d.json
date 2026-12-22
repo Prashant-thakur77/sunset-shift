@@ -1,0 +1,330 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/blog-2014-12-06-mock-spring-bean",
+    "module": "net.lkrnac.blog.testing:mock-spring-bean",
+    "baseCommit": "d0d347306d648f7a93ee361acc6ebce588c71a32"
+  },
+  "hash": "31938d6763b3e63b1f8b18ecb560c269fc6b179176481d7c0dd38db2ff86d499",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "PIT failed: Generator.calculateCoverage(DefaultCoverageGenerator.java:53)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runAnalysis(MutationCoverage.java:158)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runReport(MutationCoverage.java:145)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:138)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:64)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.runReport(MutationCoverageReport.java:98)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.main(MutationCoverageReport.java:45)\n"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/1.1.9.RELEASE/spring-boot-starter-1.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/1.1.9.RELEASE/spring-boot-1.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/4.0.8.RELEASE/spring-context-4.0.8.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/4.0.8.RELEASE/spring-aop-4.0.8.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/4.0.8.RELEASE/spring-beans-4.0.8.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/4.0.8.RELEASE/spring-expression-4.0.8.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/1.1.9.RELEASE/spring-boot-autoconfigure-1.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/1.1.9.RELEASE/spring-boot-starter-logging-1.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jcl-over-slf4j/1.7.7/jcl-over-slf4j-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.7/slf4j-api-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.7/jul-to-slf4j-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/log4j-over-slf4j/1.7.7/log4j-over-slf4j-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.1.2/logback-classic-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.1.2/logback-core-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/4.0.8.RELEASE/spring-core-4.0.8.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.13/snakeyaml-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/1.1.9.RELEASE/spring-boot-starter-test-1.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.11/junit-4.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/1.9.5/mockito-core-1.9.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/1.0/objenesis-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/4.0.8.RELEASE/spring-test-4.0.8.RELEASE.jar"
+      ],
+      "sources": {
+        "net/lkrnac/blog/testing/mockbean/AddressDao.java": "fa04c8ee224b7562b9f6c6e19b055d9d9b7775a0e98b5c22b0dd35a6adb2fc52",
+        "net/lkrnac/blog/testing/mockbean/AddressService.java": "dc5ca0bfa6778e2271456b6b550fc32c5370fa3d52994b37252594b29af99365",
+        "net/lkrnac/blog/testing/mockbean/Application.java": "98191e6aaae64582c225f90995d32f309f1668bf2949b45d41cd3ea4a508884d",
+        "net/lkrnac/blog/testing/mockbean/UserService.java": "11768ab088a764e54fe4f6dd8fff6dfc47b3d4401adf3afbad8a497c8f6966e1",
+        "net/lkrnac/blog/testing/mockbean/annotation/BeanMock.java": "4423f92cc4c7739b826f5edb522f514d9d1f0770c45ce6f5d2e2ec1fae04d260"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/a2c0c52e6216c4fa8d13fe44b34ae488/classes",
+        "sha256": "a2c0c52e6216c4fa8d13fe44b34ae4884b7395e2b92c1e637ee0a327e6774572"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|0",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|1",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|2",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|3",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|4",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|5",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|6",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|7",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "zr%j!C"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|8",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              ",u;6IYteh"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|9",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              ",m~{Ojye"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|10",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "P"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|11",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "N1)lhx\""
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|12",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|13",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "Xzj3x"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|14",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "+"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|15",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "pT*H}i3Ll"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          },
+          {
+            "key": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)|16",
+            "id": "net.lkrnac.blog.testing.mockbean.AddressDao#readAddress(java.lang.String)",
+            "args": [
+              "vw7]zy"
+            ],
+            "out": "returns \"3 Dark Corner\""
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "net.lkrnac.blog.testing.mockbean.Application#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.net.SocketPermission prashant-Dell-G15-5530 resolve"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/net/lkrnac/blog/testing/mockbean/AddressServiceITest.java",
+          "sha256": "6e5067fbd529df5cfd89ef037791c7b1018dfa077a31295f74cea9f2e22afc41"
+        },
+        {
+          "path": "src/test/java/net/lkrnac/blog/testing/mockbean/ApplicationTests.java",
+          "sha256": "37f3794f6eb179dba591db13790e7c207206b979db40fda9a9fd59396702d080"
+        },
+        {
+          "path": "src/test/java/net/lkrnac/blog/testing/mockbean/UserServiceITest.java",
+          "sha256": "10e04234985f605f23988a6754ad9f5e8a4916fc38598604298e70f858513c29"
+        },
+        {
+          "path": "src/test/java/net/lkrnac/blog/testing/mockbean/fake/AddressDaoMock.java",
+          "sha256": "d9be88ce2306ecabfd9dc30c9b0939a48073e36c4eac629c7559f2e64c592a98"
+        },
+        {
+          "path": "src/test/java/net/lkrnac/blog/testing/mockbean/fake/AddressServiceSpy.java",
+          "sha256": "f37587b0245605577d423d5eb36cf2abe9bea2ce5ff5995e309d59670bd27347"
+        }
+      ],
+      "methods": [
+        {
+          "id": "net.lkrnac.blog.testing.mockbean.AddressServiceITest#testGetAddressForUser/0",
+          "testId": "net.lkrnac.blog.testing.mockbean.AddressServiceITest#testGetAddressForUser",
+          "file": "src/test/java/net/lkrnac/blog/testing/mockbean/AddressServiceITest.java",
+          "className": "net.lkrnac.blog.testing.mockbean.AddressServiceITest",
+          "name": "testGetAddressForUser",
+          "line": 28,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "net.lkrnac.blog.testing.mockbean.ApplicationTests#contextLoads/0",
+          "testId": "net.lkrnac.blog.testing.mockbean.ApplicationTests#contextLoads",
+          "file": "src/test/java/net/lkrnac/blog/testing/mockbean/ApplicationTests.java",
+          "className": "net.lkrnac.blog.testing.mockbean.ApplicationTests",
+          "name": "contextLoads",
+          "line": 14,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "net.lkrnac.blog.testing.mockbean.UserServiceITest#testGetUserDetails/0",
+          "testId": "net.lkrnac.blog.testing.mockbean.UserServiceITest#testGetUserDetails",
+          "file": "src/test/java/net/lkrnac/blog/testing/mockbean/UserServiceITest.java",
+          "className": "net.lkrnac.blog.testing.mockbean.UserServiceITest",
+          "name": "testGetUserDetails",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "net.lkrnac.blog.testing.mockbean.AddressServiceITest#testGetAddressForUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "net.lkrnac.blog.testing.mockbean.ApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "net.lkrnac.blog.testing.mockbean.UserServiceITest#testGetUserDetails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 12,
+      "missed": 2,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWB6pfV6pZh3a_76C"
+      ]
+    }
+  }
+}

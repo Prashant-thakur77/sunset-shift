@@ -1,0 +1,470 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/jcommander-spring-boot-starter",
+    "module": "com.madden-abbott:jcommander-spring-boot-starter",
+    "baseCommit": "8fd97112d7cfbd754a41200b08a899f744602f69"
+  },
+  "hash": "5d59f1c0a703c33c025b21b2bf53fdc2d0fe198ac4b5d20c5d0965ca82841e43",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "junit-platform-launcher-1.6.2.jar is not in the local Maven repository; run scripts/prime-maven.sh"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/com/beust/jcommander/1.78/jcommander-1.78.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-validation/2.3.1.RELEASE/spring-boot-starter-validation-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.3.1.RELEASE/spring-boot-starter-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.3.1.RELEASE/spring-boot-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.7.RELEASE/spring-context-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.7.RELEASE/spring-aop-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.7.RELEASE/spring-beans-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.7.RELEASE/spring-expression-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.3.1.RELEASE/spring-boot-autoconfigure-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.3.1.RELEASE/spring-boot-starter-logging-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.3/log4j-to-slf4j-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.1.5.Final/hibernate-validator-6.1.5.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-configuration-processor/2.3.1.RELEASE/spring-boot-configuration-processor-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.3.1.RELEASE/spring-boot-starter-test-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.3.1.RELEASE/spring-boot-test-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.3.1.RELEASE/spring-boot-test-autoconfigure-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.16.1/assertj-core-3.16.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.6.2/junit-jupiter-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.6.2/junit-jupiter-params-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.2/junit-jupiter-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.2/junit-platform-engine-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.11/byte-buddy-1.10.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.11/byte-buddy-agent-1.10.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.7.RELEASE/spring-core-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.7.RELEASE/spring-jcl-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.7.RELEASE/spring-test-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar"
+      ],
+      "sources": {
+        "com/maddenabbott/jcommander/controller/Command.java": "bc2e3b408f4471e7342aaab3eba41501a27bcd91cb116abb82a00b0bb221fd74",
+        "com/maddenabbott/jcommander/controller/InvalidUseException.java": "45f0fc16a7560fa52eac01364ef7789f12e4751bf80dc0b3f52384fa57bfcad6",
+        "com/maddenabbott/jcommander/controller/JCommanderController.java": "9faedd39a1ddd1cadece46a3d7def40bfbfa0fdf55ffa80900b806d668e68391",
+        "com/maddenabbott/jcommander/spring/JCommanderAutoConfiguration.java": "79ae25abaa2c49d9a5eec33effcc140ccde15ba75d3fd1e6bbe89d4194806343",
+        "com/maddenabbott/jcommander/spring/JCommanderProperties.java": "b928c3e6e193ca6e128bdc0b1bea55f8161e78563c8758b38b30fbc718c4dfbf",
+        "com/maddenabbott/jcommander/spring/JCommanderRunner.java": "c248fcf3f0fa4caaa7ae5d520d775776d2cda2ac20b27e2c20a298e2cd53e548",
+        "com/maddenabbott/jcommander/spring/StandardErrorSpringBootExceptionReporter.java": "d0702e4dac4e41455f24f0a39e366335910a5976fe76c2b570963d57cf05e733",
+        "com/maddenabbott/jcommander/util/ExceptionUtils.java": "51d2caa695a3fabc4dc164eb6860173ebf3d14c2bf67d37ae345ab0db5219064",
+        "com/maddenabbott/jcommander/util/StreamUtils.java": "986459943cf74e3e18a32db545e539a7a377b4ec9aa42111eec2cb787012972b"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/3aa3de90ac7ef37c3cb0b85525d475f4/classes",
+        "sha256": "3aa3de90ac7ef37c3cb0b85525d475f4d92f5e2272a23e33c106551b31f7cd1e"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.maddenabbott.jcommander.spring.JCommanderAutoConfiguration#jCommander()",
+            "params": []
+          },
+          {
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#isOutputErrors()",
+            "params": []
+          },
+          {
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "params": [
+              "boolean"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderAutoConfiguration#jCommander()|0",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderAutoConfiguration#jCommander()",
+            "args": [],
+            "out": "returns com.beust.jcommander.JCommander"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#isOutputErrors()|0",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#isOutputErrors()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|0",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|1",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|2",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|3",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|4",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|5",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|6",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|7",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|8",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|9",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|10",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)|11",
+            "id": "com.maddenabbott.jcommander.spring.JCommanderProperties#setOutputErrors(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "sha256": "0d84189f6d6569462038149ef23dda03695ee1f1e6782a47d79a71a6602aef3a"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/EchoApplication.java",
+          "sha256": "21b3cb4ae55cd9285fcbfb3873f5c9da774e240561901d91db2ff6891140b757"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/EchoCommand.java",
+          "sha256": "b54f11c0d7c1c9c6361291ee66b40ce9b00e6d1f6e442ff64ecdf2593bfe743e"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/EchoService.java",
+          "sha256": "c101353362ce9773b56498b33b4eebd97872c82636b8b1ed1cc6dcbb592156de"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/ErrorMessageCommand.java",
+          "sha256": "e9abb66b99c5860b7cd1864b6dfe53d9a239f096763505d3d6790787092034d2"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/NestedErrorMessageCommand.java",
+          "sha256": "6e61ceb28bc2874455978c6e851a846421e8b5010f3d33d3b737ab704a46aa61"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/echo/NoErrorMessageCommand.java",
+          "sha256": "d81ae8f45f8f2ed67e8c042e7916064e07b3009a6a36eda2e4dbfd60370abaa8"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/invalidcommand/InvalidCommand.java",
+          "sha256": "d4418f17a5e1bb80ea58db3b7d356ea3c82cb460e6624be51190860d528a7613"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/invalidcommand/InvalidCommandApplication.java",
+          "sha256": "37c74d5e887c57df432021eedbb229896a98cd69d849b5879264938dac48d3d5"
+        },
+        {
+          "path": "src/test/java/com/maddenabbott/jcommander/spring/nocommand/NoCommandApplication.java",
+          "sha256": "ac408dc40a0bc4b29c0f6f327bc63860223c1f638d7f6b7150860da8aab0708f"
+        },
+        {
+          "path": "src/test/resources/application.yaml",
+          "sha256": "41d939f5a1508c98156451fc2ab7f8f8913beff27e60582f3dce5653e99ae45e"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldExecuteSelectedCommand/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldExecuteSelectedCommand",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldExecuteSelectedCommand",
+          "line": 21,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandBeans/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandBeans",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldThrowOnNoCommandBeans",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnSelectedCommandNotImplementingCommand/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnSelectedCommandNotImplementingCommand",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldThrowOnSelectedCommandNotImplementingCommand",
+          "line": 34,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandLineArgumentsProvided/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandLineArgumentsProvided",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldThrowOnNoCommandLineArgumentsProvided",
+          "line": 41,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnInvalidCommandSelected/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnInvalidCommandSelected",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldThrowOnInvalidCommandSelected",
+          "line": 48,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayVerboseOutput/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayVerboseOutput",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldDisplayVerboseOutput",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayErrorMessage/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayErrorMessage",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldDisplayErrorMessage",
+          "line": 66,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayNestedErrorMessage/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayNestedErrorMessage",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldDisplayNestedErrorMessage",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayExceptionWhenNoErrorMessage/1",
+          "testId": "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayExceptionWhenNoErrorMessage",
+          "file": "src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java",
+          "className": "com.maddenabbott.jcommander.spring.JCommanderSpringTest",
+          "name": "shouldDisplayExceptionWhenNoErrorMessage",
+          "line": 78,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandLineArgumentsProvided{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayNestedErrorMessage{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnSelectedCommandNotImplementingCommand{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayErrorMessage{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayExceptionWhenNoErrorMessage{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldDisplayVerboseOutput{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnInvalidCommandSelected{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldExecuteSelectedCommand{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.maddenabbott.jcommander.spring.JCommanderSpringTest#shouldThrowOnNoCommandBeans{CapturedOutput}": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 77,
+      "missed": 15,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWVvvgDY9FuzkrYuB",
+        "AaKOWVxIgDY9FuzkrYuC"
+      ]
+    }
+  }
+}

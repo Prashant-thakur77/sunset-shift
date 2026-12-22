@@ -1,0 +1,451 @@
+18:00  scout          sunset-shift-fleet/es6draft: 1 module, 199 tests
+18:01  scout          sunset-shift-fleet/sqlMask: 6 modules, 44 tests
+18:01  scout          sunset-shift-fleet/nalu: 9 modules, 441 tests
+18:01  scout          sunset-shift-fleet/vertx-maven-plugin: 1 module, 50 tests
+18:01  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+18:01  scout          sunset-shift-fleet/apollo: 12 modules, 466 tests
+18:02  scout          sunset-shift-fleet/armor: 4 modules, 49 tests
+18:02  scout          sunset-shift-fleet/babbler: 27 modules, 1221 tests
+18:02  scout          sunset-shift-fleet/mesos-rxjava: 8 modules, 81 tests
+18:02  scout          sunset-shift-fleet/cryptid-java: 4 modules, 0 tests
+18:03  scout          sunset-shift-fleet/enumstatemachine: 1 module, 8 tests
+18:03  scout          sunset-shift-fleet/jdbcTemplatePlus: 4 modules, 158 tests
+18:03  scout          sunset-shift-fleet/fleetman-webapp: 1 module, 1 test
+18:04  scout          sunset-shift-fleet/excel-streaming-reader: 1 module, 43 tests
+18:05  scout          sunset-shift-fleet/jot: 1 module, 299 tests
+18:05  scout          sunset-shift-fleet/spring-boot-hashids: 3 modules, 1 test
+18:05  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+18:05  scout          sunset-shift-fleet/fhnw-verneauth: 1 module, 18 tests
+18:05  scout          sunset-shift-fleet/blazingcache: 6 modules, 170 tests
+18:06  scout          sunset-shift-fleet/My-Column: 1 module, 1 test
+18:06  scout          sunset-shift-fleet/jaxxy: 20 modules, 133 tests
+18:06  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+18:06  scout          sunset-shift-fleet/contargo-types: 1 module, 272 tests
+18:06  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+18:07  scout          sunset-shift-fleet/jexpr: 5 modules, 139 tests
+18:07  scout          sunset-shift-fleet/a-vaadin-helper: 1 module, 3 tests
+18:07  scout          sunset-shift-fleet/springmvc-mustache: 15 modules, 336 tests
+18:07  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+18:07  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+18:08  scout          sunset-shift-fleet/dust: 6 modules, 151 tests
+18:08  scout          sunset-shift-fleet/springboot-security-simple-jwt: 1 module, 1 test
+18:08  scout          sunset-shift-fleet/sharping: 11 modules, 103 tests
+18:08  scout          sunset-shift-fleet/Just-Evaluator: 1 module, 168 tests
+18:08  scout          sunset-shift-fleet/jpmcli: 1 module, 2 tests
+18:09  scout          sunset-shift-fleet/jabci: 1 module, 4 tests
+18:09  scout          sunset-shift-fleet/iyzico-kafka-demo: 4 modules, 1 test
+18:09  scout          sunset-shift-fleet/cukes: 21 modules, 53 tests
+18:09  scout          sunset-shift-fleet/adaptive-alerting: 6 modules, 562 tests
+18:09  scout          sunset-shift-fleet/config-server: 1 module, 2 tests
+18:10  scout          sunset-shift-fleet/lumen: 1 module, 38 tests
+18:10  scout          sunset-shift-fleet/pheno4j: 1 module, 33 tests
+18:10  scout          sunset-shift-fleet/mvp4g2: 3 modules, 83 tests
+18:10  scout          sunset-shift-fleet/tikvclient: 1 module, 1 test
+18:10  scout          sunset-shift-fleet/iw1819: 1 module, 5 tests
+18:11  scout          sunset-shift-fleet/liquibase-linter: 1 module, 114 tests
+18:11  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+18:11  scout          sunset-shift-fleet/traveler: 3 modules, 6 tests
+18:11  scout          sunset-shift-fleet/logsight: 4 modules, 1 test
+18:11  scout          sunset-shift-fleet/blog-2014-12-06-mock-spring-bean: 1 module, 3 tests
+18:12  scout          sunset-shift-fleet/jcommander-spring-boot-starter: 1 module, 9 tests
+18:12  scout          sunset-shift-fleet/laf-vertx: 6 modules, 10 tests
+18:12  scout          sunset-shift-fleet/neba: 6 modules, 725 tests
+18:12  scout          sunset-shift-fleet/aws-device-farm-jenkins-plugin: 1 module, 2 tests
+18:12  scout          sunset-shift-fleet/xgossip: 1 module, 42 tests
+18:13  scout          sunset-shift-fleet/common-base: 24 modules, 699 tests
+18:13  scout          sunset-shift-fleet/dkpro-jwpl: 11 modules, 948 tests
+18:13  scout          sunset-shift-fleet/ReflecT: 6 modules, 9 tests
+18:13  scout          sunset-shift-fleet/hashicorp-vault-plugin: 1 module, 136 tests
+18:13  scout          sunset-shift-fleet/boku-http-auth: 7 modules, 65 tests
+18:14  scout          sunset-shift-fleet/xsync: 1 module, 35 tests
+18:14  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 12 tests
+18:14  scout          sunset-shift-fleet/dropwizard-elasticsearch: 1 module, 32 tests
+18:14  scout          sunset-shift-fleet/jacocoxmlparser: 1 module, 9 tests
+18:14  scout          sunset-shift-fleet/buycycle: 1 module, 1 test
+18:15  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 104 tests
+18:15  scout          sunset-shift-fleet/Novel-Reader: 1 module, 1 test
+18:15  scout          sunset-shift-fleet/oauth2-with-jira: 1 module, 1 test
+18:15  scout          sunset-shift-fleet/process-control: 6 modules, 60 tests
+18:16  scout          sunset-shift-fleet/spring-graphql-sample: 1 module, 4 tests
+18:16  scout          sunset-shift-fleet/OpenBooth: 1 module, 12 tests
+18:16  scout          sunset-shift-fleet/Emoticon: 1 module, 1 test
+18:16  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 17 tests
+18:17  scout          sunset-shift-fleet/spring-kafka-processor: 1 module, 2 tests
+18:17  scout          sunset-shift-fleet/myoss-starter-projects: 7 modules, 348 tests
+18:17  scout          sunset-shift-fleet/simple-json-rpc: 4 modules, 143 tests
+18:17  scout          sunset-shift-fleet/InterSensorService: 1 module, 1 test
+18:17  scout          sunset-shift-fleet/chemicaltagger: 1 module, 174 tests
+18:18  scout          sunset-shift-fleet/file-manage: 1 module, 1 test
+18:18  scout          sunset-shift-fleet/spring-boot-helloWorld: 1 module, 3 tests
+18:18  scout          sunset-shift-fleet/moduliths: 19 modules, 105 tests
+18:18  scout          sunset-shift-fleet/ph-schematron: 21 modules, 551 tests
+18:19  scout          sunset-shift-fleet/mapper: 9 modules, 98 tests
+18:19  scout          sunset-shift-fleet/zainabed-spring-security-jwt: 1 module, 19 tests
+18:19  scout          sunset-shift-fleet/logstash-logback-encoder: 1 module, 505 tests
+18:19  scout          sunset-shift-fleet/chaos-engine: 21 modules, 760 tests
+18:19  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+18:20  scout          sunset-shift-fleet/kotlin-aspectj-maven-example: 1 module, 1 test
+18:20  scout          sunset-shift-fleet/catalyst: 10 modules, 16 tests
+18:20  scout          sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito: 1 module, 34 tests
+18:20  scout          sunset-shift-fleet/fan-forge-backend: 1 module, 2 tests
+18:21  scout          sunset-shift-fleet/tomcat_exporter: 3 modules, 9 tests
+18:21  scout          sunset-shift-fleet/spring-data-ebean: 1 module, 48 tests
+18:21  scout          sunset-shift-fleet/rest-schemagen: 1 module, 265 tests
+18:21  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+18:21  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+18:22  scout          sunset-shift-fleet/spring-google-openidconnect: 1 module, 3 tests
+18:22  scout          sunset-shift-fleet/tensquare: 16 modules, 1 test
+18:22  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+18:22  scout          sunset-shift-fleet/grizzly-spring-boot-starter: 3 modules, 7 tests
+18:23  scout          sunset-shift-fleet/signer: 1 module, 1 test
+18:23  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+18:23  scout          sunset-shift-fleet/cf-java-component: 7 modules, 65 tests
+18:23  scout          sunset-shift-fleet/jackcess: 1 module, 219 tests
+18:23  scout          sunset-shift-fleet/engage-api-client: 1 module, 31 tests
+18:24  scout          sunset-shift-fleet/titanite: 13 modules, 108 tests
+18:24  scout          sunset-shift-fleet/springdoc-openapi: 25 modules, 744 tests
+18:24  scout          sunset-shift-fleet/spring-cloud-config-server-jwt: 1 module, 1 test
+18:24  scout          sunset-shift-fleet/SansOrm: 1 module, 84 tests
+18:25  scout          sunset-shift-fleet/keti: 4 modules, 335 tests
+22:01  controller     night 2026-12-21 started: 100 repositories, 529 modules queued, cap $40.00
+22:01  controller     sunset-shift-fleet/xsync com.antkorwin:xsync: repository overrides apply: 3 attempts at most
+22:05  characterizer  sunset-shift-fleet/xsync com.antkorwin:xsync: tests failed: the new tests fail on the old JDK: Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 14.269 s <<< FAILURE! - in com.antkorwin.xsync.XSyncTest
+22:05  controller     sunset-shift-fleet/xsync com.antkorwin:xsync: waiting for a person: tests_failed: the new tests fail on the old JDK: Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 14.269 s <<< FAILURE! - in com.antkorwin.xsync.XSyncTest
+22:05  controller     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: repository overrides apply: 3 attempts at most
+22:05  characterizer  handed the patch for com.lfkdsk:just-el to the codemod (attempt 2)
+22:05  codemod        sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: codemod changed some files
+22:06  codemod        handed the patch for com.lfkdsk:just-el to the gatekeeper (attempt 2)
+22:07  gatekeeper     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: pushed 15 files to sunset/com.lfkdsk_just-el-418212c969
+22:11  challenger     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: refused
+22:11  gatekeeper     handed the patch for com.lfkdsk:just-el to the triage (attempt 2)
+22:11  triage         handed the patch for com.lfkdsk:just-el to the migrator (attempt 2)
+22:12  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:13  migrator       sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: Tirion stopped at its spending cap of $0.67, cost $0.00; the attempt failed
+22:13  controller     sunset-shift-fleet/Just-Evaluator com.lfkdsk:just-el: waiting for a person: attempt_limit: 3 of 3 attempts made
+22:13  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: repository overrides apply: 3 attempts at most
+22:13  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: waiting for a person: capture_failed: cannot capture: tests hidden by skipTests in pom.xml
+22:13  controller     sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: repository overrides apply: 3 attempts at most
+22:13  characterizer  sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: line coverage 0: no test ran in the module
+22:14  controller     sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: waiting for a person: test_keeper_failed: test-keeper ended failed: exit 0 with no change in the worktree
+22:14  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: repository overrides apply: 3 attempts at most
+22:14  characterizer  handed the patch for net.contargo:contargo-types to the codemod (attempt 0)
+22:14  codemod        sunset-shift-fleet/contargo-types net.contargo:contargo-types: codemod changed some files
+22:15  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: no change needed, the patch is empty
+22:15  controller     sunset-shift-fleet/contargo-types net.contargo:contargo-types: skipped: unchanged: the patch is empty
+22:15  controller     sunset-shift-fleet/es6draft com.github.anba:es6draft: repository overrides apply: 3 attempts at most
+22:15  characterizer  sunset-shift-fleet/es6draft com.github.anba:es6draft: line coverage 0: no test ran in the module
+22:17  codemod        sunset-shift-fleet/es6draft com.github.anba:es6draft: compiles and the tests pass
+22:17  gatekeeper     sunset-shift-fleet/es6draft com.github.anba:es6draft: opened 1
+22:17  controller     sunset-shift-fleet/es6draft com.github.anba:es6draft: waiting for a person: awaiting merge of test pull request 1
+22:17  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: repository overrides apply: 3 attempts at most
+22:18  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: waiting for a person: test_keeper_failed: test-keeper ended failed: tirion: session sess_a6419917ae969616 error: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request
+22:18  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: repository overrides apply: 3 attempts at most
+22:18  characterizer  handed the patch for com.whiteclarkegroup:liquibase-linter to the codemod (attempt 0)
+22:18  codemod        sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: codemod changed some files
+22:18  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: no change needed, the patch is empty
+22:18  controller     sunset-shift-fleet/liquibase-linter com.whiteclarkegroup:liquibase-linter: skipped: unchanged: the patch is empty
+22:18  controller     sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: repository overrides apply: 3 attempts at most
+22:18  characterizer  handed the patch for io.github.hexagonframework.data:spring-data-ebean to the codemod (attempt 2)
+22:19  codemod        sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: codemod changed some files
+22:19  codemod        handed the patch for io.github.hexagonframework.data:spring-data-ebean to the migrator (attempt 2)
+22:20  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:20  migrator       sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: Tirion stopped at its spending cap of $0.67, cost $0.00; the attempt failed
+22:20  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:23  challenger     sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: refused, build_failed
+22:23  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:24  migrator       sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: Tirion stopped at its spending cap of $0.67, cost $0.20; the attempt failed
+22:24  controller     sunset-shift-fleet/spring-data-ebean io.github.hexagonframework.data:spring-data-ebean: waiting for a person: attempt_limit: 3 of 3 attempts made
+22:24  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: repository overrides apply: 3 attempts at most
+22:24  characterizer  handed the patch for com.monitorjbl:xlsx-streamer to the codemod (attempt 0)
+22:24  codemod        sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: codemod changed some files
+22:25  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: no change needed, the patch is empty
+22:25  controller     sunset-shift-fleet/excel-streaming-reader com.monitorjbl:xlsx-streamer: skipped: unchanged: the patch is empty
+22:25  controller     sunset-shift-fleet/xgossip in.xnnyygn.xgossip:xgossip: repository overrides apply: 3 attempts at most
+22:26  controller     sunset-shift-fleet/xgossip in.xnnyygn.xgossip:xgossip: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_059af6117e4592b8 error: session cost cap would be exceeded: $0.40 of the $0.67 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:26  controller     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: repository overrides apply: 3 attempts at most
+22:26  characterizer  handed the patch for com.in28minutes.unittesting:unit-testing to the codemod (attempt 2)
+22:26  codemod        sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: codemod changed some files
+22:27  codemod        handed the patch for com.in28minutes.unittesting:unit-testing to the migrator (attempt 2)
+22:27  migrator       handed the patch for com.in28minutes.unittesting:unit-testing to the gatekeeper (attempt 1)
+22:27  gatekeeper     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: pushed 2 files to sunset/com.in28minutes.unittesting_unit-testing-b937e4aac2
+22:29  gatekeeper     release gate failed: the checks changed the patch: what was checked is not what would be merged
+22:29  controller     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: error: error: the checks changed the patch: what was checked is not what would be merged
+22:29  controller     sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito com.in28minutes.unittesting:unit-testing: waiting for a person: error: the checks changed the patch: what was checked is not what would be merged
+22:29  controller     sunset-shift-fleet/pheno4j com.graph:db: repository overrides apply: 3 attempts at most
+22:32  characterizer  handed the work for com.graph:db to the codemod (attempt 0)
+22:32  codemod        sunset-shift-fleet/pheno4j com.graph:db: codemod changed some files
+22:32  codemod        handed the patch for com.graph:db to the migrator (attempt 0)
+22:34  challenger     sunset-shift-fleet/pheno4j com.graph:db: refused, build_failed
+22:34  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:35  challenger     sunset-shift-fleet/pheno4j com.graph:db: refused, build_failed, test_count_dropped
+22:35  controller     sunset-shift-fleet/pheno4j com.graph:db: waiting for a person: attempt_limit: 3 of 3 attempts made
+22:35  controller     sunset-shift-fleet/dropwizard-elasticsearch io.dropwizard.modules:dropwizard-elasticsearch: repository overrides apply: 3 attempts at most
+22:36  controller     sunset-shift-fleet/dropwizard-elasticsearch io.dropwizard.modules:dropwizard-elasticsearch: waiting for a person: test_keeper_failed: test-keeper ended failed: tirion: session sess_09a472b66a33d19c warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `mvn -o -B "-Dmaven.repo.local=$PWD/.sunset-m2" -Dmaven.repo.local.tail=/home/prashant/.cache/sunset-shift/m2 test` still fails, continue it in the session with `tirion --resume sess_09a472b66a33d19c`
+22:36  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: repository overrides apply: 3 attempts at most
+22:36  characterizer  handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the codemod (attempt 3)
+22:36  codemod        sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: codemod changed some files
+22:40  challenger     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: refused, test_file_changed
+22:40  codemod        handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the migrator (attempt 3)
+22:45  challenger     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: refused, test_file_changed
+22:45  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: error: error: git checkout failed: error: pathspec 'src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker' did not match any file(s) known to git
+22:45  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: waiting for a person: error: git checkout failed: error: pathspec 'src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker' did not match any file(s) known to git
+22:45  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: repository overrides apply: 3 attempts at most
+22:47  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_8d31d201f611e86c error: session cost cap would be exceeded: $0.42 of the $0.67 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:47  controller     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: repository overrides apply: 3 attempts at most
+22:47  characterizer  handed the patch for com.zainabed.spring:zainabed-spring-security-jwt to the codemod (attempt 2)
+22:47  codemod        sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: codemod changed some files
+22:47  codemod        handed the patch for com.zainabed.spring:zainabed-spring-security-jwt to the migrator (attempt 2)
+22:48  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:49  migrator       handed the patch for com.zainabed.spring:zainabed-spring-security-jwt to the gatekeeper (attempt 3)
+22:49  gatekeeper     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: pushed 1 file to sunset/com.zainabed.spring_zainabed-spring-security-jwt-3e6c0d0187
+22:51  challenger     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: refused
+22:51  gatekeeper     handed the patch for com.zainabed.spring:zainabed-spring-security-jwt to the triage (attempt 3)
+22:51  challenger     sunset-shift-fleet/zainabed-spring-security-jwt com.zainabed.spring:zainabed-spring-security-jwt: refused, gitar_blocking, gitar_blocking: verdict: Changes requested; gitar_blocking: Bug: Library bytecode now requires Java 17 and Boot 2.7 for consumers
+22:51  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: repository overrides apply: 3 attempts at most
+22:51  characterizer  handed the patch for ch.fhnw.imvs:verneauth-app to the codemod (attempt 1)
+22:52  codemod        sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: codemod changed some files
+22:52  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: no change needed, the patch is empty
+22:52  controller     sunset-shift-fleet/fhnw-verneauth ch.fhnw.imvs:verneauth-app: skipped: unchanged: the patch is empty
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: repository overrides apply: 3 attempts at most
+22:52  characterizer  handed the patch for dk.nversion:copybook4java to the codemod (attempt 2)
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: ee the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :copybook4java-codegen-maven-plugin
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: ee the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :copybook4java-codegen-maven-plugin
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-plugin: waiting for a person: dependency dk.nversion:copybook4java parked
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-test: waiting for a person: dependency dk.nversion:copybook4java parked
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: repository overrides apply: 3 attempts at most
+22:52  characterizer  handed the patch for dk.nversion:copybook4java-parent to the codemod (attempt 2)
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: ee the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :copybook4java-codegen-maven-plugin
+22:52  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: ee the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :copybook4java-codegen-maven-plugin
+22:52  controller     sunset-shift-fleet/keti org.eclipse.keti:acs: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/keti org.eclipse.keti:acs: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: on:jackson-bom:pom:2.12.7.1 in central (https://repo.maven.apache.org/maven2) @ org.springframework.boot:spring-boot-dependencies:1.5.3.RELEASE, /home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-dependencies/1.5.3.RELEASE/spring-boot-dependencies-1.5.3.RELEASE.pom, line 617, column 16 @ [ERROR] The build could not read 1 project -> [Help 1] [ERROR] [ERROR] The project org.eclipse.keti:acs:5.0.6-SNAPS
+22:52  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-model: waiting for a person: dependency org.eclipse.keti:acs parked
+22:52  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-commons: waiting for a person: dependency org.eclipse.keti:acs parked
+22:52  controller     sunset-shift-fleet/keti org.eclipse.keti:acs-service: waiting for a person: dependency org.eclipse.keti:acs parked
+22:52  controller     sunset-shift-fleet/jacocoxmlparser uk.co.alt236:jacocoxmlparser: repository overrides apply: 3 attempts at most
+22:52  controller     sunset-shift-fleet/jacocoxmlparser uk.co.alt236:jacocoxmlparser: waiting for a person: test_keeper_failed: test-keeper ended failed: tirion: session sess_cd0c5cb0ca26b26c error: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request
+22:52  controller     sunset-shift-fleet/jcommander-spring-boot-starter com.madden-abbott:jcommander-spring-boot-starter: repository overrides apply: 3 attempts at most
+22:53  characterizer  handed the work for com.madden-abbott:jcommander-spring-boot-starter to the codemod (attempt 0)
+22:53  codemod        sunset-shift-fleet/jcommander-spring-boot-starter com.madden-abbott:jcommander-spring-boot-starter: codemod changed some files
+22:53  codemod        handed the patch for com.madden-abbott:jcommander-spring-boot-starter to the migrator (attempt 0)
+22:54  challenger     sunset-shift-fleet/jcommander-spring-boot-starter com.madden-abbott:jcommander-spring-boot-starter: refused, build_failed
+22:54  migrator       a command outside the worktree was refused; continuing the same session (1 of 2)
+22:55  migrator       handed the patch for com.madden-abbott:jcommander-spring-boot-starter to the gatekeeper (attempt 2)
+22:55  controller     sunset-shift-fleet/jcommander-spring-boot-starter com.madden-abbott:jcommander-spring-boot-starter: error: error: GitHub POST /repos/sunset-shift-fleet/jcommander-spring-boot-starter/git/trees answered HTTP 403
+22:55  controller     sunset-shift-fleet/jcommander-spring-boot-starter com.madden-abbott:jcommander-spring-boot-starter: waiting for a person: error: GitHub POST /repos/sunset-shift-fleet/jcommander-spring-boot-starter/git/trees answered HTTP 403
+22:55  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: repository overrides apply: 3 attempts at most
+22:55  characterizer  handed the patch for com.taozhugongboy:enumstatemachine to the codemod (attempt 0)
+22:55  codemod        sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: codemod changed some files
+22:55  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: no change needed, the patch is empty
+22:55  controller     sunset-shift-fleet/enumstatemachine com.taozhugongboy:enumstatemachine: skipped: unchanged: the patch is empty
+22:55  controller     sunset-shift-fleet/iw1819 es.ucm:iw1819: repository overrides apply: 3 attempts at most
+22:57  controller     sunset-shift-fleet/iw1819 es.ucm:iw1819: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_408c953a8b5819a8 error: session cost cap would be exceeded: $0.41 of the $0.67 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:57  controller     sunset-shift-fleet/jabci com.github.jtendermint:jabci: repository overrides apply: 3 attempts at most
+22:59  controller     sunset-shift-fleet/jabci com.github.jtendermint:jabci: waiting for a person: test_keeper_failed: test-keeper ended cost_cap: Tirion stopped at the session cost cap of this run (cost_cap). tirion: session sess_aaf9cc1ad2d6f12e error: session cost cap would be exceeded: $0.44 of the $0.67 cap spent · the next step could go past it. No request has been sent for this step. Set a new cap with `/limits cap <amount>` to go on, `/limits cap off` to continue uncapped, or `/config cost-savings` to change the default for future sessions.
+22:59  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: repository overrides apply: 3 attempts at most
+22:59  characterizer  handed the work for me.uzxmx:javasistdemo to the codemod (attempt 0)
+22:59  codemod        sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: codemod changed some files
+22:59  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: no change needed, the patch is empty
+22:59  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: skipped: unchanged: the patch is empty
+22:59  controller     sunset-shift-fleet/spring-graphql-sample com.adeliosys:spring-graphql-sample: repository overrides apply: 3 attempts at most
+23:00  controller     sunset-shift-fleet/spring-graphql-sample com.adeliosys:spring-graphql-sample: waiting for a person: test_keeper_failed: test-keeper ended failed: tirion: session sess_f46f3fa302c2431a error: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request
+23:00  controller     sunset-shift-fleet/a-vaadin-helper org.vaadin.artur:a-vaadin-helper: repository overrides apply: 3 attempts at most
+23:02  codemod        sunset-shift-fleet/a-vaadin-helper org.vaadin.artur:a-vaadin-helper: compiles and the tests pass
+23:02  controller     sunset-shift-fleet/a-vaadin-helper org.vaadin.artur:a-vaadin-helper: waiting for a person: capture_failed: fetch failed
+23:02  controller     sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: repository overrides apply: 3 attempts at most
+23:02  characterizer  handed the work for net.lkrnac.blog.testing:mock-spring-bean to the codemod (attempt 0)
+23:03  codemod        sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: codemod changed some files
+23:03  codemod        handed the patch for net.lkrnac.blog.testing:mock-spring-bean to the migrator (attempt 0)
+23:03  migrator       handed the patch for net.lkrnac.blog.testing:mock-spring-bean to the gatekeeper (attempt 1)
+23:03  gatekeeper     sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: pushed 1 file to sunset/net.lkrnac.blog.testing_mock-spring-bean-7895a9619d
+23:05  gatekeeper     sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: vortex did not run: Vortex is not enabled for this SonarQube organization
+23:05  controller     sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: approval request posted to chat
+23:05  controller     sunset-shift-fleet/blog-2014-12-06-mock-spring-bean net.lkrnac.blog.testing:mock-spring-bean: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1, SonarQube gate passed, Gitar approved
+23:06  controller     sunset-shift-fleet/spring-boot-helloWorld com.neo:spring-boot-helloworld: repository overrides apply: 3 attempts at most
+23:06  characterizer  handed the work for com.neo:spring-boot-helloworld to the codemod (attempt 0)
+23:06  codemod        sunset-shift-fleet/spring-boot-helloWorld com.neo:spring-boot-helloworld: codemod changed some files
+23:06  codemod        handed the patch for com.neo:spring-boot-helloworld to the migrator (attempt 0)
+23:06  controller     sunset-shift-fleet/spring-boot-helloWorld com.neo:spring-boot-helloworld: waiting for a person: attempt_limit: 3 of 3 attempts made
+23:06  controller     pacing: $8.51 spent, $8.45 allowed by now; next module at 23:07
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl-build waiting
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-build: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-api: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-mwdumper: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-parser: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-revisionmachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-tutorial: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-util: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-wikimachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-datamachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:06  controller     sunset-shift-fleet/dkpro-jwpl org.dkpro.jwpl:dkpro-jwpl-timemachine: waiting for a person: dependency org.dkpro.jwpl:dkpro-jwpl parked
+23:07  controller     pacing: work resumes
+23:07  controller     sunset-shift-fleet/spring-google-openidconnect com.github.fromi:spring-google-openidconnect: repository overrides apply: 3 attempts at most
+23:07  characterizer  sunset-shift-fleet/spring-google-openidconnect com.github.fromi:spring-google-openidconnect: line coverage 0: no test ran in the module
+23:07  controller     sunset-shift-fleet/spring-google-openidconnect com.github.fromi:spring-google-openidconnect: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+23:07  controller     pacing: $9.18 spent, $8.53 allowed by now; next module at 23:17
+23:17  controller     pacing: work resumes
+23:17  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-parent: repository overrides apply: 3 attempts at most
+23:17  characterizer  handed the work for com.github.mvp4g:mvp4g2-parent to the codemod (attempt 0)
+23:18  codemod        sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-parent: codemod changed some files
+23:18  codemod        handed the patch for com.github.mvp4g:mvp4g2-parent to the migrator (attempt 0)
+23:18  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-parent: waiting for a person: attempt_limit: 3 of 3 attempts made
+23:18  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2: waiting for a person: dependency com.github.mvp4g:mvp4g2-parent parked
+23:18  controller     sunset-shift-fleet/mvp4g2 com.github.mvp4g:mvp4g2-processor: waiting for a person: dependency com.github.mvp4g:mvp4g2 parked
+23:18  controller     pacing: $11.18 spent, $9.22 allowed by now; next module at 23:47
+23:47  controller     pacing: work resumes
+23:47  controller     sunset-shift-fleet/aws-device-farm-jenkins-plugin org.jenkins-ci.plugins:aws-device-farm: repository overrides apply: 3 attempts at most
+23:57  controller     sunset-shift-fleet/aws-device-farm-jenkins-plugin org.jenkins-ci.plugins:aws-device-farm: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+23:57  controller     sunset-shift-fleet/config-server micro-services:config-server: repository overrides apply: 3 attempts at most
+23:58  characterizer  handed the work for micro-services:config-server to the codemod (attempt 0)
+23:58  codemod        sunset-shift-fleet/config-server micro-services:config-server: codemod changed some files
+23:58  codemod        handed the patch for micro-services:config-server to the migrator (attempt 0)
+23:58  controller     sunset-shift-fleet/config-server micro-services:config-server: waiting for a person: attempt_limit: 3 of 3 attempts made
+23:58  controller     pacing: $13.85 spent, $11.91 allowed by now; next module at 00:27
+00:27  controller     pacing: work resumes
+00:27  controller     sunset-shift-fleet/fan-forge-backend org.comic-conmuseum:fan-forge-backend: repository overrides apply: 3 attempts at most
+00:29  controller     sunset-shift-fleet/fan-forge-backend org.comic-conmuseum:fan-forge-backend: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+00:29  controller     pacing: $14.51 spent, $13.93 allowed by now; next module at 00:37
+00:37  controller     pacing: work resumes
+00:37  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-parent: repository overrides apply: 3 attempts at most
+00:38  characterizer  handed the work for io.github.skycloud-cn:fastdao-parent to the codemod (attempt 0)
+00:38  codemod        sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-parent: codemod changed some files
+00:38  codemod        handed the patch for io.github.skycloud-cn:fastdao-parent to the migrator (attempt 0)
+00:38  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-parent: waiting for a person: attempt_limit: 3 of 3 attempts made
+00:38  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-core: waiting for a person: dependency io.github.skycloud-cn:fastdao-parent parked
+00:38  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:jdbc-template-plus: waiting for a person: dependency io.github.skycloud-cn:fastdao-core parked
+00:38  controller     sunset-shift-fleet/jdbcTemplatePlus io.github.skycloud-cn:fastdao-demo: waiting for a person: dependency io.github.skycloud-cn:jdbc-template-plus parked
+00:38  controller     pacing: $16.51 spent, $14.56 allowed by now; next module at 01:07
+01:07  controller     pacing: work resumes
+01:07  controller     sunset-shift-fleet/jpmcli biz.aQute.bnd:biz.aQute.jpm.run: repository overrides apply: 3 attempts at most
+01:07  controller     sunset-shift-fleet/jpmcli biz.aQute.bnd:biz.aQute.jpm.run: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:07  controller     pacing: $17.18 spent, $16.53 allowed by now; next module at 01:17
+01:17  controller     pacing: work resumes
+01:17  controller     sunset-shift-fleet/spring-kafka-processor com.zen.lab.services.program:sports-feed-processor-service: repository overrides apply: 3 attempts at most
+01:18  controller     sunset-shift-fleet/spring-kafka-processor com.zen.lab.services.program:sports-feed-processor-service: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:18  controller     pacing: $17.85 spent, $17.21 allowed by now; next module at 01:27
+01:27  controller     pacing: work resumes
+01:27  controller     sunset-shift-fleet/Emoticon com.wanwj1:xw: repository overrides apply: 3 attempts at most
+01:27  controller     sunset-shift-fleet/Emoticon com.wanwj1:xw: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:27  controller     pacing: $18.51 spent, $17.86 allowed by now; next module at 01:37
+01:37  controller     pacing: work resumes
+01:37  controller     sunset-shift-fleet/InterSensorService org.tum.gis.interSensorService:InterSensorService: repository overrides apply: 3 attempts at most
+01:38  controller     sunset-shift-fleet/InterSensorService org.tum.gis.interSensorService:InterSensorService: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:38  controller     pacing: $19.18 spent, $18.54 allowed by now; next module at 01:47
+01:47  controller     pacing: work resumes
+01:47  controller     sunset-shift-fleet/My-Column com.my.column:My-Column: repository overrides apply: 3 attempts at most
+01:48  controller     sunset-shift-fleet/My-Column com.my.column:My-Column: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:48  controller     pacing: $19.85 spent, $19.21 allowed by now; next module at 01:57
+01:57  controller     pacing: work resumes
+01:57  controller     sunset-shift-fleet/Novel-Reader top.liuxunzhuo:novel-front: repository overrides apply: 3 attempts at most
+01:58  controller     sunset-shift-fleet/Novel-Reader top.liuxunzhuo:novel-front: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+01:58  controller     pacing: $20.51 spent, $19.87 allowed by now; next module at 02:07
+02:07  controller     pacing: work resumes
+02:07  controller     sunset-shift-fleet/buycycle name.buycycle:buycycle: repository overrides apply: 3 attempts at most
+02:08  controller     sunset-shift-fleet/buycycle name.buycycle:buycycle: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+02:08  controller     pacing: $21.18 spent, $20.54 allowed by now; next module at 02:17
+02:17  controller     pacing: work resumes
+02:17  controller     sunset-shift-fleet/file-manage com.hs:hs-edu: repository overrides apply: 3 attempts at most
+02:18  controller     sunset-shift-fleet/file-manage com.hs:hs-edu: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+02:18  controller     pacing: $21.85 spent, $21.21 allowed by now; next module at 02:27
+02:27  controller     pacing: work resumes
+02:27  controller     sunset-shift-fleet/fleetman-webapp com.virtualpairprogrammers:fleetman: repository overrides apply: 3 attempts at most
+02:27  controller     sunset-shift-fleet/fleetman-webapp com.virtualpairprogrammers:fleetman: waiting for a person: awaiting merge of test pull request 1
+02:27  controller     sunset-shift-fleet/kotlin-aspectj-maven-example io.github.serpro69:kotlin-aspectj-example: repository overrides apply: 3 attempts at most
+02:28  characterizer  handed the work for io.github.serpro69:kotlin-aspectj-example to the codemod (attempt 0)
+02:28  codemod        sunset-shift-fleet/kotlin-aspectj-maven-example io.github.serpro69:kotlin-aspectj-example: codemod changed some files
+02:28  codemod        handed the patch for io.github.serpro69:kotlin-aspectj-example to the migrator (attempt 0)
+02:28  controller     sunset-shift-fleet/kotlin-aspectj-maven-example io.github.serpro69:kotlin-aspectj-example: waiting for a person: attempt_limit: 3 of 3 attempts made
+02:28  controller     pacing: $23.85 spent, $21.90 allowed by now; next module at 02:57
+02:57  controller     pacing: work resumes
+02:57  controller     sunset-shift-fleet/oauth2-with-jira com.bjoernkw:oauth2-with-jira: repository overrides apply: 3 attempts at most
+02:58  characterizer  handed the work for com.bjoernkw:oauth2-with-jira to the codemod (attempt 0)
+02:58  codemod        sunset-shift-fleet/oauth2-with-jira com.bjoernkw:oauth2-with-jira: codemod changed some files
+02:58  codemod        handed the patch for com.bjoernkw:oauth2-with-jira to the migrator (attempt 0)
+02:58  controller     sunset-shift-fleet/oauth2-with-jira com.bjoernkw:oauth2-with-jira: waiting for a person: attempt_limit: 3 of 3 attempts made
+02:58  controller     pacing: $25.85 spent, $23.89 allowed by now; next module at 03:27
+03:27  controller     pacing: work resumes
+03:27  controller     sunset-shift-fleet/signer com.ffsec:signer: repository overrides apply: 3 attempts at most
+03:27  controller     sunset-shift-fleet/signer com.ffsec:signer: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+03:27  controller     pacing: $26.51 spent, $25.86 allowed by now; next module at 03:37
+03:37  controller     pacing: work resumes
+03:37  controller     sunset-shift-fleet/spring-cloud-config-server-jwt com.epignosisx:spring-cloud-config-server-jwt: repository overrides apply: 3 attempts at most
+03:37  controller     sunset-shift-fleet/spring-cloud-config-server-jwt com.epignosisx:spring-cloud-config-server-jwt: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+03:37  controller     pacing: $27.18 spent, $26.53 allowed by now; next module at 03:47
+03:47  controller     pacing: work resumes
+03:47  controller     sunset-shift-fleet/springboot-security-simple-jwt com.example:spring-security-simple-jwt: repository overrides apply: 3 attempts at most
+03:47  controller     sunset-shift-fleet/springboot-security-simple-jwt com.example:spring-security-simple-jwt: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+03:47  controller     pacing: $27.85 spent, $27.19 allowed by now; next module at 03:57
+03:57  controller     pacing: work resumes
+03:57  controller     sunset-shift-fleet/tikvclient com.sampullara.pingcap:tikv-client: repository overrides apply: 3 attempts at most
+03:57  controller     sunset-shift-fleet/tikvclient com.sampullara.pingcap:tikv-client: waiting for a person: test_keeper_failed: test-keeper ended failed: worker error: The subagent-sessions store at /home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/tirion-subagent-sessions.json is encrypted with a different store key than this process has (OMEGA_STORE_KEY, else /home/prashant/.omega/store.key). Nothing was changed. Set OMEGA_STORE_KEY to the key the store was written with (32 random bytes as base64, for example from `openssl rand -base64 32`), or restore the key file it was written with.
+03:57  controller     pacing: $28.51 spent, $27.86 allowed by now; next module at 04:07
+04:07  controller     pacing: work resumes
+04:07  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc: repository overrides apply: 3 attempts at most
+04:07  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: to target/classes [INFO] ------------------------------------------------------------------------ [INFO] Reactor Summary for simple-json-rpc 1.4-SNAPSHOT: [INFO] [INFO] simple-json-rpc .................................... SUCCESS [ 0.055 s] [INFO] simple-json-rpc-core ............................... FAILURE [ 3.589 s] [INFO] simple-json-rpc-client ............................. SKIPPED [INFO] simple-json-rpc-server ..............
+04:07  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-core: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+04:07  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-client: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+04:07  controller     sunset-shift-fleet/simple-json-rpc com.github.arteam:simple-json-rpc-server: waiting for a person: dependency com.github.arteam:simple-json-rpc parked
+04:07  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: repository overrides apply: 3 attempts at most
+04:07  characterizer  handed the patch for com.expedia.adaptivealerting:adaptive-alerting to the codemod (attempt 2)
+04:08  codemod        sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: codemod changed some files
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: waiting for a person: the codemod changed 85 test file(s); with them restored the module does not compile
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting: waiting for a person: the codemod changed 85 test file(s); with them restored the module does not compile
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-anomdetect: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-metrics: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-kafka: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-modelservice: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+04:08  controller     sunset-shift-fleet/adaptive-alerting com.expedia.adaptivealerting:adaptive-alerting-reporting: waiting for a person: dependency com.expedia.adaptivealerting:adaptive-alerting parked
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-parent: repository overrides apply: 3 attempts at most
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: OM .................................... FAILURE [ 3.949 s] [INFO] NEBA API ........................................... SKIPPED [INFO] NEBA core .......................................... SKIPPED [INFO] NEBA spring integration ............................ SKIPPED [INFO] NEBA AEM delivery .................................. SKIPPED [INFO] NEBA sling delivery ................................ SKIPPED [INFO] ----------------------------
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-api: waiting for a person: dependency io.neba:io.neba.neba-parent parked
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-core: waiting for a person: dependency io.neba:io.neba.neba-api parked
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-spring: waiting for a person: dependency io.neba:io.neba.neba-api parked
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-delivery-aem: waiting for a person: dependency io.neba:io.neba.neba-api parked
+04:08  controller     sunset-shift-fleet/neba io.neba:io.neba.neba-delivery-sling: waiting for a person: dependency io.neba:io.neba.neba-delivery-aem parked
+04:08  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: repository overrides apply: 3 attempts at most
+04:08  characterizer  handed the patch for app.myoss.cloud.boot:myoss-starter-projects to the codemod (attempt 3)
+04:09  codemod        sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: codemod changed some files
+04:09  codemod        handed the patch for app.myoss.cloud.boot:myoss-starter-projects to the migrator (attempt 3)
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-projects: waiting for a person: attempt_limit: 3 of 3 attempts made
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-core: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-projects parked
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-apm: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-core parked
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-cache: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-core parked
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-web: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-webflux: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+04:09  controller     sunset-shift-fleet/myoss-starter-projects app.myoss.cloud.boot:myoss-starter-webmvc: waiting for a person: dependency app.myoss.cloud.boot:myoss-starter-apm parked
+04:09  controller     pacing: $30.51 spent, $28.65 allowed by now; next module at 04:37
+04:37  controller     pacing: work resumes
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-parent: repository overrides apply: 3 attempts at most
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-parent: waiting for a person: capture_failed: cannot capture: no test ran on the old JDK; end of Maven output: RE [ 1.877 s] [INFO] nalu-processor ..................................... SKIPPED [INFO] nalu-plugin-core-web ............................... SKIPPED [INFO] nalu-plugin-domino-v2 .............................. SKIPPED [INFO] nalu-plugin-elemental2 ............................. SKIPPED [INFO] nalu-plugin-elemento ............................... SKIPPED [INFO] nalu-plugin-gwt .................................... SKIPPED [INFO] nalu-
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu: waiting for a person: dependency io.github.nalukit:nalu-parent parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-core-web: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-domino-v2: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-elemental2: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-elemento: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-gwt: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-plugin-gwt-processor: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/nalu io.github.nalukit:nalu-processor: waiting for a person: dependency io.github.nalukit:nalu parked
+04:37  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: repository overrides apply: 3 attempts at most
+04:38  characterizer  handed the work for com.w11k.lsql:lsql-parent to the codemod (attempt 0)
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: OR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :lsql-generation-tests
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: waiting for a person: codemod step upgrade-to-java17 failed: exited with 1; end of Maven's output: OR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :lsql-generation-tests
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-core: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-doc: waiting for a person: dependency com.w11k.lsql:lsql-core parked
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-generation-tests: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+04:38  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-guice: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+04:38  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: repository overrides apply: 3 attempts at most
+04:38  characterizer  handed the work for cryptid:cryptid-parent to the codemod (attempt 0)
+04:38  codemod        sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: codemod changed some files
+04:40  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: no change needed, the patch is empty
+04:40  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-parent: skipped: unchanged: the patch is empty
+04:40  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-core: repository overrides apply: 3 attempts at most
+04:43  characterizer  handed the work for cryptid:cryptid-core to the codemod (attempt 0)
+04:43  codemod        sunset-shift-fleet/cryptid-java cryptid:cryptid-core: codemod changed some files
+04:46  challenger     sunset-shift-fleet/cryptid-java cryptid:cryptid-core: refused, test_count_dropped, test_file_changed
+04:46  codemod        handed the patch for cryptid:cryptid-core to the migrator (attempt 0)
+04:46  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-core: waiting for a person: attempt_limit: 3 of 3 attempts made
+04:46  controller     sunset-shift-fleet/cryptid-java cryptid:coverage: waiting for a person: dependency cryptid:cryptid-core parked
+04:46  controller     sunset-shift-fleet/cryptid-java cryptid:cryptid-cli: waiting for a person: dependency cryptid:cryptid-core parked
+04:46  controller     night ended: 0 merged, 1 refused, 106 waiting for a person; spent $32.51 of $40.00
+04:46  controller     a model call of the clerk failed: budget refused a model call: soft_stop; the fallback is used
+04:46  clerk          report posted as an issue: https://github.com/sunset-shift-fleet/night-reports/issues/3
+04:46  clerk          report posted to chat (1 channel)

@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|apply_patch|shell|Write|Edit|Bash",
+        "hooks": [
+          {
+            "id": "sunset-frozen-paths",
+            "command": "/home/prashant/.volta/tools/image/node/22.23.4/bin/node",
+            "args": [
+              "/home/prashant/.cache/sunset-shift/wt/night/packages/tools/src/guard/frozen-paths.ts",
+              "/home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/migrator/sunset-shift-fleet_spring-boot-helloWorld_com.neo_spring-boot-helloworld-8ae510c03c2c/frozen-paths.txt",
+              "/home/prashant/.cache/sunset-shift/worktrees/sunset-shift-fleet__spring-boot-helloWorld/com.neo_spring-boot-helloworld-e8f56bf415-1"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
