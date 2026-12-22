@@ -104,6 +104,26 @@ describe("plain lines", () => {
         ),
       ),
     ).toEqual(["night ended: 6 merged, 1 refused, 2 waiting for a person; spent $7.50 of $25.00"]);
+    expect(
+      text(ev("controller.night_ended", { merged: 0, refused: 0, fault: "error: disk full" }, c)),
+    ).toEqual([
+      "night ended for the crew's own fault (error: disk full): 0 merged, 0 refused, 0 waiting for a person",
+    ]);
+    expect(
+      text(
+        ev(
+          "controller.fault_stop",
+          { count: 3, modules: ["a/b/c"], message: "error: disk full", stop: 2 },
+          c,
+        ),
+      ),
+    ).toEqual([
+      "stopped to restart: 3 modules in a row failed on the crew's own fault (error: disk full), stop 2",
+    ]);
+    expect(
+      text(ev("controller.fault_ended", { message: "error: disk full", stops: 3 }, c)),
+    ).toEqual(["night stopped for the crew's own fault after 3 stops: error: disk full"]);
+    expect(plainLines(ev("controller.fault_counted"), "UTC")).toEqual([]);
     expect(text(ev("process_killed", {}, c))).toEqual(["process stopped"]);
     const plan = { step: 4, point: "a:b", moment: "during the write" };
     expect(text(ev("chaos.plan", { ...plan, control: false }, c))).toEqual([

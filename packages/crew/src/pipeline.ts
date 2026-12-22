@@ -100,6 +100,13 @@ export interface ModuleOutcome {
   baseCommit?: string;
   /** Which path wrote the patch; kept with a module carried over so the gate knows it later. */
   patchSource?: PatchSource;
+  /**
+   * The module ended because of the crew, not the repository (task 067): an internal error
+   * (`module_error`) or a worker that failed before a session started. A refusal, a budget stop, a
+   * cost cap, an approval, a dependency or a failed capture is never one. The controller counts
+   * these in a row and stops the process when its own machine is at fault.
+   */
+  machineFault?: boolean;
 }
 
 export interface ModuleInput {
@@ -485,6 +492,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
       data.carryOver = outcome.carryOver;
+      if (outcome.machineFault === true) data.machineFault = true;
     }
     data.attempts = outcome.attempts;
     emit(`module_${state}`, data);
@@ -828,6 +836,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         // An injection found in the repository's text needs a person, not another night.
         const injected =
           result.injection !== undefined || result.reason.startsWith("prompt_injection");
+        if (result.machineFault === true) {
+          return { end: park(result.reason, { machineFault: true }) };
+        }
         return { end: park(result.reason, injected ? { carryOver: false } : {}) };
       }
       // retry
@@ -959,7 +970,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     const reason = `error: ${redact(firstLine(describe(error))).slice(0, REASON_LIMIT)}`;
     try {
       emit("module_error", { reason });
-      return park(reason);
+      return park(reason, { machineFault: true });
     } catch {
       // The sink itself failed; the module still ends parked.
       return {
@@ -969,6 +980,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         state: "parked",
         reason,
         carryOver: true,
+        machineFault: true,
       };
     }
   }

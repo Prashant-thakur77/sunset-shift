@@ -28,6 +28,7 @@ import {
   clockTime,
   compareCodeUnits,
   countEffects,
+  DEFAULT_MAX_FAULTS_IN_ROW,
   type Durable,
   DurableRunController,
   type DurableRunRecord,
@@ -124,7 +125,13 @@ export const DEFAULT_RECOVER_STALE_MS = 120_000;
 /** After an abort, how long running modules get to reach a checkpoint before the night moves on. */
 export const DEFAULT_GRACE_MS = 5 * 60_000;
 
-export type NightEndReason = "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error";
+export type NightEndReason =
+  "no_work" | "soft_stop" | "budget_stop" | "window_end" | "error" | "fault";
+
+/** Exit code of a process that stopped for a machine fault; `scripts/supervise.sh` starts it again. */
+export const EXIT_FAULT_RESTART = 75;
+/** Fault stops with one first line in one epoch after which the night ends with `fault`. */
+export const MAX_FAULT_STOPS = 3;
 
 export interface NightOptions {
   /** `YYYY-MM-DD`, the date of the night. */
@@ -187,6 +194,16 @@ export interface NightCounts {
 export type NightResult =
   | { status: "held"; epoch: string; holder: { pid: number; host: string } }
   | {
+      /**
+       * Stopped for machine faults in a row (task 067): nothing new started, the faulted modules
+       * were put back unended, and the process should exit with `exitCode` to be started again.
+       */
+      status: "restart";
+      epoch: string;
+      exitCode: typeof EXIT_FAULT_RESTART;
+      fault: FaultStop;
+    }
+  | {
       status: "finished";
       epoch: string;
       reason: NightEndReason;
@@ -196,6 +213,18 @@ export type NightResult =
       carryOverPath: string | undefined;
       outcomes: ModuleOutcome[];
     };
+
+/** A row of machine faults that stopped the process. */
+export interface FaultStop {
+  /** Faults in the row. */
+  count: number;
+  /** `owner/name/module` of each faulted module, in the order they ended. */
+  modules: string[];
+  /** The first line of the first fault's reason. */
+  message: string;
+  /** This stop's number among the epoch's stops with the same message, from 1. */
+  stop: number;
+}
 
 const MODEL_ID = "sunset-module-driver";
 const TOOL_NAME = "run_module";
@@ -262,6 +291,10 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 function describe(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).split("\n", 1)[0] ?? "";
+}
+
+function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
 }
 
 const TERMINAL_RUN = new Set(["succeeded", "failed", "cancelled"]);
@@ -414,6 +447,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
   let durable: Durable | undefined;
   let ownBudget: Budget | undefined;
   const overridesByRepo = new Map<string, EffectiveOverrides>();
+  // Set when the process stops for machine faults in a row and is to be started again.
+  let restart: FaultStop | undefined;
+  // The first line of the fault that ended the night (reason `fault`), for the end event.
+  let faultEnd: string | undefined;
 
   try {
     try {
@@ -495,14 +532,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         retired: nightPlan.retired.length,
       });
 
-      reason = await drive(nightPlan, durable, budget, counts, outcomes, carry, running);
+      const end = await drive(nightPlan, durable, budget, counts, outcomes, carry, running);
+      if (typeof end === "string") reason = end;
+      else restart = end;
     } catch (error) {
       reason = "error";
       log("controller.failed", { step: "night", message: describe(error) });
     }
 
     // 6. The carry-over, the night's end event, the Clerk, the lease.
-    if (nightPlan !== undefined) {
+    // A fault stop is not the night's end: the next process goes on with this epoch's state.
+    if (restart !== undefined) {
+      log("controller.fault_restart", { exitCode: EXIT_FAULT_RESTART, stop: restart.stop });
+    } else if (nightPlan !== undefined) {
       try {
         carryOverPath = saveCarryOver(
           epoch,
@@ -524,27 +566,35 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     } catch {
       // The ledger failed (it is why the night may have ended); the end event goes without spend.
     }
-    log("controller.night_ended", {
-      reason,
-      ...counts,
-      ...(finalStatus === undefined
-        ? {}
-        : { spentUsd: finalStatus.spentUsd, capUsd: finalStatus.capUsd }),
-    });
+    if (restart === undefined) {
+      log("controller.night_ended", {
+        reason,
+        ...counts,
+        ...(finalStatus === undefined
+          ? {}
+          : { spentUsd: finalStatus.spentUsd, capUsd: finalStatus.capUsd }),
+        ...(faultEnd === undefined ? {} : { fault: faultEnd }),
+      });
+    }
   } finally {
     clearInterval(timer);
     closeQuietly(durable);
     if (ownBudget !== undefined) closeQuietly(ownBudget);
   }
-  try {
-    await deps.clerk(epoch);
-  } catch (error) {
-    log("controller.failed", { step: "clerk", message: describe(error) });
+  if (restart === undefined) {
+    try {
+      await deps.clerk(epoch);
+    } catch (error) {
+      log("controller.failed", { step: "clerk", message: describe(error) });
+    }
   }
   try {
     releaseEpochLease(leasePath, epoch);
   } catch (error) {
     log("controller.failed", { step: "release_lease", message: describe(error) });
+  }
+  if (restart !== undefined) {
+    return { status: "restart", epoch, exitCode: EXIT_FAULT_RESTART, fault: restart };
   }
   return {
     status: "finished",
@@ -585,8 +635,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     outcomes: ModuleOutcome[],
     carry: ModuleOutcome[],
     running: Set<string>,
-  ): Promise<NightEndReason> {
+  ): Promise<NightEndReason | FaultStop> {
     const abort = new AbortController();
+    const maxFaults = options.nightly.maxFaultsInRow ?? DEFAULT_MAX_FAULTS_IN_ROW;
+    // Machine faults in a row (task 067), by module key in the order they ended. Their outcomes are
+    // held back: written when the row breaks or the night ends, never when the process stops for it.
+    const row = new Map<string, { m: PlannedModule; outcome: ModuleOutcome }>();
+    let faultRow: Omit<FaultStop, "stop"> | undefined;
+    const flushRow = (): void => {
+      for (const [key, held] of row) writeOutcome(dir, key, held.outcome);
+      row.clear();
+    };
     const parallel = Math.max(1, options.nightly.parallelModules);
     const modules = nightPlan.modules;
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
@@ -651,6 +710,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           const name = `${planned.repo}/${planned.module}`;
           const stored = readOutcome(dir, key);
           if (stored !== undefined) return { state: stored.state };
+          // A held fault of the row is ended for this process, as a stored outcome is.
+          if (row.has(key)) return { state: "fault" };
           running.add(name);
           try {
             let outcome: ModuleOutcome;
@@ -686,7 +747,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 planned.repo,
                 planned.module,
               );
-              outcome = failedOutcome(planned, `error: ${describe(error)}`);
+              // The crew's own step failed, not the repository: a machine fault (task 067).
+              outcome = {
+                ...failedOutcome(planned, `error: ${describe(error)}`),
+                machineFault: true,
+              };
             }
             if (abort.signal.aborted && outcome.awaiting === "budget") {
               stopped.add(key);
@@ -700,6 +765,26 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 ? { baseCommit: lastBase }
                 : {}),
             };
+            if (outcome.machineFault === true) {
+              row.set(key, { m: planned, outcome });
+              log(
+                "controller.fault_counted",
+                { count: row.size, limit: maxFaults },
+                planned.repo,
+                planned.module,
+              );
+              if (faultRow === undefined && row.size >= maxFaults) {
+                const first = [...row.values()][0]?.outcome.reason ?? outcome.reason;
+                faultRow = {
+                  count: row.size,
+                  modules: [...row.values()].map((h) => `${h.m.repo}/${h.m.module}`),
+                  message: firstLine(first),
+                };
+              }
+              return { state: "fault" };
+            }
+            // Any other end breaks the row; after a stop the row stays held for the restart.
+            if (faultRow === undefined) flushRow();
             writeOutcome(dir, key, outcome);
             markDone(planned, outcome);
             return { state: outcome.state };
@@ -760,8 +845,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       markDone(m, outcome);
     };
 
-    const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
-      if (end === "budget_stop" || end === "window_end") {
+    /** Stops the workers; at an abort, running modules first get the grace to reach a checkpoint. */
+    const stopWorkers = async (end: NightEndReason | "fault_stop"): Promise<void> => {
+      const aborting =
+        end === "budget_stop" || end === "window_end" || end === "fault" || end === "fault_stop";
+      if (aborting) {
         abort.abort();
         log("controller.abort", { reason: end });
         const deadline = Date.now() + graceMs;
@@ -780,12 +868,53 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         new Promise<boolean>((resolve) => {
           graceTimer = setTimeout(
             () => resolve(false),
-            end === "budget_stop" || end === "window_end" ? graceMs : Math.max(graceMs, pollMs * 4),
+            aborting ? graceMs : Math.max(graceMs, pollMs * 4),
           );
         }),
       ]);
       clearTimeout(graceTimer);
       if (!waited) log("controller.workers_abandoned");
+    };
+
+    /**
+     * Machine faults in a row reached the limit (task 067). The stop is counted against earlier stops of
+     * the epoch with the same first line: below `MAX_FAULT_STOPS` the process stops with the row put
+     * back (its outcomes are never written, so the modules run again after the restart); at it the
+     * night ends with `fault`.
+     */
+    const stopForFault = async (
+      found: Omit<FaultStop, "stop">,
+    ): Promise<NightEndReason | FaultStop> => {
+      const earlier = readEvents(dir).filter(
+        (e) => e.kind === "controller.fault_stop" && e.data?.message === found.message,
+      ).length;
+      const fault: FaultStop = { ...found, stop: earlier + 1 };
+      log("controller.fault_stop", {
+        count: fault.count,
+        modules: fault.modules,
+        message: fault.message,
+        stop: fault.stop,
+        limit: MAX_FAULT_STOPS,
+      });
+      if (fault.stop >= MAX_FAULT_STOPS) {
+        faultEnd = fault.message;
+        log("controller.fault_ended", {
+          message: fault.message,
+          stops: fault.stop,
+          modules: fault.modules,
+        });
+        return finalize("fault");
+      }
+      await stopWorkers("fault_stop");
+      // The row goes back: not ended, not written. Modules that ended otherwise keep their outcomes.
+      for (const key of row.keys()) ended.delete(key);
+      return fault;
+    };
+
+    const finalize = async (end: NightEndReason): Promise<NightEndReason> => {
+      await stopWorkers(end);
+      // The night ends here: a row held back is a real end of its modules now.
+      flushRow();
       // Sort every module into an end state, a stop or never started.
       const level = budget.status().level;
       for (const m of modules) {
@@ -872,6 +1001,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key)) continue;
+        const held = row.get(key);
+        if (held !== undefined) {
+          record(m, held.outcome);
+          continue;
+        }
         const stored = readOutcome(dir, key);
         if (stored !== undefined) {
           record(m, stored);
@@ -908,6 +1042,9 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           inflight += 1;
         }
       }
+
+      // Start no further module once the crew's own machine is at fault.
+      if (faultRow !== undefined) return stopForFault(faultRow);
 
       const status = budget.status();
       if (status.level === "hard_stop") return finalize("budget_stop");
@@ -955,7 +1092,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           acted = true;
           continue;
         }
-        if (soft || inflight >= parallel) continue;
+        if (soft || inflight >= parallel || faultRow !== undefined) continue;
         if (pace?.blocked === true) {
           held = true;
           continue;

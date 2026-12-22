@@ -126,6 +126,11 @@ export interface MigratorResult {
   injection?: InjectionHit;
   /** The Omega subagent session of the Tirion run that wrote the passed patch (the release gate's input). */
   workerSessionId?: string;
+  /**
+   * Tirion's worker failed before a session started: the crew's own machine, not the module (task
+   * 067). Not journaled as final, so the module runs again after a restart.
+   */
+  machineFault?: boolean;
 }
 
 export interface MigratorContext {
@@ -549,7 +554,7 @@ export async function migrate(
       ts: new Date().toISOString(),
     });
   const finish = (result: MigratorResult): MigratorResult => {
-    if (result.state !== "retry") {
+    if (result.state !== "retry" && result.machineFault !== true) {
       journal("final", {
         result: result.state,
         reason: result.reason,
@@ -759,6 +764,18 @@ export async function migrate(
         });
       }
 
+      if (failedBeforeSession(outcome)) {
+        // The worker itself failed before Tirion started a session: no attempt was made, and the
+        // fault is the crew's. The night controller counts these in a row (task 067).
+        emit("tirion_no_session", { attempt: number, detail: redact(outcome.evidence, env) });
+        return finish({
+          state: "parked",
+          reason: `worker_failed: ${redact(outcome.evidence, env)}`,
+          attempts,
+          environmentRetries,
+          machineFault: true,
+        });
+      }
       const stop = notCounted(outcome);
       if (stop !== undefined) {
         return finish({ ...stop, attempts, environmentRetries });
@@ -903,6 +920,20 @@ export async function migrate(
     emit("migrator_failed", { reason: redact(errorText(error), env) });
     throw error;
   }
+}
+
+/**
+ * The worker failed before a session started: `runTirion`'s own error path (`worker error: …`) with no
+ * session id. A run of Tirion that failed or hit its cost cap is the module's attempt, not this.
+ */
+export function failedBeforeSession(
+  outcome: Pick<WorkerOutcome, "kind" | "sessionId" | "evidence">,
+): boolean {
+  return (
+    outcome.kind === "failed" &&
+    outcome.sessionId === null &&
+    outcome.evidence.startsWith("worker error:")
+  );
 }
 
 /** A Tirion outcome that does not count as an attempt, as the module's result; else `undefined`. */

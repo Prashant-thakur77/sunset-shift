@@ -162,6 +162,25 @@ describe("main night and resume", () => {
     expect(out.join("")).toContain("lease held by pid 42");
   });
 
+  it("exits 75 after a fault stop, and 0 for a night ended by a fault", async () => {
+    const code = await main(
+      ["night", "--epoch", EPOCH],
+      hooks({
+        start: async () => ({
+          status: "restart",
+          epoch: EPOCH,
+          exitCode: 75,
+          fault: { count: 3, modules: ["o/a/core"], message: "error: disk full", stop: 1 },
+        }),
+      }),
+    );
+    expect(code).toBe(75);
+    expect(out.join("")).toContain("error: disk full");
+    expect(
+      await main(["night", "--epoch", EPOCH], hooks({ start: async () => finished("fault") })),
+    ).toBe(0);
+  });
+
   it("exits 1 when the night ended with an error", async () => {
     expect(
       await main(["night", "--epoch", EPOCH], hooks({ start: async () => finished("error") })),

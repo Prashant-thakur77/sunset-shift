@@ -113,9 +113,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
         : `; spent ${usd(spent)}${cap === undefined ? "" : ` of ${usd(cap)}`}`;
     return {
       agent: "controller",
-      message: `night ended: ${num(data, "merged") ?? 0} merged, ${num(data, "refused") ?? 0} refused, ${waiting} waiting for a person${money}`,
+      message: `night ended${str(data, "fault") === undefined ? "" : ` for the crew's own fault (${str(data, "fault")})`}: ${num(data, "merged") ?? 0} merged, ${num(data, "refused") ?? 0} refused, ${waiting} waiting for a person${money}`,
     };
   },
+  "controller.fault_stop": (event) => {
+    const data = event.data;
+    const count = num(data, "count") ?? 0;
+    return {
+      agent: "controller",
+      message: `stopped to restart: ${plural(count, "module")} in a row failed on the crew's own fault (${str(data, "message") ?? "no message"}), stop ${num(data, "stop") ?? 1}`,
+    };
+  },
+  "controller.fault_ended": (event) => ({
+    agent: "controller",
+    message: `night stopped for the crew's own fault after ${plural(num(event.data, "stops") ?? 0, "stop")}: ${str(event.data, "message") ?? "no message"}`,
+  }),
   "controller.failed": (event) =>
     say(
       "controller",
@@ -589,12 +601,15 @@ export const QUIET_KINDS: readonly string[] = [
   "controller.carry_over_saved",
   "controller.chaos_seed",
   "controller.done_recorded",
+  "controller.fault_counted",
+  "controller.fault_restart",
   "controller.grace_expired",
   "controller.heartbeat",
   "controller.heartbeat_failed",
   "controller.resubmitted",
   "controller.worker_failed",
   "controller.workers_abandoned",
+  "tirion_no_session",
   "gitar_delta",
   "sonar_delta",
   "heartbeat",

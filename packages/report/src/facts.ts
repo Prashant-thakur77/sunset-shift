@@ -309,6 +309,11 @@ export interface NightFacts {
   tokensOutput: Fact<number | null>;
   /** The night's end reason, for example `budget_stop`. */
   endReason: Fact<string | null>;
+  /**
+   * The first line of the crew's own fault that ended the night (end reason `fault`, task 067); null
+   * for any other end. The report and the chat message name it first.
+   */
+  fault: Fact<string | null>;
   /** Milliseconds the night was held back by budget pacing (`budget_paced` to `budget_unpaced`). */
   pacedMs: Fact<number>;
 }
@@ -776,6 +781,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     tokensInput: { value: usage.total.input, source: `${eventsSource}#tirion_outcome` },
     tokensOutput: { value: usage.total.output, source: `${eventsSource}#tirion_outcome` },
     endReason: { value: endReason, source: `${eventsSource}#night_ended` },
+    fault: {
+      value: endReason === "fault" ? (text(endEvent?.data, "fault") ?? "unknown fault") : null,
+      source: `${eventsSource}#controller.fault_ended`,
+    },
     pacedMs: { value: pacedMsOf(events, endEvent?.ts), source: `${eventsSource}#budget_paced` },
   };
 }

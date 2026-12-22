@@ -10,6 +10,7 @@ import {
   agentBody,
   attemptJournalFile,
   buildTask,
+  failedBeforeSession,
   failureSignature,
   type Lesson,
   MAX_PERMISSION_RESUMES,
@@ -141,6 +142,18 @@ const calls = (s: Setup): number => {
 const taskFile = (s: Setup, n: number) =>
   join(s.runDir, "migrator", moduleSlug("acme/app", "core"), `attempt-${n}.md`);
 const kinds = (s: Setup) => s.events.map((e) => e.kind);
+
+describe("failedBeforeSession", () => {
+  it("is true only for the worker's own error before a session started", () => {
+    const ev = "worker error: spawn tirion ENOENT";
+    expect(failedBeforeSession({ kind: "failed", sessionId: null, evidence: ev })).toBe(true);
+    expect(failedBeforeSession({ kind: "failed", sessionId: "s-1", evidence: ev })).toBe(false);
+    expect(failedBeforeSession({ kind: "cost_cap", sessionId: null, evidence: ev })).toBe(false);
+    expect(
+      failedBeforeSession({ kind: "failed", sessionId: null, evidence: "tirion exited 1" }),
+    ).toBe(false);
+  });
+});
 
 describe("migrate", () => {
   it("refuses a deleted assertion, gives the evidence to the next attempt and passes", async () => {
