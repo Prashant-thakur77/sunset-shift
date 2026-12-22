@@ -186,6 +186,7 @@ describe("PIT runner", () => {
       targetClasses: ["p.A"],
       mutators: "DEFAULTS",
       counts: { "p.A": { M: { killed: 1, total: 1 } } },
+      lost: 0,
     });
   });
 
