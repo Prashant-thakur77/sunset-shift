@@ -31,9 +31,18 @@ import {
   realWindowOf,
   refusedAttemptsOf,
   refusedHunk,
+  scoutingSinceOf,
   targetLabel,
   usageOf,
 } from "./facts-extra.js";
+import {
+  estimatedUsdOf,
+  SUPERVISE_LOG_FILE,
+  type SupervisorExits,
+  supervisorExitsOf,
+  type UnstartedSessions,
+  unstartedSessionsOf,
+} from "./facts-machine.js";
 import { groupNeeds } from "./facts-needs.js";
 
 export { PACK_MOVES } from "./facts-extra.js";
@@ -264,6 +273,12 @@ export interface NightFacts {
   prCards: PrCard[];
   /** The night's first and last event times as `HH:MM UTC`; null for a night with no events. */
   realWindow: Fact<string | null>;
+  /** `HH:MM` the Scout began reading before the night's start; null when nothing came before it. */
+  scoutingSince: Fact<string | null>;
+  /** The supervisor's restarts from `supervise.log`; null when the file is absent. */
+  supervisor: Fact<SupervisorExits | null>;
+  /** Tirion sessions that never started, a fault of the machine; null when there is none. */
+  unstarted: Fact<UnstartedSessions | null>;
   /** `Next night: 22:00 UTC, cap $12.00.` from the config. */
   nextNight: Fact<string>;
   kills: Fact<number>;
@@ -277,6 +292,8 @@ export interface NightFacts {
   gitarFixed: Fact<number>;
   cost: {
     spentUsd: Fact<number>;
+    /** The part of `spentUsd` settled as an estimate for sessions that reported no cost. */
+    estimatedUsd: Fact<number>;
     capUsd: Fact<number | null>;
     previousUsd: Fact<number | null>;
     previousEpoch: Fact<string | null>;
@@ -675,6 +692,16 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     eventCount(REPORT_EVENT_TYPES.restarted) > 0 ||
     effects.repeated > 0;
   const budgetStopped = needsPerson.some((p) => p.what.value === "budget stop");
+  const timeZone = sources.window?.timeZone;
+  const plainLines = readPlainLog(dir, events);
+  const supervisor = supervisorExitsOf(dir, plainLines);
+  const restarted = supervisor !== null && supervisor.stopped > 0;
+  const unstarted = unstartedSessionsOf(
+    events,
+    (repo, module) =>
+      ended.get(JSON.stringify([repo, module]))?.event.kind === REPORT_EVENT_TYPES.parked,
+    timeZone,
+  );
   // One "What went wrong" line each: modules that ended refused, parks, retries, restarts, a budget
   // stop, then the checks that failed or did not run.
   const wentWrong =
@@ -682,6 +709,8 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     (parked > 0 ? 1 : 0) +
     (budgetStopped ? 1 : 0) +
     (disturbed ? 1 : 0) +
+    (restarted ? 1 : 0) +
+    (unstarted === null ? 0 : 1) +
     notRun.length +
     (retried > 0 ? 1 : 0) +
     failedEvals;
@@ -691,7 +720,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     .reduce((most, e) => Math.max(most, amount(e.data, "modules")), 0);
   const handled = merged.length + refused.length + parked + skipped;
   const spentUsd = cents(nightSpentUsd(sources.budgetDir, epoch));
-  const realWindow = realWindowOf(events, sources.window?.timeZone);
+  const realWindow = realWindowOf(events, timeZone);
   const configured =
     sources.window === undefined
       ? null
@@ -714,6 +743,15 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     notConfigured,
     prCards,
     realWindow: { value: realWindow, source: `${eventsSource}#first and last event` },
+    scoutingSince: {
+      value: scoutingSinceOf(events, timeZone),
+      source: `${eventsSource}#first event, controller.planned`,
+    },
+    supervisor: {
+      value: supervisor,
+      source: `${rel}/${SUPERVISE_LOG_FILE}, ${rel}/${PLAIN_LOG_FILE}`,
+    },
+    unstarted: { value: unstarted, source: `${eventsSource}#tirion.error, tirion.session` },
     nextNight: nextNightOf(sources),
     kills: count(eventCount(REPORT_EVENT_TYPES.killed), REPORT_EVENT_TYPES.killed),
     restarts: count(eventCount(REPORT_EVENT_TYPES.restarted), REPORT_EVENT_TYPES.restarted),
@@ -730,7 +768,11 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     ),
     gitarFixed: count(sumData(events, REPORT_EVENT_TYPES.gitar, "fixed"), REPORT_EVENT_TYPES.gitar),
     cost: {
-      spentUsd: { value: cents(nightSpentUsd(sources.budgetDir, epoch)), source: budgetSource },
+      spentUsd: { value: spentUsd, source: budgetSource },
+      estimatedUsd: {
+        value: estimatedUsdOf(events),
+        source: `${eventsSource}#tirion.settled estimated`,
+      },
       capUsd: { value: sources.capUsd ?? null, source: "config/budget.json, NIGHT_BUDGET_USD" },
       previousUsd: {
         value: prev === undefined ? null : cents(nightSpentUsd(sources.budgetDir, prev)),
@@ -755,7 +797,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       target: { value: targetLabel(sources.roster ?? []), source: "config/roster.yml" },
       wentWrong: count(wentWrong, "what_went_wrong"),
     },
-    nightLines: pickNightLines(readPlainLog(dir, events)).map((line) => ({
+    nightLines: pickNightLines(plainLines).map((line) => ({
       value: line,
       source: `${rel}/${PLAIN_LOG_FILE}`,
     })),

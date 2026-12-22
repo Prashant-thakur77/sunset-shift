@@ -499,7 +499,8 @@ export function prCardsOf(
   return cards;
 }
 
-const hhmmIn =
+/** `HH:MM` of a time in milliseconds, in the given zone. */
+export const hhmmIn =
   (timeZone: string) =>
   (ms: number): string =>
     new Intl.DateTimeFormat("en-GB", {
@@ -527,6 +528,22 @@ export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): st
   const start = started.length > 0 ? Math.min(...started) : Math.min(...times);
   const at = hhmmIn(timeZone);
   return `${at(start)} to ${at(Math.max(...times))} ${timeZone}`;
+}
+
+/**
+ * `17:50` when the first event (a Scout reading repositories) came before the night's start event,
+ * in the given zone; null when there is no start event or nothing came before it.
+ */
+export function scoutingSinceOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
+  const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
+  const started = events
+    .filter((e) => e.kind === NIGHT_START_KIND)
+    .map((e) => Date.parse(e.ts))
+    .filter((t) => !Number.isNaN(t));
+  if (started.length === 0 || times.length === 0) return null;
+  const first = Math.min(...times);
+  const at = hhmmIn(timeZone);
+  return first < Math.min(...started) ? at(first) : null;
 }
 
 /** `Next night: 22:00 UTC, cap $12.00.`; a part the config does not give is said not to be set. */
