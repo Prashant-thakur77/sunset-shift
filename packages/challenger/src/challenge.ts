@@ -23,6 +23,13 @@ import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import type { Manifest } from "./manifest.js";
 import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
+import {
+  evaluatePackage,
+  onlyPomPackaging,
+  PACKAGE_CHECK,
+  type PackageBaseline,
+  runPackage,
+} from "./packaging.js";
 import { errorEnvironmentCause } from "./run-dir.js";
 
 export interface Observed {
@@ -52,6 +59,11 @@ export interface ChallengeOptions {
   harness?: HarnessRunner;
   /** A model may propose fuzz inputs; it never decides a result. */
   proposeInputs?: ProposeInputs;
+  /**
+   * The old JDK's packaging of the base commit (stored once per module and base commit by the
+   * caller). Given, the check `package` runs after the frozen oracle passed; left out, it does not.
+   */
+  packageBefore?: () => Promise<PackageBaseline>;
   emit: EventSink;
 }
 
@@ -502,7 +514,7 @@ export async function challenge(
     return cheap;
   }
   emit("check_finished", { check: "frozen_oracle", status: "passed" });
-  if (options.behaviour === false) return cheap;
+  if (options.behaviour === false) return withPackage(cheap, manifest, worktree, options);
   let behaviour: BehaviourResult;
   try {
     const env = options.env ?? process.env;
@@ -527,5 +539,67 @@ export async function challenge(
     const cause = causeOf(error);
     behaviour = { checks: notRun(detail, cause), refusals: [] };
   }
-  return evaluate(manifest, observed, behaviour);
+  return withPackage(evaluate(manifest, observed, behaviour), manifest, worktree, options);
+}
+
+/**
+ * Adds the check `package` to a verdict whose frozen oracle passed: `mvn package -DskipTests`,
+ * offline, on the new JDK, with the test build's runner and repository. A module with packaging
+ * `pom` skips it. It counts only when the old code packaged; a failure then refuses the patch.
+ */
+async function withPackage(
+  verdict: Verdict,
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions,
+): Promise<Verdict> {
+  const { emit } = options;
+  if (options.packageBefore === undefined) return verdict;
+  if (await onlyPomPackaging(worktree)) {
+    emit("check_skipped", { check: PACKAGE_CHECK, detail: "packaging pom" });
+    return verdict;
+  }
+  emit("check_started", { check: PACKAGE_CHECK });
+  let before: PackageBaseline;
+  try {
+    before = await options.packageBefore();
+  } catch (error) {
+    const reason = redact(error instanceof Error ? error.message : String(error));
+    before = {
+      status: "not_run",
+      reason: `the old build could not be measured: ${reason}`,
+      ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
+    };
+  }
+  const now =
+    before.status === "passed"
+      ? await runPackage(worktree, {
+          javaHome:
+            options.javaHome ??
+            javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
+          timeoutMs: options.timeoutMs ?? 30 * 60_000,
+          ...(options.runner === undefined ? {} : { runner: options.runner }),
+          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+          ...(options.env === undefined ? {} : { env: options.env }),
+          before,
+        })
+      : undefined;
+  const { check, refusals } = evaluatePackage(before, now);
+  const data = {
+    check: PACKAGE_CHECK,
+    status: check.status,
+    detail: check.detail,
+    ...(check.cause === undefined ? {} : { cause: check.cause }),
+  };
+  emit(check.status === "passed" ? "check_finished" : "check_failed", data);
+  // Said in plain words in the log: "the module can no longer be packaged".
+  emit("package_check", data);
+  const checks = [...verdict.checks, check];
+  if (refusals.length === 0) return { ...verdict, checks };
+  return {
+    ...verdict,
+    ok: false,
+    refusals: [...(verdict.ok ? [] : verdict.refusals), ...refusals],
+    checks,
+  };
 }

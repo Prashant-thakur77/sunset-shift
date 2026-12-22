@@ -337,6 +337,32 @@ describe("realNight with fakes", () => {
     expect(typeof ctx?.lessons).toBe("function");
   });
 
+  it("gives the codemod and the Migrator the old packaging, except for a test-migration pack", async () => {
+    const seen: Record<string, unknown>[] = [];
+    const { night } = setup({
+      migrate: (async (_i: unknown, c: Record<string, unknown>) => {
+        seen.push(c);
+        return { state: "parked" };
+      }) as never,
+      runAdmitTrial: (async () => ({
+        admission: { kit: { ready: true, status: "passed", gates: [], adapterId: "t" } },
+      })) as never,
+    });
+    await night.deps.moduleInput(planned("o/a", "core", { packs: ["java17"] }));
+    await night.deps.moduleInput(planned("o/b", "web"));
+    const pipeline = night.deps.pipeline({} as never);
+    await pipeline.migrate?.({ repo: "o/a", module: "core" } as never);
+    await pipeline.migrate?.({ repo: "o/b", module: "web" } as never);
+    const options = (seen[0]?.challengeOptions ?? {}) as { packageBefore?: unknown };
+    expect(typeof options.packageBefore).toBe("function");
+    expect(seen[1]?.challengeOptions).toBeUndefined();
+    const codemodCtx = pipeline.contexts?.codemod;
+    expect(typeof codemodCtx?.packageBefore).toBe("function");
+    await expect(codemodCtx?.packageBefore?.({ repo: "x/y", module: "m" })).rejects.toThrow(
+      "module x/y/m has no input",
+    );
+  });
+
   it("parks a module and names the admission when Tirion is not admitted", async () => {
     const { night } = setup({
       migrate: forbidden("migrate") as never,
@@ -421,6 +447,65 @@ describe("realNight with fakes", () => {
     expect(calls).toEqual(["api repos/o/a/pulls/7"]);
     expect(kinds()).toContain("reattempt_recorded");
     expect(kinds()).toContain("release_gate_finished");
+  });
+
+  it("ends the SonarQube wait with scan_failed when the job `scan` failed on the head commit", async () => {
+    const head = "f".repeat(40);
+    const urls: string[] = [];
+    const answer = (body: unknown, text = "") => ({
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => text,
+    });
+    const fakeFetch = (async (url: string) => {
+      urls.push(url);
+      if (url.includes("/check-runs"))
+        return answer({
+          check_runs: [
+            {
+              id: 91,
+              name: "scan",
+              head_sha: head,
+              status: "completed",
+              conclusion: "failure",
+              started_at: "2026-12-17T05:00:00Z",
+              html_url: "https://github.test/o/a/actions/runs/1/job/91",
+            },
+          ],
+        });
+      if (url.includes("/actions/jobs/91/logs"))
+        return answer({}, "[ERROR] Unsupported class file major version 61");
+      // SonarQube has analysed no pull request yet.
+      return answer({ pullRequests: [] });
+    }) as unknown as typeof fetch;
+    let deps: GatekeeperDeps | undefined;
+    const { night } = setup(
+      {
+        gatekeep: (async (d: GatekeeperDeps) => {
+          deps = d;
+          return { state: "parked", reason: "fake" };
+        }) as never,
+      },
+      { fetch: fakeFetch },
+    );
+    await night.deps.pipeline({} as never).gatekeep?.({ repo: "o/a", module: "core" } as never);
+    const events: string[] = [];
+    const sonar = deps?.sonar;
+    if (sonar === undefined) throw new Error("the Gatekeeper got no SonarQube gate");
+    const result = await sonar(1, head, (kind) => {
+      events.push(kind);
+    });
+    expect(result).toMatchObject({
+      status: "failed",
+      reason: "scan_failed",
+      findings: [expect.stringContaining("Unsupported class file major version 61")],
+    });
+    expect(events).toContain("sonar.scan_failed");
+    expect(events).not.toContain("sonar.scan_job_unknown");
+    expect(urls.some((u) => u.endsWith(`/repos/o/a/commits/${head}/check-runs?per_page=100`))).toBe(
+      true,
+    );
   });
 
   it("wires the test-migration Challenger for the junit5 pack", async () => {

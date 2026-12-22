@@ -162,6 +162,31 @@ describe("runModule: codemod", () => {
     );
   });
 
+  it("sends a refusal of the codemod's output to the Migrator with its error lines", async () => {
+    const sent: unknown[] = [];
+    const lines = "[ERROR] repackage failed\n[ERROR] -> [Help 1]";
+    const { deps, events } = fakeDeps({
+      codemod: async () =>
+        codemodResult({
+          state: "migrator",
+          verdict: {
+            ok: false,
+            refusals: [{ reason: "package_failed", evidence: lines }],
+            checks: [],
+          },
+        }),
+      migrate: async (input) => {
+        sent.push(input.codemodEvidence);
+        return migrated();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(sent).toEqual([
+      [{ attempt: 0, kind: "refused", reason: "package_failed", evidence: lines }],
+    ]);
+    expect(events.map((e) => e.kind)).toContain("codemod_refusals_sent");
+  });
+
   it("parks codemod-only without an ok verdict, parked codemod, and a missing verdict", async () => {
     const bad = fakeDeps({
       codemod: async () =>

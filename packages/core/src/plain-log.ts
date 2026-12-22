@@ -277,6 +277,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     );
   },
   codemod_failed: (event) => say("codemod", event, `failed: ${reasonOf(event.data) ?? "?"}`),
+  codemod_refusals_sent: (event) =>
+    say(
+      "controller",
+      event,
+      `the checks refused the automatic rewrite (${reasonOf(event.data) ?? "no reason recorded"}), so the Migrator gets the evidence and fixes it`,
+    ),
   tests_passed: (event) => {
     const tests = num(event.data, "tests");
     const jdk = str(event.data, "jdk");
@@ -305,6 +311,23 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   parked,
   challenge_refused: (event) =>
     say("challenger", event, `refused, ${reasonOf(event.data) ?? "no evidence recorded"}`),
+  package_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed") return say("challenger", event, "the module still packages");
+    if (status === "failed")
+      return say("challenger", event, "the module can no longer be packaged");
+    return say(
+      "challenger",
+      event,
+      `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
+  "sonar.scan_failed": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the SonarQube scan job ended ${str(event.data, "conclusion") ?? "without success"}; no longer waiting for SonarQube`,
+    ),
   pull_request_opened: (event) => {
     const pr = str(event.data, "pullRequest") ?? str(event.data, "url");
     return say("gatekeeper", event, pr === undefined ? "pull request opened" : `opened ${pr}`);
@@ -576,6 +599,7 @@ export const QUIET_KINDS: readonly string[] = [
   "characterize_started",
   "check_failed",
   "check_finished",
+  "check_skipped",
   "check_started",
   "clone_done",
   "clone_partial_removed",
@@ -656,6 +680,12 @@ export const QUIET_KINDS: readonly string[] = [
   "module_retry",
   "module_started",
   "nothing_to_recover",
+  "package_before_cached",
+  "package_before_failed",
+  "package_before_not_kept",
+  "package_before_saved",
+  "package_before_shared",
+  "package_before_started",
   "patch_changed",
   "patch_refused",
   "plan_reused",
@@ -687,7 +717,10 @@ export const QUIET_KINDS: readonly string[] = [
   "settle_failed",
   "settled",
   "settling_previous",
+  "sonar.check_runs_failed",
   "sonar.read_failed",
+  "sonar.scan_job_unknown",
+  "sonar.scan_log_unreadable",
   "sonar.timeout",
   "sonar.waiting",
   "sonar_false_positive_request_failed",

@@ -21,6 +21,7 @@ import {
   type MavenResult,
   type MavenRunner,
   type MigrationSnapshot,
+  type PackageBaseline,
   readCompilerErrors,
   readReactor,
   readSurefireFailures,
@@ -148,6 +149,12 @@ export interface CodemodContext {
     module: string;
     dir: string;
   }) => Promise<MigrationSnapshot>;
+  /**
+   * The old JDK's packaging of the module's base commit, shared with the Migrator's and the
+   * Gatekeeper's Challenger runs. Given, the default Challenger runs the check `package` before any
+   * pull request; a `test-migration` pack never asks for it.
+   */
+  packageBefore?: (input: { repo: string; module: string }) => Promise<PackageBaseline>;
   /** Git in the worktree, for the base commit's files and workflow restores. Default: the real git. */
   git?: TreeGit;
   localRepo?: string;
@@ -919,6 +926,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       return { ...base, state: "migrator", reason };
     }
     emit("challenge_started");
+    const packageBefore = ctx.packageBefore;
     let verdict: Verdict;
     try {
       verdict =
@@ -926,6 +934,11 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           ? await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
               ...maven,
               javaHome: jdkHome(jdk, env),
+              ...(packageBefore === undefined
+                ? {}
+                : {
+                    packageBefore: () => packageBefore({ repo: input.repo, module: input.module }),
+                  }),
               emit: (kind, data) => emit(kind, data),
             })
           : await (ctx.challengeTestMigration ?? challengeTestMigration)(
