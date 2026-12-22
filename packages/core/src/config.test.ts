@@ -265,4 +265,14 @@ describe("autonomy settings", () => {
         .field,
     ).toBe("firstMergeNeedsApproval");
   });
+
+  it("reads maxFaultsInRow and refuses one that is not a positive integer", () => {
+    expect(parseNightly(JSON.stringify({ ...nightly, maxFaultsInRow: 3 })).maxFaultsInRow).toBe(3);
+    expect(parseNightly(JSON.stringify(nightly)).maxFaultsInRow).toBeUndefined();
+    for (const bad of [0, 1.5, "3"]) {
+      expect(
+        configError(() => parseNightly(JSON.stringify({ ...nightly, maxFaultsInRow: bad }))).field,
+      ).toBe("maxFaultsInRow");
+    }
+  });
 });

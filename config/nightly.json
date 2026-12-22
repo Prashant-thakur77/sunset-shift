@@ -9,6 +9,7 @@
   "paceBudget": true,
   "autonomyK": 5,
   "firstMergeNeedsApproval": true,
+  "maxFaultsInRow": 3,
   "minLineCoverage": 0.4,
   "roleModel": "claude-haiku-5-5",
   "reportIssueRepo": "sunset-shift-fleet/night-reports"
