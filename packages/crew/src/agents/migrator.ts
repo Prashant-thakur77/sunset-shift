@@ -253,7 +253,7 @@ const RESOLVE_TAIL_CHARS = 20_000;
 
 const isPomPath = (path: string): boolean => path === "pom.xml" || path.endsWith("/pom.xml");
 
-function localRepoOf(ctx: MigratorContext, env: EnvSource): string {
+function localRepoOf(ctx: Pick<MigratorContext, "localRepo">, env: EnvSource): string {
   return ctx.localRepo ?? sunsetPath(["m2"], env);
 }
 
@@ -293,9 +293,9 @@ export async function countArtifacts(root: string, since: number): Promise<numbe
  * `runMaven` (allow-listed environment, time limit, the shared local repository), under the target
  * JDK. Emits `dependencies_resolved` or `dependencies_unresolved`; never throws.
  */
-async function resolveDependencies(
-  input: MigratorModule,
-  ctx: MigratorContext,
+export async function resolveDependencies(
+  input: Pick<MigratorModule, "dir">,
+  ctx: Pick<MigratorContext, "javaHome" | "localRepo" | "maven" | "resolveTimeoutMs">,
   emit: (kind: string, data?: JsonObject) => void,
   env: EnvSource,
 ): Promise<boolean> {
