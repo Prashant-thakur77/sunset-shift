@@ -97,6 +97,18 @@ describe("plain lines", () => {
     );
   });
 
+  it("says that a failed run's patch is judged", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const m = { agent: "migrator" } as const;
+    expect(text(ev("failed_run_judged", { outcome: "failed" }, m))).toEqual([
+      "Tirion's run failed but left a new patch; the Challenger judges it",
+    ]);
+    expect(text(ev("failed_run_judged", { outcome: "cost_cap" }, m))).toEqual([
+      "Tirion's run stopped at its spending cap but left a new patch; the Challenger judges it",
+    ]);
+    expect(text(ev("failed_run_judged", {}, m))[0]).toMatch(/^Tirion's run failed /);
+  });
+
   it("leaves quiet kinds out", () => {
     expect(plainLines(ev("controller.heartbeat"), "UTC")).toEqual([]);
     expect(plainLines(ev("run.started"), "UTC")).toEqual([]);

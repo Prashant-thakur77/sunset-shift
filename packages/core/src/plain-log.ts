@@ -342,6 +342,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion stopped at its spending cap${cap === undefined ? "" : ` of ${usd(cap)}`}${cost === undefined ? "" : `, cost ${usd(cost)}`}; the attempt failed`,
     );
   },
+  failed_run_judged: (event) => {
+    const outcome = str(event.data, "outcome") ?? "failed";
+    const why = outcome === "cost_cap" ? "stopped at its spending cap" : "failed";
+    return say(
+      "migrator",
+      event,
+      `Tirion's run ${why} but left a new patch; the Challenger judges it`,
+    );
+  },
   // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
   no_session: (event) => {
     const settled = num(event.data, "settledUsd") ?? 0;

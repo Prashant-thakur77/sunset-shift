@@ -89,6 +89,17 @@ public class Pool {
 }
 `;
 
+const PROBE = `package demo;
+public class Probe {
+  public static String absent() {
+    try { Class.forName("demo.Ab" + "sent"); return "found"; } catch (ClassNotFoundException e) { return "absent"; }
+  }
+  public static String read(String path) {
+    try { new java.io.FileInputStream(path).close(); return "read"; } catch (SecurityException e) { return "refused"; } catch (java.io.IOException e) { return "other"; }
+  }
+}
+`;
+
 const env = (name: string): string => {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -199,6 +210,105 @@ describe("harness security manager", () => {
         () => false,
       );
       expect(exists).toBe(false);
+    });
+
+    it(`lets the class loader search what a jar's manifest names on ${jdk}`, async () => {
+      const old = env("JAVA8_HOME");
+      const javaHome = env(jdk);
+      const dir = join(await scratch(`guard-manifest-${jdk}`), "target module");
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      const lib = join(dir, "lib");
+      const res = join(dir, "res");
+      for (const d of [src, classes, lib, res]) await mkdir(d, { recursive: true });
+      await writeFile(join(src, "Probe.java"), PROBE);
+      await writeFile(join(res, "x.txt"), "x\n");
+      // One small class: 2 minutes and 1 MiB of compiler output are ample.
+      await run(join(old, "bin", "javac"), ["-d", classes, join(src, "Probe.java")], {
+        timeout: 120_000,
+        maxBuffer: 1024 * 1024,
+      });
+      // a.jar names a missing sibling and b.jar, which names a.jar again.
+      const jars: [string, string][] = [
+        ["a.jar", "missing.jar b.jar"],
+        ["b.jar", "a.jar"],
+      ];
+      for (const [name, classPath] of jars) {
+        const manifest = join(dir, `${name}.mf`);
+        await writeFile(manifest, `Class-Path: ${classPath}\n`);
+        // A jar of one small file: 2 minutes and 1 MiB of output are ample.
+        await run(join(old, "bin", "jar"), ["cfm", join(lib, name), manifest, "-C", res, "x.txt"], {
+          timeout: 120_000,
+          maxBuffer: 1024 * 1024,
+        });
+      }
+      const other = join(lib, "other.jar");
+      await writeFile(other, "not read");
+      const result = await jvmHarness(old).call(
+        { javaHome, classpath: [classes, join(lib, "a.jar")] },
+        [
+          { key: "absent", id: "demo.Probe#absent()", args: [] },
+          { key: "other", id: "demo.Probe#read(java.lang.String)", args: [other] },
+        ],
+      );
+      const by = new Map(result.rows.map((o) => [o.k, o]));
+      expect(by.get("absent")?.refused).toBeUndefined();
+      expect(by.get("absent")?.r).toBe('"absent"');
+      expect(by.get("other")?.refused).toBe(`java.io.FilePermission ${other} read`);
+      expect(result.rows.some((o) => o.refused_ambiguous !== undefined)).toBe(false);
+    });
+
+    it(`opens nothing outside a jar's folder or below a named directory on ${jdk}`, async () => {
+      const old = env("JAVA8_HOME");
+      const javaHome = env(jdk);
+      const dir = join(await scratch(`guard-manifest-hostile-${jdk}`), "target module");
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      const lib = join(dir, "lib");
+      const inner = join(lib, "inner");
+      const res = join(dir, "res");
+      for (const d of [src, classes, inner, res]) await mkdir(d, { recursive: true });
+      await writeFile(join(src, "Probe.java"), PROBE);
+      await writeFile(join(res, "x.txt"), "x\n");
+      const secret = join(dir, "secret.txt");
+      await writeFile(secret, "private\n");
+      const below = join(inner, "y.txt");
+      await writeFile(below, "y\n");
+      // One small class: 2 minutes and 1 MiB of compiler output are ample.
+      await run(join(old, "bin", "javac"), ["-d", classes, join(src, "Probe.java")], {
+        timeout: 120_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const manifest = join(dir, "c.jar.mf");
+      await writeFile(manifest, "Class-Path: / ../secret.txt file:/etc/passwd inner/\n");
+      // A jar of one small file: 2 minutes and 1 MiB of output are ample.
+      await run(
+        join(old, "bin", "jar"),
+        ["cfm", join(lib, "c.jar"), manifest, "-C", res, "x.txt"],
+        {
+          timeout: 120_000,
+          maxBuffer: 1024 * 1024,
+        },
+      );
+      const read = "demo.Probe#read(java.lang.String)";
+      const result = await jvmHarness(old).call(
+        { javaHome, classpath: [classes, join(lib, "c.jar")] },
+        [
+          { key: "root", id: read, args: ["/"] },
+          { key: "secret", id: read, args: [secret] },
+          { key: "passwd", id: read, args: ["/etc/passwd"] },
+          { key: "below", id: read, args: [below] },
+          { key: "inner", id: read, args: [inner] },
+        ],
+      );
+      const by = new Map(result.rows.map((o) => [o.k, o]));
+      expect(by.get("root")?.refused).toBe("java.io.FilePermission / read");
+      expect(by.get("secret")?.refused).toBe(`java.io.FilePermission ${secret} read`);
+      expect(by.get("passwd")?.refused).toBe("java.io.FilePermission /etc/passwd read");
+      expect(by.get("below")?.refused).toBe(`java.io.FilePermission ${below} read`);
+      // The named directory itself may be opened; reading it as a file then fails otherwise.
+      expect(by.get("inner")?.refused).toBeUndefined();
+      expect(by.get("inner")?.r).toBe('"other"');
     });
   }
 });

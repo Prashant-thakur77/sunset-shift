@@ -120,4 +120,32 @@ describe("the crew's own build", () => {
     expect(permissionResumeNote(noJdk)).toContain("could not start: no JDK is configured");
     expect(permissionResumeNote(noJdk)).not.toContain("```");
   });
+
+  it("tells a session whose build passed to go on with the task and its open refusal", () => {
+    const note = permissionResumeNote({
+      started: true,
+      exitCode: 0,
+      timedOut: false,
+      durationMs: 1,
+      output: "Tests run: 25, Failures: 0, Errors: 0, Skipped: 0\n[INFO] BUILD SUCCESS",
+    });
+    expect(note).toContain("Exit code: 0.");
+    expect(note).toContain("The build passes as it is. Go on with the task.");
+    expect(note).toContain("that refusal is still open: change the code to answer it");
+    expect(note).toContain("Stop when nothing is left to do.");
+    expect(note).not.toContain("Fix what the result shows");
+  });
+
+  it("tells a session whose build failed to fix it and names an open refusal too", () => {
+    const note = permissionResumeNote({
+      started: true,
+      exitCode: 1,
+      timedOut: false,
+      durationMs: 1,
+      output: "[ERROR] BUILD FAILURE",
+    });
+    expect(note).toContain("Fix what the result shows, then stop.");
+    expect(note).toContain("that refusal is still open too");
+    expect(note).not.toContain("The build passes as it is");
+  });
 });

@@ -1,6 +1,7 @@
 /**
  * The Migrator hands what the Codemod left (the residue) to Tirion, one attempt at a time, and asks
- * the Challenger after each attempt. A refusal becomes evidence in the next task file.
+ * the Challenger after each attempt. A refusal becomes evidence in the next task file. A run that
+ * failed or hit its cost cap but left a new patch nobody judged yet is judged too.
  *
  * Attempt state is durable: `migrator-attempts.jsonl` in the run directory records each attempt's
  * start, Tirion's outcome, the patch hash and the verdict, and `runTirion`'s own session journal
@@ -414,7 +415,7 @@ interface CountedAttempt {
   evidence: AttemptEvidence[];
   /**
    * The Challenger judged (refused) this attempt's patch. Only such a patch makes a later equal patch
-   * `same_patch`; an attempt whose Tirion run failed or hit the cost cap was never challenged.
+   * `same_patch`. A failed or cost-capped run is challenged only when it left a new patch.
    */
   judged: boolean;
 }
@@ -742,6 +743,10 @@ export async function migrate(
           maxResumes: MAX_PERMISSION_RESUMES,
         });
         journal("permission_resume", { attempt: number, resume: permissionResumes });
+        // A library Tirion just added to a build file must be in the local repository before the
+        // crew's own offline build, or that build fails on the download it may not make.
+        if (await pomChangedFromBase(input, base, git))
+          await resolveDependencies(input, ctx, emit, env);
         const built = await runCrewBuild({
           build: {
             localRepo: localRepoOf(ctx, env),
@@ -873,30 +878,35 @@ export async function migrate(
         }
       }
 
-      // A failed or cost-capped run counts as a failed attempt whatever its hash; a patched run repeats
-      // only a patch the Challenger already refused, never one of a run that was not challenged.
+      // A patched run repeats only a patch the Challenger already refused, never one of a run that
+      // was not challenged. A failed or cost-capped run that left a new patch, one that is not empty,
+      // differs from the state before this attempt and was never judged, is judged as a patched one
+      // (its own check may have failed only on a library the crew had not fetched yet). Any other
+      // failed or cost-capped run counts as a failed attempt whatever its hash.
       const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
-      const repeated = runFailed
-        ? undefined
-        : counted.find((c) => c.judged && c.patchHash === patchHash);
-      if (runFailed || repeated !== undefined) {
-        const item: AttemptEvidence[] = runFailed
-          ? [
-              {
-                attempt: number,
-                kind: "tirion_failed",
-                reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
-                evidence: redact(outcome.evidence, env),
-              },
-            ]
-          : [];
+      const judgedBefore = counted.find((c) => c.judged && c.patchHash === patchHash);
+      const previousHash = counted.at(-1)?.patchHash;
+      const judgeFailedRun =
+        runFailed && changed.length > 0 && patchHash !== previousHash && judgedBefore === undefined;
+      const repeated = runFailed ? undefined : judgedBefore;
+      const failedItem: AttemptEvidence[] = runFailed
+        ? [
+            {
+              attempt: number,
+              kind: "tirion_failed",
+              reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
+              evidence: redact(outcome.evidence, env),
+            },
+          ]
+        : [];
+      if ((runFailed && !judgeFailedRun) || repeated !== undefined) {
         journal("attempt_counted", {
           attempt: number,
           patchHash,
           outcome: outcome.kind,
-          evidence: item.map(evidenceRecord),
+          evidence: failedItem.map(evidenceRecord),
         });
-        counted.push({ attempt: number, patchHash, evidence: item, judged: false });
+        counted.push({ attempt: number, patchHash, evidence: failedItem, judged: false });
         if (repeated !== undefined) {
           return finish({
             state: "parked",
@@ -910,6 +920,7 @@ export async function migrate(
         continue;
       }
 
+      if (judgeFailedRun) emit("failed_run_judged", { outcome: outcome.kind, patchHash });
       // The build file changed: the crew, not Tirion, fetches what it now needs, once per attempt.
       if (changed.some(isPomPath)) await resolveDependencies(input, ctx, emit, env);
 
@@ -971,16 +982,24 @@ export async function migrate(
             : { restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits) }),
         };
       }
-      const items = refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env);
+      // A judged failed run also hands on Tirion's own evidence of why its run failed.
+      const items = [
+        ...refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env),
+        ...failedItem,
+      ];
       journal("attempt_counted", {
         attempt: number,
         patchHash,
         outcome: "refused",
+        ...(runFailed ? { run: outcome.kind } : {}),
         evidence: items.map(evidenceRecord),
       });
       counted.push({ attempt: number, patchHash, evidence: items, judged: true });
       emit("challenge_refused", {
-        reasons: [...new Set(items.map((i) => i.reason))].sort(compareCodeUnits),
+        reasons: [...new Set(items.filter((i) => i.kind === "refused").map((i) => i.reason))].sort(
+          compareCodeUnits,
+        ),
+        ...(runFailed ? { run: outcome.kind } : {}),
       });
     }
   } catch (error) {
@@ -1037,6 +1056,19 @@ async function patchBase(
 }
 
 export { NO_SESSION_EVIDENCE, noSessionRetry } from "./no-session.js";
+
+/** Whether a build file of the worktree differs from the base of the patch. */
+async function pomChangedFromBase(
+  input: MigratorModule,
+  base: PatchBase,
+  git: WorkerGit,
+): Promise<boolean> {
+  const changed =
+    base.kind === "commit"
+      ? await changedFromBase(input.dir, git, base.commit)
+      : diffSnapshots(base.hashes, await snapshotTree(input.dir));
+  return changed.some(isPomPath);
+}
 
 function firstReasonLine(text: string): string {
   return text.split("\n", 1)[0] ?? "";
