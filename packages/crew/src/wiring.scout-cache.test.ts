@@ -93,6 +93,10 @@ function fixture(): Fixture {
   f.impl = {
     ensureClone: (async (spec: { name: string }) => join(home, spec.name)) as never,
     resolveCommit: (async (clone: string) => f.shas[clone.split("/").pop() ?? ""] ?? "") as never,
+    prepareWorktree: (async (clone: string, request: { baseCommit: string }) => ({
+      path: clone,
+      baseCommit: request.baseCommit,
+    })) as never,
     scout: (async (target: { name: string }, ctx: { mcp?: () => unknown }) => {
       f.scouted.push(target.name);
       ctx.mcp?.();
@@ -199,15 +203,16 @@ describe("realReports saved reports", () => {
     expect(f.scouted).toEqual(["o/b"]);
   });
 
-  it("scouts without saving when HEAD cannot be read", async () => {
+  it("neither scouts nor saves when the roster's branch cannot be resolved", async () => {
     const f = fixture();
     f.impl.resolveCommit = (async () => {
-      throw new Error("no head");
+      throw new Error("no such branch");
     }) as never;
     const reports = await run(f);
-    expect(Object.keys(reports)).toEqual(["o/a", "o/b"]);
+    expect(Object.keys(reports)).toEqual([]);
+    expect(f.scouted).toEqual([]);
     expect(existsSync(scoutFile(env(), EPOCH, "o/a"))).toBe(false);
-    expect(kinds()).toContain("scout.cache_ignored");
+    expect(kinds()).toContain("scout.failed");
   });
 
   it("closes every MCP transport it started after each repository (transports are what grows)", async () => {
