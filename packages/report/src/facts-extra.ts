@@ -499,7 +499,8 @@ export function prCardsOf(
   return cards;
 }
 
-const hhmmIn =
+/** `HH:MM` of a time in milliseconds, in the given zone. */
+export const hhmmIn =
   (timeZone: string) =>
   (ms: number): string =>
     new Intl.DateTimeFormat("en-GB", {
@@ -512,10 +513,38 @@ const hhmmIn =
 /** The event behind the `night <epoch> started: ...` line of `night-shift.log`. */
 export const NIGHT_START_KIND = "controller.planned";
 
+/** The event the controller logs when a night ends (`runNight` in `packages/crew`). */
+export const NIGHT_END_KIND = "controller.night_ended";
+
+/** The latest parseable time of the events matching `keep`, by time and not by line order; NaN for none. */
+function latestMsOf(events: readonly CrewEvent[], keep: (e: CrewEvent) => boolean): number {
+  let latest = Number.NaN;
+  for (const e of events) {
+    if (!keep(e)) continue;
+    const t = Date.parse(e.ts);
+    if (!Number.isNaN(t) && (Number.isNaN(latest) || t > latest)) latest = t;
+  }
+  return latest;
+}
+
+/**
+ * When the night ended, in milliseconds: the latest end event (a resumed night has one per run), or,
+ * for a night still running or killed (no end event, or a run started after the latest one), the
+ * latest event. Events appended after a final end, such as an approval the next morning or another
+ * `sunset report`, do not move it. Times that do not parse are skipped; NaN for no timed event.
+ */
+export function nightEndMsOf(events: readonly CrewEvent[]): number {
+  const lastEnd = latestMsOf(events, (e) => e.kind === NIGHT_END_KIND);
+  const lastStart = latestMsOf(events, (e) => e.kind === NIGHT_START_KIND);
+  const runningOrKilled =
+    Number.isNaN(lastEnd) || (!Number.isNaN(lastStart) && lastStart > lastEnd);
+  return runningOrKilled ? latestMsOf(events, () => true) : lastEnd;
+}
+
 /**
  * `11:46 to 11:59 UTC`: from the night's start event (the first, when there is none, such as an
- * earlier scout run) to the last event, in the given zone (UTC when none); null for a night with no
- * event.
+ * earlier scout run) to the night's end (`nightEndMsOf`), in the given zone (UTC when none); null for
+ * a night with no event.
  */
 export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
   const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
@@ -526,7 +555,23 @@ export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): st
     .filter((t) => !Number.isNaN(t));
   const start = started.length > 0 ? Math.min(...started) : Math.min(...times);
   const at = hhmmIn(timeZone);
-  return `${at(start)} to ${at(Math.max(...times))} ${timeZone}`;
+  return `${at(start)} to ${at(nightEndMsOf(events))} ${timeZone}`;
+}
+
+/**
+ * `17:50` when the first event (a Scout reading repositories) came before the night's start event,
+ * in the given zone; null when there is no start event or nothing came before it.
+ */
+export function scoutingSinceOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
+  const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
+  const started = events
+    .filter((e) => e.kind === NIGHT_START_KIND)
+    .map((e) => Date.parse(e.ts))
+    .filter((t) => !Number.isNaN(t));
+  if (started.length === 0 || times.length === 0) return null;
+  const first = Math.min(...times);
+  const at = hhmmIn(timeZone);
+  return first < Math.min(...started) ? at(first) : null;
 }
 
 /** `Next night: 22:00 UTC, cap $12.00.`; a part the config does not give is said not to be set. */
