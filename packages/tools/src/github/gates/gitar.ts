@@ -16,7 +16,7 @@ export const GITAR_THREAD_LOGIN = "gitar-bot";
 export const GITAR_APP_SLUG = "gitar-bot";
 export const GITAR_CHECK_NAME = "Gitar";
 
-const VERDICTS = ["Approved with suggestions", "Changes requested", "Approved"] as const;
+const VERDICTS = ["Approved with suggestions", "Changes requested", "Approved", "Blocked"] as const;
 export type GitarVerdict = (typeof VERDICTS)[number];
 const KINDS = ["Bug", "Security", "Edge Case", "Performance", "Quality"] as const;
 
@@ -42,7 +42,7 @@ export interface GitarReview {
 }
 
 const REVIEW_HEAD = "<summary><b>Code Review</b> <kbd>";
-const OPEN_MARKS = ["⚠️", "💡"];
+const OPEN_MARKS = ["🚨", "⚠️", "💡"];
 const CLOSED_MARK = "✅";
 
 /** `<summary>⚠️ <b>Bug:</b> title</summary>` → finding; anything else → `undefined`. */
@@ -209,53 +209,107 @@ function joinLines(lines: readonly string[]): string {
 const FIX_HEAD = "suggested fix";
 const LOCATION_MARK = "📄";
 
+/** The line without Markdown quote markers: Gitar quotes the body of a finding in its comment. */
+function unquote(raw: string): string {
+  let line = raw.trimStart().startsWith(">") ? raw.trimStart() : raw;
+  while (line.startsWith(">")) {
+    line = line.slice(1);
+    if (line.startsWith(" ")) line = line.slice(1);
+  }
+  return line;
+}
+
+/** The backticks a trimmed line starts with when they are a code fence (three or more); else 0. */
+export function fenceLength(trimmed: string): number {
+  let n = 0;
+  while (trimmed[n] === "`") n++;
+  return n >= 3 ? n : 0;
+}
+
+interface DetailState {
+  locations: string[];
+  explanation: string[];
+  fix: string[];
+  inFix: boolean;
+  /** Backticks of the open code fence; 0 outside code. A fence closes with at least as many. */
+  fence: number;
+  /** A nested `<details>` opened and its `<summary>` is not read yet. */
+  nested: boolean;
+  /** The summary of a nested block, held until the next line shows whether code follows. */
+  pending: string | undefined;
+}
+
+/** One line of a finding's `<details>` block into `s`. */
+function readDetailLine(s: DetailState, raw: string): void {
+  const line = unquote(raw);
+  const trimmed = line.trim();
+  const ticks = fenceLength(trimmed);
+  // A nested block whose summary is followed by a code block is the suggested fix.
+  if (s.fence === 0 && s.pending !== undefined && trimmed !== "") {
+    if (ticks > 0) s.inFix = true;
+    (s.inFix ? s.fix : s.explanation).push(s.pending);
+    s.pending = undefined;
+  }
+  const into = s.inFix ? s.fix : s.explanation;
+  if (s.fence > 0) {
+    if (ticks >= s.fence && ticks === trimmed.length) {
+      s.fence = 0;
+      into.push(trimmed);
+    } else into.push(line);
+    return;
+  }
+  if (ticks > 0) {
+    s.fence = ticks;
+    into.push(trimmed);
+    return;
+  }
+  // Gitar's own markers: footer, closure state.
+  if (line.includes("<!-- gitar:") || trimmed.startsWith("<sub>")) return;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith("<details")) s.nested = true;
+  const text = stripHtml(line).trim();
+  if (s.nested && lower.startsWith("<summary>")) {
+    s.nested = false;
+    if (!text.toLowerCase().startsWith(FIX_HEAD)) {
+      s.pending = text;
+      return;
+    }
+  }
+  if (text.includes(LOCATION_MARK)) {
+    for (const part of text.split(LOCATION_MARK).slice(1)) {
+      const where = part.trim();
+      if (where !== "") s.locations.push(where);
+    }
+    return;
+  }
+  if (text.toLowerCase().startsWith(FIX_HEAD)) {
+    s.inFix = true;
+    let rest = text.slice(FIX_HEAD.length).trim();
+    if (rest.startsWith(":")) rest = rest.slice(1).trim();
+    if (rest !== "") s.fix.push(rest);
+    return;
+  }
+  into.push(text);
+}
+
 /** Locations, explanation and suggested fix of a finding's `<details>` lines. */
 export function readDetails(
   lines: readonly string[],
 ): Pick<GitarFinding, "locations" | "explanation" | "fix"> {
-  const locations: string[] = [];
-  const explanation: string[] = [];
-  const fix: string[] = [];
-  let inFix = false;
-  let inCode = false;
-  for (const raw of lines) {
-    // Markdown quote markers: Gitar quotes the body of a finding in its review comment.
-    let line = raw.trimStart().startsWith(">") ? raw.trimStart() : raw;
-    while (line.startsWith(">")) {
-      line = line.slice(1);
-      if (line.startsWith(" ")) line = line.slice(1);
-    }
-    const into = inFix ? fix : explanation;
-    if (line.trimStart().startsWith("```")) {
-      inCode = !inCode;
-      into.push(line.trim());
-      continue;
-    }
-    if (inCode) {
-      into.push(line);
-      continue;
-    }
-    // Gitar's own markers: footer, closure state.
-    if (line.includes("<!-- gitar:") || line.trimStart().startsWith("<sub>")) continue;
-    const text = stripHtml(line).trim();
-    if (text.includes(LOCATION_MARK)) {
-      for (const part of text.split(LOCATION_MARK).slice(1)) {
-        const where = part.trim();
-        if (where !== "") locations.push(where);
-      }
-      continue;
-    }
-    if (text.toLowerCase().startsWith(FIX_HEAD)) {
-      inFix = true;
-      let rest = text.slice(FIX_HEAD.length).trim();
-      if (rest.startsWith(":")) rest = rest.slice(1).trim();
-      if (rest !== "") fix.push(rest);
-      continue;
-    }
-    into.push(text);
-  }
-  const explained = cut(joinLines(explanation), MAX_DETAIL_CHARS);
-  const fixed = cut(joinLines(fix), MAX_DETAIL_CHARS);
+  const s: DetailState = {
+    locations: [],
+    explanation: [],
+    fix: [],
+    inFix: false,
+    fence: 0,
+    nested: false,
+    pending: undefined,
+  };
+  for (const raw of lines) readDetailLine(s, raw);
+  if (s.pending !== undefined) (s.inFix ? s.fix : s.explanation).push(s.pending);
+  const { locations } = s;
+  const explained = cut(joinLines(s.explanation), MAX_DETAIL_CHARS);
+  const fixed = cut(joinLines(s.fix), MAX_DETAIL_CHARS);
   return {
     ...(locations.length === 0 ? {} : { locations }),
     ...(explained === "" ? {} : { explanation: explained }),

@@ -164,6 +164,7 @@ export const GITAR_VERDICTS = [
   "Approved",
   "Approved with suggestions",
   "Changes requested",
+  "Blocked",
 ] as const;
 
 const minutes = z
@@ -195,7 +196,7 @@ export type GatesConfig = z.infer<typeof gatesSchema>;
 export const DEFAULT_GATES: GatesConfig = {
   requiredChecks: ["challenger", "sonar", "gitar", "release_gate"],
   gitar: {
-    blockingVerdicts: ["Changes requested"],
+    blockingVerdicts: ["Changes requested", "Blocked"],
     blockingKinds: ["Bug", "Security"],
     brokenRuleBlocks: true,
     timeoutMinutes: 45,

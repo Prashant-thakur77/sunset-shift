@@ -10,7 +10,13 @@ import { appendEvent, type CrewContext, effect, type JsonObject, redact } from "
 export type GithubFetch = (
   url: string,
   init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal },
-) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+) => Promise<{
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+  /** The body as text; needed only for answers that are not JSON (a job's log). */
+  text?(): Promise<string>;
+}>;
 
 export interface GithubClientOptions {
   /** `owner/name`. */
@@ -45,6 +51,10 @@ export interface IssueComment {
 }
 
 export interface CheckRun {
+  /** For a GitHub Actions check run, the id of its job. */
+  id: number;
+  /** `html_url`, empty when absent. */
+  url: string;
   name: string;
   appSlug: string;
   headSha: string;
@@ -222,6 +232,8 @@ export function parseCheckRuns(raw: unknown): CheckRun[] {
   return list(obj(raw).check_runs).map((item) => {
     const run = obj(item);
     return {
+      id: typeof run.id === "number" ? run.id : 0,
+      url: str(run.html_url) ?? "",
       name: str(run.name) ?? "",
       appSlug: str(obj(run.app).slug) ?? "",
       headSha: str(run.head_sha) ?? "",
@@ -380,6 +392,28 @@ export class GithubClient {
     );
   }
 
+  /**
+   * The log of an Actions job as text (`GET /repos/{repo}/actions/jobs/{id}/logs`; GitHub answers
+   * with a redirect that `fetch` follows). Throws when it cannot be read.
+   */
+  async jobLog(jobId: number): Promise<string> {
+    const path = `/repos/${this.repo}/actions/jobs/${jobId}/logs`;
+    const response = await this.options.fetch(`${this.apiUrl}${path}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${this.options.token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      signal: AbortSignal.timeout(this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new GithubError(response.status, `GitHub GET ${path} answered HTTP ${response.status}`);
+    }
+    if (response.text === undefined) throw new Error(`GitHub GET ${path} gave no text body`);
+    return response.text();
+  }
+
   async reviewThreads(n: number): Promise<{ headSha: string; threads: ReviewThread[] }> {
     const name = this.repo.slice(this.owner.length + 1);
     return parseReviewThreads(
@@ -521,13 +555,31 @@ export class GithubClient {
     return result;
   }
 
+  /** Whether `commit` is `head` or an ancestor of it (GitHub's compare: `identical` or `ahead`). */
+  private async contains(head: string, commit: string): Promise<boolean> {
+    if (head === commit) return true;
+    const answer = obj(
+      await this.request(
+        "GET",
+        `/repos/${this.repo}/compare/${encodeURIComponent(commit)}...${encodeURIComponent(head)}`,
+      ),
+    );
+    const status = str(answer.status);
+    if (status === undefined) throw new Error("GitHub compare answer has no status");
+    return status === "identical" || status === "ahead";
+  }
+
   /**
    * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
-   * message body, then moves `branch` to it without force.
+   * message body, then moves `branch` to it without force. `extraParents` follow `parent`: a branch
+   * made on an older base gets the new base as a second parent, so the pull request's merge base is
+   * the new base and its diff shows only the migration.
    */
   private async commitTree(spec: {
     branch: string;
     parent: string;
+    /** More parents after `parent`, for a branch made on an older base. */
+    extraParents?: readonly string[];
     baseTree: string;
     entries: TreeEntry[];
     message: string;
@@ -543,7 +595,7 @@ export class GithubClient {
       await this.request("POST", `/repos/${this.repo}/git/commits`, {
         message: `${spec.message}\n\n${spec.marker}`,
         tree: str(tree.sha),
-        parents: [spec.parent],
+        parents: [spec.parent, ...(spec.extraParents ?? [])],
       }),
     );
     const sha = str(commit.sha);
@@ -604,9 +656,13 @@ export class GithubClient {
         const baseTree = str(obj(baseCommit.tree).sha);
         if (baseTree === undefined) throw new Error(`commit ${spec.baseSha} has no tree`);
         // The tree is the base tree plus the patch, whatever an older attempt left on the branch.
+        // A branch made on an older base gets `baseSha` as a second parent, so the merge base of the
+        // pull request is the new base and its diff shows only the migration.
+        const extra = (await this.contains(parent, spec.baseSha)) ? [] : [spec.baseSha];
         return this.commitTree({
           branch: spec.branch,
           parent,
+          ...(extra.length === 0 ? {} : { extraParents: extra }),
           baseTree,
           entries,
           message: spec.message,

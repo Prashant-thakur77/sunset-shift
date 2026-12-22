@@ -103,6 +103,21 @@ export class FakeGithub {
     const [, , , kind, ...rest] = parts;
     const page = Number(parsed.searchParams.get("page") ?? "1");
     const m = init.method;
+    if (kind === "compare" && m === "GET") {
+      const [from = "", to = ""] = decodeURIComponent(rest.join("/")).split("...");
+      if (this.commits[from] === undefined || this.commits[to] === undefined) return reply(404, {});
+      if (from === to) return reply(200, { status: "identical" });
+      const seen = new Set<string>();
+      const queue = [to];
+      while (queue.length > 0) {
+        const sha = queue.pop() ?? "";
+        if (sha === from) return reply(200, { status: "ahead" });
+        if (seen.has(sha)) continue;
+        seen.add(sha);
+        queue.push(...(this.commits[sha]?.parents ?? []));
+      }
+      return reply(200, { status: "diverged" });
+    }
     if (kind === "pulls" && rest.length === 0 && m === "GET") {
       const head = parsed.searchParams.get("head") ?? "";
       const branch = head.slice(head.indexOf(":") + 1);

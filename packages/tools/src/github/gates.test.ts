@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEFAULT_GATES } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
-import { parseCheckRuns, parseIssueComments, parseReviewThreads } from "./client.js";
+import { type CheckRun, parseCheckRuns, parseIssueComments, parseReviewThreads } from "./client.js";
 import {
   blockingFindings,
   decodeEntities,
@@ -18,7 +18,15 @@ import {
   stripHtml,
 } from "./gates/gitar.js";
 import { pollWithBackoff } from "./gates/poll.js";
-import { analyzedCommit, issueFinding, readGateStatus, SonarGate } from "./gates/sonar.js";
+import {
+  analyzedCommit,
+  failedScanRun,
+  issueFinding,
+  readGateStatus,
+  SCAN_LOG_MAX_CHARS,
+  SonarGate,
+  scanLogFindings,
+} from "./gates/sonar.js";
 
 const FIX = join(import.meta.dirname, "fixtures");
 const load = (name: string): unknown => JSON.parse(readFileSync(join(FIX, name), "utf8"));
@@ -242,6 +250,86 @@ describe("Gitar finding details", () => {
       ].join("\n"),
       "verdict: Changes requested",
     ]);
+  });
+
+  const fleetman = (): GitarSnapshot => ({
+    ...snapshot(),
+    comments: parseIssueComments(load("fleetman2-issue-comments.json")),
+  });
+
+  it("reads the Blocked verdict, two open findings and the nested fixes of the real comment", () => {
+    const review = parseGitarComment(fleetman().comments[0]?.body ?? "");
+    if (review === undefined) throw new Error("fixture");
+    expect(review.verdict).toBe("Blocked");
+    expect(review.findings.filter((f) => f.open)).toHaveLength(2);
+    expect(review.findings.map((f) => f.locations)).toEqual([["pom.xml:21-23"], ["pom.xml:37-51"]]);
+    const [first, second] = review.findings;
+    expect(first?.title).toBe("Docker image runs JRE 8, cannot load Java 17 bytecode");
+    expect(first?.fix).toMatch(
+      /^Use a Java 17 runtime base image so the bytecode the build produces can run in the container\.\n````\nFROM eclipse-temurin:17-jre\n/,
+    );
+    expect(first?.fix?.endsWith("````")).toBe(true);
+    expect(first?.explanation).toMatch(/^The pom now sets /);
+    expect(first?.explanation).not.toContain("Use a Java 17 runtime");
+    expect(second?.fix).toContain("<artifactId>jaxb-api</artifactId>");
+    expect(second?.fix).toMatch(/^Declare JAXB API and runtime explicitly/);
+  });
+
+  it("fails the gate on the real Blocked comment at once, both findings first, verdict last", async () => {
+    const events: string[] = [];
+    let slept = 0;
+    const s = fleetman();
+    const result = await gitarGate(
+      {
+        checkRuns: async () => s.checkRuns,
+        issueComments: async () => s.comments,
+        reviewThreads: async () => s.threads,
+      },
+      2,
+      HEAD,
+      cfg,
+      {
+        sleep: async () => {
+          slept++;
+        },
+        initialDelayMs: 1,
+        timeoutMs: 10,
+      },
+      (kind) => events.push(kind),
+    );
+    expect(result.status).toBe("failed");
+    expect(slept).toBe(0);
+    expect(events).toEqual(["gitar.waiting", "gitar.failed"]);
+    const findings = result.status === "failed" ? (result.findings ?? []) : [];
+    expect(findings).toHaveLength(3);
+    expect(findings[0]).toMatch(
+      /^Bug: Docker image runs JRE 8, cannot load Java 17 bytecode\nlocation: pom\.xml:21-23\n/,
+    );
+    expect(findings[0]).toContain("suggested fix:\nUse a Java 17 runtime base image");
+    expect(findings[0]).toContain("FROM eclipse-temurin:17-jre");
+    expect(findings[1]).toMatch(/^Bug: javax\.xml\.bind used with no JAXB dependency declared\n/);
+    expect(findings[2]).toBe("verdict: Blocked");
+  });
+
+  it("closes a code fence only with at least as many backticks", () => {
+    const d = readDetails([
+      "<details>",
+      "<summary>Do this.</summary>",
+      "",
+      "````md",
+      "```",
+      "inner",
+      "```",
+      "`````",
+      "</details>",
+      "after",
+    ]);
+    expect(d.fix).toBe("Do this.\n````md\n```\ninner\n```\n`````\n\nafter");
+    expect(d.explanation).toBeUndefined();
+    const plain = readDetails(["<details>", "<summary>Only words</summary>", "text"]);
+    expect(plain).toEqual({ explanation: "Only words\ntext" });
+    expect(readDetails(["<details>", "<summary>Last</summary>"])).toEqual({ explanation: "Last" });
+    expect(parseFindingSummary("<summary>🚨 <b>Bug:</b> x</summary>")?.open).toBe(true);
   });
 
   it("keeps one finding of a comment and its thread, with the longer text", () => {
@@ -532,6 +620,222 @@ describe("SonarQube gate", () => {
         "p",
       ),
     ).toBe("issue r at a.ts: m");
+  });
+
+  const run = (over: Partial<CheckRun> = {}): CheckRun => ({
+    id: 77,
+    url: "https://github.test/o/r/actions/runs/1/job/77",
+    name: "scan",
+    appSlug: "github-actions",
+    headSha: HEAD,
+    status: "completed",
+    conclusion: "failure",
+    startedAt: null,
+    completedAt: null,
+    ...over,
+  });
+
+  function scanGate(
+    answers: { list: unknown; status: unknown },
+    scan: { runs: () => CheckRun[]; log: () => Promise<string> },
+  ) {
+    const calls = { checkRuns: 0 };
+    const g = new SonarGate({
+      token: "t",
+      projectKey: "p",
+      fetch: async (url) => ({
+        ok: true,
+        status: 200,
+        json: async () => (url.includes("project_pull_requests") ? answers.list : answers.status),
+      }),
+      scan: {
+        jobNames: ["scan"],
+        checkRuns: async () => {
+          calls.checkRuns++;
+          return scan.runs();
+        },
+        jobLog: scan.log,
+      },
+    });
+    return { g, calls };
+  }
+
+  const noResult = { list: { pullRequests: [] }, status: {} };
+  const log = [
+    "2026-01-01T00:00:00Z [INFO] Building",
+    "2026-01-01T00:00:01Z [ERROR] Failed to execute goal spring-boot-maven-plugin:2.4.0:repackage: Unsupported class file major version 61",
+    `##[error]Process completed with exit code 1. ${"x".repeat(400)}`,
+  ].join("\n");
+
+  it("ends the wait at once when the scan job failed and SonarQube has no result", async () => {
+    const events: string[] = [];
+    const { g } = scanGate(noResult, { runs: () => [run()], log: async () => log });
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 60_000 }, (k) =>
+      events.push(k),
+    );
+    expect(result).toMatchObject({ status: "failed", reason: "scan_failed" });
+    const findings = result.status === "failed" ? result.findings : [];
+    expect(findings).toHaveLength(2);
+    expect(findings[0]).toContain("Unsupported class file major version 61");
+    expect(findings[1]?.length).toBe(SCAN_LOG_MAX_CHARS);
+    expect(events).toContain("sonar.scan_failed");
+  });
+
+  it("names the job when its log cannot be read", async () => {
+    const events: string[] = [];
+    const { g } = scanGate(noResult, {
+      runs: () => [run({ conclusion: "timed_out" })],
+      log: async () => {
+        throw new Error("HTTP 410");
+      },
+    });
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, (k) => events.push(k));
+    expect(result).toMatchObject({
+      status: "failed",
+      reason: "scan_failed",
+      findings: [expect.stringContaining("https://github.test/o/r/actions/runs/1/job/77")],
+    });
+    expect(events).toContain("sonar.scan_log_unreadable");
+  });
+
+  it("keeps waiting for a queued, running, passed or cancelled scan", async () => {
+    for (const over of [
+      { status: "queued", conclusion: null },
+      { status: "in_progress", conclusion: null },
+      { conclusion: "success" },
+      { conclusion: "cancelled" },
+      { name: "other" },
+      { headSha: "older" },
+    ]) {
+      const { g, calls } = scanGate(noResult, { runs: () => [run(over)], log: async () => log });
+      const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
+      expect(result).toMatchObject({ status: "parked", reason: "sonar_timeout" });
+      expect(calls.checkRuns).toBe(1);
+    }
+  });
+
+  it("reads only the newest scan run of the commit by start time", async () => {
+    const older = { startedAt: "2026-12-17T05:00:00Z", completedAt: "2026-12-17T05:02:00Z" };
+    const newer = { id: 78, startedAt: "2026-12-17T05:03:00Z" };
+    for (const newest of [
+      { ...newer, status: "queued", conclusion: null, startedAt: null },
+      { ...newer, status: "in_progress", conclusion: null },
+      { ...newer, conclusion: "success" },
+    ]) {
+      // The newer run comes first and last in the list: the order of the answer does not matter.
+      for (const runs of [
+        [run(newest), run(older)],
+        [run(older), run(newest)],
+      ]) {
+        const { g } = scanGate(noResult, { runs: () => runs, log: async () => log });
+        const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
+        expect(result).toMatchObject({ status: "parked", reason: "sonar_timeout" });
+      }
+    }
+    // A newer failed run after an older pass ends the wait, naming the newer job.
+    const { g } = scanGate(noResult, {
+      runs: () => [run({ ...newer, url: "" }), run({ ...older, conclusion: "success" })],
+      log: async () => "",
+    });
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
+    expect(result).toMatchObject({
+      status: "failed",
+      reason: "scan_failed",
+      findings: [expect.stringContaining("job 78")],
+    });
+    // Same start time: the higher id is the re-run.
+    expect(
+      failedScanRun(
+        [run({ ...older, id: 80, conclusion: "success" }), run({ ...older, id: 79 })],
+        ["scan"],
+        HEAD,
+      ),
+    ).toBeUndefined();
+    expect(failedScanRun([run({ startedAt: "not a time" })], ["scan"], HEAD)?.id).toBe(77);
+  });
+
+  it("lets a SonarQube result for the commit win over the scan job", async () => {
+    const { g, calls } = scanGate(
+      { list: load("sonar-project-pull-requests.json"), status: load("sonar-gate-pr12.json") },
+      { runs: () => [run()], log: async () => log },
+    );
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
+    expect(result.status).toBe("passed");
+    expect(calls.checkRuns).toBe(0);
+  });
+
+  it("lets a failed SonarQube gate win over a failed scan job and lists the open issues", async () => {
+    const events: string[] = [];
+    const g = new SonarGate({
+      token: "t",
+      projectKey: "p",
+      fetch: async (url) => {
+        const body = url.includes("project_pull_requests")
+          ? load("sonar-project-pull-requests.json")
+          : url.includes("issues/search")
+            ? {
+                issues: [
+                  {
+                    key: "k1",
+                    rule: "java:S2095",
+                    message: "Close it",
+                    component: "p:A.java",
+                    line: 3,
+                  },
+                ],
+              }
+            : {
+                projectStatus: {
+                  status: "ERROR",
+                  conditions: [{ status: "ERROR", metricKey: "new_bugs" }],
+                },
+              };
+        return { ok: true, status: 200, json: async () => body };
+      },
+      scan: { jobNames: ["scan"], checkRuns: async () => [run()], jobLog: async () => log },
+    });
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, (k) => events.push(k));
+    expect(result).toEqual({
+      status: "failed",
+      detail: `new-code gate ERROR for ${HEAD}`,
+      findings: ["new_bugs ? (? ?)", "issue java:S2095 at A.java:3: Close it"],
+    });
+    expect(result).not.toHaveProperty("reason");
+    expect(events).toContain("sonar.failed");
+    expect(events).not.toContain("sonar.scan_failed");
+  });
+
+  it("reports a check run read error and an unknown job name, and keeps waiting", async () => {
+    const events: string[] = [];
+    const { g } = scanGate(noResult, {
+      runs: () => {
+        throw new Error("down");
+      },
+      log: async () => log,
+    });
+    expect(
+      (await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, (k) => events.push(k))).status,
+    ).toBe("parked");
+    expect(events).toContain("sonar.check_runs_failed");
+    const unknown: string[] = [];
+    const blind = new SonarGate({
+      token: "t",
+      projectKey: "p",
+      fetch: async () => ({ ok: true, status: 200, json: async () => noResult.list }),
+      scan: { jobNames: [], checkRuns: async () => [run()], jobLog: async () => log },
+    });
+    await blind.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, (k) => unknown.push(k));
+    expect(unknown).toEqual(["sonar.waiting", "sonar.scan_job_unknown", "sonar.timeout"]);
+  });
+
+  it("keeps 20 error lines, and a finding when the log holds none", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => `[ERROR] line ${i}`).join("\n");
+    expect(scanLogFindings(many)).toHaveLength(20);
+    const { g } = scanGate(noResult, { runs: () => [run()], log: async () => "all fine" });
+    const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
+    expect(result).toMatchObject({
+      findings: [expect.stringContaining("holds no error line")],
+    });
   });
 });
 

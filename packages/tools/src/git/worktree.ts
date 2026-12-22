@@ -2,8 +2,9 @@
  * Clones and worktrees under `SUNSET_HOME`. A clone is made in `<name>.partial` and renamed when
  * git has finished, so a kill leaves either no clone or a complete one; a leftover `.partial` is
  * removed on the next run. One worktree per module and attempt, with a record of its base commit
- * next to it. A worktree that is dirty, half made or on another commit after a crash is removed and
- * created again at the recorded base commit (unless the caller asks to keep it).
+ * next to it. A worktree that is dirty or half made after a crash is removed and created again (unless
+ * the caller asks to keep it); one recorded at another base commit than the caller asks for is made
+ * again at the requested one unless the work goes on from it (see `WorktreeRequest.baseCommit`).
  *
  * Git is called through the runner of `./run.ts`. With `onDirty: "keep"` a worktree that holds
  * the work of a resumable session is returned as it is instead of being made again.
@@ -178,7 +179,13 @@ export interface WorktreeRequest {
   /** The real module id, for example `group:artifact`; the directory name is `moduleSlug(module)`. */
   module: string;
   attempt: number;
-  /** Full commit id the worktree starts at. A record from an earlier run wins. */
+  /**
+   * Full commit id the worktree starts at. It wins over the commit an earlier run recorded, except
+   * where work goes on from the worktree as it is: a module carried over (`carriedOver`), and a
+   * restart in the epoch the record names (`epoch`) unless the module starts from the first step
+   * (`fromStart`). A worktree recorded at another commit is otherwise made again here, clean or
+   * dirty, with a `worktree_base_moved` event.
+   */
   baseCommit: string;
   /**
    * What to do with a ready worktree that is not clean at its base commit. `recreate` removes it.
@@ -197,6 +204,60 @@ export interface WorktreeRequest {
   epoch?: string;
   /** Why a module carried over from an earlier epoch goes on from its worktree, e.g. its approval. */
   carriedOver?: string;
+  /**
+   * The module starts again from its first step in the epoch the record names, e.g. after its test
+   * pull request was merged: the requested base commit wins over the recorded one.
+   */
+  fromStart?: boolean;
+}
+
+/**
+ * Worktrees a session of this process works in, by path, with the number of sessions. Such a
+ * worktree is never removed or set aside.
+ */
+const held = new Map<string, number>();
+
+/** Marks `path` as used by a session until the returned function is called (once). */
+export function holdWorktree(path: string): () => void {
+  const key = resolve(path);
+  held.set(key, (held.get(key) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const left = (held.get(key) ?? 1) - 1;
+    if (left <= 0) held.delete(key);
+    else held.set(key, left);
+  };
+}
+
+/** Whether a session of this process works in `path`. */
+export function isWorktreeHeld(path: string): boolean {
+  return held.has(resolve(path));
+}
+
+function assertNotHeld(path: string): void {
+  if (isWorktreeHeld(path))
+    throw new Error(`worktree ${path} is in use by a session of this process; it is not removed`);
+}
+
+/**
+ * The base commit the worktree is prepared at: the requested one, or the recorded one where the work
+ * goes on from the worktree as it is. `keptFor` names why a different recorded one stays.
+ */
+function chooseBase(
+  record: Record_ | undefined,
+  request: WorktreeRequest,
+): { baseCommit: string; moved?: string; keptFor?: KeptFor } {
+  if (record === undefined || record.baseCommit === request.baseCommit)
+    return { baseCommit: request.baseCommit };
+  // The approved patch was made on the recorded base commit.
+  if (request.carriedOver !== undefined)
+    return { baseCommit: record.baseCommit, keptFor: "carried_over" };
+  // A crash in the middle of the module: the unfinished patch and the session belong to that commit.
+  if (request.epoch !== undefined && record.epoch === request.epoch && request.fromStart !== true)
+    return { baseCommit: record.baseCommit, keptFor: "same_epoch_restart" };
+  return { baseCommit: request.baseCommit, moved: record.baseCommit };
 }
 
 /** Why a dirty worktree was kept, named in the `worktree_kept` event. */
@@ -352,9 +413,35 @@ export async function prepareWorktree(
   try {
     await mkdir(base, { recursive: true });
     const record = await readRecord(recordPath);
-    const baseCommit = record?.baseCommit ?? request.baseCommit;
+    const chosen = chooseBase(record, request);
+    const baseCommit = chosen.baseCommit;
+    if (chosen.keptFor !== undefined) {
+      emit(
+        "worktree_base_kept",
+        { path, baseCommit, requested: request.baseCommit, keptFor: chosen.keptFor },
+        ...where,
+      );
+    }
     let recreated = false;
-    if (await isDirectory(path)) {
+    if (chosen.moved !== undefined && (await isDirectory(path))) {
+      // The branch moved since the worktree was made: it is made again at the new commit, clean or
+      // dirty. Never while a session of this process works in it.
+      assertNotHeld(path);
+      await removeCopy(clone, path, options);
+      recreated = true;
+      emit(
+        "worktree_base_moved",
+        { path, module: request.module, from: chosen.moved, to: baseCommit },
+        ...where,
+      );
+    } else if (chosen.moved !== undefined) {
+      await options.run({ args: ["worktree", "prune"], cwd: clone });
+      emit(
+        "worktree_base_moved",
+        { path, module: request.module, from: chosen.moved, to: baseCommit },
+        ...where,
+      );
+    } else if (await isDirectory(path)) {
       let healthy = false;
       let resumable = false;
       let broken: string | undefined;
@@ -416,6 +503,7 @@ export async function prepareWorktree(
         );
         return { path, baseCommit, recreated: false, dirty: true };
       }
+      assertNotHeld(path);
       if (broken !== undefined) {
         const asideTo = await setAside(path, options);
         await options.run({ args: ["worktree", "prune"], cwd: clone });
@@ -521,6 +609,7 @@ export async function removeWorktree(
 ): Promise<void> {
   const emit = emitter(options);
   try {
+    assertNotHeld(path);
     await removeCopy(clone, path, options);
     emit("worktree_removed", { path, reason: "requested" });
   } catch (error) {
