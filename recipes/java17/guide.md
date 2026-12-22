@@ -49,6 +49,21 @@ there is no other way to build. Name each version you raised in your summary, wi
 - Lombok: 1.18.22 or later.
 - JaCoCo: 0.8.7 or later; older agents crash on class version 61.
 - ASM, Byte Buddy, javassist and cglib in old versions cannot read class version 61; upgrade them.
+- Spring Boot before 2.5.5: `spring-boot-maven-plugin` cannot read class version 61, so the tests
+  pass and `mvn package` then fails in `repackage` with "Unsupported class file major version 61".
+  Raise the Spring Boot parent or plugin to a 2.x line that supports 17 (2.7.18 is the last one).
+  From 2.4 on it no longer brings the JUnit 4 engine: when the tests use JUnit 4, add
+  `org.junit.vintage:junit-vintage-engine` in test scope.
+- `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
+
+The crew also runs `mvn package -DskipTests`. A module that packaged before must still package.
+
+## Files that name the Java version
+
+When a file of the repository names the old JDK for building or running this module, move it to 17
+with the code: `Dockerfile` base images, `.travis.yml` (`openjdk17`), `.java-version`, `.sdkmanrc`,
+`jitpack.yml`. Leave the README alone. Never change anything below `.github/workflows/`: the crew
+may not write there, and a person sets the JDK of those jobs.
 
 ## SecurityManager
 

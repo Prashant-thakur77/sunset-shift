@@ -1,6 +1,7 @@
 /**
  * The Migrator hands what the Codemod left (the residue) to Tirion, one attempt at a time, and asks
- * the Challenger after each attempt. A refusal becomes evidence in the next task file.
+ * the Challenger after each attempt. A refusal becomes evidence in the next task file. A run that
+ * failed or hit its cost cap but left a new patch nobody judged yet is judged too.
  *
  * Attempt state is durable: `migrator-attempts.jsonl` in the run directory records each attempt's
  * start, Tirion's outcome, the patch hash and the verdict, and `runTirion`'s own session journal
@@ -18,8 +19,10 @@ import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
+  groupFailures,
   type Manifest,
   type MavenRunner,
+  NO_MESSAGE,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -118,6 +121,11 @@ export interface MigratorModule {
    * `attempts` earlier attempts count against the limit, and `evidence` reaches the next task file.
    */
   retryFrom?: { round: number; attempts: number; patchHash: string; evidence: AttemptEvidence[] };
+  /**
+   * Refusals of the Challenger run after the codemod (attempt 0), such as `package_failed` with
+   * its error lines: they reach every task file of this round, like an attempt's own refusals.
+   */
+  codemodEvidence?: readonly AttemptEvidence[];
   /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
   maxAttempts?: number;
 }
@@ -127,9 +135,14 @@ export interface AttemptEvidence {
   attempt: number;
   kind: "refused" | "tirion_failed";
   reason: string;
+  /** First line as logs show it; further lines are detail (compiler errors, `[ERROR]` lines). */
   evidence: string;
   file?: string;
   line?: number;
+  /** The failing test of a refusal; such refusals are grouped by `cause` in the task file. */
+  test?: string;
+  /** Root cause of that test's failure: repository text, redacted. */
+  cause?: string;
 }
 
 export interface TaskAttempt {
@@ -214,8 +227,13 @@ function localRepoOf(ctx: MigratorContext, env: EnvSource): string {
   return ctx.localRepo ?? sunsetPath(["m2"], env);
 }
 
-/** Jar files below `root` written at or after `since` (ms): the artifacts a resolution fetched. */
-async function countArtifacts(root: string, since: number): Promise<number> {
+/**
+ * Jar files below `root` created at or after `since` (ms): the artifacts a resolution fetched.
+ * Maven sets a downloaded jar's `mtime` to the server's date, so the change time `ctimeMs` is
+ * used: setting `mtime` updates it (see the test). Only `.jar` files are stat'ed, those of one
+ * directory together; the walk is one `readdir` per directory.
+ */
+export async function countArtifacts(root: string, since: number): Promise<number> {
   let count = 0;
   const visit = async (dir: string): Promise<void> => {
     let entries: import("node:fs").Dirent[];
@@ -224,11 +242,17 @@ async function countArtifacts(root: string, since: number): Promise<number> {
     } catch {
       return;
     }
-    for (const entry of entries) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) await visit(full);
-      else if (entry.name.endsWith(".jar") && (await stat(full)).mtimeMs + 2000 >= since) count++;
-    }
+    const jars = entries.filter((e) => e.isFile() && e.name.endsWith(".jar"));
+    const times = await Promise.all(
+      jars.map((e) =>
+        stat(join(dir, e.name)).then(
+          (s) => s.ctimeMs,
+          () => 0,
+        ),
+      ),
+    );
+    count += times.filter((t) => t + 2000 >= since).length;
+    for (const entry of entries) if (entry.isDirectory()) await visit(join(dir, entry.name));
   };
   await visit(root);
   return count;
@@ -309,7 +333,9 @@ export function residueLines(residue: Residue): string[] {
     ...sorted(
       residue.compileErrors.map((e) => `compile error ${e.file}:${e.line}: ${e.message.text}`),
     ),
-    ...sorted(residue.failingTests.map((t) => `failing test ${t.id}: ${t.message.text}`)),
+    ...groupFailures(residue.failingTests.map((t) => ({ test: t.id, cause: t.message.text }))).map(
+      (g) => `failing ${g}`,
+    ),
     ...sorted(residue.dependencyConflicts.map((d) => `dependency ${d.kind}: ${d.message.text}`)),
     ...sorted(
       residue.forbiddenImports.map((f) => `forbidden import ${f.file}:${f.line}: ${f.import}`),
@@ -335,6 +361,41 @@ function sortEvidence(items: readonly AttemptEvidence[]): AttemptEvidence[] {
   return [...items].sort(
     (a, b) => a.attempt - b.attempt || compareCodeUnits(evidenceLine(a), evidenceLine(b)),
   );
+}
+
+/** The first line of an evidence text: what logs, reports and Night Control show. */
+export function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
+}
+
+/**
+ * Evidence as lines for the task file, per attempt in a fixed order: refusals with detail lines
+ * first (why the build stopped, detail indented below), then failing tests grouped by equal
+ * cause (`groupFailures`), then the rest, each sorted by code unit.
+ */
+export function evidenceLines(items: readonly AttemptEvidence[]): string[] {
+  const out: string[] = [];
+  const attempts = [...new Set(items.map((e) => e.attempt))].sort((a, b) => a - b);
+  for (const attempt of attempts) {
+    const mine = sortEvidence(items.filter((e) => e.attempt === attempt));
+    for (const e of mine.filter((x) => x.test === undefined && x.evidence.includes("\n"))) {
+      const [head = "", ...rest] = e.evidence.split("\n");
+      out.push(evidenceLine({ ...e, evidence: head }), ...rest.map((r) => `  ${r}`));
+    }
+    const tests = mine.filter((x) => x.test !== undefined);
+    const kinds = [...new Set(tests.map((x) => `${x.kind} ${x.reason}`))].sort(compareCodeUnits);
+    for (const kind of kinds) {
+      const group = tests.filter((x) => `${x.kind} ${x.reason}` === kind);
+      const lines = groupFailures(
+        group.map((x) => ({ test: x.test ?? "", cause: firstLine(x.cause ?? NO_MESSAGE) })),
+      );
+      out.push(...lines.map((l) => `attempt ${attempt}: ${kind}: failing ${l}`));
+    }
+    for (const e of mine.filter((x) => x.test === undefined && !x.evidence.includes("\n"))) {
+      out.push(evidenceLine(e));
+    }
+  }
+  return out;
 }
 
 /** Lessons for a task: active only, sorted by id, at most {@link MAX_LESSONS}. */
@@ -383,7 +444,7 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
     "refusal_evidence",
     evidence.length === 0
       ? "None."
-      : dataBlock("earlier attempts", evidence.map(evidenceLine).join("\n")),
+      : dataBlock("earlier attempts", evidenceLines(evidence).join("\n")),
   );
   const texts = [...module.repoTexts].sort(byCode);
   section(
@@ -417,7 +478,7 @@ interface CountedAttempt {
   evidence: AttemptEvidence[];
   /**
    * The Challenger judged (refused) this attempt's patch. Only such a patch makes a later equal patch
-   * `same_patch`; an attempt whose Tirion run failed or hit the cost cap was never challenged.
+   * `same_patch`. A failed or cost-capped run is challenged only when it left a new patch.
    */
   judged: boolean;
 }
@@ -441,7 +502,7 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
   const out: AttemptEvidence[] = [];
   for (const item of value) {
     if (!isObject(item)) continue;
-    const { attempt, kind, reason, evidence, file, line } = item;
+    const { attempt, kind, reason, evidence, file, line, test, cause } = item;
     if (typeof attempt !== "number" || typeof reason !== "string" || typeof evidence !== "string")
       continue;
     if (kind !== "refused" && kind !== "tirion_failed") continue;
@@ -452,12 +513,19 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
       evidence,
       ...(typeof file === "string" ? { file } : {}),
       ...(typeof line === "number" ? { line } : {}),
+      ...(typeof test === "string" ? { test } : {}),
+      ...(typeof cause === "string" ? { cause } : {}),
     });
   }
   return out;
 }
 
-export function readModuleJournal(runDir: string, key: string): ModuleJournal {
+/**
+ * The journal of module `key`. With `baseCommit`, records of another base commit are left out: the
+ * attempts and their evidence belong to the commit they were made on (a record written before the
+ * journal named its commit counts for any).
+ */
+export function readModuleJournal(runDir: string, key: string, baseCommit?: string): ModuleJournal {
   const state: ModuleJournal = {
     counted: [],
     started: new Set(),
@@ -467,6 +535,12 @@ export function readModuleJournal(runDir: string, key: string): ModuleJournal {
   };
   for (const record of readJsonLines(attemptJournalFile(runDir))) {
     if (record.key !== key) continue;
+    if (
+      baseCommit !== undefined &&
+      typeof record.baseCommit === "string" &&
+      record.baseCommit !== baseCommit
+    )
+      continue;
     if (record.state === "attempt_started" && typeof record.attempt === "number") {
       state.started.add(record.attempt);
     }
@@ -501,6 +575,20 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * Evidence as the Migrator takes it in: `evidence`, `cause`, `test` and `file` come from Maven,
+ * test output or the repository and may hold a credential, so each is redacted.
+ */
+function redactEvidence(e: AttemptEvidence, env: EnvSource): AttemptEvidence {
+  return {
+    ...e,
+    evidence: redact(e.evidence, env),
+    ...(e.file === undefined ? {} : { file: redact(e.file, env) }),
+    ...(e.test === undefined ? {} : { test: redact(e.test, env) }),
+    ...(e.cause === undefined ? {} : { cause: redact(e.cause, env) }),
+  };
+}
+
 function evidenceRecord(e: AttemptEvidence): JsonObject {
   return {
     attempt: e.attempt,
@@ -509,21 +597,22 @@ function evidenceRecord(e: AttemptEvidence): JsonObject {
     evidence: e.evidence,
     ...(e.file === undefined ? {} : { file: e.file }),
     ...(e.line === undefined ? {} : { line: e.line }),
+    ...(e.test === undefined ? {} : { test: e.test }),
+    ...(e.cause === undefined ? {} : { cause: e.cause }),
   };
 }
 
-function refusalEvidence(
-  attempt: number,
-  refusals: readonly Refusal[],
-  env: EnvSource,
-): AttemptEvidence[] {
+/** The Challenger's refusals as evidence; `takeIn` of `migrate` redacts them. */
+function refusalEvidence(attempt: number, refusals: readonly Refusal[]): AttemptEvidence[] {
   return refusals.map((r) => ({
     attempt,
     kind: "refused" as const,
     reason: r.reason,
-    evidence: redact(r.evidence, env),
+    evidence: r.evidence,
     ...(r.file === undefined ? {} : { file: r.file }),
     ...(r.line === undefined ? {} : { line: r.line }),
+    ...(r.test === undefined ? {} : { test: r.test }),
+    ...(r.cause === undefined ? {} : { cause: r.cause }),
   }));
 }
 
@@ -555,6 +644,11 @@ export async function migrate(
   const moduleDir = join(runDir, "migrator", slug);
   const ctxLimit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
   const limit = Math.min(ctxLimit, input.maxAttempts ?? ctxLimit);
+  // Every evidence item enters here: the codemod's refusals, an earlier round's, this round's
+  // refusals and failed runs. Redacted once, before the journal, the injection scan and the task file.
+  const takeIn = (items: readonly AttemptEvidence[]): AttemptEvidence[] =>
+    items.map((e) => redactEvidence(e, env));
+  const codemodEvidence = takeIn(input.codemodEvidence ?? []);
   let currentAttempt: number | undefined;
   const emit = (kind: string, data: JsonObject = {}) =>
     ctx.emit({
@@ -571,6 +665,7 @@ export async function migrate(
     appendJsonLine(attemptJournalFile(runDir), {
       ...data,
       key,
+      baseCommit: input.baseCommit,
       state,
       ts: new Date().toISOString(),
     });
@@ -594,7 +689,7 @@ export async function migrate(
 
   emit("migrator_started", { limit });
   try {
-    const state = readModuleJournal(runDir, key);
+    const state = readModuleJournal(runDir, key, input.baseCommit);
     if (state.final !== null) {
       emit("migrator_reused", { state: state.final.state, reason: state.final.reason });
       return state.final;
@@ -628,7 +723,8 @@ export async function migrate(
     const workflowFiles = new Set<string>();
     if (input.retryFrom !== undefined) {
       // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
-      const { attempts: before, patchHash, evidence: earlier } = input.retryFrom;
+      const { attempts: before, patchHash } = input.retryFrom;
+      const earlier = takeIn(input.retryFrom.evidence);
       const seed: CountedAttempt[] = [];
       for (let n = 1; n <= before; n++) {
         seed.push(
@@ -653,12 +749,12 @@ export async function migrate(
       }
       const number = attempts + 1;
       currentAttempt = number;
-      const evidence = counted.flatMap((c) => c.evidence);
+      const evidence = [...codemodEvidence, ...counted.flatMap((c) => c.evidence)];
       const scan = await scanUntrusted(
         [
           ...input.repoTexts,
           residueText,
-          { source: "challenger evidence", text: evidence.map(evidenceLine).join("\n") },
+          { source: "challenger evidence", text: evidenceLines(evidence).join("\n") },
         ],
         {
           emit,
@@ -709,7 +805,10 @@ export async function migrate(
       }
       // A new key after a refused permission: a recorded final outcome would be replayed otherwise.
       const sandboxRuns = state.sandboxRetries.get(number) ?? 0;
-      const runKey = sandboxRuns === 0 ? `${key}:${number}` : `${key}:${number}:s${sandboxRuns}`;
+      // The base commit is in the key: a session of an older base is never resumed or replayed.
+      const based = `${key}@${input.baseCommit.slice(0, 12)}`;
+      const runKey =
+        sandboxRuns === 0 ? `${based}:${number}` : `${based}:${number}:s${sandboxRuns}`;
       const tirionTask = (taskKey: string, text: string): TirionTask => ({
         repo: input.repo,
         module: input.module,
@@ -750,6 +849,11 @@ export async function migrate(
           ...refusalEventData(refusal, refusedCommand, env),
         });
         journal("permission_resume", { attempt: number, resume: permissionResumes });
+        if (refusal !== "other" && (await pomChangedFromBase(input, base, git))) {
+          // A library Tirion just added to a build file must be in the local repository before the
+          // crew's own offline build, or that build fails on the download it may not make.
+          await resolveDependencies(input, ctx, emit, env);
+        }
         const note =
           refusal === "other"
             ? refusedCommandNote()
@@ -887,30 +991,35 @@ export async function migrate(
         }
       }
 
-      // A failed or cost-capped run counts as a failed attempt whatever its hash; a patched run repeats
-      // only a patch the Challenger already refused, never one of a run that was not challenged.
+      // A patched run repeats only a patch the Challenger already refused, never one of a run that
+      // was not challenged. A failed or cost-capped run that left a new patch, one that is not empty,
+      // differs from the state before this attempt and was never judged, is judged as a patched one
+      // (its own check may have failed only on a library the crew had not fetched yet). Any other
+      // failed or cost-capped run counts as a failed attempt whatever its hash.
       const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
-      const repeated = runFailed
-        ? undefined
-        : counted.find((c) => c.judged && c.patchHash === patchHash);
-      if (runFailed || repeated !== undefined) {
-        const item: AttemptEvidence[] = runFailed
-          ? [
-              {
-                attempt: number,
-                kind: "tirion_failed",
-                reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
-                evidence: redact(outcome.evidence, env),
-              },
-            ]
-          : [];
+      const judgedBefore = counted.find((c) => c.judged && c.patchHash === patchHash);
+      const previousHash = counted.at(-1)?.patchHash;
+      const judgeFailedRun =
+        runFailed && changed.length > 0 && patchHash !== previousHash && judgedBefore === undefined;
+      const repeated = runFailed ? undefined : judgedBefore;
+      const failedItem: AttemptEvidence[] = runFailed
+        ? takeIn([
+            {
+              attempt: number,
+              kind: "tirion_failed",
+              reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
+              evidence: outcome.evidence,
+            },
+          ])
+        : [];
+      if ((runFailed && !judgeFailedRun) || repeated !== undefined) {
         journal("attempt_counted", {
           attempt: number,
           patchHash,
           outcome: outcome.kind,
-          evidence: item.map(evidenceRecord),
+          evidence: failedItem.map(evidenceRecord),
         });
-        counted.push({ attempt: number, patchHash, evidence: item, judged: false });
+        counted.push({ attempt: number, patchHash, evidence: failedItem, judged: false });
         if (repeated !== undefined) {
           return finish({
             state: "parked",
@@ -924,6 +1033,7 @@ export async function migrate(
         continue;
       }
 
+      if (judgeFailedRun) emit("failed_run_judged", { outcome: outcome.kind, patchHash });
       // The build file changed: the crew, not Tirion, fetches what it now needs, once per attempt.
       if (changed.some(isPomPath)) await resolveDependencies(input, ctx, emit, env);
 
@@ -985,16 +1095,24 @@ export async function migrate(
             : { restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits) }),
         };
       }
-      const items = refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env);
+      // A judged failed run also hands on Tirion's own evidence of why its run failed.
+      const items = [
+        ...takeIn(refusalEvidence(number, verdict.ok ? [] : verdict.refusals)),
+        ...failedItem,
+      ];
       journal("attempt_counted", {
         attempt: number,
         patchHash,
         outcome: "refused",
+        ...(runFailed ? { run: outcome.kind } : {}),
         evidence: items.map(evidenceRecord),
       });
       counted.push({ attempt: number, patchHash, evidence: items, judged: true });
       emit("challenge_refused", {
-        reasons: [...new Set(items.map((i) => i.reason))].sort(compareCodeUnits),
+        reasons: [...new Set(items.filter((i) => i.kind === "refused").map((i) => i.reason))].sort(
+          compareCodeUnits,
+        ),
+        ...(runFailed ? { run: outcome.kind } : {}),
       });
     }
   } catch (error) {
@@ -1051,6 +1169,19 @@ async function patchBase(
 }
 
 export { NO_SESSION_EVIDENCE, noSessionRetry } from "./no-session.js";
+
+/** Whether a build file of the worktree differs from the base of the patch. */
+async function pomChangedFromBase(
+  input: MigratorModule,
+  base: PatchBase,
+  git: WorkerGit,
+): Promise<boolean> {
+  const changed =
+    base.kind === "commit"
+      ? await changedFromBase(input.dir, git, base.commit)
+      : diffSnapshots(base.hashes, await snapshotTree(input.dir));
+  return changed.some(isPomPath);
+}
 
 function firstReasonLine(text: string): string {
   return text.split("\n", 1)[0] ?? "";

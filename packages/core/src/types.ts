@@ -44,12 +44,18 @@ export const REFUSAL_REASONS = [
   "prompt_injection",
   "production_file_changed",
   "test_migration_mismatch",
+  "package_failed",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 
 export interface Refusal {
   reason: RefusalReason;
+  /** First line: the refusal as logs and reports show it; further lines add detail. */
   evidence: string;
+  /** The failing test (`binaryClassName#method`) the refusal is about, if one. */
+  test?: string;
+  /** Root cause of that test's failure, from the Surefire report: repository text. */
+  cause?: string;
   file?: string;
   line?: number;
 }

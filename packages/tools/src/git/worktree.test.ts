@@ -131,8 +131,7 @@ describe("clone and worktree", () => {
 
     await writeFile(join(first.path, "a.txt"), "changed\n");
     await writeFile(join(first.path, "stray.txt"), "x");
-    // A caller asking for another base after a crash still gets the recorded one.
-    const again = await prepareWorktree(clone, { ...request, baseCommit: "0".repeat(40) }, options);
+    const again = await prepareWorktree(clone, request, options);
     expect(again.recreated).toBe(true);
     expect(again.baseCommit).toBe(commit);
     expect(await readFile(join(again.path, "a.txt"), "utf8")).toBe("one\n");

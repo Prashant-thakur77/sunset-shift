@@ -1,6 +1,11 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
+import {
+  evaluatePackage,
+  type Manifest,
+  type MavenOptions,
+  type MavenResult,
+} from "@sunset-shift/challenger";
 import {
   type CrewEvent,
   MAVEN_LOCAL_DIR,
@@ -688,6 +693,78 @@ describe("codemod", () => {
       },
     );
     expect(result.state).toBe("migrator");
+  });
+
+  it("refuses with package_failed before any pull request when the old code packaged", async () => {
+    const dir = await moduleDir();
+    const asked: { repo: string; module: string }[] = [];
+    const lines =
+      "[ERROR] Failed to execute goal repackage: Unsupported class file major version 61";
+    const result = await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: () => undefined,
+        env: ENV,
+        runner: fakeRunner({}, []),
+        packageBefore: async (i) => {
+          asked.push(i);
+          return { status: "passed" };
+        },
+        // The Challenger's own rule: the new build failed where the old one packaged.
+        challenge: async (_m, _d, options) => {
+          const before = await options.packageBefore?.();
+          if (before === undefined) return { ok: true, checks: [] };
+          const { check, refusals } = evaluatePackage(before, {
+            status: "failed",
+            evidence: lines,
+          });
+          return { ok: false, refusals, checks: [check] };
+        },
+      },
+    );
+    expect(asked).toEqual([{ repo: "o/r", module: "m" }]);
+    expect(result.state).toBe("migrator");
+    expect(result.verdict?.ok === false ? result.verdict.refusals : []).toEqual([
+      { reason: "package_failed", evidence: lines },
+    ]);
+  });
+
+  it("does not ask a test-migration pack for the old packaging", async () => {
+    const dir = await moduleDir();
+    let asked = 0;
+    await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("junit5"),
+        manifest,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: () => undefined,
+        env: ENV,
+        runner: fakeRunner({}, []),
+        packageBefore: async () => {
+          asked++;
+          return { status: "passed" };
+        },
+        migrationBefore: async () => ({ hashes: {}, testSources: {}, poms: {} }),
+        challengeTestMigration: async () => ({ ok: true, checks: [], requiresApproval: true }),
+      },
+    );
+    expect(asked).toBe(0);
   });
 
   it("gives the Challenger an event sink that reaches the crew's events", async () => {

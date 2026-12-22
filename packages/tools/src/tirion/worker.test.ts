@@ -30,14 +30,17 @@ import {
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { gitEnv } from "../git/run.js";
 import { MAX_TASK_BYTES } from "./profile.js";
+import { supervisorUsers } from "./supervisor-pool.js";
 import {
   isFinalOutcome,
   journalState,
+  openSubagentSessionStore,
   parseOutcome,
   RESUME_PROMPT,
   runGit,
   runTirion,
   sessionJournalFile,
+  subagentSessionFile,
   type TirionTask,
   type TirionWorkerContext,
   vortexGate,
@@ -1085,5 +1088,81 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
     } finally {
       ctx.budget.close();
     }
+  });
+});
+
+/** A second committed worktree next to the first one of `s`. */
+async function secondWorktree(s: Setup, name: string): Promise<string> {
+  const worktree = join(s.dir, "worktrees", name);
+  mkdirSync(worktree, { recursive: true });
+  writeFileSync(join(worktree, "a.txt"), "hello\n");
+  await runGit(worktree, ["init", "-q"]);
+  await runGit(worktree, ["add", "a.txt"]);
+  await runGit(worktree, [
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-q",
+    "-m",
+    "init",
+  ]);
+  return worktree;
+}
+
+describe("runTirion with modules in parallel", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
+  it("two runs at once on one run directory both finish, each session with its own result", async () => {
+    const s = await setup();
+    const other = await secondWorktree(s, "other");
+    const ctx = context(s);
+    try {
+      const [one, two] = await Promise.all([
+        runTirion(ctx, task(s, "patched")),
+        runTirion(
+          ctx,
+          task(s, "patched", { module: "api", key: "acme/app:api:1", worktree: other }),
+        ),
+      ]);
+      expect(one.kind).toBe("patched");
+      expect(two.kind).toBe("patched");
+      const sessions = await openSubagentSessionStore(s.runDir).list();
+      const byModule = new Map(sessions.map((r) => [r.metadata?.module, r]));
+      expect(byModule.get("core")?.status).toBe("succeeded");
+      expect(byModule.get("api")?.status).toBe("succeeded");
+      expect(byModule.get("core")?.result?.exitCode).toBe(0);
+      expect(byModule.get("api")?.result?.exitCode).toBe(0);
+      expect(byModule.get("core")?.id).not.toBe(byModule.get("api")?.id);
+      expect(supervisorUsers(subagentSessionFile(s.runDir))).toBe(0);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("two run directories at once both finish", async () => {
+    const s = await setup();
+    const other = await secondWorktree(s, "other");
+    const ctx = context(s);
+    const otherRunDir = join(s.dir, "runs", "2026-09-23");
+    try {
+      const [one, two] = await Promise.all([
+        runTirion(ctx, task(s, "patched")),
+        runTirion(
+          { ...ctx, runDir: otherRunDir },
+          task(s, "patched", { module: "api", key: "acme/app:api:1", worktree: other }),
+        ),
+      ]);
+      expect([one.kind, two.kind]).toEqual(["patched", "patched"]);
+      expect(await openSubagentSessionStore(otherRunDir).list()).toHaveLength(1);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("a run that fails still releases its use of the supervisor", async () => {
+    const { s, outcome, events } = await run("badjson");
+    expect(outcome.kind).toBe("failed");
+    expect(supervisorUsers(subagentSessionFile(s.runDir))).toBe(0);
+    expect(events.filter((e) => e.kind === "tirion.sessions_swept")).toHaveLength(1);
   });
 });

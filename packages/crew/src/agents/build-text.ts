@@ -593,6 +593,15 @@ export function permissionResumeNote(result: CrewBuildResult): string {
     : `The crew tried to run the build itself, but it could not start: ${result.reason ?? "no reason recorded"}. There is no build result this time.`;
   const parts = [head.join(" "), "", status, ""];
   if (result.started) parts.push(buildDataBlock(outputExcerpt(result.output)));
-  parts.push("Fix what the result shows, then stop. The crew builds again and checks it.");
+  const passed = result.started && !result.timedOut && result.exitCode === 0;
+  if (passed) {
+    parts.push(
+      "The build passes as it is. Go on with the task. If the task lists a refusal of an earlier attempt, that refusal is still open: change the code to answer it. Stop when nothing is left to do. The crew builds again and checks it.",
+    );
+  } else {
+    parts.push(
+      "Fix what the result shows, then stop. If the task lists a refusal of an earlier attempt, that refusal is still open too: answer it as well. The crew builds again and checks it.",
+    );
+  }
   return parts.join("\n");
 }

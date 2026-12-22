@@ -1,4 +1,7 @@
+import { accessSync, constants, realpathSync, statSync } from "node:fs";
+import { isAbsolute } from "node:path";
 import type { EnvSource } from "./paths.js";
+import { SYSTEM_PROGRAM_DIRS, systemProgram } from "./program.js";
 
 /** Every variable listed in `.env.example`. */
 export const ENV_VARIABLES = [
@@ -31,6 +34,7 @@ export const ENV_VARIABLES = [
   "DASHBOARD_PUBLIC_URL",
   "NIGHT_BUDGET_USD",
   "REPO_BUDGET_USD",
+  "SUNSET_GH",
 ] as const;
 export type EnvName = (typeof ENV_VARIABLES)[number];
 
@@ -106,6 +110,70 @@ export interface CrewEnv {
   omegaToolJournalDir?: string;
   /** The origin of `DASHBOARD_PUBLIC_URL`, e.g. `https://night.example.com`; no path, query or credentials. */
   dashboardPublicUrl?: string;
+  /** `SUNSET_GH`: the absolute path of the GitHub CLI, checked by {@link ghPathProblem}. */
+  gh?: string;
+}
+
+/** The id of the user this process runs as; `undefined` where the platform has none. */
+function currentUid(): number | undefined {
+  return typeof process.getuid === "function" ? process.getuid() : undefined;
+}
+
+/**
+ * The reason `SUNSET_GH` is not acceptable, or `undefined` when it is: absolute, a regular file once
+ * symlinks are resolved, executable, not writable by group or others, owned by the current user or
+ * root. The reason never contains the value.
+ */
+export function ghPathProblem(
+  value: string,
+  uid: number | undefined = currentUid(),
+): string | undefined {
+  if (!isAbsolute(value)) return "must be an absolute path";
+  let real: string;
+  try {
+    real = realpathSync(value);
+  } catch {
+    return "must name an existing file";
+  }
+  const stat = statSync(real);
+  if (!stat.isFile()) return "must name a regular file";
+  try {
+    accessSync(real, constants.X_OK);
+  } catch {
+    return "must be executable";
+  }
+  if ((stat.mode & 0o022) !== 0) return "must not be writable by group or others";
+  if (uid !== undefined && stat.uid !== uid && stat.uid !== 0) {
+    return "must be owned by the current user or root";
+  }
+  return undefined;
+}
+
+/**
+ * The `SUNSET_GH` of `source`, or `undefined` when it is not set. Throws `EnvError` naming the
+ * variable when it is set and invalid.
+ */
+export function readGhPath(source: EnvSource = process.env): string | undefined {
+  const r = new Reader(source);
+  const value = r.ghPath();
+  if (r.problems.length > 0) throw new EnvError(r.problems);
+  return value;
+}
+
+/**
+ * The GitHub CLI of the crew: `SUNSET_GH` when set, else `gh` in one of the system folders. Never
+ * `PATH`. The error says what to do and never contains the value of the variable.
+ */
+export function ghProgram(source: EnvSource = process.env): string {
+  const fromEnv = readGhPath(source);
+  if (fromEnv !== undefined) return fromEnv;
+  try {
+    return systemProgram("gh");
+  } catch {
+    throw new Error(
+      `the GitHub CLI "gh" was not found: install it in one of ${SYSTEM_PROGRAM_DIRS.join(", ")}, or set SUNSET_GH to its absolute path`,
+    );
+  }
 }
 
 /**
@@ -185,6 +253,17 @@ class Reader {
       return undefined;
     }
     return new URL(value).origin;
+  }
+
+  ghPath(): string | undefined {
+    const value = this.optional("SUNSET_GH");
+    if (value === undefined) return undefined;
+    const problem = ghPathProblem(value);
+    if (problem !== undefined) {
+      this.fail("SUNSET_GH", problem);
+      return undefined;
+    }
+    return value;
   }
 
   anySet(names: readonly EnvName[]): boolean {
@@ -285,6 +364,8 @@ export function readEnv(source: EnvSource = process.env): CrewEnv {
   if (journalDir !== undefined) env.omegaToolJournalDir = journalDir;
   const publicUrl = r.dashboardPublicUrl();
   if (publicUrl !== undefined) env.dashboardPublicUrl = publicUrl;
+  const gh = r.ghPath();
+  if (gh !== undefined) env.gh = gh;
   // NIGHT_BUDGET_USD and REPO_BUDGET_USD are read by loadConfig, which merges them
   // with config/budget.json.
 

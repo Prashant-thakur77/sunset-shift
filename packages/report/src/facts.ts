@@ -211,6 +211,8 @@ export interface MergedFact extends ModuleId {
   /** `passed`, `not_applicable` (no delegated worker patch), `failed`, `not_run` or `unknown`. */
   releaseGate: Fact<string>;
   receipt: Fact<string | null>;
+  /** `person` when a person merged the pull request on GitHub before the crew did. */
+  mergedBy?: Fact<string>;
   /** SonarQube, Gitar, Oracle, Behaviour and Release gate, in this order. */
   checks: Fact<CheckFact[]>;
   changes: ChangeFacts;
@@ -551,6 +553,9 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
         gate: { value: text(data, "gate") ?? "unknown", source: src },
         gitar: { value: text(data, "gitar") ?? "unknown", source: src },
         releaseGate: { value: text(data, "releaseGate") ?? "unknown", source: src },
+        ...(text(data, "mergedBy") === undefined
+          ? {}
+          : { mergedBy: { value: text(data, "mergedBy") ?? "", source: src } }),
         receipt: {
           value: receipt,
           source: receipts.has(key) ? `${rel}/receipts.jsonl#${event.repo}/${event.module}` : src,
