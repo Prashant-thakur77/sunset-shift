@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CrewEvent } from "@sunset-shift/core";
+import { type CrewEvent, compareCodeUnits } from "@sunset-shift/core";
 import { hhmmIn } from "./facts-extra.js";
 import { shortReason } from "./facts-needs.js";
 
@@ -107,6 +107,39 @@ export function unstartedSessionsOf(
     parked: modules.size,
     message: line === "" ? "" : shortReason(line),
   };
+}
+
+/** A repository the crew's machine could not work on: its clone or its Scout failed. */
+export interface RepoFault {
+  repo: string;
+  /** Short reason, from the first line of the failure's message; empty when none was recorded. */
+  reason: string;
+}
+
+/** Kinds that end a repository's scouting: a failure, or a report made or reused. */
+const SCOUT_FAILED = "scout.failed";
+const SCOUT_ENDS: ReadonlySet<string> = new Set([SCOUT_FAILED, "scout_done", "scout.reused"]);
+
+/**
+ * Repositories whose last scouting of the night failed (`scout.failed`, as when the clone fails), in
+ * code unit order: a fault of the machine for that repository, which the night then skips. A later
+ * report made or reused for the same repository (a restart) clears it.
+ */
+export function repoFaultsOf(events: readonly CrewEvent[]): RepoFault[] {
+  const last = new Map<string, CrewEvent>();
+  for (const e of events) {
+    if (e.repo === undefined || !SCOUT_ENDS.has(e.kind)) continue;
+    last.set(e.repo, e);
+  }
+  const faults: RepoFault[] = [];
+  for (const [repo, e] of last) {
+    if (e.kind !== SCOUT_FAILED) continue;
+    const raw = e.data?.message;
+    const line =
+      typeof raw === "string" ? (raw.split("\n").find((l) => l.trim() !== "") ?? "") : "";
+    faults.push({ repo, reason: line === "" ? "" : shortReason(line) });
+  }
+  return faults.toSorted((a, b) => compareCodeUnits(a.repo, b.repo));
 }
 
 /** Dollars settled as an estimate (`tirion.settled` with `estimated: true`). */

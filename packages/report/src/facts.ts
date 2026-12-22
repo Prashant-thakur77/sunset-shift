@@ -38,6 +38,8 @@ import {
 } from "./facts-extra.js";
 import {
   estimatedUsdOf,
+  type RepoFault,
+  repoFaultsOf,
   SUPERVISE_LOG_FILE,
   type SupervisorExits,
   supervisorExitsOf,
@@ -282,6 +284,8 @@ export interface NightFacts {
   supervisor: Fact<SupervisorExits | null>;
   /** Tirion sessions that never started, a fault of the machine; null when there is none. */
   unstarted: Fact<UnstartedSessions | null>;
+  /** Repositories the machine could not clone or scout, with the reason; a fault of the machine. */
+  repoFaults: Fact<RepoFault[]>;
   /** `Next night: 22:00 UTC, cap $12.00.` from the config. */
   nextNight: Fact<string>;
   kills: Fact<number>;
@@ -712,6 +716,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       ended.get(JSON.stringify([repo, module]))?.event.kind === REPORT_EVENT_TYPES.parked,
     timeZone,
   );
+  const repoFaults = repoFaultsOf(events);
   // One "What went wrong" line each: modules that ended refused, parks, retries, restarts, a budget
   // stop, then the checks that failed or did not run.
   const wentWrong =
@@ -721,6 +726,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     (disturbed ? 1 : 0) +
     (restarted ? 1 : 0) +
     (unstarted === null ? 0 : 1) +
+    (repoFaults.length === 0 ? 0 : 1) +
     notRun.length +
     (retried > 0 ? 1 : 0) +
     failedEvals;
@@ -762,6 +768,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       source: `${rel}/${SUPERVISE_LOG_FILE}, ${rel}/${PLAIN_LOG_FILE}`,
     },
     unstarted: { value: unstarted, source: `${eventsSource}#tirion.error, tirion.session` },
+    repoFaults: { value: repoFaults, source: `${eventsSource}#scout.failed` },
     nextNight: nextNightOf(sources),
     kills: count(eventCount(REPORT_EVENT_TYPES.killed), REPORT_EVENT_TYPES.killed),
     restarts: count(eventCount(REPORT_EVENT_TYPES.restarted), REPORT_EVENT_TYPES.restarted),

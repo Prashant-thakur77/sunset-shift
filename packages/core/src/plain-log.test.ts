@@ -153,6 +153,74 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says that a clone failed and is tried once more after the wait", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const message = "git clone: time limit of 10 minutes reached";
+    expect(
+      text(ev("clone_retry", { message, waitMs: 30_000 }, { repo: "acme__shop", agent: "scout" })),
+    ).toEqual([
+      `acme/shop: could not clone or fetch the repository (${message}); tried once more after 30 seconds`,
+    ]);
+    const line = plainLines(ev("clone_retry", { message: "reset", waitMs: 1 }), "UTC")[0];
+    expect(line).toContain(`22:04  ${"scout".padEnd(AGENT_COLUMN)}  could not clone or fetch a`);
+    expect(line).toContain("(reset); tried once more after 1 ms");
+    expect(text(ev("clone_retry", {}, { repo: "acme/shop", agent: "controller" }))).toEqual([
+      "acme/shop: could not clone or fetch the repository (no reason recorded); tried once more after a short wait",
+    ]);
+    expect(text(ev("clone_retry", { waitMs: 1000 }, { repo: "local" }))[0]).toBe(
+      "local: could not clone or fetch the repository (no reason recorded); tried once more after 1 second",
+    );
+  });
+
+  it("tells the steps of an evaluation arm", () => {
+    const text = (kind: string, data: CrewEvent["data"]) =>
+      plainLines(ev(`eval.${kind}`, data, { repo: "acme/shop", agent: "controller" }), "UTC").map(
+        (l) => l.slice(7 + AGENT_COLUMN + 2).replace("acme/shop: ", ""),
+      );
+    expect(text("arm_started", { arm: "D", fromNight: false, fake: false })).toEqual([
+      "evaluation arm D started",
+    ]);
+    expect(text("arm_started", { arm: "D", fromNight: true, fake: false })).toEqual([
+      "evaluation arm D started, reading a night that already ran",
+    ]);
+    expect(text("arm_started", { fake: true })).toEqual(["evaluation arm ? started, with fakes"]);
+    expect(text("arm_finished", { arm: "D", states: ["merged", "parked"] })).toEqual([
+      "evaluation arm D finished, crew states: merged, parked",
+    ]);
+    expect(text("arm_finished", { arm: "D", states: [] })).toEqual([
+      "evaluation arm D finished, crew states: none",
+    ]);
+    expect(text("arm_failed", { reason: "no fork" })).toEqual([
+      "the evaluation arm could not run for a reason of the machine (no fork); its patch is empty",
+    ]);
+    expect(text("night_not_started", { reason: "program not found: mvn" })).toEqual([
+      "the night of the evaluation did not start: program not found: mvn",
+    ]);
+    expect(text("night_exited", { code: 3 })).toEqual([
+      "the night of the evaluation ended with exit code 3",
+    ]);
+    expect(text("night_exited", {})).toEqual([
+      "the night of the evaluation ended with exit code unknown",
+    ]);
+    const fault =
+      "the night failed for a reason of the machine, not of the code, so the arm has no result";
+    expect(text("night_machine_fault", { reason: "machine fault: no Scout report: x" })).toEqual([
+      `${fault}: no Scout report: x`,
+    ]);
+    expect(text("night_machine_fault", { reason: "the night left no outcome" })).toEqual([
+      `${fault}: the night left no outcome`,
+    ]);
+    expect(text("approval_head_merged", { module: "core", pullRequest: 12 })).toEqual([
+      "pull request #12 of core, which waits for the first-merge approval, was merged into the local clone for scoring",
+    ]);
+    expect(text("approval_head_skipped", { pullRequest: 12, why: "conflict" })).toEqual([
+      "pull request #12 was left out of the scoring: conflict",
+    ]);
+    expect(text("approval_head_skipped", {})).toEqual([
+      "pull request #? was left out of the scoring: no reason recorded",
+    ]);
+  });
+
   it("applies the time zone, and falls back to UTC for an unknown one", () => {
     expect(clockTime("2026-12-18T22:04:00.000Z", "Asia/Tokyo")).toBe("07:04");
     expect(clockTime("2026-12-18T22:04:00.000Z", "Nowhere/Land")).toBe("22:04");

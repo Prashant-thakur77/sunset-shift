@@ -129,6 +129,28 @@ function oldNotAsked(kind: string): PlainFormatter {
     );
 }
 
+/** A wait in milliseconds in words: whole seconds when it is a whole number of them. */
+function waitWords(ms: number | undefined): string {
+  if (ms === undefined || ms < 0) return "a short wait";
+  return ms % 1000 === 0 ? plural(ms / 1000, "second") : `${ms} ms`;
+}
+
+/**
+ * A clone is named `owner__name` below SUNSET_HOME (`ensureClone`); a person reads `owner/name`. A
+ * GitHub owner holds no underscore, so the first `__` is the separator.
+ */
+function cloneRepo(event: CrewEvent): CrewEvent {
+  const repo = event.repo;
+  if (repo === undefined || repo.includes("/") || !repo.includes("__")) return event;
+  return { ...event, repo: repo.replace("__", "/") };
+}
+
+/** `#12 of com.acme:core`, from the `pullRequest` and `module` of an evaluation event. */
+function headOf(data: JsonObject | undefined): string {
+  const module = str(data, "module");
+  return `#${num(data, "pullRequest") ?? "?"}${module === undefined ? "" : ` of ${module}`}`;
+}
+
 const parked: PlainFormatter = (event) =>
   say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
 
@@ -341,6 +363,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     return say("scout", event, parts.join(", "));
   },
   scout_failed: (event) => say("scout", event, `could not read: ${reasonOf(event.data) ?? "?"}`),
+  // `ensureClone`: a clone that failed for the network or its time limit gets one more try.
+  clone_retry: (event) => {
+    const named = cloneRepo(event);
+    const which = named.repo === undefined ? "a repository" : "the repository";
+    return say(
+      event.agent,
+      named,
+      `could not clone or fetch ${which} (${reasonOf(event.data) ?? "no reason recorded"}); tried once more after ${waitWords(num(event.data, "waitMs"))}`,
+    );
+  },
   codemod_patch: (event) => {
     const files = num(event.data, "files");
     const pack = str(event.data, "pack");
@@ -702,6 +734,68 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   golden_confirm_unavailable: oldNotAsked("golden"),
   fuzz_unconfirmed: notRepeated("fuzz", "calls", "they are no counterexample"),
   fuzz_confirm_failed: oldNotAsked("fuzz"),
+  // The evaluation's arms (`eval/arms`), written as `eval.<kind>` beside the arm's result.
+  "eval.arm_started": (event) => {
+    const data = event.data;
+    const how =
+      data?.fromNight === true
+        ? ", reading a night that already ran"
+        : data?.fake === true
+          ? ", with fakes"
+          : "";
+    return say(event.agent, event, `evaluation arm ${str(data, "arm") ?? "?"} started${how}`);
+  },
+  "eval.arm_finished": (event) => {
+    const states = event.data?.states;
+    const named =
+      Array.isArray(states) && states.length > 0 ? states.map(String).join(", ") : "none";
+    return say(
+      event.agent,
+      event,
+      `evaluation arm ${str(event.data, "arm") ?? "?"} finished, crew states: ${named}`,
+    );
+  },
+  "eval.arm_failed": (event) =>
+    say(
+      event.agent,
+      event,
+      `the evaluation arm could not run for a reason of the machine (${reasonOf(event.data) ?? "no reason recorded"}); its patch is empty`,
+    ),
+  "eval.night_not_started": (event) =>
+    say(
+      event.agent,
+      event,
+      `the night of the evaluation did not start: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  "eval.night_exited": (event) =>
+    say(
+      event.agent,
+      event,
+      `the night of the evaluation ended with exit code ${String(num(event.data, "code") ?? "unknown")}`,
+    ),
+  "eval.night_machine_fault": (event) => {
+    // `nightMachineFault` starts most reasons with `machine fault: `, which the sentence says.
+    const reason = reasonOf(event.data) ?? "no reason recorded";
+    const prefix = "machine fault: ";
+    const bare = reason.startsWith(prefix) ? reason.slice(prefix.length) : reason;
+    return say(
+      event.agent,
+      event,
+      `the night failed for a reason of the machine, not of the code, so the arm has no result: ${bare}`,
+    );
+  },
+  "eval.approval_head_merged": (event) =>
+    say(
+      event.agent,
+      event,
+      `pull request ${headOf(event.data)}, which waits for the first-merge approval, was merged into the local clone for scoring`,
+    ),
+  "eval.approval_head_skipped": (event) =>
+    say(
+      event.agent,
+      event,
+      `pull request ${headOf(event.data)} was left out of the scoring: ${str(event.data, "why") ?? "no reason recorded"}`,
+    ),
   worktree_base_moved: (event) => {
     const module = event.module ?? str(event.data, "module");
     const place = [event.repo, module].filter((part) => part !== undefined).join(" ");
