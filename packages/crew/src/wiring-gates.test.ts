@@ -1,6 +1,11 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ChallengeOptions, MavenOptions, MavenRunner } from "@sunset-shift/challenger";
+import type {
+  ChallengeOptions,
+  MavenOptions,
+  MavenRunner,
+  PackageOptions,
+} from "@sunset-shift/challenger";
 import { compareCodeUnits, sunsetPath, type Verdict } from "@sunset-shift/core";
 import { createGitRunner, type ReleaseGateInput } from "@sunset-shift/tools";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -237,7 +242,7 @@ describe("the base-commit snapshot", () => {
     writeFileSync(manifestFile, JSON.stringify({ hash: "h1", manifest: { m: 1 } }));
     writeFileSync(join(repo, "pom.xml"), "<project>dirty</project>");
     const r = recorder();
-    const seen: { dir: string; javaHome: string; pom: string }[] = [];
+    const seen: { dir: string; javaHome: string; pom: string; goal?: string }[] = [];
     const options = {
       runDir,
       module: "core",
@@ -247,24 +252,32 @@ describe("the base-commit snapshot", () => {
       oldJavaHome: "/jdk8",
       env,
       emit: r.emit as never,
-      runPackage: async (dir: string, o: { javaHome: string }) => {
-        seen.push({ dir, javaHome: o.javaHome, pom: readFileSync(join(dir, "pom.xml"), "utf8") });
+      runPackage: async (dir: string, o: { javaHome: string; goal?: string }) => {
+        seen.push({
+          dir,
+          javaHome: o.javaHome,
+          pom: readFileSync(join(dir, "pom.xml"), "utf8"),
+          ...(o.goal === undefined ? {} : { goal: o.goal }),
+        });
         return { status: "failed" as const, evidence: "[ERROR] old" };
       },
     };
-    expect(await packageBaseline(options)).toEqual({ status: "failed", evidence: "[ERROR] old" });
-    expect(await packageBaseline(options)).toEqual({ status: "failed", evidence: "[ERROR] old" });
-    expect(seen).toHaveLength(1);
+    const failed = { status: "failed", evidence: "[ERROR] old", goal: "package" };
+    expect(await packageBaseline(options)).toEqual(failed);
+    expect(await packageBaseline(options)).toEqual(failed);
+    // `verify` failed, so `package` decides; both are measured once.
+    expect(seen.map((s) => s.goal)).toEqual(["verify", "package"]);
     expect(seen[0]).toMatchObject({ javaHome: "/jdk8", pom: "<project/>" });
     expect(readdirSync(join(home, "base-builds"))).toEqual([]);
     expect(r.events.map((e) => e.kind)).toEqual([
       "package_before_started",
+      "package_before_fell_back",
       "package_before_saved",
       "package_before_cached",
     ]);
     expect(JSON.parse(readFileSync(packageBeforeFile(runDir, "core"), "utf8"))).toEqual({
       baseCommit: commit,
-      baseline: { status: "failed", evidence: "[ERROR] old" },
+      baseline: failed,
     });
     // The manifest and its hash are untouched.
     expect(JSON.parse(readFileSync(manifestFile, "utf8"))).toEqual({
@@ -277,7 +290,51 @@ describe("the base-commit snapshot", () => {
       JSON.stringify({ baseCommit: "other", baseline: { status: "passed" } }),
     );
     expect((await packageBaseline(options)).status).toBe("failed");
-    expect(seen).toHaveLength(2);
+    expect(seen).toHaveLength(4);
+  });
+
+  it("falls back to package when the old code fails at verify, and measures an old baseline again", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    // Stored before the check ran `verify`: no goal, so measured with `package`.
+    writeFileSync(
+      packageBeforeFile(runDir, "core"),
+      JSON.stringify({ baseCommit: commit, baseline: { status: "passed", durationMs: 3 } }),
+    );
+    const r = recorder();
+    const goals: string[] = [];
+    const options = {
+      runDir,
+      module: "core",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      runPackage: async (_dir: string, o: PackageOptions) => {
+        goals.push(o.goal ?? "none");
+        return o.goal === "verify"
+          ? { status: "failed" as const, evidence: "[WARNING] PMD Failure: a.B:1 Rule:R" }
+          : { status: "passed" as const, durationMs: 4 };
+      },
+    };
+    const expected = {
+      status: "passed",
+      durationMs: 4,
+      goal: "package",
+      verifyEvidence: "[WARNING] PMD Failure: a.B:1 Rule:R",
+    };
+    expect(await packageBaseline(options)).toEqual(expected);
+    expect(goals).toEqual(["verify", "package"]);
+    expect(r.events.map((e) => e.kind)).not.toContain("package_before_cached");
+    expect(r.events.find((e) => e.kind === "package_before_saved")?.data).toMatchObject({
+      goal: "package",
+    });
+    // Stored with its goal, it is used as it is.
+    expect(await packageBaseline(options)).toEqual(expected);
+    expect(goals).toHaveLength(2);
   });
 
   it("packages the base commit online, keeps a still missing artifact and not a lost network", async () => {
@@ -310,7 +367,7 @@ describe("the base-commit snapshot", () => {
     outputTail = "[ERROR] Plugin x:y:9 could not be resolved: Unknown host repo.maven.apache.org";
     const offline = await packageBaseline({ ...options, module: "net" });
     expect(offline).toMatchObject({ status: "not_run", cause: "environment" });
-    expect(seen[0]).toMatchObject({ args: ["package", "-DskipTests"], offline: false });
+    expect(seen[0]).toMatchObject({ args: ["verify", "-DskipTests"], offline: false });
     expect(r.events.map((e) => e.kind)).toContain("package_before_not_kept");
 
     outputTail = "[ERROR] Could not find artifact x:y:jar:9 in central";
@@ -355,11 +412,12 @@ describe("the base-commit snapshot", () => {
     // Two real git checkouts run first; a slow machine needs more than the 1 s default.
     await vi.waitFor(() => expect(dirs).toHaveLength(2), { timeout: 10_000 });
     release();
-    expect(await codemodRun).toEqual({ status: "passed" });
-    expect(await migratorRun).toEqual({ status: "passed" });
-    expect(await otherModule).toEqual({ status: "passed" });
+    const passed = { status: "passed", goal: "verify" };
+    expect(await codemodRun).toEqual(passed);
+    expect(await migratorRun).toEqual(passed);
+    expect(await otherModule).toEqual(passed);
     // The Gatekeeper's run, later, gets the same result.
-    expect(await ask("core")).toEqual({ status: "passed" });
+    expect(await ask("core")).toEqual(passed);
     expect(dirs).toHaveLength(2);
     // Two modules of one repository never share a folder or a file.
     expect(dirs[0]).not.toBe(dirs[1]);

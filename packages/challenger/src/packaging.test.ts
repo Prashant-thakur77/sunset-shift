@@ -7,10 +7,13 @@ import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
 import {
   errorLines,
   evaluatePackage,
+  measurePackageBaseline,
   missingOffline,
   onlyPomPackaging,
   PACKAGE_EVIDENCE_CHARS,
   type PackageBaseline,
+  type PackageGoal,
+  type PackageOutcome,
   packageOutcome,
   packagingOnlyMachineFault,
   runPackage,
@@ -28,6 +31,9 @@ const result = (over: Partial<MavenResult> = {}): MavenResult => ({
   outputTail: "",
   ...over,
 });
+
+/** Whether `options` is a packaging build (`verify` or `package`), not the test build. */
+const isPackaging = (options: MavenOptions): boolean => options.args.includes("-DskipTests");
 
 const OFFLINE =
   "[ERROR] Cannot access central (https://repo) in offline mode and the artifact org.apache.maven.plugins:maven-jar-plugin:jar:3.4.2 has not been downloaded from it before.";
@@ -171,8 +177,75 @@ describe("packageOutcome", () => {
     const lines = errorLines(
       Array.from({ length: 15 }, (_, i) => `[ERROR] ${i} ${"y".repeat(400)}`).join("\n"),
     );
-    expect(lines).toHaveLength(10);
-    expect(lines.every((l) => l.length === PACKAGE_EVIDENCE_CHARS)).toBe(true);
+    expect(lines).toHaveLength(11);
+    expect(lines.slice(0, 10).every((l) => l.length === PACKAGE_EVIDENCE_CHARS)).toBe(true);
+    expect(lines[10]).toBe("0 more violations and 5 more error lines left out");
+  });
+});
+
+describe("measurePackageBaseline", () => {
+  it("keeps verify when it passes or the machine failed, else lets package decide", async () => {
+    const goals: PackageGoal[] = [];
+    const measure = (verify: PackageOutcome, pack: PackageOutcome) =>
+      measurePackageBaseline(async (goal) => {
+        goals.push(goal);
+        return goal === "verify" ? verify : pack;
+      });
+    const passed: PackageOutcome = { status: "passed", durationMs: 2 };
+    const failed: PackageOutcome = { status: "failed", evidence: "[ERROR] v" };
+    const machine: PackageOutcome = { status: "not_run", reason: "r", cause: "environment" };
+    expect(await measure(passed, failed)).toEqual({ ...passed, goal: "verify" });
+    expect(await measure(machine, passed)).toEqual({ ...machine, goal: "verify" });
+    expect(goals).toEqual(["verify", "verify"]);
+    expect(await measure(failed, passed)).toEqual({
+      ...passed,
+      goal: "package",
+      verifyEvidence: "[ERROR] v",
+    });
+    expect(await measure(failed, { status: "failed", evidence: "p" })).toEqual({
+      status: "failed",
+      evidence: "p",
+      goal: "package",
+    });
+    expect(await measure(failed, machine)).toEqual({ ...failed, goal: "verify" });
+  });
+
+  it("names the fallback in every detail of the check", () => {
+    const before: PackageBaseline = { status: "passed", goal: "package" };
+    const note = "checked with package, not verify: the old code fails at verify";
+    expect(evaluatePackage(before, undefined).check.detail).toContain(note);
+    expect(evaluatePackage(before, { status: "not_run", reason: "x" }).check.detail).toContain(
+      note,
+    );
+    expect(evaluatePackage(before, { status: "failed", evidence: "e" }).check.detail).toContain(
+      note,
+    );
+    expect(
+      evaluatePackage({ status: "passed", goal: "verify" }, { status: "passed" }).check.detail,
+    ).toBe("the module still packages");
+  });
+
+  it("keeps rule violations first in the evidence, with paths relative to the module", () => {
+    const outcome = packageOutcome(
+      result({
+        exitCode: 1,
+        outputTail: [
+          "[ERROR] Failed to execute goal checkstyle:check: You have 1 Checkstyle violation.",
+          "[WARN] /w/m/src/main/java/a/B.java:3:1: Line is longer than 100 characters. [LineLength]",
+          "[ERROR] ",
+          "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        ].join("\n"),
+      }),
+      {},
+      { root: "/w/m" },
+    );
+    expect(outcome).toEqual({
+      status: "failed",
+      evidence: [
+        "[WARN] src/main/java/a/B.java:3:1: Line is longer than 100 characters. [LineLength]",
+        "[ERROR] Failed to execute goal checkstyle:check: You have 1 Checkstyle violation.",
+      ].join("\n"),
+    });
   });
 });
 
@@ -187,7 +260,7 @@ describe("runPackage", () => {
     expect(outcome).toEqual({ status: "passed", durationMs: 5 });
     expect(seen[0]).toMatchObject({
       cwd: "/w",
-      args: ["package", "-DskipTests"],
+      args: ["verify", "-DskipTests"],
       javaHome: "/jdk17",
       offline: true,
       localRepo: "/m2",
@@ -293,11 +366,78 @@ describe("the package check in challenge", () => {
     });
   });
 
+  it("refuses a new build with a PMD violation when the old one passed verify", async () => {
+    const seen: MavenOptions[] = [];
+    const sink = recordingSink();
+    const dir = await copyFixture("package-verify");
+    const pmd = [
+      `[WARNING] PMD Failure: com.acme.Config:26 Rule:ClassWithOnlyPrivateConstructorsShouldBeFinal Priority:1 This class has only private constructors and may be final.`,
+      `[ERROR] Failed to execute goal org.apache.maven.plugins:maven-pmd-plugin:3.26.0:check (default) on project x: PMD 7.17.0 has found 1 violation. For more details see: ${dir}/target/pmd.xml`,
+      "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.",
+      "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+    ].join("\n");
+    const verdict = await challenge(manifest, dir, {
+      emit: sink.emit,
+      javaHome: "/jdk17",
+      behaviour: false,
+      runner: async (options) => {
+        if (!isPackaging(options)) return fakeRunner(61, baseline)(options);
+        seen.push(options);
+        return result({ exitCode: 1, outputTail: pmd });
+      },
+      packageBefore: async () => ({ status: "passed", goal: "verify" }),
+    });
+    expect(seen.map((o) => o.args)).toEqual([["verify", "-DskipTests"]]);
+    expect(verdict.ok ? [] : verdict.refusals).toEqual([
+      {
+        reason: "package_failed",
+        evidence: [
+          "[WARNING] PMD Failure: com.acme.Config:26 Rule:ClassWithOnlyPrivateConstructorsShouldBeFinal Priority:1 This class has only private constructors and may be final.",
+          "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-pmd-plugin:3.26.0:check (default) on project x: PMD 7.17.0 has found 1 violation. For more details see: target/pmd.xml",
+        ].join("\n"),
+      },
+    ]);
+    expect(sink.events.map((e) => e.kind)).not.toContain("package_fell_back");
+  });
+
+  it("falls back to package for both builds when the old code fails at verify, and says so", async () => {
+    const seen: MavenOptions[] = [];
+    const sink = recordingSink();
+    const verdict = await challenge(manifest, await copyFixture("package-fallback"), {
+      emit: sink.emit,
+      javaHome: "/jdk17",
+      behaviour: false,
+      runner: async (options) => {
+        if (!isPackaging(options)) return fakeRunner(61, baseline)(options);
+        seen.push(options);
+        return result();
+      },
+      packageBefore: async () => ({
+        status: "passed",
+        goal: "package",
+        verifyEvidence: "[WARNING] PMD Failure: a.B:1 Rule:R",
+      }),
+    });
+    expect(seen.map((o) => o.args)).toEqual([["package", "-DskipTests"]]);
+    expect(verdict.checks.find((c) => c.name === "package")).toMatchObject({
+      status: "passed",
+      detail: expect.stringContaining(
+        "checked with package, not verify: the old code fails at verify: [WARNING] PMD Failure",
+      ),
+    });
+    expect(sink.events).toContainEqual(
+      expect.objectContaining({
+        kind: "package_fell_back",
+        data: expect.objectContaining({ goal: "package" }),
+      }),
+    );
+  });
+
   /** The fake test build, and a packaging build that ends as `pkg` says. */
   const runner =
     (pkg: MavenResult): MavenRunner =>
     async (options) =>
-      options.args.includes("package") ? pkg : fakeRunner(61, baseline)(options);
+      isPackaging(options) ? pkg : fakeRunner(61, baseline)(options);
 
   const run = (dir: string, pkg: MavenResult, before: () => Promise<PackageBaseline>) => {
     const sink = recordingSink();
@@ -361,7 +501,7 @@ describe("the package check in challenge", () => {
     const seen: MavenOptions[] = [];
     const sink = recordingSink();
     const packages: MavenRunner = async (options) => {
-      if (!options.args.includes("package")) return fakeRunner(61, baseline)(options);
+      if (!isPackaging(options)) return fakeRunner(61, baseline)(options);
       seen.push(options);
       return options.offline === true
         ? result({ exitCode: 1, outputTail: OFFLINE })
@@ -386,7 +526,7 @@ describe("the package check in challenge", () => {
 
     const failedOnce: MavenOptions[] = [];
     const failing: MavenRunner = async (options) => {
-      if (!options.args.includes("package")) return fakeRunner(61, baseline)(options);
+      if (!isPackaging(options)) return fakeRunner(61, baseline)(options);
       failedOnce.push(options);
       return result({ exitCode: 1, outputTail: REPACKAGE });
     };
