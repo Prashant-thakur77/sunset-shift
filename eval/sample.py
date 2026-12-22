@@ -1,7 +1,8 @@
 """Draw the held-out and development samples. Same seed, same files, byte for byte.
 
 With --exclude-roster, draw one fresh sample (fresh-<seed>.json) from the dataset repositories
-whose names are not in the nightly fleet, and no development sample.
+whose names are not in the nightly fleet, and no development sample. The fleet is always this
+repository's own roster, config/roster.yml; the option takes no value, so no argument names a file.
 """
 from __future__ import annotations
 
@@ -43,6 +44,8 @@ ALLOWED_LICENCES = frozenset(
     }
 )
 KEPT_KEYS = ("repo", "base_commit", "license", "num_test_cases", "num_loc")
+# The fleet roster --exclude-roster reads: a fixed path, never taken from the command line.
+ROSTER_PATH = EVAL_DIR.parent / "config" / "roster.yml"
 
 
 def licence_allowed(value: Any) -> bool:
@@ -185,10 +188,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dataset", type=Path, default=None)
     parser.add_argument(
         "--exclude-roster",
-        type=Path,
-        default=None,
-        metavar="ROSTER_YML",
-        help="leave out dataset repositories named in this roster; writes fresh-<seed>.json only",
+        action="store_true",
+        help=(
+            "leave out dataset repositories named in the repository's config/roster.yml; "
+            "writes fresh-<seed>.json only"
+        ),
     )
     parser.add_argument(
         "--size",
@@ -200,10 +204,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     dataset = args.dataset or dataset_path()
     try:
-        if args.exclude_roster is not None:
-            fresh, excluded, in_fleet = run_fresh(
-                args.seed, dataset, args.exclude_roster, size=args.size
-            )
+        if args.exclude_roster:
+            fresh, excluded, in_fleet = run_fresh(args.seed, dataset, ROSTER_PATH, size=args.size)
             print(f"excluded by licence: {excluded}")
             print(f"excluded in fleet: {in_fleet}")
             print(f"wrote {fresh}")

@@ -129,17 +129,45 @@ def test_exclude_roster_drops_fleet_names_in_any_case(work: Path) -> None:
 
 
 def test_real_roster_is_read() -> None:
-    names = sample.read_roster_names(common.EVAL_DIR.parent / "config" / "roster.yml")
+    assert sample.ROSTER_PATH == common.EVAL_DIR.parent / "config" / "roster.yml"
+    names = sample.read_roster_names(sample.ROSTER_PATH)
     assert "es6draft" in names and "sqlmask" in names
 
 
-def test_empty_roster_is_an_error(work: Path, capsys: Any) -> None:
+def test_exclude_roster_takes_no_value(work: Path, capsys: Any) -> None:
+    data = write_rows(work / "rows.json", make_rows())
+    with pytest.raises(SystemExit):
+        sample.main(["--seed", "1", "--dataset", str(data), "--exclude-roster", "x.yml"])
+    assert "unrecognized arguments: x.yml" in capsys.readouterr().err
+
+
+# Read before any test points SUNSET_HOME at a scratch folder.
+REAL_DATASET = common.dataset_path()
+
+
+@pytest.mark.skipif(not REAL_DATASET.is_file(), reason="the MigrationBench dataset is not on this machine")
+def test_real_roster_reproduces_fresh_3(work: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    committed = common.EVAL_DIR / "samples" / "fresh-3.json"
+    # The dataset is read only from below SUNSET_HOME, which is `work` here: copy it in.
+    dataset = work / REAL_DATASET.name
+    dataset.write_bytes(REAL_DATASET.read_bytes())
+    side = REAL_DATASET.with_name(REAL_DATASET.stem + ".revision")
+    if side.is_file():
+        (work / side.name).write_bytes(side.read_bytes())
+    monkeypatch.setattr(sample, "EVAL_DIR", work)
+    args = ["--seed", "3", "--dataset", str(dataset), "--size", "20", "--exclude-roster"]
+    assert sample.main(args) == 0
+    assert (work / "samples" / "fresh-3.json").read_bytes() == committed.read_bytes()
+
+
+def test_empty_roster_is_an_error(work: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     roster = work / "roster.yml"
     roster.write_text("# repos:\n#   - repo: a/b\nrepos: []\n  - repo: no-owner\n")
     with pytest.raises(common.HarnessError, match="no `repo: owner/name` entries"):
         sample.read_roster_names(roster)
     data = write_rows(work / "rows.json", make_rows())
-    args = ["--seed", "1", "--dataset", str(data), "--exclude-roster", str(roster)]
+    monkeypatch.setattr(sample, "ROSTER_PATH", roster)
+    args = ["--seed", "1", "--dataset", str(data), "--exclude-roster"]
     assert sample.main(args) == 1
     assert "no `repo: owner/name` entries" in capsys.readouterr().err
     assert not (work / "samples").exists()
@@ -158,7 +186,8 @@ def test_size_option(work: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     roster = work / "roster.yml"
     roster.write_text(ROSTER)
     monkeypatch.setattr(sample, "EVAL_DIR", work)
-    args = ["--seed", "9", "--dataset", str(data), "--exclude-roster", str(roster), "--size", "4"]
+    monkeypatch.setattr(sample, "ROSTER_PATH", roster)
+    args = ["--seed", "9", "--dataset", str(data), "--exclude-roster", "--size", "4"]
     assert sample.main(args) == 0
     out = capsys.readouterr().out
     assert "excluded in fleet: 2" in out and "fresh-9.json" in out
