@@ -393,11 +393,52 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   tirion_permission_resume: (event) => {
     const resume = num(event.data, "resume") ?? 1;
-    const max = num(event.data, "maxResumes") ?? 2;
-    return {
-      agent: "migrator",
-      message: `a command outside the worktree was refused; continuing the same session (${resume} of ${max})`,
-    };
+    const max = num(event.data, "maxResumes") ?? 3;
+    if (event.data?.build === false) {
+      return say(
+        event.agent,
+        event,
+        `a command of Tirion's that is not the build was refused; the crew does not run it and continues the same session without it (${resume} of ${max})`,
+      );
+    }
+    return say(
+      event.agent,
+      event,
+      `a command of Tirion's was refused; continuing the same session with the crew's build result (${resume} of ${max})`,
+    );
+  },
+  crew_build_started: (event) =>
+    say(
+      event.agent,
+      event,
+      event.data?.command === "unknown"
+        ? "Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline"
+        : "Tirion may not run the build, so the crew runs it itself in the worktree, offline",
+    ),
+  crew_build_done: (event) => {
+    const data = event.data;
+    if (data?.started === false) {
+      return say(
+        event.agent,
+        event,
+        `the crew's own build could not start (${reasonOf(data) ?? "no reason recorded"}); the session is told so`,
+      );
+    }
+    const seconds = Math.round((num(data, "durationMs") ?? 0) / 1000);
+    const tests = num(data, "tests");
+    const counts =
+      tests === undefined
+        ? ""
+        : `, ${plural(tests, "test")} run, ${num(data, "failures") ?? 0} failed, ${plural(num(data, "errors") ?? 0, "error")}`;
+    const end =
+      data?.timedOut === true
+        ? "did not finish within its time limit"
+        : `ended with exit code ${String(num(data, "exitCode") ?? "unknown")}`;
+    return say(
+      event.agent,
+      event,
+      `the crew's own build ${end} after ${plural(seconds, "second")}${counts}; the result goes to the session`,
+    );
   },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),

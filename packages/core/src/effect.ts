@@ -2,9 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { dirname, join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import type { SqliteSideEffectLedger } from "@future-agi/omega-core/harness-os-society-scheduler";
 import { appendEvent, appendJsonLine } from "./events.js";
+import { openStore } from "./store.js";
 import type { AgentName, JsonObject } from "./types.js";
 
 /** What every `effect()` call needs: where to record, and who is acting. */
@@ -133,11 +134,9 @@ export class EffectClaims {
     private readonly host: string = hostname(),
   ) {
     mkdirSync(dirname(databasePath), { recursive: true });
-    this.db = new DatabaseSync(databasePath, { timeout: 10_000 });
-    this.db.exec("PRAGMA journal_mode = WAL");
-    this.db.exec(
+    this.db = openStore(databasePath, [
       "CREATE TABLE IF NOT EXISTS claims (key TEXT PRIMARY KEY, token TEXT NOT NULL, pid INTEGER NOT NULL, host TEXT NOT NULL, proc_start TEXT NOT NULL, phase TEXT NOT NULL, interrupted INTEGER NOT NULL)",
-    );
+    ]);
   }
 
   /** Takes the claim when it is free or its holder is dead; `undefined` while a live holder has it. */
