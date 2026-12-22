@@ -338,6 +338,67 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("measures from a snapshot and restores nothing when the worktree has no base commit", async () => {
+    const s = await setup(["migrate", "migrate"]);
+    // `ensureOwnGitRoot` made the repository: `git init`, no commit, an unborn HEAD.
+    const fresh = join(s.dir, "worktrees", "unborn");
+    mkdirSync(join(fresh, "src/test/java"), { recursive: true });
+    mkdirSync(join(fresh, "src/main/java"), { recursive: true });
+    writeFileSync(join(fresh, TEST_FILE), TEST_TEXT);
+    writeFileSync(join(fresh, "src/main/java/Foo.java"), "class Foo {}\n");
+    await runGit(fresh, ["init", "-q"]);
+    let challenges = 0;
+    const challenge = async (): Promise<Verdict> =>
+      ++challenges === 1
+        ? {
+            ok: false,
+            refusals: [{ reason: "build_failed", evidence: "FooTest.t failed" }],
+            checks: [],
+          }
+        : { ok: true, checks: [] };
+    const ctx = context(s, { challenge });
+    const result = await migrate(module(s, { dir: fresh }), ctx);
+    expect(result.reason).toBe("the Challenger passed the patch");
+    expect(result.attempts).toBe(2);
+    expect(kinds(s).filter((k) => k === "base_tree_unavailable")).toHaveLength(1);
+    expect(kinds(s).filter((k) => k === "base_recorded")).toHaveLength(1);
+    expect(kinds(s)).toContain("frozen_restore_skipped");
+    expect(kinds(s)).not.toContain("workflow_restore_failed");
+    expect(kinds(s)).not.toContain("migrator_failed");
+    const patches = s.events.filter((e) => e.kind === "attempt_patch").map((e) => e.data);
+    expect(patches).toHaveLength(2);
+    for (const patch of patches)
+      expect(patch).toMatchObject({ files: 1, measuredAgainst: "snapshot" });
+    ctx.worker.budget.close();
+  });
+
+  it("still throws when restoring the workflow files fails", async () => {
+    const s = await setup(["migrate-workflow"]);
+    mkdirSync(join(s.worktree, ".github/workflows"), { recursive: true });
+    writeFileSync(join(s.worktree, ".github/workflows/ci.yml"), "java-version: 8\n");
+    await runGit(s.worktree, ["add", "."]);
+    await runGit(s.worktree, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-q",
+      "-m",
+      "workflows",
+    ]);
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        if (args[0] === "checkout") throw new Error("checkout failed");
+        return runGit(cwd, args);
+      },
+    });
+    await expect(migrate(module(s), ctx)).rejects.toThrow("checkout failed");
+    expect(kinds(s)).toContain("workflow_restore_failed");
+    expect(kinds(s)).toContain("migrator_failed");
+    ctx.worker.budget.close();
+  });
+
   it("measures an attempt against the base commit, not the worktree it began with", async () => {
     const s = await setup(["nochange"]);
     // The codemod or an earlier night already changed the worktree; Tirion adds nothing.

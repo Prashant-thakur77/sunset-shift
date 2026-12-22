@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import { loadPack } from "../recipes/pack.js";
 import {
   type CodemodContext,
+  changedFromBase,
   codemod,
   diffSnapshots,
   EMPTY_PATCH_HASH,
@@ -824,6 +825,37 @@ describe("residue parsers", () => {
     const changed = diffSnapshots(before, after);
     expect(changed).toEqual([]);
     expect(patchHashOf(changed, after)).toBe(patchHashOf([], before));
+  });
+
+  it("counts a new file in a target package, not a nested module's target/classes", async () => {
+    const dir = await moduleDir();
+    await mkdir(join(dir, "src", "main", "java", "target"), { recursive: true });
+    await writeFile(join(dir, "src", "main", "java", "target", "Old.java"), "class Old {}\n");
+    const tree = async (cwd: string, args: readonly string[]): Promise<string> =>
+      (await git({ args, cwd })).stdout;
+    await tree(dir, ["init", "--quiet"]);
+    await tree(dir, ["add", "."]);
+    await tree(dir, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--quiet",
+      "-m",
+      "base",
+    ]);
+    const before = await snapshotTree(dir);
+    const source = "src/main/java/target/Foo.java";
+    await writeFile(join(dir, source), "class Foo {}\n");
+    await mkdir(join(dir, "core", "target", "classes"), { recursive: true });
+    await writeFile(join(dir, "core", "target", "classes", "A.class"), "x");
+    const after = await snapshotTree(dir);
+    expect(after.has("src/main/java/target/Old.java")).toBe(true);
+    expect(diffSnapshots(before, after)).toEqual([source]);
+    expect(await changedFromBase(dir, tree)).toEqual([source]);
   });
 
   it("a file under .sunset-tmp does not change the patch hash", async () => {

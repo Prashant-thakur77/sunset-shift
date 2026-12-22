@@ -438,6 +438,29 @@ interface Verdict {
   refusedCommand?: string;
 }
 
+/**
+ * The commit `HEAD` names, or `null` for an unborn `HEAD`: a repository made with `git init` and no
+ * commit (the codemod's `ensureOwnGitRoot`). Any other failure of `rev-parse` is thrown. A worktree
+ * on a detached `HEAD` always has a commit.
+ */
+export async function headCommit(git: WorkerGit, worktree: string): Promise<string | null> {
+  try {
+    return (await git(worktree, ["rev-parse", "--verify", "HEAD^{commit}"])).trim();
+  } catch (error) {
+    let branch: string;
+    try {
+      branch = (await git(worktree, ["symbolic-ref", "--quiet", "HEAD"])).trim();
+    } catch {
+      throw error;
+    }
+    if (!branch.startsWith("refs/heads/")) throw error;
+    // `for-each-ref` names nothing, with success, for a branch that has no commit yet.
+    const found = await git(worktree, ["for-each-ref", "--format=%(objectname)", branch]);
+    if (found.trim() === "") return null;
+    throw error;
+  }
+}
+
 async function worktreeChanged(git: WorkerGit, worktree: string, baseHead: string | null) {
   const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
   if (status.trim() !== "") return true;
@@ -756,7 +779,8 @@ export async function runTirion(
       await git(task.worktree, ["clean", "-ffdx"]);
       emit("worktree_cleaned", { reason: "a previous run ended before reporting its session" });
     }
-    const baseHead = previous.baseHead ?? (await git(task.worktree, ["rev-parse", "HEAD"])).trim();
+    const baseHead = previous.baseHead ?? (await headCommit(git, task.worktree));
+    if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
     journal(ctx.runDir, task.key, "starting", {
       baseHead,
       worktree: task.worktree,

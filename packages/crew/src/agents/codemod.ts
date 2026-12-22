@@ -41,7 +41,7 @@ import {
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
-import { isInSkippedDir, SKIP_DIRS } from "./skip-dirs.js";
+import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
 export interface CompileError {
   file: string;
@@ -178,18 +178,19 @@ const sha256 = (data: string | Uint8Array): string =>
 /** Path to content hash of every file below `root`, build output and VCS data excluded. */
 export async function snapshotTree(root: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  const visit = async (dir: string): Promise<void> => {
+  const visit = async (dir: string, inSource: boolean): Promise<void> => {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const entry of entries) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) await visit(full);
+        if (!isSkippedDirName(entry.name, inSource))
+          await visit(full, inSource || entry.name === SOURCE_ROOT);
       } else if (entry.isFile()) {
         out.set(toPosix(relative(root, full)), sha256(await readFile(full)));
       }
     }
   };
-  await visit(root);
+  await visit(root, false);
   return out;
 }
 
