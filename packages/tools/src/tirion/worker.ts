@@ -185,7 +185,11 @@ interface JournalState {
   started: boolean;
   finished: boolean;
   sessionId: string | null;
-  baseHead: string | null;
+  /**
+   * The `HEAD` the first `starting` record saw: `undefined` when none recorded it (an old journal or
+   * a first run), `null` when it was unborn (no commit yet), otherwise the commit.
+   */
+  baseHead: string | null | undefined;
   /** The outcome of the last `finished` record, when it holds a whole one. */
   outcome: WorkerOutcome | null;
   /** The outcome of the last `finished` record, even when a later run has started since. */
@@ -310,7 +314,7 @@ export function journalState(runDir: string, key: string): JournalState {
     started: false,
     finished: false,
     sessionId: null,
-    baseHead: null,
+    baseHead: undefined,
     outcome: null,
     lastFinished: null,
     finishedRuns: 0,
@@ -322,7 +326,11 @@ export function journalState(runDir: string, key: string): JournalState {
       state.started = true;
       state.finished = false;
       state.outcome = null;
-      if (typeof record.baseHead === "string" && state.baseHead === null) {
+      // The first recorded value wins, also a recorded unborn `HEAD` (`null`).
+      if (
+        state.baseHead === undefined &&
+        (typeof record.baseHead === "string" || record.baseHead === null)
+      ) {
         state.baseHead = record.baseHead;
       }
       if (typeof record.priorSessionId === "string" && typeof record.priorMicros === "number") {
@@ -475,7 +483,8 @@ export async function headCommit(git: WorkerGit, worktree: string): Promise<stri
 async function worktreeChanged(git: WorkerGit, worktree: string, baseHead: string | null) {
   const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
   if (status.trim() !== "") return true;
-  if (baseHead === null) return false;
+  // Started on an unborn `HEAD`: any commit since then is a change; still unborn, the status decides.
+  if (baseHead === null) return (await headCommit(git, worktree)) !== null;
   const head = (await git(worktree, ["rev-parse", "HEAD"])).trim();
   return head !== baseHead;
 }
@@ -796,7 +805,9 @@ export async function runTirion(
         reset: head !== null,
       });
     }
-    const baseHead = previous.baseHead ?? (await headCommit(git, task.worktree));
+    // `HEAD` is read only when no earlier run recorded it; a recorded `null` (unborn) stays the base.
+    const baseHead =
+      previous.baseHead === undefined ? await headCommit(git, task.worktree) : previous.baseHead;
     if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
     journal(ctx.runDir, task.key, "starting", {
       baseHead,

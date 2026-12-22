@@ -137,6 +137,13 @@ describe("plain lines", () => {
       text(ev("controller.fault_ended", { message: "error: disk full", stops: 3 }, c)),
     ).toEqual(["night stopped for the crew's own fault after 3 stops: error: disk full"]);
     expect(plainLines(ev("controller.fault_counted"), "UTC")).toEqual([]);
+    const seen = { agent: "controller", repo: "o/r", module: "core" } as const;
+    expect(text(ev("controller.approval_seen", { decision: "approved" }, seen))).toEqual([
+      "a person approved core, going on with the merge",
+    ]);
+    expect(text(ev("controller.approval_seen", { decision: "denied" }, seen))).toEqual([
+      "a person refused core, it is not merged",
+    ]);
     expect(text(ev("process_killed", {}, c))).toEqual(["process stopped"]);
     const plan = { step: 4, point: "a:b", moment: "during the write" };
     expect(text(ev("chaos.plan", { ...plan, control: false }, c))).toEqual([

@@ -255,4 +255,63 @@ describe("machine faults in a row", () => {
     expect(again).toMatchObject({ status: "finished", reason: "no_work" });
     expect(order).toEqual(["o/fresh", "o/f1", "o/f2", "o/f3"]);
   }, 60_000);
+
+  it("records and puts back a module that faults after the limit while others finish", async () => {
+    const home = scratchDir("night-fault");
+    const events: CrewEvent[] = [];
+    const repos = ["o/f1", "o/f2", "o/fresh"];
+    let f2Started: () => void = () => undefined;
+    const f2Running = new Promise<void>((resolve) => {
+      f2Started = resolve;
+    });
+    let f1Faulted: () => void = () => undefined;
+    const f1Done = new Promise<void>((resolve) => {
+      f1Faulted = resolve;
+    });
+    const first = await night({
+      home,
+      repos,
+      events,
+      nightly: { maxFaultsInRow: 1, parallelModules: 2 },
+      onModule: async (repo) => {
+        if (repo === "o/f1") {
+          // Faults only once o/f2 runs beside it, so the limit is reached with o/f2 still running.
+          await f2Running;
+          f1Faulted();
+          throw new Error("disk full");
+        }
+        if (repo === "o/f2") {
+          f2Started();
+          await f1Done;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          throw new Error("disk full");
+        }
+      },
+    });
+    expect(first).toMatchObject({ status: "restart", exitCode: 75 });
+    if (first.status !== "restart") throw new Error("no restart");
+    const sorted = (xs: readonly string[]) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    expect(first.fault.count).toBe(2);
+    expect(sorted(first.fault.modules)).toEqual(["o/f1/core", "o/f2/core"]);
+    const stop = events.find((e) => e.kind === "controller.fault_stop");
+    expect(stop?.data).toMatchObject({ count: 2 });
+    const recorded = stop?.data?.modules;
+    expect(Array.isArray(recorded) ? sorted(recorded.map(String)) : recorded).toEqual([
+      "o/f1/core",
+      "o/f2/core",
+    ]);
+    expect(outcomeFiles(home)).toEqual([]);
+
+    const order: string[] = [];
+    const again = await night({
+      home,
+      repos,
+      nightly: { parallelModules: 1 },
+      onModule: async (repo) => {
+        order.push(repo);
+      },
+    });
+    expect(again).toMatchObject({ status: "finished", reason: "no_work" });
+    expect(order).toEqual(["o/fresh", "o/f1", "o/f2"]);
+  }, 60_000);
 });
