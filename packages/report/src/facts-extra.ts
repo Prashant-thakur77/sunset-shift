@@ -516,20 +516,29 @@ export const NIGHT_START_KIND = "controller.planned";
 /** The event the controller logs when a night ends (`runNight` in `packages/crew`). */
 export const NIGHT_END_KIND = "controller.night_ended";
 
+/** The latest parseable time of the events matching `keep`, by time and not by line order; NaN for none. */
+function latestMsOf(events: readonly CrewEvent[], keep: (e: CrewEvent) => boolean): number {
+  let latest = Number.NaN;
+  for (const e of events) {
+    if (!keep(e)) continue;
+    const t = Date.parse(e.ts);
+    if (!Number.isNaN(t) && (Number.isNaN(latest) || t > latest)) latest = t;
+  }
+  return latest;
+}
+
 /**
- * When the night ended, in milliseconds: the last end event (a resumed night has one per run), or,
- * for a night still running or killed, the latest event. Events appended after the end, such as an
- * approval the next morning or another `sunset report`, do not move it. NaN for no timed event.
+ * When the night ended, in milliseconds: the latest end event (a resumed night has one per run), or,
+ * for a night still running or killed (no end event, or a run started after the latest one), the
+ * latest event. Events appended after a final end, such as an approval the next morning or another
+ * `sunset report`, do not move it. Times that do not parse are skipped; NaN for no timed event.
  */
 export function nightEndMsOf(events: readonly CrewEvent[]): number {
-  const ends = events
-    .filter((e) => e.kind === NIGHT_END_KIND)
-    .map((e) => Date.parse(e.ts))
-    .filter((t) => !Number.isNaN(t));
-  const lastEnd = ends.at(-1);
-  if (lastEnd !== undefined) return lastEnd;
-  const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
-  return times.length === 0 ? Number.NaN : Math.max(...times);
+  const lastEnd = latestMsOf(events, (e) => e.kind === NIGHT_END_KIND);
+  const lastStart = latestMsOf(events, (e) => e.kind === NIGHT_START_KIND);
+  const runningOrKilled =
+    Number.isNaN(lastEnd) || (!Number.isNaN(lastStart) && lastStart > lastEnd);
+  return runningOrKilled ? latestMsOf(events, () => true) : lastEnd;
 }
 
 /**

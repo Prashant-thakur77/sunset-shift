@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openBudget, readEvents } from "@sunset-shift/core";
 import { CHILD_PROCESS_TEST_TIMEOUT_MS, scratchDir } from "@sunset-shift/core/test-support";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { runGit } from "../tirion/worker.js";
 import {
   AdmissionError,
@@ -14,7 +14,7 @@ import {
   tirionAdmissionArgs,
 } from "./admission.js";
 import { runAdmitTrial, tirionVersion, trialChecks } from "./admit-trial.js";
-import { type DelegatedContext, omegaStores } from "./omega-cli.js";
+import { crewStoreKey, type DelegatedContext, omegaStores } from "./omega-cli.js";
 
 const WORKER = fileURLToPath(new URL("./test-support/fake-worker.mjs", import.meta.url));
 const FAKE_TIRION = fileURLToPath(
@@ -26,6 +26,18 @@ beforeAll(() => {
   chmodSync(WORKER, 0o755);
   chmodSync(FAKE_TIRION, 0o755);
 });
+
+afterEach(() => vi.unstubAllEnvs());
+
+/** A machine with no store key yet: none in the environment, no Omega key file, a new `SUNSET_HOME`. */
+function freshMachine(dir: string): string {
+  const home = join(dir, "sunset home");
+  mkdirSync(home, { recursive: true });
+  vi.stubEnv("SUNSET_HOME", home);
+  vi.stubEnv("OMEGA_HOME", join(dir, "omega home"));
+  vi.stubEnv("OMEGA_STORE_KEY", "");
+  return home;
+}
 
 async function setup(exitCode: number) {
   const dir = scratchDir("admit");
@@ -133,6 +145,38 @@ describe("admitTirion with the real omega CLI", {
       expect(readFileSync(join(dir, "worktrees", "cap-seen"), "utf8")).toBe("0.400000");
       const settled = readEvents(ctx.runDir).find((e) => e.kind === "admission.settled");
       expect(settled?.data).toMatchObject({ costUsd: 0.225065, costEstimated: false });
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("reads the trial's cost on a machine with no store key yet: the CLI and the reader share one", async () => {
+    const { dir, ctx, budget, options } = await setup(0);
+    try {
+      freshMachine(dir);
+      writeFileSync(join(dir, "worktrees", "cost-micros"), "225065");
+      await admitTirion(ctx, { ...options, maxUsd: 0.4 });
+      expect(budget.status().spentUsd).toBeCloseTo(0.225065);
+      expect(process.env.OMEGA_STORE_KEY).not.toBe("");
+    } finally {
+      budget.close();
+    }
+  });
+
+  it("reserves nothing and says so when the store key cannot be set", async () => {
+    const { dir, ctx, budget, options } = await setup(0);
+    try {
+      const home = freshMachine(dir);
+      writeFileSync(join(home, "omega-store.key"), "x".repeat(44), { mode: 0o644 });
+      chmodSync(join(home, "omega-store.key"), 0o644);
+      await expect(admitTirion(ctx, options)).rejects.toThrow("must have mode 0600");
+      expect(budget.status().spentUsd).toBe(0);
+      const kinds = readEvents(ctx.runDir).map((e) => e.kind);
+      expect(kinds).toContain("admission.store_key_failed");
+      expect(kinds).not.toContain("admission.reserved");
+      // An Omega call outside admission says it under its own name.
+      expect(() => crewStoreKey(ctx)).toThrow("must have mode 0600");
+      expect(readEvents(ctx.runDir).map((e) => e.kind)).toContain("omega.store_key_failed");
     } finally {
       budget.close();
     }

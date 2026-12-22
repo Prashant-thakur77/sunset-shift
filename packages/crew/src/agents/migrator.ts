@@ -58,6 +58,7 @@ import type { RecipePack } from "../recipes/pack.js";
 import { type BuildInstructions, buildInstructions } from "./build-text.js";
 import { firstErrorLine } from "./characterizer.js";
 import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
+import { noSessionRetry } from "./no-session.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
 export interface Lesson {
@@ -126,6 +127,11 @@ export interface MigratorResult {
   injection?: InjectionHit;
   /** The Omega subagent session of the Tirion run that wrote the passed patch (the release gate's input). */
   workerSessionId?: string;
+  /**
+   * Tirion's worker failed before a session started: the crew's own machine, not the module (task
+   * 067). Not journaled as final, so the module runs again after a restart.
+   */
+  machineFault?: boolean;
 }
 
 export interface MigratorContext {
@@ -549,7 +555,7 @@ export async function migrate(
       ts: new Date().toISOString(),
     });
   const finish = (result: MigratorResult): MigratorResult => {
-    if (result.state !== "retry") {
+    if (result.state !== "retry" && result.machineFault !== true) {
       journal("final", {
         result: result.state,
         reason: result.reason,
@@ -759,6 +765,30 @@ export async function migrate(
         });
       }
 
+      if (noSessionRetry(outcome)) {
+        // The worker itself failed before Tirion started a session (`tirion.no_session`, task 063): no
+        // attempt was made. Run again under the environment limit; once that is spent the fault is the
+        // crew's own, and the night controller counts it in a row (task 067).
+        environmentRetries++;
+        journal("environment_retry", { attempt: number, check: "tirion.no_session" });
+        const detail = firstReasonLine(redact(outcome.evidence, env));
+        emit("tirion_environment", { detail });
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}; the worker failed before a session: ${detail}`,
+            attempts,
+            environmentRetries,
+            machineFault: true,
+          });
+        }
+        return finish({
+          state: "retry",
+          reason: "the worker failed before a session, not the module; retry later",
+          attempts,
+          environmentRetries,
+        });
+      }
       const stop = notCounted(outcome);
       if (stop !== undefined) {
         return finish({ ...stop, attempts, environmentRetries });
@@ -903,6 +933,12 @@ export async function migrate(
     emit("migrator_failed", { reason: redact(errorText(error), env) });
     throw error;
   }
+}
+
+export { NO_SESSION_EVIDENCE, noSessionRetry } from "./no-session.js";
+
+function firstReasonLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
 }
 
 /** A Tirion outcome that does not count as an attempt, as the module's result; else `undefined`. */

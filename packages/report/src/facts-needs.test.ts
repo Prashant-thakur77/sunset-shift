@@ -412,4 +412,70 @@ describe("the greeting's window", () => {
     });
     expect(renderAll(facts, templateSummary(facts)).text).toContain("waited 5 h 0 min");
   });
+
+  const replanned = at("01:05", event("controller.planned", undefined, undefined, { modules: 1 }));
+  const approvalAt = (createdAt: string) => ({
+    status: "pending" as const,
+    toolName: "merge",
+    reason: "first merge",
+    runId: EPOCH,
+    createdAt,
+  });
+
+  it("ends at the latest event of a resumed night that was killed or is still running", () => {
+    const events = [
+      planned,
+      ended("01:00"),
+      replanned,
+      at("01:30", event("module_parked", "r", "a", { reason: "x" })),
+    ];
+    expect(nightEndMsOf(events)).toBe(Date.parse("2026-12-19T01:30:00.000Z"));
+    expect(realWindowOf(events)).toBe("22:01 to 01:30 UTC");
+    // Line order does not matter, and a time that does not parse is skipped.
+    const shuffled = [
+      at("01:30", event("module_parked", "r", "a", { reason: "x" })),
+      { ...replanned, ts: "not a time" },
+      replanned,
+      ended("01:00"),
+      planned,
+    ];
+    expect(nightEndMsOf(shuffled)).toBe(Date.parse("2026-12-19T01:30:00.000Z"));
+    const night = makeNight();
+    emit(night, ...events);
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [approvalAt("2026-12-19T01:10:00.000Z")],
+    });
+    expect(renderAll(facts, templateSummary(facts)).text).toContain("waited 20 min");
+  });
+
+  it("keeps the end event when only an approval follows it hours later", () => {
+    const events = [
+      planned,
+      ended("01:00"),
+      at("09:43", event("approval_decided", "r", "a", { decision: "approved" })),
+    ];
+    expect(nightEndMsOf(events)).toBe(Date.parse("2026-12-19T01:00:00.000Z"));
+    expect(realWindowOf(events)).toBe("22:01 to 01:00 UTC");
+    const night = makeNight();
+    emit(night, ...events);
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [approvalAt("2026-12-19T00:00:00.000Z")],
+    });
+    expect(renderAll(facts, templateSummary(facts)).text).toContain("waited 1 h 0 min");
+  });
+
+  it("ends at the second end event of two full runs", () => {
+    const events = [planned, ended("01:00"), replanned, ended("04:46")];
+    expect(nightEndMsOf(events)).toBe(Date.parse("2026-12-19T04:46:00.000Z"));
+    expect(realWindowOf(events)).toBe("22:01 to 04:46 UTC");
+    const night = makeNight();
+    emit(night, ...events);
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [approvalAt("2026-12-19T01:46:00.000Z")],
+    });
+    expect(renderAll(facts, templateSummary(facts)).text).toContain("waited 3 h 0 min");
+  });
 });

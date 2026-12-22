@@ -581,6 +581,13 @@ function cardBlocks(facts: NightFacts): Block[] {
   });
 }
 
+/** The fault that ended the night, as one sentence; `undefined` when the night ended otherwise. */
+export function faultLine(facts: NightFacts): string | undefined {
+  const fault = facts.fault.value;
+  if (fault === null) return undefined;
+  return `Fault: the night stopped because the crew's own machine failed the same way after two restarts (${fault}). The rest of the plan is carried over; fix the fault, then run pnpm sunset resume --epoch ${facts.epoch.value}.`;
+}
+
 /** `The night in five lines`, or `The night in 3 lines` when it shows fewer than five. */
 export function nightHeading(shown: number): string {
   if (shown === 5) return "The night in five lines";
@@ -596,7 +603,11 @@ export function buildReport(
 ): Report {
   const epoch = facts.epoch.value;
   const fullLink = link ?? `runs/${epoch}/report.html`;
-  const greeting = clean(greetingLine(facts));
+  // A night ended by the crew's own fault says so before anything else (task 067).
+  const fault = faultLine(facts);
+  const greeting = clean(
+    fault === undefined ? greetingLine(facts) : `${fault} ${greetingLine(facts)}`,
+  );
   const needs = needBlocks(facts.needItems);
   const wrong = wentWrongLines(facts);
   const verdict = clean(verdictLine(facts));
@@ -647,6 +658,9 @@ export function buildReport(
           },
         ];
   const sections: Section[] = [
+    ...(fault === undefined
+      ? []
+      : [{ heading: "Fault", blocks: [{ type: "text", text: clean(fault) } as Block] }]),
     {
       heading: "Needs you",
       blocks: needs.length === 0 ? [{ type: "text", text: "Nothing needs you." }] : needs,

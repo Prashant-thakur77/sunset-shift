@@ -113,9 +113,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
         : `; spent ${usd(spent)}${cap === undefined ? "" : ` of ${usd(cap)}`}`;
     return {
       agent: "controller",
-      message: `night ended: ${num(data, "merged") ?? 0} merged, ${num(data, "refused") ?? 0} refused, ${waiting} waiting for a person${money}`,
+      message: `night ended${str(data, "fault") === undefined ? "" : ` for the crew's own fault (${str(data, "fault")})`}: ${num(data, "merged") ?? 0} merged, ${num(data, "refused") ?? 0} refused, ${waiting} waiting for a person${money}`,
     };
   },
+  "controller.fault_stop": (event) => {
+    const data = event.data;
+    const count = num(data, "count") ?? 0;
+    return {
+      agent: "controller",
+      message: `stopped to restart: ${plural(count, "module")} in a row failed on the crew's own fault (${str(data, "message") ?? "no message"}), stop ${num(data, "stop") ?? 1}`,
+    };
+  },
+  "controller.fault_ended": (event) => ({
+    agent: "controller",
+    message: `night stopped for the crew's own fault after ${plural(num(event.data, "stops") ?? 0, "stop")}: ${str(event.data, "message") ?? "no message"}`,
+  }),
   "controller.failed": (event) =>
     say(
       "controller",
@@ -310,6 +322,24 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion stopped at its spending cap${cap === undefined ? "" : ` of ${usd(cap)}`}${cost === undefined ? "" : `, cost ${usd(cost)}`}; the attempt failed`,
     );
   },
+  // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
+  no_session: (event) => {
+    const settled = num(event.data, "settledUsd") ?? 0;
+    const charged =
+      settled > 0 ? `only the ${usd(settled)} Tirion reported was charged` : "nothing was charged";
+    return say(
+      "migrator",
+      event,
+      `Tirion started but never opened a session, a fault of the machine and not of the module, so it runs again and ${charged}`,
+    );
+  },
+  // `controller.store_key_failed`, and the same failure before an admission or an Omega call.
+  store_key_failed: (event) =>
+    say(
+      event.agent,
+      event,
+      `the machine could not set up the key of its encrypted stores (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was started and nothing was charged`,
+    ),
   tirion_permission_resume: (event) => {
     const resume = num(event.data, "resume") ?? 1;
     const max = num(event.data, "maxResumes") ?? 2;
@@ -589,10 +619,13 @@ export const QUIET_KINDS: readonly string[] = [
   "controller.carry_over_saved",
   "controller.chaos_seed",
   "controller.done_recorded",
+  "controller.fault_counted",
+  "controller.fault_restart",
   "controller.grace_expired",
   "controller.heartbeat",
   "controller.heartbeat_failed",
   "controller.resubmitted",
+  "controller.store_key",
   "controller.worker_failed",
   "controller.workers_abandoned",
   "gitar_delta",

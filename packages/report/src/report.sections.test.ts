@@ -124,6 +124,31 @@ describe("other nights", () => {
     expect(chat).toContain("Needs you:");
   });
 
+  it("names the crew's own fault first in the report and the chat message", () => {
+    const night = makeNight();
+    emit(
+      night,
+      at(
+        "04:00",
+        event("controller.night_ended", undefined, undefined, {
+          reason: "fault",
+          fault: "error: disk full",
+        }),
+      ),
+    );
+    const facts = collectFacts(EPOCH, sourcesFor(night));
+    expect(facts.fault.value).toBe("error: disk full");
+    const report = buildReport(facts, templateSummary(facts));
+    expect(report.chat[0]).toMatch(/^Fault: .*error: disk full/);
+    expect(report.greeting).toMatch(/^Fault: /);
+    expect(report.sections[0]?.heading).toBe("Fault");
+    const { text, chat } = renderAll(facts, templateSummary(facts));
+    expect(text.split("\n")[0]).toMatch(/^Fault: /);
+    expect(chat.split("\n")[0]).toMatch(/^Fault: /);
+    const plain = makeNight();
+    expect(collectFacts(EPOCH, sourcesFor(plain)).fault.value).toBeNull();
+  });
+
   it("the chat names three causes and then 'and N more'", () => {
     const night = makeNight();
     for (const m of ["a", "b", "c", "d", "e"])

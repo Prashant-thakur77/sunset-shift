@@ -93,6 +93,134 @@ def test_revision_sidecar_and_main(work: Path, monkeypatch: pytest.MonkeyPatch, 
     assert sample.main(["--seed", "4", "--dataset", str(work / "missing.json")]) == 1
 
 
+ROSTER = """# Example:
+#
+# repos:
+#   - repo: example-org/Repo001
+
+repos:
+  - repo: sunset-shift-fleet/REPO003
+    packs: [java17]
+    branch: sunset-base
+  - repo: "sunset-shift-fleet/Repo005"  # quoted, with a comment
+    packs: [java17]
+"""
+
+
+def test_exclude_roster_drops_fleet_names_in_any_case(work: Path) -> None:
+    roster = work / "roster.yml"
+    roster.write_text(ROSTER)
+    assert sample.read_roster_names(roster) == {"repo003", "repo005"}
+    data = write_rows(work / "rows.json", make_rows())
+    path, excluded, in_fleet = sample.run_fresh(3, data, roster, work, size=58)
+    assert path == work / "fresh-3.json"
+    assert (excluded, in_fleet) == (0, 2)
+    doc = json.loads(path.read_text())
+    assert doc["excluded_in_fleet"] == 2 and doc["size"] == 58 and doc["seed"] == 3
+    drawn = {r["repo"] for r in doc["rows"]}
+    assert len(drawn) == 58
+    assert "org3/repo003" not in drawn and "org5/repo005" not in drawn
+    assert "org1/repo001" in drawn  # only in a commented example
+    assert sorted(p.name for p in work.glob("*-3.json")) == ["fresh-3.json"]
+    again = sample.run_fresh(3, data, roster, work / "again", size=58)[0]
+    assert again.read_bytes() == path.read_bytes()
+    with pytest.raises(common.HarnessError, match="58 are needed"):
+        sample.run_fresh(3, write_rows(work / "r2.json", make_rows(59)), roster, work, size=58)
+
+
+def test_real_roster_is_read() -> None:
+    assert sample.ROSTER_PATH == common.EVAL_DIR.parent / "config" / "roster.yml"
+    names = sample.read_roster_names(sample.ROSTER_PATH)
+    assert "es6draft" in names and "sqlmask" in names
+
+
+def test_exclude_roster_takes_no_value(work: Path, capsys: Any) -> None:
+    data = write_rows(work / "rows.json", make_rows())
+    with pytest.raises(SystemExit):
+        sample.main(["--seed", "1", "--dataset", str(data), "--exclude-roster", "x.yml"])
+    assert "unrecognized arguments: x.yml" in capsys.readouterr().err
+
+
+# Read before any test points SUNSET_HOME at a scratch folder.
+REAL_DATASET = common.dataset_path()
+
+
+@pytest.mark.skipif(not REAL_DATASET.is_file(), reason="the MigrationBench dataset is not on this machine")
+def test_real_roster_reproduces_fresh_3(work: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    committed = common.EVAL_DIR / "samples" / "fresh-3.json"
+    # The dataset is read only from below SUNSET_HOME, which is `work` here: copy it in.
+    dataset = work / REAL_DATASET.name
+    dataset.write_bytes(REAL_DATASET.read_bytes())
+    side = REAL_DATASET.with_name(REAL_DATASET.stem + ".revision")
+    if side.is_file():
+        (work / side.name).write_bytes(side.read_bytes())
+    monkeypatch.setattr(sample, "EVAL_DIR", work)
+    args = ["--seed", "3", "--dataset", str(dataset), "--size", "20", "--exclude-roster"]
+    assert sample.main(args) == 0
+    assert (work / "samples" / "fresh-3.json").read_bytes() == committed.read_bytes()
+
+
+def test_empty_roster_is_an_error(work: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    roster = work / "roster.yml"
+    roster.write_text("# repos:\n#   - repo: a/b\nrepos: []\n  - repo: no-owner\n")
+    with pytest.raises(common.HarnessError, match="no `repo: owner/name` entries"):
+        sample.read_roster_names(roster)
+    data = write_rows(work / "rows.json", make_rows())
+    monkeypatch.setattr(sample, "ROSTER_PATH", roster)
+    args = ["--seed", "1", "--dataset", str(data), "--exclude-roster"]
+    assert sample.main(args) == 1
+    assert "no `repo: owner/name` entries" in capsys.readouterr().err
+    assert not (work / "samples").exists()
+
+
+def test_size_option(work: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    data = write_rows(work / "rows.json", make_rows())
+    held, dev, _ = sample.run(2, data, work, size=5)
+    assert len(json.loads(held.read_text())["rows"]) == 5
+    assert len(json.loads(dev.read_text())["rows"]) == 6
+    with pytest.raises(common.HarnessError):
+        sample.draw(make_rows(), 1, 0)
+    for bad in ("0", "-1", "x"):
+        with pytest.raises(SystemExit):
+            sample.main(["--seed", "1", "--dataset", str(data), "--size", bad])
+    roster = work / "roster.yml"
+    roster.write_text(ROSTER)
+    monkeypatch.setattr(sample, "EVAL_DIR", work)
+    monkeypatch.setattr(sample, "ROSTER_PATH", roster)
+    args = ["--seed", "9", "--dataset", str(data), "--exclude-roster", "--size", "4"]
+    assert sample.main(args) == 0
+    out = capsys.readouterr().out
+    assert "excluded in fleet: 2" in out and "fresh-9.json" in out
+    assert len(json.loads((work / "samples" / "fresh-9.json").read_text())["rows"]) == 4
+    assert sorted(p.name for p in (work / "samples").iterdir()) == ["fresh-9.json"]
+
+
+def test_default_output_unchanged(work: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The draw as it was before --size and --exclude-roster, byte for byte."""
+    rows = make_rows()
+    data = write_rows(work / "rows.json", rows)
+    monkeypatch.setattr(sample, "EVAL_DIR", work)
+    assert sample.main(["--seed", "5", "--dataset", str(data)]) == 0
+    ordered = sorted(rows, key=lambda r: str(r["repo"]))
+    picked = random.Random(5).sample(ordered, 36)
+
+    def expected(part: List[Dict[str, Any]]) -> str:
+        return common.dump_json(
+            {
+                "dataset": common.DATASET_NAME,
+                "revision": common.DATASET_REVISION,
+                "seed": 5,
+                "excluded_by_licence": 0,
+                "rows": [{k: r[k] for k in sample.KEPT_KEYS} for r in part],
+            }
+        )
+
+    assert (work / "samples" / "heldout-5.json").read_text(encoding="utf-8") == expected(picked[:30])
+    assert (work / "samples" / "dev-5.json").read_text(encoding="utf-8") == expected(picked[30:])
+    assert sample.main(["--seed", "5", "--dataset", str(data), "--size", "30"]) == 0
+    assert (work / "samples" / "heldout-5.json").read_text(encoding="utf-8") == expected(picked[:30])
+
+
 PAGE = {
     "rows": [
         {"row_idx": 0, "row": dict(make_rows(1)[0], extra="x"), "truncated_cells": []},
