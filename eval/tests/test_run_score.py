@@ -409,6 +409,33 @@ def dry_args(world: World, name: str, results: Path) -> List[str]:
     ]  # fmt: skip
 
 
+def test_fresh_sample_file_runs_under_its_own_id(world: World, capsys: Any) -> None:
+    import sample
+
+    rows = [
+        {"repo": f"up{i}/proj{i}", "base_commit": f"{i:040x}", "license": "MIT", "num_test_cases": 1,
+         "num_loc": 10}
+        for i in range(4)
+    ]  # fmt: skip
+    data = world.work / "rows.json"
+    data.write_text(json.dumps(rows))
+    roster = world.work / "roster.yml"
+    roster.write_text("repos:\n  - repo: fleet/PROJ0\n")
+    fresh = sample.run_fresh(3, data, roster, world.work / "samples", size=2)[0]
+    assert fresh.name == "fresh-3.json"
+    heldout = run_all.make_run_id(world.work / "samples" / "heldout-3.json", ["A", "D"], False)
+    assert run_all.make_run_id(fresh, ["A", "D"], False) != heldout
+    args = [
+        "--sample-file", str(fresh), "--arms", "A,D", "--repeats", "1", "--max-usd", "5", "--yes",
+        "--stop-after", "0", "--no-score", "--runs-dir", str(world.work / "fresh-runs"),
+    ]  # fmt: skip
+    assert run_all.main(args) == 0
+    assert "run fresh-3-AD: 0/4 cells done" in capsys.readouterr().out
+    meta = json.loads((world.work / "fresh-runs" / "fresh-3-AD" / "run.json").read_text())
+    assert meta["sample_file"] == str(fresh) and meta["cells_total"] == 4
+    assert run_all.build_parser().parse_args(args + ["--sample", "fresh"]).sample == "fresh"
+
+
 def check_dry_csv(path: Path) -> None:
     lines = path.read_text().splitlines()
     assert lines[0] == ",".join(score.CSV_COLUMNS)
