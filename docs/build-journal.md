@@ -1073,6 +1073,20 @@ SonarQube gate passed at 96.1% coverage on new code.
 
 Tirion: 4 runs, $4.85 (Opus).
 
+## [#101](https://github.com/Prashant-thakur77/sunset-shift/pull/101) Check that a migrated module still packages, and read a failed scan job at once
+
+Both gaps came from one pull request in the fleet, `Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1`. All 33 tests passed on Java 17, and `mvn package` could no longer build the application, because Spring Boot's plugin was too old to read Java 17 classes. The scan job had failed on that within a minute, and the crew still waited 20 minutes for a SonarQube result. The Challenger now packages the new code whenever the old code could be packaged, and the gate reads the scan job's own error lines and hands them to the Migrator.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A package build that hits its time limit refuses the patch as if the code were broken | Fixed: it counts as not run. One exception stays: when the old build packaged in under a tenth of the limit, a timeout is a real difference and refuses |
+| Own review, before the pull request | The packaging check ran only after the pull request, the scan and the review, so a module that cannot be packaged cost a whole round | Fixed: every run of the Challenger makes the check, and the old build is measured once |
+| Own review, before the pull request | With two runs of the scan job for one commit, the older, failed one could decide | Fixed: only the newest run counts, and nothing ends while one is queued or running |
+
+SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 5 runs, $6.31 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
