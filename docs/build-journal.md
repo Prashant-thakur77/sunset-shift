@@ -1128,6 +1128,39 @@ Gitar approved it with no finding. SonarQube gate passed at 93.9% coverage on ne
 
 Tirion: 4 runs, $3.32 (Opus).
 
+## [#105](https://github.com/Prashant-thakur77/sunset-shift/pull/105) Run every build of a target repository in a file sandbox
+
+A Maven build runs whatever the repository tells it to, and it ran with the crew user's rights. Now it sees a read-only file system without the home folder, the crew's own folder and the session sockets, and can write only to its worktree, the library folder and its temporary folder. The network stays open for downloads. `docs/deviations.md` lists what is not covered.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, on #100 | The build of code Tirion had just written ran outside any sandbox | This pull request |
+| Own check with the real Maven | Every build would have failed: Maven was installed through a linked folder, and the link was hidden. The unit tests used stand-in programs and the CI machine has Maven in a system folder, so neither showed it | Fixed: programs and JDKs are called by their real path |
+| Own check with the real Maven | `bwrap` failing to start Maven counted as a failed migration | Fixed: it is a fault of the machine |
+| Gitar, bug | A folder whose name starts with two dots counted as outside its parent | Fixed with one shared check for every path |
+| SonarQube gate | Refused the pull request: security rating C, four times `S8707`. With the shared check it could no longer follow how `--runs-dir` is guarded | Fixed: `cli.ts` checks that argument itself again |
+| Gitar, changes requested | That fix went too far: it also put the strict check back where modules are read, so a module folder named `..mod` was dropped | Fixed: only the command line argument has the strict check |
+
+SonarQube gate passed at 93.2% coverage on new code. The 31 Java tests, which run real builds on JDK 8, 17 and 21, pass inside the sandbox; one of them needs it off and says why. One build of the test fixture takes 2.6 s in the sandbox and 2.2 s without.
+
+Tirion: 13 runs, $5.06 (Opus).
+
+## [#106](https://github.com/Prashant-thakur77/sunset-shift/pull/106) Give the evaluation's crew arm its programs and tell machine faults from results
+
+The evaluation's crew arm started its first night on the new sample without Maven: its fixed `PATH` holds system folders only. The module stopped, no outcome was written, and the cell would have been scored as a failed migration. The arm now takes Maven from `MAVEN_HOME`, checks for it and for Tirion before it starts, and records a night that only met machine faults as an infrastructure failure.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Own run of the arm | A missing program was scored like a wrong migration | Fixed in the arm, and in the crew: "program not found" parks the module at once as a fault of the machine and never refuses it |
+| Own run of the arm | The night wrote its outcomes to one folder and the arm read another, so every cell looked unfinished | Fixed: the arm asks the crew for the folder |
+| Own run of the arm | Cloning a 145 MB repository was stopped after 60 seconds | Fixed: 10 minutes, and one more try after half a minute |
+| CI | A test passed only on a machine without Maven in `/usr/bin` | Fixed |
+| CI | The second try of a clone had no sentence in the readable log | Fixed |
+
+Gitar approved it with no finding. SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 4 runs, $4.58 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
