@@ -1,11 +1,20 @@
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { basename, join } from "node:path";
 import { appendEvent, type CrewEvent, type Refusal, resolveApproval } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { collectFacts } from "@sunset-shift/report";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { storeManifest } from "./agents/characterizer.js";
 import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
 import type { TriageContext } from "./agents/triage.js";
-import { type ModuleOutcome, runModule, storeApprovals, workflowNote } from "./pipeline.js";
+import {
+  type ModuleOutcome,
+  type PipelineDeps,
+  runModule,
+  storeApprovals,
+  workflowNote,
+} from "./pipeline.js";
+import { fakeManifest, fakeMemory } from "./test-support/characterizer.js";
 import {
   codemodResult,
   EPOCH,
@@ -617,6 +626,142 @@ describe("runModule: approval", () => {
     await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
     const next = await runModule(moduleInput("o/a", "m", { carried: parked }), moved.deps);
     expect(next.state).toBe("merged");
+  });
+
+  /** A module parked for approval of pull request 7 at head `sha`, and its store. */
+  async function parkedForApproval() {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const parked = await runModule(
+      moduleInput("o/a", "m"),
+      fakeDeps({ ...needsApproval, approvals }).deps,
+    );
+    return { dir, store, approvals, parked };
+  }
+
+  it("records a pull request a person merged at the head asked about, and pushes nothing", async () => {
+    const { approvals, parked } = await parkedForApproval();
+    const read = vi.fn(async () => ({
+      state: "merged" as const,
+      headSha: "sha",
+      mergeCommit: "m9",
+    }));
+    const next = fakeDeps({ ...needsApproval, approvals, pullRequest: read });
+    const outcome = await runModule(moduleInput("o/a", "m", { carried: parked }), next.deps);
+    expect(outcome).toMatchObject({
+      state: "merged",
+      mergedBy: "person",
+      pullRequest: 7,
+      mergeCommit: "m9",
+      carryOver: false,
+    });
+    expect(next.calls).toEqual([]);
+    expect(read).toHaveBeenCalledWith("o/a", 7);
+    expect(next.events.find((e) => e.kind === "merged_by_person")?.data).toEqual({
+      pullRequest: 7,
+      mergeCommit: "m9",
+      head: "sha",
+    });
+    expect(next.events.find((e) => e.kind === "module_merged")?.data?.mergedBy).toBe("person");
+  });
+
+  it("parks a pull request merged at another head, and refuses one closed by a person", async () => {
+    const { approvals, parked } = await parkedForApproval();
+    const other = fakeDeps({
+      ...needsApproval,
+      approvals,
+      pullRequest: async () => ({ state: "merged", headSha: "sha2", mergeCommit: "m9" }),
+    });
+    const moved = await runModule(moduleInput("o/a", "m", { carried: parked }), other.deps);
+    expect(moved.state).toBe("parked");
+    expect(moved.reason).toMatch(/^merged by a person at another head: pull request 7/);
+    expect(other.calls).toEqual([]);
+
+    const noCommit = fakeDeps({
+      ...needsApproval,
+      approvals,
+      pullRequest: async () => ({ state: "merged", headSha: "sha" }),
+    });
+    const odd = await runModule(moduleInput("o/a", "m", { carried: parked }), noCommit.deps);
+    expect(odd.reason).toMatch(/no merge commit/);
+
+    const closed = fakeDeps({
+      ...needsApproval,
+      approvals,
+      pullRequest: async () => ({ state: "closed", headSha: "sha" }),
+    });
+    const refused = await runModule(moduleInput("o/a", "m", { carried: parked }), closed.deps);
+    expect(refused).toMatchObject({ state: "refused", carryOver: false });
+    expect(refused.reason).toMatch(/^approval_denied: a person closed pull request 7/);
+  });
+
+  it("does not merge an approved module whose pull request cannot be read", async () => {
+    const { store, approvals, parked } = await parkedForApproval();
+    const failing = async (): Promise<never> => {
+      throw new Error("gh: network down");
+    };
+    const waiting = fakeDeps({ ...needsApproval, approvals, pullRequest: failing });
+    const still = await runModule(moduleInput("o/a", "m", { carried: parked }), waiting.deps);
+    expect(still).toMatchObject({ state: "parked", awaiting: "approval" });
+    expect(kinds(waiting.events)).toContain("pull_request_look_failed");
+
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const approved = fakeDeps({ ...needsApproval, approvals, pullRequest: failing });
+    const held = await runModule(moduleInput("o/a", "m", { carried: parked }), approved.deps);
+    expect(held.reason).toMatch(/could not be read before the merge/);
+    expect(approved.calls).toEqual([]);
+
+    // Open at the head asked about: the merge goes on as before.
+    const open = fakeDeps({
+      ...needsApproval,
+      approvals,
+      pullRequest: async () => ({ state: "open", headSha: "sha" }),
+    });
+    const merged = await runModule(moduleInput("o/a", "m", { carried: parked }), open.deps);
+    expect(merged.state).toBe("merged");
+    expect(merged.mergedBy).toBeUndefined();
+  });
+
+  it("copies the manifest of an earlier night before the Gatekeeper, or starts over without one", async () => {
+    const { dir, store, approvals, parked } = await parkedForApproval();
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const input = moduleInput("o/a", "m", { carried: parked });
+    const module = { id: input.module, path: input.modulePath };
+    const key = { repo: input.repo, module: input.module, baseCommit: input.baseCommit };
+    const tonight = join(dir, "runs", EPOCH);
+    const contexts = (memory: ReturnType<typeof fakeMemory>) =>
+      ({ characterizer: { memory, runDir: tonight } }) as unknown as NonNullable<
+        PipelineDeps["contexts"]
+      >;
+
+    // No record: characterized again from the start.
+    const fresh = fakeDeps({ ...needsApproval, approvals, contexts: contexts(fakeMemory()) });
+    await runModule(input, fresh.deps);
+    expect(fresh.calls[0]).toBe("characterize");
+    expect(kinds(fresh.events)).toContain("manifest_missing");
+
+    // A record without its file: parked, the recorded behaviour is missing.
+    const lost = fakeMemory();
+    await lost.putFirst(key, "a".repeat(64));
+    const gone = fakeDeps({ ...needsApproval, approvals, contexts: contexts(lost) });
+    const parkedAgain = await runModule(input, gone.deps);
+    expect(parkedAgain.state).toBe("parked");
+    expect(parkedAgain.reason).toMatch(/^the recorded behaviour is missing/);
+    expect(gone.calls).toEqual([]);
+
+    // The file of an earlier night with the recorded hash: copied here, then the Gatekeeper.
+    const memory = fakeMemory();
+    const earlier = { memory, runDir: join(dir, "runs", "2026-09-21") };
+    const first = await storeManifest(earlier, module, key, fakeManifest("a"));
+    const found = fakeDeps({ ...needsApproval, approvals, contexts: contexts(memory) });
+    const merged = await runModule(input, found.deps);
+    expect(merged.state).toBe("merged");
+    expect(found.calls).toEqual(["gatekeep"]);
+    expect(found.events.find((e) => e.kind === "manifest_restored")?.data).toEqual({
+      fromEpoch: "2026-09-21",
+    });
+    expect(existsSync(join(tonight, "manifests", basename(first.path)))).toBe(true);
   });
 
   it("does not ask again while the approval for the moved head is pending", async () => {

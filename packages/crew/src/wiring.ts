@@ -20,8 +20,11 @@ import {
   compareCodeUnits,
   createManifestMemory,
   DEFAULT_DASHBOARD_PORT,
+  EnvError,
   type EnvSource,
   type GatesConfig,
+  ghProgram,
+  type JsonObject,
   listApprovals,
   moduleSlug,
   openBudget,
@@ -30,8 +33,8 @@ import {
   readDashboardPublicUrl,
   readEnv,
   runCommand,
+  SYSTEM_PROGRAM_DIRS,
   sunsetPath,
-  systemProgram,
 } from "@sunset-shift/core";
 import { runMergeSaga } from "@sunset-shift/saga";
 import {
@@ -68,7 +71,7 @@ import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wir
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
-import { type ModuleInput, storeApprovals } from "./pipeline.js";
+import { approvalKey, approvalReview, type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
 import { CLERK_MODEL_TIMEOUT_MS, createRoleModel } from "./role-model.js";
 import { loadScout, saveScout } from "./scout-cache.js";
@@ -149,7 +152,7 @@ export interface WiringOptions {
   run?: CommandRunner;
   /** `moduleType` by `repo/module`, from the Scout's reports. Default `jar`. */
   moduleTypes?: ReadonlyMap<string, string>;
-  /** The `gh` executable; default the one `systemProgram` finds. */
+  /** The `gh` executable; default `SUNSET_GH`, else the one `systemProgram` finds. */
   gh?: string;
   /** Runs git; default the real runner. Tests pass a fake. */
   git?: GitRunner;
@@ -422,6 +425,34 @@ function checkEnv(env: EnvSource): ReturnType<typeof readEnv> {
   return crewEnv;
 }
 
+/**
+ * The `gh` of a night, resolved before it takes any work: `given` when a caller injects one, else
+ * `SUNSET_GH` or the system folders. Emits `controller.gh_resolved`, or `controller.gh_missing` and
+ * throws an error that says what to do. Neither the event nor the error shows the value.
+ */
+export function resolveNightGh(
+  env: EnvSource,
+  emit: (kind: string, data: JsonObject) => void,
+  given?: string,
+): string {
+  if (given !== undefined) return given;
+  const source = env.SUNSET_GH?.trim() ? "SUNSET_GH" : "system";
+  try {
+    const gh = ghProgram(env);
+    emit("controller.gh_resolved", { source });
+    return gh;
+  } catch (error) {
+    const message =
+      error instanceof EnvError
+        ? `${error.message}; install gh in one of ${SYSTEM_PROGRAM_DIRS.join(", ")}, or set SUNSET_GH to its absolute path`
+        : error instanceof Error
+          ? error.message
+          : "the GitHub CLI could not be resolved";
+    emit("controller.gh_missing", { source, message });
+    throw new Error(`no module started: ${message}`);
+  }
+}
+
 /** Builds the real dependencies of the night of `options.epoch`. */
 export function realNightDeps(
   env: EnvSource,
@@ -532,6 +563,24 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       emit,
     });
 
+  /** The merge saga's GitHub remote of `repo`, over `gh` with a timeout and a buffer limit. */
+  const mergeRemote = (repo: string): GithubMergeRemote =>
+    new GithubMergeRemote({
+      repo,
+      run: async (args) => {
+        const result = await run(options.gh ?? ghProgram(env), args, {
+          timeoutMs: GH_TIMEOUT_MS,
+          maxOutputBytes: GH_MAX_OUTPUT_BYTES,
+          env: { GH_TOKEN: crewEnv.githubToken },
+        });
+        return {
+          exitCode: result.exitCode ?? 1,
+          stdout: result.stdout,
+          stderr: result.stderr,
+        };
+      },
+    });
+
   const gatekeeperDeps = (
     durable: Parameters<NightDeps["pipeline"]>[0],
     repo: string,
@@ -562,21 +611,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         event("gatekeeper", "reattempt_recorded", { module: name, refusals: evidence.length });
       },
       merge: async (m) => {
-        const remote = new GithubMergeRemote({
-          repo,
-          run: async (args) => {
-            const result = await run(options.gh ?? systemProgram("gh"), args, {
-              timeoutMs: GH_TIMEOUT_MS,
-              maxOutputBytes: GH_MAX_OUTPUT_BYTES,
-              env: { GH_TOKEN: crewEnv.githubToken },
-            });
-            return {
-              exitCode: result.exitCode ?? 1,
-              stdout: result.stdout,
-              stderr: result.stderr,
-            };
-          },
-        });
+        const remote = mergeRemote(repo);
         return impl.runMergeSaga(
           { ...ctx, journal: durable.journal },
           {
@@ -698,6 +733,16 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         stores.close();
       }
     },
+    // A local read of the request, then one GitHub read of the pull request it names.
+    approvalPullRequest: async (repo, module, patchHash) => {
+      const review = await approvalReview(
+        approvalStorePath(env),
+        approvalKey(repo, module, patchHash),
+      );
+      if (review === undefined) return undefined;
+      const pr = await mergeRemote(repo).getPullRequest(review.prNumber);
+      return pr.state === "open" ? undefined : pr.state;
+    },
     // The same gateway status call the characterizer's `waitForMerge` makes (task 074).
     testPullRequestState: async (repo, pullRequest) => {
       const gateway = githubGateway({
@@ -781,6 +826,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       nightly: config.nightly,
       lessons,
       approvals,
+      pullRequest: (repo, prNumber) => mergeRemote(repo).getPullRequest(prNumber),
       contexts: {
         codemod: {
           env,

@@ -27,6 +27,7 @@ import {
   requestApproval,
   type Verdict,
 } from "@sunset-shift/core";
+import { type MergeRemote, reconcileDecision } from "@sunset-shift/saga";
 import type { RepoText } from "@sunset-shift/tools";
 import {
   type CharacterizeModule,
@@ -34,6 +35,8 @@ import {
   type CharacterizeResult,
   type CharacterizerContext,
   characterize,
+  NO_MANIFEST_RECORD,
+  restoreManifest,
 } from "./agents/characterizer.js";
 import {
   type CodemodContext,
@@ -62,6 +65,9 @@ import type { RecipePack } from "./recipes/pack.js";
 import { createRoleRunner, type HandoffJournal, type RoleName } from "./roles.js";
 
 export type Awaiting = "approval" | "merge" | "budget";
+
+/** A pull request as `MergeRemote.getPullRequest` reads it. */
+export type PullRequestState = Awaited<ReturnType<MergeRemote["getPullRequest"]>>;
 export type ModuleEnd = "merged" | "refused" | "parked" | "skipped";
 
 export interface ModuleOutcome {
@@ -113,6 +119,8 @@ export interface ModuleOutcome {
    * controller goes on with the module in the same night once a person merges or closes it.
    */
   testPullRequest?: string;
+  /** `person`: a person merged the pull request on GitHub before the crew did. */
+  mergedBy?: "person";
 }
 
 export interface ModuleInput {
@@ -192,6 +200,28 @@ export interface ApprovalPort {
    * no pull request. A port without it puts no limit on the head.
    */
   head?(key: string): Promise<string | undefined>;
+  /**
+   * The pull request and head a person was asked about under `key`, whatever the decision;
+   * `undefined` when the request names no pull request.
+   */
+  review?(key: string): Promise<{ prNumber: number; headSha: string } | undefined>;
+}
+
+/** The pull request and head of the approval request `key` in the store. */
+export async function approvalReview(
+  storePath: string,
+  key: string,
+): Promise<{ prNumber: number; headSha: string } | undefined> {
+  const records = await listApprovals(storePath, { toolName: APPROVAL_ACTION });
+  for (const record of records) {
+    if (record.callId !== key) continue;
+    const pr = record.arguments?.pr;
+    const head = record.arguments?.head;
+    if (typeof pr === "number" && pr > 0 && typeof head === "string" && head !== "") {
+      return { prNumber: pr, headSha: head };
+    }
+  }
+  return undefined;
 }
 
 export function storeApprovals(
@@ -203,6 +233,7 @@ export function storeApprovals(
 ): ApprovalPort {
   return {
     state: (key) => approvalState(storePath, key),
+    review: (key) => approvalReview(storePath, key),
     head: async (key) => {
       const approved = (await listApprovals(storePath, { toolName: APPROVAL_ACTION })).find(
         (record) => record.callId === key && record.status === "approved",
@@ -281,6 +312,11 @@ export interface PipelineDeps {
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
   autonomy?: Pick<Autonomy, "approval" | "recordPass" | "recordRefusal" | "recordMerge">;
   approvals?: ApprovalPort;
+  /**
+   * Reads a pull request as the merge saga's remote does. With it, a module carried over for an
+   * approval reads its pull request before anything is pushed: a person may have merged or closed it.
+   */
+  pullRequest?: (repo: string, prNumber: number) => Promise<PullRequestState>;
   /** Handoffs already made in an earlier process; a replayed module emits none of them again. */
   handoffs?: HandoffJournal;
   now?: () => Date;
@@ -500,6 +536,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       data.releaseGate = releaseGate ?? "unknown";
       if (outcome.receipt !== undefined) data.receipt = outcome.receipt;
       if (outcome.mergeCommit !== undefined) data.mergeCommit = outcome.mergeCommit;
+      if (outcome.mergedBy !== undefined) data.mergedBy = outcome.mergedBy;
     } else if (state === "refused") {
       // The Clerk shows the refusal reasons; the outcome keeps the full reason text.
       if (outcome.refusals.length > 0) {
@@ -571,6 +608,90 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       verdict,
       keepNight: true,
     });
+  };
+
+  /**
+   * The pull request a person was asked about, read once with the merge saga's decision: merged at
+   * the head asked about ends the module as merged by a person, merged at another head parks it,
+   * closed is a person's refusal. `undefined` when the module goes on as before (no pull request
+   * named, no reader, or still open); `unread` when the read failed.
+   */
+  const pullRequestDecision = async (
+    hash: string,
+  ): Promise<ModuleOutcome | "unread" | undefined> => {
+    if (deps.pullRequest === undefined || approvals.review === undefined) return undefined;
+    const review = await approvals.review(approvalKey(input.repo, input.module, hash));
+    if (review === undefined) return undefined;
+    const { prNumber, headSha } = review;
+    let pr: PullRequestState;
+    try {
+      pr = await deps.pullRequest(input.repo, prNumber);
+    } catch (error) {
+      const message = firstLine(error instanceof Error ? error.message : String(error));
+      emit("pull_request_look_failed", { pullRequest: prNumber, message });
+      return "unread";
+    }
+    const decision = reconcileDecision(pr, headSha);
+    emit("pull_request_checked", { pullRequest: prNumber, state: pr.state, decision });
+    if (decision === "merged" && pr.mergeCommit !== undefined) {
+      emit("merged_by_person", {
+        pullRequest: prNumber,
+        mergeCommit: pr.mergeCommit,
+        head: headSha,
+      });
+      return finish("merged", `merged by a person on GitHub: pull request ${prNumber}`, {
+        pullRequest: prNumber,
+        mergeCommit: pr.mergeCommit,
+        mergedBy: "person",
+        carryOver: false,
+      });
+    }
+    if (decision === "merged") {
+      return park(`merged by a person: pull request ${prNumber} has no merge commit on GitHub`, {
+        pullRequest: prNumber,
+        carryOver: false,
+      });
+    }
+    if (decision === "merged_with_other_head") {
+      return park(
+        `merged by a person at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
+        { pullRequest: prNumber, carryOver: false },
+      );
+    }
+    if (decision === "closed_externally") {
+      return finish(
+        "refused",
+        `approval_denied: a person closed pull request ${prNumber} without merging it`,
+        { pullRequest: prNumber, carryOver: false },
+      );
+    }
+    return undefined;
+  };
+
+  /**
+   * The Gatekeeper's Challenger reads the manifest from this night's folder. A module approved on an
+   * earlier night has it in that night's folder: it is found by the memory's hash and copied here.
+   * `undefined` when the manifest is in place; `characterize` when the memory holds no record, so
+   * the module is characterized again; a parked outcome when the recorded file is missing or its
+   * hash differs, which the Characterizer refuses too.
+   */
+  const manifestForGate = async (): Promise<ModuleOutcome | "characterize" | undefined> => {
+    const ctx = deps.contexts?.characterizer;
+    if (ctx === undefined) return undefined;
+    const restored = await restoreManifest(
+      ctx,
+      { id: input.module, path: input.modulePath, packaging: input.moduleType },
+      { repo: input.repo, module: input.module, baseCommit: input.baseCommit },
+      emit,
+    );
+    if (restored.state === "present") return undefined;
+    if (restored.state === "copied") {
+      emit("manifest_restored", { fromEpoch: restored.fromEpoch });
+      return undefined;
+    }
+    emit("manifest_missing", { reason: restored.reason });
+    if (restored.reason === NO_MANIFEST_RECORD) return "characterize";
+    return park(`the recorded behaviour is missing: ${restored.reason}`, { carryOver: true });
   };
 
   const lessonsMerged = async (): Promise<void> => {
@@ -889,25 +1010,40 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       carried.verdict !== undefined &&
       patchHash !== undefined
     ) {
+      // Before anything is pushed: a person may have merged or closed the pull request on GitHub.
+      const onGithub = await pullRequestDecision(patchHash);
+      if (onGithub !== undefined && onGithub !== "unread") return onGithub;
       const state = await approvals.state(approvalKey(input.repo, input.module, patchHash));
       emit("approval_checked", { state });
-      if (state === "approved") return mergeStep(carried.verdict, true);
-      if (state === "denied") {
-        return finish("refused", "approval_denied: a person refused the merge", {
-          refusals: carried.refusals,
-          // The person decided: there is nothing to try again.
-          carryOver: false,
-        });
-      }
-      if (state === "pending") {
-        return park(carried.reason, {
+      if (state === "approved" && onGithub === "unread") {
+        return park("approval: the pull request could not be read before the merge", {
           awaiting: "approval",
           carryOver: true,
           verdict: carried.verdict,
           keepNight: true,
         });
       }
-      return parkForApproval("approval was not on file", carried.verdict);
+      if (state === "approved") {
+        const restored = await manifestForGate();
+        if (restored === undefined) return mergeStep(carried.verdict, true);
+        if (restored !== "characterize") return restored;
+        // No recorded behaviour at all: back to the start of the pipeline, below.
+      } else if (state === "denied") {
+        return finish("refused", "approval_denied: a person refused the merge", {
+          refusals: carried.refusals,
+          // The person decided: there is nothing to try again.
+          carryOver: false,
+        });
+      } else if (state === "pending") {
+        return park(carried.reason, {
+          awaiting: "approval",
+          carryOver: true,
+          verdict: carried.verdict,
+          keepNight: true,
+        });
+      } else {
+        return parkForApproval("approval was not on file", carried.verdict);
+      }
     }
 
     // 1. characterize

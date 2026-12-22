@@ -72,6 +72,13 @@ const mergedLines: PlainFormatter = (event) => {
     ...(release === undefined ? [] : [`release gate ${release.replaceAll("_", " ")}`]),
   ];
   const pr = str(data, "pullRequest");
+  if (str(data, "mergedBy") === "person") {
+    return say(
+      "clerk",
+      event,
+      `merged by a person on GitHub${pr === undefined ? "" : ` as ${pr}`}`,
+    );
+  }
   return [
     say("gatekeeper", event, parts.join(", ")),
     say("clerk", event, pr === undefined ? "merged" : `merged as ${pr}`),
@@ -171,9 +178,32 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       message:
         str(event.data, "decision") === "denied"
           ? `a person refused ${name}, it is not merged`
-          : `a person approved ${name}, going on with the merge`,
+          : str(event.data, "decision")?.startsWith("pull_request_") === true
+            ? `a person ${str(event.data, "decision") === "pull_request_merged" ? "merged" : "closed"} the pull request of ${name} on GitHub; the module goes on`
+            : `a person approved ${name}, going on with the merge`,
     };
   },
+  "controller.gh_missing": (event) =>
+    say("controller", event, `no module started: ${reasonOf(event.data) ?? "gh not found"}`),
+  merged_by_person: (event) => {
+    const data = event.data;
+    const pr = num(data, "pullRequest");
+    return say(
+      "gatekeeper",
+      event,
+      `a person merged pull request ${pr ?? "?"} on GitHub at ${str(data, "head") ?? "?"} (merge commit ${str(data, "mergeCommit") ?? "?"}); nothing pushed`,
+    );
+  },
+  manifest_restored: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the recorded behaviour was copied from the night of ${str(event.data, "fromEpoch") ?? "an earlier night"}`,
+    ),
+  manifest_missing: (event) =>
+    say("gatekeeper", event, `the recorded behaviour is missing: ${reasonOf(event.data) ?? "?"}`),
+  pull_request_look_failed: (event) =>
+    say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
   "controller.test_pull_request_seen": (event) => {
     const pr = str(event.data, "pullRequest") ?? "?";
     return {
@@ -486,6 +516,9 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
  * `events.jsonl` still hold every one of them.
  */
 export const QUIET_KINDS: readonly string[] = [
+  "controller.gh_resolved",
+  "sessions_swept",
+  "pull_request_checked",
   "admission_refused",
   "applied",
   "approval_checked",

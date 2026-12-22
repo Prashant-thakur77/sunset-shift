@@ -196,6 +196,15 @@ export interface NightDeps {
   ) => Promise<"open" | "merged" | "closed">;
   /** Time between two looks at the test pull request of one waiting module, default 60 s of `now()`. */
   testPullRequestLookMs?: number;
+  /**
+   * Whether a person already merged or closed the pull request a module waits for an approval of: at
+   * most one GitHub read per call. Without it only the crew's approval store ends the wait.
+   */
+  approvalPullRequest?: (
+    repo: string,
+    module: string,
+    patchHash: string,
+  ) => Promise<"merged" | "closed" | undefined>;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
 }
@@ -789,7 +798,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             const state = await deps.approvals.state(
               approvalKey(planned.repo, planned.module, stored.patchHash ?? ""),
             );
-            if (state !== "approved" && state !== "denied") return { state: stored.state };
+            // A run submitted because a person merged or closed the pull request on GitHub goes on
+            // too; the pipeline reads the pull request again before it pushes anything.
+            const onGithub =
+              state === "approved" || state === "denied"
+                ? undefined
+                : await approvalDecisionOf(key, call);
+            if (state !== "approved" && state !== "denied" && onGithub === undefined) {
+              return { state: stored.state };
+            }
             decided = stored;
           }
           // A held fault of the row is ended for this process, as a stored outcome is.
@@ -968,6 +985,16 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       if (run?.metadata?.testPullRequest !== pullRequest) return undefined;
       return state === "merged" || state === "closed" ? state : undefined;
     };
+    /** The pull request decision (`pull_request_*`) the run `call` was submitted for; a local read. */
+    const approvalDecisionOf = async (key: string, call: string): Promise<string | undefined> => {
+      const attempt = Number(call.slice(key.length + 1));
+      const runs = await durable.runs.list();
+      const run = runs.find((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt);
+      const approval = run?.metadata?.approval;
+      return typeof approval === "string" && approval.startsWith("pull_request_")
+        ? approval
+        : undefined;
+    };
     /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
     const submit = (m: PlannedModule, attempt: number, extra: JsonObject = {}) => {
       const key = keyOf(m);
@@ -1066,7 +1093,22 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         );
         return "waiting";
       }
-      if (state !== "approved" && state !== "denied") return "waiting";
+      if (state !== "approved" && state !== "denied" && deps.approvalPullRequest !== undefined) {
+        // A person may have merged or closed the pull request on GitHub: that ends the wait too, and
+        // the run reads the pull request again before it pushes anything.
+        try {
+          const onGithub = await deps.approvalPullRequest(m.repo, m.module, stored.patchHash ?? "");
+          if (onGithub !== undefined) state = `pull_request_${onGithub}`;
+        } catch (error) {
+          log(
+            "controller.failed",
+            { step: "approval_pull_request_look", message: describe(error) },
+            m.repo,
+            m.module,
+          );
+        }
+      }
+      if (state === "none" || state === "pending") return "waiting";
       // The next attempt keeps Omega's tool journal apart; its crash retries count from it.
       const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
       log("controller.approval_seen", { decision: state, attempt }, m.repo, m.module);

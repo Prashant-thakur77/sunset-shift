@@ -25,6 +25,23 @@ export interface MergeRemote {
   findRevert(marker: string): Promise<{ prNumber: number } | undefined>;
 }
 
+export type ReconcileDecision =
+  "closed_externally" | "merged_with_other_head" | "head_moved" | "merged" | "merge";
+
+/**
+ * What the state of a pull request means for a merge of `headSha`: already merged at it, merged at
+ * another head, closed without a merge, its head moved, or still to merge.
+ */
+export function reconcileDecision(
+  pr: Awaited<ReturnType<MergeRemote["getPullRequest"]>>,
+  headSha: string,
+): ReconcileDecision {
+  if (pr.state === "closed") return "closed_externally";
+  if (pr.headSha !== headSha && pr.state === "merged") return "merged_with_other_head";
+  if (pr.headSha !== headSha) return "head_moved";
+  return pr.state === "merged" ? "merged" : "merge";
+}
+
 export type SagaOutcome =
   | { state: "merged"; mergeCommit: string; source: "performed" | "reconciled" }
   | { state: "parked"; reason: string; compensation?: { prNumber: number } };
@@ -175,12 +192,7 @@ export async function runMergeSaga(
       stepKind: "activity",
       handler: async () => {
         const pr = await remote.getPullRequest(input.prNumber);
-        let decision: string;
-        if (pr.state === "closed") decision = "closed_externally";
-        else if (pr.headSha !== input.headSha && pr.state === "merged") {
-          decision = "merged_with_other_head";
-        } else if (pr.headSha !== input.headSha) decision = "head_moved";
-        else decision = pr.state === "merged" ? "merged" : "merge";
+        const decision = reconcileDecision(pr, input.headSha);
         emit("reconcile", { decision });
         done("reconcile");
         return { result: { decision } };

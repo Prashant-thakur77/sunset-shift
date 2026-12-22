@@ -1,9 +1,5 @@
 import { join } from "node:path";
-import {
-  FileSubagentSessionStore,
-  type SubagentSessionRecord,
-  SubagentSupervisor,
-} from "@future-agi/omega-core";
+import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
   appendEvent,
   appendJsonLine,
@@ -35,6 +31,7 @@ import {
   TirionStreamParser,
   type TirionStreamSummary,
 } from "./result.js";
+import { acquireSupervisor } from "./supervisor-pool.js";
 
 export type WorkerOutcomeKind =
   | "patched"
@@ -127,8 +124,6 @@ export const MAX_RETRIES = 3;
 export const DEFAULT_RETRY_BASE_MS = 30_000;
 /** Lines of stderr kept as evidence. */
 export const STDERR_TAIL_LINES = 20;
-
-const SUPERVISOR_ID = "sunset-tirion-worker";
 
 /** Sent instead of the whole task when a session is resumed after an interruption. */
 export const RESUME_PROMPT =
@@ -397,12 +392,16 @@ async function runOnce(
   task: TirionTask,
   invocation: TirionInvocation,
   onSession: (sessionId: string) => void,
+  onSwept: (count: number, supervisorId: string) => void,
 ): Promise<RunReport> {
   const env = ctx.env ?? process.env;
-  const supervisor = new SubagentSupervisor({
-    store: openSubagentSessionStore(ctx.runDir),
-    supervisorId: SUPERVISOR_ID,
+  // One supervisor per session file in the process, shared by concurrent modules and swept once when
+  // it is made; Omega refuses a second supervisor with the same id while one is active.
+  const lease = await acquireSupervisor(subagentSessionFile(ctx.runDir), {
+    openStore: () => openSubagentSessionStore(ctx.runDir),
+    onSwept: (count, supervisorId) => onSwept(count, supervisorId),
   });
+  const { supervisor } = lease;
   let sessionId: string | undefined;
   let schemaMismatch = false;
   const parser = new TirionStreamParser((id, version) => {
@@ -413,7 +412,6 @@ async function runOnce(
     }
   });
   try {
-    await supervisor.sweepStaleSessions("the crew process that ran it is gone");
     const started = await supervisor.start({
       task: invocation.prompt,
       profile: tirionProfile(invocation, env),
@@ -437,7 +435,7 @@ async function runOnce(
       subagentSessionId: started.id,
     };
   } finally {
-    supervisor.dispose();
+    lease.release();
   }
 }
 
@@ -870,11 +868,17 @@ export async function runTirion(
       // From here Tirion may spend money: an error after this point is charged as an estimate.
       launched = true;
       emit("started", { resume: resumeId ?? null, retry: retries });
-      const report = await runOnce(ctx, task, invocation, (id) => {
-        sessionId = id;
-        journal(ctx.runDir, task.key, "session", { sessionId: id });
-        emit("session", { sessionId: id });
-      });
+      const report = await runOnce(
+        ctx,
+        task,
+        invocation,
+        (id) => {
+          sessionId = id;
+          journal(ctx.runDir, task.key, "session", { sessionId: id });
+          emit("session", { sessionId: id });
+        },
+        (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
+      );
       const usage = report.summary.cost;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;

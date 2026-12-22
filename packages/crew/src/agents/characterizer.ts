@@ -534,7 +534,7 @@ async function candidateFiles(runDir: string, module: CharacterizeModule): Promi
  * no memory record is a capture killed before its last step: it is completed, not recaptured.
  */
 async function loadStored(
-  ctx: CharacterizerContext,
+  ctx: Pick<CharacterizerContext, "memory" | "runDir">,
   module: CharacterizeModule,
   key: ManifestKey,
   emit: Emit,
@@ -573,11 +573,51 @@ async function loadStored(
     if (path !== own) {
       // Keep this night's evidence complete: the verified file is copied into this epoch.
       await copyFileAtomic(path, own);
-      emit("manifest_copied", { from: path, to: own });
+      emit("manifest_copied", { from: path, to: own, fromEpoch: basename(dirname(dirname(path))) });
     }
     return file;
   }
   throw new ManifestTamperedError(`manifest file is missing; memory holds hash ${recorded}`);
+}
+
+/** The reason {@link restoreManifest} gives when the memory holds no record for the module. */
+export const NO_MANIFEST_RECORD = "the manifest memory holds no record for the module";
+
+/** What {@link restoreManifest} found. */
+export type ManifestRestore =
+  | { state: "present" }
+  | { state: "copied"; fromEpoch: string }
+  | { state: "missing"; reason: string };
+
+/**
+ * Makes sure this night's folder holds the module's manifest before the Gatekeeper reads it, as the
+ * Characterizer finds it: the hash the memory records for the module and base commit, checked on
+ * the file, which is copied from an earlier night's folder (temporary name, then rename). `missing`
+ * when no such file is found, its hash differs or the memory has no record.
+ */
+export async function restoreManifest(
+  ctx: Pick<CharacterizerContext, "memory" | "runDir">,
+  module: CharacterizeModule,
+  key: ManifestKey,
+  emit: Emit,
+): Promise<ManifestRestore> {
+  if (await fileExists(manifestFile(ctx.runDir, module))) return { state: "present" };
+  let fromEpoch: string | undefined;
+  const watch: Emit = (kind, data) => {
+    const epoch = data?.fromEpoch;
+    if (kind === "manifest_copied" && typeof epoch === "string") fromEpoch = epoch;
+    emit(kind, data);
+  };
+  try {
+    const stored = await loadStored(ctx, module, key, watch);
+    if (stored === undefined) {
+      return { state: "missing", reason: NO_MANIFEST_RECORD };
+    }
+  } catch (error) {
+    if (!(error instanceof ManifestTamperedError)) throw error;
+    return { state: "missing", reason: error.message };
+  }
+  return fromEpoch === undefined ? { state: "present" } : { state: "copied", fromEpoch };
 }
 
 /**

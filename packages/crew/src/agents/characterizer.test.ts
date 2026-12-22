@@ -35,6 +35,7 @@ import {
   firstErrorLine,
   isBuildOutput,
   MAX_PERMISSION_RESUMES,
+  NO_MANIFEST_RECORD,
   PERMISSION_REFUSED,
   PERMISSION_RESUME_NOTE,
   type PullRequestGateway,
@@ -42,6 +43,7 @@ import {
   patchRefusal,
   productionClasses,
   reactorRoots,
+  restoreManifest,
   stateFile,
   storeManifest,
   successorKey,
@@ -451,6 +453,36 @@ describe("manifest capture and lock", () => {
     expect(again.path).toBe(join(s.root, "runs", "2026-09-23", "manifests", basename(first.path)));
     const stored = JSON.parse(await readFile(again.path, "utf8")) as { manifest: Manifest };
     expect(manifestHash(stored.manifest)).toBe(first.hash);
+  });
+
+  it("restores the manifest of an earlier epoch for the Gatekeeper, checked by its hash", async () => {
+    const s = await setup();
+    const empty = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-21") };
+    expect(await restoreManifest(empty, MODULE, KEY, () => undefined)).toEqual({
+      state: "missing",
+      reason: NO_MANIFEST_RECORD,
+    });
+    const first = await storeManifest(s.ctx, MODULE, KEY, fakeManifest("a"));
+    const next = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-23") };
+    const seen: string[] = [];
+    const restored = await restoreManifest(next, MODULE, KEY, (kind) => seen.push(kind));
+    expect(restored).toEqual({ state: "copied", fromEpoch: "2026-09-22" });
+    expect(seen).toContain("manifest_copied");
+    const copy = join(next.runDir, "manifests", basename(first.path));
+    expect(await readFile(copy, "utf8")).toBe(await readFile(first.path, "utf8"));
+    expect(await restoreManifest(next, MODULE, KEY, () => undefined)).toEqual({
+      state: "present",
+    });
+
+    // The earlier file edited with a consistent hash: not the recorded behaviour.
+    const doc = JSON.parse(await readFile(first.path, "utf8"));
+    doc.manifest.totals.passed = 99;
+    doc.hash = manifestHash(doc.manifest);
+    await writeFile(first.path, JSON.stringify(doc));
+    const tampered = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-20") };
+    const missing = await restoreManifest(tampered, MODULE, KEY, () => undefined);
+    expect(missing.state).toBe("missing");
+    expect(missing).toMatchObject({ reason: expect.stringContaining("differs") });
   });
 
   describe("a baseline not run because of the machine", () => {

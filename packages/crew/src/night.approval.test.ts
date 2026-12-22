@@ -107,6 +107,54 @@ describe("an approval decided during the night", () => {
       c.stop();
     }
   }, 60_000);
+
+  it("ends the wait when a person merged the pull request on GitHub, one read per look", async () => {
+    const home = scratchDir("night approval merged by person");
+    const events: CrewEvent[] = [];
+    const c = clock(home, events, 10_000);
+    try {
+      const { options, deps } = approvalNight({
+        home,
+        repos: ["o/merged"],
+        events,
+        now: c.now,
+        waitApprovals: true,
+      });
+      const review = async () => ({ prNumber: 7, headSha: "sha" });
+      const approvals = { ...deps.approvals, review };
+      let looks = 0;
+      const inner = deps.pipeline;
+      const result = finished(
+        await runNight(options, {
+          ...deps,
+          approvals,
+          approvalPullRequest: async () => {
+            looks += 1;
+            return "merged";
+          },
+          pipeline: (durable) => {
+            const p = inner(durable);
+            const port = p.approvals;
+            return {
+              ...p,
+              ...(port === undefined ? {} : { approvals: { ...port, review } }),
+              pullRequest: async () => ({ state: "merged", headSha: "sha", mergeCommit: "m9" }),
+            };
+          },
+        }),
+      );
+      expect(result.counts).toMatchObject({ merged: 1, parked: 0 });
+      expect(result.outcomes[0]).toMatchObject({ mergedBy: "person", mergeCommit: "m9" });
+      expect(merges(home)).toEqual([]);
+      expect(looks).toBe(1);
+      expect(kinds(events, "controller.approval_seen")[0]?.data).toMatchObject({
+        decision: "pull_request_merged",
+      });
+      expect(kinds(events, "merged_by_person")).toHaveLength(1);
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
 });
 
 describe("a module that depends on one awaiting approval", () => {
