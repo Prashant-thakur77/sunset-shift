@@ -5,7 +5,7 @@
  * pull request by its branch and a marker in its body, a comment by its marker, a commit by its
  * message marker.
  */
-import { type CrewContext, effect } from "@sunset-shift/core";
+import { appendEvent, type CrewContext, effect, type JsonObject, redact } from "@sunset-shift/core";
 
 export type GithubFetch = (
   url: string,
@@ -134,6 +134,51 @@ export function githubToken(
 
 /** The HTML comment that marks a body as written by the crew. */
 export const markerComment = (marker: string): string => `<!-- ${marker} -->`;
+
+/** Every pull request marker starts with this; a body holding one was written by the crew. */
+export const PR_MARKER_PREFIX = "sunset-shift:pr:";
+
+/** The pull request marker comments of a body, in order and once each. Scanned without a regex. */
+export function pullRequestMarkers(body: string): string[] {
+  const open = `<!-- ${PR_MARKER_PREFIX}`;
+  const found: string[] = [];
+  let from = 0;
+  for (;;) {
+    const start = body.indexOf(open, from);
+    if (start < 0) break;
+    const end = body.indexOf(" -->", start + open.length);
+    if (end < 0) break;
+    const comment = body.slice(start, end + " -->".length);
+    if (!comment.includes("\n") && !found.includes(comment)) found.push(comment);
+    from = end + " -->".length;
+  }
+  return found;
+}
+
+/** The longest GitHub detail added to an error message. */
+const MAX_DETAIL_LENGTH = 200;
+
+/**
+ * GitHub's own `message` and first `errors[].message` of an error answer, on one line, redacted and
+ * at most 200 characters; empty for an answer without them. The token is redacted by its value too.
+ */
+export function githubErrorDetail(raw: unknown, token: string): string {
+  const answer = obj(raw);
+  const first = obj(list(answer.errors)[0]);
+  const parts = [str(answer.message), str(first.message)]
+    .map(
+      (part) =>
+        part
+          ?.split(/\s+/)
+          .filter((word) => word !== "")
+          .join(" ") ?? "",
+    )
+    .filter((part) => part !== "");
+  if (parts.length === 0) return "";
+  const env = { ...process.env, GITHUB_TOKEN: token };
+  const text = redact(parts.join(": "), env);
+  return text.length > MAX_DETAIL_LENGTH ? `${text.slice(0, MAX_DETAIL_LENGTH - 3)}...` : text;
+}
 
 export function parsePullRequest(raw: unknown): PullRequest {
   const pr = obj(raw);
@@ -267,9 +312,16 @@ export class GithubClient {
     });
     const pathOnly = path.split("?")[0] ?? path;
     if (!response.ok) {
+      let detail = "";
+      try {
+        detail = githubErrorDetail(await response.json(), this.options.token);
+      } catch {
+        // An answer that is no JSON adds nothing to the message.
+        detail = "";
+      }
       throw new GithubError(
         response.status,
-        `GitHub ${method} ${pathOnly} answered HTTP ${response.status}`,
+        `GitHub ${method} ${pathOnly} answered HTTP ${response.status}${detail === "" ? "" : `: ${detail}`}`,
       );
     }
     return response.status === 204 ? {} : response.json();
@@ -565,7 +617,34 @@ export class GithubClient {
     return result;
   }
 
-  /** Opens the pull request once; found again by its branch and the marker in its body. */
+  /** The open pull requests from `branch` into `base`. Read only. */
+  async openPullRequests(branch: string, base: string): Promise<PullRequest[]> {
+    const head = encodeURIComponent(`${this.owner}:${branch}`);
+    const all = await this.pages(
+      `/repos/${this.repo}/pulls?state=open&head=${head}&base=${encodeURIComponent(base)}`,
+    );
+    return all
+      .map((raw) => parsePullRequest(raw))
+      .filter((pr) => pr.state === "open" && pr.headRef === branch && pr.baseRef === base);
+  }
+
+  private emit(ctx: CrewContext, kind: string, data: JsonObject): void {
+    appendEvent(ctx.runDir, {
+      ts: new Date().toISOString(),
+      epoch: ctx.epoch,
+      agent: ctx.agent,
+      kind,
+      repo: this.repo,
+      data,
+    });
+  }
+
+  /**
+   * Opens the pull request once; found again by its branch and the marker in its body. An open pull
+   * request of the crew from the same branch into the same base (an older patch) is updated with
+   * this patch's title and body, its pull request markers kept and this one's added. One a person
+   * opened is left alone and refused.
+   */
   async openPullRequest(
     ctx: CrewContext,
     spec: {
@@ -586,6 +665,32 @@ export class GithubClient {
         return found === undefined ? undefined : { number: found.number, headSha: found.headSha };
       },
       act: async () => {
+        const existing = (await this.openPullRequests(spec.branch, spec.base))[0];
+        if (existing !== undefined) {
+          const kept = pullRequestMarkers(existing.body);
+          if (kept.length === 0) {
+            this.emit(ctx, "pull_request_taken", {
+              prNumber: existing.number,
+              branch: spec.branch,
+            });
+            throw new Error(
+              `pull request #${existing.number} is open from ${spec.branch}: a person's pull request already uses this branch`,
+            );
+          }
+          const marker = markerComment(spec.marker);
+          const markers = [...kept.filter((m) => m !== marker), marker];
+          const updated = parsePullRequest(
+            await this.request("PATCH", `/repos/${this.repo}/pulls/${existing.number}`, {
+              title: spec.title,
+              body: `${spec.body}\n\n${markers.join("\n")}`,
+            }),
+          );
+          this.emit(ctx, "pull_request_updated", {
+            prNumber: updated.number,
+            branch: spec.branch,
+          });
+          return { number: updated.number, headSha: updated.headSha };
+        }
         const pr = parsePullRequest(
           await this.request("POST", `/repos/${this.repo}/pulls`, {
             title: spec.title,
