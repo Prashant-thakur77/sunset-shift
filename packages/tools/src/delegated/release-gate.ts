@@ -5,6 +5,12 @@
  * No input carries a status: a check is a command, and unknown keys are refused at run time. A
  * failed check becomes a blocking finding, so the review asks for changes, the merge is blocked and
  * the gate can not reach `consolidated`.
+ *
+ * A Tirion session that ended `failed` makes Omega's review add the required change `worker session
+ * <id> ended failed` when no `--status` is given. With `acceptFailedSession` (the Gatekeeper only),
+ * a session recorded exactly `failed` whose patch passed every check is approved by the crew: the
+ * review gets `--status approved` and an `info` finding that says why. The session record keeps
+ * `failed`. Any other status, and any failed check, leaves the call as it is without the option.
  */
 import { createHash } from "node:crypto";
 import {
@@ -36,6 +42,11 @@ export interface ReleaseGateInput {
   checks: readonly GateCheck[];
   /** What the loop taught: a learning ref for the rest cycle, such as `lesson:needs-a-test`. */
   lesson: string;
+  /**
+   * Approve the patch of a session recorded as `failed` when every check passed. Default false. The
+   * Gatekeeper's release gate sets it; the admission trial does not.
+   */
+  acceptFailedSession?: boolean;
 }
 
 export interface GateContext extends DelegatedContext {
@@ -94,7 +105,14 @@ export class ReleaseGateError extends Error {
   }
 }
 
-const INPUT_KEYS = ["worktree", "baseRef", "sessionId", "checks", "lesson"] as const;
+const INPUT_KEYS = [
+  "worktree",
+  "baseRef",
+  "sessionId",
+  "checks",
+  "lesson",
+  "acceptFailedSession",
+] as const;
 const CHECK_KEYS = ["id", "command", "cwd", "timeoutMs"] as const;
 
 function unknownKeys(value: object, allowed: readonly string[]): string[] {
@@ -115,6 +133,9 @@ export function validateGateInput(input: ReleaseGateInput): void {
   }
   if (!Array.isArray(input.checks) || input.checks.length === 0) {
     throw new ReleaseGateError("at least one check is required: no check means no consolidation");
+  }
+  if (input.acceptFailedSession !== undefined && typeof input.acceptFailedSession !== "boolean") {
+    throw new ReleaseGateError("acceptFailedSession must be a boolean");
   }
   const ids = new Set<string>();
   for (const check of input.checks) {
@@ -285,12 +306,27 @@ async function gate(
     "--json",
   ]);
   const sessionId = recordId(session.json, "from-subagent");
-  emit("session_recorded", {
-    sessionRecordId: sessionId,
-    status: artifactStatus(session.json, "status"),
-  });
+  const sessionStatus = artifactStatus(session.json, "status");
+  emit("session_recorded", { sessionRecordId: sessionId, status: sessionStatus });
 
   const failed = checks.filter((c) => c.status === "failed");
+  // Only `failed` exactly: `timed_out`, `cancelled` and an unknown status stay refused.
+  const acceptSession =
+    input.acceptFailedSession === true && sessionStatus === "failed" && failed.length === 0;
+  const approval = acceptSession
+    ? [
+        "--status",
+        "approved",
+        "--finding",
+        `info: the worker session ended as failed; approved by the crew because all ${String(checks.length)} checks passed`,
+      ]
+    : [];
+  if (acceptSession) {
+    emit("failed_session_accepted", {
+      sessionRecordId: sessionId,
+      checks: checks.map((c) => c.id),
+    });
+  }
   const commandArgs = (flag: "review" | "merge") =>
     checks.flatMap((c) => [`--${flag}-command`, c.command, `--${flag}-command-status`, c.status]);
   const findings = failed.flatMap((c) => [
@@ -306,6 +342,7 @@ async function gate(
     "agent:gatekeeper",
     ...commandArgs("review"),
     ...findings,
+    ...approval,
     ...store,
     "--check",
     "--json",

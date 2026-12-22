@@ -595,6 +595,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion's run ${why} but left a new patch; the Challenger judges it`,
     );
   },
+  failed_session_accepted: (event) => {
+    const checks = event.data?.checks;
+    const count = Array.isArray(checks) ? checks.length : 0;
+    return say(
+      "gatekeeper",
+      event,
+      `Tirion's session ended as failed, but the patch passed all ${plural(count, "check")}, so the crew approves it`,
+    );
+  },
   tirion_admission_failed: (event) =>
     say(
       "migrator",

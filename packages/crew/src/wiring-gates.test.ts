@@ -85,6 +85,7 @@ describe("workerReleaseGate", () => {
       baseRef: "abc123",
       sessionId: "session-7",
       lesson: "lesson:core-migration",
+      acceptFailedSession: true,
     });
     expect(seen[0]?.checks.map((c) => c.id)).toEqual(["maven-test"]);
     expect(r.events.map((e) => e.kind)).toEqual(["release_gate_started", "release_gate_finished"]);
