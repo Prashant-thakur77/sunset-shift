@@ -83,7 +83,12 @@ import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
 import { approvalKey, approvalReview, type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
-import { CLERK_MODEL_TIMEOUT_MS, createRoleModel } from "./role-model.js";
+import {
+  CLERK_MODEL_TIMEOUT_MS,
+  createRoleModel,
+  TIRION_TRIAGE_TIMEOUT_MS,
+  usesTirionModel,
+} from "./role-model.js";
 import { loadScout, saveScout } from "./scout-cache.js";
 import {
   baseSnapshot,
@@ -932,6 +937,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         },
         triage: {
           env,
+          // Through Tirion a call needs more than the 30 s of the API: Triage waits at least that long.
+          ...(usesTirionModel(env) ? { modelTimeoutMs: TIRION_TRIAGE_TIMEOUT_MS } : {}),
           ...(roleModel === undefined
             ? {}
             : {
@@ -940,7 +947,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
                     "triage",
                     `${prompt}\n\nAllowed actions: ${actions.join(", ")}`,
                     // One second inside Triage's own limit, so the call's failure event is written first.
-                    MODEL_TIMEOUT_MS - 1_000,
+                    (usesTirionModel(env) ? TIRION_TRIAGE_TIMEOUT_MS : MODEL_TIMEOUT_MS) - 1_000,
                     signal,
                   ),
               }),

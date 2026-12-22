@@ -296,6 +296,12 @@ const CREDIT_PHRASES: readonly string[] = [
   "the account's billing or credit balance stopped the request",
 ];
 const CREDENTIAL_CODES: readonly string[] = ["authentication_error"];
+/**
+ * Phrases of a plan that reached its usage limit (a sign-in with a subscription, no key). They pass
+ * with time, so the refusal is `unavailable`. Not recorded: taken from the program's own text, never
+ * seen in a real run. Looked for only in Tirion's own words, as the codes above.
+ */
+const USAGE_LIMIT_PHRASES: readonly string[] = ["usage limit", "session limit", "hit your limit"];
 /** HTTP statuses of an overloaded or failing provider (documented, not recorded). */
 export const UNAVAILABLE_STATUSES: readonly number[] = [429, 500, 503, 529];
 
@@ -328,6 +334,8 @@ export function accountRefusalKind(
   if (CREDIT_CODES.some((c) => words.includes(c)) || CREDIT_PHRASES.some((p) => words.includes(p)))
     return "credit";
   if (CREDENTIAL_CODES.some((c) => words.includes(c))) return "credentials";
+  // A cost cap stop (`isCostCapStop`) is decided by the caller before this and is not a limit of the plan.
+  if (USAGE_LIMIT_PHRASES.some((p) => words.includes(p))) return "unavailable";
   const status = failure?.httpStatus ?? null;
   if (status !== null && UNAVAILABLE_STATUSES.includes(status)) return "unavailable";
   return null;

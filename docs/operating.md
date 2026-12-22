@@ -65,9 +65,26 @@ says how long pacing held the night.
 
 `roleModel` (string, a Claude model id; absent means no model; `claude-haiku-5-5` in `config/nightly.json`)
 lets the Clerk rephrase the report's summary line and Triage choose an action when no rule matches. It
-needs `MODEL_PROVIDER=anthropic` and `MODEL_API_KEY`; with any other provider the crew runs without a
-model and emits `role_model_unavailable`. Every call is charged to the night's ledger, is capped at 300
-output tokens and falls back (the template line, `park`) when it is refused, fails or times out.
+needs `MODEL_PROVIDER=anthropic` and `MODEL_API_KEY`, or `MODEL_PROVIDER=claude_code` and no key (next
+section); with any other provider the crew runs without a model and emits `role_model_unavailable`.
+Every call is charged to the night's ledger, has an output cap (300 tokens, or 2,000 through Tirion)
+and falls back (the template line, `park`) when it is refused, fails or times out.
+
+## Running without an API key
+
+Tirion can use the Claude plan a machine is already signed in to. To run a whole night that way:
+
+1. In Tirion's user settings, add a model profile with `provider_profile = "claude_code"` and a config
+   set that uses it for `build` and `utility`. `tirion config validate` checks the file.
+2. In `.env`, set `MODEL_PROVIDER=claude_code`, leave `MODEL_API_KEY` empty, and set
+   `TIRION_CONFIG_SET` to that config set.
+
+The Migrator, the Clerk's summary line and Triage's choice then all go through Tirion. The Clerk and
+Triage ask it in read-only mode from an empty folder. Dollar figures in the ledger and the morning
+report are Tirion's estimate of what the same work costs on the API; the caps in `config/budget.json`
+still stop the night at those figures. When the plan reaches its usage limit the crew treats it like a
+busy provider: it stops starting work, looks again every 10 minutes and goes on when the plan answers.
+That limit is shared with everything else that uses the plan, so give the night its hours.
 
 ## Starting it every evening
 

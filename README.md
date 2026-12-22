@@ -286,6 +286,9 @@ cp .env.example .env          # fill in the keys you have
 scripts/preflight.sh          # checks tools, keys and caps, and says what is missing
 ```
 
+No API key for the model? With `MODEL_PROVIDER=claude_code` the whole night runs on the Claude plan the
+machine is signed in to ([how to set it up](docs/operating.md#running-without-an-api-key)).
+
 List the repositories in `config/roster.yml`, then:
 
 ```sh

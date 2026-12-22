@@ -81,6 +81,9 @@ crew at that moment and counts repeated writes from the remote's own request log
   at its next checkpoint.
 - The first merge, and any change the crew has not yet earned the right to merge alone, waits for a
   person. Approvals live in an encrypted Omega store; the dashboard and chat can answer them.
+- With `MODEL_PROVIDER=claude_code` no `MODEL_API_KEY` is needed: every model call of the night goes
+  through Tirion and its sign-in. The dollar figures are then Tirion's estimate, not a bill, and the
+  caps work the same: each call reserves in the night's ledger and settles what Tirion reports.
 
 ## Logs
 

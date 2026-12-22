@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { type EnvSource, loadConfig, REQUIRED_ENV } from "@sunset-shift/core";
+import { type EnvSource, loadConfig, requiredEnv } from "@sunset-shift/core";
 import { REPO_ROOT } from "@sunset-shift/core/test-support";
 import {
   CSV_HEADER,
@@ -99,7 +99,7 @@ const isUnset = (env: EnvSource, name: string): boolean => (env[name] ?? "").tri
 
 /** The variable names a live run needs and the environment lacks. Never their values. */
 export function missingKeys(env: EnvSource): string[] {
-  return REQUIRED_ENV.filter((name) => isUnset(env, name));
+  return requiredEnv(env).filter((name) => isUnset(env, name));
 }
 
 const REPO_NAME = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;

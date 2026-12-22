@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  accountRefusalKind,
   MAX_LINE_CHARS,
   parseRefusal,
   parseTirionResultJson,
@@ -104,6 +105,31 @@ describe("parseRefusal and the open tool call", () => {
       '{"type":"tool_call_started","data":{"call_id":"c","arguments":{"path":"x"}}}\n',
     );
     expect(other.openToolCall).toEqual({ name: "unknown", command: '{"path":"x"}' });
+  });
+});
+
+describe("accountRefusalKind with a plan at its limit", () => {
+  const base = parseTirionStream("");
+  it.each([
+    "error: you have reached your usage limit",
+    "error: Session limit reached",
+    "error: you hit your limit for today",
+  ])("is unavailable for %s", (line) => {
+    expect(accountRefusalKind(base, `${line}\n`)).toBe("unavailable");
+  });
+
+  it("is unavailable for the same words in the failed message", () => {
+    expect(accountRefusalKind({ ...base, failedMessage: "Usage limit reached" }, "")).toBe(
+      "unavailable",
+    );
+  });
+
+  it("ignores the words outside Tirion's own lines", () => {
+    expect(accountRefusalKind(base, "the model wrote: usage limit\n")).toBeNull();
+  });
+
+  it("keeps a credit refusal a credit refusal", () => {
+    expect(accountRefusalKind(base, "error: billing_error, usage limit\n")).toBe("credit");
   });
 });
 
