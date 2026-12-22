@@ -83,3 +83,8 @@ configured keeps what was there; leaving it out would drop the agent.
 
 Tests in `build-settings.test.ts` and `challenge.test.ts`: (a), (b), the refused case with a defined
 property and an old configured `argLine`, `@{argLine} -Dgroups=fast` refused, dropping it refused.
+
+## Third part
+
+The real-JDK case expected a message that the harness leaves out. It now proves the control run with JDK 8
+and 17: the change of the JDK passes, a planted change is refused.
