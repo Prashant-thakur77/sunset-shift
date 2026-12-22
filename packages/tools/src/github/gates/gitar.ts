@@ -42,6 +42,8 @@ export interface GitarReview {
 }
 
 const REVIEW_HEAD = "<summary><b>Code Review</b> <kbd>";
+/** The opening of Gitar's comment while it works on a reply to a finding. */
+export const RESPONDING = "Responding to your feedback";
 const OPEN_MARKS = ["🚨", "⚠️", "💡"];
 const CLOSED_MARK = "✅";
 
@@ -377,6 +379,11 @@ export function readGitar(snapshot: GitarSnapshot): GitarReading {
     !(Date.parse(comment.updatedAt) > Date.parse(snapshot.notBefore))
   ) {
     return { state: "no_verdict", why: "Gitar comment predates the pull request body edit" };
+  }
+  // While Gitar answers a reply to a finding, its comment opens with this line and still shows the
+  // old verdict; the verdict that counts is the edit after it.
+  if (comment.body.includes(RESPONDING)) {
+    return { state: "no_verdict", why: "Gitar is still responding to feedback" };
   }
   const review = parseGitarComment(comment.body);
   if (review === undefined) return { state: "no_verdict", why: "unknown Gitar comment format" };

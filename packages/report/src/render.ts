@@ -735,6 +735,7 @@ export function buildReport(
       heading: "Caught",
       blocks: caught.length === 0 ? [{ type: "text", text: "Nothing was refused." }] : caught,
     },
+    ...answeredSection(facts),
     {
       heading: "What went wrong",
       blocks:
@@ -785,6 +786,25 @@ export function buildReport(
     chat,
     ...(issueUrl === undefined ? {} : { issueUrl: clean(issueUrl) }),
   };
+}
+
+/** One line per Gitar finding the crew answered: the repository, the title, closed or kept. */
+export function answeredLines(facts: NightFacts): string[] {
+  return (facts.answeredFindings?.value ?? []).map(
+    (a) =>
+      `${a.repo}: answered the Gitar finding "${a.title}", and Gitar ${a.closed ? "closed it" : "kept it"}.`,
+  );
+}
+
+function answeredSection(facts: NightFacts): Section[] {
+  const lines = answeredLines(facts);
+  if (lines.length === 0) return [];
+  return [
+    {
+      heading: "Answered findings",
+      blocks: lines.map((t): Block => ({ type: "text", text: clean(t) })),
+    },
+  ];
 }
 
 function textBlock(b: Block): string[] {

@@ -348,6 +348,33 @@ export interface NightFacts {
   fault: Fact<string | null>;
   /** Milliseconds the night was held back by budget pacing (`budget_paced` to `budget_unpaced`). */
   pacedMs: Fact<number>;
+  /** Gitar findings the crew answered (task 106), and whether Gitar closed or kept each. */
+  answeredFindings?: Fact<AnsweredFinding[]>;
+}
+
+export interface AnsweredFinding {
+  repo: string;
+  title: string;
+  closed: boolean;
+}
+
+/** One entry per answered finding, from `finding_answer_accepted` and `finding_answer_kept`. */
+export function answeredFindingsOf(events: readonly CrewEvent[]): AnsweredFinding[] {
+  const out: AnsweredFinding[] = [];
+  for (const event of events) {
+    const kind = event.kind.split(".").at(-1);
+    if (kind !== "finding_answer_accepted" && kind !== "finding_answer_kept") continue;
+    const titles = text(event.data, "findings") ?? "";
+    for (const title of titles.split("; ")) {
+      if (title === "") continue;
+      out.push({
+        repo: event.repo ?? "unknown repository",
+        title,
+        closed: kind === "finding_answer_accepted",
+      });
+    }
+  }
+  return out;
 }
 
 /** Kinds of a step that ran again: a flaky rerun, a module retry, a run followed by a new one. */
@@ -859,6 +886,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       source: `${eventsSource}#controller.fault_ended`,
     },
     pacedMs: { value: pacedMsOf(events, endEvent?.ts), source: `${eventsSource}#budget_paced` },
+    answeredFindings: {
+      value: answeredFindingsOf(events),
+      source: `${eventsSource}#finding_answer_accepted, finding_answer_kept`,
+    },
   };
 }
 

@@ -70,6 +70,7 @@ import {
   removeCheckpoint,
   writeCheckpoint,
 } from "./checkpoint.js";
+import type { FindingAnswerer } from "./finding-answer.js";
 import { Autonomy } from "./learning/autonomy.js";
 import type { LessonMemory } from "./learning/memory.js";
 import type { RecipePack } from "./recipes/pack.js";
@@ -380,6 +381,11 @@ export interface PipelineDeps {
   migrate?: (input: MigratorModule) => Promise<MigratorResult>;
   gatekeep?: (input: GatekeeperInput) => Promise<GatekeeperReport>;
   triage?: (failure: Failure) => Promise<Decision>;
+  /**
+   * Answers Gitar's finding when Tirion leaves the refused patch unchanged (task 106). Without it the
+   * unchanged patch gets one more attempt, as before.
+   */
+  answerFinding?: FindingAnswerer;
 }
 
 /** Triage rules whose refusal is never carried over: only a person can resolve it. */
@@ -408,6 +414,8 @@ export interface GateFinding {
   baseCommit: string;
   gate: string;
   finding: string;
+  /** The head commit the gate refused; set by the pipeline, never by `gateFindingOf`. */
+  headSha?: string;
 }
 
 /**
@@ -449,18 +457,30 @@ export function unchangedEvidence(
   found: GateFinding,
   attempt: number,
   answer: string | undefined,
+  /** Gitar was answered and kept its finding: its last reply, already cleaned (may be empty). */
+  gitarReply?: string,
 ): AttemptEvidence {
+  const lines = [
+    `The patch did not change, and the ${found.gate} finding still blocks the merge.`,
+    `Finding: ${found.finding}`,
+    `Tirion's last answer: ${answer === undefined || answer === "" ? "none recorded" : answer}`,
+  ];
+  if (gitarReply !== undefined) {
+    lines.push(
+      "The crew answered the finding with Tirion's answer, and Gitar kept it.",
+      `Gitar's reply: ${gitarReply === "" ? "none recorded" : gitarReply}`,
+    );
+  }
   return {
     attempt,
     kind: "refused",
     reason: "unchanged_patch",
-    evidence: [
-      `The patch did not change, and the ${found.gate} finding still blocks the merge.`,
-      `Finding: ${found.finding}`,
-      `Tirion's last answer: ${answer === undefined || answer === "" ? "none recorded" : answer}`,
-    ].join("\n"),
+    evidence: lines.join("\n"),
   };
 }
+
+const withHead = (found: GateFinding | undefined, headSha: string): GateFinding | undefined =>
+  found === undefined || headSha === "" ? found : { ...found, headSha };
 
 function firstLine(text: string): string {
   return text.split("\n", 1)[0] ?? "";
@@ -924,6 +944,59 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   };
 
   const stepKey = { pack: input.pack.name, step: "merge", moduleType: input.moduleType };
+  // The Challenger's verdict of the patch at the gates: an answered finding gates it again.
+  let currentVerdict: Verdict | undefined;
+  // Heads whose Gitar findings were answered in this run: never a second answer on the same commit.
+  const answeredHeads = new Set<string>();
+  // Findings Gitar closed after an answer: an approval request names them.
+  const closedFindings: string[] = [];
+
+  /**
+   * Answers the Gitar finding of an unchanged patch (task 106): only when Gitar alone refused, Tirion
+   * said something and the pull request and head are known. `undefined` when nothing was answered.
+   */
+  const answerGitar = async (
+    found: GateFinding,
+    answer: string | undefined,
+    prNumber: number | undefined,
+  ): Promise<{ state: "accepted" } | { state: "kept"; reply: string } | undefined> => {
+    const answerer = deps.answerFinding;
+    const headSha = found.headSha;
+    if (
+      answerer === undefined ||
+      found.gate !== "Gitar" ||
+      answer === undefined ||
+      answer.trim() === "" ||
+      prNumber === undefined ||
+      headSha === undefined ||
+      answeredHeads.has(headSha)
+    ) {
+      return undefined;
+    }
+    answeredHeads.add(headSha);
+    try {
+      const result = await answerer({
+        repo: input.repo,
+        module: input.module,
+        prNumber,
+        headSha,
+        answer,
+        emit,
+      });
+      if (result.state === "none") return undefined;
+      if (result.state === "accepted") {
+        closedFindings.push(...result.findings);
+        return { state: "accepted" };
+      }
+      return { state: "kept", reply: result.reply };
+    } catch (error) {
+      emit("finding_answer_failed", {
+        head: headSha,
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+      return undefined;
+    }
+  };
   const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
 
   /**
@@ -978,10 +1051,32 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ),
         };
       }
+      // The first unchanged patch of a Gitar finding: Gitar is answered once, before Tirion again.
+      const answered =
+        unchangedTimes === 1
+          ? await answerGitar(found, sent.unchanged.answer, extra.pullRequest)
+          : undefined;
+      if (answered?.state === "accepted") {
+        const verdict =
+          sent.unchanged.verdict?.ok === true ? sent.unchanged.verdict : currentVerdict;
+        if (verdict !== undefined) {
+          // The same patch and head go through every gate again; nothing is remembered as passed.
+          return { verdict };
+        }
+        emit("finding_answer_failed", { reason: "no accepted verdict of the patch to gate again" });
+      }
       if (attempts >= maxAttempts) {
         return { end: refused(`attempt_limit: ${attempts} of ${maxAttempts} attempts made`) };
       }
-      sentEvidence = [unchangedEvidence(found, attempts, sent.unchanged.answer), ...evidence];
+      sentEvidence = [
+        unchangedEvidence(
+          found,
+          attempts,
+          sent.unchanged.answer,
+          answered?.state === "kept" ? answered.reply : undefined,
+        ),
+        ...evidence,
+      ];
     }
   };
 
@@ -1079,9 +1174,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
               pullRequest: report.prNumber,
             });
           }
-          // An approval that is waiting is not affected: a held gate always pushes and checks.
-          const held = hold.hold === true || hold.approvedHeads !== undefined;
-          const found = held ? undefined : gateFindingOf(report, hash, input.baseCommit);
+          // A merge after a person's approval keeps pushing and checking: an approval covers only the
+          // head the person saw, and the gates of that head are read again. A held first merge (no
+          // approval yet) gets the unchanged-patch path: nothing is approved, nothing is pushed.
+          const found =
+            hold.approvedHeads !== undefined
+              ? undefined
+              : withHead(gateFindingOf(report, hash, input.baseCommit), report.headSha);
           const evidence: AttemptEvidence[] = refusals.map((r) => ({
             attempt: attempts,
             kind: "refused",
@@ -1131,6 +1230,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   /** The merge step: autonomy first, unless a person already approved this patch. */
   const mergeStep = async (verdict: Verdict, approved: boolean): Promise<ModuleOutcome> => {
+    currentVerdict = verdict;
     if (approved) return mergeApproved(verdict);
     if (approveEverything) {
       return askAfterReview("merge needs a person (.sunset.yml: approve everything)", verdict);
@@ -1153,7 +1253,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     const passed = (name: string): boolean =>
       checks.find((c) => c.name === name)?.status === "passed";
     const url = `https://github.com/${input.repo}/pull/${prNumber}`;
-    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}`;
+    const answeredNote =
+      closedFindings.length === 0
+        ? ""
+        : `; the crew answered Gitar's finding "${redact(closedFindings.join("; ")).slice(0, REASON_LIMIT)}" and Gitar closed it`;
+    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${answeredNote}`;
     return parkForApproval(reason, verdict, { prNumber, headSha });
   };
 

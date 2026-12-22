@@ -36,6 +36,8 @@ export interface CheckpointFinding {
   baseCommit: string;
   gate: string;
   finding: string;
+  /** The head commit the gate refused; absent in a file written before task 106. */
+  headSha?: string;
 }
 
 export interface ModuleCheckpoint {

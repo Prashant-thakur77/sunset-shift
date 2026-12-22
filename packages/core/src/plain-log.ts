@@ -173,6 +173,10 @@ const parked: PlainFormatter = (event) =>
   say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
 
 /** The formatter table. Keys are full kinds or the base of a dotted kind. */
+/** ` "text"`, or nothing when there is no text. */
+const quoted = (text: string | undefined): string =>
+  text === undefined || text === "" ? "" : ` "${text}"`;
+
 export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   "controller.planned": (event) => {
     const data = event.data;
@@ -497,6 +501,32 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  finding_answered: (event) => {
+    const head = str(event.data, "head");
+    return say(
+      "controller",
+      event,
+      `answered Gitar's finding${quoted(str(event.data, "finding"))}${head === undefined ? "" : ` on ${head.slice(0, 12)}`} with Tirion's answer; Gitar decides`,
+    );
+  },
+  finding_answer_accepted: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar closed the answered finding${quoted(str(event.data, "findings"))}; the same patch goes through every gate again`,
+    ),
+  finding_answer_kept: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar kept the answered finding${quoted(str(event.data, "findings"))}; Tirion gets its reply`,
+    ),
+  finding_answer_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not answer Gitar's finding: ${str(event.data, "reason") ?? "no detail"}`,
+    ),
   resumed_from_checkpoint: (event) => {
     const attempt = num(event.data, "attempt");
     if (str(event.data, "stage") === "gates") {

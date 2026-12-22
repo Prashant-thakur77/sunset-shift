@@ -77,6 +77,7 @@ import {
   postChatReport,
 } from "./chat-wiring.js";
 import { resetWorktreeForStart } from "./checkpoint.js";
+import { findingAnswerer } from "./finding-answer.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
@@ -1021,6 +1022,20 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         });
       },
       gatekeep: (input) => impl.gatekeep(gatekeeperDeps(durable, input.repo, input.module), input),
+      // Task 106: a Gitar finding Tirion answered is replied to once, through `effect()`.
+      answerFinding: (input) =>
+        findingAnswerer({
+          ctx: {
+            epoch,
+            agent: "gatekeeper",
+            runDir,
+            ledger: durable.ledger,
+            claims: durable.claims,
+          },
+          github: github(input.repo),
+          gates,
+          env,
+        })(input),
     }),
   };
   return { deps, budget, runDir };
