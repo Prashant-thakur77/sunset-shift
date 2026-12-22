@@ -1097,13 +1097,17 @@ Most of what stopped modules was the crew's own fault. Each fault was fixed befo
 | --- | --- | --- |
 | "HTTP 422" for a module that had passed every check | A second pull request from a branch that already had one | #98 |
 | Attempts used up on a build that Tirion's sandbox refused | The session ended on the refused command and the crew gave it nothing back | #100 |
-| "Behaviour changed" for a module whose behaviour was the same | The check's own sandbox kept the class loader from a jar that a manifest named | the pull request after #100 |
-| A 20-minute wait for a scan that had failed in its third minute | The gate asked SonarQube only and never looked at the job | the packaging pull request |
-| All tests pass, and the module can no longer be packaged | No check built the archive | the packaging pull request |
-| With two modules at once, the second could not start Tirion | Each run opened an Omega supervisor under one id | the merge pull request |
-| An approved merge could not run | `gh` was looked for in system folders only, and here it is in the user's own | the merge pull request |
+| "Behaviour changed" for a module whose behaviour was the same | The check's own sandbox kept the class loader from a jar that a manifest named | #102 |
+| A 20-minute wait for a scan that had failed in its third minute | The gate asked SonarQube only and never looked at the job | #101 |
+| All tests pass, and the module can no longer be packaged | No check built the archive | #101 |
+| With two modules at once, the second could not start Tirion | Each run opened an Omega supervisor under one id | #103 |
+| An approved merge could not run | `gh` was looked for in system folders only, and here it is in the user's own | #103 |
+| A module went on without the tests a person had just merged for it, and its pull request showed eight files instead of one | It kept the commit it was first prepared on | #103 |
+| The Migrator got "passed on the old JDK and now fails" 48 times, and never the reason | The cause of a failing test was read and then dropped | #102 |
+| Gitar explained what was wrong and how to fix it, and the Migrator could not act on it | Only the title of the finding was passed on | #104 |
+| A module waited for a review that was already there | Gitar's verdict was "Blocked", which the crew did not know | #104 |
 
-One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. A person set JDK 17 in the workflows of seven fleet repositories on their `sunset-base` branch, as part of setting a repository up.
+One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. A person set JDK 17 in the workflows of eight fleet repositories on their `sunset-base` branch, as part of setting a repository up.
 
 ## Who approves
 
