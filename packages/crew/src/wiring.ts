@@ -827,6 +827,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           javaHome: jdkHome(8, env),
           targetClassVersion: classMajor,
           localRepo: sunsetPath(["m2"], env),
+          // The test-keeper state and worktrees under the same SUNSET_HOME as the rest of the night.
+          env,
           testKeeper: {
             clone: repo.path,
             git,

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { configuredPort, DEFAULT_PORT, launch, main, runIfEntry } from "./cli.js";
+import { configuredPort, configuredWindow, DEFAULT_PORT, launch, main, runIfEntry } from "./cli.js";
 import type { Dashboard } from "./server.js";
 import { makeScratch } from "./test-support/fixtures.js";
 
@@ -108,6 +108,21 @@ describe("launch", () => {
       cwd.mockRestore();
     }
     expect(error.mock.calls.flat().join("\n")).toContain("budget cap not shown");
+  });
+});
+
+describe("configuredWindow", () => {
+  it("reads the night's window from the repository's config", () => {
+    expect(configuredWindow()).toEqual({ start: "22:00", end: "05:00", timeZone: "UTC" });
+  });
+
+  it("says why a malformed file is not used", () => {
+    const s = makeScratch();
+    mkdirSync(join(s.root, "config"), { recursive: true });
+    writeFileSync(join(s.root, "config", "nightly.json"), "{ not json");
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(configuredWindow(s.root)).toBeUndefined();
+    expect(String(err.mock.calls[0]?.[0])).toContain("window not read");
   });
 });
 

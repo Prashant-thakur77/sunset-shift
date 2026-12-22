@@ -39,6 +39,7 @@ import {
   type CrewContext,
   type CrewEvent,
   compareCodeUnits,
+  type EnvSource,
   effect,
   effectKey,
   type JsonObject,
@@ -174,6 +175,11 @@ export interface CharacterizerContext {
   /** Capture again even when a manifest exists; the result must hash the same. */
   recapture?: boolean;
   now?: () => Date;
+  /**
+   * Where `SUNSET_HOME` is read for the test-keeper state, its worktrees and the default Maven
+   * repository; default the process environment. Tests pass their own scratch home.
+   */
+  env?: EnvSource;
 }
 
 export type DeepReadonly<T> = T extends readonly (infer U)[]
@@ -625,14 +631,21 @@ interface KeeperState {
  * Keyed by repo, module and base commit, under `SUNSET_HOME` and not under `runs/<epoch>`: a new
  * night finds the open pull request of an earlier one and waits for it.
  */
-export const stateFile = (repo: CharacterizeRepo, module: CharacterizeModule): string =>
-  sunsetPath([
-    "state",
-    "test-keeper",
-    moduleSlug(repo.name),
-    moduleSlug(module.id),
-    `${moduleSlug(repo.baseCommit)}.json`,
-  ]);
+export const stateFile = (
+  repo: CharacterizeRepo,
+  module: CharacterizeModule,
+  env?: EnvSource,
+): string =>
+  sunsetPath(
+    [
+      "state",
+      "test-keeper",
+      moduleSlug(repo.name),
+      moduleSlug(module.id),
+      `${moduleSlug(repo.baseCommit)}.json`,
+    ],
+    env,
+  );
 
 async function readState(path: string): Promise<KeeperState | undefined> {
   try {
@@ -871,7 +884,7 @@ class Run {
 
   async run(): Promise<CharacterizeResult> {
     const { ctx, emit, module, repo } = this;
-    const statePath = stateFile(repo, module);
+    const statePath = stateFile(repo, module, this.ctx.env);
     let state = await readState(statePath);
     if (state === undefined) {
       const stored = await loadStored(ctx, module, this.key(repo.baseCommit), emit);
@@ -1014,6 +1027,7 @@ class Run {
   private worktreeOptions(tk: TestKeeperDeps) {
     return {
       run: tk.git,
+      ...(this.ctx.env === undefined ? {} : { env: this.ctx.env }),
       emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) =>
         this.ctx.emit({
           ...event,
@@ -1222,7 +1236,7 @@ class Run {
     const agent = agentBody(await readFile(tk.agentFile ?? DEFAULT_AGENT_FILE, "utf8"));
     // The old JDK: Tirion builds with it, and so does the crew after a refused build command.
     const build = {
-      localRepo: ctx.localRepo ?? sunsetPath(["m2"]),
+      localRepo: ctx.localRepo ?? sunsetPath(["m2"], ctx.env),
       javaHome: ctx.javaHome,
       worktree: wt.path,
     };

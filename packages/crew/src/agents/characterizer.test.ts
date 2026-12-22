@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type CaptureOptions,
@@ -47,6 +47,7 @@ import {
   patchRefusal,
   productionClasses,
   reactorRoots,
+  stateFile,
   storeManifest,
   successorKey,
   testTreeOf,
@@ -100,6 +101,8 @@ async function setup(
       state.captures++;
       return fakeManifest("a");
     },
+    // State and worktrees stay below the scratch directory, never in the real SUNSET_HOME.
+    env: { SUNSET_HOME: join(root, "home") },
     ...overrides,
   };
   return {
@@ -920,6 +923,10 @@ async function keeper(): Promise<Keeper> {
   );
   s.build.coverage = () => coverage.value;
   s.ctx.runDir = join(root, "runs", "2026-09-22");
+  s.ctx.env = { SUNSET_HOME: join(root, "home") };
+  // The test-keeper state of this test is below its own scratch directory.
+  const state = stateFile({ name, path: origin.dir, baseCommit: origin.base }, MODULE, s.ctx.env);
+  expect(state.startsWith(`${root}${sep}`)).toBe(true);
   return { s, origin, name, gateway, tasks, git: real, work, coverage };
 }
 

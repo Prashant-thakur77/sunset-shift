@@ -22,11 +22,19 @@ import {
   appendJsonLine,
   approvalStorePath,
   type CrewEvent,
+  plainLines,
   resolveApproval,
   runDir,
   sunsetPath,
 } from "@sunset-shift/core";
-import { buildNightView, EPOCH_PATTERN, listEpochs } from "./night.js";
+import {
+  buildNightView,
+  EPOCH_PATTERN,
+  listEpochs,
+  redactDeep,
+  redactText,
+  type ShiftWindow,
+} from "./night.js";
 
 /** Request bodies larger than this are refused. */
 export const MAX_BODY_BYTES = 16 * 1024;
@@ -47,6 +55,8 @@ export interface DashboardOptions {
   budgetDir?: string;
   eolFile?: string;
   capUsd?: number;
+  /** The night's window from `config/nightly.json`, for the shift's hours. */
+  window?: ShiftWindow;
   approvalStore?: string;
   publicDir?: string;
   /** Milliseconds between comment lines on an event stream; 15 000 unless a test says otherwise. */
@@ -134,6 +144,29 @@ function parseObject(line: string): Record<string, unknown> | undefined {
 }
 
 /**
+ * One log entry as the page gets it: the event with local paths hidden, and `plain`, its line of
+ * `night-shift.log` (lines joined by a newline), or null for a quiet kind.
+ */
+export function presentEvent(event: Record<string, unknown>): {
+  event: Record<string, unknown>;
+  plain: string | null;
+} {
+  let lines: string[] = [];
+  if (typeof event.kind === "string" && typeof event.ts === "string") {
+    try {
+      lines = plainLines(event as unknown as CrewEvent, "UTC");
+    } catch {
+      // A malformed event has no plain line; it still shows among every event.
+      lines = [];
+    }
+  }
+  return {
+    event: redactDeep(event),
+    plain: lines.length === 0 ? null : redactText(lines.join("\n")),
+  };
+}
+
+/**
  * Tails `file` for one client. Each look opens the file, reads what is new and closes it, so a
  * client never holds more than one file handle. The event id is the line number. Lines up to
  * `afterId` are skipped (a reconnect). Returns a function that stops the tail.
@@ -163,8 +196,9 @@ export function tailEvents(
           line += 1;
           const text = pending.subarray(0, newline).toString("utf8");
           pending = pending.subarray(newline + 1);
-          if (line > afterId && parseObject(text) !== undefined)
-            write(`id: ${line}\ndata: ${text}\n\n`);
+          const event = line > afterId ? parseObject(text) : undefined;
+          if (event !== undefined)
+            write(`id: ${line}\ndata: ${JSON.stringify(presentEvent(event))}\n\n`);
           newline = pending.indexOf(0x0a);
         }
       }
@@ -233,6 +267,7 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
     eolFile: options.eolFile ?? DEFAULT_EOL,
     approvalStore: options.approvalStore ?? approvalStorePath(),
     ...(options.capUsd === undefined ? {} : { capUsd: options.capUsd }),
+    ...(options.window === undefined ? {} : { window: options.window }),
   };
   const keepAliveMs = options.keepAliveMs ?? 15_000;
   const pollMs = options.pollMs ?? 500;
@@ -323,7 +358,7 @@ export async function startDashboard(options: DashboardOptions): Promise<Dashboa
       if (nightMatch[2] === "/log") {
         const events = numberedLines(file).flatMap(({ id, line }) => {
           const event = parseObject(line);
-          return event === undefined ? [] : [{ id, event }];
+          return event === undefined ? [] : [{ id, ...presentEvent(event) }];
         });
         return sendJson(res, 200, { events });
       }

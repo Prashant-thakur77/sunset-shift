@@ -198,6 +198,37 @@ describe("realNight with fakes", () => {
     await expect(night.deps.moduleInput(planned("x/y", "m"))).rejects.toThrow("no pack for x/y");
   });
 
+  it("reads the state of a test pull request through the GitHub client", async () => {
+    const urls: string[] = [];
+    const pulls: Record<string, unknown> = {
+      "/repos/o/a/pulls/1": { merged: false, state: "open" },
+      "/repos/o/a/pulls/2": { merged: true, merge_commit_sha: "m2", state: "closed" },
+      "/repos/o/a/pulls/3": { merged: false, state: "closed" },
+    };
+    // A fake GitHub API: answers the pull requests above and nothing else, with no network.
+    const fakeGithub = (async (url: string) => {
+      urls.push(url);
+      const body = pulls[new URL(url).pathname];
+      return {
+        ok: body !== undefined,
+        status: body === undefined ? 404 : 200,
+        json: async () => body,
+      };
+    }) as unknown as typeof fetch;
+    const { night } = setup({}, { fetch: fakeGithub });
+    const look = night.deps.testPullRequestState;
+    expect(look).toBeDefined();
+    expect(await look?.("o/a", "1")).toBe("open");
+    expect(await look?.("o/a", "2")).toBe("merged");
+    expect(await look?.("o/a", "3")).toBe("closed");
+    expect(urls.map((u) => new URL(u).pathname)).toEqual([
+      "/repos/o/a/pulls/1",
+      "/repos/o/a/pulls/2",
+      "/repos/o/a/pulls/3",
+    ]);
+    await expect(look?.("o/a", "4")).rejects.toThrow("HTTP 404");
+  });
+
   it("uses the module types the Scout found", async () => {
     const { night } = setup({}, { moduleTypes: new Map([["o/a/core", "war"]]) });
     const input = await night.deps.moduleInput(planned("o/a", "core", { packs: ["java17"] }));
