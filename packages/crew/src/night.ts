@@ -22,6 +22,11 @@ import {
   sandboxRequired,
 } from "@sunset-shift/challenger";
 import {
+  ACCOUNT_LOOK_MS,
+  ACCOUNT_PROBE_KIND,
+  ACCOUNT_PUT_BACK_KIND,
+  AccountHold,
+  type AccountRefusal,
   type AgentSpec,
   acquireEpochLease,
   appendEvent,
@@ -152,6 +157,16 @@ export const MAX_NETWORK_PUT_BACKS = 3;
 const putBackable = (outcome: ModuleOutcome): boolean =>
   outcome.machineFault === true || outcome.reason.startsWith("environment:");
 
+/**
+ * A machine fault of an outside service, not of the crew's machine (task 107): a scan job that kept
+ * failing on a download. Restarting the process cannot mend it, so the controller does not count it.
+ */
+export const isOutsideServiceFault = (reason: string): boolean =>
+  reason.startsWith("scan_download_failed:");
+
+/** Tirion outcomes that say nothing about the model account: the run never reached the provider. */
+const UNDECIDED_TIRION: ReadonlySet<string> = new Set(["retry", "budget_refused", "cancelled"]);
+
 /** Exit code of a process that stopped for a machine fault; `scripts/supervise.sh` starts it again. */
 export const EXIT_FAULT_RESTART = 75;
 /** Fault stops with one first line in one epoch after which the night ends with `fault`. */
@@ -258,12 +273,34 @@ export interface NightDeps {
   /** Real time between two looks at a lost network, default 30 s. */
   networkLookMs?: number;
   /**
+   * Time of `now()` between two waiting modules let through as the test while the model account is
+   * held (task 104), default 10 minutes.
+   */
+  accountLookMs?: number;
+  /**
+   * Tells the person once per hold of the model account, in the chat through `effect()` with the
+   * notice's own key (`chatAccountNotifier`). A failure is its own event, never a stop.
+   */
+  accountNotice?: (notice: AccountNotice) => Promise<void>;
+  /**
    * A stop asked for while the night runs (a drain). Running modules get the grace to reach a
    * checkpoint, nothing new starts, and the night ends with reason `stopped`; it acts at once, also
    * while the night waits for the network.
    */
   stop?: AbortSignal;
 }
+
+/** The one chat message of a hold of the model account (task 104). */
+export interface AccountNotice {
+  epoch: string;
+  /** The hold's own effect key: the same after a restart, another for the next hold. */
+  key: string;
+  refusal: AccountRefusal;
+  since: Date;
+}
+
+/** The event that says the notice of a hold was handed to the chat. */
+const ACCOUNT_NOTIFIED_KIND = "controller.account_notified";
 
 export interface NightCounts {
   merged: number;
@@ -576,6 +613,30 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     }
   };
 
+  // The model account (task 104): a hold open in the night's events goes on in this process.
+  const accountHold = new AccountHold(readEvents(dir), (kind, data) => log(kind, data), now);
+  const accountLookMs = deps.accountLookMs ?? ACCOUNT_LOOK_MS;
+  /** The chat message of the open hold, once: a restart sends it only when no earlier process did. */
+  const notifyAccount = async (): Promise<void> => {
+    const refusal = accountHold.refusal;
+    const since = accountHold.since;
+    if (refusal === undefined || since === undefined) return;
+    const key = `account-hold:${epoch}:${since.toISOString()}`;
+    if (readEvents(dir).some((e) => e.kind === ACCOUNT_NOTIFIED_KIND && e.data?.key === key)) {
+      return;
+    }
+    if (deps.accountNotice === undefined) {
+      log("controller.account_notice_skipped", { key, reason: "no chat is configured" });
+      return;
+    }
+    try {
+      await deps.accountNotice({ epoch, key, refusal, since });
+      log(ACCOUNT_NOTIFIED_KIND, { key, cause: refusal.cause });
+    } catch (error) {
+      log("controller.failed", { step: "account_notice", message: describe(error) });
+    }
+  };
+
   const beat = (): void => {
     const inProgress: JsonObject[] = [...progress.entries()]
       .filter(([key]) => running.has(key))
@@ -585,9 +646,16 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       spentUsd: budgetHandle?.status().spentUsd ?? 0,
       timeLeftMs: timeLeftMs(),
       // The night is not hung: it waits for the network.
-      ...(outage.since === undefined
-        ? {}
-        : { waitingFor: "network", networkLostSince: outage.since.toISOString() }),
+      // The network comes first: with both gone, the night waits for the network.
+      ...(outage.since !== undefined
+        ? { waitingFor: "network", networkLostSince: outage.since.toISOString() }
+        : accountHold.since !== undefined
+          ? {
+              waitingFor: "model account",
+              accountHeldSince: accountHold.since.toISOString(),
+              accountCause: accountHold.refusal?.cause ?? "unavailable",
+            }
+          : {}),
     });
   };
   const running = new Set<string>();
@@ -855,6 +923,53 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const attempt = e.data?.attempt;
       if (typeof attempt === "number") networkHeld.set(k, attempt);
     }
+    // Put-backs for the model account (task 104), from the night's events so a restart keeps them: the
+    // attempt of the run each module was put back from, and its turn (the order of its last put-back),
+    // so the waiting modules are let through as the test in turn. No limit: one is tried per look.
+    const accountHeld = new Map<string, number>();
+    const accountTurn = new Map<string, number>();
+    let accountSeq = 0;
+    for (const e of readEvents(dir)) {
+      if (e.kind !== ACCOUNT_PUT_BACK_KIND || e.repo === undefined || e.module === undefined) {
+        continue;
+      }
+      const k = moduleRunKey(epoch, e.repo, e.module);
+      const attempt = e.data?.attempt;
+      if (typeof attempt === "number") accountHeld.set(k, attempt);
+      accountSeq += 1;
+      accountTurn.set(k, accountSeq);
+    }
+    // The module let through as the test of the account, and where its events begin.
+    let accountProbe: string | undefined;
+    let accountProbeFrom = 0;
+    let lastAccountLook = now().getTime();
+    // A hold opened by an earlier process whose message was not handed to the chat yet.
+    if (accountHold.isOpen) await notifyAccount();
+    /** Ends the hold: the test module's Tirion run was accepted. */
+    const accountBack = (): void => {
+      accountProbe = undefined;
+      accountHold.back();
+    };
+    /**
+     * Whether a Tirion run of the test module was accepted: a `tirion.finished` without
+     * `accountRefused` that reached the provider, or one that reported tokens.
+     */
+    const probeAccepted = (key: string): boolean => {
+      const m = byKey.get(key);
+      if (m === undefined) return false;
+      return readEvents(dir)
+        .slice(accountProbeFrom)
+        .some((e) => {
+          if (e.kind !== "tirion.finished" || e.repo !== m.repo || e.module !== m.module) {
+            return false;
+          }
+          if (e.data?.accountRefused !== undefined) return false;
+          const tokens = e.data?.inputTokens;
+          if (typeof tokens === "number" && tokens > 0) return true;
+          const kind = e.data?.outcome;
+          return typeof kind === "string" && !UNDECIDED_TIRION.has(kind);
+        });
+    };
     let lastNetworkLook = Date.now();
     const parallel = Math.max(1, options.nightly.parallelModules);
     // A plan stored before cycles were broken still holds them: the later links are not waited for.
@@ -1015,7 +1130,9 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                         }),
                     // A module this process may put back keeps its place; see below.
                     keep: (o) =>
-                      deps.network !== undefined && stored === undefined && putBackable(o),
+                      stored === undefined &&
+                      (o.accountRefused !== undefined ||
+                        (deps.network !== undefined && putBackable(o))),
                   },
                 },
               );
@@ -1044,6 +1161,44 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 ? { baseCommit: lastBase }
                 : {}),
             };
+            // The provider refused the model account (task 104): the module goes back unended, its
+            // checkpoint, patch and place kept, and the night holds. No attempt is counted.
+            if (outcome.accountRefused !== undefined && stored === undefined) {
+              const attempt = Number(call.slice(key.length + 1));
+              accountHeld.set(key, attempt);
+              accountSeq += 1;
+              accountTurn.set(key, accountSeq);
+              const opened = accountHold.refuse(outcome.accountRefused);
+              log(
+                ACCOUNT_PUT_BACK_KIND,
+                {
+                  attempt,
+                  cause: outcome.accountRefused.cause,
+                  reason: firstLine(outcome.reason),
+                },
+                planned.repo,
+                planned.module,
+              );
+              if (accountProbe === key) {
+                // The test was refused: the hold goes on, the next look in `accountLookMs`.
+                accountProbe = undefined;
+                lastAccountLook = now().getTime();
+              }
+              if (opened) {
+                lastAccountLook = now().getTime();
+                await notifyAccount();
+              }
+              return { state: "account" };
+            }
+            if (accountProbe === key) {
+              // The test ended otherwise: accepted when its Tirion run was; a module that ended
+              // without needing Tirion decides nothing, and the next one is let through at once.
+              if (probeAccepted(key)) accountBack();
+              else {
+                accountProbe = undefined;
+                lastAccountLook = Number.NEGATIVE_INFINITY;
+              }
+            }
             // A machine fault, or environment retries used up, while no service can be reached: the
             // module goes back unended (task 096). Nothing is written, so neither the row, its
             // environment retries nor its crash retries see it. A module parked for a person (a stored
@@ -1085,6 +1240,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                   planned.module,
                 );
               }
+            }
+            // A scan job that kept failing on a download (task 107) is the outside service's fault,
+            // not this machine's: it neither counts towards the faults in a row nor breaks the row.
+            if (outcome.machineFault === true && isOutsideServiceFault(outcome.reason)) {
+              log(
+                "controller.fault_not_counted",
+                { reason: firstLine(outcome.reason), cause: "outside_service" },
+                planned.repo,
+                planned.module,
+              );
+              writeOutcome(dir, key, outcome, env);
+              markDone(planned, outcome);
+              return { state: outcome.state };
             }
             if (outcome.machineFault === true) {
               const cause = faultCause(outcome.reason, planned.repo, planned.module);
@@ -1625,6 +1793,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       let inflight = 0;
       const deferred: { m: PlannedModule; run: DurableRunRecord }[] = [];
       const networkWaits: { m: PlannedModule; run: DurableRunRecord }[] = [];
+      const accountWaits: { m: PlannedModule; run: DurableRunRecord }[] = [];
       approvalWaits = new Set();
       const waitingNow: { m: PlannedModule; stored: ModuleOutcome }[] = [];
       for (const m of modules) {
@@ -1656,6 +1825,29 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         }
         // While the network is gone nothing new starts, a crash retry neither.
         if (outage.lost && TERMINAL_RUN.has(run.status)) continue;
+        // Put back for the model account (task 104): held until a test run is accepted.
+        if (TERMINAL_RUN.has(run.status) && accountHeld.get(key) === attemptOf(run)) {
+          accountWaits.push({ m, run });
+          continue;
+        }
+        if (accountHold.isOpen && TERMINAL_RUN.has(run.status)) {
+          // The test ended without an outcome (a crash): it decides nothing; it waits for the end of
+          // the hold like a crash retry, and the next waiting module is let through at once.
+          if (key === accountProbe) {
+            accountProbe = undefined;
+            lastAccountLook = Number.NEGATIVE_INFINITY;
+          }
+          continue;
+        }
+        // A test run submitted before a restart is still the test.
+        if (
+          accountHold.isOpen &&
+          accountProbe === undefined &&
+          run.metadata?.accountProbe === true
+        ) {
+          accountProbe = key;
+          accountProbeFrom = readEvents(dir).length;
+        }
         if (
           TERMINAL_RUN.has(run.status) &&
           retriesOf(run) < MAX_RUN_ATTEMPTS &&
@@ -1697,7 +1889,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       // free slot, and the module runs again with its stored outcome as `carried`.
       testLooks = 0;
       for (const { m, stored } of waitingNow) {
-        const free = inflight < parallel && faultRow === undefined && !outage.lost;
+        const free =
+          inflight < parallel && faultRow === undefined && !outage.lost && !accountHold.isOpen;
         const run = runsByKey.get(keyOf(m));
         const round = awaitsTestPullRequest(stored)
           ? await testPullRequestRound(m, stored, run, free)
@@ -1724,9 +1917,58 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           continue;
         }
       }
-      // Back: the modules put back for it take the free places first. Their new run's crash retries
-      // count from 1 (`base`), so the outage used up none of them.
+      // The model account is held (task 104): modules in work go on, nothing new starts. Every
+      // `accountLookMs` one waiting module, in turn, is let through as the test; the window's end,
+      // the budget and a stop act at once. With no module waiting, one new module is the test.
+      if (accountProbe !== undefined && probeAccepted(accountProbe)) accountBack();
+      let freshProbe = false;
+      if (accountHold.isOpen) {
+        if (budget.status().level === "hard_stop") return finalize("budget_stop");
+        if (!windowOpen()) return finalize("window_end");
+        const due = now().getTime() - lastAccountLook >= accountLookMs;
+        if (accountProbe === undefined && due && inflight < parallel) {
+          const turnOf = (w: { m: PlannedModule }): number => accountTurn.get(keyOf(w.m)) ?? 0;
+          const next = accountWaits.toSorted((a, b) => turnOf(a) - turnOf(b))[0];
+          if (next === undefined) freshProbe = true;
+          else {
+            lastAccountLook = now().getTime();
+            accountProbe = keyOf(next.m);
+            accountProbeFrom = readEvents(dir).length;
+            const attempt = attemptOf(next.run) + 1;
+            log(
+              ACCOUNT_PROBE_KIND,
+              { attempt, waiting: accountWaits.length },
+              next.m.repo,
+              next.m.module,
+            );
+            await submit(next.m, attempt, {
+              ...retryMeta(next.run),
+              base: attempt - 1,
+              accountProbe: true,
+            });
+          }
+        }
+        if (!freshProbe) {
+          await sleep(pollMs);
+          continue;
+        }
+      }
+      // Back: the modules put back for the account take the free places first, then those of the
+      // network. Their new run's crash retries count from 1 (`base`), so the hold used up none.
       let resumed = false;
+      for (const { m, run } of accountWaits) {
+        if (inflight >= parallel) break;
+        const attempt = attemptOf(run) + 1;
+        log(
+          "controller.resubmitted",
+          { attempt, status: run.status, account: true },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attempt, { ...retryMeta(run), base: attempt - 1 });
+        inflight += 1;
+        resumed = true;
+      }
       for (const { m, run } of networkWaits) {
         if (inflight >= parallel) break;
         const attempt = attemptOf(run) + 1;
@@ -1801,7 +2043,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           held = true;
           continue;
         }
-        const created = await submit(m, 1);
+        // While the account is held only one new module starts, as the test.
+        if (accountHold.isOpen && (!freshProbe || accountProbe !== undefined)) continue;
+        const created = await submit(m, 1, accountHold.isOpen ? { accountProbe: true } : {});
+        if (accountHold.isOpen) {
+          accountProbe = key;
+          accountProbeFrom = readEvents(dir).length;
+          lastAccountLook = now().getTime();
+          log(ACCOUNT_PROBE_KIND, { attempt: 1, waiting: 0 }, m.repo, m.module);
+        }
         log(
           created === undefined ? "controller.already_submitted" : "controller.submitted",
           {},

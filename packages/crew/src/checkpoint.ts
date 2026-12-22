@@ -36,6 +36,8 @@ export interface CheckpointFinding {
   baseCommit: string;
   gate: string;
   finding: string;
+  /** The head commit the gate refused; absent in a file written before task 106. */
+  headSha?: string;
 }
 
 export interface ModuleCheckpoint {
@@ -59,6 +61,11 @@ export interface ModuleCheckpoint {
   environmentRetries: number;
   flakyReruns: number;
   restoredWorkflowFiles: string[];
+  /**
+   * Every restored test file the outcome names (task 103b), sorted. Absent in a file written before
+   * it: then they are read from the codemod's evidence, which names at most `RESTORED_TESTS_SHOWN`.
+   */
+  restoredTestFiles?: string[];
   /** The refusals sent back to the Migrator, each with the attempt it answered (0: the codemod's). */
   evidence: AttemptEvidence[];
   /** The refusals of the report that sent the patch back; they end a refused module. */
@@ -127,6 +134,14 @@ function damage(value: unknown): string | undefined {
     if (!isCount(value[field])) return `the file has no ${field}`;
   for (const field of ["restoredWorkflowFiles", "evidence", "refusals"])
     if (!Array.isArray(value[field])) return `the file has no ${field}`;
+  if (
+    value.restoredTestFiles !== undefined &&
+    !(
+      Array.isArray(value.restoredTestFiles) &&
+      value.restoredTestFiles.every((file) => typeof file === "string")
+    )
+  )
+    return "the restored test files are damaged";
   if (!isObject(value.residue)) return "the file has no residue";
   if (!isObject(value.manifest)) return "the file has no manifest";
   if (value.verdict !== undefined && !isObject(value.verdict)) return "the verdict is damaged";

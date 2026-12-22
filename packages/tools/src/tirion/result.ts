@@ -39,6 +39,17 @@ export interface TirionStreamSummary {
   invalidLines: number;
   /** Lines read as events, unknown types included. */
   events: number;
+  /** The last failed `service_recovery` of the provider; null when there was none. */
+  providerFailure: ProviderFailure | null;
+  /** `data.message` of Tirion's own `failed` line; null when there was none. */
+  failedMessage: string | null;
+  /** `pricing_status` said the provider refused before any token. */
+  refusedBeforeTokens: boolean;
+}
+
+export interface ProviderFailure {
+  httpStatus: number | null;
+  category: string | null;
 }
 
 export interface TirionToolCall {
@@ -92,6 +103,9 @@ export class TirionStreamParser {
     openToolCall: null,
     invalidLines: 0,
     events: 0,
+    providerFailure: null,
+    failedMessage: null,
+    refusedBeforeTokens: false,
   };
 
   constructor(private readonly onHeader?: (sessionId: string, schemaVersion: number) => void) {}
@@ -122,6 +136,8 @@ export class TirionStreamParser {
       ...this.summary,
       openToolCall: openToolCall === undefined ? null : { ...openToolCall },
       cost: this.summary.cost === null ? null : { ...this.summary.cost },
+      providerFailure:
+        this.summary.providerFailure === null ? null : { ...this.summary.providerFailure },
     };
   }
 
@@ -186,6 +202,28 @@ export class TirionStreamParser {
         if (typeof status === "string") s.outcomeStatus = status;
         return;
       }
+      case "service_recovery": {
+        const recovery = field(data, "recovery");
+        if (field(recovery, "service") !== "provider" || field(recovery, "state") !== "failed") {
+          return;
+        }
+        const failure = field(recovery, "last_failure") ?? field(recovery, "cause");
+        const status = field(failure, "http_status");
+        const category = field(failure, "category");
+        s.providerFailure = {
+          httpStatus: typeof status === "number" ? status : null,
+          category: typeof category === "string" ? category : null,
+        };
+        return;
+      }
+      case "pricing_status":
+        if (field(data, "status", "refusedBeforeTokens") === true) s.refusedBeforeTokens = true;
+        return;
+      case "failed": {
+        const message = field(data, "message");
+        if (typeof message === "string") s.failedMessage = message;
+        return;
+      }
       default:
         // `turn_routed`, `completed` and any later type: nothing to keep.
         return;
@@ -233,6 +271,66 @@ export function isCostCapStop(summary: TirionStreamSummary, stderr: string): boo
     text.includes("session cost cap") ||
     text.includes("cost_cap")
   );
+}
+
+/**
+ * Error codes and phrases of a refused account, looked for only in Tirion's own words (the `failed`
+ * line's message and the `error:` line of stderr), never in what the model or a command wrote.
+ *
+ * Recorded (22 December 2026, a made-up key): `service_recovery` with `http_status` 401 and category
+ * `authentication`, and `authentication_error` in the `failed` message. Not recorded, from the
+ * documentation only: HTTP 402 and `billing_error` (the provider's API documentation); the other codes
+ * and both phrases (Tirion's own help and program text). No empty account was ever recorded.
+ */
+const CREDIT_CODES: readonly string[] = [
+  "billing_error",
+  "insufficient_quota",
+  "enforced_spend_limit_reached",
+  "billing_hard_limit_reached",
+  "credit_balance_exhausted",
+  "quota_exceeded",
+  "spend_limit_exceeded",
+];
+const CREDIT_PHRASES: readonly string[] = [
+  "credit balance is too low",
+  "the account's billing or credit balance stopped the request",
+];
+const CREDENTIAL_CODES: readonly string[] = ["authentication_error"];
+/** HTTP statuses of an overloaded or failing provider (documented, not recorded). */
+export const UNAVAILABLE_STATUSES: readonly number[] = [429, 500, 503, 529];
+
+export type AccountRefusalKind = "credit" | "credentials" | "unavailable";
+
+/** Tirion's own words of a failed run: the `failed` message and stderr's `error:` lines. */
+export function tirionOwnWords(summary: TirionStreamSummary, stderr: string): string {
+  const errors = stderr
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("error:"));
+  return [summary.failedMessage ?? "", ...errors].join("\n");
+}
+
+/**
+ * Whether the provider refused the account in a run that did not exit 0: the structured
+ * `service_recovery` first, then the codes and phrases in Tirion's own words. `unavailable` comes only
+ * from the last failed `service_recovery`. Null for anything else.
+ */
+export function accountRefusalKind(
+  summary: TirionStreamSummary,
+  stderr: string,
+): AccountRefusalKind | null {
+  const failure = summary.providerFailure;
+  if (failure !== null) {
+    if (failure.httpStatus === 402) return "credit";
+    if (failure.httpStatus === 401 || failure.category === "authentication") return "credentials";
+  }
+  const words = tirionOwnWords(summary, stderr).toLowerCase();
+  if (CREDIT_CODES.some((c) => words.includes(c)) || CREDIT_PHRASES.some((p) => words.includes(p)))
+    return "credit";
+  if (CREDENTIAL_CODES.some((c) => words.includes(c))) return "credentials";
+  const status = failure?.httpStatus ?? null;
+  if (status !== null && UNAVAILABLE_STATUSES.includes(status)) return "unavailable";
+  return null;
 }
 
 /** Parses a whole `--format jsonl` stream. */

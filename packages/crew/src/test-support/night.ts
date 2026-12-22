@@ -8,6 +8,7 @@ import {
   parseNightly,
   parseRoster,
 } from "@sunset-shift/core";
+import type { CharacterizeResult } from "../agents/characterizer.js";
 import type { NightDeps, NightOptions } from "../night.js";
 import type { ApprovalPort, ApprovalState } from "../pipeline.js";
 import {
@@ -58,6 +59,8 @@ export interface FixtureOptions {
   clerk?: (epoch: string) => Promise<unknown>;
   /** Runs at the start of every module, before the agents. */
   onModule?: (repo: string) => Promise<void>;
+  /** The characterizer's answer for a repository, instead of `captured`, when it gives one. */
+  characterizeResult?: (repo: string) => Promise<CharacterizeResult | undefined>;
   /**
    * A remote other than the default file one (the chaos driver passes the HTTP fake). `has` asks
    * whether a write with that key is visible; `post` writes it.
@@ -246,6 +249,8 @@ export function nightFixture(f: FixtureOptions): { options: NightOptions; deps: 
       characterize: async (repo) => {
         await kill(repo.name, "start");
         await f.onModule?.(repo.name);
+        const own = await f.characterizeResult?.(repo.name);
+        if (own !== undefined) return own;
         if (repo.name === "o/parked") {
           return { state: "stopped", kind: "tests_failed", reason: "red" };
         }

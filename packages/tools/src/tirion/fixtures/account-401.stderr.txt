@@ -1,0 +1,3 @@
+tirion: session sess_X
+error: provider request failed: Anthropic rejected request (authentication_error): invalid x-api-key. The Anthropic API key was rejected. Store a valid key with `tirion auth set anthropic`, or update the credential row in /config. (request_id req_X)
+  next: fix the credential, then retry it in the session with `tirion --resume sess_X`

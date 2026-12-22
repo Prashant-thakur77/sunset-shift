@@ -102,6 +102,29 @@ describe("kinds", () => {
     expect(plainLines(ev("golden_confirm_unavailable", { reason: "no jar" }), "UTC")[0]).toContain(
       "could not ask the old build about a golden difference, so every difference stands: no jar",
     );
+    expect(
+      plainLines(
+        ev("pit_measured_again", {
+          build: "new",
+          first: { killed: 300, total: 549, lost: 28 },
+          second: { killed: 328, total: 577, lost: 0 },
+        }),
+        "UTC",
+      )[0],
+    ).toContain(
+      "measured the mutation score of the new build again, alone, as results may have been lost: 300 of 549 killed, 28 results lost, then 328 of 577 killed",
+    );
+    expect(
+      plainLines(
+        ev("pit_measured_again", { build: "old", first: { killed: 1, total: 2, lost: 1 } }),
+        "UTC",
+      )[0],
+    ).toContain(
+      "of the old build again, alone, as results may have been lost: 1 of 2 killed, 1 result lost, then ?",
+    );
+    expect(
+      plainLines(ev("pit_measured_again", { build: "old", first: {}, second: [] }), "UTC")[0],
+    ).toContain("lost: not run, then ?");
     expect(plainLines(ev("golden_confirm_failed", {}), "UTC")[0]).toContain(
       "every difference stands: no reason recorded",
     );
@@ -276,9 +299,49 @@ describe("plain lines", () => {
     expect(text(ev("package_check", { status: "not_run", detail: "old code" }, g))).toEqual([
       "the packaging check did not run: old code",
     ]);
+    expect(text(ev("package_fell_back", { goal: "package" }, g))).toEqual([
+      "the old code already fails at verify, so the module is checked with package instead",
+    ]);
+    expect(
+      text(
+        ev("package_before_fell_back", { module: "core", goal: "package", status: "passed" }, g),
+      ),
+    ).toEqual(["the old build failed at verify, so package was measured: passed"]);
+    expect(text(ev("package_before_fell_back", { goal: "package" }, g))).toEqual([
+      "the old build failed at verify, so package was measured: no status recorded",
+    ]);
     expect(text(ev("sonar.scan_failed", { conclusion: "failure" }, g))).toEqual([
       "the SonarQube scan job ended failure; no longer waiting for SonarQube",
     ]);
+    const fault = { host: "repo.maven.apache.org", status: "429", headSha: "abc" };
+    expect(text(ev("gatekeeper.scan_download_failed", fault, g))).toEqual([
+      "the SonarQube scan job of abc could not download: repo.maven.apache.org answered 429; the patch is not to blame",
+    ]);
+    expect(text(ev("gatekeeper.scan_started_again", { try: 2 }, g))).toEqual([
+      "closed and reopened the pull request to start the scan job again (try 2)",
+    ]);
+    expect(text(ev("gatekeeper.scan_restart_failed", { message: "closed" }, g))).toEqual([
+      "could not start the scan job again: closed",
+    ]);
+    expect(
+      text(ev("gatekeeper.scan_download_parked", { reason: "scan_download_failed: x" }, g)),
+    ).toEqual([
+      "the scan job kept failing on a download, nothing is wrong with the patch; tried again the next night (scan_download_failed: x)",
+    ]);
+    for (const kind of [
+      "closed",
+      "reopened",
+      "reopened_after_crash",
+      "closed_by_person",
+      "no_new_scan",
+    ])
+      expect(text(ev(`scan_restart.${kind}`, {}, g))).toHaveLength(1);
+    expect(
+      text(ev("controller.fault_not_counted", { reason: "scan_download_failed: x" }, g)),
+    ).toEqual([
+      "an outside service failed the module, not this machine; not counted as a fault in a row (scan_download_failed: x)",
+    ]);
+    expect(plainLines(ev("gatekeeper.sonar.scan_download_fault"), "UTC")).toEqual([]);
   });
 
   it("leaves quiet kinds out", () => {
@@ -437,6 +500,46 @@ describe("plain lines", () => {
     expect(text(ev("unchanged_patch", undefined, at))).toEqual([
       "acme/shop core: Tirion left the patch unchanged, so it was not pushed again and the gate was not asked again",
     ]);
+  });
+
+  it("says when a Gitar finding was answered, and whether Gitar closed or kept it", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(
+      text(
+        ev(
+          "finding_answered",
+          { finding: "Bug: JDK 8", commentId: 7, head: "0123456789abcdef" },
+          at,
+        ),
+      ),
+    ).toEqual([
+      "acme/shop core: answered Gitar's finding \"Bug: JDK 8\" on 0123456789ab with Tirion's answer; Gitar decides",
+    ]);
+    expect(text(ev("finding_answer_accepted", { findings: "Bug: JDK 8" }, at))).toEqual([
+      'acme/shop core: Gitar closed the answered finding "Bug: JDK 8"; the same patch goes through every gate again',
+    ]);
+    expect(text(ev("finding_answer_kept", undefined, at))).toEqual([
+      "acme/shop core: Gitar kept the answered finding; Tirion gets its reply",
+    ]);
+    expect(text(ev("finding_answer_failed", { reason: "HTTP 502" }, at))).toEqual([
+      "acme/shop core: could not answer Gitar's finding: HTTP 502",
+    ]);
+    expect(
+      text(ev("finding_answer_timeout", { head: "0123456789abcdef", limitMs: 1_800_000 }, at)),
+    ).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding on 0123456789ab within 30 minutes; the finding counts as kept and Tirion gets one more attempt",
+    ]);
+    expect(text(ev("finding_answer_timeout", undefined, at))).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding; the finding counts as kept and Tirion gets one more attempt",
+    ]);
+    expect(text(ev("finding_answer_read_failed", { message: "HTTP 502" }, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (HTTP 502); asked again at the next poll",
+    ]);
+    expect(text(ev("finding_answer_read_failed", {}, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (no reason recorded); asked again at the next poll",
+    ]);
+    expect(plainLines(ev("finding_answer_waits", { unread: "1" }, at), "UTC")).toEqual([]);
   });
 
   it("says where a module goes on after a crash, and why a saved place was not used", () => {

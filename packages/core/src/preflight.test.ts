@@ -28,6 +28,7 @@ import {
   redact,
   runCommand,
   runPreflight,
+  tirionProgram,
 } from "./preflight.js";
 
 const SECRET = "s3cr3t-value-9876";
@@ -40,6 +41,10 @@ const done = (exitCode: number | null, stdout = "", stderr = ""): CommandResult 
   timedOut: false,
 });
 const TIMEOUT: CommandResult = { exitCode: null, stdout: "", stderr: "", timedOut: true };
+/** A program that could not be started, as `runCommand` reports it. */
+const NOT_STARTED: CommandResult = { ...done(null), spawnError: true };
+/** A child ended by a signal from outside, the kernel out of memory, say. */
+const KILLED: CommandResult = { ...done(null), signal: "SIGKILL" };
 
 const JAVA8 = 'openjdk version "1.8.0_432"';
 const JAVA17 = 'openjdk version "17.0.13"';
@@ -125,7 +130,7 @@ describe("toolchain", () => {
 
   it("fails and names each missing tool, old node and a timeout", async () => {
     const run = goodRun((file) =>
-      file === "jq" ? done(null) : file === "mvn" ? TIMEOUT : undefined,
+      file === "jq" ? NOT_STARTED : file === "mvn" ? TIMEOUT : undefined,
     );
     const r = await checkToolchain(deps({ run, nodeVersion: "v20.1.0" }));
     expect(r.status).toBe("fail");
@@ -260,7 +265,7 @@ describe("tirion", () => {
   });
 
   it("fails on any other error, on a timeout and on a missing binary", async () => {
-    for (const result of [done(1, "", "token expired"), TIMEOUT, done(null)]) {
+    for (const result of [done(1, "", "token expired"), TIMEOUT, NOT_STARTED, KILLED]) {
       const r = await checkTirion(deps({ run: goodRun(() => result) }));
       expect(r.status).toBe("fail");
     }
@@ -283,9 +288,12 @@ describe("tirion", () => {
     ]) {
       expect(await cause(done(1, "", text))).toBe("misconfigured");
     }
+    expect(await cause(NOT_STARTED)).toBe("misconfigured");
     for (const result of [
       TIMEOUT,
+      KILLED,
       done(null),
+      { ...done(null), overflow: true },
       done(1, "", "could not check Vortex"),
       done(1, "", "could not reach sonarcloud.io"),
       done(1, "", "getaddrinfo ENOTFOUND sonarcloud.io"),
@@ -311,6 +319,48 @@ describe("tirion", () => {
     const silent = await checkTirion(deps({ run: goodRun(() => done(1, "next: retry")) }));
     expect(silent.reason).toBeUndefined();
     expect(silent.message).toBe("tirion vortex status exited 1");
+  });
+
+  it("runs TIRION_BIN when it is set and not empty, else tirion", async () => {
+    const files: string[] = [];
+    const run = goodRun((file) => {
+      files.push(file);
+      return undefined;
+    });
+    const base = deps().env;
+    await checkTirion(deps({ run, env: { ...base, TIRION_BIN: "/opt/t/bin/tirion" } }));
+    await checkTirion(deps({ run, env: { ...base, TIRION_BIN: "  " } }));
+    await checkTirion(deps({ run }));
+    expect(files).toEqual(["/opt/t/bin/tirion", "tirion", "tirion"]);
+    expect(tirionProgram({ TIRION_BIN: " /x/tirion " })).toBe("/x/tirion");
+  });
+
+  it("names the program tried and TIRION_BIN when it cannot be started", async () => {
+    const run = vi.fn(goodRun(() => NOT_STARTED));
+    const env = { ...deps().env, TIRION_BIN: "/missing/tirion" };
+    const r = await checkTirion(deps({ run, env }));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(r).toMatchObject({ status: "fail", cause: "misconfigured" });
+    expect(r.message).toContain("/missing/tirion was tried");
+    expect(r.message).toContain("TIRION_BIN");
+    expect(r.fix).toContain("TIRION_BIN");
+  });
+
+  it("says a run ended by a signal was killed, and leaves it to be asked again", async () => {
+    const run = vi.fn(goodRun(() => KILLED));
+    const r = await checkTirion(deps({ run }));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(r).toMatchObject({ status: "fail", cause: "unreachable" });
+    expect(r.message).toBe("tirion vortex status was killed by SIGKILL");
+    const bare = await checkTirion(deps({ run: goodRun(() => done(null)) }));
+    expect(bare).toMatchObject({
+      cause: "unreachable",
+      message: "tirion vortex status was killed",
+    });
+    const big = await checkTirion(
+      deps({ run: goodRun(() => ({ ...done(null), overflow: true })) }),
+    );
+    expect(big.message).toBe("tirion vortex status was stopped past the output limit");
   });
 });
 
@@ -689,6 +739,29 @@ describe("real runners and defaults", () => {
     await chmod(sleeper, 0o755);
     expect((await runCommand(sleeper, [], { timeoutMs: 100 })).timedOut).toBe(true);
     expect((await runCommand(join(bin, "absent"), [], { timeoutMs: 100 })).exitCode).toBeNull();
+  });
+
+  it("flags a program that cannot be started, and not one that was killed", async () => {
+    const bin = join(dir, "bin-start");
+    await mkdir(bin, { recursive: true });
+    const absent = await runCommand(join(bin, "does-not-exist"), [], { timeoutMs: 5000 });
+    expect(absent).toMatchObject({ exitCode: null, spawnError: true, timedOut: false });
+    expect(absent.signal).toBeUndefined();
+
+    const plain = join(bin, "not-executable");
+    await writeFile(plain, "#!/bin/sh\nexit 0\n");
+    await chmod(plain, 0o644);
+    expect(await runCommand(plain, [], { timeoutMs: 5000 })).toMatchObject({
+      exitCode: null,
+      spawnError: true,
+    });
+
+    const doomed = join(bin, "doomed");
+    await writeFile(doomed, "#!/bin/sh\nkill -KILL $$\n");
+    await chmod(doomed, 0o755);
+    const killed = await runCommand(doomed, [], { timeoutMs: 5000 });
+    expect(killed).toMatchObject({ exitCode: null, signal: "SIGKILL", timedOut: false });
+    expect(killed.spawnError).toBeUndefined();
   });
 
   it("runs in a directory with only the given environment and stops past the output limit", async () => {

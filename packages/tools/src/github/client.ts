@@ -6,6 +6,12 @@
  * message marker.
  */
 import { appendEvent, type CrewContext, effect, type JsonObject, redact } from "@sunset-shift/core";
+import {
+  restartScan,
+  type ScanRestartOptions,
+  type ScanRestartSpec,
+  type ScanRestartTrace,
+} from "./scan-restart.js";
 
 export type GithubFetch = (
   url: string,
@@ -64,7 +70,22 @@ export interface CheckRun {
   completedAt: string | null;
 }
 
+/** A comment of a review thread. */
+export interface ReviewComment {
+  /** The REST id (`databaseId`); `null` when GitHub gave none. */
+  id: number | null;
+  author: string;
+  body: string;
+  createdAt: string;
+}
+
 export interface ReviewThread {
+  /** The thread's GraphQL node id; absent in a thread built by hand. */
+  id?: string;
+  /** The REST id of the thread's first comment, the one a reply answers; `null` when unknown. */
+  commentId?: number | null;
+  /** The thread's last comments (at most {@link THREAD_COMMENTS}), oldest first. */
+  comments?: ReviewComment[];
   isResolved: boolean;
   isOutdated: boolean;
   path: string;
@@ -253,7 +274,19 @@ export function parseReviewThreads(raw: unknown): { headSha: string; threads: Re
   const threads = list(obj(pr.reviewThreads).nodes).map((item) => {
     const t = obj(item);
     const first = obj(list(obj(t.comments).nodes)[0]);
+    const comments = list(obj(t.recent).nodes).map((node): ReviewComment => {
+      const c = obj(node);
+      return {
+        id: typeof c.databaseId === "number" ? c.databaseId : null,
+        author: str(obj(c.author).login) ?? "",
+        body: str(c.body) ?? "",
+        createdAt: str(c.createdAt) ?? "",
+      };
+    });
     return {
+      id: str(t.id) ?? "",
+      commentId: typeof first.databaseId === "number" ? first.databaseId : null,
+      comments,
       isResolved: t.isResolved === true,
       isOutdated: t.isOutdated === true,
       path: str(t.path) ?? "",
@@ -265,13 +298,21 @@ export function parseReviewThreads(raw: unknown): { headSha: string; threads: Re
   return { headSha, threads };
 }
 
+/**
+ * Comments read per review thread: a thread of the crew's reply and Gitar's answers stays far below
+ * it, so the marker of a reply is found again after a restart.
+ */
+export const THREAD_COMMENTS = 50;
+
 const REVIEW_THREADS_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       headRefOid
       reviewThreads(first: 100) {
         nodes { id isResolved isOutdated path line
-          comments(first: 1) { nodes { author { login } body createdAt } } }
+          comments(first: 1) { nodes { databaseId author { login } body createdAt } }
+          recent: comments(last: ${THREAD_COMMENTS}) {
+            nodes { databaseId author { login } body createdAt } } }
       }
     }
   }
@@ -761,6 +802,36 @@ export class GithubClient {
     return result;
   }
 
+  /**
+   * Starts the scan job of `headSha` again by closing and reopening the pull request, once per failed
+   * scan run (see `restartScan`). Returns the new scan check run.
+   */
+  async restartScan(
+    ctx: CrewContext,
+    spec: ScanRestartSpec,
+    options: ScanRestartOptions = {},
+  ): Promise<ScanRestartTrace> {
+    return restartScan(
+      ctx,
+      {
+        repo: this.repo,
+        pullRequest: (n) => this.pullRequest(n),
+        // Only called inside the `effect()` of `restartScan`.
+        setPullRequestState: async (n, state) => {
+          await this.request("PATCH", `/repos/${this.repo}/pulls/${n}`, { state });
+        },
+        checkRuns: (sha) => this.checkRuns(sha),
+      },
+      spec,
+      {
+        ...(this.options.pollIntervalMs === undefined
+          ? {}
+          : { pollIntervalMs: this.options.pollIntervalMs }),
+        ...options,
+      },
+    );
+  }
+
   /** Adds a marker comment to the body of a pull request once; found again in the body. */
   async markBody(
     ctx: CrewContext,
@@ -806,6 +877,42 @@ export class GithubClient {
         );
         if (typeof created.id !== "number") throw new Error("GitHub comment answer has no id");
         return { id: created.id };
+      },
+    });
+    return result;
+  }
+
+  /**
+   * Replies once in the review thread of the comment `commentId`; found again by its marker among
+   * the thread's comments, so a restart never replies twice.
+   */
+  async replyToReview(
+    ctx: CrewContext,
+    spec: { key: string; prNumber: number; commentId: number; body: string; marker: string },
+  ): Promise<{ id: number; createdAt: string }> {
+    const tag = markerComment(spec.marker);
+    const { result } = await effect(ctx, {
+      key: spec.key,
+      action: "review_reply",
+      ...this.window(),
+      reconcile: async () => {
+        const { threads } = await this.reviewThreads(spec.prNumber);
+        for (const thread of threads) {
+          const found = (thread.comments ?? []).find((c) => c.body.includes(tag));
+          if (found !== undefined) return { id: found.id ?? 0, createdAt: found.createdAt };
+        }
+        return undefined;
+      },
+      act: async () => {
+        const created = obj(
+          await this.request(
+            "POST",
+            `/repos/${this.repo}/pulls/${spec.prNumber}/comments/${spec.commentId}/replies`,
+            { body: `${spec.body}\n\n${tag}` },
+          ),
+        );
+        if (typeof created.id !== "number") throw new Error("GitHub reply answer has no id");
+        return { id: created.id, createdAt: str(created.created_at) ?? new Date().toISOString() };
       },
     });
     return result;

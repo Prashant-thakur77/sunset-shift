@@ -96,7 +96,14 @@ async function setup(
   const build: FakeBuild = { coverage: () => coverage, calls: [] };
   const memory = fakeMemory();
   const state = { captures: 0 };
+  // The checkout of the measured commit: the case's own directory, whose HEAD is the commit asked for.
+  const checkedOut = { commit: "" };
   const ctx: CharacterizerContext = {
+    checkout: async (commit) => {
+      checkedOut.commit = commit;
+      return join(root, "repo");
+    },
+    headOf: async () => checkedOut.commit,
     epoch: "2026-09-22",
     runDir: join(root, "runs", "2026-09-22"),
     emit: (e) => events.push(e),
@@ -206,7 +213,11 @@ describe("production classes when no test ran", () => {
     const dir = join(k.origin.dir, "src", "main", "java", "com", "acme");
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, "Big.java"), "package com.acme;\nclass Big {\n int a;\n int b;\n}\n");
-    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    // Committed: the classes are read in a worktree of the base commit, not the clone's tree.
+    await real({ args: ["add", "."], cwd: k.origin.dir });
+    await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "big"], cwd: k.origin.dir });
+    const base = (await real({ args: ["rev-parse", "HEAD"], cwd: k.origin.dir })).stdout.trim();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: base };
     expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
       state: "awaiting_merge",
       pullRequest: "pr-1",
@@ -1012,6 +1023,9 @@ async function keeper(): Promise<Keeper> {
     coverage.value,
   );
   s.build.coverage = () => coverage.value;
+  // Real worktrees of the origin's commits, as in a night.
+  delete s.ctx.checkout;
+  delete s.ctx.headOf;
   s.ctx.runDir = join(root, "runs", "2026-09-22");
   s.ctx.env = { SUNSET_HOME: join(root, "home") };
   // The test-keeper state of this test is below its own scratch directory.

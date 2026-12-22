@@ -173,6 +173,10 @@ const parked: PlainFormatter = (event) =>
   say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
 
 /** The formatter table. Keys are full kinds or the base of a dotted kind. */
+/** ` "text"`, or nothing when there is no text. */
+const quoted = (text: string | undefined): string =>
+  text === undefined || text === "" ? "" : ` "${text}"`;
+
 export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   "controller.planned": (event) => {
     const data = event.data;
@@ -225,6 +229,47 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `the network is back after ${goneText(num(event.data, "goneMs") ?? 0)}; work goes on`,
   }),
+  "controller.account_refused": (event) => {
+    const cause = str(event.data, "cause");
+    return {
+      agent: "controller",
+      message: `the model provider refuses the account (${cause ?? "unknown cause"}): ${str(event.data, "detail") ?? "no detail"}; nothing new starts until it works`,
+    };
+  },
+  "controller.account_back": (event) => ({
+    agent: "controller",
+    message: `the model account works again after ${goneText(num(event.data, "heldMs") ?? 0)}; work goes on`,
+  }),
+  "controller.account_put_back": (event) =>
+    say(
+      "controller",
+      event,
+      `put back unended while the model account is refused (${str(event.data, "cause") ?? "unknown cause"})`,
+    ),
+  "controller.account_probe": (event) =>
+    say("controller", event, "let through as the test of the model account"),
+  "controller.account_notified": () => ({
+    agent: "controller",
+    message: "the hold of the model account was said in the chat",
+  }),
+  "controller.account_notice_skipped": () => ({
+    agent: "controller",
+    message: "the hold of the model account was not said in the chat: no chat is configured",
+  }),
+  // `tirion.account_refused`, met by its base like the worker's other `tirion.*` events;
+  // `controller.account_refused` keeps its own formatter above.
+  account_refused: (event) =>
+    say(
+      "migrator",
+      event,
+      `Tirion's provider refused the account (${str(event.data, "cause") ?? "unknown cause"})`,
+    ),
+  tirion_account_refused: (event) =>
+    say(
+      "migrator",
+      event,
+      `the attempt waits: the provider refused the account (${str(event.data, "cause") ?? "unknown cause"}); not counted`,
+    ),
   "controller.network_put_back": (event) =>
     say(
       "controller",
@@ -456,6 +501,47 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  finding_answered: (event) => {
+    const head = str(event.data, "head");
+    return say(
+      "controller",
+      event,
+      `answered Gitar's finding${quoted(str(event.data, "finding"))}${head === undefined ? "" : ` on ${head.slice(0, 12)}`} with Tirion's answer; Gitar decides`,
+    );
+  },
+  finding_answer_accepted: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar closed the answered finding${quoted(str(event.data, "findings"))}; the same patch goes through every gate again`,
+    ),
+  finding_answer_kept: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar kept the answered finding${quoted(str(event.data, "findings"))}; Tirion gets its reply`,
+    ),
+  finding_answer_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not answer Gitar's finding: ${str(event.data, "reason") ?? "no detail"}`,
+    ),
+  finding_answer_timeout: (event) => {
+    const head = str(event.data, "head");
+    const limit = num(event.data, "limitMs");
+    return say(
+      "controller",
+      event,
+      `Gitar gave no verdict on the answered finding${head === undefined ? "" : ` on ${head.slice(0, 12)}`}${limit === undefined ? "" : ` within ${goneText(limit)}`}; the finding counts as kept and Tirion gets one more attempt`,
+    );
+  },
+  finding_answer_read_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not read Gitar's threads after the answer (${str(event.data, "message") ?? "no reason recorded"}); asked again at the next poll`,
+    ),
   resumed_from_checkpoint: (event) => {
     const attempt = num(event.data, "attempt");
     if (str(event.data, "stage") === "gates") {
@@ -557,11 +643,67 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       "the packaging build lacked an artifact offline and ran once more online",
     ),
+  package_fell_back: (event) =>
+    say(
+      "challenger",
+      event,
+      "the old code already fails at verify, so the module is checked with package instead",
+    ),
+  package_before_fell_back: (event) =>
+    say(
+      event.agent,
+      event,
+      `the old build failed at verify, so package was measured: ${str(event.data, "status") ?? "no status recorded"}`,
+    ),
   package_not_checked: (event) =>
     say(
       event.agent,
       event,
       `goes on with packaging not checked, the machine failed it again: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    ),
+  scan_download_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the SonarQube scan job of ${str(event.data, "headSha") ?? "the head"} could not download: ${str(event.data, "host") ?? "a host"} answered ${str(event.data, "status") ?? "with an error"}; the patch is not to blame`,
+    ),
+  scan_started_again: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `closed and reopened the pull request to start the scan job again (try ${num(event.data, "try") ?? "?"})`,
+    ),
+  scan_restart_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not start the scan job again: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
+  scan_download_parked: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the scan job kept failing on a download, nothing is wrong with the patch; tried again the next night (${reasonOf(event.data) ?? "no reason recorded"})`,
+    ),
+  "scan_restart.closed": (event) =>
+    say("gatekeeper", event, "closed the pull request for a moment to start its scan job again"),
+  "scan_restart.reopened": (event) =>
+    say("gatekeeper", event, "reopened the pull request; its scan job starts again"),
+  "scan_restart.reopened_after_crash": (event) =>
+    say("gatekeeper", event, "reopened the pull request the crew had closed before a crash"),
+  "scan_restart.closed_by_person": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `left the pull request ${str(event.data, "state") ?? "closed"}: the crew did not close it, so it is not reopened`,
+    ),
+  "scan_restart.no_new_scan": (event) =>
+    say("gatekeeper", event, "no new scan job showed after reopening the pull request"),
+  "controller.fault_not_counted": (event) =>
+    say(
+      "controller",
+      event,
+      `an outside service failed the module, not this machine; not counted as a fault in a row (${reasonOf(event.data) ?? "no reason recorded"})`,
     ),
   "sonar.scan_failed": (event) =>
     say(
@@ -889,6 +1031,14 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   "report.issue_failed": (event) =>
     say("clerk", event, `report not posted as an issue: ${reasonOf(event.data) ?? "?"}`),
   chat_approval_posted: (event) => say("controller", event, "approval request posted to chat"),
+  chat_account_posted: () => ({
+    agent: "controller",
+    message: "the hold of the model account was posted to chat",
+  }),
+  chat_account_failed: (event) => ({
+    agent: "controller",
+    message: `the hold of the model account could not be posted to chat: ${str(event.data, "reason") ?? "no reason"}`,
+  }),
   chat_approval_failed: (event) =>
     say("controller", event, `approval request not posted to chat: ${reasonOf(event.data) ?? "?"}`),
   handoff: (event) => {
@@ -912,6 +1062,25 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "characterizer",
       event,
       `measured ${parts} of the old build again, which the machine had kept from running before`,
+    );
+  },
+  pit_measured_again: (event) => {
+    const data = event.data;
+    const runText = (key: string): string => {
+      const run = data?.[key];
+      if (run === undefined || run === null || typeof run !== "object" || Array.isArray(run))
+        return "?";
+      const killed = num(run, "killed");
+      const total = num(run, "total");
+      if (killed === undefined || total === undefined) return "not run";
+      const lost = num(run, "lost");
+      return `${killed} of ${total} killed${lost ? `, ${plural(lost, "result")} lost` : ""}`;
+    };
+    const old = str(data, "build") === "old";
+    return say(
+      old ? "characterizer" : "challenger",
+      event,
+      `measured the mutation score of the ${old ? "old" : "new"} build again, alone, as results may have been lost: ${runText("first")}, then ${runText("second")}`,
     );
   },
   manifest_remeasure_failed: (event) =>
@@ -1035,6 +1204,7 @@ export const QUIET_KINDS: readonly string[] = [
   "build_done",
   "build_failed",
   "build_started",
+  "capture_commit_checked",
   "capture_failed",
   "capture_started",
   "captured",
@@ -1245,6 +1415,8 @@ export const QUIET_KINDS: readonly string[] = [
   "controller.workers_abandoned",
   "gitar_delta",
   "sonar_delta",
+  // `scan_download_failed` of the gatekeeper says it in words.
+  "scan_download_fault",
   "heartbeat",
   "run.started",
   "run.finished",
@@ -1269,6 +1441,8 @@ export const QUIET_KINDS: readonly string[] = [
   // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
   "controller.started",
   "plain_log_failed",
+  // Repeats at every poll while Gitar has not read Tirion's answer; `finding_answer_timeout` says the end.
+  "finding_answer_waits",
 ];
 
 const quiet: ReadonlySet<string> = new Set(QUIET_KINDS);

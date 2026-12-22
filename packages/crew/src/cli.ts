@@ -597,6 +597,8 @@ interface Heartbeat {
   ts: string;
   /** Since when the night waits for the network (task 096); undefined when it does not. */
   networkLostSince: string | undefined;
+  /** Since when the night holds for the model account (task 104); undefined when it does not. */
+  accountHeldSince: string | undefined;
 }
 
 function lastHeartbeat(runDir: string): Heartbeat | undefined {
@@ -617,6 +619,10 @@ function lastHeartbeat(runDir: string): Heartbeat | undefined {
     networkLostSince:
       data.waitingFor === "network" && typeof data.networkLostSince === "string"
         ? data.networkLostSince
+        : undefined,
+    accountHeldSince:
+      data.waitingFor === "model account" && typeof data.accountHeldSince === "string"
+        ? data.accountHeldSince
         : undefined,
   };
 }
@@ -647,6 +653,11 @@ function status(
   for (const p of running) lines.push(`  ${p.module}: ${p.step}`);
   if (beat?.networkLostSince !== undefined) {
     lines.push(`waiting for the network since ${beat.networkLostSince} (heartbeat ${beat.ts})`);
+  }
+  if (beat?.accountHeldSince !== undefined) {
+    lines.push(
+      `waiting for the model account since ${beat.accountHeldSince} (heartbeat ${beat.ts})`,
+    );
   }
   let spent = beat?.spentUsd;
   try {

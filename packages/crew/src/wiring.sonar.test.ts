@@ -75,6 +75,11 @@ describe("Scout context", () => {
     const seen: ScoutContext[] = [];
     const impl = {
       ensureClone: (async () => join(home, "clone")) as never,
+      resolveCommit: (async () => "a".repeat(40)) as never,
+      prepareWorktree: (async (clone: string, spec: { baseCommit: string }) => ({
+        path: clone,
+        baseCommit: spec.baseCommit,
+      })) as never,
       scout: (async (_repo: unknown, ctx: ScoutContext) => {
         seen.push(ctx);
         return {} as never;

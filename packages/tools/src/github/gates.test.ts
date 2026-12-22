@@ -91,6 +91,17 @@ describe("Gitar parser on saved responses", () => {
     expect(readGitar({ ...s, threads: { ...s.threads, headSha: "x" } }).state).toBe("no_verdict");
   });
 
+  it("treats a comment that is still responding to feedback as no verdict", () => {
+    const s = snapshot();
+    const responding = s.comments.map((c, i) =>
+      i === 0 ? { ...c, body: `Responding to your feedback\n\n${c.body}` } : c,
+    );
+    expect(readGitar({ ...s, comments: responding })).toEqual({
+      state: "no_verdict",
+      why: "Gitar is still responding to feedback",
+    });
+  });
+
   it("treats an unknown format as no verdict", () => {
     expect(parseGitarComment("<summary><b>Code Review</b> <kbd>🤷 Thinking</kbd>")).toBeUndefined();
     expect(parseGitarComment("hello")).toBeUndefined();
@@ -664,7 +675,8 @@ describe("SonarQube gate", () => {
   const log = [
     "2026-01-01T00:00:00Z [INFO] Building",
     "2026-01-01T00:00:01Z [ERROR] Failed to execute goal spring-boot-maven-plugin:2.4.0:repackage: Unsupported class file major version 61",
-    `##[error]Process completed with exit code 1. ${"x".repeat(400)}`,
+    `##[error]The scan failed. ${"x".repeat(400)}`,
+    "##[error]Process completed with exit code 1.",
   ].join("\n");
 
   it("ends the wait at once when the scan job failed and SonarQube has no result", async () => {
@@ -830,12 +842,82 @@ describe("SonarQube gate", () => {
 
   it("keeps 20 error lines, and a finding when the log holds none", async () => {
     const many = Array.from({ length: 30 }, (_, i) => `[ERROR] line ${i}`).join("\n");
-    expect(scanLogFindings(many)).toHaveLength(20);
+    const kept = scanLogFindings(many);
+    expect(kept).toHaveLength(21);
+    expect(kept[20]).toBe("0 more violations and 10 more error lines left out");
     const { g } = scanGate(noResult, { runs: () => [run()], log: async () => "all fine" });
     const result = await g.waitFor(12, HEAD, { ...noSleep, timeoutMs: 0 }, () => {});
     expect(result).toMatchObject({
       findings: [expect.stringContaining("holds no error line")],
     });
+  });
+
+  const TS = "2025-12-22T03:14:15.9265358Z ";
+  const HELP = [
+    "[ERROR] ",
+    "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.",
+    "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+    "[ERROR]",
+    "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+    "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+    "[ERROR] [Help 1]",
+    "##[error]Process completed with exit code 1.",
+  ];
+
+  it("names each PMD violation with class, line and rule, without help text or timestamps", () => {
+    const pmd = Array.from(
+      { length: 10 },
+      (_, i) =>
+        `${TS}[WARNING] PMD Failure: com.acme.Config:${20 + i} Rule:ClassWithOnlyPrivateConstructorsShouldBeFinal Priority:1 This class has only private constructors and may be final.`,
+    );
+    const summary = `${TS}[ERROR] Failed to execute goal org.apache.maven.plugins:maven-pmd-plugin:3.26.0:check (default) on project liquibase-linter: PMD 7.17.0 has found 10 violations. For more details see: /home/runner/work/ll/ll/target/pmd.xml -> [Help 1]`;
+    const log = [`${TS}[INFO] Scanning`, ...pmd, summary, ...HELP.map((h) => `${TS}${h}`)].join(
+      "\n",
+    );
+    const findings = scanLogFindings(log);
+    expect(findings).toHaveLength(11);
+    for (let i = 0; i < 10; i += 1)
+      expect(findings[i]).toBe(
+        `[WARNING] PMD Failure: com.acme.Config:${20 + i} Rule:ClassWithOnlyPrivateConstructorsShouldBeFinal Priority:1 This class has only private constructors and may be final.`,
+      );
+    expect(findings[10]).toContain("PMD 7.17.0 has found 10 violations");
+    expect(findings[10]).toContain("see: target/pmd.xml");
+    expect(findings.join("\n")).not.toMatch(/Help 1\] http|-X switch|full stack|exit code|2025-12/);
+  });
+
+  it("puts Checkstyle, SpotBugs, CPD and enforcer violations before other errors", () => {
+    const log = [
+      "[ERROR] Failed to execute goal ...:check (validate) on project x: You have 2 Checkstyle violations.",
+      "[WARN] /home/runner/work/x/x/src/main/java/com/acme/A.java:12:5: Missing a Javadoc comment. [MissingJavadocMethod]",
+      "[ERROR] src/main/java/com/acme/B.java:[3,8] (imports) UnusedImports: Unused import - java.util.List.",
+      "[ERROR] Medium: com.acme.C.getItems() may expose internal representation [com.acme.C] At C.java:[line 26] EI_EXPOSE_REP",
+      "[WARNING] CPD Failure: Found 12 lines of duplicated code at locations:",
+      "[WARNING] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion failed with message:",
+      "[ERROR] /home/runner/work/x/x/src/main/java/com/acme/D.java:[4,1] cannot find symbol",
+      "[WARNING] /src/E.java:[1,1] deprecated without a rule",
+      ...HELP,
+    ].join("\n");
+    expect(scanLogFindings(log)).toEqual([
+      "[WARN] src/main/java/com/acme/A.java:12:5: Missing a Javadoc comment. [MissingJavadocMethod]",
+      "[ERROR] src/main/java/com/acme/B.java:[3,8] (imports) UnusedImports: Unused import - java.util.List.",
+      "[ERROR] Medium: com.acme.C.getItems() may expose internal representation [com.acme.C] At C.java:[line 26] EI_EXPOSE_REP",
+      "[WARNING] CPD Failure: Found 12 lines of duplicated code at locations:",
+      "[WARNING] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion failed with message:",
+      "[ERROR] src/main/java/com/acme/D.java:[4,1] cannot find symbol",
+      "[ERROR] Failed to execute goal ...:check (validate) on project x: You have 2 Checkstyle violations.",
+    ]);
+  });
+
+  it("keeps a summary line alone, and at most 20 violations with a count of the rest", () => {
+    const only = `${TS}[ERROR] Failed to execute goal pmd:check: PMD 7.17.0 has found 10 violations.`;
+    expect(scanLogFindings([only, ...HELP].join("\n"))).toEqual([
+      "[ERROR] Failed to execute goal pmd:check: PMD 7.17.0 has found 10 violations.",
+    ]);
+    const many = Array.from({ length: 25 }, (_, i) => `[WARNING] PMD Failure: a.B:${i} Rule:R`);
+    const kept = scanLogFindings([...many, "[ERROR] summary"].join("\n"));
+    expect(kept).toHaveLength(21);
+    expect(kept[19]).toContain("a.B:19");
+    expect(kept[20]).toBe("5 more violations and 1 more error line left out");
   });
 });
 

@@ -44,6 +44,7 @@ import {
   subagentSessionFile,
   type TirionTask,
   type TirionWorkerContext,
+  VORTEX_TRIES,
   vortexGate,
 } from "./worker.js";
 
@@ -274,6 +275,51 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
     const { s, outcome } = await run("flaky 9");
     expect(outcome).toMatchObject({ kind: "retry", retries: 3, exitCode: 75 });
     expect(calls(s)).toHaveLength(4);
+  });
+
+  it("the recorded refused key is retry for credentials, cost 0, one run", async () => {
+    const { s, outcome, status } = await run("account401");
+    expect(outcome).toMatchObject({
+      kind: "retry",
+      exitCode: 1,
+      retries: 0,
+      costUsd: 0,
+      costEstimated: false,
+      sessionId: null,
+      accountRefused: { cause: "credentials" },
+    });
+    expect(outcome.accountRefused?.detail).toContain("authentication_error");
+    expect(outcome.accountRefused?.detail).not.toContain("req_X");
+    expect(status.spentUsd).toBe(0);
+    expect(calls(s)).toHaveLength(1);
+  });
+
+  it.each(["account402", "billing", "lowcredit"])("%s is a refusal for credit", async (p) => {
+    const { s, outcome } = await run(p);
+    expect(outcome).toMatchObject({ kind: "retry", accountRefused: { cause: "credit" } });
+    expect(outcome.costEstimated).toBe(false);
+    expect(calls(s)).toHaveLength(1);
+  });
+
+  it("the phrases in the model's text or a tool's output are not the account", async () => {
+    const { outcome } = await run("modeltext");
+    expect(outcome.kind).toBe("failed");
+    expect(outcome.accountRefused).toBeUndefined();
+  });
+
+  it("an overloaded provider is retried, then unavailable", async () => {
+    const { s, outcome } = await run("overloaded");
+    expect(outcome).toMatchObject({ kind: "retry", accountRefused: { cause: "unavailable" } });
+    expect(calls(s)).toHaveLength(4);
+  });
+
+  it("75 four times is unavailable, not estimated", async () => {
+    const { outcome } = await run("flaky 9");
+    expect(outcome).toMatchObject({
+      kind: "retry",
+      costEstimated: false,
+      accountRefused: { cause: "unavailable" },
+    });
   });
 
   it("130 is cancelled", async () => {
@@ -946,6 +992,45 @@ describe("vortexGate", () => {
     });
     const gate = vortexGate(run, {}, 1_000, { tries: 1 });
     expect(await gate.check()).toMatchObject({ status: "fail", cause: "unreachable" });
+  });
+
+  it("asks the Tirion of TIRION_BIN, and asks a program that cannot start only once", async () => {
+    const run = runner("", 0);
+    run.mockResolvedValue({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      spawnError: true,
+    });
+    const sleep = vi.fn(async () => undefined);
+    const gate = vortexGate(run, { TIRION_BIN: "/opt/tirion/bin/tirion" }, 1_000, { sleep });
+    const r = await gate.check();
+    expect(r).toMatchObject({ status: "fail", cause: "misconfigured" });
+    expect(r.message).toContain("/opt/tirion/bin/tirion was tried");
+    expect(r.message).toContain("TIRION_BIN");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls[0]?.[0]).toBe("/opt/tirion/bin/tirion");
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it("asks again after a run ended by a signal, which is no wrong setting", async () => {
+    const run = vi.fn<CommandRunner>(async () => ({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      signal: "SIGKILL",
+    }));
+    const sleep = vi.fn(async () => undefined);
+    const emitted: unknown[] = [];
+    const gate = vortexGate(run, {}, 1_000, { sleep });
+    const r = await gate.check((type, data) => emitted.push([type, data]));
+    expect(r).toMatchObject({ status: "fail", cause: "unreachable" });
+    expect(r.message).toContain("killed by SIGKILL");
+    expect(run).toHaveBeenCalledTimes(VORTEX_TRIES);
+    expect(sleep).toHaveBeenCalledTimes(VORTEX_TRIES - 1);
+    expect(emitted).toHaveLength(VORTEX_TRIES - 1);
   });
 });
 

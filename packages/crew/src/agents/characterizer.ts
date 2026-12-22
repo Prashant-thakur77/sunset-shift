@@ -12,6 +12,11 @@
  * module's `src/test/` are accepted, they must pass on the old JDK, and capture waits for the merge
  * and then runs on the merge commit. A module whose build fails on the old JDK is `skipped`.
  *
+ * Coverage, characterization tests and capture all run in a worktree of exactly the commit the
+ * manifest is stored under, made from the clone below `SUNSET_HOME`; never in the clone's own working
+ * tree, which stays on the remote's default branch. Before a capture, `HEAD` of the measured
+ * directory must be that commit, or the module stops with `capture_failed`.
+ *
  * Every step and every failure emits a `CrewEvent`. The pull request is opened through the
  * injected {@link PullRequestGateway}, inside `effect()` keyed by the branch.
  */
@@ -38,6 +43,7 @@ import {
   type XmlValue,
 } from "@sunset-shift/challenger";
 import {
+  type AccountRefusal,
   type CrewContext,
   type CrewEvent,
   compareCodeUnits,
@@ -53,6 +59,7 @@ import {
   sunsetPath,
 } from "@sunset-shift/core";
 import {
+  createGitRunner,
   type GitRunner,
   type Part,
   prepareWorktree,
@@ -105,7 +112,10 @@ const MAVEN_TAIL_CHARS = 200_000;
 
 export interface CharacterizeRepo {
   name: string;
-  /** Checkout at `baseCommit`. */
+  /**
+   * The clone below `SUNSET_HOME`. Its working tree may be on another commit: only its git data is
+   * read, through a worktree of `baseCommit`.
+   */
   path: string;
   baseCommit: string;
 }
@@ -183,8 +193,20 @@ export interface CharacterizerContext {
   remeasure?: typeof remeasureBehaviour;
   /** Replaces `captureManifest`, for tests. */
   capture?: (moduleDir: string, options: CaptureOptions) => Promise<Manifest>;
-  /** Open SonarQube issues of the module; absent or `unavailable` is recorded, never fatal. */
-  openIssues?: (module: CharacterizeModule) => Promise<Part<SonarIssue[]>>;
+  /**
+   * Open SonarQube issues of the module; absent or `unavailable` is recorded, never fatal. `root` is
+   * the checkout of the commit the manifest is stored under, for reading the reactor.
+   */
+  openIssues?: (module: CharacterizeModule, root: string) => Promise<Part<SonarIssue[]>>;
+  /** Git for the worktree of the measured commit; default the test-keeper's, else a new runner. */
+  git?: GitRunner;
+  /**
+   * Root of a checkout of exactly `commit`, made again after a crash. Default: a worktree of the clone
+   * (`repo.path`) below `SUNSET_HOME/worktrees`. Tests replace it.
+   */
+  checkout?: (commit: string) => Promise<string>;
+  /** `git rev-parse HEAD` of `dir`. Default through {@link CharacterizerContext.git}. Tests replace it. */
+  headOf?: (dir: string) => Promise<string>;
   testKeeper?: TestKeeperDeps;
   /** Capture again even when a manifest exists; the result must hash the same. */
   recapture?: boolean;
@@ -212,6 +234,7 @@ export type StopKind =
   | "pull_request_closed"
   | "coverage_unavailable"
   | "environment"
+  | "account"
   | "capture_failed";
 
 export type CharacterizeResult =
@@ -235,6 +258,8 @@ export type CharacterizeResult =
       noSession?: true;
       /** The machine failed, not the module (Maven not found): the crew's own fault. */
       machineFault?: true;
+      /** The provider refused the account (task 104): the controller holds the night. */
+      accountRefused?: AccountRefusal;
     };
 
 /** A stored manifest that does not agree with its record. */
@@ -948,22 +973,22 @@ class Run {
     const statePath = stateFile(repo, module, this.ctx.env);
     let state = await readState(statePath);
     if (state === undefined) {
-      const stored = await loadStored(ctx, module, this.key(repo.baseCommit), emit);
+      const baseKey = this.key(repo.baseCommit);
+      const stored = await loadStored(ctx, module, baseKey, emit);
       if (stored !== undefined && ctx.recapture !== true)
-        return this.refresh(stored, this.key(repo.baseCommit), async () =>
-          this.moduleDir(repo.path),
+        return this.refresh(stored, baseKey, async () =>
+          this.moduleDir(await this.commitWorktree(baseKey)),
         );
-      const dir = this.moduleDir(repo.path);
+      const root = await this.commitWorktree(baseKey);
       if (module.packaging === "pom") {
         emit("coverage_not_applicable", { reason: "packaging pom has no code to cover" });
-        return this.captureAndStore(dir, this.key(repo.baseCommit), undefined);
+        return this.captureAndStore(root, baseKey, undefined);
       }
-      const measured = await this.measure(dir);
+      const measured = await this.measure(this.moduleDir(root));
       if (!measured.ok) return measured.result;
       const ratio = reportRatio(measured.value);
       emit("coverage_measured", { ratio, minLineCoverage: this.minCoverage });
-      if (ratio >= this.minCoverage)
-        return this.captureAndStore(dir, this.key(repo.baseCommit), measured.value);
+      if (ratio >= this.minCoverage) return this.captureAndStore(root, baseKey, measured.value);
       const opened = await this.characterizationTests(measured.value, statePath);
       if (!opened.ok) return opened.result;
       state = opened.value;
@@ -973,20 +998,33 @@ class Run {
     const key = this.key(merged.value);
     const stored = await loadStored(ctx, module, key, emit);
     if (stored !== undefined && ctx.recapture !== true)
-      return this.refresh(stored, key, async () => this.moduleDir(await this.mergeWorktree(key)));
-    const dir = this.moduleDir(await this.mergeWorktree(key));
-    const measured = await this.measure(dir);
+      return this.refresh(stored, key, async () => this.moduleDir(await this.commitWorktree(key)));
+    const root = await this.commitWorktree(key);
+    const measured = await this.measure(this.moduleDir(root));
     if (!measured.ok) return measured.result;
     emit("coverage_after_tests", { ratio: reportRatio(measured.value) });
-    return this.captureAndStore(dir, key, measured.value);
+    return this.captureAndStore(root, key, measured.value);
   }
 
-  /** A worktree of the merge commit of the characterization tests. */
-  private async mergeWorktree(key: ManifestKey): Promise<string> {
-    const { module, repo } = this;
-    const tk = this.testKeeper();
+  /** Git of the measured checkout: the context's, the test-keeper's, else a runner of its own. */
+  private gitRunner(): GitRunner {
+    const { ctx } = this;
+    if (ctx.git === undefined)
+      ctx.git =
+        ctx.testKeeper?.git ?? createGitRunner(ctx.env === undefined ? {} : { env: ctx.env });
+    return ctx.git;
+  }
+
+  /**
+   * Root of a checkout of exactly `key.baseCommit`: the base commit, or the merge commit of the
+   * characterization tests. By default a worktree of the clone below `SUNSET_HOME/worktrees`, made
+   * again when it is dirty or at another commit, so a restart after a crash finds it as new.
+   */
+  private async commitWorktree(key: ManifestKey): Promise<string> {
+    const { ctx, module, repo } = this;
+    if (ctx.checkout !== undefined) return ctx.checkout(key.baseCommit);
     const wt = await prepareWorktree(
-      tk.clone,
+      repo.path,
       {
         repo: moduleSlug(repo.name),
         module: `${module.id}:manifest`,
@@ -994,9 +1032,16 @@ class Run {
         baseCommit: key.baseCommit,
         onDirty: "recreate",
       },
-      this.worktreeOptions(tk),
+      this.worktreeOptions(this.gitRunner()),
     );
     return wt.path;
+  }
+
+  /** `HEAD` of `dir`, through the context's seam or `git rev-parse HEAD`. */
+  private async headOf(dir: string): Promise<string> {
+    if (this.ctx.headOf !== undefined) return this.ctx.headOf(dir);
+    const { stdout } = await this.gitRunner()({ args: ["rev-parse", "HEAD"], cwd: dir });
+    return stdout.trim();
   }
 
   /**
@@ -1085,9 +1130,9 @@ class Run {
     return this.ctx.testKeeper;
   }
 
-  private worktreeOptions(tk: TestKeeperDeps) {
+  private worktreeOptions(run: GitRunner) {
     return {
-      run: tk.git,
+      run,
       ...(this.ctx.env === undefined ? {} : { env: this.ctx.env }),
       emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) =>
         this.ctx.emit({
@@ -1206,13 +1251,13 @@ class Run {
     }
   }
 
-  private async openIssues(): Promise<NonNullable<Manifest["sonarIssues"]>> {
+  private async openIssues(root: string): Promise<NonNullable<Manifest["sonarIssues"]>> {
     const { ctx, emit } = this;
     let reason: string;
     if (ctx.openIssues === undefined) reason = "no SonarQube source is configured";
     else {
       try {
-        const part = await ctx.openIssues(this.module);
+        const part = await ctx.openIssues(this.module, root);
         if (part.status === "ok")
           return { status: "ok", keys: part.data.map((i) => i.key).sort(compareCodeUnits) };
         reason = cut(part.reason);
@@ -1226,11 +1271,19 @@ class Run {
   }
 
   private async captureAndStore(
-    dir: string,
+    root: string,
     key: ManifestKey,
     coverage: CoverageReport | undefined,
   ): Promise<CharacterizeResult> {
     const { ctx, emit } = this;
+    const dir = this.moduleDir(root);
+    // The guard: the baseline is stored under `key.baseCommit`, so it must be measured there.
+    const measured = await this.headOf(dir);
+    emit("capture_commit_checked", { measured, expected: key.baseCommit });
+    if (measured !== key.baseCommit) {
+      const reason = `measured ${measured}, expected ${key.baseCommit}`;
+      return { state: "stopped", kind: "capture_failed", reason };
+    }
     const sink: EventSink = (kind, data) => emit(kind, data);
     const captured = await (ctx.capture ?? captureManifest)(dir, {
       javaHome: ctx.javaHome,
@@ -1253,7 +1306,7 @@ class Run {
               minLineCoverage: this.minCoverage,
             },
           }),
-      sonarIssues: await this.openIssues(),
+      sonarIssues: await this.openIssues(root),
     };
     const stored = await storeManifest(ctx, this.module, key, manifest);
     emit("manifest_stored", { hash: stored.hash, created: stored.created });
@@ -1300,7 +1353,7 @@ class Run {
         baseCommit: repo.baseCommit,
         onDirty: "keep",
       },
-      this.worktreeOptions(tk),
+      this.worktreeOptions(tk.git),
     );
     await git(wt.path, ["checkout", "-B", branch]);
     emit("test_keeper_started", { branch, uncovered: coverage.uncovered.length });
@@ -1376,6 +1429,29 @@ class Run {
       });
       if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
     }
+    if (outcome.accountRefused !== undefined) {
+      // The provider refused the account (task 104): not the module and not the machine; the
+      // controller holds the night and the module keeps its place.
+      const reason = cut(
+        `test-keeper: the provider refused the account (${outcome.accountRefused.cause})`,
+      );
+      emit("test_keeper_failed", {
+        outcome: outcome.kind,
+        reason,
+        refused: outcome.refused,
+        stopNight: outcome.stopNight,
+        cause: "account",
+      });
+      return {
+        ok: false,
+        result: {
+          state: "stopped",
+          kind: "account",
+          reason,
+          accountRefused: outcome.accountRefused,
+        },
+      };
+    }
     if (outcome.kind === "retry") {
       // Tirion asked for a retry, or the run failed before a session started: nothing reached the
       // provider and the module did not fail. A machine fault, run again under the environment limit.
@@ -1418,7 +1494,7 @@ class Run {
       // that the next attempt starts clean.
       emit("patch_refused", { reason: refusal });
       try {
-        await removeWorktree(tk.clone, wt.path, this.worktreeOptions(tk));
+        await removeWorktree(tk.clone, wt.path, this.worktreeOptions(tk.git));
       } catch (error) {
         emit("worktree_remove_failed", {
           reason: cut(error instanceof Error ? error.message : String(error)),

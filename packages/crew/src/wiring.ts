@@ -37,6 +37,7 @@ import {
   SYSTEM_PROGRAM_DIRS,
   sessionCapUsd,
   sunsetPath,
+  tirionProgram,
 } from "@sunset-shift/core";
 import { runMergeSaga } from "@sunset-shift/saga";
 import {
@@ -69,8 +70,14 @@ import { type GatekeeperDeps, gatekeep, gitarGateFn, sonarGateFn } from "./agent
 import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
 import { MODEL_TIMEOUT_MS } from "./agents/triage.js";
-import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wiring.js";
+import {
+  chatAccountNotifier,
+  chatApprovalNotifier,
+  chatOptionsFor,
+  postChatReport,
+} from "./chat-wiring.js";
 import { resetWorktreeForStart } from "./checkpoint.js";
+import { findingAnswerer } from "./finding-answer.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
@@ -108,6 +115,8 @@ const GH_TIMEOUT_MS = 60_000;
 const GH_MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 /** The main branch the pull requests go to when the roster names none. */
 const DEFAULT_BASE = "main";
+/** The Scout's worktree name; a `:` keeps it apart from a module id's slug of one word. */
+const SCOUT_WORKTREE = "sunset:scout";
 
 /** Limit of the base-commit snapshot's git checkout: a whole repository, so 5 minutes. */
 export const SNAPSHOT_TIMEOUT_MS = 5 * 60_000;
@@ -334,29 +343,27 @@ export async function realReports(
     if (only !== undefined && !only.includes(entry.repo)) continue;
     const [owner, name] = entry.repo.split("/");
     try {
+      const cloneOptions = {
+        run: git,
+        env,
+        emit: (e: Omit<CrewEvent, "ts" | "epoch" | "agent">) =>
+          emit({
+            ts: new Date().toISOString(),
+            epoch: options.epoch,
+            agent: "scout",
+            ...e,
+          }),
+      };
       const clone = await impl.ensureClone(
         { name: `${owner}__${name}`, url: `https://github.com/${entry.repo}.git`, refresh: true },
-        {
-          run: git,
-          env,
-          emit: (e) =>
-            emit({
-              ts: new Date().toISOString(),
-              epoch: options.epoch,
-              agent: "scout",
-              ...e,
-            }),
-        },
+        cloneOptions,
       );
-      let sha: string | undefined;
-      try {
-        sha = await impl.resolveCommit(clone, "HEAD", git);
-      } catch (error) {
-        scoutEvent("scout.cache_ignored", entry.repo, {
-          reason: `HEAD cannot be read: ${describe(error)}`,
-        });
-      }
-      const loaded = sha === undefined ? undefined : loadScout(env, options.epoch, entry.repo);
+      // The commit the crew works on: the roster's branch, as in `moduleInput`. The clone's own
+      // working tree stays on the remote's default branch and is never read.
+      const branch = entry.branch ?? DEFAULT_BASE;
+      const sha = await impl.resolveCommit(clone, `origin/${branch}`, git);
+      scoutEvent("scout.base_resolved", entry.repo, { branch, sha });
+      const loaded = loadScout(env, options.epoch, entry.repo);
       if (loaded?.status === "ok" && loaded.saved.sha === sha) {
         reports[entry.repo] = loaded.saved.report;
         scoutEvent("scout.reused", entry.repo, { sha, savedAt: loaded.saved.savedAt });
@@ -368,25 +375,36 @@ export async function realReports(
         scoutEvent("scout.cache_ignored", entry.repo, {
           reason: "the saved report is for another commit",
         });
+      // A detached worktree of that commit below SUNSET_HOME: made again when dirty or elsewhere, so
+      // a resumed night is safe, and the clone's other worktrees are not touched.
+      const tree = await impl.prepareWorktree(
+        clone,
+        {
+          repo: `${owner}__${name}`,
+          module: SCOUT_WORKTREE,
+          attempt: 1,
+          baseCommit: sha,
+          onDirty: "recreate",
+        },
+        cloneOptions,
+      );
       const report = await impl.scout(
         {
           name: entry.repo,
-          path: clone,
+          path: tree.path,
           sonar: { projectKey: sonarProjectKey(crewEnv.sonarOrg, entry.repo) },
         },
         { epoch: options.epoch, emit, api, mcp },
       );
       reports[entry.repo] = report;
-      if (sha !== undefined) {
-        try {
-          saveScout(env, options.epoch, entry.repo, {
-            sha,
-            savedAt: new Date().toISOString(),
-            report,
-          });
-        } catch (error) {
-          scoutEvent("scout.save_failed", entry.repo, { message: describe(error) });
-        }
+      try {
+        saveScout(env, options.epoch, entry.repo, {
+          sha,
+          savedAt: new Date().toISOString(),
+          report,
+        });
+      } catch (error) {
+        scoutEvent("scout.save_failed", entry.repo, { message: describe(error) });
       }
     } catch (error) {
       emit({
@@ -509,7 +527,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     chat === undefined ? undefined : chatApprovalNotifier(env, chat, runDir),
     emit,
   );
-  const tirionCommand = env.TIRION_BIN?.trim() || "tirion";
+  const tirionCommand = tirionProgram(env);
   const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
   // Reading a commit's files into a folder is a checkout of the whole repository: it gets its own
   // limit (5 minutes), not the 60 s of an ordinary git call. Its output is a few bytes.
@@ -650,6 +668,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       github: client,
       gates,
       sonar: sonarGateFn(sonar, gates),
+      scanJobNames: SCAN_JOB_NAMES,
       gitar: gitarGateFn(client, gates),
       reattempt: async (name, evidence) => {
         event("gatekeeper", "reattempt_recorded", { module: name, refusals: evidence.length });
@@ -728,6 +747,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
   const deps: NightDeps = {
     lessons,
     approvals,
+    ...(chat === undefined ? {} : { accountNotice: chatAccountNotifier(env, chat, runDir) }),
     budget,
     clerk: async (night) => {
       const stores = openEffectStores(sunsetPath(["runs", night], env));
@@ -934,13 +954,14 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           runDir,
           emit,
           memory: createManifestMemory(sunsetPath(["memory", "manifests.json"], env)),
-          openIssues: () =>
+          // The reactor of the measured commit, not of the clone's working tree.
+          openIssues: (_module, root) =>
             moduleOpenIssues({
               api: sonarApi,
               projectKey: sonarProjectKey(crewEnv.sonarOrg, repo.name),
               token: crewEnv.sonarToken,
               module,
-              reactorPaths: async () => (await readReactor(repo.path)).modules.map((m) => m.path),
+              reactorPaths: async () => (await readReactor(root)).modules.map((m) => m.path),
               onUnfiltered: (reason) =>
                 event("characterizer", "sonar_issues_unfiltered", { module: module.id, reason }),
             }),
@@ -949,6 +970,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           localRepo: sunsetPath(["m2"], env),
           // The test-keeper state and worktrees under the same SUNSET_HOME as the rest of the night.
           env,
+          git,
           testKeeper: {
             clone: repo.path,
             git,
@@ -1014,6 +1036,20 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         });
       },
       gatekeep: (input) => impl.gatekeep(gatekeeperDeps(durable, input.repo, input.module), input),
+      // Task 106: a Gitar finding Tirion answered is replied to once, through `effect()`.
+      answerFinding: (input) =>
+        findingAnswerer({
+          ctx: {
+            epoch,
+            agent: "gatekeeper",
+            runDir,
+            ledger: durable.ledger,
+            claims: durable.claims,
+          },
+          github: github(input.repo),
+          gates,
+          env,
+        })(input),
     }),
   };
   return { deps, budget, runDir };

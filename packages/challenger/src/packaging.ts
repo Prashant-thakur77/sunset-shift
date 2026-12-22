@@ -1,9 +1,18 @@
 /**
- * The `package` check: the migrated module must still package (`mvn package -DskipTests`, offline,
- * on the new JDK). It counts only when the old code packaged on the old JDK, measured once per
- * module and base commit by the caller and passed in as a {@link PackageBaseline}.
+ * The `package` check: the migrated module must still build (`mvn verify -DskipTests`, offline, on
+ * the new JDK), so the project's own checks bound to `verify` (PMD, Checkstyle, SpotBugs, the
+ * enforcer) run too; `-DskipTests` skips the unit and the integration tests. Nothing is installed or
+ * deployed. It counts only when the old code built on the old JDK, measured once per module and
+ * base commit by the caller and passed in as a {@link PackageBaseline}. When the old code fails at
+ * `verify` but packages, both builds fall back to `package`.
  */
-import { type Check, type Refusal, redact, type Verdict } from "@sunset-shift/core";
+import {
+  buildLogFindings,
+  type Check,
+  type Refusal,
+  redact,
+  type Verdict,
+} from "@sunset-shift/core";
 import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
 import { buildErrorText, runMaven } from "./maven.js";
 import { readReactor } from "./reactor.js";
@@ -11,8 +20,19 @@ import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 
 export const PACKAGE_CHECK = "package";
 
-/** The goals of the check: package without running the tests again. */
-export const PACKAGE_ARGS: readonly string[] = ["package", "-DskipTests"];
+/** The phase a packaging build runs to: `verify`, or `package` when the old code fails at `verify`. */
+export type PackageGoal = "verify" | "package";
+
+/** The goals of the check: verify without running the tests again (`-DskipTests` skips the ITs too). */
+export const PACKAGE_ARGS: readonly string[] = ["verify", "-DskipTests"];
+
+/** The goals of the fallback, when the old code fails at `verify` but packages. */
+export const PACKAGE_FALLBACK_ARGS: readonly string[] = ["package", "-DskipTests"];
+
+/** Maven's arguments for `goal`. */
+export function packageArgs(goal: PackageGoal): readonly string[] {
+  return goal === "verify" ? PACKAGE_ARGS : PACKAGE_FALLBACK_ARGS;
+}
 
 /** Error lines kept as evidence, and the characters kept of each. */
 export const PACKAGE_EVIDENCE_LINES = 10;
@@ -35,6 +55,8 @@ export interface PackageContext {
   before?: PackageBaseline;
   /** Whether the build could download what it needed; default offline. */
   online?: boolean;
+  /** The module's folder: paths in the evidence are relative to it. */
+  root?: string;
 }
 
 /** What one packaging build of a module showed. */
@@ -44,8 +66,13 @@ export type PackageOutcome =
   | { status: "failed"; evidence: string }
   | { status: "not_run"; reason: string; cause?: CheckCause };
 
-/** The old JDK's packaging of the base commit, as stored beside the manifest. */
-export type PackageBaseline = PackageOutcome;
+/**
+ * The old JDK's build of the base commit, as stored beside the manifest. `goal`: the phase it was
+ * measured with; a stored baseline without one was measured with `package` before the check ran
+ * `verify`, and is measured again. `verifyEvidence`: why the old code failed at `verify` when it
+ * fell back to `package`.
+ */
+export type PackageBaseline = PackageOutcome & { goal?: PackageGoal; verifyEvidence?: string };
 
 export interface PackageOptions {
   javaHome: string;
@@ -61,6 +88,8 @@ export interface PackageOptions {
    * the file sandbox of `runMaven`. Default `false`: offline (`-o`).
    */
   online?: boolean;
+  /** The phase to build to; default `verify`. */
+  goal?: PackageGoal;
 }
 
 /** A duration in words: seconds below a minute, else minutes with one decimal. */
@@ -135,20 +164,22 @@ export function missingOffline(outcome: PackageOutcome): boolean {
   return outcome.status === "not_run" && outcome.reason === OFFLINE_MISSING_REASON;
 }
 
-/** The first `[ERROR]` lines of Maven's console tail, each cut and redacted. */
+/**
+ * The findings of Maven's console tail, each cut and redacted: violations of the project's rules
+ * first (up to 20), then `[ERROR]` lines, without Maven's help text; paths relative to `root`. The
+ * same rule as the scan gate of a pull request ({@link buildLogFindings}).
+ */
 export function errorLines(
   tail: string,
   env: Readonly<Record<string, string | undefined>> = process.env,
+  root?: string,
 ): string[] {
-  const out: string[] = [];
-  for (const raw of tail.split("\n")) {
-    if (out.length >= PACKAGE_EVIDENCE_LINES) break;
-    if (!raw.includes("[ERROR]")) continue;
-    const line = raw.trim();
-    if (line === "[ERROR]") continue;
-    out.push(redact(line, env).slice(0, PACKAGE_EVIDENCE_CHARS));
-  }
-  return out;
+  return buildLogFindings(tail, {
+    maxLines: PACKAGE_EVIDENCE_LINES,
+    maxChars: PACKAGE_EVIDENCE_CHARS,
+    env,
+    ...(root === undefined ? {} : { root }),
+  });
 }
 
 /** What a finished packaging build means. Pure. */
@@ -166,7 +197,7 @@ export function packageOutcome(
   if (result.exitCode === 0 && !result.timedOut)
     return { status: "passed", durationMs: result.durationMs };
   if (result.timedOut) return timedOutOutcome(result, context);
-  const lines = errorLines(result.outputTail, env);
+  const lines = errorLines(result.outputTail, env, context.root);
   if (context.online !== true && OFFLINE_MISSING.some((text) => result.outputTail.includes(text)))
     return { status: "not_run", reason: OFFLINE_MISSING_REASON, cause: "environment" };
   const network = NETWORK_TEXTS.find((text) => result.outputTail.includes(text));
@@ -198,11 +229,11 @@ export function packageOutcome(
   };
 }
 
-/** Runs `mvn package -DskipTests` in `dir`, offline unless `online`; never throws. */
+/** Runs `mvn verify -DskipTests` (or `package`, see `goal`) in `dir`, offline unless `online`; never throws. */
 export async function runPackage(dir: string, options: PackageOptions): Promise<PackageOutcome> {
   const maven: MavenOptions = {
     cwd: dir,
-    args: PACKAGE_ARGS,
+    args: packageArgs(options.goal ?? "verify"),
     javaHome: options.javaHome,
     // A packaging build compiles and builds the archive only; the Challenger's own 30 minutes for
     // a Maven run leave room for a first run with a large module.
@@ -215,6 +246,7 @@ export async function runPackage(dir: string, options: PackageOptions): Promise<
   try {
     return packageOutcome(await (options.runner ?? runMaven)(maven), options.env, {
       timeoutMs: maven.timeoutMs,
+      root: dir,
       ...(options.before === undefined ? {} : { before: options.before }),
       ...(options.online === true ? { online: true } : {}),
     });
@@ -259,6 +291,30 @@ export function packagingOnlyMachineFault(
   return othersPassed ? pack : undefined;
 }
 
+/**
+ * Measures the old build: `verify` first; when it fails (a finding, not the machine) `build` runs
+ * `package`, and when that passes the baseline is `package`, with why `verify` failed. Otherwise the
+ * `verify` result stands, or the failed `package` one. `build` never throws (see {@link runPackage}).
+ */
+export async function measurePackageBaseline(
+  build: (goal: PackageGoal) => Promise<PackageOutcome>,
+): Promise<PackageBaseline> {
+  const verify = await build("verify");
+  if (verify.status !== "failed") return { ...verify, goal: "verify" };
+  const pack = await build("package");
+  if (pack.status === "not_run") return { ...verify, goal: "verify" };
+  return pack.status === "passed"
+    ? { ...pack, goal: "package", verifyEvidence: verify.evidence }
+    : { ...pack, goal: "package" };
+}
+
+/** What the detail adds when both builds fell back to `package`. */
+function fallbackNote(before: PackageBaseline): string {
+  if (before.goal !== "package" || before.status !== "passed") return "";
+  const why = before.verifyEvidence === undefined ? "" : `: ${before.verifyEvidence}`;
+  return ` (checked with package, not verify: the old code fails at verify${why})`;
+}
+
 /** The check and its refusals from the old and the new outcome. Pure. */
 export function evaluatePackage(
   before: PackageBaseline,
@@ -280,12 +336,20 @@ export function evaluatePackage(
   }
   if (now === undefined)
     return {
-      check: { name: PACKAGE_CHECK, status: "not_run", detail: "the package build was not run" },
+      check: {
+        name: PACKAGE_CHECK,
+        status: "not_run",
+        detail: `the package build was not run${fallbackNote(before)}`,
+      },
       refusals: [],
     };
   if (now.status === "passed")
     return {
-      check: { name: PACKAGE_CHECK, status: "passed", detail: "the module still packages" },
+      check: {
+        name: PACKAGE_CHECK,
+        status: "passed",
+        detail: `the module still packages${fallbackNote(before)}`,
+      },
       refusals: [],
     };
   if (now.status === "not_run")
@@ -293,7 +357,7 @@ export function evaluatePackage(
       check: {
         name: PACKAGE_CHECK,
         status: "not_run",
-        detail: now.reason,
+        detail: `${now.reason}${fallbackNote(before)}`,
         ...(now.cause === undefined ? {} : { cause: now.cause }),
       },
       refusals: [],
@@ -302,7 +366,7 @@ export function evaluatePackage(
     check: {
       name: PACKAGE_CHECK,
       status: "failed",
-      detail: "the module can no longer be packaged",
+      detail: `the module can no longer be packaged${fallbackNote(before)}`,
     },
     refusals: [{ reason: "package_failed", evidence: now.evidence }],
   };

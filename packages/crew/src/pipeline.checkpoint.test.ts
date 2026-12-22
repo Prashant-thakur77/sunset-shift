@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import type { CrewEvent, Refusal } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { describe, expect, it } from "vitest";
-import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
+import { type CodemodResult, EMPTY_PATCH_HASH, RESTORED_TESTS_REASON } from "./agents/codemod.js";
 import type { GatekeeperReport } from "./agents/gatekeeper.js";
 import type { MigratorResult } from "./agents/migrator.js";
 import {
@@ -188,6 +188,60 @@ describe("a module after a crash", () => {
       attempt: 1,
     });
     expect(existsSync(n.path)).toBe(false);
+  });
+
+  describe("with 25 restored test files, killed after the codemod", () => {
+    const files = Array.from(
+      { length: 25 },
+      (_, i) => `src/test/java/T${String(i).padStart(2, "0")}.java`,
+    );
+    const restored = (): CodemodResult => ({
+      ...needsMigrator(),
+      reason: `${RESTORED_TESTS_REASON}: the codemod changed 25 test file(s); with them restored the module does not compile`,
+      restoredTestFiles: files.map((file) => ({ file, change: "modified" as const })),
+    });
+    const killedAfterRestore = async (n: Night): Promise<void> => {
+      const kill = killedIn();
+      void n.run({ codemod: async () => restored(), migrate: kill.hang }, "").done;
+      await kill.reached;
+    };
+
+    it("names all 25 in the outcome after the restart", async () => {
+      const n = night("restored tests");
+      await killedAfterRestore(n);
+      const saved = JSON.parse(readFileSync(n.path, "utf8")) as ModuleCheckpoint;
+      expect(saved.restoredTestFiles).toEqual(files);
+
+      const second = n.run(merging, "patch-1");
+      expect(await second.done).toMatchObject({ state: "merged", restoredTestFiles: files });
+      expect(second.calls).toEqual(["migrate", "gatekeep"]);
+    });
+
+    it("resumes a checkpoint written without the field from the evidence text", async () => {
+      const n = night("restored tests old");
+      await killedAfterRestore(n);
+      const { restoredTestFiles: _dropped, ...old } = JSON.parse(
+        readFileSync(n.path, "utf8"),
+      ) as ModuleCheckpoint;
+      writeFileSync(n.path, `${JSON.stringify(old)}\n`);
+
+      const second = n.run(merging, "patch-1");
+      const outcome = (await second.done) as ModuleOutcome;
+      expect(outcome.state).toBe("merged");
+      expect(second.calls).toEqual(["migrate", "gatekeep"]);
+      expect(outcome.restoredTestFiles).toEqual(files.slice(0, 20));
+    });
+
+    it("does not use a checkpoint whose restored test files are damaged", async () => {
+      const n = night("restored tests damaged");
+      await killedAfterRestore(n);
+      const saved = JSON.parse(readFileSync(n.path, "utf8")) as Record<string, unknown>;
+      writeFileSync(n.path, `${JSON.stringify({ ...saved, restoredTestFiles: [1] })}\n`);
+      expect(await readCheckpoint(n.path)).toEqual({
+        state: "damaged",
+        reason: "the restored test files are damaged",
+      });
+    });
   });
 
   it("killed in a round sent back by a gate, the counters go on", async () => {

@@ -15,7 +15,16 @@ import { fuzz } from "./fuzz.js";
 import { compareGolden, recordGolden } from "./golden.js";
 import { guardFailure, jdkMajor, outcomeText, securityManagerFlags } from "./jvm.js";
 import { captureManifest } from "./manifest.js";
-import { comparePit, parseMutations, pitJars, runPit } from "./pit.js";
+import {
+  comparePit,
+  lostSuspected,
+  type PitBaseline,
+  parseMutationReport,
+  parseMutations,
+  pitJars,
+  pitSlot,
+  runPit,
+} from "./pit.js";
 import { recordingSink } from "./recording-sink.js";
 import { scratch } from "./test-support/fixture.js";
 import {
@@ -296,6 +305,86 @@ describe("behaviour checks end to end with a fake JVM", () => {
     expect(r.events).toContain("check_started");
   });
 
+  const pitRun = (killed: number, total: number, lost?: number) => ({
+    status: "ran" as const,
+    targetClasses: ["p.A"],
+    mutators: "DEFAULTS",
+    counts: { "p.A": { M: { killed, total } } },
+    ...(lost === undefined ? {} : { lost }),
+  });
+
+  const challengePit = async (was: ReturnType<typeof pitRun>, runs: PitBaseline[]) => {
+    const before = await moduleDir("before");
+    const harness = harnessFor(oldImpls);
+    const baseline = { ...(await capture(before, harness, [])), pit: was };
+    const after = await moduleDir("after", "class Calculator { }");
+    const events: { kind: string; data: unknown }[] = [];
+    const alone: boolean[] = [];
+    const result = await challengeBehaviour(baseline, after, {
+      javaHome: "/jdk17",
+      oldJavaHome: "/jdk8",
+      runner: classpathRunner,
+      harness,
+      emit: (kind, data) => events.push({ kind, data }),
+      proposeInputs: async () => [["13"], ["x"]],
+      runPit: async (_copy, o) => {
+        alone.push(o.alone === true);
+        const next = runs[alone.length - 1];
+        if (next === undefined) throw new Error("no more runs");
+        return next;
+      },
+    });
+    const pit = result.checks.find((c) => c.name === "pit");
+    return { result, pit, alone, events };
+  };
+
+  it("measures a drop with lost mutants again, alone, and lets the second run count", async () => {
+    const r = await challengePit(pitRun(328, 573, 0), [pitRun(300, 549, 0), pitRun(328, 577, 0)]);
+    expect(r.pit?.status).toBe("passed");
+    expect(r.result.refusals).toEqual([]);
+    expect(r.alone).toEqual([false, true]);
+    const again = r.events.find((e) => e.kind === "pit_measured_again");
+    expect(again?.data).toMatchObject({
+      build: "new",
+      was: { killed: 328, total: 573 },
+      first: { killed: 300, total: 549, lost: 0 },
+      second: { killed: 328, total: 577, lost: 0 },
+    });
+  });
+
+  it("is not run, from the environment, when results are lost twice", async () => {
+    const r = await challengePit(pitRun(328, 573), [pitRun(300, 549, 28), pitRun(300, 549, 28)]);
+    expect(r.pit).toMatchObject({ status: "not_run", cause: "environment" });
+    expect(r.pit?.detail).toContain("lost 28 mutation results");
+    expect(r.result.refusals).toEqual([]);
+    expect(r.alone).toEqual([false, true]);
+  });
+
+  it("refuses a real drop that the results lost twice cannot explain", async () => {
+    const r = await challengePit(pitRun(328, 573), [pitRun(250, 549, 3), pitRun(250, 549, 3)]);
+    expect(r.pit?.status).toBe("failed");
+    expect(r.result.refusals.map((x) => x.reason)).toEqual(["mutation_score_dropped"]);
+    expect(r.result.refusals[0]?.evidence).toContain("still dropped with 3 lost results");
+    expect(r.alone).toEqual([false, true]);
+  });
+
+  it("refuses a real drop after one run", async () => {
+    const r = await challengePit(pitRun(328, 573), [pitRun(300, 577, 0)]);
+    expect(r.pit?.status).toBe("failed");
+    expect(r.result.refusals.map((x) => x.reason)).toEqual(["mutation_score_dropped"]);
+    expect(r.alone).toEqual([false]);
+    expect(r.events.some((e) => e.kind === "pit_measured_again")).toBe(false);
+  });
+
+  it("records a second run that does not run", async () => {
+    const failing = { status: "not_run" as const, reason: "why" };
+    const r = await challengePit(pitRun(328, 573), [pitRun(300, 549, 3), failing]);
+    expect(r.pit).toMatchObject({ status: "not_run", detail: "why" });
+    expect(r.events.find((e) => e.kind === "pit_measured_again")?.data).toMatchObject({
+      second: { status: "not_run" },
+    });
+  });
+
   it("refuses a changed golden output only", async () => {
     const r = await challengeWith(
       { ...oldImpls, [`${CALC}#add(int,int)`]: () => 0 },
@@ -410,6 +499,92 @@ describe("PIT", () => {
     expect(counts["p.A$1"]?.M1).toEqual({ killed: 1, total: 1 });
   });
 
+  it("counts mutants without a result apart and leaves out non-viable ones", () => {
+    const report = parseMutationReport(
+      xml([
+        ["KILLED", "p.A", "M1"],
+        ["RUN_ERROR", "p.A", "M1"],
+        ["NOT_STARTED", "p.A", "M1"],
+        ["STARTED", "p.A", "M1"],
+        ["NON_VIABLE", "p.A", "M1"],
+      ]),
+    );
+    expect(report).toEqual({ counts: { "p.A": { M1: { killed: 1, total: 1 } } }, lost: 3 });
+  });
+
+  it("tells lost results from a real drop and names them in the detail", () => {
+    const run = (killed: number, total: number, lost?: number): PitBaseline => ({
+      status: "ran",
+      targetClasses: ["p.A"],
+      mutators: "DEFAULTS",
+      counts: { "p.A": { M: { killed, total } } },
+      ...(lost === undefined ? {} : { lost }),
+    });
+    // A stored baseline without the count: unknown, and still compared.
+    const stored = run(328, 573);
+    expect(lostSuspected(stored, run(300, 549, 0))).toBe(true);
+    expect(lostSuspected(stored, run(300, 577, 0))).toBe(false);
+    expect(lostSuspected(stored, run(300, 577, 2))).toBe(true);
+    expect(lostSuspected(stored, run(328, 577, 0))).toBe(false);
+    expect(lostSuspected(undefined, run(1, 2))).toBe(false);
+    expect(comparePit(stored, run(328, 577, 0)).check.status).toBe("passed");
+    expect(comparePit(stored, run(328, 577, 1)).check.detail).toContain(
+      "1 mutant without a result (run error, not started or still running) in this run",
+    );
+    expect(comparePit(run(328, 573, 2), run(328, 577)).check.detail).toContain(
+      "2 mutants without a result (run error, not started or still running) in the old build's run",
+    );
+    // The lost results could explain the drop: 328 of 577 at best is within the tolerance.
+    expect(comparePit(stored, run(300, 549, 28))).toMatchObject({
+      check: { status: "not_run", cause: "environment" },
+      refusals: [],
+    });
+    // One lost result cannot explain a drop to 301 of 550 at best.
+    const real = comparePit(stored, run(300, 549, 1));
+    expect(real.check.status).toBe("failed");
+    expect(real.refusals[0]?.reason).toBe("mutation_score_dropped");
+    expect(real.refusals[0]?.evidence).toContain(
+      "still dropped with 1 lost result of this run counted as killed and 0 of the old build's run as survived",
+    );
+    // Results the old run lost count as survived there: 328 of 573 with 40 lost is at least
+    // 328 of 613 (53.5%), so a new 300 of 573 (52.4%) is no proven drop.
+    expect(comparePit(run(328, 573, 40), run(300, 573, 0))).toMatchObject({
+      check: { status: "not_run", cause: "environment" },
+      refusals: [],
+    });
+    expect(comparePit(run(328, 573, 40), run(300, 573, 0)).check.detail).toContain(
+      "40 in the old build's run",
+    );
+    // Without lost results a drop stays a drop.
+    expect(comparePit(stored, run(300, 573, 0)).refusals[0]?.evidence).not.toContain(
+      "still dropped",
+    );
+  });
+
+  it("runs a PIT measurement alone after the runs in flight and before new ones", async () => {
+    const order: string[] = [];
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const first = pitSlot(false, async () => {
+      order.push("a start");
+      await gate;
+      order.push("a end");
+    });
+    const lone = pitSlot(true, async () => {
+      order.push("alone");
+    });
+    const later = pitSlot(false, async () => {
+      order.push("b");
+    });
+    await Promise.resolve();
+    open();
+    await Promise.all([first, lone, later]);
+    expect(order).toEqual(["a start", "a end", "alone", "b"]);
+    await expect(pitSlot(true, async () => 7)).resolves.toBe(7);
+  });
+
   it("refuses a drop beyond the tolerance and allows noise", () => {
     const before = {
       status: "ran" as const,
@@ -521,6 +696,61 @@ describe("measuring a stored baseline again", () => {
     ])
       expect(fromMachine(reason, undefined)).toBe(false);
     expect(remeasureParts(undefined)).toEqual([]);
+  });
+
+  const oldPitWith = async (name: string, runs: PitBaseline[]) => {
+    const dir = await moduleDir(name);
+    const localRepo = await emptyRepo(dir);
+    const events: { kind: string; data: unknown }[] = [];
+    const alone: boolean[] = [];
+    const baseline = await captureBehaviour(dir, {
+      javaHome: "/jdk8",
+      localRepo,
+      suiteGreen: true,
+      runner: classpathRunner,
+      harness: harnessFor(oldImpls),
+      emit: (kind, data) => events.push({ kind, data }),
+      runPit: async (_copy, o) => {
+        alone.push(o.alone === true);
+        const next = runs[alone.length - 1];
+        if (next === undefined) throw new Error("no more runs");
+        return next;
+      },
+    });
+    return { pit: baseline.pit, alone, events };
+  };
+  const oldRun = (killed: number, total: number, lost: number): PitBaseline => ({
+    status: "ran",
+    targetClasses: ["p.A"],
+    mutators: "DEFAULTS",
+    counts: { "p.A": { M: { killed, total } } },
+    lost,
+  });
+
+  it("measures an old build with lost results again and keeps the run that lost fewer", async () => {
+    const r = await oldPitWith("old-lost", [oldRun(300, 549, 28), oldRun(328, 577, 0)]);
+    expect(r.pit).toEqual(oldRun(328, 577, 0));
+    expect(r.alone).toEqual([false, true]);
+    expect(r.events.find((e) => e.kind === "pit_measured_again")?.data).toMatchObject({
+      build: "old",
+      first: { killed: 300, total: 549, lost: 28 },
+      second: { killed: 328, total: 577, lost: 0 },
+    });
+  });
+
+  it("does not record an old score while results are still lost", async () => {
+    const r = await oldPitWith("old-lost-twice", [oldRun(300, 549, 28), oldRun(310, 559, 18)]);
+    expect(r.pit).toMatchObject({ status: "not_run", cause: "environment" });
+    expect(r.pit.status === "not_run" && r.pit.reason).toContain("lost 18 mutation results");
+    expect(fromMachine(r.pit.status === "not_run" ? r.pit.reason : "", "environment")).toBe(true);
+    const failed = await oldPitWith("old-lost-error", [oldRun(300, 549, 1)]);
+    expect(failed.pit).toMatchObject({ status: "not_run", cause: "environment" });
+    expect(failed.pit.status === "not_run" && failed.pit.reason).toContain(
+      "lost 1 mutation result ",
+    );
+    expect(failed.events.find((e) => e.kind === "pit_measured_again")?.data).toMatchObject({
+      second: { status: "not_run", reason: "no more runs" },
+    });
   });
 
   it("fills in the PIT baseline and keeps the golden outputs", async () => {
