@@ -473,6 +473,46 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says when a Gitar finding was answered, and whether Gitar closed or kept it", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(
+      text(
+        ev(
+          "finding_answered",
+          { finding: "Bug: JDK 8", commentId: 7, head: "0123456789abcdef" },
+          at,
+        ),
+      ),
+    ).toEqual([
+      "acme/shop core: answered Gitar's finding \"Bug: JDK 8\" on 0123456789ab with Tirion's answer; Gitar decides",
+    ]);
+    expect(text(ev("finding_answer_accepted", { findings: "Bug: JDK 8" }, at))).toEqual([
+      'acme/shop core: Gitar closed the answered finding "Bug: JDK 8"; the same patch goes through every gate again',
+    ]);
+    expect(text(ev("finding_answer_kept", undefined, at))).toEqual([
+      "acme/shop core: Gitar kept the answered finding; Tirion gets its reply",
+    ]);
+    expect(text(ev("finding_answer_failed", { reason: "HTTP 502" }, at))).toEqual([
+      "acme/shop core: could not answer Gitar's finding: HTTP 502",
+    ]);
+    expect(
+      text(ev("finding_answer_timeout", { head: "0123456789abcdef", limitMs: 1_800_000 }, at)),
+    ).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding on 0123456789ab within 30 minutes; the finding counts as kept and Tirion gets one more attempt",
+    ]);
+    expect(text(ev("finding_answer_timeout", undefined, at))).toEqual([
+      "acme/shop core: Gitar gave no verdict on the answered finding; the finding counts as kept and Tirion gets one more attempt",
+    ]);
+    expect(text(ev("finding_answer_read_failed", { message: "HTTP 502" }, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (HTTP 502); asked again at the next poll",
+    ]);
+    expect(text(ev("finding_answer_read_failed", {}, at))).toEqual([
+      "acme/shop core: could not read Gitar's threads after the answer (no reason recorded); asked again at the next poll",
+    ]);
+    expect(plainLines(ev("finding_answer_waits", { unread: "1" }, at), "UTC")).toEqual([]);
+  });
+
   it("says where a module goes on after a crash, and why a saved place was not used", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;

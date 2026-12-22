@@ -360,6 +360,14 @@ describe("behaviour checks end to end with a fake JVM", () => {
     expect(r.alone).toEqual([false, true]);
   });
 
+  it("refuses a real drop that the results lost twice cannot explain", async () => {
+    const r = await challengePit(pitRun(328, 573), [pitRun(250, 549, 3), pitRun(250, 549, 3)]);
+    expect(r.pit?.status).toBe("failed");
+    expect(r.result.refusals.map((x) => x.reason)).toEqual(["mutation_score_dropped"]);
+    expect(r.result.refusals[0]?.evidence).toContain("still dropped with 3 lost results");
+    expect(r.alone).toEqual([false, true]);
+  });
+
   it("refuses a real drop after one run", async () => {
     const r = await challengePit(pitRun(328, 573), [pitRun(300, 577, 0)]);
     expect(r.pit?.status).toBe("failed");
@@ -526,10 +534,31 @@ describe("PIT", () => {
     expect(comparePit(run(328, 573, 2), run(328, 577)).check.detail).toContain(
       "2 mutants without a result (run error, not started or still running) in the old build's run",
     );
-    expect(comparePit(stored, run(300, 549, 1))).toMatchObject({
+    // The lost results could explain the drop: 328 of 577 at best is within the tolerance.
+    expect(comparePit(stored, run(300, 549, 28))).toMatchObject({
       check: { status: "not_run", cause: "environment" },
       refusals: [],
     });
+    // One lost result cannot explain a drop to 301 of 550 at best.
+    const real = comparePit(stored, run(300, 549, 1));
+    expect(real.check.status).toBe("failed");
+    expect(real.refusals[0]?.reason).toBe("mutation_score_dropped");
+    expect(real.refusals[0]?.evidence).toContain(
+      "still dropped with 1 lost result of this run counted as killed and 0 of the old build's run as survived",
+    );
+    // Results the old run lost count as survived there: 328 of 573 with 40 lost is at least
+    // 328 of 613 (53.5%), so a new 300 of 573 (52.4%) is no proven drop.
+    expect(comparePit(run(328, 573, 40), run(300, 573, 0))).toMatchObject({
+      check: { status: "not_run", cause: "environment" },
+      refusals: [],
+    });
+    expect(comparePit(run(328, 573, 40), run(300, 573, 0)).check.detail).toContain(
+      "40 in the old build's run",
+    );
+    // Without lost results a drop stays a drop.
+    expect(comparePit(stored, run(300, 573, 0)).refusals[0]?.evidence).not.toContain(
+      "still dropped",
+    );
   });
 
   it("runs a PIT measurement alone after the runs in flight and before new ones", async () => {

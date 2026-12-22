@@ -677,8 +677,9 @@ describe("runModule: gatekeeper and triage", () => {
         expect(gated).toEqual(["p1", "p1"]);
         expect(kinds(events)).not.toContain("unchanged_patch");
       }
+    });
 
-      // A merge held for a person: the same patch is pushed and checked again, as before.
+    it("gives a held first merge with an unchanged patch the second attempt, then parks with the finding", async () => {
       const held: boolean[] = [];
       const { deps, events } = fakeDeps({
         ...migratorDeps,
@@ -702,9 +703,13 @@ describe("runModule: gatekeeper and triage", () => {
           migrated({ attempts: (i.retryFrom?.attempts ?? 0) + 1, patchHash: "p1" }),
       });
       const outcome = await runModule(moduleInput("o/a", "m"), deps);
-      expect(outcome).toMatchObject({ state: "parked", awaiting: "approval" });
-      expect(held).toEqual([true, true]);
-      expect(kinds(events)).not.toContain("unchanged_patch");
+      // Nothing approved, nothing pushed again: the unchanged patch never reached the Gatekeeper.
+      expect(held).toEqual([true]);
+      expect(events.filter((e) => e.kind === "unchanged_patch")).toHaveLength(2);
+      expect(outcome.state).toBe("parked");
+      expect(outcome.reason).toBe(
+        'SonarQube still blocks the merge with the finding "1 new bug", and Tirion left the patch unchanged twice.',
+      );
     });
   });
 

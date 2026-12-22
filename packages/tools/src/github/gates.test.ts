@@ -91,6 +91,17 @@ describe("Gitar parser on saved responses", () => {
     expect(readGitar({ ...s, threads: { ...s.threads, headSha: "x" } }).state).toBe("no_verdict");
   });
 
+  it("treats a comment that is still responding to feedback as no verdict", () => {
+    const s = snapshot();
+    const responding = s.comments.map((c, i) =>
+      i === 0 ? { ...c, body: `Responding to your feedback\n\n${c.body}` } : c,
+    );
+    expect(readGitar({ ...s, comments: responding })).toEqual({
+      state: "no_verdict",
+      why: "Gitar is still responding to feedback",
+    });
+  });
+
   it("treats an unknown format as no verdict", () => {
     expect(parseGitarComment("<summary><b>Code Review</b> <kbd>🤷 Thinking</kbd>")).toBeUndefined();
     expect(parseGitarComment("hello")).toBeUndefined();

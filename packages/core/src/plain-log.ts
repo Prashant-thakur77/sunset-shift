@@ -173,6 +173,10 @@ const parked: PlainFormatter = (event) =>
   say("controller", event, `waiting for a person: ${reasonOf(event.data) ?? "no reason recorded"}`);
 
 /** The formatter table. Keys are full kinds or the base of a dotted kind. */
+/** ` "text"`, or nothing when there is no text. */
+const quoted = (text: string | undefined): string =>
+  text === undefined || text === "" ? "" : ` "${text}"`;
+
 export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   "controller.planned": (event) => {
     const data = event.data;
@@ -497,6 +501,47 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  finding_answered: (event) => {
+    const head = str(event.data, "head");
+    return say(
+      "controller",
+      event,
+      `answered Gitar's finding${quoted(str(event.data, "finding"))}${head === undefined ? "" : ` on ${head.slice(0, 12)}`} with Tirion's answer; Gitar decides`,
+    );
+  },
+  finding_answer_accepted: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar closed the answered finding${quoted(str(event.data, "findings"))}; the same patch goes through every gate again`,
+    ),
+  finding_answer_kept: (event) =>
+    say(
+      "controller",
+      event,
+      `Gitar kept the answered finding${quoted(str(event.data, "findings"))}; Tirion gets its reply`,
+    ),
+  finding_answer_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not answer Gitar's finding: ${str(event.data, "reason") ?? "no detail"}`,
+    ),
+  finding_answer_timeout: (event) => {
+    const head = str(event.data, "head");
+    const limit = num(event.data, "limitMs");
+    return say(
+      "controller",
+      event,
+      `Gitar gave no verdict on the answered finding${head === undefined ? "" : ` on ${head.slice(0, 12)}`}${limit === undefined ? "" : ` within ${goneText(limit)}`}; the finding counts as kept and Tirion gets one more attempt`,
+    );
+  },
+  finding_answer_read_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not read Gitar's threads after the answer (${str(event.data, "message") ?? "no reason recorded"}); asked again at the next poll`,
+    ),
   resumed_from_checkpoint: (event) => {
     const attempt = num(event.data, "attempt");
     if (str(event.data, "stage") === "gates") {
@@ -1349,6 +1394,8 @@ export const QUIET_KINDS: readonly string[] = [
   // Every start of the crew; `controller.planned` and `night_restarted` already say it in words.
   "controller.started",
   "plain_log_failed",
+  // Repeats at every poll while Gitar has not read Tirion's answer; `finding_answer_timeout` says the end.
+  "finding_answer_waits",
 ];
 
 const quiet: ReadonlySet<string> = new Set(QUIET_KINDS);
