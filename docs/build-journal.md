@@ -876,3 +876,44 @@ SonarQube Cloud had one open issue left on main, a major `typescript:S8786` in `
 SonarQube gate passed at 96.9% coverage on new code (15 lines); Gitar approved with no findings and marked it medium risk, because it changes how the codemod reads Maven output.
 
 Tirion: 1 run, $0.12 (Sonnet).
+
+## Fleet night, 21 December 2026 (UTC)
+
+The second full-fleet night, on `main` at 0f8e911, with a $40 night cap, a $4 repository cap and Tirion
+on the `default` config set. Its files are in [`runs/2026-12-21/`](../runs/2026-12-21/), and
+`pnpm night:stats --epoch 2026-12-21` prints the times, the module counts and the park reasons.
+
+The supervisor started the controller once, at 18:00:29, so the Scout could read 109 repositories. The
+night opened at 22:01:30 and stopped by itself at 04:46:16, after 6 h 44 min 45 s with no restart, no
+error exit, events at most a minute apart and timestamps in order. No one touched it. The crew was
+busy for 92.6 minutes of that time.
+
+| Figure | Value |
+| --- | --- |
+| Started | 60 modules: 0 merged, 52 parked, 1 refused, 7 skipped |
+| Parked before starting | 54, because a module they depend on parked |
+| Pull requests opened | 4, all in the fleet organisation |
+| Challenger refusals | 7 attempts |
+| Spend | $32.51 on the ledger. $6.51 was reported by Tirion; $26.00 is the estimate for 39 sessions that never started |
+
+The crew ran the whole window and merged nothing. The reasons, in the order they cost the most:
+
+| Finding | Result |
+| --- | --- |
+| At 23:05 the first merge approval made the approval store create an encryption key and put it in the process environment. The Tirion session store had been opened without one, so every Tirion session after that failed to open it | [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89): the key is settled once, before either store opens |
+| Those failed starts were each charged $0.67, the session cap. The pacer saw money going out, slowed the crew down, and modules used up their three attempts | #89: a session that never started costs nothing and uses no attempt |
+| At least 6 finished migrations were thrown away as "unchanged": the patch was measured against the worktree the night before had left, not against the base commit, and the module was then recorded as done | Task `tasks/066`: measured against the base commit, and those modules are tried again |
+| Build output (`target/`) in a repository without an ignore rule for it counted as part of the patch, so "the checks changed the patch" | [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90): build output stays out of the patch |
+| A frozen test file that did not exist at the base commit broke the checkout that restores it; a recipe that edited `.github/workflows/` got HTTP 403, because the crew's token may not change workflows | #90 handles both |
+| Nothing noticed that one module after another failed for the same cause on our side | Task `tasks/067`: after a run of faults of our own the night stops, and the supervisor starts it again |
+| The morning report gave the time the controller started scouting as the start of the shift, and showed the estimates as spend | [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88): the report gives the shift's own hours, its restarts and the machine's faults, and splits estimates from reported cost |
+| One change passed every check, waited 5 h 40 min for a person, and could only have gone on the next night | Task `tasks/068`: a module goes on the same night when its approval arrives |
+
+Some parks were right: `keti`, `neba`, `nalu`, `simple-json-rpc`, `copybook4java` and `lsql` do not
+build or run a test on Java 8 as they stand, so there is nothing to compare a migration with.
+
+The morning report was posted by the crew at 04:46 as
+[sunset-shift-fleet/night-reports#3](https://github.com/sunset-shift-fleet/night-reports/issues/3).
+`events.jsonl` holds one event from after the night: the approval of `mock-spring-bean`'s first merge at
+09:38 UTC on 22 December. The owner approved that merge and asked for the crew's later merge requests to
+be reviewed and approved on their behalf. `SHA256SUMS` was written after that event.
