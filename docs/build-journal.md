@@ -1316,6 +1316,17 @@ SonarQube gate passed at 96.9% coverage on new code.
 
 Tirion: 1 run, $1.10 (Opus).
 
+## [#120](https://github.com/Prashant-thakur77/sunset-shift/pull/120) The morning report says each cause once
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the 21 December report again | 15 modules printed the same sentence, 11 printed "3 of 3 attempts made" without what failed, a recipe failure showed Maven's help text, and a pull request without results showed six question marks | Fixed: one line for three or more modules with one cause, the end of the last attempt, the error lines of the build, and one plain line for missing results |
+| Rendering that night again with the first version | The test fixtures passed, but on the real night the joined line was cut after a few hundred characters and 10 of 15 names were lost | Fixed in a second round of the same Tirion session: names and reason are cleaned one by one, and a test uses 15 long names |
+
+SonarQube gate passed at 93.0% coverage on new code.
+
+Tirion: 2 runs, $0.98 (Sonnet).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
