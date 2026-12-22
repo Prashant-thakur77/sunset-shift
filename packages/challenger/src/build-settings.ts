@@ -156,19 +156,46 @@ function argTokens(values: readonly string[]): string[] {
   return out;
 }
 
+const ARG_PLACEHOLDER = /^[@$]\{argLine\}$/;
+
+export interface ArgLineContext {
+  /** Accept the added tokens `@{argLine}` and `${argLine}`. */
+  placeholderOk?: boolean;
+  /** Values of the `argLine` property that a resolved `${argLine}` brings in; not a change. */
+  inherited?: readonly string[];
+}
+
 /**
  * Compares Surefire `argLine` values. Adding `--add-opens`, `--add-exports` or
  * `--enable-native-access` is a normal part of a move to Java 17, and so is dropping options that
  * Java 17 no longer accepts. Any other change is described; `null` means acceptable.
  */
-export function argLineChange(before: readonly string[], after: readonly string[]): string | null {
+export function argLineChange(
+  before: readonly string[],
+  after: readonly string[],
+  context: ArgLineContext = {},
+): string | null {
   const remaining = argTokens(after);
+  const takeAccepted = (): void => {
+    if (context.placeholderOk === true) {
+      // `@{argLine}` or `${argLine}` keeps the property the plugin uses by default.
+      for (let i = remaining.length - 1; i >= 0; i--)
+        if (ARG_PLACEHOLDER.test(remaining[i] as string)) remaining.splice(i, 1);
+    }
+    // What a resolved `${argLine}` brings in is the property's own value, not a new option.
+    for (const token of argTokens(context.inherited ?? [])) {
+      const at = remaining.indexOf(token);
+      if (at >= 0) remaining.splice(at, 1);
+    }
+  };
   const dropped: string[] = [];
   for (const token of argTokens(before)) {
     const index = remaining.indexOf(token);
     if (index >= 0) remaining.splice(index, 1);
     else if (!OBSOLETE.test(token)) dropped.push(token);
   }
+  // Accepted placeholders and inherited tokens come out of what the old tokens left over.
+  takeAccepted();
   const added = remaining.filter((t) => !ADDED_OK.test(t));
   if (added.length === 0 && dropped.length === 0) return null;
   return [

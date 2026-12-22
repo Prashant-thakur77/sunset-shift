@@ -9,7 +9,15 @@
  */
 import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
 import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
-import { errorText, networkNote, repeatOutcomes } from "./golden.js";
+import {
+  type ControlDiff,
+  controlRun,
+  errorText,
+  jdkDetail,
+  networkNote,
+  repeatOutcomes,
+  SAME_VALUE_NOTE,
+} from "./golden.js";
 import {
   type Call,
   type EntryPoint,
@@ -31,6 +39,8 @@ export type ProposeInputs = (method: EntryPoint) => Promise<Value[][]>;
 export interface FuzzOptions {
   old: JvmSide;
   now: JvmSide;
+  /** The old class path on the new JDK; tells a change of the JDK from a change of the patch. */
+  control?: JvmSide;
   baseline: GoldenBaseline;
   /** Top-level class names whose source changed. */
   changedClasses: ReadonlySet<string>;
@@ -146,10 +156,23 @@ export async function fuzz(
   const first = await both(runner, options, calls);
   const confirmed = await confirm(runner, options, first.differing);
   let isolated = first.isolated && confirmed.isolated;
+  const control = await controlRun(
+    runner,
+    options.control,
+    first.differing.filter((d) => confirmed.holding.has(d.call.key)),
+    { run: "fuzz_control_run", failed: "fuzz_control_failed" },
+    options.emit,
+  );
+  isolated &&= control.isolated;
+  const letThrough: ControlDiff[] = [];
   const seen = new Set<string>();
   const refusals: Refusal[] = [];
   for (const d of first.differing) {
     if (seen.has(d.call.id) || !confirmed.holding.has(d.call.key)) continue;
+    if (control.jdk.has(d.call.key)) {
+      letThrough.push(d);
+      continue;
+    }
     seen.add(d.call.id);
     const params = targets.find((t) => t.id === d.call.id)?.params ?? [];
     let best = d;
@@ -174,15 +197,16 @@ export async function fuzz(
     }
     refusals.push({
       reason: "fuzz_counterexample",
-      evidence: `${best.call.id} with ${JSON.stringify(best.call.args)}: old build ${best.old}, new build ${best.now}`,
+      evidence: `${best.call.id} with ${JSON.stringify(best.call.args)}: old build ${best.old}, new build ${best.now}${best === d && control.sameValue.has(d.call.key) ? SAME_VALUE_NOTE : ""}`,
     });
   }
+  const byJdk = jdkDetail(letThrough.filter((d) => !seen.has(d.call.id)));
   refusals.sort((a, b) => compareCodeUnits(a.evidence, b.evidence));
   return {
     check: {
       name: "fuzz",
       status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${networkNote(isolated)}`,
+      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${byJdk === undefined ? "" : `; ${byJdk}`}${networkNote(isolated)}`,
     },
     refusals,
   };
