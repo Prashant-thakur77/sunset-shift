@@ -16,11 +16,12 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
   buildSandbox,
+  isWithin,
   missingSandboxMessage,
   type SandboxStatus,
   sandboxRequired,
@@ -294,8 +295,7 @@ const stdio: CliIo = {
 
 /** Whether `target` is `root` or below it, by `path.relative`. */
 function isInside(root: string, target: string): boolean {
-  const rel = relative(root, target);
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  return isWithin(root, target);
 }
 
 /**

@@ -14,12 +14,13 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, rm, stat } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
   groupFailures,
+  leavesBase,
   type Manifest,
   type MavenRunner,
   NO_MESSAGE,
@@ -1266,7 +1267,7 @@ async function restoreFrozen(
     for (const path of paths.filter((p) => !base.has(p))) {
       const full = resolve(input.dir, path);
       const inside = relative(input.dir, full);
-      if (inside === "" || inside.startsWith("..") || isAbsolute(inside))
+      if (inside === "" || leavesBase(inside))
         throw new Error(`frozen path ${path} is outside the worktree`);
       if (!existsSync(full)) continue;
       await rm(full, { force: true });
