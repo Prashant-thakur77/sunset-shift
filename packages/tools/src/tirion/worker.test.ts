@@ -44,6 +44,7 @@ import {
   subagentSessionFile,
   type TirionTask,
   type TirionWorkerContext,
+  VORTEX_TRIES,
   vortexGate,
 } from "./worker.js";
 
@@ -995,7 +996,13 @@ describe("vortexGate", () => {
 
   it("asks the Tirion of TIRION_BIN, and asks a program that cannot start only once", async () => {
     const run = runner("", 0);
-    run.mockResolvedValue({ exitCode: null, stdout: "", stderr: "", timedOut: false });
+    run.mockResolvedValue({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      spawnError: true,
+    });
     const sleep = vi.fn(async () => undefined);
     const gate = vortexGate(run, { TIRION_BIN: "/opt/tirion/bin/tirion" }, 1_000, { sleep });
     const r = await gate.check();
@@ -1005,6 +1012,25 @@ describe("vortexGate", () => {
     expect(run).toHaveBeenCalledTimes(1);
     expect(run.mock.calls[0]?.[0]).toBe("/opt/tirion/bin/tirion");
     expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it("asks again after a run ended by a signal, which is no wrong setting", async () => {
+    const run = vi.fn<CommandRunner>(async () => ({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: false,
+      signal: "SIGKILL",
+    }));
+    const sleep = vi.fn(async () => undefined);
+    const emitted: unknown[] = [];
+    const gate = vortexGate(run, {}, 1_000, { sleep });
+    const r = await gate.check((type, data) => emitted.push([type, data]));
+    expect(r).toMatchObject({ status: "fail", cause: "unreachable" });
+    expect(r.message).toContain("killed by SIGKILL");
+    expect(run).toHaveBeenCalledTimes(VORTEX_TRIES);
+    expect(sleep).toHaveBeenCalledTimes(VORTEX_TRIES - 1);
+    expect(emitted).toHaveLength(VORTEX_TRIES - 1);
   });
 });
 
