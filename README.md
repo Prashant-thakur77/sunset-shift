@@ -123,7 +123,9 @@ each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
 The 11 migrations merged so far cost $12.85 of measured Tirion runs, every failed attempt included:
 from $0.15 to $4.11, with a median of $0.80. The ledger also booked $8.00 for 12
 sessions of the 21 December night that never started, a charge the crew no longer makes since #89
-([`results/merged-cost.csv`](results/merged-cost.csv)).
+([`results/merged-cost.csv`](results/merged-cost.csv)). The dates in its
+`epochs` column are run labels: a day run got a later date than any night, so the two never share a
+folder.
 <!-- cost:end -->
 
 ### What leaves my machine?
@@ -462,6 +464,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   either. It opened 4 pull requests; one passed every check and waited for a person until the
   window closed. An hour in, a fault of the crew's own stopped every Tirion session after it. The
   causes and their fixes (#88 to #95) are in the [journal](docs/build-journal.md).
+- The behaviour check compares exception classes by name. Java 8's `ArrayList` throws
+  `ArrayIndexOutOfBoundsException` where Java 17's throws its parent class, so a method that passes
+  a bad index on to a list is refused although the patch did not change it. This has happened in one
+  repository so far, `ph-xpath2` in the benchmark.
 - Future AGI platform keys did not arrive before the deadline (the account is still on the
   waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
   night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and
