@@ -1,6 +1,6 @@
 # Evidence: what the checks stopped and what Tirion fixed
 
-Of 126 pull requests, SonarQube's gate failed 13 before they merged, CI failed 14, Gitar raised findings on 79; Tirion runs fixed 51 of them; 1 merged pull request ended without a passing gate: [#102](https://github.com/Prashant-thakur77/sunset-shift/pull/102).
+Of 128 pull requests, SonarQube's gate failed 14 before they merged, CI failed 14, Gitar raised findings on 80; Tirion runs fixed 51 of them; 1 merged pull request ended without a passing gate: [#102](https://github.com/Prashant-thakur77/sunset-shift/pull/102).
 
 Commits after the stop are those with a committer date after the first reviewed commit (the earliest commit with any CI, SonarQube Cloud or Gitar check run), or after a later commit whose check failed. Gitar keeps only its latest comment, so its first verdict cannot be dated.
 
@@ -94,5 +94,6 @@ Commits after the stop are those with a committer date after the first reviewed 
 | [#124](https://github.com/Prashant-thakur77/sunset-shift/pull/124) Add notes for the tool teams, a guide for contributors and SonarQube's figures | Gitar review | 2; last: ✅ Approved | none | [`6bfd8b1`](https://github.com/Prashant-thakur77/sunset-shift/commit/6bfd8b1d19d354d8e3b32fb863666373c1d02311) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; check: success; java: success | yes, 2026-12-22 |
 | [#125](https://github.com/Prashant-thakur77/sunset-shift/pull/125) Run the crew without an API key | Gitar review | 4; last: ✅ Approved | none | [`cae3518`](https://github.com/Prashant-thakur77/sunset-shift/commit/cae3518756b68473c32f76158c51316dcec5d28c) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; action: success; check: success; java: success | yes, 2026-12-22 |
 | [#126](https://github.com/Prashant-thakur77/sunset-shift/pull/126) Tell a change of the JDK from a change of the patch | CI | none | none | [`d660a73`](https://github.com/Prashant-thakur77/sunset-shift/commit/d660a731b4ab2a8bec02dd88f90215131f33b479) [`60a5538`](https://github.com/Prashant-thakur77/sunset-shift/commit/60a553882824919d7b0bc7fbe6b4ddce8735ed5f) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; action: success; check: success; java: success | yes, 2026-12-22 |
+| [#128](https://github.com/Prashant-thakur77/sunset-shift/pull/128) Run the crew's checks on patches that pass the benchmark | SonarQube | 1; last: ✅ Approved | none | [`3d54ad6`](https://github.com/Prashant-thakur77/sunset-shift/commit/3d54ad692e35da74afabce064dbdf48556eb20be) | Gitar: success; SonarCloud Code Analysis: success, Quality Gate passed; action: success; check: success; java: success | yes, 2026-12-22 |
 
-Generated 2026-12-22T19:39:00.775Z from [Prashant-thakur77/sunset-shift](https://github.com/Prashant-thakur77/sunset-shift) by `pnpm evidence`.
+Generated 2026-12-22T20:20:02.576Z from [Prashant-thakur77/sunset-shift](https://github.com/Prashant-thakur77/sunset-shift) by `pnpm evidence`.
