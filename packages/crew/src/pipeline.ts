@@ -544,7 +544,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         data.detail = reason;
       }
       data.evidence = outcome.refusals
-        .map((r) => `${r.reason}: ${firstLine(r.evidence)}`)
+        .map((r) => `${r.reason}: ${redact(firstLine(r.evidence))}`)
         .join("; ");
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
