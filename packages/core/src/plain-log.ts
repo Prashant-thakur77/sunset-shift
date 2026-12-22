@@ -606,6 +606,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the crew's own build ${end} after ${plural(seconds, "second")}${counts}; the result goes to the session`,
     );
   },
+  build_report_unreadable: (event) => {
+    const classes = event.data?.classes;
+    const named =
+      Array.isArray(classes) && classes.length > 0
+        ? classes.map(String).join(", ")
+        : "tests it could not name";
+    return say(
+      event.agent,
+      event,
+      `the build ran, but its test report is cut off for ${named}; what can still be read of it goes to the session`,
+    );
+  },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),

@@ -110,6 +110,15 @@ describe("kinds", () => {
     );
   });
 
+  it("names the test classes whose report is cut off", () => {
+    const named = ev("build_report_unreadable", { classes: ["a.FooTest", "a.BarTest"] });
+    expect(plainLines(named, "UTC")[0]).toContain(
+      "test report is cut off for a.FooTest, a.BarTest;",
+    );
+    const bare = ev("build_report_unreadable", {});
+    expect(plainLines(bare, "UTC")[0]).toContain("cut off for tests it could not name;");
+  });
+
   it("keeps formatted kinds out of the quiet list", () => {
     const quiet = new Set(QUIET_KINDS);
     for (const kind of Object.keys(PLAIN_FORMATTERS)) expect(quiet.has(kind), kind).toBe(false);
