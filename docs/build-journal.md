@@ -1316,6 +1316,39 @@ SonarQube gate passed at 96.9% coverage on new code.
 
 Tirion: 1 run, $1.10 (Opus).
 
+## [#120](https://github.com/Prashant-thakur77/sunset-shift/pull/120) The morning report says each cause once
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the 21 December report again | 15 modules printed the same sentence, 11 printed "3 of 3 attempts made" without what failed, a recipe failure showed Maven's help text, and a pull request without results showed six question marks | Fixed: one line for three or more modules with one cause, the end of the last attempt, the error lines of the build, and one plain line for missing results |
+| Rendering that night again with the first version | The test fixtures passed, but on the real night the joined line was cut after a few hundred characters and 10 of 15 names were lost | Fixed in a second round of the same Tirion session: names and reason are cleaned one by one, and a test uses 15 long names |
+
+SonarQube gate passed at 93.0% coverage on new code.
+
+Tirion: 2 runs, $0.98 (Sonnet).
+
+## [#121](https://github.com/Prashant-thakur77/sunset-shift/pull/121) Two modules of one repository no longer collide
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| CI on #119, a test that failed now and then | Gitar suggested a longer timeout. The second checkout never came at all: `git restore` locks the repository's index, so two modules that restored their base commit at once collided, one failed and would have been parked. 6 of 6 tries collided | Fixed: each restore has its own index file, removed with its folder. Four at once pass five times in a row, and the test fails without the change |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 1 run, $0.17 (Sonnet).
+
+## [#122](https://github.com/Prashant-thakur77/sunset-shift/pull/122) See the work order before the first night
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Asking what a team needs before it trusts a night | The first thing the crew ever showed about a repository was a pull request on it | `pnpm sunset scan <folder or owner/name>` prints the modules in order, the tests that hold them and the known trouble spots. It needs no keys and no model, runs nothing from the repository and changes nothing |
+| Running it on seven real repositories | The test fixtures passed, but a missing repository gave a raw Git message, waiting lists repeated modules, a project with its POMs in subfolders was called "not Maven", and Groovy or Kotlin tests were counted as no tests at all | Fixed in a second round of the same Tirion session |
+| Gitar | An option written before the command makes a usage error exit with 1 instead of 2 | The message and the failure were the same. The number was put right in #123 |
+
+SonarQube gate passed at 93.8% coverage on new code.
+
+Tirion: 2 runs, $1.40 (Sonnet).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

@@ -27,12 +27,13 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 118. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 73; Tirion runs fixed 51 of those. 92 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 146 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,749 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Pull requests that built the crew, each through the SonarQube gate | 121. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 75; Tirion runs fixed 51 of those. 95 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Gitar findings while building it | 147 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,955 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 372, $246.64 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 379, $249.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| SonarQube on those merged migrations | Gate passed on 11 of 11. 0 new issues and 0 new security hotspots in 123 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -153,7 +154,8 @@ twice; with that check turned off, 5 kills sent 3 duplicates
 ### Which languages does it support?
 
 Java today: Java 8 to 17, with packs for Java 21, JUnit 5 and Spring Boot 3. Packs for Node, ESLint
-and Python are planned but not built.
+and Python are planned but not built. On Maven a new migration is a folder of data, not new code:
+[CONTRIBUTING.md](CONTRIBUTING.md) shows how to add one.
 
 ## For judges: where to see each part
 
@@ -415,6 +417,8 @@ flowchart LR
   (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
   line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
   call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
+- [Notes for the teams behind the tools](docs/tool-notes.md): what held up over whole nights, what
+  surprised us, how to see it, and the change that would have saved us work.
 - The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page lists
   each of these with today's SonarQube Cloud figures and the Omega map, read when the site is built.
 - **Future AGI** makes Omega. Sending traces and evaluations to the Future AGI platform is written

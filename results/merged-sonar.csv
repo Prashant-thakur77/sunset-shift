@@ -1,0 +1,12 @@
+repository,pull_request,gate,new_lines,new_issues,new_security_hotspots,new_coverage
+sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito,1,OK,2,0,0,
+sunset-shift-fleet/blog-2014-12-06-mock-spring-bean,1,OK,10,0,0,
+sunset-shift-fleet/config-server,1,OK,10,0,0,
+sunset-shift-fleet/contargo-types,1,OK,4,0,0,
+sunset-shift-fleet/excel-streaming-reader,1,OK,6,0,0,0.0
+sunset-shift-fleet/fhnw-verneauth,1,OK,7,0,0,
+sunset-shift-fleet/kotlin-aspectj-maven-example,1,OK,10,0,0,
+sunset-shift-fleet/liquibase-linter,1,OK,14,0,0,90.47619047619048
+sunset-shift-fleet/oauth2-with-jira,1,OK,19,0,0,
+sunset-shift-fleet/pheno4j,1,OK,33,0,0,100.0
+sunset-shift-fleet/spring-boot-helloWorld,1,OK,8,0,0,
