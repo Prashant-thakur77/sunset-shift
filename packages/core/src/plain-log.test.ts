@@ -57,6 +57,21 @@ describe("kinds", () => {
     expect([...missing]).toEqual([]);
   });
 
+  it("names an attempt's cap when it is above the fixed value", () => {
+    const raised = ev(
+      "attempt_cap_raised",
+      { capUsd: 1.333333, fixedUsd: 0.8, leftUsd: 8, rule: "share" },
+      { agent: "migrator", repo: "o/r", module: "m", attempt: 1 },
+    );
+    expect(plainLines(raised, "UTC")).toEqual([
+      expect.stringContaining("attempt 1 may spend $1.33, more than the fixed $0.80"),
+    ]);
+    // The attempt's own event, with the cap and how it was reached, stays out of the plain log.
+    const fixed = ev("attempt_started", { capUsd: 0.8, fixedUsd: 0.8, rule: "fixed" });
+    expect(plainLines(fixed, "UTC")).toEqual([]);
+    expect(plainLines(ev("attempt_cap_raised", {}), "UTC")[0]).toContain("more than the fixed cap");
+  });
+
   it("says that the branch moved and the module starts at the new commit", () => {
     const data = {
       module: "com.acme:core",
@@ -69,6 +84,39 @@ describe("kinds", () => {
     ]);
     const placed = ev("worktree_base_moved", { from: "x" }, { repo: "o/r", module: "m" });
     expect(plainLines(placed, "UTC")[0]).toContain("o/r m: the branch moved from x to ?;");
+  });
+
+  it("says when the old build does not repeat a difference or cannot be asked", () => {
+    const challenger = { agent: "pipeline" as const, repo: "o/r", module: "m" };
+    expect(
+      plainLines(ev("golden_confirmed", { unstable: ["a", "b"] }, challenger), "UTC")[0],
+    ).toContain(
+      "o/r m: the old build does not repeat its own result for 2 golden calls, so they are not held against the migration: a, b",
+    );
+    expect(plainLines(ev("golden_confirmed", { unstable: [] }, challenger), "UTC")[0]).toContain(
+      "o/r m: the old build repeats its own result for every golden difference, so each one stands",
+    );
+    expect(
+      plainLines(ev("fuzz_unconfirmed", { calls: ["a", "b", "c", "d", "e"] }), "UTC")[0],
+    ).toContain("for 5 fuzz calls, so they are no counterexample: a, b, c and 2 more");
+    expect(plainLines(ev("golden_confirm_unavailable", { reason: "no jar" }), "UTC")[0]).toContain(
+      "could not ask the old build about a golden difference, so every difference stands: no jar",
+    );
+    expect(plainLines(ev("golden_confirm_failed", {}), "UTC")[0]).toContain(
+      "every difference stands: no reason recorded",
+    );
+    expect(plainLines(ev("fuzz_confirm_failed", { reason: "timeout" }), "UTC")[0]).toContain(
+      "about a fuzz difference, so every difference stands: timeout",
+    );
+  });
+
+  it("names the test classes whose report is cut off", () => {
+    const named = ev("build_report_unreadable", { classes: ["a.FooTest", "a.BarTest"] });
+    expect(plainLines(named, "UTC")[0]).toContain(
+      "test report is cut off for a.FooTest, a.BarTest;",
+    );
+    const bare = ev("build_report_unreadable", {});
+    expect(plainLines(bare, "UTC")[0]).toContain("cut off for tests it could not name;");
   });
 
   it("keeps formatted kinds out of the quiet list", () => {
@@ -357,6 +405,19 @@ describe("plain lines", () => {
     ]);
     expect(text(ev("gatekeeper.patch_empty", undefined, at))).toEqual([
       "acme/shop core: nothing to push, the worktree holds no change",
+    ]);
+  });
+
+  it("says that an unchanged patch was not pushed or checked again", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(
+      text(ev("unchanged_patch", { patchHash: "0123456789abcdef", gate: "SonarQube" }, at)),
+    ).toEqual([
+      "acme/shop core: Tirion left the patch 0123456789ab unchanged, so it was not pushed again and SonarQube was not asked again",
+    ]);
+    expect(text(ev("unchanged_patch", undefined, at))).toEqual([
+      "acme/shop core: Tirion left the patch unchanged, so it was not pushed again and the gate was not asked again",
     ]);
   });
 

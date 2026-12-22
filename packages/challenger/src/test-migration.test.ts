@@ -384,5 +384,46 @@ describe("challengeTestMigration", () => {
     });
     expect(verdict.ok).toBe(false);
     expect(events).toContain("check_failed");
+    const evidence = verdict.ok ? [] : verdict.refusals.map((r) => r.evidence);
+    expect(evidence).toContain("the new build could not run: no mvn");
+  });
+
+  it("refuses a cut-off report and names what it can still read", async () => {
+    const reports = [
+      '<testsuite name="a.CalcTest"><testcase name="adds" classname="a.CalcTest"><error type="java.lang.Error" message="cut">x\nCaused by: java.lang.IllegalStateException: inner\n',
+      '<testsuite name="a.CalcTest"><properties>',
+      "",
+    ];
+    for (const cut of reports) {
+      const dir = await tree(OLD);
+      const before = await snapshotForMigration(dir);
+      const runner: MavenRunner = async () => {
+        await writeFile(join(dir, "target", "surefire-reports", "TEST-a.CalcTest.xml"), cut);
+        return {
+          exitCode: 1,
+          timedOut: false,
+          durationMs: 1,
+          outputTail: "",
+          results: {},
+        } as never;
+      };
+      const verdict = await challengeTestMigration(before, manifest, dir, {
+        javaHome: "/jdk",
+        runner,
+        pit: false,
+        emit: () => undefined,
+      });
+      expect(verdict.ok).toBe(false);
+      const evidence = verdict.ok ? [] : verdict.refusals.map((r) => r.evidence);
+      const text = evidence.find((e) => e.startsWith("Maven ran and exited 1")) ?? "";
+      expect(text).toContain("a.CalcTest: ");
+      expect(text).not.toContain("could not run");
+      expect(text).not.toContain("malformed XML");
+      if (cut !== "" && cut.includes("error"))
+        expect(text).toContain(
+          "java.lang.Error: cut; caused by java.lang.IllegalStateException: inner",
+        );
+      else expect(text).toContain("its report is cut off");
+    }
   });
 });

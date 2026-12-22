@@ -48,6 +48,27 @@ describe("openBudget", () => {
     budget.close();
   });
 
+  it("reports a repository's committed dollars, every module of it, and its cap", async () => {
+    const budget = openBudget(scratchDir("budget"), "2026-09-22", caps);
+    expect(budget.repoStatus?.("acme/app")).toEqual({ committedUsd: 0, capUsd: 6 });
+    await budget.reserve("a1", scope("a"), 2);
+    await budget.reserve("b1", scope("b"), 1.5);
+    await budget.reserve("o1", scope("a", "acme/other"), 3);
+    await budget.settle("a1", 0.5, {});
+    expect(budget.repoStatus?.("acme/app")).toEqual({ committedUsd: 2, capUsd: 6 });
+    budget.limitRepo?.("acme/app", 4);
+    expect(budget.repoStatus?.("acme/app")).toEqual({ committedUsd: 2, capUsd: 4 });
+    budget.close();
+  });
+
+  it("reports a repository as spent when its ledger cannot be read", () => {
+    const dir = scratchDir("budget");
+    mkdirSync(join(dir, "2026-09-22.sqlite"), { recursive: true });
+    const budget = openBudget(dir, "2026-09-22", caps);
+    expect(budget.repoStatus?.("acme/app")).toEqual({ committedUsd: 6, capUsd: 6 });
+    budget.close();
+  });
+
   it("refuses past the night cap, the repo cap, and new modules past 80%", async () => {
     const budget = openBudget(scratchDir("budget"), "2026-09-22", caps);
     expect(await budget.reserve("r1", scope("a"), 7)).toEqual({ refused: "repo_cap" });

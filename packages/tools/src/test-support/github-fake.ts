@@ -171,7 +171,10 @@ export class FakeGithub {
       return write("create_branch", {});
     }
     if (kind === "git" && rest[0] === "refs" && m === "PATCH") {
-      this.branches[decodeURIComponent(rest.slice(2).join("/"))] = String(body.sha);
+      const branch = decodeURIComponent(rest.slice(2).join("/"));
+      this.branches[branch] = String(body.sha);
+      // GitHub moves the head of the branch's open pull requests with the ref.
+      for (const pr of this.pulls) if (pr.head.ref === branch) pr.head.sha = String(body.sha);
       return write("update_ref", {});
     }
     if (kind === "git" && rest[0] === "commits" && m === "GET") {

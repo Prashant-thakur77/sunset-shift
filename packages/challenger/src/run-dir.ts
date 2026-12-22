@@ -176,9 +176,25 @@ export function isMissingProgram(error: unknown): boolean {
   return typeof fields.syscall === "string" && fields.syscall.startsWith("spawn");
 }
 
-/** The machine trouble behind an error: its own marker, an errno code, or its message. */
+/**
+ * The machine cause of an `UnreadableReportError` (`maven.ts`) whose build the machine cut off: a
+ * full disk or a killed process leaves a cut-off report, and `runMaven` confirmed the cause on the
+ * machine. Matched by name and shape, as `maven.ts` imports this module.
+ */
+function cutReportCause(error: unknown): string | undefined {
+  if (!(error instanceof Error) || error.name !== "UnreadableReportError") return undefined;
+  const cause = (error as { build?: { environmentCause?: unknown } }).build?.environmentCause;
+  return typeof cause === "string" ? cause : undefined;
+}
+
+/**
+ * The machine trouble behind an error: its own marker, the confirmed cause of a build whose report
+ * the machine cut off, an errno code, or its message.
+ */
 export function errorEnvironmentCause(error: unknown): string | undefined {
   if (error instanceof EnvironmentError) return error.cause_;
+  const cut = cutReportCause(error);
+  if (cut !== undefined) return cut;
   if (isMissingProgram(error)) return error instanceof Error ? error.message : MISSING_PROGRAM_TEXT;
   const code = (error as { code?: unknown } | null)?.code;
   const byCode = typeof code === "string" ? ERRNO_TEXTS[code] : undefined;

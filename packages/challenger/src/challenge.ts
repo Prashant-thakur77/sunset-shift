@@ -17,12 +17,18 @@ import {
   type SettingHit,
 } from "./build-settings.js";
 import { type ClassVersion, scanClasses } from "./class-version.js";
-import { buildStop, oneLine } from "./failure-text.js";
+import { buildStop, MAX_ERROR_LINES, oneLine } from "./failure-text.js";
 import type { ProposeInputs } from "./fuzz.js";
 import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import type { Manifest } from "./manifest.js";
-import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
+import {
+  buildErrorText,
+  type MavenResult,
+  type MavenRunner,
+  runMaven,
+  UnreadableReportError,
+} from "./maven.js";
 import {
   evaluatePackage,
   onlyPomPackaging,
@@ -31,6 +37,7 @@ import {
   runPackage,
 } from "./packaging.js";
 import { errorEnvironmentCause } from "./run-dir.js";
+import { methodName } from "./surefire.js";
 
 export interface Observed {
   inventory: Inventory;
@@ -250,8 +257,8 @@ function buildRefusals(
   hidden: boolean,
   dir = "",
 ): Refusal[] {
-  if (build instanceof Error)
-    return [{ reason: "build_failed", evidence: `Maven could not run: ${build.message}` }];
+  if (build instanceof UnreadableReportError) return unreadableRefusals(manifest, build, dir);
+  if (build instanceof Error) return [{ reason: "build_failed", evidence: buildErrorText(build) }];
   const refusals: Refusal[] = [];
   const causes = build.failureCauses ?? {};
   const failedTest = (id: string, evidence: string): Refusal => {
@@ -322,6 +329,41 @@ function buildRefusals(
     if (!(id in manifest.results)) refusals.push(failedTest(id, `new test ${id} fails`));
   }
   return refusals;
+}
+
+/**
+ * Maven ran and a test report cannot be read: a failed check, as always. The first refusal says so
+ * (with why the build stopped, when the console names it); one refusal per failing test follows,
+ * the unreadable report's test class with what can still be read of its cause.
+ */
+function unreadableRefusals(
+  manifest: Manifest,
+  error: UnreadableReportError,
+  dir: string,
+): Refusal[] {
+  const stop = buildStop(error.build.outputTail, dir);
+  const first: Refusal = {
+    reason: "build_failed",
+    evidence: [redact(error.message), ...(stop?.details ?? []).map((d) => redact(d))].join("\n"),
+  };
+  const failingBefore = new Set(manifest.failingBefore);
+  const tests: Refusal[] = [];
+  for (const f of error.failures) {
+    const id = f.unreadable === true ? f.className : `${f.className}#${methodName(f.name)}`;
+    if (failingBefore.has(id) || tests.some((t) => t.test === id)) continue;
+    tests.push({
+      reason: "build_failed",
+      evidence:
+        f.unreadable === true
+          ? `${id}: its test report cannot be read`
+          : (manifest.results[id]?.passed ?? 0) > 0
+            ? `${id} passed on the old JDK and now fails`
+            : `new test ${id} fails`,
+      test: id,
+      cause: redact(f.cause),
+    });
+  }
+  return [first, ...tests.slice(0, MAX_ERROR_LINES)];
 }
 
 function classRefusals(

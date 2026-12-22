@@ -29,6 +29,7 @@ import {
 } from "@sunset-shift/challenger";
 import {
   appendJsonLine,
+  attemptCapUsd,
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
@@ -130,6 +131,11 @@ export interface MigratorModule {
   codemodEvidence?: readonly AttemptEvidence[];
   /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
   maxAttempts?: number;
+  /**
+   * Modules of this repository not finished yet, this one included, asked when an attempt starts:
+   * the repository's budget left is shared among them. Default 1.
+   */
+  openModules?: () => number;
 }
 
 /** Why an earlier attempt of the module did not pass. */
@@ -178,6 +184,11 @@ export interface MigratorResult {
    * 067). Not journaled as final, so the module runs again after a restart.
    */
   machineFault?: boolean;
+  /**
+   * Tirion's own last answer (its outcome's plain words, redacted), on a passed patch or one that
+   * repeats a judged patch. The pipeline hands it back as data when the patch did not change.
+   */
+  answer?: string;
 }
 
 export interface MigratorContext {
@@ -193,8 +204,16 @@ export interface MigratorContext {
   maxEnvironmentRetries: number;
   /** Tirion's `--timeout` per attempt, in seconds. */
   timeoutS: number;
-  /** Most dollars one attempt may reserve. */
+  /**
+   * The fixed cap of one attempt (`sessionCapUsd`). With `shareBudget`, the floor of the cap worked out
+   * at each attempt's start from what is left of the budget.
+   */
   maxUsd: number;
+  /**
+   * Each attempt's cap comes from what is left of the repository's and the night's budget in
+   * `worker.budget` (`attemptCapUsd`); without it every attempt gets `maxUsd`.
+   */
+  shareBudget?: boolean;
   configSet?: string;
   env?: EnvSource;
   challenge?: (manifest: Manifest, dir: string, options: ChallengeOptions) => Promise<Verdict>;
@@ -491,6 +510,8 @@ interface ModuleJournal {
   started: Set<number>;
   /** Per attempt, how often Tirion's sandbox refused a permission; each retry has its own Tirion key. */
   sandboxRetries: Map<number, number>;
+  /** The cap each started attempt reserved with, so a restart reserves the same. */
+  caps: Map<number, number>;
   environmentRetries: number;
   final: MigratorResult | null;
 }
@@ -523,6 +544,65 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
 }
 
 /**
+ * The evidence of a session stopped at its cost cap with no patch: that it ran out of money, then what
+ * it had done when its outcome text says anything.
+ */
+export function costCapEvidence(capUsd: number, outcomeText: string): string {
+  const head = `the last session ran out of money at its cap of $${capUsd.toFixed(2)} and left no patch`;
+  const done = outcomeText.trim();
+  return done === "" ? head : `${head}; what it had done:\n${done}`;
+}
+
+/**
+ * The cap of an attempt that starts with `attemptsLeft` attempts left, itself included: with
+ * `ctx.shareBudget`, from what is left of the repository's and the night's budget (`attemptCapUsd`);
+ * otherwise the fixed `ctx.maxUsd`. `data` is the `attempt_started` event's: the cap and how it was
+ * reached.
+ */
+export function attemptCap(
+  input: Pick<MigratorModule, "repo" | "openModules">,
+  ctx: Pick<MigratorContext, "maxUsd" | "shareBudget" | "worker">,
+  attemptsLeft: number,
+): { capUsd: number; data: JsonObject } {
+  if (ctx.shareBudget !== true) {
+    return {
+      capUsd: ctx.maxUsd,
+      data: { capUsd: ctx.maxUsd, fixedUsd: ctx.maxUsd, rule: "fixed" },
+    };
+  }
+  const budget = ctx.worker.budget;
+  const night = budget.status();
+  const nightLeftUsd = night.capUsd - night.spentUsd - night.reservedUsd;
+  const repo = budget.repoStatus?.(input.repo);
+  const repoLeftUsd = repo === undefined ? nightLeftUsd : repo.capUsd - repo.committedUsd;
+  const openModules = Math.max(1, input.openModules?.() ?? 1);
+  const cap = attemptCapUsd({
+    fixedUsd: ctx.maxUsd,
+    attemptsLeft,
+    openModules,
+    repoLeftUsd,
+    nightLeftUsd,
+  });
+  // Nothing left: the fixed cap is asked for, and the ledger refuses it (the attempt is not counted).
+  // A session never starts without a reservation of its full cap.
+  const capUsd = cap.capUsd > 0 ? cap.capUsd : ctx.maxUsd;
+  return {
+    capUsd,
+    data: {
+      capUsd,
+      fixedUsd: cap.fixedUsd,
+      rule: cap.capUsd > 0 ? cap.rule : "fixed",
+      shareUsd: cap.shareUsd,
+      leftUsd: cap.leftUsd,
+      repoLeftUsd,
+      nightLeftUsd,
+      openModules,
+      attemptsLeft,
+    },
+  };
+}
+
+/**
  * The journal of module `key`. With `baseCommit`, records of another base commit are left out: the
  * attempts and their evidence belong to the commit they were made on (a record written before the
  * journal named its commit counts for any).
@@ -532,6 +612,7 @@ export function readModuleJournal(runDir: string, key: string, baseCommit?: stri
     counted: [],
     started: new Set(),
     sandboxRetries: new Map(),
+    caps: new Map(),
     environmentRetries: 0,
     final: null,
   };
@@ -545,6 +626,7 @@ export function readModuleJournal(runDir: string, key: string, baseCommit?: stri
       continue;
     if (record.state === "attempt_started" && typeof record.attempt === "number") {
       state.started.add(record.attempt);
+      if (typeof record.capUsd === "number") state.caps.set(record.attempt, record.capUsd);
     }
     if (record.state === "attempt_counted" && typeof record.attempt === "number") {
       if (state.counted.some((c) => c.attempt === record.attempt)) continue;
@@ -804,13 +886,21 @@ export async function migrate(
 
       // Only before a fresh attempt: after a restart the worktree holds the started attempt's work,
       // which the Challenger must see as it is.
+      let capUsd: number;
       if (state.started.has(number)) {
-        emit("attempt_resumed", {});
+        // The started attempt reserved with its recorded cap; one recorded before caps were, the fixed.
+        capUsd = state.caps.get(number) ?? ctx.maxUsd;
+        emit("attempt_resumed", { capUsd });
       } else {
         if (number > 1) await restoreFrozen(input, base, git, emit, env);
-        journal("attempt_started", { attempt: number });
+        const cap = attemptCap(input, ctx, limit - attempts);
+        capUsd = cap.capUsd;
+        journal("attempt_started", { attempt: number, capUsd });
         state.started.add(number);
-        emit("attempt_started", {});
+        state.caps.set(number, capUsd);
+        emit("attempt_started", cap.data);
+        // The plain log names the cap only when it is above the fixed value.
+        if (capUsd > ctx.maxUsd) emit("attempt_cap_raised", cap.data);
       }
       // A new key after a refused permission: a recorded final outcome would be replayed otherwise.
       const sandboxRuns = state.sandboxRetries.get(number) ?? 0;
@@ -826,7 +916,7 @@ export async function migrate(
         prompt: text,
         worktree: input.dir,
         timeoutS: ctx.timeoutS,
-        maxUsd: ctx.maxUsd,
+        maxUsd: capUsd,
         ...(ctx.configSet === undefined ? {} : { configSet: ctx.configSet }),
         ...(hooksConfig === undefined ? {} : { hooksConfig }),
       });
@@ -905,7 +995,7 @@ export async function migrate(
         // Not a quiet kind: the plain log names it.
         emit("tirion_cost_cap", {
           attempt: number,
-          maxUsd: ctx.maxUsd,
+          maxUsd: capUsd,
           costUsd: outcome.costUsd,
           costEstimated: outcome.costEstimated,
         });
@@ -1017,7 +1107,12 @@ export async function migrate(
               attempt: number,
               kind: "tirion_failed",
               reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
-              evidence: outcome.evidence,
+              // A cost-capped run that left no patch: the next task says the money ran out, and what
+              // the session had done when its outcome text says so.
+              evidence:
+                outcome.kind === "cost_cap" && !judgeFailedRun
+                  ? costCapEvidence(capUsd, outcome.evidence)
+                  : outcome.evidence,
             },
           ])
         : [];
@@ -1036,6 +1131,7 @@ export async function migrate(
             attempts: counted.length,
             environmentRetries,
             patchHash,
+            answer: redact(outcome.evidence, env),
           });
         }
         emit("attempt_failed", { reason: "tirion failed" });
@@ -1105,6 +1201,7 @@ export async function migrate(
             attempts: attempts + 1,
             environmentRetries,
             patchHash,
+            answer: redact(outcome.evidence, env),
           }),
           verdict,
           ...(outcome.subagentSessionId === undefined

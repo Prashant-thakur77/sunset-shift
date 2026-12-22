@@ -2,11 +2,14 @@
  * Differential fuzzing of changed public methods: the old build on the old JDK and the new build on
  * the new JDK, each in its own JVM, get the same seeded inputs, boundary values and any inputs a
  * model proposes. Only the two builds decide; a proposal is an input, never a result. A difference
- * is shrunk and reported as `fuzz_counterexample` with the input and both outputs.
+ * is confirmed on both builds, shrunk, confirmed again and reported as `fuzz_counterexample` with
+ * the input and both outputs. A call whose old build does not repeat its own outcome, and whose new
+ * outcome is of a kind the old build gave, is no counterexample. Only the old build decides that: a
+ * method that was stable on the old build and varies on the new one changed.
  */
 import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
-import type { GoldenBaseline } from "./golden.js";
-import { networkNote } from "./golden.js";
+import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
+import { errorText, networkNote, repeatOutcomes } from "./golden.js";
 import {
   type Call,
   type EntryPoint,
@@ -34,6 +37,13 @@ export interface FuzzOptions {
   /** Methods the golden check already refused; not fuzzed again. */
   alreadyChanged?: ReadonlySet<string>;
   proposeInputs?: ProposeInputs;
+  emit?: ConfirmEmit;
+}
+
+interface Difference {
+  call: Call;
+  old: string;
+  now: string;
 }
 
 const topLevel = (id: string): string => {
@@ -53,7 +63,11 @@ export function fuzzTargets(options: FuzzOptions): EntryPoint[] {
   );
 }
 
-async function both(runner: HarnessRunner, options: FuzzOptions, calls: Call[]) {
+async function both(
+  runner: HarnessRunner,
+  options: FuzzOptions,
+  calls: Call[],
+): Promise<{ differing: Difference[]; isolated: boolean }> {
   const [a, b] = await Promise.all([
     runner.call(options.old, calls),
     runner.call(options.now, calls),
@@ -68,6 +82,39 @@ async function both(runner: HarnessRunner, options: FuzzOptions, calls: Call[]) 
       now: now.get(c.key) ?? "no result",
     }));
   return { differing, isolated: a.isolated && b.isolated };
+}
+
+/**
+ * Keys of the differences that hold: the old build runs them again and repeats its own outcome, or
+ * the new build's outcome is of a kind the old build never gave. The new build is not run again: a
+ * stable method that became random is a change. A timeout, crash or refusal is no evidence against
+ * a difference. When the runs fail, every difference holds.
+ */
+async function confirm(
+  runner: HarnessRunner,
+  options: FuzzOptions,
+  ds: readonly Difference[],
+): Promise<{ holding: Set<string>; isolated: boolean }> {
+  if (ds.length === 0) return { holding: new Set(), isolated: true };
+  try {
+    const old = await repeatOutcomes(
+      runner,
+      options.old,
+      ds.map((d) => ({ call: d.call, expected: d.old })),
+    );
+    const holding = ds.filter((d) => !old.explains(d.call.key, d.now));
+    if (holding.length < ds.length)
+      options.emit?.("fuzz_unconfirmed", {
+        calls: ds.filter((d) => !holding.includes(d)).map((d) => d.call.key),
+      });
+    return {
+      holding: new Set(holding.map((d) => d.call.key)),
+      isolated: old.isolated,
+    };
+  } catch (error) {
+    options.emit?.("fuzz_confirm_failed", { reason: errorText(error) });
+    return { holding: new Set(ds.map((d) => d.call.key)), isolated: true };
+  }
 }
 
 export async function fuzz(
@@ -97,11 +144,12 @@ export async function fuzz(
     });
   }
   const first = await both(runner, options, calls);
-  let isolated = first.isolated;
+  const confirmed = await confirm(runner, options, first.differing);
+  let isolated = first.isolated && confirmed.isolated;
   const seen = new Set<string>();
   const refusals: Refusal[] = [];
   for (const d of first.differing) {
-    if (seen.has(d.call.id)) continue;
+    if (seen.has(d.call.id) || !confirmed.holding.has(d.call.key)) continue;
     seen.add(d.call.id);
     const params = targets.find((t) => t.id === d.call.id)?.params ?? [];
     let best = d;
@@ -117,6 +165,12 @@ export async function fuzz(
       const smaller = next.differing[0];
       if (smaller === undefined) break;
       best = smaller;
+    }
+    if (best !== d) {
+      // The shrunk input is confirmed once more; when it does not hold, the confirmed one is kept.
+      const again = await confirm(runner, options, [best]);
+      isolated &&= again.isolated;
+      if (!again.holding.has(best.call.key)) best = d;
     }
     refusals.push({
       reason: "fuzz_counterexample",

@@ -342,3 +342,144 @@ repos:
   - repo: sunset-shift-fleet/keti
     packs: [java17]
     branch: sunset-base
+  - repo: sunset-shift-fleet/simulator-google-sheets
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/sonar-auth-openshift
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/conversation-kit
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/snorocket
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/holon-examples
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/scalecube-services
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/easybinder
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/poetry-web
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ciftools-java
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/CoCoTemp
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/edoras-one-initializr
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/JavaFX-Plus
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-security-fundamentals
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/elasticsearch-langfield
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ph-xpath2
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/common-kafka
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/npm-proxy-adapter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/springmock
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ph-css
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tankerkoenig-api-client
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/rockpaperscissors
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/tosan-camunda-client-spring-boot-starter
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-boot-rest-clientcertificate
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/fror-common
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/commons-jelly
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/javametrics
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/SentinelC
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/para
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/vertx-jspare
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/poli
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/dynodao
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/runboot
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/smqttx
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/ripple-topology
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/cdi
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/digg
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/sling-org-apache-sling-resourceresolver
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/delay-server
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/xlsx-matchers
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/camunda-bpm-junit5
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/unicorn
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/devicehive-java-server
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/spring-rest-2-ts
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/maven-enforcer
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/fluentxml4j
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/xebia-archunit-extension
+    packs: [java17]
+    branch: sunset-base
+  - repo: sunset-shift-fleet/bitbucket-push-and-pull-request-plugin
+    packs: [java17]
+    branch: sunset-base

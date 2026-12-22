@@ -6,9 +6,17 @@
  */
 import { spawn } from "node:child_process";
 import { mkdir, readdir, readFile, realpath, rm, stat } from "node:fs/promises";
-import { delimiter, join, relative } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { compareCodeUnits, redact, sunsetPath } from "@sunset-shift/core";
-import { readFailureCauses } from "./failure-text.js";
+import {
+  isReadableReport,
+  type ReportFile,
+  readFailureCauses,
+  readReportFailures,
+  reportClass,
+  type SurefireFailure,
+  unreadableSummary,
+} from "./failure-text.js";
 import { toPosix } from "./inventory.js";
 import {
   confirmEnvironmentCause,
@@ -20,6 +28,8 @@ import {
 } from "./run-dir.js";
 import { buildSandbox, planSandbox, type SandboxStatus, sandboxArgs } from "./sandbox.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
+
+export { errorEnvironmentCause } from "./run-dir.js";
 
 export interface MavenOptions {
   cwd: string;
@@ -63,6 +73,51 @@ export interface MavenResult {
 }
 
 export type MavenRunner = (options: MavenOptions) => Promise<MavenResult>;
+
+/**
+ * Maven ran, but a Surefire report cannot be parsed (cut off or empty). It is never read as a pass:
+ * the run is an error, as before. It keeps what the run did and every failure that can be read,
+ * one entry per unreadable report included, so the failure can be explained.
+ */
+export class UnreadableReportError extends Error {
+  override readonly name = "UnreadableReportError";
+  constructor(
+    readonly build: Omit<MavenResult, "results" | "failureCauses">,
+    readonly failures: SurefireFailure[],
+  ) {
+    super(
+      unreadableSummary(build.exitCode, failures, build.timedOut) ??
+        "Maven ran, but a test report cannot be read",
+    );
+  }
+}
+
+/** `<prefix>: <message>` for a build that did not run; an unreadable report's own text, as it ran. */
+export function buildErrorText(error: Error, prefix = "Maven could not run"): string {
+  return error instanceof UnreadableReportError ? error.message : `${prefix}: ${error.message}`;
+}
+
+/**
+ * The collected reports with their file names, and for each unreadable one the `<class>.txt`
+ * report beside it when it exists.
+ */
+export async function loadReportFiles(
+  root: string,
+  reports: { files: readonly string[]; xml: readonly string[] },
+): Promise<ReportFile[]> {
+  const out: ReportFile[] = [];
+  for (const [i, xml] of reports.xml.entries()) {
+    const file = reports.files[i] ?? "";
+    if (isReadableReport(xml) || file === "") {
+      out.push({ file, xml });
+      continue;
+    }
+    const txtPath = join(root, dirname(file), `${reportClass(file)}.txt`);
+    const txt = await readFile(txtPath, "utf8").catch(() => undefined);
+    out.push(txt === undefined ? { file, xml } : { file, xml, txt });
+  }
+  return out;
+}
 
 const TAIL = 8000;
 const MAX_PHRASE = Math.max(...ENVIRONMENT_TEXTS.map((t) => t.length));
@@ -308,14 +363,20 @@ async function spawnMaven(
     (machine !== undefined && exitCode !== 0
       ? await confirmEnvironmentCause(machine, env.TMPDIR ?? options.cwd, options.probe)
       : undefined);
-  return {
+  const ran = {
     exitCode,
     timedOut,
     durationMs: Date.now() - started,
     reportFiles: reports.files,
-    results: readSurefireReports(reports.xml),
-    failureCauses: readFailureCauses(reports.xml),
     outputTail: tail,
     ...(confirmed === undefined ? {} : { environmentCause: confirmed }),
+  };
+  const failures = readReportFailures(await loadReportFiles(options.cwd, reports));
+  // A cut-off report is never a pass: the run stays an error, one that says what failed.
+  if (failures.some((f) => f.unreadable === true)) throw new UnreadableReportError(ran, failures);
+  return {
+    ...ran,
+    results: readSurefireReports(reports.xml),
+    failureCauses: readFailureCauses(reports.xml),
   };
 }
