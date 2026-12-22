@@ -87,6 +87,14 @@ function isNewer(a: CheckRun, b: CheckRun): boolean {
 }
 
 /**
+ * Whether `run` is newer than the floor of a restart. A floor without a readable start time would
+ * count as infinitely new and drop every later run, so then only the id decides.
+ */
+function isAfterFloor(run: CheckRun, floor: CheckRun): boolean {
+  return startedAt(floor) === Number.POSITIVE_INFINITY ? run.id > floor.id : isNewer(run, floor);
+}
+
+/**
  * The scan job's check run of `headSha` when it completed without success; cancelled ones excluded.
  * One commit can have several (a push run and a pull request run, or a re-run): only the newest by
  * start time counts, so an older failure never ends the wait while a newer run is queued, running
@@ -135,7 +143,7 @@ export function newestScanRun(
   for (const run of runs) {
     if (!jobNames.includes(run.name)) continue;
     if (run.headSha !== "" && run.headSha !== headSha) continue;
-    if (floor !== undefined && (run.id === floor.id || !isNewer(run, floor))) continue;
+    if (floor !== undefined && (run.id === floor.id || !isAfterFloor(run, floor))) continue;
     if (newest === undefined || isNewer(run, newest)) newest = run;
   }
   return newest;

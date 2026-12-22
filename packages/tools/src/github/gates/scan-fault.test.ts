@@ -204,4 +204,17 @@ describe("SonarGate with a download fault", () => {
     ).toBeUndefined();
     expect(newestScanRun(runs, ["scan"], HEAD)?.id).toBe(2);
   });
+
+  it("reads a newer run by id when the restarted run had no start time", () => {
+    const runs = [
+      run({ id: 1, startedAt: null }),
+      run({ id: 2, startedAt: "2026-12-22T15:40:00Z" }),
+      run({ id: 3, startedAt: null, status: "queued", conclusion: null }),
+    ];
+    expect(newestScanRun(runs, ["scan"], HEAD, { id: 1, startedAt: null })?.id).toBe(3);
+    expect(newestScanRun(runs.slice(0, 2), ["scan"], HEAD, { id: 1, startedAt: null })?.id).toBe(2);
+    expect(newestScanRun(runs.slice(0, 1), ["scan"], HEAD, { id: 2, startedAt: null })).toBe(
+      undefined,
+    );
+  });
 });
