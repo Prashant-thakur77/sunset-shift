@@ -1226,6 +1226,35 @@ SonarQube gate passed at 92.7% coverage on new code.
 
 Tirion: 2 runs, $4.58 (Opus).
 
+## [#112](https://github.com/Prashant-thakur77/sunset-shift/pull/112) Every rule violation is named, and lost mutation results are measured again
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `liquibase-linter` | PMD refused three patches in the pull request's own build. The crew passed on "the build failed" without the rule or the line, so Tirion had to find them one at a time | Fixed: each violation goes back with its file, line and rule |
+| The same module | PMD runs in Maven's `verify` phase, and the crew's local check stopped at `package`, so each refusal cost a push and a wait | Fixed: the check runs `verify`, or `package` where the old code does not pass `verify` either |
+| The same module, mutation check at 14:58 UTC | The patch was refused because the score fell. The machine had lost 28 results: 549 counted, against 577 in three other runs | Fixed: results without an outcome are counted as lost, a drop is measured once more alone, and a run that still loses results is "not run", never a refusal |
+| Gitar on #111 | A module that restarts named only the last test file it had put back | Fixed: the checkpoint keeps the whole list |
+| Benchmark, arm D | The pre-flight check looked for `tirion` on the `PATH` while the crew used `TIRION_BIN`, so no benchmark cell could start | Fixed: one rule for both, and a program that cannot start is named as a setting |
+| Gitar on #112 | A Tirion run that the machine killed was reported as a wrong setting, like a program that cannot start | Fixed: only a failed start is a setting; a killed run is a machine fault |
+
+SonarQube gate passed at 97.5% coverage on new code.
+
+Tirion: Seven runs, $3.64 (Opus).
+
+## [#113](https://github.com/Prashant-thakur77/sunset-shift/pull/113) A night waits when the model provider refuses the account
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Trial run of Tirion with a made-up key | The session starts and gets an id, and the provider refuses it before the first token. #89 covers only sessions that never started, so each refused run was still booked at its full reservation | Fixed: a run refused before its first token costs nothing in the ledger |
+| Review of the same case | A model account without credit would refuse every module in turn, and each one would be parked as if its migration had failed | Fixed: the attempt is put back uncounted, new work waits, and one module goes through every 10 minutes to test the account |
+| Review | Nobody would know why the night was quiet | Fixed: one chat message for each hold, and the wait is in the plain log, the heartbeat and the Morning Report |
+
+The tests use the recording of that trial run.
+
+SonarQube gate passed at 85.9% coverage on new code.
+
+Tirion: Two runs, $4.41 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
@@ -1269,4 +1298,5 @@ The crew asks a person before the first merge into a repository, and before it r
 | [liquibase-linter#1](https://github.com/sunset-shift-fleet/liquibase-linter/pull/1), migration | Approved | Four attempts. The project's own PMD rules refused three patches, SonarQube one (72.9% coverage on new code) and Gitar two; Tirion fixed each. The mutation score of the last patch was first measured too low, because the machine had lost 28 results, and passed when measured again (#112). Tests unchanged |
 | [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1), migration | Approved | Two attempts. Gitar saw that the image's build stage still used JDK 8 and Tirion moved it. Spring Boot 2.3.3 to 2.5.5, the first line with Java 17 support; 540 recorded calls give the same answers and the mutation score is unchanged (69 of 152) |
 | [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1), migration | Approved | One attempt, one file. Spring Boot 2.1.1 to 2.7.18 with the Spring Cloud line that belongs to it. The project's two tests start the server, through `main` and with the full context, and both pass on Java 17. SonarQube passed and Gitar approved without findings |
+| [kotlin-aspectj-maven-example#1](https://github.com/sunset-shift-fleet/kotlin-aspectj-maven-example/pull/1), migration | Approved | Four attempts. The challenger refused the first, whose classes were not built for Java 17. The scan job failed on the second because SonarQube Cloud answered 502 and on the third because Maven Central answered 429; #115 stops counting such faults against the patch. AspectJ 1.9.1 to 1.9.8 and Kotlin 1.3.40 to 1.6.0, the first lines that compile for Java 17, and `http` repository addresses to `https`. The project's test passes only when the aspect is woven into the class. SonarQube passed and Gitar approved without findings |
 | [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |

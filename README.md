@@ -320,9 +320,20 @@ repository.
 
 The 29 scored repositories are also in the nightly fleet, and faults found on nights over them have
 shaped the crew, so this sample is no longer a fair test of it. A second sample,
-[`eval/samples/fresh-3.json`](eval/samples/fresh-3.json), holds 20 repositories that were never in
-the fleet, drawn with seed 3 and committed before any arm ran on them. One of them, `yangjm/winlet`,
-cannot be scored: its base commit is no longer on GitHub.
+[`eval/samples/fresh-3.json`](eval/samples/fresh-3.json), holds 20 repositories drawn with seed 3 and
+committed before any arm ran on them ([`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv)):
+
+<!-- fresh:start -->
+| Arm, 22 December 2026 | Minimal migration | Maximal migration | Cost |
+| --- | --- | --- | --- |
+| A, recipes alone | 5 of 19 | 1 of 19 | $0 |
+| B, one Tirion run without the crew | 6 of 18 | 1 of 18 | $5.43 |
+| D, Sunset Shift | running | running | running |
+<!-- fresh:end -->
+
+One repository, `yangjm/winlet`, cannot be scored in any arm: its base commit is no longer on GitHub.
+In arm B, Tirion could not start on `pchudzik/springmock`, so that cell has no score. Arms B and D use
+the same Tirion preset and the same cost limit for each repository.
 
 ## Tirion inside Omega
 
