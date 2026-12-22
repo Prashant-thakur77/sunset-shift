@@ -90,6 +90,26 @@ describe("runModule: characterize", () => {
     expect(b.reason).toMatch(/^environment/);
     expect(b.environmentRetries).toBeGreaterThan(0);
     expect(runs).toBe(b.environmentRetries + 1);
+    // A provider outage is not counted as this machine's fault.
+    expect(b.machineFault).toBeUndefined();
+  });
+
+  it("marks a machine fault when the retries run out on a worker without a session", async () => {
+    const reason = "test-keeper ended retry: worker error: store key refused";
+    const { deps } = fakeDeps({
+      characterize: async () => ({
+        state: "stopped",
+        kind: "environment",
+        reason,
+        noSession: true,
+      }),
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({
+      state: "parked",
+      reason: `environment: ${reason}`,
+      machineFault: true,
+    });
   });
 });
 
@@ -208,6 +228,37 @@ describe("runModule: codemod", () => {
 });
 
 describe("runModule: migrate", () => {
+  it("marks a machine fault for a worker that failed before a session, and for an error", async () => {
+    const worker = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () =>
+        migrated({
+          state: "parked",
+          reason:
+            "environment: 2 environment retries, more than 1; the worker failed before a session: worker error: x",
+          machineFault: true,
+        }),
+    });
+    const parked = await runModule(moduleInput("o/a", "m"), worker.deps);
+    expect(parked).toMatchObject({ state: "parked", machineFault: true });
+    const thrown = fakeDeps({
+      codemod: async () => {
+        throw new Error("disk full");
+      },
+    });
+    const error = await runModule(moduleInput("o/a", "m"), thrown.deps);
+    expect(error).toMatchObject({
+      state: "parked",
+      reason: "error: disk full",
+      machineFault: true,
+    });
+    const capped = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ state: "parked", reason: "attempt_limit: 3 of 3" }),
+    });
+    expect((await runModule(moduleInput("o/a", "m"), capped.deps)).machineFault).toBeUndefined();
+  });
+
   it("goes to the Gatekeeper when the Migrator passes", async () => {
     const { deps, calls } = fakeDeps({ codemod: async () => needsMigrator() });
     const outcome = await runModule(moduleInput("o/a", "m"), deps);

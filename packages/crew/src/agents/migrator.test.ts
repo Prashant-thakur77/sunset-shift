@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Manifest } from "@sunset-shift/challenger";
@@ -18,6 +18,7 @@ import {
   type MigratorModule,
   migrate,
   moduleSlug,
+  noSessionRetry,
   PERMISSION_RESUME_NOTE,
   pickLessons,
 } from "./migrator.js";
@@ -163,6 +164,62 @@ const kinds = (s: Setup) => s.events.map((e) => e.kind);
 const baseFile = (s: Setup) =>
   join(s.runDir, "migrator", moduleSlug("acme/app", "core"), "base.json");
 const MIGRATED = "class Foo { /* migrated */ }\n";
+
+describe("noSessionRetry", () => {
+  it("is true only for the worker's own error before a session started", () => {
+    const ev = "worker error: spawn tirion ENOENT";
+    expect(noSessionRetry({ kind: "retry", sessionId: null, evidence: ev })).toBe(true);
+    expect(noSessionRetry({ kind: "retry", sessionId: "s-1", evidence: ev })).toBe(false);
+    expect(noSessionRetry({ kind: "failed", sessionId: null, evidence: ev })).toBe(false);
+    // A provider outage or a usage limit also ends in retry: not this machine's fault.
+    expect(
+      noSessionRetry({ kind: "retry", sessionId: null, evidence: "provider unreachable: 503" }),
+    ).toBe(false);
+    expect(
+      noSessionRetry({ kind: "retry", sessionId: null, evidence: "usage limit reached" }),
+    ).toBe(false);
+  });
+});
+
+/** Makes the session store refuse its key file after launch, so the worker fails before a session. */
+function refuseStoreKey(s: Setup): void {
+  vi.stubEnv("OMEGA_STORE_KEY", "");
+  const file = join(s.dir, "omega-store.key");
+  writeFileSync(file, `${"a".repeat(44)}\n`, { mode: 0o644 });
+  chmodSync(file, 0o644);
+}
+
+describe("migrate, no session", () => {
+  it("retries a worker that failed before a session, then parks it as a machine fault", async () => {
+    const s = await setup(["migrate"]);
+    refuseStoreKey(s);
+    const ctx = context(s, { maxEnvironmentRetries: 1 });
+    const first = await migrate(module(s), ctx);
+    expect(first).toMatchObject({ state: "retry", attempts: 0, environmentRetries: 1 });
+    expect(first.machineFault).toBeUndefined();
+    const second = await migrate(module(s), ctx);
+    expect(second).toMatchObject({
+      state: "parked",
+      attempts: 0,
+      environmentRetries: 2,
+      machineFault: true,
+    });
+    expect(second.reason).toMatch(/^environment: .*the worker failed before a session/);
+    expect(kinds(s)).toContain("tirion_environment");
+    expect(kinds(s)).not.toContain("tirion_no_session");
+    ctx.worker.budget.close();
+  });
+
+  it("does not count a provider outage as a machine fault", async () => {
+    // Exit 75 with "provider unreachable" on every call: the worker gives up with `retry`.
+    const s = await setup(["retrycost"]);
+    const ctx = context(s, { maxEnvironmentRetries: 0 });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "retry", attempts: 0 });
+    expect(result.machineFault).toBeUndefined();
+    ctx.worker.budget.close();
+  });
+});
 
 describe("migrate", () => {
   it("refuses a deleted assertion, gives the evidence to the next attempt and passes", async () => {

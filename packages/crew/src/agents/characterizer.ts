@@ -58,6 +58,7 @@ import {
   type WorkerOutcome,
 } from "@sunset-shift/tools";
 import { buildInstructions } from "./build-text.js";
+import { noSessionRetry } from "./no-session.js";
 
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
 export const DEFAULT_MIN_LINE_COVERAGE = 0.4;
@@ -185,7 +186,13 @@ export type CharacterizeResult =
     }
   | { state: "skipped"; reason: string }
   | { state: "awaiting_merge"; pullRequest: string }
-  | { state: "stopped"; kind: StopKind; reason: string };
+  | {
+      state: "stopped";
+      kind: StopKind;
+      reason: string;
+      /** The worker failed before a session started (`tirion.no_session`): the crew's own fault. */
+      noSession?: true;
+    };
 
 /** A stored manifest that does not agree with its record. */
 export class ManifestTamperedError extends Error {}
@@ -1079,6 +1086,12 @@ class Run {
         stopNight: outcome.stopNight,
         cause: "environment",
       });
+      if (noSessionRetry(outcome)) {
+        return {
+          ok: false,
+          result: { state: "stopped", kind: "environment", reason, noSession: true },
+        };
+      }
       return stop("environment", reason);
     }
     if (outcome.kind !== "patched") {

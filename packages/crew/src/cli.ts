@@ -344,6 +344,10 @@ function summary(result: NightResult): string {
   if (result.status === "held") {
     return `night ${result.epoch}: lease held by pid ${result.holder.pid} on ${result.holder.host}`;
   }
+  if (result.status === "restart") {
+    const f = result.fault;
+    return `night ${result.epoch}: fault stop ${f.stop} after ${f.count} machine faults in a row (${f.message}); restarting`;
+  }
   const c = result.counts;
   return (
     `night ${result.epoch}: ${result.reason}; merged ${c.merged}, refused ${c.refused}, ` +
@@ -432,6 +436,8 @@ async function night(
   );
   io.out(`${summary(result)}\n`);
   if (result.status === "held") return EXIT_HELD;
+  // 75: `scripts/supervise.sh` starts the night again with the same epoch.
+  if (result.status === "restart") return result.exitCode;
   return result.reason === "error" ? EXIT_ERROR : EXIT_OK;
 }
 

@@ -954,6 +954,30 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(k.gateway.opened).toHaveLength(0);
   });
 
+  it("marks a retry without a session as the crew's own, and a provider outage not", async () => {
+    const k = await keeper();
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    k.work.outcome = {
+      ...patched(),
+      kind: "retry",
+      sessionId: null,
+      evidence: "worker error: store key refused",
+    };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({
+      kind: "environment",
+      noSession: true,
+    });
+    k.work.outcome = {
+      ...patched(),
+      kind: "retry",
+      sessionId: null,
+      evidence: "provider unreachable: error: provider unreachable",
+    };
+    const outage = await characterize(repo, MODULE, k.s.ctx);
+    expect(outage).toMatchObject({ kind: "environment" });
+    expect(outage).not.toHaveProperty("noSession");
+  });
+
   it("stops when the pull request is closed or merges without a commit", async () => {
     const k = await keeper();
     const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };

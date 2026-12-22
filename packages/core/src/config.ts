@@ -103,6 +103,11 @@ const nightlySchema = z.strictObject({
   autonomyK: z.number().int().positive().optional(),
   /** Whether the first merge in a repository always needs approval. Default true. */
   firstMergeNeedsApproval: z.boolean().optional(),
+  /**
+   * Machine faults in a row, over different modules, at which the controller stops and restarts
+   * (task 067). Default 3.
+   */
+  maxFaultsInRow: z.number().int().positive().optional(),
   /** Line coverage (0 to 1) on the old JDK below which a module first gets characterization tests. */
   minLineCoverage: z.number().min(0).max(1).default(0.4),
   /** Port of the Night Control dashboard (task 019), linked from approval messages. Default 4180. */
@@ -117,6 +122,9 @@ const nightlySchema = z.strictObject({
 });
 
 export const DEFAULT_DASHBOARD_PORT = 4180;
+
+/** `maxFaultsInRow` of `nightly.json` when it is absent. */
+export const DEFAULT_MAX_FAULTS_IN_ROW = 3;
 
 /** The ids that may press Approve or Reject in chat. Empty by default: nobody may. */
 const approversSchema = z.strictObject({
