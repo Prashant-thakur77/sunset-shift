@@ -125,7 +125,13 @@ describe("GET /api/night/<epoch>", () => {
       journalHits: 1,
       stepsRunAgain: 1,
     });
-    expect(view.budget).toEqual({ usedUsd: 0, capUsd: 25 });
+    expect(view.budget).toEqual({
+      usedUsd: 0,
+      reportedUsd: 0,
+      estimatedUsd: 0,
+      capUsd: 25,
+      capFrom: "config",
+    });
     expect(view.eol.length).toBeGreaterThan(0);
     expect(view.burnDown.at(0)).toMatchObject({ left: 5 });
     expect(view.burnDown.at(-1)).toMatchObject({ left: 1 });
