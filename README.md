@@ -27,11 +27,11 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 126. SonarQube's gate failed 13 of them before they merged, CI failed 14, and Gitar raised findings on 79; Tirion runs fixed 51 of those. 98 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 148 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 1 code smells, 49,187 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Pull requests that built the crew, each through the SonarQube gate | 126. SonarQube's gate failed 13 of them before they merged, CI failed 14, and Gitar raised findings on 79; Tirion runs fixed 51 of those. 100 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Gitar findings while building it | 149 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 1 code smells, 49,206 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 379, $249.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 388, $254.72 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | SonarQube on those merged migrations | Gate passed on 11 of 11. 0 new issues and 0 new security hotspots in 123 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
 | MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. Both that the crew was ready to merge pass; [why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
@@ -475,7 +475,7 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
    or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L281)).
 2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
-   Challenger compare against ([`wiring.ts:272`](packages/crew/src/wiring.ts#L272-L299)).
+   Challenger compare against ([`wiring.ts:277`](packages/crew/src/wiring.ts#L277-L304)).
 3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
    ([`worker.ts:494`](packages/tools/src/tirion/worker.ts#L494-L509)).
 4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
@@ -483,7 +483,7 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 5. Triage answers a failed gate or a blocking Gitar finding with `reprompt`
    ([`triage.ts:176`](packages/crew/src/agents/triage.ts#L176-L185)), and the findings, with file and
    line, go back to Tirion for another attempt
-   ([`pipeline.ts:1167`](packages/crew/src/pipeline.ts#L1167-L1200)).
+   ([`pipeline.ts:1169`](packages/crew/src/pipeline.ts#L1169-L1202)).
 
 Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
 ([`config/nightly.json`](config/nightly.json), 5). Known mechanical changes, such as the OpenRewrite
