@@ -62,6 +62,35 @@ describe("runModule: characterize", () => {
     const d = await runModule(moduleInput("o/a", "m"), budget.deps);
     expect(d).toMatchObject({ state: "parked", awaiting: "budget", carryOver: true });
   });
+
+  it("runs the characterizer again after a machine fault, bounded by the environment retries", async () => {
+    let n = 0;
+    const once = fakeDeps({
+      characterize: async () => {
+        n++;
+        return n === 1
+          ? { state: "stopped", kind: "environment", reason: "no session started" }
+          : { state: "skipped", reason: "build fails on the old JDK" };
+      },
+    });
+    const a = await runModule(moduleInput("o/a", "m"), once.deps);
+    expect(a).toMatchObject({ state: "skipped", environmentRetries: 1 });
+    expect(n).toBe(2);
+    expect(kinds(once.events)).toContain("step_retry");
+
+    let runs = 0;
+    const forever = fakeDeps({
+      characterize: async () => {
+        runs++;
+        return { state: "stopped", kind: "environment", reason: "no session started" };
+      },
+    });
+    const b = await runModule(moduleInput("o/a", "m"), forever.deps);
+    expect(b.state).toBe("parked");
+    expect(b.reason).toMatch(/^environment/);
+    expect(b.environmentRetries).toBeGreaterThan(0);
+    expect(runs).toBe(b.environmentRetries + 1);
+  });
 });
 
 describe("runModule: codemod", () => {
