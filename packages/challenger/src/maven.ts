@@ -5,7 +5,7 @@
  * file sandbox of `sandbox.ts` when this machine has one.
  */
 import { spawn } from "node:child_process";
-import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, redact, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
@@ -134,7 +134,7 @@ export const runMaven: MavenRunner = async (options) => {
   // The run directory goes away after the run, also after a failure or a timeout.
   const sandbox = options.sandbox ?? (await buildSandbox());
   return withRunDir("maven-runs", async (runDir) => {
-    const env = await buildEnv(runDir, options.javaHome);
+    const env = await buildEnv(runDir, options.javaHome, { realJdk: sandbox.active });
     const program = options.command ?? "mvn";
     // Every run, online and offline, goes through the file sandbox when this machine has one;
     // without it the build runs as before and the night says so once (`build_sandbox`).
@@ -147,7 +147,7 @@ export const runMaven: MavenRunner = async (options) => {
               program,
               args,
               cwd: options.cwd,
-              javaHome: options.javaHome,
+              javaHome: env.JAVA_HOME ?? options.javaHome,
               localRepo,
               runDir,
               path: env.PATH ?? "",
@@ -187,12 +187,33 @@ export function sandboxStartFault(output: string): string {
 }
 
 /**
+ * Whether the whole output of a sandboxed run, apart from blank lines, is bwrap's one line
+ * `bwrap: execvp <program>: <reason>`: the program never started, although bwrap had already
+ * written its `child-pid`. The same line among other output is the build's own text.
+ */
+export function programNeverStarted(output: string): boolean {
+  const lines = output.split("\n").filter((l) => l.trim() !== "");
+  const only = lines.length === 1 ? (lines[0]?.trim() ?? "") : "";
+  const prefix = "bwrap: execvp ";
+  return only.startsWith(prefix) && only.indexOf(": ", prefix.length) > prefix.length;
+}
+
+/**
  * The whole environment of a build of untrusted code: an allow list, never `process.env`, so no
  * token of the crew reaches it. HOME and TMPDIR are fresh empty directories of this run, so the
  * user's `~/.m2/settings.xml` is out of reach too.
  * In the sandbox, `bwrap --chdir` adds PWD (the working folder, nothing secret); it cannot be off.
  */
-export async function buildEnv(runDir: string, javaHome: string): Promise<Record<string, string>> {
+export async function buildEnv(
+  runDir: string,
+  givenJavaHome: string,
+  options: { realJdk?: boolean } = {},
+): Promise<Record<string, string>> {
+  // In the sandbox the JDK is mounted by its real path; a path through a link below a hidden folder
+  // (`~/.sdkman/candidates/java/current`) does not exist there. A JDK that does not exist stays.
+  const javaHome = options.realJdk
+    ? await realpath(givenJavaHome).catch(() => givenJavaHome)
+    : givenJavaHome;
   const home = join(runDir, "home");
   const tmp = join(runDir, "tmp");
   await mkdir(home, { recursive: true });
@@ -220,6 +241,7 @@ async function spawnMaven(
   let scan = "";
   let status = "";
   let startLines = "";
+  let outputChars = 0;
   const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(launch.command, launch.args, {
@@ -236,6 +258,7 @@ async function spawnMaven(
       const text = chunk.toString("utf8");
       // bwrap's own start failure is its first lines; 4 KiB hold them.
       if (startLines.length < 4096) startLines = (startLines + text).slice(0, 4096);
+      outputChars += text.length;
       tail = (tail + text).slice(-keepChars);
       // The detection has its own window, independent of `tailChars`: the end of the previous
       // text, one character short of the longest phrase, plus the new text. Any phrase lies whole
@@ -265,8 +288,12 @@ async function spawnMaven(
   });
   const reports = await collectReports(options.cwd, started);
   // Without `child-pid` bwrap never started the build: a machine fault, whatever the output says.
+  // With it, an `execvp` failure as the whole output means the program itself never started.
+  const neverStarted =
+    !status.includes('"child-pid"') ||
+    (outputChars === startLines.length && programNeverStarted(startLines));
   const sandboxFault =
-    launch.sandboxed && exitCode !== 0 && !timedOut && !status.includes('"child-pid"')
+    launch.sandboxed && exitCode !== 0 && !timedOut && neverStarted
       ? sandboxStartFault(startLines)
       : undefined;
   // The phrase may be a test's own output: only the machine itself can confirm it.

@@ -6,11 +6,11 @@ import { execFile } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { chmod, mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { sunsetPath, systemProgram } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
-import { runMaven, sandboxStartFault } from "./maven.js";
+import { buildEnv, programNeverStarted, runMaven, sandboxStartFault } from "./maven.js";
 import { withRunDir } from "./run-dir.js";
 import {
   findBuildSandbox,
@@ -159,6 +159,53 @@ async function fakeHome(): Promise<{ home: string; clone: string; worktree: stri
   return { home, clone, worktree };
 }
 
+/**
+ * A fake user home folder with Maven and a JDK as SDKMAN installs them: `current` is a link to the
+ * version folder. Maven's `bin/mvn` and the JDK's `bin/mvn` are scripts that print what they see.
+ */
+async function linkedTools(): Promise<{
+  userHome: string;
+  mvn: string;
+  maven: string;
+  jdk: string;
+  jdkLink: string;
+}> {
+  const userHome = await realpath(await scratch("user home"));
+  const candidates = join(userHome, ".sdkman", "candidates");
+  const maven = join(candidates, "maven", "3.10.3");
+  const jdk = join(candidates, "java", "17.0.2-tem");
+  for (const dir of [maven, jdk]) {
+    await mkdir(join(dir, "bin"), { recursive: true });
+    const script = join(dir, "bin", "mvn");
+    await writeFile(script, '#!/bin/sh\necho "started JAVA_HOME=$JAVA_HOME"\n');
+    await chmod(script, 0o755);
+    await symlink(dir, join(dir, "..", "current"));
+  }
+  return {
+    userHome,
+    mvn: join(maven, "bin", "mvn"),
+    maven,
+    jdk,
+    jdkLink: join(candidates, "java", "current"),
+  };
+}
+
+describe("buildEnv", () => {
+  it("gives a sandboxed build the real path of a JDK given through a link, and keeps it otherwise", async () => {
+    const { jdk, jdkLink } = await linkedTools();
+    const runDir = await scratch("env");
+    const sandboxed = await buildEnv(runDir, jdkLink, { realJdk: true });
+    expect(sandboxed.JAVA_HOME).toBe(jdk);
+    expect(sandboxed.PATH?.split(delimiter)[0]).toBe(join(jdk, "bin"));
+    const plain = await buildEnv(runDir, jdkLink);
+    expect(plain.JAVA_HOME).toBe(jdkLink);
+    expect(plain.PATH?.split(delimiter)[0]).toBe(join(jdkLink, "bin"));
+    expect((await buildEnv(runDir, "/no/such/jdk", { realJdk: true })).JAVA_HOME).toBe(
+      "/no/such/jdk",
+    );
+  });
+});
+
 describe("planSandbox", () => {
   it("finds the worktree root, the clone's .git, the program, the JDK and the tail repository", async () => {
     const { home, clone, worktree } = await fakeHome();
@@ -182,7 +229,7 @@ describe("planSandbox", () => {
     expect(spec.readable).toContain(tail);
     expect(spec.hidden).toContain(home);
     expect(spec.cwd).toBe(join(worktree, "core"));
-    expect(spec.program).toBe("true");
+    expect(spec.program).toBe(await resolveProgram("true", worktree, "/usr/bin:/bin"));
     expect(await worktreeGitData(clone)).toEqual([]);
   });
 
@@ -219,6 +266,33 @@ describe("planSandbox", () => {
     await expect(
       planSandbox({ ...input, cwd: worktree, program: "./no-mvn" }),
     ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("returns the real path of a program found on PATH through a linked folder below the home folder", async () => {
+    const { home: sunset, worktree } = await fakeHome();
+    const { userHome, mvn, maven } = await linkedTools();
+    const tailReal = join(userHome, "repos", "tail 1");
+    await mkdir(tailReal, { recursive: true });
+    const tailLink = join(userHome, "tail link");
+    await symlink(tailReal, tailLink);
+    const spec = await planSandbox({
+      bwrap: "/usr/bin/bwrap",
+      program: "mvn",
+      args: [`-Dmaven.repo.local.tail=${tailLink},/no/such/tail`, "test"],
+      cwd: worktree,
+      javaHome: join(userHome, ".sdkman", "candidates", "java", "current"),
+      localRepo: join(sunset, "m2"),
+      runDir: join(sunset, "m2"),
+      path: `${join(maven, "..", "current", "bin")}:/usr/bin`,
+      env: { SUNSET_HOME: sunset },
+      homes: [userHome],
+    });
+    expect(spec.program).toBe(mvn);
+    expect(spec.readable).toContain(maven);
+    expect(spec.args).toEqual([`-Dmaven.repo.local.tail=${tailReal},/no/such/tail`, "test"]);
+    const args = sandboxArgs(spec);
+    expect(args.slice(args.indexOf("--") + 1, args.indexOf("--") + 2)).toEqual([mvn]);
+    expect(args).toContain(maven);
   });
 
   it("reads the interpreter of a script and looks a name up on PATH", async () => {
@@ -287,6 +361,61 @@ describe("runMaven with the sandbox", () => {
       "the build sandbox could not start: bwrap: Can't mount proc on /newroot/proc: Operation not permitted",
     );
     expect(sandboxStartFault("no line")).toBe("the build sandbox could not start");
+  });
+
+  /** A fake bwrap that reports `child-pid` on its status descriptor, prints `text` and fails. */
+  async function startedBwrap(text: string): Promise<{ worktree: string; fake: string }> {
+    const home = await realpath(await scratch("execvp"));
+    const worktree = join(home, "w");
+    await mkdir(worktree);
+    // `.cjs`: the folder is in an ES module package, and `require` needs CommonJS.
+    const fake = join(home, "fake bwrap.cjs");
+    await writeFile(
+      fake,
+      `#!${process.execPath}\nrequire("node:fs").writeSync(3, '{"child-pid": 4242}\\n');\nprocess.stderr.write(${JSON.stringify(text)});\nprocess.exit(1);\n`,
+    );
+    await chmod(fake, 0o755);
+    return { worktree, fake };
+  }
+
+  it("treats bwrap's execvp failure as the whole output as a machine fault, child-pid or not", async () => {
+    const line = "bwrap: execvp mvn: No such file or directory";
+    const { worktree, fake } = await startedBwrap(`\n${line}\n\n`);
+    const result = await runMaven({
+      cwd: worktree,
+      args: ["test"],
+      javaHome: "/j",
+      timeoutMs: 20_000,
+      command: "/usr/bin/true",
+      sandbox: { active: true, command: fake },
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.environmentCause).toBe(`the build sandbox could not start: ${line}`);
+  });
+
+  it("does not take an execvp line inside a longer output for bwrap's own", async () => {
+    const { worktree, fake } = await startedBwrap(
+      "[INFO] Building shop\nbwrap: execvp mvn: No such file or directory\n[ERROR] BUILD FAILURE\n",
+    );
+    const result = await runMaven({
+      cwd: worktree,
+      args: ["test"],
+      javaHome: "/j",
+      timeoutMs: 20_000,
+      command: "/usr/bin/true",
+      sandbox: { active: true, command: fake },
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.environmentCause).toBeUndefined();
+  });
+
+  it("recognises the execvp line only as the whole output", () => {
+    expect(programNeverStarted("bwrap: execvp mvn: No such file or directory")).toBe(true);
+    expect(programNeverStarted("\n  bwrap: execvp /a b/mvn: Permission denied  \n\n")).toBe(true);
+    expect(programNeverStarted("x\nbwrap: execvp mvn: No such file or directory")).toBe(false);
+    expect(programNeverStarted("bwrap: execvp mvn")).toBe(false);
+    expect(programNeverStarted("bwrap: execvp : x")).toBe(false);
+    expect(programNeverStarted("")).toBe(false);
   });
 
   it("runs as before without the sandbox", async () => {
@@ -374,6 +503,23 @@ describe.skipIf(!real.active)(
       expect(existsSync(join(localRepo, marker))).toBe(true);
       expect(existsSync(join(outside, marker))).toBe(false);
       expect(existsSync(`/tmp/${marker}`)).toBe(false);
+    });
+
+    it("runs a mvn found on PATH through a linked JDK folder below the hidden home folder", async () => {
+      if (!real.active) return;
+      const { worktree } = await fakeHome();
+      // The fake home lies below SUNSET_HOME, which the sandbox hides like the real home folder.
+      const { jdk, jdkLink } = await linkedTools();
+      const result = await runMaven({
+        cwd: worktree,
+        args: [],
+        javaHome: jdkLink,
+        timeoutMs: 30_000,
+        localRepo: sunsetPath(["tests", "frozen oracle", "sandbox m2"]),
+      });
+      expect(result.outputTail).toContain(`started JAVA_HOME=${jdk}`);
+      expect(result.exitCode).toBe(0);
+      expect(result.environmentCause).toBeUndefined();
     });
 
     it("ends the whole namespace at the time limit, a child that ignores SIGTERM and its grandchild too", async () => {

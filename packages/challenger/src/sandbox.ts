@@ -206,6 +206,24 @@ export function tailRepositories(args: readonly string[]): string[] {
     .filter((p) => p !== "");
 }
 
+/**
+ * `args` with every folder of `-Dmaven.repo.local.tail=a,b` replaced by its real path. A folder
+ * reached through a symbolic link below a hidden folder (the home folder) is not visible inside the
+ * sandbox by that path, only by the real one that is mounted. A folder that does not exist stays.
+ */
+export async function realTailArgs(args: readonly string[]): Promise<string[]> {
+  const flag = "-Dmaven.repo.local.tail=";
+  return Promise.all(
+    args.map(async (arg) => {
+      if (!arg.startsWith(flag)) return arg;
+      const folders = await Promise.all(
+        tailRepositories([arg]).map(async (p) => (await real(p)) ?? p),
+      );
+      return `${flag}${folders.join(",")}`;
+    }),
+  );
+}
+
 export interface SandboxPlanInput {
   bwrap: string;
   /** As given: a path, or a name looked up on `path`. */
@@ -291,8 +309,10 @@ export async function planSandbox(input: SandboxPlanInput): Promise<SandboxSpec>
   readable.push(...(await worktreeGitData(root)));
   return {
     bwrap: input.bwrap,
-    program: input.program.includes("/") ? program : input.program,
-    args: input.args,
+    // Always the real path: a bare name would be looked up on `PATH` inside, whose entry may go
+    // through a link below a hidden folder (`~/.sdkman/candidates/maven/current/bin`).
+    program,
+    args: await realTailArgs(input.args),
     cwd,
     hidden,
     readable,
