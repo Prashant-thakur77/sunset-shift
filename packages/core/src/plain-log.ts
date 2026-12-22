@@ -906,6 +906,19 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `git could not read the module's base commit (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was measured and the module is tried again`,
     ),
+  // `keepBaseLineEndings`: lines that came back with another ending than the file's base version.
+  line_endings_kept: (event) =>
+    say(
+      event.agent,
+      event,
+      `put back the line endings of ${plural(num(event.data, "files") ?? 0, "file")} as in the base commit, so unchanged lines do not count as new code`,
+    ),
+  line_endings_failed: (event) =>
+    say(
+      event.agent,
+      event,
+      `could not put back the line endings of the base commit (${reasonOf(event.data) ?? "no reason recorded"}); the patch is measured as it is`,
+    ),
   workflow_change_refused: (event) => {
     const files = event.data?.files;
     const named = Array.isArray(files) && files.length > 0 ? files.map(String).join(", ") : "";

@@ -86,6 +86,7 @@ import {
   changedFromBase,
   diffSnapshots,
   isWorkflowPath,
+  keepBaseLineEndings,
   literalPathspec,
   patchHashOf,
   RESTORED_TESTS_REASON,
@@ -1263,6 +1264,16 @@ export async function migrate(
       // The crew's token may not write workflow files: what Tirion did to them never reaches the patch.
       for (const file of await restoreWorkflows(input, base, git, emit, env))
         workflowFiles.add(file);
+      // Tirion, or the recipe before it, may write lines with another ending than the file's: they go
+      // back to the base version's endings before the changed files and the patch hash are read.
+      if (base.kind === "commit")
+        await keepBaseLineEndings(
+          input.dir,
+          await changedFromBase(input.dir, git, base.commit),
+          base.commit,
+          emit,
+          env,
+        );
       // Measured against the base commit, as the codemod's patch and the pushed one: the worktree may
       // hold the codemod's changes or an earlier night's, which a snapshot taken here would hide.
       // Only a directory without a base commit is measured from the snapshot of `patchBase`.

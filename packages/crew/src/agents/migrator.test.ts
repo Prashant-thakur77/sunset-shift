@@ -805,6 +805,33 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("keeps the LF endings of a file written half in CRLF before the patch is measured", async () => {
+    const s = await setup(["nochange", "nochange"]);
+    const foo = join(s.worktree, "src/main/java/Foo.java");
+    const lines = ["class Foo {", "  int a;", "  int b;", "  int c;", "}"];
+    writeFileSync(foo, `${lines.join("\n")}\n`);
+    await commitAll(s.worktree, "lf");
+    s.base = (await runGit(s.worktree, ["rev-parse", "HEAD"])).trim();
+    const [first = "", second = "", ...rest] = lines;
+    writeFileSync(
+      foo,
+      `import java.util.List;\n${first}\n${second}\n${rest.map((l) => `${l}\r\n`).join("")}`,
+    );
+    const ctx = context(s);
+    await migrate(module(s), ctx);
+    expect(s.events.find((e) => e.kind === "line_endings_kept")?.data).toEqual({ files: 1 });
+    expect(kinds(s).indexOf("line_endings_kept")).toBeLessThan(kinds(s).indexOf("attempt_patch"));
+    expect(s.events.find((e) => e.kind === "attempt_patch")?.data).toMatchObject({ files: 1 });
+    expect(readFileSync(foo, "utf8")).toBe(`import java.util.List;\n${lines.join("\n")}\n`);
+    const numstat = await runGit(s.worktree, ["diff", "--numstat", s.base, "--"]);
+    expect(numstat).toBe("1\t0\tsrc/main/java/Foo.java\n");
+
+    s.events.length = 0;
+    await migrate(module(s), ctx);
+    expect(kinds(s)).not.toContain("line_endings_kept");
+    ctx.worker.budget.close();
+  });
+
   it("judges the new patch a cost-capped run left, and passes it", async () => {
     const s = await setup(["migrate-same-capstop"]);
     const challenge = fakeChallenge(s);
