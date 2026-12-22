@@ -1406,6 +1406,21 @@ SonarQube gate passed at 100% coverage on new code.
 
 Tirion: 2 runs, $0.49 (Sonnet, on the plan, so an estimate).
 
+## [#128](https://github.com/Prashant-thakur77/sunset-shift/pull/128) A second look at patches the benchmark accepts
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the benchmark | It accepts a patch when the build passes on Java 17 and no test is lost. It never compares what the old and the new program answer | A script runs the crew's Challenger on those patches. The [plan](plans/passing-patches.md) was committed first |
+| Reading the first version | At the time limit only `pnpm` was stopped; Maven and its JVMs would have run on | The whole process group is ended, with a test that looks for the child |
+| SonarQube | S7737 in `scan-command.ts`, an object literal as a default parameter | Fixed |
+| SonarQube | Gate failed: S8705, the option `--script` let the command line choose what is executed | The option is gone. Tests give their stand-in through the function |
+| Gitar, edge case | A work folder outside the home folder was created before it was refused | The path is checked first, and the test looks that nothing was created |
+| A trial on `contargo-types`, a repository outside the study | 441 calls gave the same answers, and 251 of 335 planted bugs were killed before and after | Works |
+
+SonarQube gate passed at 88.4% coverage on new code.
+
+Tirion: 3 runs, $2.13 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
