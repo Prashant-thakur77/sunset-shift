@@ -1232,8 +1232,12 @@ Most of what stopped modules was the crew's own fault. Each fault was fixed befo
 | The Migrator got "passed on the old JDK and now fails" 48 times, and never the reason | The cause of a failing test was read and then dropped | #102 |
 | Gitar explained what was wrong and how to fix it, and the Migrator could not act on it | Only the title of the finding was passed on | #104 |
 | A module waited for a review that was already there | Gitar's verdict was "Blocked", which the crew did not know | #104 |
+| SonarQube refused `Just-Evaluator` at 0% coverage, and it has 164 tests | The scan we had set up in the fleet never measured coverage, so every change to Java code would have failed | The fleet's own scan, see below |
+| After a restart, a patch with Tirion's edits in it was recorded as the codemod's, and that skips the release gate | The module began again in a worktree that still held the edits | #111 |
 
 One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. A person set JDK 17 in the workflows of eight fleet repositories on their `sunset-base` branch, as part of setting a repository up.
+
+The scan was ours to repair, not the gate. On 22 December a setup script, run outside the crew, added JaCoCo to the scan workflow on `sunset-base` in 121 of the 156 fleet repositories; the other 35 already use it. The gate's limit of 80% on new code stayed as it is. After the change SonarQube measured 84.1% on `contargo-types` and 89.7% on `liquibase-linter`, both 0% before.
 
 ## Who approves
 
@@ -1247,4 +1251,5 @@ The crew asks a person before the first merge into a repository, and before it r
 | [excel-streaming-reader#1](https://github.com/sunset-shift-fleet/excel-streaming-reader/pull/1), migration | Approved | Java 17 release, three plugin versions and one pattern match; 171 of 357 mutants killed before and after |
 | [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1), migration | Approved | Spring Boot 2.4.0 to 2.5.14 with one setting that keeps the old order of `data.sql`; Gitar had found a version going down, and that was fixed on the way; 12 of 18 mutants killed before and after |
 | [contargo-types#1](https://github.com/sunset-shift-fleet/contargo-types/pull/1), migration | Approved | Java 17 release, compiler plugin 3.5.1 to 3.16.0, Mockito 1.10.19 to 3.12.4; every gate passed. The repository's own `pipeline` job fails because GitHub no longer runs `actions/cache@v1`, not because of the patch |
+| [enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), migration | Not approved | Gate and Gitar passed, but the crew had recorded the wrong author for the patch and so had skipped the release gate (#111). The module runs again after the fix |
 | [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |
