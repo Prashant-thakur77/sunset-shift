@@ -1087,6 +1087,47 @@ SonarQube gate passed at 95.0% coverage on new code.
 
 Tirion: 5 runs, $6.31 (Opus).
 
+## [#102](https://github.com/Prashant-thakur77/sunset-shift/pull/102) Hand the Migrator the cause of a failure and judge what a failed run leaves
+
+Three sound migrations were turned away by the crew's own faults, and one failure reached the Migrator 48 times without its reason. The class loader may now read the jars a class-path jar names in its manifest, and nothing else. A patch left by a session that stopped early is judged like any other. A refusal carries the innermost `Caused by`, the compiler's lines or Maven's first `[ERROR]` lines.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | Refusals of the recipe's own output reached the Migrator's task file without redaction, and Maven lines can hold a password in a URL | Fixed: every evidence text is redacted at the one place where the Migrator takes it in |
+| Tirion, while fixing that | The stored outcome of a module held the same text unredacted | Fixed. The new redaction was then run over all 283 stored outcomes: none changed, so patch hashes and approvals stay valid |
+| Own review | The count of downloaded libraries was always 0 | Fixed: Maven gives a jar the server's date, so the change time is read |
+
+SonarQube gate passed at 93.8% coverage on new code.
+
+Tirion: 4 runs, $4.83 (Opus).
+
+## [#103](https://github.com/Prashant-thakur77/sunset-shift/pull/103) Merge approved work reliably and start modules at the newest commit
+
+A person had approved a migration, every gate was green, and the merge still did not happen: `gh` was looked for in system folders only. This change also covers a merge pressed on GitHub instead of in the crew, an approval that belongs to an earlier night, two modules at once, and modules that never left the commit they were first prepared on.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Rehearsal | An approved merge stopped at its last step | Fixed: `SUNSET_GH` names the program, and a night that cannot find it refuses to start |
+| Rehearsal | The second of two modules could not start Tirion | Fixed: they share one supervisor |
+| Own review of fleetman-webapp#2 | Its migration showed eight files, seven of them the tests already merged | Fixed: a pull request made on an older commit gets the new one as a second parent, so it shows the migration alone |
+
+Gitar approved it with no finding. SonarQube gate passed at 93.0% coverage on new code.
+
+Tirion: 3 runs, $8.07 (Opus).
+
+## [#104](https://github.com/Prashant-thakur77/sunset-shift/pull/104) Give the Migrator the whole review finding, not only its title
+
+The Migrator was told "Groovy 2.4 / Spock 1.1 test stack untouched for Java 17" and used up its attempts. Gitar's comment also named three lines, the reason and the versions to move to. The Migrator now gets all of it, and each SonarQube issue with its file, line and message. The text is cut, redacted, scanned for injected instructions and fenced as data. A module may now use five attempts, since a finding carries something to act on.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Own review | The first fixture was a comment put together by hand | Replaced by the real comment on `cryptid-java#1`, which has no "Suggested fix" heading |
+| Rehearsal | Gitar's verdict "Blocked" was unknown, so a module waited for a review it already had. The finding was right: the Docker image still ran Java 8 | Fixed: the verdict blocks at once, and the fix in a nested block is read |
+
+Gitar approved it with no finding. SonarQube gate passed at 93.9% coverage on new code.
+
+Tirion: 4 runs, $3.32 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
