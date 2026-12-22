@@ -31,8 +31,8 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | Gitar findings while building it | 142 rows in the journal (a row can group several findings), 130 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.7% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 45,405 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 360, $234.58 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| Java 8 to 17 migrations merged after every check passed | 8, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| Tirion runs that wrote the crew | 365, $239.97 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Java 8 to 17 migrations merged after every check passed | 10, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -58,6 +58,8 @@ first merge into a repository needs a person's yes;
 | [liquibase-linter#1](https://github.com/sunset-shift-fleet/liquibase-linter/pull/1) | Compiler release 17, PMD plugin 3.12.0 to 3.28.0, and the code its newer rules asked for | 9 (+23 −29) | 22 December, 15:08 |
 | [pheno4j#1](https://github.com/sunset-shift-fleet/pheno4j/pull/1) | PowerMock 1.6.6 to 2.0.9, and the bundled Neo4j started in its own JVM with the options Java 17 needs | 3 (+34 −16) | 22 December, 15:10 |
 | [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1) | Spring Boot 2.3.3 to 2.5.5, two Docker images moved to Java 17, the JUnit 4 engine kept | 3 (+10 −5) | 22 December, 15:11 |
+| [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1) | Spring Boot 2.1.1 to 2.7.18 with its Spring Cloud line, the JUnit 4 engine kept | 1 (+10 −11) | 22 December, 15:41 |
+| [kotlin-aspectj-maven-example#1](https://github.com/sunset-shift-fleet/kotlin-aspectj-maven-example/pull/1) | Kotlin 1.3.40 to 1.6.0, AspectJ 1.9.1 to 1.9.8, repository addresses to https | 1 (+10 −11) | 22 December, 15:43 |
 <!-- merged:end -->
 
 ## Who it is for
@@ -114,6 +116,13 @@ You set the cap with `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD`, and the crew refu
 without one. It stops starting new modules at 80% of the cap. Mechanical changes are made by recipes
 and cost nothing; only what the recipes leave goes to Tirion. In the benchmark, one Tirion run on
 each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
+
+<!-- cost:start -->
+The 10 migrations merged so far cost $12.27 of measured Tirion runs, every failed attempt included:
+from $0.15 to $4.11, with a median of $0.85. The ledger also booked $6.00 for 9
+sessions of the 21 December night that never started, a charge the crew no longer makes since #89
+([`results/merged-cost.csv`](results/merged-cost.csv)).
+<!-- cost:end -->
 
 ### What leaves my machine?
 
