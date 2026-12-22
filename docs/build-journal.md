@@ -1349,6 +1349,78 @@ SonarQube gate passed at 93.8% coverage on new code.
 
 Tirion: 2 runs, $1.40 (Sonnet).
 
+## [#123](https://github.com/Prashant-thakur77/sunset-shift/pull/123) The work order on a repository's own page
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Asking who would run `sunset scan` | A team had to check out this project first | `uses: Prashant-thakur77/sunset-shift@main` prints the same text on the summary page of a workflow run. It needs no secret, and CI runs it on a fixture for every pull request |
+| Running its script by hand on a real repository | A relative folder was looked up in the action's own folder instead of the caller's checkout, and the text pointed to a file the caller does not have | Fixed in a second round of the same Tirion session |
+| Using it from another repository after the merge | It printed the work order of [apache/commons-cli](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140177601) and of [a repository with four modules](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140188241) in under 40 seconds each | Works |
+| Gitar on #122 | A usage error exited with 1 when an option came before the command | Fixed here |
+
+SonarQube gate passed at 94.4% coverage on new code.
+
+Tirion: 2 runs, $0.30 (Sonnet).
+
+## [#125](https://github.com/Prashant-thakur77/sunset-shift/pull/125) A night without an API key
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| The API account ran out of credit on 22 December | The crew could not start without `MODEL_API_KEY`, although Tirion can use the Claude plan a machine is signed in to | `MODEL_PROVIDER=claude_code` needs no key. The Clerk and Triage ask Tirion, read-only and from an empty folder, through an Omega `ModelProvider` inside the same spend ledger |
+| Asking what a plan does at its usage limit | It would have counted as a failed attempt and used up the module's tries | It counts as a busy provider: the night holds and looks again. The wording of that message is assumed, no real run has met it |
+| One real call | Triage's question was answered in 4.2 seconds, estimated at $0.003 | Works |
+| Gitar | The provider was cast past the compiler, and it claimed an output limit that Tirion does not have | Fixed. The compiler checks it now. Omega's ledger needs the claim, so an answer that reports more output than allowed is refused |
+
+SonarQube gate passed at 85.4% coverage on new code.
+
+Tirion: 3 runs, $2.97 (Sonnet, on the plan, so an estimate).
+
+## [#126](https://github.com/Prashant-thakur77/sunset-shift/pull/126) Not every difference is the patch's fault
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Benchmark, `ph-xpath2` | Refused three times because `ArrayList.remove(-1)` throws `IndexOutOfBoundsException` on JDK 17 and its subclass on JDK 8. The patch never touched that class, so no fix could pass | A control run calls the old classes on the new JDK. If they throw the same new JDK exception twice, the JDK changed it: the check names it and lets it through |
+| The same rule for returned values | A changed value reaches the program's users whoever caused it | Still refused. The evidence now says when the JDK caused it |
+| Benchmark, `springmock`, and the night of 21 December | `<argLine>@{argLine} --add-opens …</argLine>` was refused as a dropped test, but it keeps the coverage agent | Accepted, unless it would switch on a property that was ignored before |
+| Reading the second round | A POM that already had `@{argLine}` would have been refused for dropping it | Fixed in a third round of the same session, with a test |
+| CI on the pull request | The new test with real JDKs expected a message the harness leaves out | Fixed. The test now runs both JDKs, and it was run here before the next push |
+| JDK 8 and 17 side by side | The exception passes and is named. A planted off-by-one in the same class is refused for all 15 inputs that show it | Works |
+
+The benchmark's arm D ran before this change and is not run again.
+
+SonarQube gate passed at 94.1% coverage on new code.
+
+Tirion: 4 runs, $1.74 (Sonnet, on the plan, so an estimate).
+
+## [#127](https://github.com/Prashant-thakur77/sunset-shift/pull/127) The benchmark lost two results to a text comparison
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the scores of arm D | A pull request that passed every check and waits only for the first-merge approval is scored, by a rule from #68. The arm looked for the bare text `first_merge`, but the crew has always written a full sentence, `merge needs a person (first_merge): review …`. The rule had never applied to a real run, and `npm-proxy-adapter` and `conversation-kit` were scored with an empty patch | The event now carries its `cause` in a field of its own, and the arm reads that |
+| The old tests | They made up an event with the bare text, so they passed | One test hands the event of the real pipeline to the arm |
+| The two results | The run itself was sound; only the collection of the patch failed | The fixed rule was run over all 20 finished cells. It picks these two. Their patches come from the commits named in their events, and both are scored again |
+
+The first, empty patches and their scores are kept next to the new ones.
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 2 runs, $0.49 (Sonnet, on the plan, so an estimate).
+
+## [#128](https://github.com/Prashant-thakur77/sunset-shift/pull/128) A second look at patches the benchmark accepts
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the benchmark | It accepts a patch when the build passes on Java 17 and no test is lost. It never compares what the old and the new program answer | A script runs the crew's Challenger on those patches. The [plan](plans/passing-patches.md) was committed first |
+| Reading the first version | At the time limit only `pnpm` was stopped; Maven and its JVMs would have run on | The whole process group is ended, with a test that looks for the child |
+| SonarQube | S7737 in `scan-command.ts`, an object literal as a default parameter | Fixed |
+| SonarQube | Gate failed: S8705, the option `--script` let the command line choose what is executed | The option is gone. Tests give their stand-in through the function |
+| Gitar, edge case | A work folder outside the home folder was created before it was refused | Fixed. The path is checked first, and the test looks that nothing was created |
+| A trial on `contargo-types`, a repository outside the study | 441 calls gave the same answers, and 251 of 335 planted bugs were killed before and after | Works |
+
+SonarQube gate passed at 88.4% coverage on new code.
+
+Tirion: 3 runs, $2.13 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

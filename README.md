@@ -27,14 +27,14 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 121. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 75; Tirion runs fixed 51 of those. 95 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 147 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,955 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Pull requests that built the crew, each through the SonarQube gate | 128. SonarQube's gate failed 14 of them before they merged, CI failed 14, and Gitar raised findings on 80; Tirion runs fixed 51 of those. 100 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Gitar findings while building it | 152 rows in the journal (a row can group several findings), 138 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 49,704 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 379, $249.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 391, $256.85 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | SonarQube on those merged migrations | Gate passed on 11 of 11. 0 new issues and 0 new security hotspots in 123 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
-| MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
+| MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. Both that the crew was ready to merge pass; [why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
 where Omega, SonarQube, Gitar and Tirion each do their part, with links to the code.
@@ -106,7 +106,8 @@ On GitHub, two lines in a workflow put the same work order on the run's summary 
 - uses: Prashant-thakur77/sunset-shift@main
 ```
 
-`with: repository:` takes a subfolder or another public repository.
+`with: repository:` takes a subfolder or another public repository. An example is
+[this run on apache/commons-cli](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140177601).
 
 ## What you get in the morning
 
@@ -200,6 +201,9 @@ Java tests (`pnpm test:java`) apply it and check the Challenger gives exactly th
 | A method changed so fewer mutants die | `mutation_score_dropped` |
 | `isEven` wrong for one input | `fuzz_counterexample` |
 | Classes still built for Java 8 | `class_version_wrong` |
+
+When the old and the new build behave differently, a control run calls the old classes on Java 17.
+That tells a change made by the patch from one made by the JDK.
 
 ## How a night works
 
@@ -347,7 +351,7 @@ First results, 21 December 2026, on the 30 held-out repositories
 | --- | --- | --- | --- |
 | A, recipes alone | 8 of 29 | 0 of 29 | $0 |
 | B, one Tirion run without the crew | 11 of 29 | 0 of 29 | $2.51 |
-| D, Sunset Shift | not run yet | not run yet | not run yet |
+| D, Sunset Shift | not run | not run | not run |
 
 B passed 5 repositories that A failed, and A passed 2 that B failed: on `fleetman-webapp` and
 `TLVCodec`, B's version upgrades broke the build. Neither arm passes maximal migration on any
@@ -363,18 +367,45 @@ committed before any arm ran on them ([`results/eval-fresh-3-ABD.csv`](results/e
 | --- | --- | --- | --- |
 | A, recipes alone | 5 of 19 | 1 of 19 | $0 |
 | B, one Tirion run without the crew | 6 of 18 | 1 of 18 | $5.43 |
-| D, Sunset Shift | running | running | running |
+| D, Sunset Shift | 2 of 19 | 1 of 19 | $4.17 |
 <!-- fresh:end -->
 
-One repository, `yangjm/winlet`, cannot be scored in any arm: its base commit is no longer on GitHub.
-In arm B, Tirion could not start on `pchudzik/springmock`, so that cell has no score. Arms B and D use
-the same Tirion preset and the same cost limit for each repository.
+The crew finishes the fewest. Both repositories it was ready to merge pass the evaluator. For the
+other 17 it had no migration ready; four of those have a pull request with new tests that waits for a
+person:
 
-Arm D was started twice. The first five repositories showed a bug in the crew: it measured a
-project's tests on the newest commit instead of the one being migrated
-([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fix is general and names no
-repository, but it was found on this sample. All of arm D was then run again from the first
-repository with the fixed version.
+| Where those 17 stopped | Repositories |
+| --- | --- |
+| The crew's attempts were refused by its own checks, or it stopped trying | 8 |
+| Too few tests to judge a change. The crew wrote some and waits for a person to merge them, and nobody does during a benchmark | 4 |
+| Its tests do not run in the crew's build on JDK 8 | 3 |
+| Stopped at the time limit of 30 minutes, with 5 of grace. Counted as not passed | 2 |
+
+The evaluator asks for a green build on Java 17 with no test lost. The crew also compares what the old
+and the new program answer, plants bugs to see if the tests still catch them, and builds the archive.
+Whether that finds real problems in patches the evaluator accepts is measured next, by a
+[plan](docs/plans/passing-patches.md) written before the first result.
+
+How it was run:
+
+- `yangjm/winlet` cannot be scored in any arm: its base commit is no longer on GitHub. In arm B, Tirion
+  could not start on `pchudzik/springmock`, so that cell has no score.
+- Arms B and D use the same Tirion preset, the same cost limit for each repository and the same time
+  limit. The last two repositories of arm D, `springmock` and `conversation-kit`, ran through the
+  owner's Claude plan with the same model, and without the Triage role's model.
+- A first merge always waits for a person, so by a rule from before the run
+  ([#68](https://github.com/Prashant-thakur77/sunset-shift/pull/68)) a pull request that passed every
+  check and waits only for that is scored. A fault in our harness missed both of them, and their
+  patches were collected after the run from the commits the crew had recorded
+  ([#127](https://github.com/Prashant-thakur77/sunset-shift/pull/127)).
+- The arm D result is from the sixth start. The first five were stopped before the sample was finished.
+  Three stopped on the harness: no Maven on its path, results read from the wrong folder, Tirion not
+  found. Two showed faults in the crew, and those were fixed: its packaging check parked modules whose
+  plugins had never been downloaded, its Java reader refused a test file that holds only comments, and
+  it measured a project's tests on the newest commit instead of the one being migrated
+  ([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fixes are general and name
+  no repository, but the last two faults were found on this sample. All of arm D then ran again from
+  the first repository.
 
 ## Tirion inside Omega
 
@@ -445,7 +476,7 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
    or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L281)).
 2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
-   Challenger compare against ([`wiring.ts:272`](packages/crew/src/wiring.ts#L272-L299)).
+   Challenger compare against ([`wiring.ts:277`](packages/crew/src/wiring.ts#L277-L304)).
 3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
    ([`worker.ts:494`](packages/tools/src/tirion/worker.ts#L494-L509)).
 4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
@@ -453,7 +484,7 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 5. Triage answers a failed gate or a blocking Gitar finding with `reprompt`
    ([`triage.ts:176`](packages/crew/src/agents/triage.ts#L176-L185)), and the findings, with file and
    line, go back to Tirion for another attempt
-   ([`pipeline.ts:1167`](packages/crew/src/pipeline.ts#L1167-L1200)).
+   ([`pipeline.ts:1169`](packages/crew/src/pipeline.ts#L1169-L1202)).
 
 Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
 ([`config/nightly.json`](config/nightly.json), 5). Known mechanical changes, such as the OpenRewrite
@@ -478,8 +509,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- Arm D of the benchmark, the crew itself, is still running on the fresh sample (see Measuring it),
-  so there is no result yet that compares the crew with Tirion alone.
+- On the benchmark the crew finishes fewer repositories than the recipes alone or one Tirion run: 2 of
+  19 (see [Measuring it](#measuring-it)).
+- A project whose POM names no Surefire version gets the one Maven brings, and new ones refuse JUnit
+  older than 4.12. Its tests then do not run on JDK 8, and the crew skips it.
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both
@@ -488,10 +521,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   either. It opened 4 pull requests; one passed every check and waited for a person until the
   window closed. An hour in, a fault of the crew's own stopped every Tirion session after it. The
   causes and their fixes (#88 to #95) are in the [journal](docs/build-journal.md).
-- The behaviour check compares exception classes by name. Java 8's `ArrayList` throws
-  `ArrayIndexOutOfBoundsException` where Java 17's throws its parent class, so a method that passes
-  a bad index on to a list is refused although the patch did not change it. This has happened in one
-  repository so far, `ph-xpath2` in the benchmark.
+- A returned value that Java 17 itself changes, such as how a number is formatted, is refused although
+  the patch did not cause it, because the program's output changes for its users. The refusal says so,
+  and a person or the next attempt decides. A JDK exception class that Java 17 changed is no longer
+  refused ([#126](https://github.com/Prashant-thakur77/sunset-shift/pull/126)).
 - Future AGI platform keys did not arrive before the deadline (the account is still on the
   waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
   night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and

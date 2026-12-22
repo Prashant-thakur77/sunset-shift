@@ -128,6 +128,15 @@ systemctl --user enable --now sunset-shift.timer
 
 A cron line does the same job: `55 21 * * * cd /srv/sunset-shift && scripts/supervise.sh "$(date -u +\%F)"`.
 
+On a laptop or desktop, stop it from suspending while the night runs. Many desktops suspend after an
+hour without input, also on mains power:
+
+```sh
+systemd-inhibit --what=sleep --why="Sunset Shift" --mode=block scripts/supervise.sh "$(date -u +%F)"
+```
+
+A closed lid can still suspend a laptop, so leave it open.
+
 Only one process can run a given night. The night takes a lease in
 `$SUNSET_HOME/.sunset/leases.sqlite`; a second start for the same epoch exits with code 3 and the
 supervisor does not retry it.
