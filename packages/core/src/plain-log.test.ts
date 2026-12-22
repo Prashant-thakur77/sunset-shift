@@ -219,6 +219,12 @@ describe("plain lines", () => {
     expect(text(ev("tirion.no_session", { settledUsd: 0.25 }, at))[0]).toContain(
       "only the $0.25 Tirion reported was charged",
     );
+    expect(
+      text(ev("base_tree_failed", { reason: "git ls-tree failed: object store unreadable" }, at)),
+    ).toEqual([
+      "acme/shop core: git could not read the module's base commit (git ls-tree failed: object store unreadable), so nothing was measured and the module is tried again",
+    ]);
+    expect(text(ev("base_tree_failed", undefined, at))[0]).toContain("(no reason recorded)");
     const c = { agent: "controller" } as const;
     expect(
       text(ev("controller.store_key_failed", { message: "key file must have mode 0600" }, c)),

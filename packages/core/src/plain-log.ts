@@ -321,6 +321,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion started but never opened a session, a fault of the machine and not of the module, so it runs again and ${charged}`,
     );
   },
+  base_tree_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `git could not read the module's base commit (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was measured and the module is tried again`,
+    ),
   // `controller.store_key_failed`, and the same failure before an admission or an Omega call.
   store_key_failed: (event) =>
     say(
