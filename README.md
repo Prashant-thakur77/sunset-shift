@@ -27,11 +27,11 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 116. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 72; Tirion runs fixed 51 of those. 91 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Pull requests that built the crew, each through the SonarQube gate | 118. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 73; Tirion runs fixed 51 of those. 92 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
 | Gitar findings while building it | 146 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,588 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,749 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 371, $245.54 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 372, $246.64 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
@@ -123,7 +123,9 @@ each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
 The 11 migrations merged so far cost $12.85 of measured Tirion runs, every failed attempt included:
 from $0.15 to $4.11, with a median of $0.80. The ledger also booked $8.00 for 12
 sessions of the 21 December night that never started, a charge the crew no longer makes since #89
-([`results/merged-cost.csv`](results/merged-cost.csv)).
+([`results/merged-cost.csv`](results/merged-cost.csv)). The dates in its
+`epochs` column are run labels: a day run got a later date than any night, so the two never share a
+folder.
 <!-- cost:end -->
 
 ### What leaves my machine?
@@ -462,6 +464,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   either. It opened 4 pull requests; one passed every check and waited for a person until the
   window closed. An hour in, a fault of the crew's own stopped every Tirion session after it. The
   causes and their fixes (#88 to #95) are in the [journal](docs/build-journal.md).
+- The behaviour check compares exception classes by name. Java 8's `ArrayList` throws
+  `ArrayIndexOutOfBoundsException` where Java 17's throws its parent class, so a method that passes
+  a bad index on to a list is refused although the patch did not change it. This has happened in one
+  repository so far, `ph-xpath2` in the benchmark.
 - Future AGI platform keys did not arrive before the deadline (the account is still on the
   waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
   night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and

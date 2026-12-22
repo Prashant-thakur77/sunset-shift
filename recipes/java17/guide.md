@@ -47,7 +47,10 @@ there is no other way to build. Name each version you raised in your summary, wi
 - `maven-compiler-plugin`: 3.8.1 or later; set `maven.compiler.release` or `source`/`target` to 17.
 - Mockito: 3.x or later with `mockito-inline` or 5.x; Mockito 1 and 2 fail on 17.
 - Lombok: 1.18.22 or later.
-- JaCoCo: 0.8.7 or later; older agents crash on class version 61.
+- JaCoCo: 0.8.7 or later; older agents crash on class version 61. When the old version comes from a
+  parent POM, set the newer version of `jacoco-maven-plugin` in the module's own `pluginManagement`.
+- `maven-enforcer-plugin`: a `requireJavaVersion` range that ends below 17, or that the codemod left
+  empty, such as `[17,1.9)`, stops every build. Make it `[17,)`.
 - ASM, Byte Buddy, javassist and cglib in old versions cannot read class version 61; upgrade them.
 - Spring Boot before 2.5.5: `spring-boot-maven-plugin` cannot read class version 61, so the tests
   pass and `mvn package` then fails in `repackage` with "Unsupported class file major version 61".
@@ -56,7 +59,22 @@ there is no other way to build. Name each version you raised in your summary, wi
   `org.junit.vintage:junit-vintage-engine` in test scope.
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 
-The crew also runs `mvn package -DskipTests`. A module that packaged before must still package.
+- `findbugs-maven-plugin` does not run on 17. Replace it with
+  `com.github.spotbugs:spotbugs-maven-plugin` 4.7 or later, bound to the same phase with the same
+  thresholds and filter files.
+- Checkstyle from 8.24 on wants `LineLength` directly under `Checker`, not under `TreeWalker`. When a
+  raised `maven-checkstyle-plugin` stops with "TreeWalker is not allowed as a parent of LineLength",
+  move that module in the configuration file and keep its limit.
+
+The crew also runs `mvn verify -DskipTests`, so plugins bound after the tests must work too. A module
+that got through it before must still get through it.
+
+## Checks stay on
+
+Never switch a check off to get a build through: no `jacoco.skip`, `skipTests`, `enforcer.skip`,
+`checkstyle.skip` or `testFailureIgnore`, no removed plugin execution, no lower threshold. The
+reviewer refuses such a change even when every test passes. Raise the version of the plugin that
+fails instead.
 
 ## Files that name the Java version
 

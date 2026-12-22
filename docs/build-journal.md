@@ -1304,6 +1304,18 @@ SonarQube gate passed at 93.75% coverage on new code.
 
 Tirion: Three runs, $2.59 (Opus).
 
+## [#118](https://github.com/Prashant-thakur77/sunset-shift/pull/118) A changed file keeps its own line endings
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Benchmark, arm D, `aehrc/snorocket` | The gate failed on 6.3% duplicated lines and on coverage. OpenRewrite takes its line ending from the whole project, so adding one import to an LF file wrote 82 of its lines with CRLF, and 78 lines with the same text counted as new code. Tirion had no way to see that | Fixed: after the recipe and after each Tirion attempt, every changed file gets the line endings of its base version again |
+| Count over the clones | 13 of 109 forks hold CRLF files, so the recipe can do it there. Of the 25 pull requests the crew had opened, 1 had it | The fix covers the recipe and Tirion alike |
+| The same pull request, coverage 0.0% | The project's own JaCoCo setup writes its report outside the default folder, and the scan did not find it. 22 of 109 forks bring their own JaCoCo | Not in the crew: the scan step of the forks now looks for `jacoco.xml` in the whole project. `snorocket` went from 0.0% to its real 38.2% on new code |
+
+SonarQube gate passed at 96.9% coverage on new code.
+
+Tirion: 1 run, $1.10 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
