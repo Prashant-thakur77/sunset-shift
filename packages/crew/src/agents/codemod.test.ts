@@ -85,6 +85,8 @@ interface Behaviour {
   throwUnreadable?: boolean;
   /** The confirmed machine cause of the build that left the unreadable report. */
   unreadableCause?: string;
+  /** Rewrites the second half of `A.java` with CRLF and adds one import, as OpenRewrite does. */
+  crlfImport?: boolean;
 }
 
 const CUT_IN_ERROR = `<testsuite name="a.CutTest"><testcase classname="a.CutTest" name="reflects"><error type="java.lang.reflect.InaccessibleObjectException" message="Unable to make field accessible @TOKEN@">java.lang.reflect.InaccessibleObjectException
@@ -155,6 +157,19 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
         await mkdir(join(dir, WORKFLOWS), { recursive: true });
         await writeFile(join(dir, WORKFLOWS, "ci.yml"), "java-version: 17\n");
         await writeFile(join(dir, WORKFLOWS, "new.yml"), "java-version: 17\n");
+      }
+      if (b.crlfImport) {
+        const file = join(dir, "src", "main", "java", "a", "A.java");
+        const lines = (await readFile(file, "latin1")).split("\n").slice(0, -1);
+        const half = Math.floor(lines.length / 2);
+        const head = lines.slice(0, half).map((l) => `${l}\n`);
+        const tail = lines.slice(half).map((l) => `${l}\r\n`);
+        const [first = "", ...rest] = head;
+        await writeFile(
+          file,
+          [first, "import java.util.List;\n", ...rest, ...tail].join(""),
+          "latin1",
+        );
       }
       if (b.editTests) {
         await writeFile(join(dir, "src", "test", "java", "a", "ATest.java"), "changed\n");
@@ -270,6 +285,32 @@ describe("codemod", () => {
     const first = await run({});
     const second = await run({}, { ok: true, checks: [] }, first.dir);
     expect(second.result.changedFiles).toEqual([]);
+  });
+
+  it("keeps the LF endings of a file the recipe wrote half in CRLF, and only once", async () => {
+    const dir = await moduleDir();
+    const source = ["package a;", "", "class A {", "  // caf\u00e9", "  int x;", "  int y;", "}"];
+    const file = join(dir, "src", "main", "java", "a", "A.java");
+    await writeFile(file, `${source.join("\n")}\n`, "latin1");
+    await commitBase(dir);
+    const base = await baseOf(dir);
+    const first = await run({ crlfImport: true }, { ok: true, checks: [] }, dir);
+    expect(first.events.find((e) => e.kind === "line_endings_kept")?.data).toEqual({ files: 1 });
+    expect(kinds(first.events).indexOf("line_endings_kept")).toBeLessThan(
+      kinds(first.events).indexOf("codemod_patch"),
+    );
+    expect(first.result.changedFiles).toEqual(["pom.xml", "src/main/java/a/A.java"]);
+    const numstat = await git({
+      args: ["diff", "--numstat", base, "--", "src/main/java/a/A.java"],
+      cwd: dir,
+    });
+    expect(numstat.stdout).toBe("1\t0\tsrc/main/java/a/A.java\n");
+    expect((await readFile(file)).includes(Buffer.from("\r"))).toBe(false);
+    expect((await readFile(file)).includes(Buffer.from([0x63, 0x61, 0x66, 0xe9]))).toBe(true);
+
+    const second = await run({}, { ok: true, checks: [] }, dir);
+    expect(kinds(second.events)).not.toContain("line_endings_kept");
+    expect(second.result.patchHash).toBe(first.result.patchHash);
   });
 
   it("restores test files the codemod changed and lists them", async () => {

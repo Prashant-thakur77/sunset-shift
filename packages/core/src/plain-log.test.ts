@@ -250,6 +250,17 @@ describe("plain lines", () => {
     expect(clockTime("not a date", "UTC")).toBe("??:??");
   });
 
+  it("counts the files whose line endings were put back", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const m = { agent: "codemod" } as const;
+    expect(text(ev("line_endings_kept", { files: 1 }, m))).toEqual([
+      "put back the line endings of 1 file as in the base commit, so unchanged lines do not count as new code",
+    ]);
+    expect(text(ev("line_endings_failed", { reason: "boom" }, m))[0]).toMatch(
+      /^could not put back the line endings of the base commit \(boom\)/,
+    );
+  });
+
   it("names the workflow files of a refused workflow change", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const m = { agent: "migrator" } as const;
