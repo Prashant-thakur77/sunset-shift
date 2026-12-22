@@ -170,8 +170,12 @@ export interface NightDeps {
   approvals: DispatcherDeps["approvals"];
   /** The pipeline's agents and contexts; it gets the open durable stores. */
   pipeline: (durable: Durable) => NightPipelineDeps;
-  /** The worktree, branch and pack of a planned module. */
-  moduleInput: (module: PlannedModule) => ModuleInput | Promise<ModuleInput>;
+  /**
+   * The worktree, branch and pack of a planned module. `start.fromStart` says the module starts again
+   * from its first step in this epoch, so its worktree follows the branch's newest commit even after a
+   * run of this epoch made it at an older one.
+   */
+  moduleInput: (module: PlannedModule, start?: ModuleStart) => ModuleInput | Promise<ModuleInput>;
   /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
   clerk: (epoch: string) => Promise<unknown>;
   /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
@@ -201,6 +205,15 @@ export interface NightDeps {
   ) => Promise<"open" | "merged" | "closed">;
   /** Time between two looks at the test pull request of one waiting module, default 60 s of `now()`. */
   testPullRequestLookMs?: number;
+  /**
+   * Whether a person already merged or closed the pull request a module waits for an approval of: at
+   * most one GitHub read per call. Without it only the crew's approval store ends the wait.
+   */
+  approvalPullRequest?: (
+    repo: string,
+    module: string,
+    patchHash: string,
+  ) => Promise<"merged" | "closed" | undefined>;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
   /**
@@ -273,6 +286,12 @@ export const APPROVAL_LOOK_MS = 30_000;
 export const TEST_PR_LOOK_MS = 60_000;
 /** Remote looks at test pull requests in one round of the controller, at most. */
 export const MAX_TEST_PR_LOOKS_PER_ROUND = 10;
+
+/** How a run of a module starts, told to `NightDeps.moduleInput`. */
+export interface ModuleStart {
+  /** The module starts again from its first step in the same epoch (after its test pull request). */
+  fromStart: boolean;
+}
 
 /** A module parked by the characterizer until a person merges its test pull request. */
 function awaitsTestPullRequest(outcome: ModuleOutcome): boolean {
@@ -801,17 +820,32 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // A module parked for a person goes on from the decision, read here again so a run started
           // before a restart goes on from it too; any other stored outcome is the module's end.
           let decided: ModuleOutcome | undefined;
+          // Only after a test pull request does a module start again from its first step in the same
+          // epoch. An approval (approved or refused) goes on from the approved patch on its recorded
+          // base; a crash retry of a run and the environment retries inside the pipeline go on in
+          // the same worktree; a module carried from an earlier night is in a new epoch anyway.
+          let fromStart = false;
           if (stored !== undefined && awaitsTestPullRequest(stored)) {
             // Goes on only in a run submitted for a merged or closed test pull request; the run's own
-            // record says so, also after a restart. The run starts again at the characterizer.
+            // record says so, also after a restart. The run starts again at the characterizer, on
+            // the commit the merge made, which holds the new tests.
             const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
             if (seen === undefined) return { state: stored.state };
+            fromStart = true;
           } else if (stored !== undefined) {
             if (!awaitsApproval(stored)) return { state: stored.state };
             const state = await deps.approvals.state(
               approvalKey(planned.repo, planned.module, stored.patchHash ?? ""),
             );
-            if (state !== "approved" && state !== "denied") return { state: stored.state };
+            // A run submitted because a person merged or closed the pull request on GitHub goes on
+            // too; the pipeline reads the pull request again before it pushes anything.
+            const onGithub =
+              state === "approved" || state === "denied"
+                ? undefined
+                : await approvalDecisionOf(key, call);
+            if (state !== "approved" && state !== "denied" && onGithub === undefined) {
+              return { state: stored.state };
+            }
             decided = stored;
           }
           // A held fault of the row is ended for this process, as a stored outcome is.
@@ -821,7 +855,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             let outcome: ModuleOutcome;
             let lastBase: string | undefined;
             try {
-              const input = await deps.moduleInput(planned);
+              const input = await deps.moduleInput(planned, { fromStart });
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
               outcome = await runModule(
@@ -990,6 +1024,16 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       if (run?.metadata?.testPullRequest !== pullRequest) return undefined;
       return state === "merged" || state === "closed" ? state : undefined;
     };
+    /** The pull request decision (`pull_request_*`) the run `call` was submitted for; a local read. */
+    const approvalDecisionOf = async (key: string, call: string): Promise<string | undefined> => {
+      const attempt = Number(call.slice(key.length + 1));
+      const runs = await durable.runs.list();
+      const run = runs.find((r) => r.metadata?.[KEY_META] === key && attemptOf(r) === attempt);
+      const approval = run?.metadata?.approval;
+      return typeof approval === "string" && approval.startsWith("pull_request_")
+        ? approval
+        : undefined;
+    };
     /** Queues the run of a module for an attempt, unless one exists for that key and attempt. */
     const submit = (m: PlannedModule, attempt: number, extra: JsonObject = {}) => {
       const key = keyOf(m);
@@ -1088,7 +1132,22 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         );
         return "waiting";
       }
-      if (state !== "approved" && state !== "denied") return "waiting";
+      if (state !== "approved" && state !== "denied" && deps.approvalPullRequest !== undefined) {
+        // A person may have merged or closed the pull request on GitHub: that ends the wait too, and
+        // the run reads the pull request again before it pushes anything.
+        try {
+          const onGithub = await deps.approvalPullRequest(m.repo, m.module, stored.patchHash ?? "");
+          if (onGithub !== undefined) state = `pull_request_${onGithub}`;
+        } catch (error) {
+          log(
+            "controller.failed",
+            { step: "approval_pull_request_look", message: describe(error) },
+            m.repo,
+            m.module,
+          );
+        }
+      }
+      if (state === "none" || state === "pending") return "waiting";
       // The next attempt keeps Omega's tool journal apart; its crash retries count from it.
       const attempt = (run === undefined ? 0 : attemptOf(run)) + 1;
       log("controller.approval_seen", { decision: state, attempt }, m.repo, m.module);

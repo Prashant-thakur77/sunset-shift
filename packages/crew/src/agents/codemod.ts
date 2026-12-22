@@ -9,21 +9,22 @@
  */
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import {
-  asArray,
-  attr,
   type ChallengeOptions,
   challenge as challengeModule,
   challengeTestMigration,
   collectReports,
   findTargetDirs,
+  firstMavenErrors,
   type Manifest,
   type MavenResult,
   type MavenRunner,
   type MigrationSnapshot,
-  parseXml,
+  type PackageBaseline,
+  readCompilerErrors,
   readReactor,
+  readSurefireFailures,
   runMaven,
   scanClassVersions,
   snapshotForMigration,
@@ -148,6 +149,12 @@ export interface CodemodContext {
     module: string;
     dir: string;
   }) => Promise<MigrationSnapshot>;
+  /**
+   * The old JDK's packaging of the module's base commit, shared with the Migrator's and the
+   * Gatekeeper's Challenger runs. Given, the default Challenger runs the check `package` before any
+   * pull request; a `test-migration` pack never asks for it.
+   */
+  packageBefore?: (input: { repo: string; module: string }) => Promise<PackageBaseline>;
   /** Git in the worktree, for the base commit's files and workflow restores. Default: the real git. */
   git?: TreeGit;
   localRepo?: string;
@@ -219,51 +226,25 @@ function shorten(text: string): string {
 
 type Clean = (text: string) => Untrusted;
 
-/** A path from the compiler, relative to the module when it lies inside. */
-function modulePath(dir: string, file: string): string {
-  const rel = isAbsolute(file) ? relative(dir, file) : file;
-  return toPosix(rel.startsWith("..") ? file : rel);
+/** Why a build failed that no residue list explains: the first `[ERROR]` lines, not Maven's help. */
+export function unexplainedText(output: string): string {
+  const errors = firstMavenErrors(output);
+  return shorten(errors.length > 0 ? errors.join("; ") : output.slice(-MAX_TEXT));
 }
 
 /**
  * Compiler messages of the form `[ERROR] <file>.java:[line,col] message`, with the indented
- * `symbol:` and `location:` lines that follow joined to the message. Repeats are dropped.
+ * `symbol:` and `location:` lines that follow joined to the message. Repeats are dropped. The
+ * parser is the Challenger's `readCompilerErrors`, shared with its refusals.
  */
 export function parseCompileErrors(output: string, dir: string, clean: Clean): CompileError[] {
-  const found: { file: string; line: number; text: string }[] = [];
-  const seen = new Set<string>();
-  let current: { file: string; line: number; text: string } | undefined;
-  for (const raw of output.split("\n")) {
-    const line = raw.trimEnd();
-    if (!line.startsWith("[ERROR] ")) {
-      current = undefined;
-      continue;
-    }
-    const body = line.slice("[ERROR] ".length);
-    const at = body.indexOf(".java:[");
-    if (at > 0) {
-      const close = body.indexOf("]", at);
-      const position = body.slice(at + ".java:[".length, close === -1 ? undefined : close);
-      const lineNo = Number(position.split(",")[0]);
-      if (close !== -1 && Number.isInteger(lineNo) && lineNo > 0) {
-        const file = modulePath(dir, body.slice(0, at + ".java".length));
-        const text = body.slice(close + 1).trim();
-        const key = `${file}\t${lineNo}\t${text}`;
-        if (seen.has(key)) current = undefined;
-        else {
-          seen.add(key);
-          current = { file, line: lineNo, text };
-          found.push(current);
-        }
-        continue;
-      }
-    }
-    if (current !== undefined && body.startsWith("  ")) current.text += `; ${body.trim()}`;
-    else current = undefined;
-  }
-  return found
+  return readCompilerErrors(output, dir)
     .slice(0, MAX_ITEMS)
-    .map((e) => ({ file: e.file, line: e.line, message: clean(e.text) }));
+    .map((e) => ({
+      file: e.file,
+      line: e.line,
+      message: clean([e.message, ...e.details].join("; ")),
+    }));
 }
 
 const CONFLICTS: readonly { marker: string; kind: DependencyConflict["kind"] }[] = [
@@ -293,35 +274,15 @@ export function parseDependencyConflicts(output: string, clean: Clean): Dependen
   return out.slice(0, MAX_ITEMS);
 }
 
-/** Failed and errored test cases of the Surefire reports below `dir`, with their messages. */
+/**
+ * Failed and errored test cases of the Surefire reports below `dir`, each with its root cause:
+ * the exception and the innermost `Caused by:` of its stack trace (`rootCause`).
+ */
 export function parseFailingTests(xmls: readonly string[], clean: Clean): FailingTest[] {
   const byId = new Map<string, string>();
-  for (const xml of xmls) {
-    let root: ReturnType<typeof parseXml>;
-    try {
-      root = parseXml(xml);
-    } catch {
-      continue;
-    }
-    const suites = [...asArray(root.testsuite)];
-    for (const group of asArray(root.testsuites))
-      if (typeof group === "object" && !Array.isArray(group))
-        suites.push(...asArray(group.testsuite));
-    for (const suite of suites) {
-      if (typeof suite !== "object" || Array.isArray(suite)) continue;
-      for (const testcase of asArray(suite.testcase)) {
-        if (typeof testcase !== "object" || Array.isArray(testcase)) continue;
-        const problem = asArray(testcase.failure)[0] ?? asArray(testcase.error)[0];
-        if (problem === undefined) continue;
-        const className = attr(testcase, "classname") ?? attr(suite, "name") ?? "(unknown)";
-        const name = attr(testcase, "name") ?? "(unknown)";
-        const type = attr(problem, "type");
-        const message = attr(problem, "message") ?? "";
-        const text = [type, message].filter((t) => t !== undefined && t !== "").join(": ");
-        const id = `${className}#${name}`;
-        if (!byId.has(id)) byId.set(id, text || "failed without a message");
-      }
-    }
+  for (const f of readSurefireFailures(xmls, true)) {
+    const id = `${f.className}#${f.name}`;
+    if (!byId.has(id)) byId.set(id, f.cause);
   }
   return [...byId.entries()]
     .sort((a, b) => compareCodeUnits(a[0], b[0]))
@@ -924,7 +885,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         residue.unexplainedFailure = clean(
           build.timedOut
             ? `the build timed out after ${maven.timeoutMs} ms`
-            : build.outputTail.slice(-MAX_TEXT),
+            : unexplainedText(build.outputTail),
         );
         emit("build_failed", { exitCode: build.exitCode, timedOut: build.timedOut });
       }
@@ -965,6 +926,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       return { ...base, state: "migrator", reason };
     }
     emit("challenge_started");
+    const packageBefore = ctx.packageBefore;
     let verdict: Verdict;
     try {
       verdict =
@@ -972,6 +934,11 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           ? await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
               ...maven,
               javaHome: jdkHome(jdk, env),
+              ...(packageBefore === undefined
+                ? {}
+                : {
+                    packageBefore: () => packageBefore({ repo: input.repo, module: input.module }),
+                  }),
               emit: (kind, data) => emit(kind, data),
             })
           : await (ctx.challengeTestMigration ?? challengeTestMigration)(

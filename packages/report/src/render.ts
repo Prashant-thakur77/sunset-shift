@@ -549,7 +549,9 @@ function mergedBlocks(facts: NightFacts): Block[] {
           (m): Block => ({
             type: "merged",
             title: clean(place(m)),
-            pullRequest: clean(m.pullRequest.value ?? "pull request not recorded"),
+            pullRequest: clean(
+              `${m.pullRequest.value ?? "pull request not recorded"}${m.mergedBy?.value === "person" ? ", merged by a person on GitHub" : ""}`,
+            ),
             changed: clean(changedLine(m)),
             receipt: m.receipt.value === null ? null : clean(m.receipt.value),
           }),

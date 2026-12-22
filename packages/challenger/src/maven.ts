@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { mkdir, readdir, readFile, realpath, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
 import { compareCodeUnits, redact, sunsetPath } from "@sunset-shift/core";
+import { readFailureCauses } from "./failure-text.js";
 import { toPosix } from "./inventory.js";
 import {
   confirmEnvironmentCause,
@@ -47,6 +48,11 @@ export interface MavenResult {
   durationMs: number;
   reportFiles: string[];
   results: TestResults;
+  /**
+   * Root cause of each failed test of `results`, by the same key (`failure-text.ts`). Repository
+   * text: redact and fence it before a model sees it.
+   */
+  failureCauses?: Record<string, string>;
   /** Last part of the console output, kept as evidence only. */
   outputTail: string;
   /**
@@ -308,6 +314,7 @@ async function spawnMaven(
     durationMs: Date.now() - started,
     reportFiles: reports.files,
     results: readSurefireReports(reports.xml),
+    failureCauses: readFailureCauses(reports.xml),
     outputTail: tail,
     ...(confirmed === undefined ? {} : { environmentCause: confirmed }),
   };

@@ -72,6 +72,13 @@ const mergedLines: PlainFormatter = (event) => {
     ...(release === undefined ? [] : [`release gate ${release.replaceAll("_", " ")}`]),
   ];
   const pr = str(data, "pullRequest");
+  if (str(data, "mergedBy") === "person") {
+    return say(
+      "clerk",
+      event,
+      `merged by a person on GitHub${pr === undefined ? "" : ` as ${pr}`}`,
+    );
+  }
   return [
     say("gatekeeper", event, parts.join(", ")),
     say("clerk", event, pr === undefined ? "merged" : `merged as ${pr}`),
@@ -171,9 +178,32 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       message:
         str(event.data, "decision") === "denied"
           ? `a person refused ${name}, it is not merged`
-          : `a person approved ${name}, going on with the merge`,
+          : str(event.data, "decision")?.startsWith("pull_request_") === true
+            ? `a person ${str(event.data, "decision") === "pull_request_merged" ? "merged" : "closed"} the pull request of ${name} on GitHub; the module goes on`
+            : `a person approved ${name}, going on with the merge`,
     };
   },
+  "controller.gh_missing": (event) =>
+    say("controller", event, `no module started: ${reasonOf(event.data) ?? "gh not found"}`),
+  merged_by_person: (event) => {
+    const data = event.data;
+    const pr = num(data, "pullRequest");
+    return say(
+      "gatekeeper",
+      event,
+      `a person merged pull request ${pr ?? "?"} on GitHub at ${str(data, "head") ?? "?"} (merge commit ${str(data, "mergeCommit") ?? "?"}); nothing pushed`,
+    );
+  },
+  manifest_restored: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the recorded behaviour was copied from the night of ${str(event.data, "fromEpoch") ?? "an earlier night"}`,
+    ),
+  manifest_missing: (event) =>
+    say("gatekeeper", event, `the recorded behaviour is missing: ${reasonOf(event.data) ?? "?"}`),
+  pull_request_look_failed: (event) =>
+    say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
   "controller.test_pull_request_seen": (event) => {
     const pr = str(event.data, "pullRequest") ?? "?";
     return {
@@ -284,6 +314,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     );
   },
   codemod_failed: (event) => say("codemod", event, `failed: ${reasonOf(event.data) ?? "?"}`),
+  codemod_refusals_sent: (event) =>
+    say(
+      "controller",
+      event,
+      `the checks refused the automatic rewrite (${reasonOf(event.data) ?? "no reason recorded"}), so the Migrator gets the evidence and fixes it`,
+    ),
   tests_passed: (event) => {
     const tests = num(event.data, "tests");
     const jdk = str(event.data, "jdk");
@@ -312,6 +348,23 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   parked,
   challenge_refused: (event) =>
     say("challenger", event, `refused, ${reasonOf(event.data) ?? "no evidence recorded"}`),
+  package_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed") return say("challenger", event, "the module still packages");
+    if (status === "failed")
+      return say("challenger", event, "the module can no longer be packaged");
+    return say(
+      "challenger",
+      event,
+      `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
+  "sonar.scan_failed": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the SonarQube scan job ended ${str(event.data, "conclusion") ?? "without success"}; no longer waiting for SonarQube`,
+    ),
   pull_request_opened: (event) => {
     const pr = str(event.data, "pullRequest") ?? str(event.data, "url");
     return say("gatekeeper", event, pr === undefined ? "pull request opened" : `opened ${pr}`);
@@ -365,6 +418,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion stopped at its spending cap${cap === undefined ? "" : ` of ${usd(cap)}`}${cost === undefined ? "" : `, cost ${usd(cost)}`}; the attempt failed`,
     );
   },
+  failed_run_judged: (event) => {
+    const outcome = str(event.data, "outcome") ?? "failed";
+    const why = outcome === "cost_cap" ? "stopped at its spending cap" : "failed";
+    return say(
+      "migrator",
+      event,
+      `Tirion's run ${why} but left a new patch; the Challenger judges it`,
+    );
+  },
   // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
   no_session: (event) => {
     const settled = num(event.data, "settledUsd") ?? 0;
@@ -400,11 +462,52 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   tirion_permission_resume: (event) => {
     const resume = num(event.data, "resume") ?? 1;
-    const max = num(event.data, "maxResumes") ?? 2;
-    return {
-      agent: "migrator",
-      message: `a command outside the worktree was refused; continuing the same session (${resume} of ${max})`,
-    };
+    const max = num(event.data, "maxResumes") ?? 3;
+    if (event.data?.build === false) {
+      return say(
+        event.agent,
+        event,
+        `a command of Tirion's that is not the build was refused; the crew does not run it and continues the same session without it (${resume} of ${max})`,
+      );
+    }
+    return say(
+      event.agent,
+      event,
+      `a command of Tirion's was refused; continuing the same session with the crew's build result (${resume} of ${max})`,
+    );
+  },
+  crew_build_started: (event) =>
+    say(
+      event.agent,
+      event,
+      event.data?.command === "unknown"
+        ? "Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline"
+        : "Tirion may not run the build, so the crew runs it itself in the worktree, offline",
+    ),
+  crew_build_done: (event) => {
+    const data = event.data;
+    if (data?.started === false) {
+      return say(
+        event.agent,
+        event,
+        `the crew's own build could not start (${reasonOf(data) ?? "no reason recorded"}); the session is told so`,
+      );
+    }
+    const seconds = Math.round((num(data, "durationMs") ?? 0) / 1000);
+    const tests = num(data, "tests");
+    const counts =
+      tests === undefined
+        ? ""
+        : `, ${plural(tests, "test")} run, ${num(data, "failures") ?? 0} failed, ${plural(num(data, "errors") ?? 0, "error")}`;
+    const end =
+      data?.timedOut === true
+        ? "did not finish within its time limit"
+        : `ended with exit code ${String(num(data, "exitCode") ?? "unknown")}`;
+    return say(
+      event.agent,
+      event,
+      `the crew's own build ${end} after ${plural(seconds, "second")}${counts}; the result goes to the session`,
+    );
   },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
@@ -485,6 +588,13 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
     ),
+  worktree_base_moved: (event) => {
+    const module = event.module ?? str(event.data, "module");
+    const place = [event.repo, module].filter((part) => part !== undefined).join(" ");
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 7);
+    const text = `the branch moved from ${short("from")} to ${short("to")}; the module starts at the new commit`;
+    return { agent: "controller", message: place === "" ? text : `${place}: ${text}` };
+  },
 };
 
 /**
@@ -493,6 +603,9 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
  * `events.jsonl` still hold every one of them.
  */
 export const QUIET_KINDS: readonly string[] = [
+  "controller.gh_resolved",
+  "sessions_swept",
+  "pull_request_checked",
   "admission_refused",
   "applied",
   "approval_checked",
@@ -533,6 +646,7 @@ export const QUIET_KINDS: readonly string[] = [
   "characterize_started",
   "check_failed",
   "check_finished",
+  "check_skipped",
   "check_started",
   "clone_done",
   "clone_partial_removed",
@@ -613,6 +727,12 @@ export const QUIET_KINDS: readonly string[] = [
   "module_retry",
   "module_started",
   "nothing_to_recover",
+  "package_before_cached",
+  "package_before_failed",
+  "package_before_not_kept",
+  "package_before_saved",
+  "package_before_shared",
+  "package_before_started",
   "patch_changed",
   "patch_refused",
   "plan_reused",
@@ -644,7 +764,11 @@ export const QUIET_KINDS: readonly string[] = [
   "settle_failed",
   "settled",
   "settling_previous",
+  "sonar.issues_unavailable",
+  "sonar.check_runs_failed",
   "sonar.read_failed",
+  "sonar.scan_job_unknown",
+  "sonar.scan_log_unreadable",
   "sonar.timeout",
   "sonar.waiting",
   "sonar_false_positive_request_failed",
@@ -674,6 +798,7 @@ export const QUIET_KINDS: readonly string[] = [
   "vortex_checked",
   "work_copy_built",
   "worktree_cleaned",
+  "worktree_base_kept",
   "worktree_created",
   "worktree_failed",
   "worktree_git_initialised",

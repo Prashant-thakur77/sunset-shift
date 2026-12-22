@@ -1,0 +1,13 @@
+# Task 084: give the Migrator the whole review finding, and more attempts
+
+Read `AGENTS.md` first. Do not commit. Do not edit docs.
+
+Seen today on `sunset-shift-fleet/cryptid-java#1`: Gitar refused the patch and explained why in a paragraph with file names, line numbers and a suggested fix. The Migrator was told only `gitar_blocking: Bug: Groovy 2.4 / Spock 1.1 test stack untouched for Java 17` and `verdict: Changes requested`. Its next attempt changed nothing about Groovy.
+
+1. `packages/tools/src/github/gates/gitar.ts`: a finding keeps its explanation. Read, from the `<details>` block of the review comment that holds the finding's summary, the location lines (`📄 path:line`), the explanation and the suggested fix with its code block. Strip HTML tags and entities; keep code blocks as text. Cut the explanation to 1,200 characters and the fix to 1,200. Use the saved real responses in `fixtures/`; the format is untrusted and may change, so a finding whose details cannot be read still counts with its title alone. Findings that come from review threads get the thread's body the same way.
+2. The Gatekeeper passes title, location, explanation and fix as the refusal's evidence for each blocking finding. The first line stays as it is now (`<kind>: <title>`), because the logs, the report, triage and the grouping of causes use it; check every reader of these texts (`triage.ts`, `facts*.ts`, `plain-log.ts`, the dashboard, `fault-cause.ts`) and keep each of them on the first line. `verdict: Changes requested` stays last.
+3. This text is written by another system from repository content: it is untrusted. It goes through the same redaction, injection scan and fenced data block in the task file as the other evidence. Add a test with a finding that tries to close the fence and give an instruction.
+4. SonarQube findings: check whether an issue handed back to the Migrator has its message, rule, file and line. If one is missing, add it.
+5. `config/nightly.json`: `maxAttemptsPerModule` 3 to 5 and `parallelModules` 1 to 2. An attempt costs between $0.15 and $0.70 and the budget caps stay the limit; a second module works while the first waits for its scan. Update the tests that read the real configuration. The cap of one session is the repository's cap divided by twice the attempts: check that with a repository cap of $8 a session still gets at least $0.80, and say what you found. A repository's own `.sunset.yml` may still only lower the attempts.
+
+Run `pnpm typecheck`, `pnpm lint` and `pnpm exec vitest run --maxWorkers=4 packages/tools packages/crew packages/core packages/report packages/dashboard`. New code has at least 80% line coverage. In the final text show the evidence the Migrator would now get for the finding above.

@@ -17,11 +17,19 @@ import {
   type SettingHit,
 } from "./build-settings.js";
 import { type ClassVersion, scanClasses } from "./class-version.js";
+import { buildStop, oneLine } from "./failure-text.js";
 import type { ProposeInputs } from "./fuzz.js";
 import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import type { Manifest } from "./manifest.js";
 import { type MavenResult, type MavenRunner, runMaven } from "./maven.js";
+import {
+  evaluatePackage,
+  onlyPomPackaging,
+  PACKAGE_CHECK,
+  type PackageBaseline,
+  runPackage,
+} from "./packaging.js";
 import { errorEnvironmentCause } from "./run-dir.js";
 
 export interface Observed {
@@ -32,6 +40,8 @@ export interface Observed {
   classes: ClassVersion[];
   /** `.class` files of the source tree, outside `target`. */
   sourceClasses: string[];
+  /** The worktree, so compiler paths become relative; unset keeps them as Maven printed them. */
+  dir?: string;
 }
 
 export interface ChallengeOptions {
@@ -49,6 +59,11 @@ export interface ChallengeOptions {
   harness?: HarnessRunner;
   /** A model may propose fuzz inputs; it never decides a result. */
   proposeInputs?: ProposeInputs;
+  /**
+   * The old JDK's packaging of the base commit (stored once per module and base commit by the
+   * caller). Given, the check `package` runs after the frozen oracle passed; left out, it does not.
+   */
+  packageBefore?: () => Promise<PackageBaseline>;
   emit: EventSink;
 }
 
@@ -233,10 +248,21 @@ function buildRefusals(
   build: MavenResult | Error,
   explained: Set<string>,
   hidden: boolean,
+  dir = "",
 ): Refusal[] {
   if (build instanceof Error)
     return [{ reason: "build_failed", evidence: `Maven could not run: ${build.message}` }];
   const refusals: Refusal[] = [];
+  const causes = build.failureCauses ?? {};
+  const failedTest = (id: string, evidence: string): Refusal => {
+    const cause = causes[id];
+    return {
+      reason: "build_failed",
+      evidence,
+      test: id,
+      ...(cause === undefined ? {} : { cause }),
+    };
+  };
   if (build.timedOut)
     refusals.push({
       reason: "build_failed",
@@ -252,10 +278,7 @@ function buildRefusals(
     const after = build.results[id] ?? { executed: 0, passed: 0, failed: 0, skipped: 0 };
     if (after.failed > 0) {
       regressions++;
-      refusals.push({
-        reason: "build_failed",
-        evidence: `${id} passed on the old JDK and now fails`,
-      });
+      refusals.push(failedTest(id, `${id} passed on the old JDK and now fails`));
     } else if (after.passed < before.passed && !explained.has(id)) {
       dropped++;
       if (!hidden) {
@@ -284,14 +307,19 @@ function buildRefusals(
       (id) => failing.has(id) && (build.results[id]?.failed ?? 0) > 0,
     );
   if (unexplainedExit) {
-    refusals.push({
+    // First line for logs and reports; the compiler's errors or the first `[ERROR]` lines follow.
+    // It goes first, so the evidence of the attempt starts with why the build stopped.
+    const stop = buildStop(build.outputTail, dir);
+    refusals.unshift({
       reason: "build_failed",
-      evidence: `Maven exited ${build.exitCode}: ${build.outputTail.slice(-400)}`,
+      evidence:
+        stop === undefined
+          ? `Maven exited ${build.exitCode}: ${oneLine(build.outputTail.slice(-400), 400)}`
+          : [`Maven exited ${build.exitCode}: ${stop.summary}`, ...stop.details].join("\n"),
     });
   }
   for (const [id] of newFailures) {
-    if (!(id in manifest.results))
-      refusals.push({ reason: "build_failed", evidence: `new test ${id} fails` });
+    if (!(id in manifest.results)) refusals.push(failedTest(id, `new test ${id} fails`));
   }
   return refusals;
 }
@@ -379,7 +407,9 @@ export function evaluate(
   refusals.push(...inventoryRefusals(manifest, observed.inventory, explained));
   const settings = settingsRefusals(manifest, observed.settings);
   refusals.push(...settings.refusals);
-  refusals.push(...buildRefusals(manifest, observed.build, explained, settings.hidden));
+  refusals.push(
+    ...buildRefusals(manifest, observed.build, explained, settings.hidden, observed.dir),
+  );
   refusals.push(...classRefusals(manifest, observed.classes, observed.sourceClasses));
   const oracle: Check = {
     name: "frozen_oracle",
@@ -470,14 +500,21 @@ export async function challenge(
     };
   }
   const { classes, sourceClasses } = await scanClasses(worktree);
-  const observed: Observed = { inventory, settings, build, classes, sourceClasses };
+  const observed: Observed = {
+    inventory,
+    settings,
+    build,
+    classes,
+    sourceClasses,
+    dir: worktree,
+  };
   const cheap = evaluate(manifest, observed);
   if (!cheap.ok) {
     emit("check_failed", { check: "frozen_oracle", refusals: cheap.refusals.length });
     return cheap;
   }
   emit("check_finished", { check: "frozen_oracle", status: "passed" });
-  if (options.behaviour === false) return cheap;
+  if (options.behaviour === false) return withPackage(cheap, manifest, worktree, options);
   let behaviour: BehaviourResult;
   try {
     const env = options.env ?? process.env;
@@ -502,5 +539,67 @@ export async function challenge(
     const cause = causeOf(error);
     behaviour = { checks: notRun(detail, cause), refusals: [] };
   }
-  return evaluate(manifest, observed, behaviour);
+  return withPackage(evaluate(manifest, observed, behaviour), manifest, worktree, options);
+}
+
+/**
+ * Adds the check `package` to a verdict whose frozen oracle passed: `mvn package -DskipTests`,
+ * offline, on the new JDK, with the test build's runner and repository. A module with packaging
+ * `pom` skips it. It counts only when the old code packaged; a failure then refuses the patch.
+ */
+async function withPackage(
+  verdict: Verdict,
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions,
+): Promise<Verdict> {
+  const { emit } = options;
+  if (options.packageBefore === undefined) return verdict;
+  if (await onlyPomPackaging(worktree)) {
+    emit("check_skipped", { check: PACKAGE_CHECK, detail: "packaging pom" });
+    return verdict;
+  }
+  emit("check_started", { check: PACKAGE_CHECK });
+  let before: PackageBaseline;
+  try {
+    before = await options.packageBefore();
+  } catch (error) {
+    const reason = redact(error instanceof Error ? error.message : String(error));
+    before = {
+      status: "not_run",
+      reason: `the old build could not be measured: ${reason}`,
+      ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
+    };
+  }
+  const now =
+    before.status === "passed"
+      ? await runPackage(worktree, {
+          javaHome:
+            options.javaHome ??
+            javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
+          timeoutMs: options.timeoutMs ?? 30 * 60_000,
+          ...(options.runner === undefined ? {} : { runner: options.runner }),
+          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+          ...(options.env === undefined ? {} : { env: options.env }),
+          before,
+        })
+      : undefined;
+  const { check, refusals } = evaluatePackage(before, now);
+  const data = {
+    check: PACKAGE_CHECK,
+    status: check.status,
+    detail: check.detail,
+    ...(check.cause === undefined ? {} : { cause: check.cause }),
+  };
+  emit(check.status === "passed" ? "check_finished" : "check_failed", data);
+  // Said in plain words in the log: "the module can no longer be packaged".
+  emit("package_check", data);
+  const checks = [...verdict.checks, check];
+  if (refusals.length === 0) return { ...verdict, checks };
+  return {
+    ...verdict,
+    ok: false,
+    refusals: [...(verdict.ok ? [] : verdict.refusals), ...refusals],
+    checks,
+  };
 }

@@ -48,7 +48,7 @@ import { loadCarryOver } from "./agents/dispatcher.js";
 import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
 import { runReportCommand } from "./report-command.js";
-import { realNight, realReports, type WiringOptions } from "./wiring.js";
+import { realNight, realReports, resolveNightGh, type WiringOptions } from "./wiring.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
@@ -349,9 +349,17 @@ async function startReal(
   env: EnvSource,
   repoRoot: string,
 ): Promise<NightResult> {
-  const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot };
   const runDir = join(runsRoot, command.epoch);
   await requireSandbox(command.epoch, runDir, env);
+  // Before any work: a night that cannot merge would park every approved module at its last step.
+  const gh = resolveNightGh(env, (kind, data) =>
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch: command.epoch, agent: "controller", kind, data },
+      env,
+    ),
+  );
+  const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot, gh };
   const reports = await realReports(env, config, wiring, command.repos);
   // The Scout's packaging of each module, so a `pom` parent is known to the pipeline.
   const moduleTypes = new Map<string, string>();

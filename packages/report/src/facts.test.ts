@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { countEffects } from "../../../scripts/count-effects.js";
 import { collectFacts, factNumbers, numbersIn, pickWeakest } from "./facts.js";
+import { buildReport } from "./render.js";
 import { EOL_PATH, EPOCH, emit, event, fullNight, makeNight } from "./test-support/fixtures.js";
 
 describe("collectFacts", () => {
@@ -81,6 +82,20 @@ describe("collectFacts", () => {
     });
     expect(facts.counts.merged.value).toBe(1);
     expect(facts.counts.parked.value).toBe(0);
+  });
+
+  it("counts a pull request a person merged as merged and says so", () => {
+    const night = makeNight();
+    emit(night, event("module_merged", "r", "m", { pullRequest: "7", mergedBy: "person" }));
+    const facts = collectFacts(EPOCH, {
+      runsRoot: night.runsRoot,
+      budgetDir: night.budgetDir,
+      eolFile: EOL_PATH,
+    });
+    expect(facts.counts.merged.value).toBe(1);
+    expect(facts.merged[0]?.mergedBy?.value).toBe("person");
+    const blocks = JSON.stringify(buildReport(facts, "summary"));
+    expect(blocks).toContain("merged by a person on GitHub");
   });
 
   it("gives days past and left against the end-of-life file", () => {

@@ -1,9 +1,5 @@
 import { join } from "node:path";
-import {
-  FileSubagentSessionStore,
-  type SubagentSessionRecord,
-  SubagentSupervisor,
-} from "@future-agi/omega-core";
+import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
   appendEvent,
   appendJsonLine,
@@ -22,6 +18,7 @@ import {
   runCommand,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
+import { holdWorktree } from "../git/worktree.js";
 import {
   invocationProblem,
   type TirionInvocation,
@@ -35,6 +32,7 @@ import {
   TirionStreamParser,
   type TirionStreamSummary,
 } from "./result.js";
+import { acquireSupervisor } from "./supervisor-pool.js";
 
 export type WorkerOutcomeKind =
   | "patched"
@@ -127,8 +125,6 @@ export const MAX_RETRIES = 3;
 export const DEFAULT_RETRY_BASE_MS = 30_000;
 /** Lines of stderr kept as evidence. */
 export const STDERR_TAIL_LINES = 20;
-
-const SUPERVISOR_ID = "sunset-tirion-worker";
 
 /** Sent instead of the whole task when a session is resumed after an interruption. */
 export const RESUME_PROMPT =
@@ -397,12 +393,16 @@ async function runOnce(
   task: TirionTask,
   invocation: TirionInvocation,
   onSession: (sessionId: string) => void,
+  onSwept: (count: number, supervisorId: string) => void,
 ): Promise<RunReport> {
   const env = ctx.env ?? process.env;
-  const supervisor = new SubagentSupervisor({
-    store: openSubagentSessionStore(ctx.runDir),
-    supervisorId: SUPERVISOR_ID,
+  // One supervisor per session file in the process, shared by concurrent modules and swept once when
+  // it is made; Omega refuses a second supervisor with the same id while one is active.
+  const lease = await acquireSupervisor(subagentSessionFile(ctx.runDir), {
+    openStore: () => openSubagentSessionStore(ctx.runDir),
+    onSwept: (count, supervisorId) => onSwept(count, supervisorId),
   });
+  const { supervisor } = lease;
   let sessionId: string | undefined;
   let schemaMismatch = false;
   const parser = new TirionStreamParser((id, version) => {
@@ -413,7 +413,6 @@ async function runOnce(
     }
   });
   try {
-    await supervisor.sweepStaleSessions("the crew process that ran it is gone");
     const started = await supervisor.start({
       task: invocation.prompt,
       profile: tirionProfile(invocation, env),
@@ -437,7 +436,7 @@ async function runOnce(
       subagentSessionId: started.id,
     };
   } finally {
-    supervisor.dispose();
+    lease.release();
   }
 }
 
@@ -625,6 +624,16 @@ export async function runTirion(
   ctx: TirionWorkerContext,
   task: TirionTask,
 ): Promise<WorkerOutcome> {
+  // No worktree is removed or made again while a session of this process works in it.
+  const release = holdWorktree(task.worktree);
+  try {
+    return await runHeld(ctx, task);
+  } finally {
+    release();
+  }
+}
+
+async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<WorkerOutcome> {
   const env = ctx.env ?? process.env;
   const git = ctx.git ?? runGit;
   const sleep = ctx.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -832,7 +841,10 @@ export async function runTirion(
             ? Math.round(task.maxUsd * 1_000_000)
             : (previous.settledMicros.get(resumeId) ?? 0);
       }
-      const spentMicros = micros + Math.max(settledEarlier, sessionMicros);
+      // What the resumed session itself has spent: the part of `spentMicros` that is its own.
+      const sessionSpentMicros =
+        resumeId === undefined ? 0 : Math.max(settledEarlier, sessionMicros);
+      const spentMicros = micros + sessionSpentMicros;
       const capUsd = Math.max(0, task.maxUsd - spentMicros / 1_000_000);
       if (capUsd < 0.000001) {
         // Nothing is left: starting Tirion would only be refused or overspend. What this call spent
@@ -863,18 +875,31 @@ export async function runTirion(
       }
       const invocation: TirionInvocation = {
         ...base,
-        sessionCostCapUsd: capUsd,
+        // Tirion's session cap counts all the session has spent, also before a resume: it gets what
+        // is left plus the session's own spend, so that spend is not taken off twice. A new session
+        // gets what is left. Never more than the run's `maxUsd`.
+        // Counted in whole micros, so that $0.62 left plus $0.38 spent is exactly $1.00.
+        sessionCostCapUsd: Math.min(
+          task.maxUsd,
+          (Math.round(capUsd * 1_000_000) + sessionSpentMicros) / 1_000_000,
+        ),
         prompt,
         ...(resumeId === undefined ? {} : { resumeSessionId: resumeId }),
       };
       // From here Tirion may spend money: an error after this point is charged as an estimate.
       launched = true;
       emit("started", { resume: resumeId ?? null, retry: retries });
-      const report = await runOnce(ctx, task, invocation, (id) => {
-        sessionId = id;
-        journal(ctx.runDir, task.key, "session", { sessionId: id });
-        emit("session", { sessionId: id });
-      });
+      const report = await runOnce(
+        ctx,
+        task,
+        invocation,
+        (id) => {
+          sessionId = id;
+          journal(ctx.runDir, task.key, "session", { sessionId: id });
+          emit("session", { sessionId: id });
+        },
+        (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
+      );
       const usage = report.summary.cost;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;

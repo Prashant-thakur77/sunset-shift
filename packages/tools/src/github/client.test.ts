@@ -233,6 +233,47 @@ describe("GithubClient.openPullRequest on a branch with an open pull request", (
   });
 });
 
+describe("GithubClient.jobLog and check runs", () => {
+  const make = (answer: { ok: boolean; status: number; text?: string }) => {
+    const urls: string[] = [];
+    const c = new GithubClient({
+      repo: "fork/repo",
+      token: "secret-token",
+      fetch: async (url) => {
+        urls.push(url);
+        return {
+          ok: answer.ok,
+          status: answer.status,
+          json: async () => ({
+            check_runs: [
+              { id: 9, html_url: "https://h/job/9", name: "scan", head_sha: "abc" },
+              { name: "bare" },
+            ],
+          }),
+          ...(answer.text === undefined ? {} : { text: async () => answer.text ?? "" }),
+        };
+      },
+    });
+    return { c, urls };
+  };
+
+  it("reads a job's log as text and the id and URL of check runs", async () => {
+    const { c, urls } = make({ ok: true, status: 200, text: "[ERROR] x" });
+    expect(await c.jobLog(9)).toBe("[ERROR] x");
+    expect(urls[0]).toBe("https://api.github.com/repos/fork/repo/actions/jobs/9/logs");
+    const runs = await c.checkRuns("abc");
+    expect(runs.map((r) => [r.id, r.url])).toEqual([
+      [9, "https://h/job/9"],
+      [0, ""],
+    ]);
+  });
+
+  it("throws for a log it cannot read", async () => {
+    await expect(make({ ok: false, status: 410 }).c.jobLog(9)).rejects.toThrow("HTTP 410");
+    await expect(make({ ok: true, status: 200 }).c.jobLog(9)).rejects.toThrow("no text body");
+  });
+});
+
 describe("GithubClient.request errors", () => {
   const answering = (status: number, json: () => Promise<unknown>): GithubClient =>
     new GithubClient({
@@ -345,6 +386,24 @@ describe("GithubClient.pushPatch", () => {
     const before = fake.writes.length;
     expect(await client(fake).pushPatch(context(), spec)).toEqual({ sha });
     expect(fake.writes).toHaveLength(before);
+  });
+
+  it("bases a new push on a moved base: the base is a second parent, the tree the new base's", async () => {
+    const fake = seed();
+    const first = await client(fake).pushPatch(context(), spec);
+    // A person merged a test pull request: main moved from c0 to c1, which adds a test file.
+    fake.trees.t1 = { ...fake.trees.t0, "FooTest.java": "test" };
+    fake.commits.c1 = { tree: "t1", parents: ["c0"], message: "merge tests" };
+    fake.branches.main = "c1";
+    const moved = { ...spec, key: "push-c1", baseSha: "c1", marker: "sunset-shift:patch:def" };
+    const { sha } = await client(fake).pushPatch(context(), moved);
+    expect(fake.branches["sunset/core"]).toBe(sha);
+    expect(fake.commits[sha]?.parents).toEqual([first.sha, "c1"]);
+    expect(fake.trees[fake.commits[sha]?.tree ?? ""]).toMatchObject({ "FooTest.java": "test" });
+    // Pushed again on the same base: one parent, the branch already holds c1.
+    const again = { ...moved, key: "push-c1-2", marker: "sunset-shift:patch:ghi" };
+    const next = await client(fake).pushPatch(context(), again);
+    expect(fake.commits[next.sha]?.parents).toEqual([sha]);
   });
 
   it("refuses a binary file, a symlink and an empty patch before any write", async () => {
