@@ -906,7 +906,7 @@ The crew ran the whole window and merged nothing. The reasons, in the order they
 | Build output (`target/`) in a repository without an ignore rule for it counted as part of the patch, so "the checks changed the patch" | [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90): build output stays out of the patch |
 | A frozen test file that did not exist at the base commit broke the checkout that restores it; a recipe that edited `.github/workflows/` got HTTP 403, because the crew's token may not change workflows | #90 handles both |
 | Nothing noticed that one module after another failed for the same cause on our side | Task `tasks/067`: after a run of faults of our own the night stops, and the supervisor starts it again |
-| The morning report gave the time the controller started scouting as the start of the shift, and showed the estimates as spend | [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88): the report gives the shift's own hours, its restarts and the machine's faults, and splits estimates from reported cost |
+| The morning report showed the estimates as money spent, and did not say that 39 sessions never started or that the cause was the crew's own | [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88): the report names the machine's faults and restarts, and splits estimates from reported cost |
 | One change passed every check, waited 5 h 40 min for a person, and could only have gone on the next night | Task `tasks/068`: a module goes on the same night when its approval arrives |
 
 Some parks were right: `keti`, `neba`, `nalu`, `simple-json-rpc`, `copybook4java` and `lsql` do not
@@ -917,3 +917,12 @@ The morning report was posted by the crew at 04:46 as
 `events.jsonl` holds one event from after the night: the approval of `mock-spring-bean`'s first merge at
 09:38 UTC on 22 December. The owner approved that merge and asked for the crew's later merge requests to
 be reviewed and approved on their behalf. `SHA256SUMS` was written after that event.
+
+## [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88) Report the shift's real hours, restarts and machine faults
+
+The 20 December report opened with "While you slept (17:50 to 00:14 UTC)", because it took the controller's first event, hours before the window, for the start of the shift. The 21 December report showed $32.51 as spent and did not name the fault behind most of its parks. The report now takes the shift's hours from the plan and the night's own end, says since when the crew was reading repositories, counts the supervisor's restarts from `supervise.log`, names sessions that never started, and splits the spend into what Tirion reported and what was estimated. Read over the raw logs of both nights, the new code found 39 sessions that never started and $26.00 of estimates on 21 December.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Check on the real logs, before the review | An approval given at 09:38 the next morning moved the end of the shift to 09:43 | Fixed: the shift ends at the night's end event |
+| Gitar, bug | A night that was resumed and then killed was reported as ending when its first run ended, and an approval asked for later had a negative wait | Fixed: when a run started after the last end event, the latest event is the end |

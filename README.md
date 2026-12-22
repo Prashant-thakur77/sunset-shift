@@ -26,7 +26,7 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
-| Duplicate writes after forced crashes | 0 in 20 kills, 4 of them during a write and 5 just after one; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
+| Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
 | Code pull requests that built the crew, each through the SonarQube gate | 64 with a journal entry, which records 5 gate refusals. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs over 76 pull requests including docs, counts 10 gate failures before merge | `docs/build-journal.md` |
 | Gitar findings while building it | 117 rows in the journal (a row can group several findings), 108 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 36,239 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
@@ -69,7 +69,7 @@ To point the crew at your own repositories, see [Run it](#run-it).
 - For each module that did not pass, the check that refused it and the evidence, in plain words.
 - A report that opens with what needs you first, then the night in five lines, then what it cost.
   Each night's report is also opened as an issue, for example
-  [the report for 20 December](https://github.com/sunset-shift-fleet/night-reports/issues/2).
+  [the report for 21 December](https://github.com/sunset-shift-fleet/night-reports/issues/3).
 
 ## Questions people ask
 
@@ -102,7 +102,7 @@ each of them. SonarQube Cloud and Gitar then read the pull request, as they woul
 ### What if the machine dies in the middle of the night?
 
 Run `pnpm sunset resume` and it carries on. Every outside write is journaled first and checked
-against the remote after a restart, so nothing is sent twice. In 20 forced kills nothing was sent
+against the remote after a restart, so nothing is sent twice. In 120 forced kills nothing was sent
 twice; with that check turned off, 5 kills sent 3 duplicates
 ([`results/chaos.csv`](results/chaos.csv), [`results/chaos-control.csv`](results/chaos-control.csv)).
 
@@ -122,6 +122,8 @@ and Python are planned but not built.
 | Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. CI also runs `scripts/chaos-soak.sh --kills 10` on every push, with the run id as the seed ([workflow](.github/workflows/ci.yml), [runs](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)). |
 | The night as it runs | [Night Control](https://night.prashantthakur.dev) shows the running night: module map, live log, durability counters and the approval inbox (an approval needs a token). Between nights it shows the last one. |
 | Tirion and SonarQube in one loop | A failed gate goes back to Tirion with its findings: see [How Tirion, SonarQube and Omega work together](#how-tirion-sonarqube-and-omega-work-together). |
+| A long night nobody touched | [`runs/2026-12-21/`](runs/2026-12-21/): 22:01 to 04:46 UTC, 6 h 44 min, no restart. `pnpm night:stats --epoch 2026-12-21 --verify` recomputes the figures and checks the files against their checksums. `night-shift.log` tells the night in plain sentences. |
+| The morning report | [Issue 3 of night-reports](https://github.com/sunset-shift-fleet/night-reports/issues/3), posted by the crew at 04:46 UTC. The same report is in `runs/2026-12-21/report.html`. |
 | Cheat patches refused | The table below. |
 
 ### Cheat patches the Challenger refuses
