@@ -8,52 +8,85 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <a class="skip" href="#modules">Skip to the module map</a>
+    <a class="skip" href="#board">Skip to the board</a>
     <header class="top">
-      <h1>Night Control</h1>
-      <div class="stat"><span class="label">Epoch</span><span class="value" id="epoch">&ndash;</span></div>
-      <div class="stat"><span class="label">Time running</span><span class="value" id="running">&ndash;</span></div>
-      <div class="stat">
-        <span class="label">Budget used</span>
-        <span class="value" id="budget">&ndash;</span>
-        <div class="bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-bar"><span style="width: 0"></span></div>
+      <div class="title">
+        <h1>Night Control</h1>
+        <label class="visually-hidden" for="night">Night</label>
+        <select id="night"></select>
+        <button type="button" class="theme small" id="theme" aria-pressed="false">Light</button>
       </div>
-      <div class="stat effects" id="effects-stat">
-        <span class="label">Repeated side effects</span>
-        <span class="value" id="effects">0</span>
-      </div>
-      <button type="button" class="theme" id="theme" aria-pressed="false">Switch theme</button>
-      <span class="muted" id="links"></span>
+      <p class="shift" id="shift">&ndash;</p>
+      <p class="spend">
+        <span id="budget">&ndash;</span>
+        <span class="quiet" id="estimate"></span>
+        <span class="quiet" id="effects">0 repeated side effects</span>
+        <span class="quiet" id="links"></span>
+      </p>
     </header>
     <p id="notice" role="alert"></p>
-    <main>
-      <section class="wide" id="modules" aria-labelledby="h-modules">
-        <h2 id="h-modules">Module map</h2>
-        <p class="muted" id="in-progress"></p>
-        <div id="map"></div>
+    <nav class="counts" aria-label="Filter the board by state">
+      <span class="total" id="total"></span>
+      <span id="counts"></span>
+    </nav>
+    <main class="layout">
+      <section class="board-section" id="board" aria-labelledby="h-board">
+        <h2 id="h-board" class="visually-hidden">Repositories</h2>
+        <div class="stations" id="stations" aria-hidden="true"></div>
+        <div id="lines" role="list"></div>
+        <details id="not-started" hidden>
+          <summary id="not-started-summary"></summary>
+          <ul class="names" id="not-started-list"></ul>
+        </details>
       </section>
-      <section aria-labelledby="h-log">
-        <h2 id="h-log">Live log</h2>
-        <div id="log" role="log" aria-label="Event log"><div class="spacer" id="spacer"></div></div>
-        <pre id="evidence" aria-live="polite" hidden></pre>
-      </section>
+      <aside class="side">
+        <section aria-labelledby="h-appr" id="needs">
+          <h2 id="h-appr">Needs you</h2>
+          <p id="token-field" hidden>
+            <label for="token">Approval token</label>
+            <input type="password" id="token" autocomplete="off" />
+          </p>
+          <p class="quiet" id="approval-status" role="status"></p>
+          <ul class="plain" id="approvals"></ul>
+          <h3 id="h-merges" hidden>Pull requests to merge yourself</h3>
+          <ul class="plain" id="merges" aria-labelledby="h-merges" hidden></ul>
+        </section>
+        <section id="detail" aria-labelledby="h-detail" hidden tabindex="-1">
+          <div class="head-row">
+            <h2 id="h-detail">Module</h2>
+            <button type="button" class="small" id="detail-close">Close</button>
+          </div>
+          <p class="coordinate" id="detail-coordinate"></p>
+          <p id="detail-state"></p>
+          <p id="detail-cause"></p>
+          <ul class="plain group" id="detail-group" hidden></ul>
+          <dl class="facts" id="detail-facts"></dl>
+          <p class="detail-links" id="detail-links"></p>
+          <details id="detail-reason-box">
+            <summary>Full reason</summary>
+            <pre id="detail-reason"></pre>
+          </details>
+        </section>
+        <section aria-labelledby="h-log">
+          <div class="head-row">
+            <h2 id="h-log">Live log</h2>
+            <label class="quiet"><input type="checkbox" id="every-event" /> Show every event</label>
+          </div>
+          <div id="log" role="log" aria-label="Event log"><div class="spacer" id="spacer"></div></div>
+          <button type="button" class="small" id="back-to-live" hidden>Back to live</button>
+          <pre id="evidence" aria-live="polite" hidden></pre>
+        </section>
+      </aside>
+    </main>
+    <footer class="lower">
       <section aria-labelledby="h-dur">
         <h2 id="h-dur">Durability</h2>
-        <dl class="counters" id="counters"></dl>
-      </section>
-      <section aria-labelledby="h-appr">
-        <h2 id="h-appr">Approval inbox</h2>
-        <p>
-          <label for="token">Approval token</label>
-          <input type="password" id="token" autocomplete="off" />
-        </p>
-        <p class="muted" id="approval-status" role="status"></p>
-        <ul class="plain" id="approvals"></ul>
+        <p id="durability">&ndash;</p>
       </section>
       <section aria-labelledby="h-burn">
         <h2 id="h-burn">Burn-down</h2>
         <div id="burn"></div>
       </section>
-    </main>
+    </footer>
   </body>
 </html>

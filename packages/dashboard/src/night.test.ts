@@ -69,6 +69,40 @@ describe("listEpochs", () => {
   });
 });
 
+describe("stations and pull requests to merge", () => {
+  it("gives each module its station and lists a test pull request awaiting a person", async () => {
+    const s = makeScratch();
+    const repo = "sunset-shift-fleet/cryptid-java";
+    writeEvents(s.runDir, [
+      ev("module_queued", 0, repo, "cryptid:cryptid-core"),
+      ev("module_started", 1, repo, "cryptid:cryptid-core", undefined, 1),
+      ev("characterize_started", 2, repo, "cryptid:cryptid-core"),
+      ev("module_parked", 3, repo, "cryptid:cryptid-core", {
+        reason: "awaiting merge of test pull request 1",
+        awaiting: "merge",
+      }),
+      ev("module_queued", 0, repo, "cryptid:cryptid-web"),
+      ev("gatekeeper.pull_request", 4, repo, "cryptid:cryptid-web", { prNumber: 7 }),
+      ev("gatekeeper.check.sonar", 5, repo, "cryptid:cryptid-web", { status: "failed" }),
+    ]);
+    const view = await buildNightView(EPOCH, sources(s));
+    const byName = new Map(view.modules.map((m) => [m.module, m]));
+    expect(byName.get("cryptid:cryptid-core")?.station).toBe(1);
+    expect(byName.get("cryptid:cryptid-web")?.station).toBe(5);
+    expect(byName.get("cryptid:cryptid-core")?.cause).toBe(
+      "A pull request waits for you to merge it",
+    );
+    expect(view.merges).toEqual([
+      {
+        repo,
+        module: "cryptid:cryptid-core",
+        pullRequest: "1",
+        url: "https://github.com/sunset-shift-fleet/cryptid-java/pull/1",
+      },
+    ]);
+  });
+});
+
 describe("the burn-down", () => {
   it("counts a module that ends twice once, at its last terminal time", async () => {
     const s = makeScratch();
