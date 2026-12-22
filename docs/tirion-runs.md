@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-375 runs in 296 sessions. Total estimated cost: $247.80. The total adds, for each session, the
+379 runs in 298 sessions. Total estimated cost: $249.51. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -391,3 +391,7 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-22 17:51 | `t110` run 1 | task `tasks/110` | `sess_5b32a68c93c3ded0` | claude-sonnet-5-5 | success | $0.73 |
 | 2026-12-22 17:56 | `t110b` run 1 | task `tasks/110` | `sess_5b32a68c93c3ded0` | claude-sonnet-5-5 | success | $0.98 |
 | 2026-12-22 18:02 | `t111` run 1 | task `tasks/111` | `sess_e089ffba33fd1342` | claude-sonnet-5-5 | success | $0.17 |
+| 2026-12-22 18:14 | `t112` run 1 | task `tasks/112` | `sess_e9cb18ae8f563fcd` | claude-sonnet-5-5 | success | $0.95 |
+| 2026-12-22 18:17 | `t112b` run 1 | task `tasks/112` | `sess_e9cb18ae8f563fcd` | claude-sonnet-5-5 | success | $1.40 |
+| 2026-12-22 18:23 | `t113` run 1 | task `tasks/113` | `sess_e7e74d71906b8994` | claude-sonnet-5-5 | success | $0.27 |
+| 2026-12-22 18:24 | `t113b` run 1 | task `tasks/113` | `sess_e7e74d71906b8994` | claude-sonnet-5-5 | success | $0.30 |
