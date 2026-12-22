@@ -305,7 +305,8 @@ describe("the base-commit snapshot", () => {
     const codemodRun = ask("core");
     const migratorRun = ask("core");
     const otherModule = ask("api");
-    await vi.waitFor(() => expect(dirs).toHaveLength(2));
+    // Two real git checkouts run first; a slow machine needs more than the 1 s default.
+    await vi.waitFor(() => expect(dirs).toHaveLength(2), { timeout: 10_000 });
     release();
     expect(await codemodRun).toEqual({ status: "passed" });
     expect(await migratorRun).toEqual({ status: "passed" });
@@ -322,7 +323,8 @@ describe("the base-commit snapshot", () => {
     ]);
     expect(r.events.filter((e) => e.kind === "package_before_started")).toHaveLength(2);
     expect(r.events.filter((e) => e.kind === "package_before_shared")).toHaveLength(2);
-  });
+    // Longer than the 10 s wait above, so the wait and not the test limit reports a slow checkout.
+  }, 30_000);
 
   it("measures again after a failed measurement or one the machine spoiled", async () => {
     const { repo, commit } = await repoWithCommit();
