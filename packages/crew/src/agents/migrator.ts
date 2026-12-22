@@ -575,6 +575,20 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * Evidence as the Migrator takes it in: `evidence`, `cause`, `test` and `file` come from Maven,
+ * test output or the repository and may hold a credential, so each is redacted.
+ */
+function redactEvidence(e: AttemptEvidence, env: EnvSource): AttemptEvidence {
+  return {
+    ...e,
+    evidence: redact(e.evidence, env),
+    ...(e.file === undefined ? {} : { file: redact(e.file, env) }),
+    ...(e.test === undefined ? {} : { test: redact(e.test, env) }),
+    ...(e.cause === undefined ? {} : { cause: redact(e.cause, env) }),
+  };
+}
+
 function evidenceRecord(e: AttemptEvidence): JsonObject {
   return {
     attempt: e.attempt,
@@ -588,20 +602,17 @@ function evidenceRecord(e: AttemptEvidence): JsonObject {
   };
 }
 
-function refusalEvidence(
-  attempt: number,
-  refusals: readonly Refusal[],
-  env: EnvSource,
-): AttemptEvidence[] {
+/** The Challenger's refusals as evidence; `takeIn` of `migrate` redacts them. */
+function refusalEvidence(attempt: number, refusals: readonly Refusal[]): AttemptEvidence[] {
   return refusals.map((r) => ({
     attempt,
     kind: "refused" as const,
     reason: r.reason,
-    evidence: redact(r.evidence, env),
+    evidence: r.evidence,
     ...(r.file === undefined ? {} : { file: r.file }),
     ...(r.line === undefined ? {} : { line: r.line }),
     ...(r.test === undefined ? {} : { test: r.test }),
-    ...(r.cause === undefined ? {} : { cause: redact(r.cause, env) }),
+    ...(r.cause === undefined ? {} : { cause: r.cause }),
   }));
 }
 
@@ -633,6 +644,11 @@ export async function migrate(
   const moduleDir = join(runDir, "migrator", slug);
   const ctxLimit = ctx.maxAttemptsPerModule > 0 ? ctx.maxAttemptsPerModule : DEFAULT_MAX_ATTEMPTS;
   const limit = Math.min(ctxLimit, input.maxAttempts ?? ctxLimit);
+  // Every evidence item enters here: the codemod's refusals, an earlier round's, this round's
+  // refusals and failed runs. Redacted once, before the journal, the injection scan and the task file.
+  const takeIn = (items: readonly AttemptEvidence[]): AttemptEvidence[] =>
+    items.map((e) => redactEvidence(e, env));
+  const codemodEvidence = takeIn(input.codemodEvidence ?? []);
   let currentAttempt: number | undefined;
   const emit = (kind: string, data: JsonObject = {}) =>
     ctx.emit({
@@ -707,7 +723,8 @@ export async function migrate(
     const workflowFiles = new Set<string>();
     if (input.retryFrom !== undefined) {
       // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
-      const { attempts: before, patchHash, evidence: earlier } = input.retryFrom;
+      const { attempts: before, patchHash } = input.retryFrom;
+      const earlier = takeIn(input.retryFrom.evidence);
       const seed: CountedAttempt[] = [];
       for (let n = 1; n <= before; n++) {
         seed.push(
@@ -739,7 +756,7 @@ export async function migrate(
       }
       const number = attempts + 1;
       currentAttempt = number;
-      const evidence = [...(input.codemodEvidence ?? []), ...counted.flatMap((c) => c.evidence)];
+      const evidence = [...codemodEvidence, ...counted.flatMap((c) => c.evidence)];
       const scan = await scanUntrusted(
         [
           ...input.repoTexts,
@@ -993,14 +1010,14 @@ export async function migrate(
         runFailed && changed.length > 0 && patchHash !== previousHash && judgedBefore === undefined;
       const repeated = runFailed ? undefined : judgedBefore;
       const failedItem: AttemptEvidence[] = runFailed
-        ? [
+        ? takeIn([
             {
               attempt: number,
               kind: "tirion_failed",
               reason: outcome.kind === "cost_cap" ? "cost_cap" : "tirion",
-              evidence: redact(outcome.evidence, env),
+              evidence: outcome.evidence,
             },
-          ]
+          ])
         : [];
       if ((runFailed && !judgeFailedRun) || repeated !== undefined) {
         journal("attempt_counted", {
@@ -1087,7 +1104,7 @@ export async function migrate(
       }
       // A judged failed run also hands on Tirion's own evidence of why its run failed.
       const items = [
-        ...refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env),
+        ...takeIn(refusalEvidence(number, verdict.ok ? [] : verdict.refusals)),
         ...failedItem,
       ];
       journal("attempt_counted", {

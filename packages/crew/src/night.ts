@@ -46,6 +46,7 @@ import {
   ProviderRegistry,
   type RosterConfig,
   readEvents,
+  redact,
   releaseEpochLease,
   SOFT_STOP_RATIO,
   sunsetHome,
@@ -314,11 +315,17 @@ function outcomeFile(dir: string, key: string): string {
   return join(dir, "outcomes", `${key}.json`);
 }
 
-function writeOutcome(dir: string, key: string, outcome: ModuleOutcome): void {
+/** Writes a module's outcome, every string redacted: refusals carry Maven and test output. */
+function writeOutcome(dir: string, key: string, outcome: ModuleOutcome, env: EnvSource): void {
   const file = outcomeFile(dir, key);
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(outcome));
+  writeFileSync(
+    tmp,
+    JSON.stringify(outcome, (_key, value: unknown) =>
+      typeof value === "string" ? redact(value, env) : value,
+    ),
+  );
   renameSync(tmp, file);
 }
 
@@ -718,7 +725,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     let rowCause: string | undefined;
     let faultRow: Omit<FaultStop, "stop"> | undefined;
     const flushRow = (): void => {
-      for (const [key, held] of row) writeOutcome(dir, key, held.outcome);
+      for (const [key, held] of row) writeOutcome(dir, key, held.outcome, env);
       row.clear();
       rowCause = undefined;
     };
@@ -894,7 +901,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                     planned.repo,
                     planned.module,
                   );
-                  writeOutcome(dir, key, outcome);
+                  writeOutcome(dir, key, outcome, env);
                   markDone(planned, outcome);
                   return { state: outcome.state };
                 }
@@ -922,7 +929,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             }
             // Any other end breaks the row; after a stop the row stays held for the restart.
             if (faultRow === undefined) flushRow();
-            writeOutcome(dir, key, outcome);
+            writeOutcome(dir, key, outcome, env);
             markDone(planned, outcome);
             return { state: outcome.state };
           } finally {
@@ -1052,7 +1059,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       };
       if (stored.reason !== failure.reason) {
         log("module_parked", { reason: failure.reason }, m.repo, m.module);
-        writeOutcome(dir, keyOf(m), failure);
+        writeOutcome(dir, keyOf(m), failure, env);
       }
       record(m, failure);
       return "ended";
@@ -1472,7 +1479,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             `error: run ${run.status} without an outcome${run.error === undefined ? "" : ` (${run.error.split("\n", 1)[0]})`}`,
           );
           log("module_parked", { reason: failure.reason }, m.repo, m.module);
-          writeOutcome(dir, key, failure);
+          writeOutcome(dir, key, failure, env);
           record(m, failure);
         } else {
           inflight += 1;
@@ -1544,7 +1551,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         const verdict = dependencyGate(m, states);
         if (!verdict.run) {
           log("module_parked", { reason: verdict.outcome.reason }, m.repo, m.module);
-          writeOutcome(dir, key, verdict.outcome);
+          writeOutcome(dir, key, verdict.outcome, env);
           record(m, verdict.outcome);
           acted = true;
           continue;
