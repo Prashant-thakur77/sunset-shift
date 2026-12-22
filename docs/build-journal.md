@@ -1362,6 +1362,19 @@ SonarQube gate passed at 94.4% coverage on new code.
 
 Tirion: 2 runs, $0.30 (Sonnet).
 
+## [#125](https://github.com/Prashant-thakur77/sunset-shift/pull/125) A night without an API key
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| The API account ran out of credit on 22 December | The crew could not start without `MODEL_API_KEY`, although Tirion can use the Claude plan a machine is signed in to | `MODEL_PROVIDER=claude_code` needs no key. The Clerk and Triage ask Tirion, read-only and from an empty folder, through an Omega `ModelProvider` inside the same spend ledger |
+| Asking what a plan does at its usage limit | It would have counted as a failed attempt and used up the module's tries | It counts as a busy provider: the night holds and looks again. The wording of that message is assumed, no real run has met it |
+| One real call | Triage's question was answered in 4.2 seconds, estimated at $0.003 | Works |
+| Gitar | The provider was cast past the compiler, and it claimed an output limit that Tirion does not have | The compiler checks it now. Omega's ledger needs the claim, so an answer that reports more output than allowed is refused |
+
+SonarQube gate passed at 85.4% coverage on new code.
+
+Tirion: 3 runs, $2.97 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
