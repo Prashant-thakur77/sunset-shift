@@ -6,6 +6,7 @@ import {
   type Manifest,
   type MavenOptions,
   type MavenResult,
+  scanClassVersions,
   UnreadableReportError,
 } from "@sunset-shift/challenger";
 import {
@@ -1239,5 +1240,18 @@ describe("residue parsers", () => {
     const changed = diffSnapshots(before, after);
     expect(changed).toEqual([]);
     expect(patchHashOf(changed, after)).toBe(patchHashOf([], before));
+  });
+
+  it("class files Tirion unpacked under .sunset-tmp give the same patch hash and no class to check", async () => {
+    const dir = await moduleDir();
+    const before = await snapshotTree(dir);
+    const lib = join(dir, SCRATCH_DIR, "agent", "x", "target", "classes", "org");
+    await mkdir(lib, { recursive: true });
+    await writeFile(join(lib, "Lib.class"), Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 52]));
+    const after = await snapshotTree(dir);
+    const changed = diffSnapshots(before, after);
+    expect(changed).toEqual([]);
+    expect(patchHashOf(changed, after)).toBe(patchHashOf([], before));
+    expect(await scanClassVersions(dir)).toEqual([]);
   });
 });

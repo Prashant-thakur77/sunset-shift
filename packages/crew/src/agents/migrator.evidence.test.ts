@@ -9,9 +9,13 @@ import { INJECTION_REPORT } from "../../../challenger/src/test-support/failure-f
 import { parseFailingTests, unexplainedText } from "./codemod.js";
 import {
   type AttemptEvidence,
+  clipLine,
   countArtifacts,
   evidenceLines,
+  evidenceText,
   firstLine,
+  MAX_EVIDENCE_BYTES,
+  MAX_EVIDENCE_LINE_BYTES,
   residueLines,
 } from "./migrator.js";
 
@@ -104,6 +108,99 @@ Caused by: C: deep</error></testcase></testsuite>`,
       ),
     ).toBe("Failed to execute goal x:enforce on p: rules failed -> [Help 1]");
     expect(unexplainedText("no error lines")).toBe("no error lines");
+  });
+});
+
+/** Refusals of one class scan that differ only by file. */
+function classRefusals(attempt: number, n: number): AttemptEvidence[] {
+  return Array.from({ length: n }, (_, i) => {
+    const file = `.libs/org/x/C${String(i).padStart(3, "0")}.class`;
+    return {
+      attempt,
+      kind: "refused" as const,
+      reason: "class_version_wrong",
+      evidence: `${file} has class version 52, expected 61`,
+      file,
+    };
+  });
+}
+
+describe("evidence that differs only by file", () => {
+  it("makes 300 refusals one line with the count and the first 5 files", () => {
+    const lines = evidenceLines([
+      ...classRefusals(1, 300),
+      { attempt: 1, kind: "refused", reason: "x", evidence: "other", file: "A.java", line: 3 },
+    ]);
+    expect(lines).toEqual([
+      "attempt 1: refused class_version_wrong: <file> has class version 52, expected 61 (300 files: .libs/org/x/C000.class, .libs/org/x/C001.class, .libs/org/x/C002.class, .libs/org/x/C003.class, .libs/org/x/C004.class, …)",
+      "attempt 1: refused x (A.java:3): other",
+    ]);
+  });
+
+  it("keeps refusals of other attempts or other text apart", () => {
+    const lines = evidenceLines([...classRefusals(1, 2), ...classRefusals(2, 1)]);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("(2 files: ");
+    expect(lines[1]).toBe(
+      "attempt 2: refused class_version_wrong (.libs/org/x/C000.class): .libs/org/x/C000.class has class version 52, expected 61",
+    );
+  });
+});
+
+describe("evidenceText", () => {
+  const distinct = (attempt: number, n: number): AttemptEvidence[] =>
+    Array.from({ length: n }, (_, i) => ({
+      attempt,
+      kind: "refused" as const,
+      reason: `r${String(i).padStart(4, "0")}`,
+      evidence: `${"x".repeat(150)} é`,
+    }));
+
+  it("is unchanged when it fits", () => {
+    const items = distinct(1, 3);
+    expect(evidenceText(items)).toBe(evidenceLines(items).join("\n"));
+  });
+
+  it("cuts the older attempt to its first line first and says how many lines are missing", () => {
+    const items = [...distinct(1, 200), ...distinct(2, 150)];
+    const text = evidenceText(items);
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_EVIDENCE_BYTES);
+    const lines = text.split("\n");
+    const older = lines.filter((l) => l.startsWith("attempt 1:"));
+    expect(older.length).toBeGreaterThan(0);
+    expect(older.length).toBeLessThan(200);
+    // The older attempt keeps its first lines; the latest keeps every line.
+    expect(older[0]?.startsWith("attempt 1: refused r0000:")).toBe(true);
+    expect(lines.filter((l) => l.startsWith("attempt 2:"))).toHaveLength(150);
+    expect(lines.at(-1)).toBe(
+      `… ${200 - older.length} lines of evidence left out to stay within ${MAX_EVIDENCE_BYTES} bytes`,
+    );
+    expect(evidenceText([...items].reverse())).toBe(text);
+  });
+
+  it("then leaves lines of the latest out from the end, whole lines only", () => {
+    const items = [...distinct(1, 5), ...distinct(2, 400)];
+    const text = evidenceText(items);
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_EVIDENCE_BYTES);
+    const lines = text.split("\n");
+    const latest = lines.filter((l) => l.startsWith("attempt 2:"));
+    expect(lines[0]?.startsWith("attempt 1: refused r0000:")).toBe(true);
+    expect(latest[0]?.startsWith("attempt 2: refused r0000:")).toBe(true);
+    expect(latest.every((l) => l.endsWith(" é"))).toBe(true);
+    const missing = 405 - 1 - latest.length;
+    expect(lines.at(-1)).toBe(
+      `… ${missing} lines of evidence left out to stay within ${MAX_EVIDENCE_BYTES} bytes`,
+    );
+    expect(evidenceText(items)).toBe(text);
+  });
+
+  it("cuts a single line to 4 KB at a code point", () => {
+    const long = "é".repeat(5000);
+    const cut = clipLine(long);
+    expect(Buffer.byteLength(cut, "utf8")).toBeLessThanOrEqual(MAX_EVIDENCE_LINE_BYTES);
+    expect(cut.endsWith(" …(cut)")).toBe(true);
+    expect(cut).not.toContain("\uFFFD");
+    expect(clipLine("short")).toBe("short");
   });
 });
 
