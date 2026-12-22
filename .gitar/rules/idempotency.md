@@ -8,7 +8,8 @@ actions: Report a blocking finding for each remote write not wrapped in effect()
 The order inside `effect()` is ledger lookup, reconcile, act, commit. Each `act` must leave a trace the
 remote can be asked about: a branch name, a marker in the pull request body or a comment marker.
 
-- No direct `fetch`, Octokit, SMTP or webhook call outside an `effect()` `act` or `reconcile`.
+- No direct `fetch`, Octokit, SMTP or webhook call that writes, outside an `effect()` `act` or
+  `reconcile`. A plain GET that sends no secret and changes nothing is a read, not a write.
 - Writes that leave the machine (pushes, pull requests, comments, messages, changes on a service)
   go through `effect()`. A worktree below `SUNSET_HOME` is a disposable local copy: creating,
   resetting, cleaning and building in it are repeatable and are not external writes. They must still
