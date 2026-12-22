@@ -19,6 +19,7 @@ import { FileSubagentSessionStore } from "@future-agi/omega-core";
 import {
   type Budget,
   type BudgetScope,
+  ensureStoreKey,
   redact as redactWith,
   systemProgram,
 } from "@sunset-shift/core";
@@ -29,7 +30,14 @@ import {
   WORKER_ENV_NAMES,
 } from "../tirion/profile.js";
 import { TirionStreamParser } from "../tirion/result.js";
-import { type DelegatedContext, emitter, obj, omegaJson, omegaStores } from "./omega-cli.js";
+import {
+  crewStoreKey,
+  type DelegatedContext,
+  emitter,
+  obj,
+  omegaJson,
+  omegaStores,
+} from "./omega-cli.js";
 
 /** Asks for nothing to be changed, so the trial leaves the repository as it was. */
 export const TRIAL_TASK = "Admission trial: reply with one short greeting and change no file.";
@@ -216,13 +224,15 @@ function endAttempt(omegaDir: string, identity: string): void {
 /**
  * Reads the trial's cost from the Tirion sessions saved in `file` since `since`; `undefined` when no
  * session holds a priced stream. The CLI is told this store with `--subagent-session-store`: its
- * default is relative to its working directory, which is not where the crew reads.
+ * default is relative to its working directory, which is not where the crew reads. The store key is
+ * settled first, the one the CLI wrote the store with; {@link admitTirion} settled it already.
  */
 export async function trialCostUsd(file: string, since: string): Promise<number | undefined> {
   if (!existsSync(file)) return undefined;
   const sinceMs = Date.parse(since);
   let micros: number | undefined;
   try {
+    ensureStoreKey();
     for (const session of await new FileSubagentSessionStore(file).list()) {
       const createdMs = Date.parse(session.createdAt);
       if (Number.isNaN(createdMs) || createdMs < sinceMs || session.result === undefined) continue;
@@ -266,6 +276,9 @@ export async function admitTirion(
     return saved.admission;
   }
   emit("started", { identity, reason: saved.reason });
+  // One key for the trial's CLI and for the session store read here after it, settled before
+  // anything is reserved: a failure emits `admission.store_key_failed` and charges nothing.
+  crewStoreKey(ctx, emit);
 
   // Omega's own HOME is private, so Tirion gets the crew's HOME back through `env`: it holds
   // Tirion's credential store, not a secret value of its own.

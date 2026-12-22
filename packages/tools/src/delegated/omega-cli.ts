@@ -6,13 +6,14 @@
  * `GIT_*` variable can turn on trace export or point git somewhere else. Every call writes only into
  * the Omega directory of the night (`runs/<epoch>/omega/`) or the worktree it is given.
  */
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   type AgentName,
   appendEvent,
   type CommandRunner,
   type EnvSource,
+  ensureStoreKey,
   type JsonObject,
   type OmegaCommand,
   omegaCommand,
@@ -122,21 +123,29 @@ function parseJson(text: string): JsonObject | undefined {
 const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
 
 /**
- * The key the crew's own Omega stores are encrypted with: `OMEGA_STORE_KEY`, else the key file of
- * the crew's Omega home. The CLI runs with a private `HOME`, so without it the CLI could not read the
- * session store `runTirion` wrote. It is handed over in the environment only, never in an argument
- * or a file; `undefined` when the crew has no key yet.
+ * The one key every Omega store of this process is encrypted with, settled first by
+ * `ensureStoreKey`: `OMEGA_STORE_KEY` of `process.env`, else the key file under `SUNSET_HOME`. It is
+ * the key the stores opened in this process resolve (Omega reads `process.env`), so a child started
+ * with it reads and writes the same stores. The CLI runs with a private `HOME`: without it the child
+ * would make a key of its own there, and a store it wrote could not be read here. It is handed over
+ * in the environment only, never in an argument or a file.
+ *
+ * A key that cannot be settled (a key file others can read, an empty one) emits
+ * `<prefix>.store_key_failed` before the error is thrown; nothing was reserved or started by then.
  */
-export function crewStoreKey(env: EnvSource): string | undefined {
-  const configured = env.OMEGA_STORE_KEY?.trim();
-  if (configured !== undefined && configured !== "") return configured;
-  const home = env.OMEGA_HOME ?? (env.HOME === undefined ? undefined : join(env.HOME, ".omega"));
-  if (home === undefined) return undefined;
+export function crewStoreKey(
+  ctx: Pick<DelegatedContext, "epoch" | "runDir" | "env">,
+  emit: (kind: string, data?: JsonObject) => void = emitter(ctx, "dispatcher", "omega"),
+): string {
   try {
-    const text = readFileSync(join(home, "store.key"), "utf8").trim();
-    return text === "" ? undefined : text;
-  } catch {
-    return undefined;
+    ensureStoreKey();
+    const key = process.env.OMEGA_STORE_KEY?.trim();
+    if (key === undefined || key === "") throw new Error("OMEGA_STORE_KEY is not set");
+    return key;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    emit("store_key_failed", { message: redactWith(message, ctx.env ?? process.env) });
+    throw error;
   }
 }
 
@@ -152,7 +161,7 @@ export async function omega(
   const redact = (text: string): string => redactWith(text, env);
   const cli = ctx.cli ?? omegaCommand();
   const run = ctx.run ?? runCommand;
-  const key = crewStoreKey(env);
+  const key = crewStoreKey(ctx);
   const result = await run(cli.command, [...cli.args, ...args], {
     timeoutMs: options.timeoutMs ?? OMEGA_TIMEOUT_MS,
     maxOutputBytes: OMEGA_MAX_OUTPUT_BYTES,
@@ -160,7 +169,7 @@ export async function omega(
     replaceEnv: true,
     env: {
       ...options.passEnv,
-      ...(key === undefined ? {} : { OMEGA_STORE_KEY: key }),
+      OMEGA_STORE_KEY: key,
       ...omegaChildEnv(stores.home, options.path),
     },
   });
@@ -194,7 +203,7 @@ export async function omegaJson(
 
 /** Emits one `CrewEvent` into the night's events, redacted by `appendEvent`. */
 export function emitter(
-  ctx: DelegatedContext,
+  ctx: Pick<DelegatedContext, "epoch" | "runDir" | "env">,
   agent: AgentName,
   prefix: string,
   base: { repo?: string; module?: string } = {},
