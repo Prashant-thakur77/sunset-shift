@@ -81,6 +81,11 @@ export interface GitRunnerOptions {
   env?: EnvSource;
   /** Names an environment variable holding a token. Its value is never in an argument. */
   tokenVariable?: string;
+  /**
+   * How git's output is decoded. Default `utf8`. `latin1` maps every byte to one code unit, so a
+   * blob that is not UTF-8 comes back unchanged with `Buffer.from(text, "latin1")`.
+   */
+  encoding?: "utf8" | "latin1";
 }
 
 const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
@@ -193,7 +198,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
           env: gitEnv(source, token, extra),
           timeout,
           maxBuffer: options.maxBuffer ?? GIT_MAX_BUFFER,
-          encoding: "utf8",
+          encoding: options.encoding ?? "utf8",
         },
         (error, stdout, stderr) => {
           if (error === null) {

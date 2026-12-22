@@ -48,6 +48,7 @@ import {
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import { latin1Git, restoreLineEndings } from "./line-endings.js";
 import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
 export interface CompileError {
@@ -500,6 +501,29 @@ export async function restoreWorkflowFiles(
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+/**
+ * Gives the changed files the line endings of their base version (`restoreLineEndings`) and emits
+ * `line_endings_kept` when it wrote one. A failure is emitted as `line_endings_failed` and does not
+ * stop the module: the patch is then measured as it is.
+ */
+export async function keepBaseLineEndings(
+  dir: string,
+  files: readonly string[],
+  baseCommit: string,
+  emit: (kind: string, data?: CrewEvent["data"]) => void,
+  env: EnvSource,
+  git: TreeGit = latin1Git,
+): Promise<string[]> {
+  try {
+    const written = await restoreLineEndings(dir, git, baseCommit, files);
+    if (written.length > 0) emit("line_endings_kept", { files: written.length });
+    return written;
+  } catch (error) {
+    emit("line_endings_failed", { reason: redact(errorText(error), env) });
+    return [];
+  }
+}
+
 /** `git init` of an empty directory takes milliseconds; 30 s is a generous limit. */
 const GIT_INIT_TIMEOUT_MS = 30_000;
 /** `git init --quiet` prints nothing on success; 64 KiB holds any error message. */
@@ -864,6 +888,16 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         : await restoreWorkflowFiles(input.dir, baseFiles, ctx.git ?? treeGit, input.baseCommit);
     if (restoredWorkflowFiles.length > 0)
       emit("workflow_files_restored", { files: restoredWorkflowFiles });
+    // OpenRewrite writes the project's line ending, not the file's: lines whose text did not change
+    // must not come back with another ending. Before the changed files and the patch hash are read.
+    if (baseFiles !== undefined)
+      await keepBaseLineEndings(
+        input.dir,
+        await changedFromBase(input.dir, ctx.git ?? treeGit, input.baseCommit),
+        input.baseCommit,
+        emit,
+        env,
+      );
 
     const after = await snapshotTree(input.dir);
     // The patch is measured against the base commit, never against what the worktree held when the
