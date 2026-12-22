@@ -8,6 +8,7 @@ import {
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
+import { createGitRunner } from "@sunset-shift/tools";
 import { describe, expect, it } from "vitest";
 import { loadPack } from "../recipes/pack.js";
 import {
@@ -66,6 +67,29 @@ interface Behaviour {
   buildExit?: number;
   failingReport?: boolean;
   buildThrows?: boolean;
+  editWorkflows?: boolean;
+}
+
+const WORKFLOWS = join(".github", "workflows");
+const LEFTOVER = "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker";
+const git = createGitRunner({ timeoutMs: 30_000, maxBuffer: 1024 * 1024 });
+
+/** Commits the module directory as the base commit, with one workflow file. */
+async function commitBase(dir: string): Promise<void> {
+  await mkdir(join(dir, WORKFLOWS), { recursive: true });
+  await writeFile(join(dir, WORKFLOWS, "ci.yml"), "java-version: 8\n");
+  await git({ args: ["init", "--quiet", "--initial-branch=main"], cwd: dir });
+  await git({ args: ["add", "."], cwd: dir });
+  await git({
+    args: ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "b"],
+    cwd: dir,
+  });
+}
+
+/** A test resource a recipe added in an earlier run of a worktree that was kept. */
+async function addLeftover(dir: string): Promise<void> {
+  await mkdir(join(dir, "src", "test", "resources", "mockito-extensions"), { recursive: true });
+  await writeFile(join(dir, LEFTOVER), "mock-maker-inline\n");
 }
 
 function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
@@ -91,6 +115,11 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
       await writeFile(join(dir, "pom.xml"), pom.replace("1.8", "17"));
       await mkdir(join(dir, "target"), { recursive: true });
       await writeFile(join(dir, "target", "rewrite.log"), "x");
+      if (b.editWorkflows) {
+        await mkdir(join(dir, WORKFLOWS), { recursive: true });
+        await writeFile(join(dir, WORKFLOWS, "ci.yml"), "java-version: 17\n");
+        await writeFile(join(dir, WORKFLOWS, "new.yml"), "java-version: 17\n");
+      }
       if (b.editTests) {
         await writeFile(join(dir, "src", "test", "java", "a", "ATest.java"), "changed\n");
         await writeFile(join(dir, "src", "test", "java", "a", "New.java"), "new\n");
@@ -200,6 +229,65 @@ describe("codemod", () => {
     expect(result.changedFiles).toEqual(["pom.xml"]);
     expect(events.filter((e) => e.kind === "test_file_restored")).toHaveLength(2);
     expect(result.state).toBe("codemod-only");
+  });
+
+  it("removes a test file absent from the base commit and puts the workflow files back", async () => {
+    const dir = await moduleDir();
+    await commitBase(dir);
+    await addLeftover(dir);
+    const { result, events } = await run({ editWorkflows: true }, undefined, dir);
+    expect(result.restoredTestFiles).toEqual([{ file: LEFTOVER, change: "added" }]);
+    await expect(stat(join(dir, LEFTOVER))).rejects.toThrow();
+    expect(result.restoredWorkflowFiles).toEqual([
+      ".github/workflows/ci.yml",
+      ".github/workflows/new.yml",
+    ]);
+    expect(await readFile(join(dir, WORKFLOWS, "ci.yml"), "utf8")).toBe("java-version: 8\n");
+    await expect(stat(join(dir, WORKFLOWS, "new.yml"))).rejects.toThrow();
+    expect(events.filter((e) => e.kind === "workflow_files_restored")).toEqual([
+      expect.objectContaining({
+        data: { files: [".github/workflows/ci.yml", ".github/workflows/new.yml"] },
+      }),
+    ]);
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+  });
+
+  it("puts workflow files back from the snapshot when the worktree has no base commit", async () => {
+    const { result, events, dir } = await run({ editWorkflows: true });
+    expect(result.restoredWorkflowFiles).toEqual([
+      ".github/workflows/ci.yml",
+      ".github/workflows/new.yml",
+    ]);
+    await expect(stat(join(dir, WORKFLOWS, "ci.yml"))).rejects.toThrow();
+    expect(kinds(events)).toContain("workflow_files_restored");
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+  });
+
+  it("reports a base commit it cannot read and emits no workflow event when none changed", async () => {
+    const dir = await moduleDir();
+    await ensureOwnGitRoot(dir, ENV);
+    const { result, events } = await run({}, undefined, dir);
+    expect(kinds(events)).toContain("base_tree_unavailable");
+    expect(kinds(events)).not.toContain("workflow_files_restored");
+    expect(result.restoredWorkflowFiles).toEqual([]);
+  });
+
+  it("keeps a test file absent from the base commit for a test migration pack", async () => {
+    const dir = await moduleDir();
+    await commitBase(dir);
+    await addLeftover(dir);
+    const ctx: CodemodContext = {
+      epoch: "e1",
+      maxEnvironmentRetries: 2,
+      emit: () => undefined,
+      env: ENV,
+      runner: fakeRunner({}, []),
+      challengeTestMigration: async () => ({ ok: true, checks: [], requiresApproval: true }),
+    };
+    const pack = await loadPack("junit5");
+    const result = await codemod({ repo: "o/r", module: "m", dir, pack, manifest }, ctx);
+    expect(result.restoredTestFiles).toEqual([]);
+    expect(await readFile(join(dir, LEFTOVER), "utf8")).toBe("mock-maker-inline\n");
   });
 
   it("keeps changed test files for the junit5 pack and needs a person's approval", async () => {

@@ -12,8 +12,8 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { readdir, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { readdir, rm, stat } from "node:fs/promises";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
@@ -57,7 +57,15 @@ import {
 import type { RecipePack } from "../recipes/pack.js";
 import { type BuildInstructions, buildInstructions } from "./build-text.js";
 import { firstErrorLine } from "./characterizer.js";
-import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
+import {
+  baseTreeFiles,
+  diffSnapshots,
+  literalPathspec,
+  patchHashOf,
+  type Residue,
+  restoreWorkflowFiles,
+  snapshotTree,
+} from "./codemod.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
 export interface Lesson {
@@ -126,6 +134,8 @@ export interface MigratorResult {
   injection?: InjectionHit;
   /** The Omega subagent session of the Tirion run that wrote the passed patch (the release gate's input). */
   workerSessionId?: string;
+  /** Workflow files Tirion changed or added this run, put back as in the base commit. */
+  restoredWorkflowFiles?: string[];
 }
 
 export interface MigratorContext {
@@ -609,6 +619,7 @@ export async function migrate(
       text: residueLines(input.residue).join("\n"),
     };
     let environmentRetries = state.environmentRetries;
+    const workflowFiles = new Set<string>();
     if (input.retryFrom !== undefined) {
       // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
       const { attempts: before, patchHash, evidence: earlier } = input.retryFrom;
@@ -787,6 +798,8 @@ export async function migrate(
           environmentRetries,
         });
       }
+      // The crew's token may not write workflow files: what Tirion did to them never reaches the patch.
+      for (const file of await restoreWorkflows(input, git, emit, env)) workflowFiles.add(file);
       const after = await snapshotTree(input.dir);
       const changed = diffSnapshots(base, after);
       const patchHash = patchHashOf(changed, after);
@@ -885,6 +898,9 @@ export async function migrate(
           ...(outcome.subagentSessionId === undefined
             ? {}
             : { workerSessionId: outcome.subagentSessionId }),
+          ...(workflowFiles.size === 0
+            ? {}
+            : { restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits) }),
         };
       }
       const items = refusalEvidence(number, verdict.ok ? [] : verdict.refusals, env);
@@ -948,7 +964,11 @@ function prepareHook(
   return hooksFile;
 }
 
-/** Puts the frozen tests back as committed before the next attempt. Local and repeatable. */
+/**
+ * Puts the frozen tests back as committed before the next attempt. A frozen path the base commit does
+ * not hold (a file a recipe added to a worktree kept from an earlier run) is removed when present and
+ * never passed to `git checkout`, which would refuse it. Local and repeatable.
+ */
 async function restoreFrozen(
   input: MigratorModule,
   git: WorkerGit,
@@ -958,10 +978,41 @@ async function restoreFrozen(
   const paths = [...new Set(input.frozenTests)].sort(compareCodeUnits);
   if (paths.length === 0) return;
   try {
-    await git(input.dir, ["checkout", "HEAD", "--", ...paths]);
-    emit("frozen_tests_restored", { files: paths.length });
+    const base = await baseTreeFiles(input.dir, git);
+    const committed = paths.filter((path) => base.has(path));
+    if (committed.length > 0)
+      await git(input.dir, ["checkout", "HEAD", "--", ...committed.map(literalPathspec)]);
+    const removed: string[] = [];
+    for (const path of paths.filter((p) => !base.has(p))) {
+      const full = resolve(input.dir, path);
+      const inside = relative(input.dir, full);
+      if (inside === "" || inside.startsWith("..") || isAbsolute(inside))
+        throw new Error(`frozen path ${path} is outside the worktree`);
+      if (!existsSync(full)) continue;
+      await rm(full, { force: true });
+      removed.push(path);
+    }
+    emit("frozen_tests_restored", { files: committed.length });
+    if (removed.length > 0) emit("frozen_added_removed", { files: removed });
   } catch (error) {
     emit("frozen_restore_failed", { reason: redact(errorText(error), env) });
+    throw error;
+  }
+}
+
+/** Puts the workflow files back as in the base commit after a Tirion run; returns what differed. */
+async function restoreWorkflows(
+  input: MigratorModule,
+  git: WorkerGit,
+  emit: (kind: string, data?: JsonObject) => void,
+  env: EnvSource,
+): Promise<string[]> {
+  try {
+    const files = await restoreWorkflowFiles(input.dir, await baseTreeFiles(input.dir, git), git);
+    if (files.length > 0) emit("workflow_files_restored", { files });
+    return files;
+  } catch (error) {
+    emit("workflow_restore_failed", { reason: redact(errorText(error), env) });
     throw error;
   }
 }

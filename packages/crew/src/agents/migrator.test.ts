@@ -173,6 +173,59 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("removes a frozen path absent from the base commit and never passes it to git checkout", async () => {
+    const s = await setup(["delete-assertion", "migrate"]);
+    const added = "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker";
+    mkdirSync(dirname(join(s.worktree, added)), { recursive: true });
+    writeFileSync(join(s.worktree, added), "mock-maker-inline\n");
+    const gitCalls: string[][] = [];
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        gitCalls.push([...args]);
+        return runGit(cwd, args);
+      },
+    });
+    const frozenTests = [TEST_FILE, added, "src/test/java/Gone.java"];
+    const result = await migrate(module(s, { frozenTests }), ctx);
+    expect(result.state).toBe("passed");
+    expect(existsSync(join(s.worktree, added))).toBe(false);
+    expect(readFileSync(join(s.worktree, TEST_FILE), "utf8")).toBe(TEST_TEXT);
+    const checkouts = gitCalls.filter((a) => a[0] === "checkout");
+    expect(checkouts).toEqual([["checkout", "HEAD", "--", `:(literal)${TEST_FILE}`]]);
+    expect(s.events.find((e) => e.kind === "frozen_added_removed")?.data).toEqual({
+      files: [added],
+    });
+    ctx.worker.budget.close();
+  });
+
+  it("puts the workflow files Tirion changed back and names them in its result", async () => {
+    const s = await setup(["migrate-workflow"]);
+    mkdirSync(join(s.worktree, ".github/workflows"), { recursive: true });
+    writeFileSync(join(s.worktree, ".github/workflows/ci.yml"), "java-version: 8\n");
+    await runGit(s.worktree, ["add", "."]);
+    await runGit(s.worktree, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-q",
+      "-m",
+      "workflows",
+    ]);
+    const ctx = context(s);
+    const result = await migrate(module(s), ctx);
+    expect(result.state).toBe("passed");
+    const files = [".github/workflows/ci.yml", ".github/workflows/new.yml"];
+    expect(result.restoredWorkflowFiles).toEqual(files);
+    expect(readFileSync(join(s.worktree, ".github/workflows/ci.yml"), "utf8")).toBe(
+      "java-version: 8\n",
+    );
+    expect(existsSync(join(s.worktree, ".github/workflows/new.yml"))).toBe(false);
+    expect(s.events.find((e) => e.kind === "workflow_files_restored")?.data).toEqual({ files });
+    ctx.worker.budget.close();
+  });
+
   it("continues from earlier attempts when the Gatekeeper sent the module back", async () => {
     const s = await setup(["migrate"]);
     const ctx = context(s);

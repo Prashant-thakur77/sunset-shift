@@ -22,6 +22,9 @@ import {
 } from "@sunset-shift/core";
 import { GitError, type GitRunner } from "./run.js";
 
+/** The `info/exclude` line of Maven's build output: a `target` folder at any depth. */
+export const MAVEN_TARGET_EXCLUDE = "target/";
+
 const NAME = /^[A-Za-z0-9_.-]+$/;
 const COMMIT = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 
@@ -185,8 +188,8 @@ async function isAncestor(run: GitRunner, cwd: string, commit: string): Promise<
 
 /**
  * Adds `.sunset-m2/` (Tirion's Maven repository) and `.sunset-tmp/` (its scratch folder, TMPDIR) inside
- * the worktree to the repository's `info/exclude`, so `git status`, `git diff` and `git add` never see
- * them. Idempotent; local only.
+ * the worktree, and Maven's build output `target/` at any depth, to the repository's `info/exclude`,
+ * so `git status`, `git diff` and `git add` never see untracked files there. Idempotent; local only.
  * `git rev-parse --git-path` answers the exclude file shared by the clone and its worktrees.
  */
 async function excludeLocalRepo(
@@ -207,8 +210,9 @@ async function excludeLocalRepo(
     // no exclude file yet: it is created below
   }
   const added: string[] = [];
-  for (const dir of [MAVEN_LOCAL_DIR, SCRATCH_DIR]) {
-    const line = `/${dir}/`;
+  // `target/` without a leading slash matches Maven's build output at any depth. An exclude never
+  // hides a tracked file, so changes to tracked files below a `target` folder still show.
+  for (const line of [`/${MAVEN_LOCAL_DIR}/`, `/${SCRATCH_DIR}/`, MAVEN_TARGET_EXCLUDE]) {
     if (text.split("\n").includes(line)) continue;
     text = `${text}${text === "" || text.endsWith("\n") ? "" : "\n"}${line}\n`;
     added.push(line);

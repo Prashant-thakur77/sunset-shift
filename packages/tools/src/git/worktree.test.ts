@@ -505,3 +505,39 @@ describe("git runner", () => {
     expect((failure as Error).message).not.toContain("s3cret");
   });
 });
+
+describe("Maven build output", () => {
+  it("hides untracked target/ at any depth but still shows changes to tracked files in one", async () => {
+    const root = await fresh();
+    const origin = join(root, "origin repo");
+    await mkdir(join(origin, "lib", "target"), { recursive: true });
+    await real({ args: ["init", "--quiet", "-b", "main"], cwd: origin });
+    await writeFile(join(origin, "a.txt"), "one\n");
+    await writeFile(join(origin, "lib", "target", "tracked.txt"), "kept\n");
+    await real({ args: ["add", "a.txt", "lib/target/tracked.txt"], cwd: origin });
+    await real({ args: [...IDENTITY, "commit", "--quiet", "-m", "first"], cwd: origin });
+    const commit = await resolveCommit(origin, "HEAD", real);
+    const env = { SUNSET_HOME: join(root, "home") };
+    const options: WorktreeOptions = { run: real, env, emit: () => undefined };
+    const clone = await ensureClone({ name: "tracked-target", url: origin }, options);
+    const made = await prepareWorktree(
+      clone,
+      { repo: "tracked-target", module: "m", attempt: 1, baseCommit: commit, onDirty: "recreate" },
+      options,
+    );
+    // Build output at the root and in a nested module is not seen.
+    await mkdir(join(made.path, "target", "classes"), { recursive: true });
+    await writeFile(join(made.path, "target", "classes", "A.class"), "x");
+    await mkdir(join(made.path, "core", "target"), { recursive: true });
+    await writeFile(join(made.path, "core", "target", "report.xml"), "<r/>");
+    await writeFile(join(made.path, "lib", "target", "new.txt"), "untracked\n");
+    const status = async (): Promise<string> =>
+      (
+        await real({ args: ["status", "--porcelain", "--untracked-files=all"], cwd: made.path })
+      ).stdout.trim();
+    expect(await status()).toBe("");
+    // A tracked file below a folder named target still shows its change.
+    await writeFile(join(made.path, "lib", "target", "tracked.txt"), "changed\n");
+    expect(await status()).toBe("M lib/target/tracked.txt");
+  });
+});
