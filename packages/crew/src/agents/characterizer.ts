@@ -1068,6 +1068,19 @@ class Run {
       maxUsd: tk.maxUsd,
       ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
+    if (outcome.kind === "retry") {
+      // Tirion asked for a retry, or the run failed before a session started: nothing reached the
+      // provider and the module did not fail. A machine fault, run again under the environment limit.
+      const reason = cut(`test-keeper ended retry: ${outcome.evidence}`);
+      emit("test_keeper_failed", {
+        outcome: outcome.kind,
+        reason,
+        refused: outcome.refused,
+        stopNight: outcome.stopNight,
+        cause: "environment",
+      });
+      return stop("environment", reason);
+    }
     if (outcome.kind !== "patched") {
       const reason = cut(`test-keeper ended ${outcome.kind}: ${outcome.evidence}`);
       emit("test_keeper_failed", {

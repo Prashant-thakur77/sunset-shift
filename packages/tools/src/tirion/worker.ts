@@ -14,6 +14,7 @@ import {
   checkTirion,
   defaultDeps,
   type EnvSource,
+  ensureStoreKey,
   type JsonObject,
   type JsonValue,
   readJsonLines,
@@ -373,6 +374,16 @@ export function subagentSessionFile(runDir: string): string {
   return join(runDir, "tirion-subagent-sessions.json");
 }
 
+/**
+ * Opens the session store of `runDir`. The store key is set first, in `process.env` where Omega reads
+ * it, so the store is never written with another key than the one the process keeps. The entry points
+ * set it already; this is the second guard.
+ */
+export function openSubagentSessionStore(runDir: string): FileSubagentSessionStore {
+  ensureStoreKey();
+  return new FileSubagentSessionStore(subagentSessionFile(runDir));
+}
+
 async function runOnce(
   ctx: TirionWorkerContext,
   task: TirionTask,
@@ -381,7 +392,7 @@ async function runOnce(
 ): Promise<RunReport> {
   const env = ctx.env ?? process.env;
   const supervisor = new SubagentSupervisor({
-    store: new FileSubagentSessionStore(subagentSessionFile(ctx.runDir)),
+    store: openSubagentSessionStore(ctx.runDir),
     supervisorId: SUPERVISOR_ID,
   });
   let sessionId: string | undefined;
@@ -898,12 +909,20 @@ export async function runTirion(
       await settleUsd(ctx, runKey, 0, false, sessionId, emit);
       return finish(refused);
     }
-    // After a launch the cost of an interrupted worker is unknown: the whole reservation, as an
-    // estimate. Before a launch nothing was spent: settle 0.
-    const charged = launched ? task.maxUsd : 0;
+    // After Tirion announced a session the cost of an interrupted worker is unknown: the whole
+    // reservation, as an estimate. Launched without a session id announced, nothing reached the
+    // provider: settle what runs reported (0 when none did), not estimated, and answer `retry` so the
+    // failure is the machine's and not an attempt of the module. Before a launch nothing was spent.
+    const noSession = launched && sessionId === null;
+    const estimated = launched && !noSession;
+    let charged = 0;
+    if (estimated) charged = task.maxUsd;
+    else if (noSession) charged = (micros + sessionMicros) / 1_000_000;
+    const kind: WorkerOutcomeKind = noSession ? "retry" : "failed";
+    if (noSession) emit("no_session", { message, settledUsd: charged });
     const failed = outcome(
-      { kind: "failed", stopNight: false, evidence: `worker error: ${message}` },
-      { sessionId, retries, resumed, costUsd: charged, costEstimated: launched },
+      { kind, stopNight: false, evidence: `worker error: ${message}` },
+      { sessionId, retries, resumed, costUsd: charged, costEstimated: estimated },
     );
     // The run count advances so the next run has its own reservation key, but the record is not
     // final: a later call runs the task again.
@@ -913,7 +932,7 @@ export async function runTirion(
       settledMicros: Math.round(charged * 1_000_000),
       result: outcomeRecord({ ...failed, kind: "retry" }, env),
     });
-    await settleUsd(ctx, runKey, charged, launched, sessionId, emit);
+    await settleUsd(ctx, runKey, charged, estimated, sessionId, emit);
     return finish(failed);
   }
 }

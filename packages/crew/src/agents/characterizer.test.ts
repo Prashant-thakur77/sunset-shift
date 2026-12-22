@@ -944,6 +944,16 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(red.gateway.opened).toHaveLength(0);
   });
 
+  it("treats a retry outcome of the test-keeper as a machine fault, not the module's failure", async () => {
+    const k = await keeper();
+    k.work.outcome = { ...patched(), kind: "retry", evidence: "no session started" };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "environment" });
+    const failed = k.s.events.find((e) => e.kind === "test_keeper_failed");
+    expect(failed?.data).toMatchObject({ outcome: "retry", cause: "environment" });
+    expect(k.gateway.opened).toHaveLength(0);
+  });
+
   it("stops when the pull request is closed or merges without a commit", async () => {
     const k = await keeper();
     const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };

@@ -5,6 +5,7 @@
  * {@link ManifestConflictError} naming both hashes. Records are never updated or deleted here.
  */
 import { FileMemoryStore, type MemoryRecord } from "@future-agi/omega-memory";
+import { ensureStoreKey } from "./approvals.js";
 
 export interface ManifestKey {
   repo: string;
@@ -50,9 +51,12 @@ function hashesOf(records: readonly MemoryRecord[], id: string): string[] {
 
 /**
  * The store file lives at `filePath` (below `SUNSET_HOME`). The hash is a tag, not content, so the
- * store's own secret and PII screen cannot rewrite it.
+ * store's own secret and PII screen cannot rewrite it. The store is encrypted: the store key is set
+ * first, in `process.env` where Omega reads it, so the store is never written with another key than
+ * the one the process keeps. The entry points set it already; this is the second guard.
  */
 export function createManifestMemory(filePath: string): ManifestMemory {
+  ensureStoreKey();
   const store = new FileMemoryStore(filePath);
   // Writes of one process go one after another, so the check and the put cannot interleave.
   let queue: Promise<unknown> = Promise.resolve();
