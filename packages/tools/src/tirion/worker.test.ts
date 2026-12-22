@@ -599,8 +599,38 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     try {
       const outcome = await runTirion(ctx, task(s, "patched"));
       expect(outcome).toMatchObject({ kind: "failed", costUsd: 1, costEstimated: true });
+      expect(outcome.sessionId).not.toBeNull();
       expect(calls(s)).toHaveLength(1);
       expect(nightSpentUsd(s.budgetDir, EPOCH)).toBeCloseTo(1, 6);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("settles 0, not estimated, as retry when a launched run fails before a session id", async () => {
+    const s = await setup();
+    // The store key file others can read is refused when the session store is opened, after launch.
+    vi.stubEnv("OMEGA_STORE_KEY", "");
+    writeFileSync(join(s.dir, "omega-store.key"), `${"a".repeat(44)}\n`, { mode: 0o644 });
+    chmodSync(join(s.dir, "omega-store.key"), 0o644);
+    const ctx = context(s);
+    try {
+      const outcome = await runTirion(ctx, task(s, "patched"));
+      expect(outcome).toMatchObject({
+        kind: "retry",
+        sessionId: null,
+        costUsd: 0,
+        costEstimated: false,
+      });
+      expect(outcome.evidence).toContain("must have mode 0600");
+      expect(calls(s)).toHaveLength(0);
+      expect(nightSpentUsd(s.budgetDir, EPOCH)).toBe(0);
+      expect(ctx.budget.status()).toMatchObject({ reservedUsd: 0 });
+      const kinds = readEvents(s.runDir).map((e) => e.kind);
+      expect(kinds).toContain("tirion.no_session");
+      expect(kinds).toContain("tirion.settled");
+      const state = journalState(s.runDir, KEY);
+      expect(state.outcome !== null && isFinalOutcome(state.outcome)).toBe(false);
     } finally {
       ctx.budget.close();
     }

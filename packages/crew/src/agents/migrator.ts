@@ -58,6 +58,7 @@ import type { RecipePack } from "../recipes/pack.js";
 import { type BuildInstructions, buildInstructions } from "./build-text.js";
 import { firstErrorLine } from "./characterizer.js";
 import { diffSnapshots, patchHashOf, type Residue, snapshotTree } from "./codemod.js";
+import { noSessionRetry } from "./no-session.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
 export interface Lesson {
@@ -764,16 +765,28 @@ export async function migrate(
         });
       }
 
-      if (failedBeforeSession(outcome)) {
-        // The worker itself failed before Tirion started a session: no attempt was made, and the
-        // fault is the crew's. The night controller counts these in a row (task 067).
-        emit("tirion_no_session", { attempt: number, detail: redact(outcome.evidence, env) });
+      if (noSessionRetry(outcome)) {
+        // The worker itself failed before Tirion started a session (`tirion.no_session`, task 063): no
+        // attempt was made. Run again under the environment limit; once that is spent the fault is the
+        // crew's own, and the night controller counts it in a row (task 067).
+        environmentRetries++;
+        journal("environment_retry", { attempt: number, check: "tirion.no_session" });
+        const detail = firstReasonLine(redact(outcome.evidence, env));
+        emit("tirion_environment", { detail });
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}; the worker failed before a session: ${detail}`,
+            attempts,
+            environmentRetries,
+            machineFault: true,
+          });
+        }
         return finish({
-          state: "parked",
-          reason: `worker_failed: ${redact(outcome.evidence, env)}`,
+          state: "retry",
+          reason: "the worker failed before a session, not the module; retry later",
           attempts,
           environmentRetries,
-          machineFault: true,
         });
       }
       const stop = notCounted(outcome);
@@ -922,18 +935,10 @@ export async function migrate(
   }
 }
 
-/**
- * The worker failed before a session started: `runTirion`'s own error path (`worker error: …`) with no
- * session id. A run of Tirion that failed or hit its cost cap is the module's attempt, not this.
- */
-export function failedBeforeSession(
-  outcome: Pick<WorkerOutcome, "kind" | "sessionId" | "evidence">,
-): boolean {
-  return (
-    outcome.kind === "failed" &&
-    outcome.sessionId === null &&
-    outcome.evidence.startsWith("worker error:")
-  );
+export { NO_SESSION_EVIDENCE, noSessionRetry } from "./no-session.js";
+
+function firstReasonLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
 }
 
 /** A Tirion outcome that does not count as an attempt, as the module's result; else `undefined`. */

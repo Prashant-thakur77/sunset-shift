@@ -58,6 +58,7 @@ import {
   type WorkerOutcome,
 } from "@sunset-shift/tools";
 import { buildInstructions } from "./build-text.js";
+import { noSessionRetry } from "./no-session.js";
 
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
 export const DEFAULT_MIN_LINE_COVERAGE = 0.4;
@@ -185,7 +186,13 @@ export type CharacterizeResult =
     }
   | { state: "skipped"; reason: string }
   | { state: "awaiting_merge"; pullRequest: string }
-  | { state: "stopped"; kind: StopKind; reason: string };
+  | {
+      state: "stopped";
+      kind: StopKind;
+      reason: string;
+      /** The worker failed before a session started (`tirion.no_session`): the crew's own fault. */
+      noSession?: true;
+    };
 
 /** A stored manifest that does not agree with its record. */
 export class ManifestTamperedError extends Error {}
@@ -1068,6 +1075,25 @@ class Run {
       maxUsd: tk.maxUsd,
       ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
+    if (outcome.kind === "retry") {
+      // Tirion asked for a retry, or the run failed before a session started: nothing reached the
+      // provider and the module did not fail. A machine fault, run again under the environment limit.
+      const reason = cut(`test-keeper ended retry: ${outcome.evidence}`);
+      emit("test_keeper_failed", {
+        outcome: outcome.kind,
+        reason,
+        refused: outcome.refused,
+        stopNight: outcome.stopNight,
+        cause: "environment",
+      });
+      if (noSessionRetry(outcome)) {
+        return {
+          ok: false,
+          result: { state: "stopped", kind: "environment", reason, noSession: true },
+        };
+      }
+      return stop("environment", reason);
+    }
     if (outcome.kind !== "patched") {
       const reason = cut(`test-keeper ended ${outcome.kind}: ${outcome.evidence}`);
       emit("test_keeper_failed", {

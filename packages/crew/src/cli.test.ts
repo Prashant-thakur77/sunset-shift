@@ -46,6 +46,7 @@ const hooks = (extra: CliHooks = {}): CliHooks => ({
   repoRoot: home,
   io: { out: (t) => out.push(t), err: (t) => err.push(t) },
   loadConfig: async () => CONFIG,
+  storeKey: () => "env",
   ...extra,
 });
 
@@ -170,7 +171,13 @@ describe("main night and resume", () => {
           status: "restart",
           epoch: EPOCH,
           exitCode: 75,
-          fault: { count: 3, modules: ["o/a/core"], message: "error: disk full", stop: 1 },
+          fault: {
+            count: 3,
+            modules: ["o/a/core"],
+            message: "error: disk full",
+            cause: "error: disk full",
+            stop: 1,
+          },
         }),
       }),
     );
@@ -209,6 +216,49 @@ describe("main night and resume", () => {
       ),
     ).toBe(1);
     expect(await main(["report", "--epoch", "2026-13-45"], hooks())).toBe(2);
+  });
+
+  it("sets the store key before the night starts, with an event", async () => {
+    const order: string[] = [];
+    await main(
+      ["night", "--epoch", EPOCH, "--runs-dir", runs],
+      hooks({
+        storeKey: () => {
+          order.push("key");
+          return "file";
+        },
+        start: async () => {
+          order.push("start");
+          return finished("no_work");
+        },
+      }),
+    );
+    expect(order).toEqual(["key", "start"]);
+    const { readFileSync } = await import("node:fs");
+    const text = readFileSync(join(runs, EPOCH, "events.jsonl"), "utf8");
+    expect(text).toContain('"controller.store_key"');
+    expect(text).toContain('"source":"file"');
+  });
+
+  it("starts no night when the store key cannot be set, with an event", async () => {
+    let started = false;
+    const code = await main(
+      ["resume", "--epoch", EPOCH, "--runs-dir", runs],
+      hooks({
+        storeKey: () => {
+          throw new Error("OMEGA_STORE_KEY file k must have mode 0600");
+        },
+        start: async () => {
+          started = true;
+          return finished("no_work");
+        },
+      }),
+    );
+    expect(code).toBe(1);
+    expect(started).toBe(false);
+    const { readFileSync } = await import("node:fs");
+    const text = readFileSync(join(runs, EPOCH, "events.jsonl"), "utf8");
+    expect(text).toContain('"controller.store_key_failed"');
   });
 
   it("records the chaos seed in the first event", async () => {

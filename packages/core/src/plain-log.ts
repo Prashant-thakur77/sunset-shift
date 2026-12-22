@@ -134,6 +134,10 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `failed at ${str(event.data, "step") ?? "an unknown step"}: ${reasonOf(event.data) ?? "no message"}`,
     ),
+  "controller.store_key_failed": (event) => ({
+    agent: "controller",
+    message: `the session store key could not be set: ${str(event.data, "message") ?? "no message"}`,
+  }),
   "controller.held": (event) => ({
     agent: "controller",
     message: `another process holds the night (pid ${num(event.data, "pid") ?? "unknown"})`,
@@ -609,7 +613,9 @@ export const QUIET_KINDS: readonly string[] = [
   "controller.resubmitted",
   "controller.worker_failed",
   "controller.workers_abandoned",
-  "tirion_no_session",
+  "controller.store_key",
+  // `tirion.no_session`: the Migrator's `tirion_environment` or the Test-keeper's failure names it.
+  "no_session",
   "gitar_delta",
   "sonar_delta",
   "heartbeat",

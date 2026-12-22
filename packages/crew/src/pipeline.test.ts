@@ -62,6 +62,55 @@ describe("runModule: characterize", () => {
     const d = await runModule(moduleInput("o/a", "m"), budget.deps);
     expect(d).toMatchObject({ state: "parked", awaiting: "budget", carryOver: true });
   });
+
+  it("runs the characterizer again after a machine fault, bounded by the environment retries", async () => {
+    let n = 0;
+    const once = fakeDeps({
+      characterize: async () => {
+        n++;
+        return n === 1
+          ? { state: "stopped", kind: "environment", reason: "no session started" }
+          : { state: "skipped", reason: "build fails on the old JDK" };
+      },
+    });
+    const a = await runModule(moduleInput("o/a", "m"), once.deps);
+    expect(a).toMatchObject({ state: "skipped", environmentRetries: 1 });
+    expect(n).toBe(2);
+    expect(kinds(once.events)).toContain("step_retry");
+
+    let runs = 0;
+    const forever = fakeDeps({
+      characterize: async () => {
+        runs++;
+        return { state: "stopped", kind: "environment", reason: "no session started" };
+      },
+    });
+    const b = await runModule(moduleInput("o/a", "m"), forever.deps);
+    expect(b.state).toBe("parked");
+    expect(b.reason).toMatch(/^environment/);
+    expect(b.environmentRetries).toBeGreaterThan(0);
+    expect(runs).toBe(b.environmentRetries + 1);
+    // A provider outage is not counted as this machine's fault.
+    expect(b.machineFault).toBeUndefined();
+  });
+
+  it("marks a machine fault when the retries run out on a worker without a session", async () => {
+    const reason = "test-keeper ended retry: worker error: store key refused";
+    const { deps } = fakeDeps({
+      characterize: async () => ({
+        state: "stopped",
+        kind: "environment",
+        reason,
+        noSession: true,
+      }),
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome).toMatchObject({
+      state: "parked",
+      reason: `environment: ${reason}`,
+      machineFault: true,
+    });
+  });
 });
 
 describe("runModule: codemod", () => {
@@ -150,7 +199,12 @@ describe("runModule: migrate", () => {
     const worker = fakeDeps({
       codemod: async () => needsMigrator(),
       migrate: async () =>
-        migrated({ state: "parked", reason: "worker_failed: worker error: x", machineFault: true }),
+        migrated({
+          state: "parked",
+          reason:
+            "environment: 2 environment retries, more than 1; the worker failed before a session: worker error: x",
+          machineFault: true,
+        }),
     });
     const parked = await runModule(moduleInput("o/a", "m"), worker.deps);
     expect(parked).toMatchObject({ state: "parked", machineFault: true });

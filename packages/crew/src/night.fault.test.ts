@@ -166,16 +166,93 @@ describe("machine faults in a row", () => {
       { home, repos: ["o/mworker"], nightly: { maxFaultsInRow: 1 } },
       () => ({
         state: "parked",
-        reason: "worker_failed: worker error: spawn tirion ENOENT",
+        reason:
+          "environment: 2 environment retries, more than 1; the worker failed before a session: worker error: spawn tirion ENOENT",
         attempts: 0,
-        environmentRetries: 0,
+        environmentRetries: 2,
         machineFault: true,
       }),
     );
     expect(result).toMatchObject({
       status: "restart",
       exitCode: 75,
-      fault: { count: 1, message: "worker_failed: worker error: spawn tirion ENOENT" },
+      fault: {
+        count: 1,
+        cause:
+          "environment: <id> environment retries, more than <id>; the worker failed before a session: worker error: spawn tirion ENOENT",
+      },
     });
+  }, 60_000);
+
+  it("does not stop for three faults in a row with three causes of their own", async () => {
+    const home = scratchDir("night-fault");
+    const events: CrewEvent[] = [];
+    const causes: Record<string, string> = {
+      "o/f1": "git checkout failed",
+      "o/f2": "the forge answered 403 forbidden",
+      "o/f3": "parser error in pom.xml",
+    };
+    const result = await night({
+      home,
+      repos: FAULTY,
+      events,
+      onModule: async (repo) => {
+        throw new Error(causes[repo] ?? "unknown");
+      },
+    });
+    expect(result).toMatchObject({ status: "finished", reason: "no_work" });
+    if (result.status !== "finished") throw new Error("not finished");
+    expect(result.counts).toMatchObject({ parked: 3 });
+    expect(result.outcomes.filter((o) => o.machineFault === true)).toHaveLength(3);
+    expect(events.map((e) => e.kind)).not.toContain("controller.fault_stop");
+    const counted = events.filter((e) => e.kind === "controller.fault_counted");
+    expect(counted.map((e) => e.data?.count)).toEqual([1, 1, 1]);
+    expect(outcomeFiles(home)).toHaveLength(3);
+  }, 60_000);
+
+  it("stops for one cause that differs only in repository and session id", async () => {
+    const home = scratchDir("night-fault");
+    const events: CrewEvent[] = [];
+    let n = 0;
+    const result = await night({
+      home,
+      repos: FAULTY,
+      events,
+      onModule: async (repo) => {
+        n += 1;
+        const name = repo.split("/")[1] ?? repo;
+        throw new Error(`store key refused for ${name} in session ses-${n}c0ffee`);
+      },
+    });
+    expect(result).toMatchObject({
+      status: "restart",
+      fault: {
+        count: 3,
+        message: "error: store key refused for f1 in session ses-1c0ffee",
+        cause: "error: store key refused for <repo> in session <id>",
+        stop: 1,
+      },
+    });
+    const stop = events.find((e) => e.kind === "controller.fault_stop");
+    expect(stop?.data).toMatchObject({
+      cause: "error: store key refused for <repo> in session <id>",
+    });
+  }, 60_000);
+
+  it("starts fresh modules before the ones a fault stop put back", async () => {
+    const home = scratchDir("night-fault");
+    const repos = [...FAULTY, "o/fresh"];
+    const first = await night({ home, repos, onModule: diskFull });
+    expect(first).toMatchObject({ status: "restart" });
+    const order: string[] = [];
+    const again = await night({
+      home,
+      repos,
+      onModule: async (repo) => {
+        order.push(repo);
+      },
+    });
+    expect(again).toMatchObject({ status: "finished", reason: "no_work" });
+    expect(order).toEqual(["o/fresh", "o/f1", "o/f2", "o/f3"]);
   }, 60_000);
 });

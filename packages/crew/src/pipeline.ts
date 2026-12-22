@@ -893,14 +893,23 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     // 1. characterize
     const stopBefore = budgetStop("characterize");
     if (stopBefore !== undefined) return stopBefore;
-    step("started", { step: "characterize" });
-    const captured = await asRole("characterizer", "module to characterize", () =>
-      doCharacterize(
-        { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
-        { id: input.module, path: input.modulePath, packaging: input.moduleType },
-      ),
-    );
-    step("finished", { step: "characterize", state: captured.state });
+    // A stop of kind `environment` is the machine's fault, not the module's: it is run again, up to
+    // the night's limit on environment retries, which ends the loop.
+    let captured: CharacterizeResult;
+    for (let run = 0; ; run++) {
+      step("started", run === 0 ? { step: "characterize" } : { step: "characterize", run });
+      captured = await asRole("characterizer", "module to characterize", () =>
+        doCharacterize(
+          { name: input.repo, path: input.repoPath, baseCommit: input.baseCommit },
+          { id: input.module, path: input.modulePath, packaging: input.moduleType },
+        ),
+      );
+      step("finished", { step: "characterize", state: captured.state });
+      if (captured.state !== "stopped" || captured.kind !== "environment") break;
+      if (environmentRetries >= nightly.maxEnvironmentRetries) break;
+      environmentRetries++;
+      step("retry", { step: "characterize", environmentRetries, reason: captured.reason });
+    }
     if (captured.state === "skipped") return finish("skipped", captured.reason);
     if (captured.state === "awaiting_merge") {
       return park(`awaiting merge of test pull request ${captured.pullRequest}`, {
@@ -909,6 +918,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       });
     }
     if (captured.state === "stopped") {
+      // The environment retries ran out on a worker that failed before a session: the crew's own
+      // fault, counted by the night controller (task 067). A provider outage is not this.
+      if (captured.noSession === true) {
+        return park(`${captured.kind}: ${captured.reason}`, { machineFault: true });
+      }
       const budget = /budget/i.test(`${captured.kind} ${captured.reason}`);
       return park(
         `${captured.kind}: ${captured.reason}`,

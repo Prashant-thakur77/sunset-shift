@@ -65,6 +65,7 @@ import {
   saveCarryOver,
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
+import { faultCause } from "./fault-cause.js";
 import {
   type EffectiveOverrides,
   overrideEvents,
@@ -222,7 +223,9 @@ export interface FaultStop {
   modules: string[];
   /** The first line of the first fault's reason. */
   message: string;
-  /** This stop's number among the epoch's stops with the same message, from 1. */
+  /** The row's one cause: the first line without repository, module, paths, numbers and ids. */
+  cause: string;
+  /** This stop's number among the epoch's stops with the same cause, from 1. */
   stop: number;
 }
 
@@ -640,12 +643,22 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     const maxFaults = options.nightly.maxFaultsInRow ?? DEFAULT_MAX_FAULTS_IN_ROW;
     // Machine faults in a row (task 067), by module key in the order they ended. Their outcomes are
     // held back: written when the row breaks or the night ends, never when the process stops for it.
+    // A row counts only faults of one cause: a fault of another cause starts a row of its own.
     const row = new Map<string, { m: PlannedModule; outcome: ModuleOutcome }>();
+    let rowCause: string | undefined;
     let faultRow: Omit<FaultStop, "stop"> | undefined;
     const flushRow = (): void => {
       for (const [key, held] of row) writeOutcome(dir, key, held.outcome);
       row.clear();
+      rowCause = undefined;
     };
+    // Modules an earlier stop of this epoch put back: after a restart, fresh modules start first.
+    const putBack = new Set<string>();
+    for (const e of readEvents(dir)) {
+      const names = e.kind === "controller.fault_stop" ? e.data?.modules : undefined;
+      if (!Array.isArray(names)) continue;
+      for (const n of names) if (typeof n === "string") putBack.add(n);
+    }
     const parallel = Math.max(1, options.nightly.parallelModules);
     const modules = nightPlan.modules;
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
@@ -766,10 +779,28 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 : {}),
             };
             if (outcome.machineFault === true) {
+              const cause = faultCause(outcome.reason, planned.repo, planned.module);
+              if (row.size > 0 && cause !== rowCause) {
+                if (faultRow !== undefined) {
+                  // The row already stopped the process; a fault of another cause ends as it is.
+                  log(
+                    "controller.fault_counted",
+                    { count: 1, limit: maxFaults, cause, outsideRow: true },
+                    planned.repo,
+                    planned.module,
+                  );
+                  writeOutcome(dir, key, outcome);
+                  markDone(planned, outcome);
+                  return { state: outcome.state };
+                }
+                // Another cause breaks the row: its held outcomes are written, a new row starts.
+                flushRow();
+              }
+              rowCause = cause;
               row.set(key, { m: planned, outcome });
               log(
                 "controller.fault_counted",
-                { count: row.size, limit: maxFaults },
+                { count: row.size, limit: maxFaults, cause },
                 planned.repo,
                 planned.module,
               );
@@ -779,6 +810,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                   count: row.size,
                   modules: [...row.values()].map((h) => `${h.m.repo}/${h.m.module}`),
                   message: firstLine(first),
+                  cause,
                 };
               }
               return { state: "fault" };
@@ -886,13 +918,14 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       found: Omit<FaultStop, "stop">,
     ): Promise<NightEndReason | FaultStop> => {
       const earlier = readEvents(dir).filter(
-        (e) => e.kind === "controller.fault_stop" && e.data?.message === found.message,
+        (e) => e.kind === "controller.fault_stop" && e.data?.cause === found.cause,
       ).length;
       const fault: FaultStop = { ...found, stop: earlier + 1 };
       log("controller.fault_stop", {
         count: fault.count,
         modules: fault.modules,
         message: fault.message,
+        cause: fault.cause,
         stop: fault.stop,
         limit: MAX_FAULT_STOPS,
       });
@@ -998,6 +1031,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         if (seen === undefined || attemptOf(r) >= attemptOf(seen)) runsByKey.set(key, r);
       }
       let inflight = 0;
+      const deferred: { m: PlannedModule; run: DurableRunRecord }[] = [];
       for (const m of modules) {
         const key = keyOf(m);
         if (ended.has(key) || stopped.has(key)) continue;
@@ -1013,7 +1047,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         }
         const run = runsByKey.get(key);
         if (run === undefined) continue;
-        if (TERMINAL_RUN.has(run.status) && attemptOf(run) < MAX_RUN_ATTEMPTS) {
+        if (
+          TERMINAL_RUN.has(run.status) &&
+          attemptOf(run) < MAX_RUN_ATTEMPTS &&
+          putBack.has(`${m.repo}/${m.module}`)
+        ) {
+          // Put back by a fault stop: queued after the fresh modules this round can start, so one
+          // restart shows whether the fault is still there on modules that have not faulted.
+          deferred.push({ m, run });
+        } else if (TERMINAL_RUN.has(run.status) && attemptOf(run) < MAX_RUN_ATTEMPTS) {
           // Omega will not run a tool step again whose journal says it started (its effect is
           // indeterminate to Omega). `runModule` is safe to repeat (`effect()` and the outcome store),
           // so the module gets a new run with the next attempt number.
@@ -1104,6 +1146,20 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           m.repo,
           m.module,
         );
+        inflight += 1;
+        acted = true;
+      }
+      // Modules put back by a fault stop take the places left, in plan order; with no module running
+      // one always starts, so the night goes on when nothing fresh can.
+      for (const { m, run } of deferred) {
+        if (inflight >= parallel) break;
+        log(
+          "controller.resubmitted",
+          { attempt: attemptOf(run) + 1, status: run.status, putBack: true },
+          m.repo,
+          m.module,
+        );
+        await submit(m, attemptOf(run) + 1);
         inflight += 1;
         acted = true;
       }
