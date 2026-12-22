@@ -88,25 +88,48 @@ function stripControls(text: string): string {
  * promise. Phrases, not single words, so evidence such as "the base branch was fixed later" or
  * "this will not compile on Java 8" stays. Matched on whole words of {@link words}.
  */
-const PROMISES = [
-  "i'll",
-  "we'll",
+/** Subjects that name the author of the answer as the one who acts later. */
+const PROMISE_SUBJECTS = [
   "i will",
   "we will",
+  "i'll",
+  "we'll",
   "i shall",
   "we shall",
-  "going to",
+  "i am going to",
+  "we are going to",
+  "i'm going to",
+  "we're going to",
+];
+
+/** Verbs of later work that, after a promise subject, make a promise. */
+const PROMISE_VERBS = [
+  "fix",
+  "address",
+  "handle",
+  "look",
+  "update",
+  "change",
+  "add",
+  "remove",
+  "do",
+  "open",
+  "follow",
+  "take",
+  "revisit",
+  "investigate",
+  "make",
+  "clean",
+  "build",
+];
+
+const PROMISES = [
+  ...PROMISE_SUBJECTS.flatMap((subject) => PROMISE_VERBS.map((verb) => `${subject} ${verb}`)),
   "will follow up",
   "will be fixed",
   "will be addressed",
   "will be handled",
   "will be done",
-  "will fix",
-  "will address",
-  "will handle",
-  "will look",
-  "will update",
-  "will change",
   "in a later change",
   "in a later commit",
   "in a later pull request",

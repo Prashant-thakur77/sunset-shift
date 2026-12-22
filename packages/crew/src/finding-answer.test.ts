@@ -249,6 +249,24 @@ describe("answering a Gitar finding", () => {
     ).toBe(`${fixedLater} ${noCompile}`);
   });
 
+  it("keeps future tense evidence and drops promises of later work by the author", () => {
+    for (const evidence of [
+      "This will change the default on Java 8.",
+      "The output will look different on Java 17.",
+      "We will not compile on Java 8.",
+      "This is going to fail on Java 8.",
+    ]) {
+      expect(cleanAnswer(evidence)).toBe(evidence);
+    }
+    for (const promise of [
+      "We'll fix this in the next commit.",
+      "I am going to update the plugin.",
+      "This will be fixed.",
+    ]) {
+      expect(cleanAnswer(promise)).toBe("");
+    }
+  });
+
   it("finds the section with or without markup, up to the next heading", () => {
     for (const heading of [
       "Answer to the reviewer",
