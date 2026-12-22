@@ -38,28 +38,18 @@ function block(selector: string): Record<string, string> {
 
 const THEMES: Record<string, Record<string, string>> = {
   dark: block(":root"),
-  "light (toggle)": block(':root[data-theme="light"]'),
-  "light (system)": block(':root:not([data-theme="dark"])'),
+  light: block(':root[data-theme="light"]'),
 };
 
-/** Every text colour with the background it is drawn on. */
+const LAMPS = ["amber", "green", "red", "yellow", "grey"];
+
+/** Every text colour with the background it is drawn on: text and lamp colours on both grounds, a lamp's glyph on its lamp. */
 const PAIRS: [string, string][] = [
-  ["text", "bg"],
-  ["text", "surface"],
-  ["text", "surface-2"],
-  ["muted", "bg"],
-  ["muted", "surface"],
-  ["muted", "surface-2"],
-  ["accent", "bg"],
-  ["accent", "surface"],
-  ["ok", "surface"],
-  ["ok", "bg"],
-  ["bad", "surface"],
-  ["bad", "bg"],
-  ["warn", "surface"],
-  ["info", "surface"],
-  ["idle", "surface"],
-  ["on-accent", "accent-bg"],
+  ...["text", "quiet", ...LAMPS].flatMap((fg): [string, string][] => [
+    [fg, "ground"],
+    [fg, "raised"],
+  ]),
+  ...LAMPS.map((lamp): [string, string] => ["on-lamp", lamp]),
 ];
 
 describe("colour contrast", () => {

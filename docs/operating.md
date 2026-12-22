@@ -103,10 +103,37 @@ supervisor does not retry it.
   its state and reason, what was in progress at the last heartbeat, `budget spent: $X`, and the
   modules carried over to the next night. It reads stored files only and starts nothing.
 - `pnpm dashboard` opens Night Control on http://127.0.0.1:4180, the same night as a live board.
+  See "Reading Night Control" below.
 - `runs/<epoch>/night-shift.log` has one plain line per step, `HH:MM agent message`.
   `runs/<epoch>/events.jsonl` has every event in full.
 - An approval request arrives in the chat channel with the evidence. Only someone on the approver
   list can approve.
+
+## Reading Night Control
+
+Night Control is one screen, dark by default (the small button switches to light).
+
+- **Header:** the night (a list of the stored nights; choosing one sets `?epoch=`), one sentence on
+  the shift (`On shift since 22:01 UTC, 1 h 20 min so far.`, `Off shift: worked 22:01 to 04:46 UTC,
+  6 h 44 min.`, or `Reading the repositories since 18:00 UTC. The shift opens at 22:00.`), the spend
+  against the night's own cap (from `controller.night_ended` or the last `budget_checked`; the
+  configured cap only when the events have none), the part of it that is an estimate, and the
+  repeated side effects. The shift's end is the night's end event; later events do not move it.
+- **Counts:** Merged, Refused, Waiting for you (parked with a pending approval), Parked, Skipped,
+  Running and Not started. Each is a toggle that filters the board.
+- **Board:** one line per repository, a track with one lamp per module in dependency order. Each
+  state has its own colour and shape; a running lamp glows amber. The text on the right is the
+  running step or the cause of the worst state. Repositories where nothing started are one collapsed
+  row. Choose a lamp (click, Enter or the arrow keys) to open its details; Escape closes them. The
+  chosen module is kept in the address as `&module=<repo>/<module>`, so a link can point at it.
+- **Needs you:** the pending approvals with Approve and Reject. The token field shows only when
+  something waits; the token stays in the page's memory.
+- **Live log:** the lines of `night-shift.log`; "Show every event" shows the raw kinds. When you
+  scroll up the log stops following; "Back to live" follows again.
+- **Durability** in one line and the **burn-down** with the start, midnight and the end in UTC.
+
+No local path leaves the server: reasons, evidence and log lines show `<local path>` in its place,
+the same rule as the morning report.
 
 ## Reaching Night Control from a phone
 
