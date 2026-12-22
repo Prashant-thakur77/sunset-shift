@@ -3,18 +3,23 @@
  * scripts, so these tests need no JDK and no network.
  */
 import { chmod, mkdir, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import type { JsonObject } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { compileHarness, jvmHarness } from "./jvm.js";
+import type { MavenOptions } from "./maven.js";
 import {
   COMMONS_LANG3_VERSION,
   COMMONS_TEXT_VERSION,
+  FETCH_TIMEOUT_MS,
+  mavenJarFetcher,
   PIT_JUNIT5_PLUGIN_VERSION,
   PIT_VERSION,
   runPit,
   topLevelClasses,
 } from "./pit.js";
 import { scratch } from "./test-support/fixture.js";
+import { DEPENDENCY_PLUGIN } from "./workcopy.js";
 
 /**
  * Per-call limit for the fake JVM. The fake `spin` answers `timeout` and exits 3 by itself, so the
@@ -181,6 +186,116 @@ describe("PIT runner", () => {
       targetClasses: ["p.A"],
       mutators: "DEFAULTS",
       counts: { "p.A": { M: { killed: 1, total: 1 } } },
+    });
+  });
+
+  /** A repository with every PIT JAR but pitest itself, and a module with one class. */
+  async function missingPitest(name: string) {
+    const dir = await scratch(name);
+    const repo = join(dir, "m2");
+    for (const [group, artifact, version] of [
+      ["org/pitest", "pitest-entry", PIT_VERSION],
+      ["org/pitest", "pitest-command-line", PIT_VERSION],
+      ["org/apache/commons", "commons-text", COMMONS_TEXT_VERSION],
+      ["org/apache/commons", "commons-lang3", COMMONS_LANG3_VERSION],
+    ] as const) {
+      const d = join(repo, group, artifact, version);
+      await mkdir(d, { recursive: true });
+      await writeFile(join(d, `${artifact}-${version}.jar`), "");
+    }
+    await mkdir(join(dir, "classes", "p"), { recursive: true });
+    await writeFile(join(dir, "classes", "p", "A.class"), "");
+    const copy = {
+      dir,
+      classesDir: join(dir, "classes"),
+      testClassesDir: join(dir, "test-classes"),
+      dependencies: [],
+    };
+    const pitest = join(repo, "org", "pitest", "pitest", PIT_VERSION, `pitest-${PIT_VERSION}.jar`);
+    return { repo, copy, pitest };
+  }
+
+  it("fetches a missing JAR once, also for two checks at once, and runs", async () => {
+    const javaHome = await fakeJdk();
+    const { repo, copy, pitest } = await missingPitest("pit-fetch");
+    const fetched: string[] = [];
+    const events: string[] = [];
+    const fetch = async (a: { group: string; artifact: string; version: string }) => {
+      fetched.push(`${a.group}:${a.artifact}:${a.version}`);
+      await new Promise((r) => setTimeout(r, 20));
+      await mkdir(dirname(pitest), { recursive: true });
+      await writeFile(pitest, "");
+      return { ok: true, detail: "fetched" };
+    };
+    const options = {
+      javaHome,
+      localRepo: repo,
+      suiteGreen: true,
+      home: "/no-space",
+      fetch,
+      emit: (kind: string) => events.push(kind),
+    };
+    const [a, b] = await Promise.all([runPit(copy, options), runPit(copy, options)]);
+    expect(a.status).toBe("ran");
+    expect(b.status).toBe("ran");
+    expect(fetched).toEqual([`org.pitest:pitest:${PIT_VERSION}`]);
+    expect(events).toEqual(["pit_jar_fetched", "pit_jar_fetched"]);
+  });
+
+  it("is not run for the machine when the fetch fails", async () => {
+    const { repo, copy } = await missingPitest("pit-fetch-fails");
+    const data: JsonObject[] = [];
+    const result = await runPit(copy, {
+      javaHome: "/no-jdk",
+      localRepo: repo,
+      suiteGreen: true,
+      home: "/no-space",
+      fetch: async () => {
+        throw new Error("offline");
+      },
+      emit: (kind, d) => data.push({ kind, ...d }),
+    });
+    expect(result).toEqual({
+      status: "not_run",
+      cause: "environment",
+      reason: `pitest-${PIT_VERSION}.jar is not in the local Maven repository; run scripts/prime-maven.sh`,
+    });
+    expect(data).toEqual([
+      {
+        kind: "pit_jar_fetch_failed",
+        artifact: `org.pitest:pitest:${PIT_VERSION}`,
+        reason: "offline",
+      },
+    ]);
+  });
+
+  it("fetches with the pinned dependency plugin through the package's Maven runner", async () => {
+    const seen: MavenOptions[] = [];
+    const runner = async (o: MavenOptions) => {
+      seen.push(o);
+      return {
+        exitCode: seen.length === 1 ? 0 : 1,
+        timedOut: false,
+        durationMs: 1,
+        reportFiles: [],
+        results: {},
+        outputTail: "Could not transfer artifact",
+      };
+    };
+    const fetch = mavenJarFetcher({ javaHome: "/jdk8", localRepo: "/m2", offline: false, runner });
+    const artifact = { group: "org.pitest", artifact: "pitest", version: PIT_VERSION };
+    expect(await fetch(artifact)).toEqual({ ok: true, detail: "fetched" });
+    expect((await fetch(artifact)).detail).toContain("Could not transfer artifact");
+    expect(seen[0]?.args).toEqual([
+      `${DEPENDENCY_PLUGIN}:get`,
+      `-Dartifact=org.pitest:pitest:${PIT_VERSION}`,
+      "-Dtransitive=false",
+    ]);
+    expect(seen[0]).toMatchObject({
+      javaHome: "/jdk8",
+      localRepo: "/m2",
+      offline: false,
+      timeoutMs: FETCH_TIMEOUT_MS,
     });
   });
 });

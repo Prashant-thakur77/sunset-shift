@@ -177,6 +177,93 @@ describe("a module that depends on one awaiting approval", () => {
   }, 60_000);
 });
 
+describe("a decided module whose run crashes every time", () => {
+  const twoModules = { "o/merged": [{ id: "core" }, { id: "app", dependsOn: ["core"] }] };
+  const NEXT = "2026-09-23";
+
+  it("ends the night once, visibly, parks its dependant, and merges the next night", async () => {
+    const home = scratchDir("night approval run crashes");
+    const events: CrewEvent[] = [];
+    const c = clock(home, events, 10_000, { state: "approved", afterMs: 60_000 });
+    try {
+      const { options, deps } = approvalNight({
+        home,
+        repos: ["o/merged"],
+        extraModules: twoModules,
+        events,
+        now: c.now,
+        waitApprovals: true,
+      });
+      // Once the controller has seen the decision, every run that goes on with it crashes: the
+      // run's own read of the decision throws, outside the module's error handling.
+      let seen = false;
+      const crashing = {
+        ...deps,
+        approvals: {
+          ...deps.approvals,
+          state: async (key: string) => {
+            if (seen) throw new Error("the approvals store is gone");
+            const state = await deps.approvals.state(key);
+            if (state === "approved") seen = true;
+            return state;
+          },
+        },
+      };
+      const result = finished(await runNight(options, crashing));
+      // The night ends without waiting for the window (05:00, hours of this clock away).
+      expect(result.reason).toBe("no_work");
+      expect(c.now().getTime()).toBeLessThan(Date.parse(`${NEXT}T05:00:00Z`));
+      expect(merges(home)).toEqual([]);
+      // The pipeline's own event parked it for the person; the controller's ends it.
+      const failed = kinds(events, "module_parked").filter(
+        (e) => e.module === "core" && e.agent === "controller",
+      );
+      expect(failed).toHaveLength(1);
+      expect(failed[0]?.data?.reason).toMatch(
+        /^error: the run for the approved decision failed without an outcome after 3 attempts/,
+      );
+      expect(kinds(events, "controller.resubmitted")).toHaveLength(2);
+      const carried = loadCarryOver(EPOCH, options.env);
+      expect(carried.find((o) => o.module === "core")).toMatchObject({
+        state: "parked",
+        awaiting: "approval",
+        patchHash: "patch-1",
+        carryOver: true,
+        reason: failed[0]?.data?.reason,
+      });
+      expect(carried.find((o) => o.module === "core")?.verdict).toBeDefined();
+      expect(carried.find((o) => o.module === "app")).toMatchObject({
+        state: "parked",
+        carryOver: true,
+      });
+      expect(result.counts).toMatchObject({ merged: 0, parked: 2, notStarted: 0 });
+    } finally {
+      c.stop();
+    }
+
+    // The next night takes the approval already given up and merges; nobody is asked again.
+    resetToolJournalDefaultsForTests();
+    const next: CrewEvent[] = [];
+    const n = clock(home, next, 10_000);
+    try {
+      const { options, deps } = approvalNight({
+        home,
+        repos: ["o/merged"],
+        extraModules: twoModules,
+        events: next,
+        now: () => new Date(n.now().getTime() + 86_400_000),
+        waitApprovals: true,
+      });
+      const result = finished(await runNight({ ...options, epoch: NEXT }, deps));
+      expect(merges(home)).toContain("merge:o/merged/core");
+      expect(kinds(next, "approval_requested").filter((e) => e.module === "core")).toEqual([]);
+      expect(result.outcomes.find((o) => o.module === "core")).toMatchObject({ state: "merged" });
+    } finally {
+      n.stop();
+    }
+  }, 120_000);
+});
+
 describe("a compressed night without --wait-approvals", () => {
   it("ends with no_work and carries the waiting module over", async () => {
     const home = scratchDir("night approval compressed");

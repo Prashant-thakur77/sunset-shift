@@ -84,6 +84,19 @@ describe("plain lines", () => {
     expect(clockTime("not a date", "UTC")).toBe("??:??");
   });
 
+  it("names the workflow files of a refused workflow change", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const m = { agent: "migrator" } as const;
+    expect(text(ev("workflow_change_refused", { files: [".github/workflows/ci.yml"] }, m))).toEqual(
+      [
+        "Tirion changed workflow files (.github/workflows/ci.yml), which the crew may not push and cannot put back without a base commit, so the module waits for a person",
+      ],
+    );
+    expect(text(ev("workflow_change_refused", {}, m))[0]).toMatch(
+      /^Tirion changed workflow files, /,
+    );
+  });
+
   it("leaves quiet kinds out", () => {
     expect(plainLines(ev("controller.heartbeat"), "UTC")).toEqual([]);
     expect(plainLines(ev("run.started"), "UTC")).toEqual([]);
@@ -254,6 +267,12 @@ describe("plain lines", () => {
     expect(text(ev("tirion.no_session", { settledUsd: 0.25 }, at))[0]).toContain(
       "only the $0.25 Tirion reported was charged",
     );
+    expect(
+      text(ev("base_tree_failed", { reason: "git ls-tree failed: object store unreadable" }, at)),
+    ).toEqual([
+      "acme/shop core: git could not read the module's base commit (git ls-tree failed: object store unreadable), so nothing was measured and the module is tried again",
+    ]);
+    expect(text(ev("base_tree_failed", undefined, at))[0]).toContain("(no reason recorded)");
     const c = { agent: "controller" } as const;
     expect(
       text(ev("controller.store_key_failed", { message: "key file must have mode 0600" }, c)),

@@ -742,7 +742,19 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       const baseCommit = await impl.resolveCommit(clone, `origin/${base}`, git);
       const tree = await impl.prepareWorktree(
         clone,
-        { repo: `${owner}__${name}`, module: m.module, attempt: 1, baseCommit, onDirty: "keep" },
+        {
+          repo: `${owner}__${name}`,
+          module: m.module,
+          attempt: 1,
+          baseCommit,
+          onDirty: "keep",
+          // A new epoch starts the module from the first step at its base commit; only a restart of
+          // this epoch or a carried approval goes on from the worktree as it is.
+          epoch,
+          ...(m.carried?.awaiting === "approval"
+            ? { carriedOver: "its approval was awaited or decided" }
+            : {}),
+        },
         wtOptions,
       );
       const packName = m.packs[0] ?? entry?.packs[0];

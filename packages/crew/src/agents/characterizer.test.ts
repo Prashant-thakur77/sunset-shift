@@ -43,6 +43,7 @@ import {
   productionClasses,
   reactorRoots,
   storeManifest,
+  successorKey,
   testTreeOf,
 } from "./characterizer.js";
 
@@ -447,6 +448,132 @@ describe("manifest capture and lock", () => {
     expect(again.path).toBe(join(s.root, "runs", "2026-09-23", "manifests", basename(first.path)));
     const stored = JSON.parse(await readFile(again.path, "utf8")) as { manifest: Manifest };
     expect(manifestHash(stored.manifest)).toBe(first.hash);
+  });
+
+  describe("a baseline not run because of the machine", () => {
+    const OLD_REASON =
+      "pitest-1.17.4.jar is not in the local Maven repository; run scripts/prime-maven.sh";
+    const RAN = { status: "ran", targetClasses: ["p.A"], mutators: "DEFAULTS", counts: {} };
+    const withPit = (reason: string): Manifest =>
+      ({
+        ...fakeManifest("a"),
+        inventory: { files: [{ path: "src/test/java/T.java", sha256: "1" }], methods: [] },
+        behaviour: {
+          seed: 1,
+          golden: { calls: [{ id: "p.A#f()", out: "r:1" }], unstableEntryPoints: [] },
+          pit: { status: "not_run", reason },
+          oldClasspath: ["/m2/x.jar"],
+          sources: {},
+        },
+      }) as unknown as Manifest;
+
+    /** Stores `manifest` on the night before, as an older night would have. */
+    async function stored(manifest: Manifest, overrides: Partial<CharacterizerContext> = {}) {
+      const s = await setup(overrides);
+      const before = { ...s.ctx, runDir: join(s.root, "runs", "2026-09-21") };
+      const first = await storeManifest(before, MODULE, KEY, manifest);
+      return { s, first };
+    }
+
+    it("measures it again, fills in PIT only and records the new hash", async () => {
+      const old = withPit(OLD_REASON);
+      const calls: string[] = [];
+      const { s, first } = await stored(old, {
+        remeasure: async (_dir, baseline) => {
+          calls.push("remeasure");
+          return { baseline: { ...baseline, pit: RAN } as typeof baseline, filled: ["pit"] };
+        },
+      });
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(calls).toEqual(["remeasure"]);
+      expect(result.hash).not.toBe(first.hash);
+      expect(result.created).toBe(true);
+      expect(s.captures).toBe(0);
+      const doc = JSON.parse(await readFile(result.path, "utf8")) as {
+        hash: string;
+        manifest: Manifest;
+        remeasured: { from: string };
+      };
+      expect(doc.remeasured).toEqual({ from: first.hash });
+      expect(manifestHash(doc.manifest)).toBe(result.hash);
+      expect(doc.manifest.behaviour?.pit).toEqual(RAN);
+      // Inventory, golden outputs and everything else byte for byte as recorded.
+      const { behaviour: was, ...restWas } = old;
+      const { behaviour: now, ...restNow } = doc.manifest;
+      expect(JSON.stringify(restNow)).toBe(JSON.stringify(restWas));
+      expect(JSON.stringify(now?.golden)).toBe(JSON.stringify(was?.golden));
+      expect(now?.oldClasspath).toEqual(was?.oldClasspath);
+      // The memory record: the first hash stays, its successor is the new hash.
+      expect(await s.memory.get(KEY)).toEqual([first.hash]);
+      expect(await s.memory.get(successorKey(KEY, first.hash))).toEqual([result.hash]);
+      const event = s.events.find((e) => e.kind === "manifest_remeasured");
+      expect(event?.data).toEqual({ from: first.hash, hash: result.hash, filled: ["pit"] });
+      // The next night loads the new manifest and measures nothing again.
+      const next = { ...s.ctx, epoch: "2026-09-23", runDir: join(s.root, "runs", "2026-09-23") };
+      const again = captured(await characterize(repoAt(s.root), MODULE, next));
+      expect(again.hash).toBe(result.hash);
+      expect(again.created).toBe(false);
+      expect(calls).toEqual(["remeasure"]);
+    });
+
+    it("measures again at most once a night and keeps the manifest when nothing is filled", async () => {
+      let calls = 0;
+      const { s, first } = await stored(withPit(OLD_REASON), {
+        remeasure: async (_dir, baseline) => {
+          calls++;
+          return { baseline, filled: [] };
+        },
+      });
+      const a = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      const b = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect([a.hash, b.hash]).toEqual([first.hash, first.hash]);
+      expect(calls).toBe(1);
+      expect(kinds(s.events)).toContain("manifest_remeasure_failed");
+      expect(kinds(s.events)).toContain("manifest_remeasure_skipped");
+    });
+
+    it("completes a new measurement killed before its memory record", async () => {
+      // The completed manifest has nothing left to measure; a call would read the machine.
+      let remeasured = 0;
+      const { s, first } = await stored(withPit(OLD_REASON), {
+        remeasure: async (_dir, baseline) => {
+          remeasured++;
+          return { baseline, filled: [] };
+        },
+      });
+      const filled = { ...withPit(OLD_REASON) };
+      if (filled.behaviour) filled.behaviour = { ...filled.behaviour, pit: RAN as never };
+      const memory = { get: s.memory.get, putFirst: async () => "same" as const };
+      const written = await storeManifest(
+        { memory, runDir: s.ctx.runDir },
+        MODULE,
+        KEY,
+        filled,
+        first.hash,
+      );
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(result.hash).toBe(written.hash);
+      expect(await s.memory.get(successorKey(KEY, first.hash))).toEqual([written.hash]);
+      expect(kinds(s.events)).toContain("manifest_completed");
+      expect(remeasured).toBe(0);
+    });
+
+    it("leaves a baseline alone that is not run for the module's own reason", async () => {
+      let calls = 0;
+      const { s, first } = await stored(
+        withPit("PIT needs a green suite and not every frozen test passes on the old JDK"),
+        {
+          remeasure: async (_dir, baseline) => {
+            calls++;
+            return { baseline, filled: [] };
+          },
+        },
+      );
+      const result = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
+      expect(result.hash).toBe(first.hash);
+      expect(calls).toBe(0);
+      expect(kinds(s.events)).not.toContain("manifest_remeasure_started");
+    });
   });
 
   it("excludes only the build output directory of the module and of its reactor modules", async () => {

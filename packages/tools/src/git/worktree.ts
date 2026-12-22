@@ -22,6 +22,62 @@ import {
 } from "@sunset-shift/core";
 import { GitError, type GitRunner } from "./run.js";
 
+/**
+ * The `info/exclude` line older runs wrote for Maven's build output: a `target` folder at any depth,
+ * which also hid sources in a Java package named `target`. It is removed when the exclude is written.
+ */
+export const LEGACY_TARGET_EXCLUDE = "target/";
+/** First and last line of the block of build output paths the crew keeps in `info/exclude`. */
+export const BUILD_OUTPUT_BEGIN = "# sunset-shift build output: begin";
+export const BUILD_OUTPUT_END = "# sunset-shift build output: end";
+/** Directories never searched for Maven modules: VCS data, dependencies, sources, crew folders. */
+const NOT_MODULE_TREES: ReadonlySet<string> = new Set([
+  ".git",
+  "node_modules",
+  "src",
+  MAVEN_LOCAL_DIR,
+  SCRATCH_DIR,
+]);
+
+/**
+ * The `info/exclude` lines of Maven's build output in `root`: `/<module>/target/` for every directory
+ * that holds a `pom.xml` (`/target/` for the root), in code unit order. A `target` beside a `pom.xml`
+ * is build output and not searched; source roots (`src`) are not searched either.
+ */
+export async function buildOutputExcludes(root: string): Promise<string[]> {
+  const out: string[] = [];
+  const visit = async (dir: string, rel: string): Promise<void> => {
+    const entries = await readdir(dir, { withFileTypes: true });
+    const module = entries.some((e) => e.isFile() && e.name === "pom.xml");
+    if (module) out.push(`${rel}/target/`);
+    for (const entry of entries) {
+      if (!entry.isDirectory() || NOT_MODULE_TREES.has(entry.name)) continue;
+      if (module && entry.name === "target") continue;
+      await visit(join(dir, entry.name), `${rel}/${entry.name}`);
+    }
+  };
+  await visit(root, "");
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * `text` of an exclude file with the crew's block of build output lines replaced by `lines` and the
+ * legacy `target/` line removed; other lines are kept as they are.
+ */
+export function withBuildOutputBlock(text: string, lines: readonly string[]): string {
+  const kept: string[] = [];
+  let inBlock = false;
+  for (const line of text.split("\n")) {
+    if (line === BUILD_OUTPUT_BEGIN) inBlock = true;
+    else if (line === BUILD_OUTPUT_END) inBlock = false;
+    else if (!inBlock && line !== LEGACY_TARGET_EXCLUDE) kept.push(line);
+  }
+  while (kept.length > 0 && kept[kept.length - 1] === "") kept.pop();
+  const block = lines.length === 0 ? [] : [BUILD_OUTPUT_BEGIN, ...lines, BUILD_OUTPUT_END];
+  const all = [...kept, ...block];
+  return all.length === 0 ? "" : `${all.join("\n")}\n`;
+}
+
 const NAME = /^[A-Za-z0-9_.-]+$/;
 const COMMIT = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 
@@ -132,7 +188,19 @@ export interface WorktreeRequest {
    * most 3 kept, and made again.
    */
   onDirty: "recreate" | "keep";
+  /**
+   * The night the worktree is prepared for, kept in its record. With it, `keep` keeps a dirty
+   * worktree only when the work goes on from it: a restart in the epoch the record names, or a reason
+   * in `carriedOver`. A dirty worktree of an earlier epoch (or of a record without one) is made again
+   * at its base commit, so a module that starts again from the first step starts clean.
+   */
+  epoch?: string;
+  /** Why a module carried over from an earlier epoch goes on from its worktree, e.g. its approval. */
+  carriedOver?: string;
 }
+
+/** Why a dirty worktree was kept, named in the `worktree_kept` event. */
+export type KeptFor = "same_epoch_restart" | "carried_over" | "resumable";
 
 export interface Worktree {
   path: string;
@@ -146,6 +214,8 @@ export interface Worktree {
 interface Record_ {
   baseCommit: string;
   state: "creating" | "ready";
+  /** The epoch the worktree was last prepared for; absent in records written before it. */
+  epoch?: string;
 }
 
 async function readRecord(path: string): Promise<Record_ | undefined> {
@@ -157,8 +227,14 @@ async function readRecord(path: string): Promise<Record_ | undefined> {
       typeof (value as Record_).baseCommit === "string" &&
       COMMIT.test((value as Record_).baseCommit) &&
       ((value as Record_).state === "creating" || (value as Record_).state === "ready")
-    )
-      return { baseCommit: (value as Record_).baseCommit, state: (value as Record_).state };
+    ) {
+      const epoch = (value as Record_).epoch;
+      return {
+        baseCommit: (value as Record_).baseCommit,
+        state: (value as Record_).state,
+        ...(typeof epoch === "string" ? { epoch } : {}),
+      };
+    }
   } catch {
     // missing or torn record: treated as no record
   }
@@ -185,9 +261,12 @@ async function isAncestor(run: GitRunner, cwd: string, commit: string): Promise<
 
 /**
  * Adds `.sunset-m2/` (Tirion's Maven repository) and `.sunset-tmp/` (its scratch folder, TMPDIR) inside
- * the worktree to the repository's `info/exclude`, so `git status`, `git diff` and `git add` never see
- * them. Idempotent; local only.
- * `git rev-parse --git-path` answers the exclude file shared by the clone and its worktrees.
+ * the worktree, and the exact `target/` path of every Maven module found in the worktree (the clone's
+ * files at the base commit), to the repository's `info/exclude`, so `git status`, `git diff` and
+ * `git add` never see untracked files there. A `target` package below `src/` is not hidden. The
+ * module paths are found again each time the worktree is prepared and replace the earlier ones.
+ * Idempotent; local only. `git rev-parse --git-path` answers the exclude file shared by the clone and
+ * its worktrees.
  */
 async function excludeLocalRepo(
   path: string,
@@ -206,17 +285,21 @@ async function excludeLocalRepo(
   } catch {
     // no exclude file yet: it is created below
   }
+  const before = text;
   const added: string[] = [];
-  for (const dir of [MAVEN_LOCAL_DIR, SCRATCH_DIR]) {
-    const line = `/${dir}/`;
+  for (const line of [`/${MAVEN_LOCAL_DIR}/`, `/${SCRATCH_DIR}/`]) {
     if (text.split("\n").includes(line)) continue;
     text = `${text}${text === "" || text.endsWith("\n") ? "" : "\n"}${line}\n`;
     added.push(line);
   }
-  if (added.length === 0) return;
+  // Exact module paths, never a bare `target/`, which would hide a source package of that name. An
+  // exclude never hides a tracked file, so changes to tracked files below a `target` folder still show.
+  const targets = await buildOutputExcludes(path);
+  text = withBuildOutputBlock(text, targets);
+  if (text === before) return;
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, text);
-  emit("worktree_excluded", { path, entry: added.join(" ") }, ...where);
+  emit("worktree_excluded", { path, entry: [...added, ...targets].join(" ") }, ...where);
 }
 
 /** The crew's scratch folder inside a worktree: created empty when the worktree is prepared. */
@@ -240,6 +323,12 @@ async function excludeSafely(
       ...where,
     );
   }
+}
+
+function keptReason(keptFor: KeptFor | undefined, request: WorktreeRequest): string {
+  if (keptFor === "same_epoch_restart") return `a restart in epoch ${request.epoch ?? ""}`;
+  if (keptFor === "carried_over") return `carried over: ${request.carriedOver ?? ""}`;
+  return "a session can resume there";
 }
 
 /** Creates, reuses or recreates the worktree of one module and attempt. */
@@ -291,6 +380,20 @@ export async function prepareWorktree(
           resumable = await isAncestor(options.run, path, baseCommit);
         }
       }
+      // Dirty work is kept only where it goes on: a restart in the same epoch or a carried module.
+      let keptFor: KeptFor | undefined;
+      let stale = false;
+      if (resumable) {
+        if (request.epoch === undefined) keptFor = "resumable";
+        else if (record?.epoch === request.epoch) keptFor = "same_epoch_restart";
+        else if (request.carriedOver !== undefined) keptFor = "carried_over";
+        else {
+          resumable = false;
+          stale = true;
+        }
+      }
+      if ((healthy || resumable) && request.epoch !== undefined && record?.epoch !== request.epoch)
+        await writeRecord(recordPath, { baseCommit, state: "ready", epoch: request.epoch });
       // The exclude entry is only written for a worktree that is kept. Its failure is an event of its
       // own and does not decide the state of the worktree.
       if (healthy || resumable) {
@@ -304,7 +407,11 @@ export async function prepareWorktree(
       if (resumable) {
         emit(
           "worktree_kept",
-          { path, reason: "dirty, base commit is an ancestor of HEAD" },
+          {
+            path,
+            reason: `dirty, base commit is an ancestor of HEAD; ${keptReason(keptFor, request)}`,
+            keptFor: keptFor ?? "resumable",
+          },
           ...where,
         );
         return { path, baseCommit, recreated: false, dirty: true };
@@ -317,20 +424,29 @@ export async function prepareWorktree(
       } else {
         await removeCopy(clone, path, options);
         recreated = true;
-        emit("worktree_removed", { reason: "dirty or half made" }, ...where);
+        emit(
+          "worktree_removed",
+          {
+            reason: stale
+              ? "dirty from an earlier epoch: the module starts again from the first step"
+              : "dirty or half made",
+          },
+          ...where,
+        );
       }
     } else {
       // A registration without a directory is pruned so the path can be used again.
       await options.run({ args: ["worktree", "prune"], cwd: clone });
     }
-    await writeRecord(recordPath, { baseCommit, state: "creating" });
+    const epochOf = request.epoch === undefined ? {} : { epoch: request.epoch };
+    await writeRecord(recordPath, { baseCommit, state: "creating", ...epochOf });
     await options.run({
       args: ["worktree", "add", "--detach", "--", path, baseCommit],
       cwd: clone,
     });
     await excludeLocalRepo(path, options, emit, where);
     await ensureScratch(path);
-    await writeRecord(recordPath, { baseCommit, state: "ready" });
+    await writeRecord(recordPath, { baseCommit, state: "ready", ...epochOf });
     emit("worktree_created", { path, baseCommit }, ...where);
     return { path, baseCommit, recreated, dirty: false };
   } catch (error) {

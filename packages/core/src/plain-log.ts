@@ -353,6 +353,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion started but never opened a session, a fault of the machine and not of the module, so it runs again and ${charged}`,
     );
   },
+  base_tree_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `git could not read the module's base commit (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was measured and the module is tried again`,
+    ),
+  workflow_change_refused: (event) => {
+    const files = event.data?.files;
+    const named = Array.isArray(files) && files.length > 0 ? files.map(String).join(", ") : "";
+    return say(
+      "migrator",
+      event,
+      `Tirion changed workflow files${named === "" ? "" : ` (${named})`}, which the crew may not push and cannot put back without a base commit, so the module waits for a person`,
+    );
+  },
   // `controller.store_key_failed`, and the same failure before an admission or an Omega call.
   store_key_failed: (event) =>
     say(
@@ -432,6 +447,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   },
   release_gate_failed: (event) =>
     say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
+  manifest_remeasured: (event) => {
+    const filled = event.data?.filled;
+    const parts = Array.isArray(filled) ? filled.join(" and ") : "the missing checks";
+    return say(
+      "characterizer",
+      event,
+      `measured ${parts} of the old build again, which the machine had kept from running before`,
+    );
+  },
+  manifest_remeasure_failed: (event) =>
+    say(
+      "characterizer",
+      event,
+      `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
+    ),
 };
 
 /**
@@ -458,9 +488,11 @@ export const QUIET_KINDS: readonly string[] = [
   "autonomy_revoked",
   "autonomy_state_unreadable",
   "base_recorded",
+  "base_tree_unavailable",
   "behaviour_capture_failed",
   "behaviour_capture_started",
   "behaviour_not_run",
+  "behaviour_remeasure_started",
   "budget_checked",
   "build_done",
   "build_failed",
@@ -498,6 +530,7 @@ export const QUIET_KINDS: readonly string[] = [
   "cycle_found",
   "dispatcher.carried",
   "dispatcher.carry_over_read",
+  "dispatcher.done_remeasured",
   "dispatcher.planned",
   "dispatcher.scored",
   "dispatcher.skipped",
@@ -508,7 +541,9 @@ export const QUIET_KINDS: readonly string[] = [
   "finished",
   "frozen_hook_ready",
   "frozen_hook_unavailable",
+  "frozen_added_removed",
   "frozen_restore_failed",
+  "frozen_restore_skipped",
   "frozen_tests_restored",
   "gate",
   "gitar.no_verdict",
@@ -537,8 +572,12 @@ export const QUIET_KINDS: readonly string[] = [
   "manifest_conflict",
   "manifest_copied",
   "manifest_loaded",
+  "manifest_remeasure_skipped",
+  "manifest_remeasure_started",
   "manifest_stored",
   "manifest_tampered",
+  "pit_jar_fetch_failed",
+  "pit_jar_fetched",
   "merge",
   "merge_decided",
   "merge_parked",
@@ -610,17 +649,22 @@ export const QUIET_KINDS: readonly string[] = [
   "triage_decision",
   "verify",
   "vortex_checked",
+  "work_copy_built",
   "worktree_cleaned",
   "worktree_created",
   "worktree_failed",
   "worktree_git_initialised",
   "worktree_excluded",
+  "worktree_unborn",
   "worktree_exclude_failed",
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",
   "worktree_reused",
   "worktree_set_aside",
+  // Like `test_file_restored`: the pull request body names the workflow files for a person.
+  "workflow_files_restored",
+  "workflow_restore_failed",
   "chat.error",
   "chat.refused",
   "chat.update_failed",

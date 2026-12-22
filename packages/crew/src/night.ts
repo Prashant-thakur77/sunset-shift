@@ -988,14 +988,15 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     const windowOpen = (): boolean => now().getTime() < windowEnd.getTime();
     /**
      * One round of a module whose stored outcome waits for a person: `running` when a run goes on with
-     * the decision, `waiting` otherwise. The approval is looked at once every `approvalLookMs`.
+     * the decision, `ended` when that run ended without an outcome after every attempt, `waiting`
+     * otherwise. The approval is looked at once every `approvalLookMs`.
      */
     const approvalRound = async (
       m: PlannedModule,
       stored: ModuleOutcome,
       run: DurableRunRecord | undefined,
       slotFree: boolean,
-    ): Promise<"running" | "waiting"> => {
+    ): Promise<"running" | "waiting" | "ended"> => {
       const key = keyOf(m);
       if (run !== undefined && !TERMINAL_RUN.has(run.status)) return "running";
       const decision = run?.metadata?.approval;
@@ -1006,9 +1007,25 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       ) {
         // A run already went on with this decision. When it ended with an outcome, that outcome waits
         // for another approval (a moved head): the next night looks at it, as before.
-        if (run.status === "succeeded" || retriesOf(run) >= MAX_RUN_ATTEMPTS || !slotFree) {
-          return "waiting";
+        if (run.status === "succeeded") return "waiting";
+        if (retriesOf(run) >= MAX_RUN_ATTEMPTS) {
+          // It ended without an outcome after every attempt: the module ends this night as any such
+          // run does. The outcome keeps what waits for the person (verdict, patch hash, `awaiting`),
+          // so the next night goes on from the decision already given. A restart finds the same
+          // outcome stored and records it again without a second event.
+          const failure: ModuleOutcome = {
+            ...stored,
+            reason: `error: the run for the ${decision} decision ${run.status} without an outcome after ${retriesOf(run)} attempts${run.error === undefined ? "" : ` (${firstLine(run.error)})`}`,
+            carryOver: true,
+          };
+          if (stored.reason !== failure.reason) {
+            log("module_parked", { reason: failure.reason }, m.repo, m.module);
+            writeOutcome(dir, key, failure);
+          }
+          record(m, failure);
+          return "ended";
         }
+        if (!slotFree) return "waiting";
         // It ended without one (a crash): a crash retry, as for any run.
         log(
           "controller.resubmitted",
@@ -1396,7 +1413,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           ? await testPullRequestRound(m, stored, run, free)
           : await approvalRound(m, stored, run, free);
         if (round === "running") inflight += 1;
-        else approvalWaits.add(keyOf(m));
+        else if (round === "waiting") approvalWaits.add(keyOf(m));
       }
 
       // Start no further module once the crew's own machine is at fault.

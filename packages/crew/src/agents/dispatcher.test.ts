@@ -470,6 +470,42 @@ describe("done ledger", () => {
     expect(seen).toEqual(["m0", "m1", "m2", "m3", "m4"]);
   });
 
+  it("plans again an old skipped entry without the marker, never a merged one", async () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    const reports = { "o/x": fakeReport("o/x", [{ id: "lib" }, { id: "app" }]) };
+    // Written before the patch was measured against the base commit: no marker.
+    recordDone(
+      { repo: "o/x", module: "app", pack: "java17", state: "skipped", epoch: "2026-12-21" },
+      env,
+    );
+    recordDone(
+      { repo: "o/x", module: "lib", pack: "java17", state: "merged", epoch: "2026-12-21" },
+      env,
+    );
+    const s = setup();
+    const result = await run(env, { reports, epoch: "2026-12-22", carryOver: [] }, s);
+    expect(result.modules.map((m) => m.module)).toEqual(["app"]);
+    expect(result.done).toEqual([{ repo: "o/x", module: "lib", state: "merged" }]);
+    expect(
+      s.events.filter((e) => e.kind === "dispatcher.done_remeasured").map((e) => e.module),
+    ).toEqual(["app"]);
+  });
+
+  it("keeps a skipped module with the marker out of the plan", async () => {
+    const env = { SUNSET_HOME: scratchDir("done") };
+    const entry = doneEntryOf("2026-12-22", "java17", {
+      ...outcome("o/x", "m0"),
+      state: "skipped",
+      reason: "unchanged: the patch is empty",
+      carryOver: false,
+    });
+    expect(entry?.measuredAgainst).toBe("base");
+    if (entry !== undefined) recordDone(entry, env);
+    const result = await run(env, { epoch: "2026-12-23", carryOver: [] });
+    expect(result.modules.map((m) => m.module)).toEqual([]);
+    expect(result.done).toEqual([{ repo: "o/x", module: "m0", state: "skipped" }]);
+  });
+
   it("plans a module done for one pack under another pack", async () => {
     const env = { SUNSET_HOME: scratchDir("done") };
     recordDone(
