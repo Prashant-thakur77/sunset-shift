@@ -22,6 +22,7 @@ import {
   formatWait,
   mergedChecks,
   nextNightOf,
+  nightEndMsOf,
   OPTIONAL_KEYS,
   pickNightLines,
   prCardsOf,
@@ -503,9 +504,8 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
   const ended = endStates(events);
   const receipts = new Map<string, string>();
   const receiptRows = readJsonLines(join(dir, "receipts.jsonl"));
-  // The end of the night is the last event's time: how long something waited is measured to it.
-  const lastTs = events.at(-1)?.ts;
-  const referenceMs = lastTs === undefined ? Number.NaN : Date.parse(lastTs);
+  // How long something waited is measured to the night's end, not to events appended after it.
+  const referenceMs = nightEndMsOf(events);
   const waitedSince = (ts: string | undefined, src: string): Fact<string> => {
     const since = ts === undefined ? Number.NaN : Date.parse(ts);
     return {

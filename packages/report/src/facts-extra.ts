@@ -513,10 +513,29 @@ export const hhmmIn =
 /** The event behind the `night <epoch> started: ...` line of `night-shift.log`. */
 export const NIGHT_START_KIND = "controller.planned";
 
+/** The event the controller logs when a night ends (`runNight` in `packages/crew`). */
+export const NIGHT_END_KIND = "controller.night_ended";
+
+/**
+ * When the night ended, in milliseconds: the last end event (a resumed night has one per run), or,
+ * for a night still running or killed, the latest event. Events appended after the end, such as an
+ * approval the next morning or another `sunset report`, do not move it. NaN for no timed event.
+ */
+export function nightEndMsOf(events: readonly CrewEvent[]): number {
+  const ends = events
+    .filter((e) => e.kind === NIGHT_END_KIND)
+    .map((e) => Date.parse(e.ts))
+    .filter((t) => !Number.isNaN(t));
+  const lastEnd = ends.at(-1);
+  if (lastEnd !== undefined) return lastEnd;
+  const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
+  return times.length === 0 ? Number.NaN : Math.max(...times);
+}
+
 /**
  * `11:46 to 11:59 UTC`: from the night's start event (the first, when there is none, such as an
- * earlier scout run) to the last event, in the given zone (UTC when none); null for a night with no
- * event.
+ * earlier scout run) to the night's end (`nightEndMsOf`), in the given zone (UTC when none); null for
+ * a night with no event.
  */
 export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): string | null {
   const times = events.map((e) => Date.parse(e.ts)).filter((t) => !Number.isNaN(t));
@@ -527,7 +546,7 @@ export function realWindowOf(events: readonly CrewEvent[], timeZone = "UTC"): st
     .filter((t) => !Number.isNaN(t));
   const start = started.length > 0 ? Math.min(...started) : Math.min(...times);
   const at = hhmmIn(timeZone);
-  return `${at(start)} to ${at(Math.max(...times))} ${timeZone}`;
+  return `${at(start)} to ${at(nightEndMsOf(events))} ${timeZone}`;
 }
 
 /**

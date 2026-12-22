@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NeedItem } from "./facts.js";
 import { collectFacts } from "./facts.js";
-import { realWindowOf } from "./facts-extra.js";
+import { nightEndMsOf, realWindowOf } from "./facts-extra.js";
 import {
   costCapLine,
   groupByCause,
@@ -357,5 +357,59 @@ describe("the greeting's window", () => {
       "17:50 to 00:14 UTC",
     );
     expect(realWindowOf([])).toBeNull();
+  });
+
+  const planned = at("22:01", event("controller.planned", undefined, undefined, { modules: 1 }));
+  const ended = (hhmm: string) =>
+    at(hhmm, event("controller.night_ended", undefined, undefined, {}), "controller");
+
+  it("ends at the night's end event, not at an event appended hours later", () => {
+    const events = [
+      planned,
+      ended("04:46"),
+      at("09:43", event("approval_decided", "r", "a", { decision: "approved" })),
+    ];
+    expect(realWindowOf(events)).toBe("22:01 to 04:46 UTC");
+    expect(nightEndMsOf(events)).toBe(Date.parse("2026-12-19T04:46:00.000Z"));
+  });
+
+  it("ends at the last event for a night without an end event", () => {
+    const events = [planned, at("03:10", event("module_parked", "r", "a", { reason: "x" }))];
+    expect(realWindowOf(events)).toBe("22:01 to 03:10 UTC");
+    expect(nightEndMsOf([])).toBeNaN();
+  });
+
+  it("ends at the last end event of a resumed night", () => {
+    const events = [
+      planned,
+      ended("01:00"),
+      at("01:30", event("controller.planned", undefined, undefined, { modules: 1 })),
+      ended("04:46"),
+      at("09:43", event("report_written", undefined, undefined, {})),
+    ];
+    expect(realWindowOf(events)).toBe("22:01 to 04:46 UTC");
+  });
+
+  it("measures how long an approval waited to the night's end", () => {
+    const night = makeNight();
+    emit(
+      night,
+      planned,
+      ended("04:00"),
+      at("09:43", event("report_written", undefined, undefined, {})),
+    );
+    const facts = collectFacts(EPOCH, {
+      ...sourcesFor(night),
+      approvals: [
+        {
+          status: "pending",
+          toolName: "merge",
+          reason: "first merge",
+          runId: EPOCH,
+          createdAt: "2026-12-18T23:00:00.000Z",
+        },
+      ],
+    });
+    expect(renderAll(facts, templateSummary(facts)).text).toContain("waited 5 h 0 min");
   });
 });
