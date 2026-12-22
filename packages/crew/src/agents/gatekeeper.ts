@@ -33,6 +33,10 @@ import {
   gitarGate,
   type PatchFile,
   type PollOptions,
+  type ScanDownload,
+  type ScanRestartSpec,
+  type ScanRestartTrace,
+  type ScanRunRef,
   type SonarGate,
   verifyPromotionLedger,
 } from "@sunset-shift/tools";
@@ -78,6 +82,11 @@ export interface GatekeeperGithub {
   /** GitHub's own time of the last body or title edit; `null` when never edited. */
   lastEditedAt(n: number): Promise<string | null>;
   pullRequest(n: number): Promise<{ headSha: string }>;
+  /**
+   * Starts the scan job of a head again by closing and reopening the pull request, through `effect()`
+   * (see `GithubClient.restartScan`). Without it a download fault of the scan parks at once.
+   */
+  restartScan?(ctx: CrewContext, spec: ScanRestartSpec): Promise<ScanRestartTrace>;
   /** Whether `commit` is `head` or an ancestor of it (see `GithubClient.contains`). */
   contains?(head: string, commit: string): Promise<boolean>;
 }
@@ -95,7 +104,23 @@ export type GateFn = (
   emit: GateEmit,
   notBefore?: string,
   signal?: AbortSignal,
+  /** SonarQube only: scan runs not newer than this one are not read (the scan was started again). */
+  after?: ScanRunRef,
 ) => Promise<GateResult>;
+
+/** The reason code of a module parked because the scan job kept failing on a download (task 107). */
+export const SCAN_DOWNLOAD_FAILED = "scan_download_failed";
+
+/** Pauses before the first and the second restart of a scan that failed on a download. */
+export const SCAN_RESTART_PAUSES_MS: readonly number[] = [120_000, 300_000];
+
+/** The scan job's check run names when none are given. */
+const DEFAULT_SCAN_JOB_NAMES: readonly string[] = ["scan"];
+
+/** The park reason after the scan's restarts are used up: names the host and the status. */
+export function scanDownloadReason(download: ScanDownload, headSha: string, tries: number): string {
+  return `${SCAN_DOWNLOAD_FAILED}: ${download.host} answered ${download.status} to the scan job of ${headSha}, also after ${tries} restart${tries === 1 ? "" : "s"} of the scan`;
+}
 
 /** The park reason when GitHub keeps answering with a head that lacks the pushed commit. */
 export const PUSHED_HEAD_NOT_SHOWN =
@@ -140,6 +165,13 @@ export interface GatekeeperDeps {
   clock?: () => number;
   /** The pause of the head waits; it may end early when `signal` aborts. Default a timer. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  /**
+   * Pauses before each restart of a scan that failed on a download; their number is the restarts
+   * per head commit. Default {@link SCAN_RESTART_PAUSES_MS}.
+   */
+  scanRestartPausesMs?: readonly number[];
+  /** Check run names of the scan job, for the trace of a restart. Default `scan`. */
+  scanJobNames?: readonly string[];
 }
 
 export interface GatekeeperInput {
@@ -362,6 +394,8 @@ async function run(
 
   // A head seen to change while the gates waited: the next round checks it.
   let seenHead: string | undefined;
+  // Restarts of the scan job per head commit (task 107).
+  const scanRestarts = new Map<string, number>();
   for (let round = 1; round <= maxRounds; round++) {
     if (round === 1 && pushed !== undefined) {
       const shown = await waitForPushedHead(deps, pr.number, pushed, emit);
@@ -383,7 +417,10 @@ async function run(
 
     // SonarQube and Gitar wait in parallel; each answers only for this head. A head that changes
     // meanwhile ends the wait: the next round checks the new head.
-    const waited = await waitForGates(deps, pr.number, headSha, gateEmit, emit, notBefore);
+    const waited = await waitForGates(deps, pr.number, headSha, gateEmit, emit, notBefore, {
+      input,
+      restarts: scanRestarts,
+    });
     if ("moved" in waited) {
       emit("head_changed", { round, from: headSha, headSha: waited.moved });
       seenHead = waited.moved;
@@ -411,6 +448,11 @@ async function run(
     if (refusals.length > 0) return refuse(deps, input, emit, report, refusals, checks);
     const firstParked = parked[0];
     if (firstParked !== undefined) {
+      if (firstParked.startsWith(`${SCAN_DOWNLOAD_FAILED}:`)) {
+        // The outside service failed the scan: no attempt is used, the module is carried over.
+        emit("scan_download_parked", { reason: firstParked, headSha, machineFault: true });
+        return report({ state: "parked", reason: firstParked, machineFault: true });
+      }
       emit("parked", { reason: firstParked });
       return report({ state: "parked", reason: firstParked });
     }
@@ -708,13 +750,24 @@ async function waitForGates(
   gateEmit: GateEmit,
   emit: Emit,
   notBefore: string | undefined,
+  scan: { input: GatekeeperInput; restarts: Map<string, number> },
 ): Promise<{ results: GateResults } | { moved: string }> {
   if (deps.sonar === undefined && deps.gitar === undefined) {
     return { results: [undefined, undefined] };
   }
   const stop = new AbortController();
+  let movedByRestart: (head: string) => void = () => undefined;
+  const restartMoved = new Promise<{ moved: string }>((resolve) => {
+    movedByRestart = (head) => resolve({ moved: head });
+  });
+  const sonar = deps.sonar;
   const gates = Promise.all([
-    deps.sonar?.(prNumber, headSha, gateEmit, undefined, stop.signal),
+    sonar === undefined
+      ? undefined
+      : sonarWithRestarts(deps, sonar, prNumber, headSha, gateEmit, emit, stop.signal, {
+          ...scan,
+          moved: movedByRestart,
+        }),
     deps.gitar?.(prNumber, headSha, gateEmit, notBefore, stop.signal),
   ]);
   // A gate aborted after the head moved rejects; nobody reads it then.
@@ -723,9 +776,101 @@ async function waitForGates(
     return await Promise.race([
       gates.then((results): { results: GateResults } => ({ results })),
       watchHead(deps, prNumber, headSha, stop.signal, emit),
+      restartMoved,
     ]);
   } finally {
     stop.abort();
+  }
+}
+
+/** Rejects once `signal` aborts; never settles before. */
+function untilAborted(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    const fail = () => reject(new Error("the gate wait was stopped"));
+    if (signal.aborted) fail();
+    else signal.addEventListener("abort", fail, { once: true });
+  });
+}
+
+/**
+ * The SonarQube gate, with the scan job started again when it failed on a download or the service
+ * (task 107): the pull request is closed and reopened through `effect()` and the new scan of the same
+ * head is waited for, at most `scanRestartPausesMs.length` times per head. After that the module is
+ * parked as a fault of the outside service. A head that differs after reopening ends the wait as a
+ * moved head.
+ */
+async function sonarWithRestarts(
+  deps: GatekeeperDeps,
+  sonar: GateFn,
+  prNumber: number,
+  headSha: string,
+  gateEmit: GateEmit,
+  emit: Emit,
+  signal: AbortSignal,
+  scan: {
+    input: GatekeeperInput;
+    restarts: Map<string, number>;
+    moved: (head: string) => void;
+  },
+): Promise<GateResult> {
+  const pauses = deps.scanRestartPausesMs ?? SCAN_RESTART_PAUSES_MS;
+  const sleep = deps.sleep ?? abortableSleep;
+  let after: ScanRunRef | undefined;
+  for (;;) {
+    const result = await sonar(prNumber, headSha, gateEmit, undefined, signal, after);
+    if (result.status !== "failed" || result.download === undefined) return result;
+    const download = result.download;
+    emit("scan_download_failed", {
+      prNumber,
+      headSha,
+      host: download.host,
+      status: download.status,
+      job: download.run.id,
+    });
+    const tries = scan.restarts.get(headSha) ?? 0;
+    const pause = pauses[tries];
+    const restart = deps.github.restartScan?.bind(deps.github);
+    if (pause === undefined || restart === undefined) {
+      const reason = scanDownloadReason(download, headSha, tries);
+      return { status: "parked", reason, detail: result.detail };
+    }
+    scan.restarts.set(headSha, tries + 1);
+    if (pause > 0) await sleep(pause, signal);
+    if (signal.aborted) return untilAborted(signal);
+    let trace: ScanRestartTrace;
+    try {
+      trace = await restart(deps.ctx, {
+        key: effectKey({
+          repo: scan.input.repo,
+          module: scan.input.module,
+          patchHash: scan.input.patchHash,
+          action: `restart_scan:${headSha}:${download.run.id}`,
+        }),
+        prNumber,
+        headSha,
+        jobNames: deps.scanJobNames ?? DEFAULT_SCAN_JOB_NAMES,
+        failed: download.run,
+      });
+    } catch (error) {
+      emit("scan_restart_failed", { prNumber, headSha, try: tries + 1, message: message(error) });
+      return {
+        status: "parked",
+        reason: `scan_restart_failed: ${message(error)}`,
+        detail: result.detail,
+      };
+    }
+    emit("scan_started_again", {
+      prNumber,
+      headSha,
+      try: tries + 1,
+      checkRun: trace.checkRunId,
+    });
+    const head = (await deps.github.pullRequest(prNumber)).headSha;
+    if (head !== headSha) {
+      scan.moved(head);
+      return untilAborted(signal);
+    }
+    after = download.run;
   }
 }
 
@@ -805,7 +950,7 @@ export function sonarGateFn(
   gates: GatesConfig,
   poll: Omit<PollOptions, "timeoutMs"> = {},
 ): GateFn {
-  return (prNumber, headSha, emit, _notBefore, signal) =>
+  return (prNumber, headSha, emit, _notBefore, signal, after) =>
     sonar.waitFor(
       prNumber,
       headSha,
@@ -815,5 +960,6 @@ export function sonarGateFn(
         ...(signal === undefined ? {} : { signal }),
       },
       emit,
+      after,
     );
 }

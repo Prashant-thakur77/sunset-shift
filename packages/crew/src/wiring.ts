@@ -657,6 +657,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       github: client,
       gates,
       sonar: sonarGateFn(sonar, gates),
+      scanJobNames: SCAN_JOB_NAMES,
       gitar: gitarGateFn(client, gates),
       reattempt: async (name, evidence) => {
         event("gatekeeper", "reattempt_recorded", { module: name, refusals: evidence.length });

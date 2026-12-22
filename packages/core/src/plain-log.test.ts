@@ -313,6 +313,35 @@ describe("plain lines", () => {
     expect(text(ev("sonar.scan_failed", { conclusion: "failure" }, g))).toEqual([
       "the SonarQube scan job ended failure; no longer waiting for SonarQube",
     ]);
+    const fault = { host: "repo.maven.apache.org", status: "429", headSha: "abc" };
+    expect(text(ev("gatekeeper.scan_download_failed", fault, g))).toEqual([
+      "the SonarQube scan job of abc could not download: repo.maven.apache.org answered 429; the patch is not to blame",
+    ]);
+    expect(text(ev("gatekeeper.scan_started_again", { try: 2 }, g))).toEqual([
+      "closed and reopened the pull request to start the scan job again (try 2)",
+    ]);
+    expect(text(ev("gatekeeper.scan_restart_failed", { message: "closed" }, g))).toEqual([
+      "could not start the scan job again: closed",
+    ]);
+    expect(
+      text(ev("gatekeeper.scan_download_parked", { reason: "scan_download_failed: x" }, g)),
+    ).toEqual([
+      "the scan job kept failing on a download, nothing is wrong with the patch; tried again the next night (scan_download_failed: x)",
+    ]);
+    for (const kind of [
+      "closed",
+      "reopened",
+      "reopened_after_crash",
+      "closed_by_person",
+      "no_new_scan",
+    ])
+      expect(text(ev(`scan_restart.${kind}`, {}, g))).toHaveLength(1);
+    expect(
+      text(ev("controller.fault_not_counted", { reason: "scan_download_failed: x" }, g)),
+    ).toEqual([
+      "an outside service failed the module, not this machine; not counted as a fault in a row (scan_download_failed: x)",
+    ]);
+    expect(plainLines(ev("gatekeeper.sonar.scan_download_fault"), "UTC")).toEqual([]);
   });
 
   it("leaves quiet kinds out", () => {

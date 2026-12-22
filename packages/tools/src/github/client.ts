@@ -6,6 +6,12 @@
  * message marker.
  */
 import { appendEvent, type CrewContext, effect, type JsonObject, redact } from "@sunset-shift/core";
+import {
+  restartScan,
+  type ScanRestartOptions,
+  type ScanRestartSpec,
+  type ScanRestartTrace,
+} from "./scan-restart.js";
 
 export type GithubFetch = (
   url: string,
@@ -794,6 +800,36 @@ export class GithubClient {
       },
     });
     return result;
+  }
+
+  /**
+   * Starts the scan job of `headSha` again by closing and reopening the pull request, once per failed
+   * scan run (see `restartScan`). Returns the new scan check run.
+   */
+  async restartScan(
+    ctx: CrewContext,
+    spec: ScanRestartSpec,
+    options: ScanRestartOptions = {},
+  ): Promise<ScanRestartTrace> {
+    return restartScan(
+      ctx,
+      {
+        repo: this.repo,
+        pullRequest: (n) => this.pullRequest(n),
+        // Only called inside the `effect()` of `restartScan`.
+        setPullRequestState: async (n, state) => {
+          await this.request("PATCH", `/repos/${this.repo}/pulls/${n}`, { state });
+        },
+        checkRuns: (sha) => this.checkRuns(sha),
+      },
+      spec,
+      {
+        ...(this.options.pollIntervalMs === undefined
+          ? {}
+          : { pollIntervalMs: this.options.pollIntervalMs }),
+        ...options,
+      },
+    );
   }
 
   /** Adds a marker comment to the body of a pull request once; found again in the body. */
