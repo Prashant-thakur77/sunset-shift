@@ -38,6 +38,8 @@ import {
 } from "./facts-extra.js";
 import {
   estimatedUsdOf,
+  type NetworkOutages,
+  networkOutagesOf,
   type RepoFault,
   repoFaultsOf,
   SUPERVISE_LOG_FILE,
@@ -286,6 +288,8 @@ export interface NightFacts {
   unstarted: Fact<UnstartedSessions | null>;
   /** Repositories the machine could not clone or scout, with the reason; a fault of the machine. */
   repoFaults: Fact<RepoFault[]>;
+  /** How often and how long the network was gone (task 096); null when it never was. */
+  networkOutages?: Fact<NetworkOutages | null>;
   /** `Next night: 22:00 UTC, cap $12.00.` from the config. */
   nextNight: Fact<string>;
   kills: Fact<number>;
@@ -717,6 +721,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     timeZone,
   );
   const repoFaults = repoFaultsOf(events);
+  const outages = networkOutagesOf(events);
   // One "What went wrong" line each: modules that ended refused, parks, retries, restarts, a budget
   // stop, then the checks that failed or did not run.
   const wentWrong =
@@ -727,6 +732,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     (restarted ? 1 : 0) +
     (unstarted === null ? 0 : 1) +
     (repoFaults.length === 0 ? 0 : 1) +
+    (outages === null ? 0 : 1) +
     notRun.length +
     (retried > 0 ? 1 : 0) +
     failedEvals;
@@ -769,6 +775,10 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
     },
     unstarted: { value: unstarted, source: `${eventsSource}#tirion.error, tirion.session` },
     repoFaults: { value: repoFaults, source: `${eventsSource}#scout.failed` },
+    networkOutages: {
+      value: outages,
+      source: `${eventsSource}#controller.network_lost, controller.network_back`,
+    },
     nextNight: nextNightOf(sources),
     kills: count(eventCount(REPORT_EVENT_TYPES.killed), REPORT_EVENT_TYPES.killed),
     restarts: count(eventCount(REPORT_EVENT_TYPES.restarted), REPORT_EVENT_TYPES.restarted),

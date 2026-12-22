@@ -42,6 +42,14 @@ function plural(n: number, one: string, many: string = `${one}s`): string {
 
 const usd = (value: number): string => `$${value.toFixed(2)}`;
 
+/** `less than a minute`, `1 minute`, `12 minutes`, `2 h 5 min`. */
+export function goneText(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 1) return "less than a minute";
+  if (minutes < 60) return plural(minutes, "minute");
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 /** `acme/shop core`, `acme/shop` or an empty string. */
 function where(event: CrewEvent): string {
   return [event.repo, event.module].filter((part) => part !== undefined).join(" ");
@@ -194,6 +202,25 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `night stopped for the crew's own fault after ${plural(num(event.data, "stops") ?? 0, "stop")}: ${str(event.data, "message") ?? "no message"}`,
   }),
+  "controller.network_lost": (event) => {
+    const raw = event.data?.services;
+    const names = Array.isArray(raw) ? raw.filter((s) => typeof s === "string") : [];
+    const which = names.length === 0 ? "no service" : names.join(" and ");
+    return {
+      agent: "controller",
+      message: `the network is gone: ${which} cannot be reached; nothing new starts until it is back`,
+    };
+  },
+  "controller.network_back": (event) => ({
+    agent: "controller",
+    message: `the network is back after ${goneText(num(event.data, "goneMs") ?? 0)}; work goes on`,
+  }),
+  "controller.network_put_back": (event) =>
+    say(
+      "controller",
+      event,
+      `put back unended while the network is gone (${num(event.data, "putBacks") ?? 1} of ${num(event.data, "limit") ?? 3})`,
+    ),
   "controller.failed": (event) =>
     say(
       "controller",

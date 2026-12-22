@@ -5,6 +5,7 @@
  * rephrase the summary line, under the numbers check of `chooseSummary`.
  */
 import { createHash } from "node:crypto";
+import { goneText } from "@sunset-shift/core";
 import {
   CHAT_NEEDS_LIMIT,
   type CheckFact,
@@ -18,6 +19,7 @@ import {
 import { OPTIONAL_KEYS } from "./facts-extra.js";
 import {
   ABORT_EXIT_CODE,
+  type NetworkOutages,
   type RepoFault,
   type SupervisorExits,
   type UnstartedSessions,
@@ -513,6 +515,13 @@ export function unstartedLine(u: UnstartedSessions): string {
   return `${plural(u.count, "Tirion session")} never started (${when}), a fault of the machine and not of the modules; ${parked}.${said}`;
 }
 
+/** `The network was gone 2 times, 14 minutes in all; the crew waited for it and went on.` */
+export function networkLine(n: NetworkOutages): string {
+  const times = n.count === 1 ? "once" : `${n.count} times`;
+  const all = n.count === 1 ? "" : " in all";
+  return `The network was gone ${times} for ${goneText(n.goneMs)}${all}; the crew waited for it and went on.`;
+}
+
 /** Repositories the machine could not clone or scout, each with its reason: none of it ran. */
 export function repoFaultLine(faults: readonly RepoFault[]): string {
   const named = faults
@@ -548,6 +557,8 @@ function wentWrongLines(facts: NightFacts): string[] {
   if (unstarted !== null) lines.push(unstartedLine(unstarted));
   const repoFaults = facts.repoFaults.value;
   if (repoFaults.length > 0) lines.push(repoFaultLine(repoFaults));
+  const outages = facts.networkOutages?.value ?? null;
+  if (outages !== null) lines.push(networkLine(outages));
   for (const n of facts.notRun) lines.push(`${n.name.value} did not run: ${n.detail.value}`);
   if (facts.retried.value > 0)
     lines.push(`${plural(facts.retried.value, "step")} ran again after a flaky or failed try.`);

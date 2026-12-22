@@ -13,6 +13,13 @@ import {
   parseNightly,
   parseRoster,
 } from "./config.js";
+import {
+  awaitNetwork,
+  NETWORK_LOOK_MS,
+  NetworkOutage,
+  type NetworkWatch,
+  networkWatch,
+} from "./network.js";
 import { epochDate } from "./night.js";
 import { type EnvSource, sunsetHome, sunsetPath } from "./paths.js";
 import { redact } from "./redact.js";
@@ -108,7 +115,19 @@ export interface PreflightDeps {
   spentTonight: () => Promise<number>;
   timeoutMs: number;
   minRemainingUsd: number;
+  /**
+   * The network watch (task 096): with none of its services reachable, the checks wait for the
+   * network first, so a short outage does not fail the GitHub and SonarQube checks.
+   */
+  network?: Pick<NetworkWatch, "look">;
+  /** Real time between two looks while the network is gone; default 30 s. */
+  networkLookMs?: number;
+  /** Longest wait for the network before the checks run anyway; default 3 h. */
+  networkWaitMs?: number;
 }
+
+/** Longest wait of the pre-flight for the network; past it the checks run and say what fails. */
+export const PREFLIGHT_NETWORK_WAIT_MS = 3 * 60 * 60 * 1000;
 
 export const MIN_DISK_BYTES = 20 * 1024 ** 3;
 export const MIN_REMAINING_USD = 1;
@@ -730,6 +749,29 @@ export async function main(
   for (const name of parsed.skip) {
     io.err(`warning: skipping the ${name} check\n`);
   }
+  if (deps.network !== undefined) {
+    const end = Date.now() + (deps.networkWaitMs ?? PREFLIGHT_NETWORK_WAIT_MS);
+    const outage = new NetworkOutage(
+      [],
+      (kind, data) => {
+        const services = Array.isArray(data.services) ? data.services.join(" and ") : "";
+        io.err(
+          kind.endsWith("lost")
+            ? `the network is gone (${services} cannot be reached); waiting for it\n`
+            : "the network is back\n",
+        );
+      },
+      () => new Date(),
+    );
+    await awaitNetwork({
+      watch: deps.network,
+      outage,
+      lookMs: deps.networkLookMs ?? NETWORK_LOOK_MS,
+      pollMs: Math.min(1_000, deps.networkLookMs ?? NETWORK_LOOK_MS),
+      open: () => Date.now() < end,
+      onFailed: () => io.err("the network watch failed; the checks run now\n"),
+    });
+  }
   const results = await runPreflight(deps, { skip: parsed.skip });
   const text = parsed.json
     ? `${JSON.stringify({ ok: exitCodeFor(results) === 0, checks: results }, null, 2)}\n`
@@ -854,6 +896,7 @@ export function defaultDeps(
     },
     timeoutMs: DEFAULT_TIMEOUT_MS,
     minRemainingUsd: MIN_REMAINING_USD,
+    network: networkWatch(),
   };
 }
 

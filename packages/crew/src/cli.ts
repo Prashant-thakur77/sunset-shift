@@ -27,6 +27,7 @@ import {
 } from "@sunset-shift/challenger";
 import {
   appendEvent,
+  awaitNetwork,
   budgetDir,
   budgetFile,
   type CrewConfig,
@@ -34,9 +35,16 @@ import {
   compareCodeUnits,
   type EnvSource,
   ensureStoreKey,
+  GITHUB_API_URL,
   type JsonObject,
   loadConfig,
+  NetworkOutage,
+  type NetworkWatch,
+  type NightlyConfig,
+  networkWatch,
+  nightEnd,
   nightSpentUsd,
+  readEvents,
   readJsonLines,
   redact,
   SYSTEM_PROGRAM_PATH,
@@ -45,10 +53,22 @@ import {
   systemProgram,
 } from "@sunset-shift/core";
 import { loadCarryOver } from "./agents/dispatcher.js";
-import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
+import {
+  type NightDeps,
+  type NightOptions,
+  type NightResult,
+  nightStateDir,
+  runNight,
+} from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
 import { runReportCommand } from "./report-command.js";
-import { realNight, realReports, resolveNightGh, type WiringOptions } from "./wiring.js";
+import {
+  realNight,
+  realReports,
+  resolveNightGh,
+  SONAR_MCP_URL,
+  type WiringOptions,
+} from "./wiring.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const EPOCH = /^\d{4}-\d{2}-\d{2}$/;
@@ -343,6 +363,57 @@ export async function requireSandbox(
   throw new Error(message);
 }
 
+/** The services the night cannot do without, at the base addresses the crew's clients use. */
+export function crewNetworkWatch(): NetworkWatch {
+  return networkWatch({
+    services: [
+      { name: "GitHub", url: GITHUB_API_URL },
+      { name: "SonarQube Cloud", url: SONAR_MCP_URL },
+    ],
+  });
+}
+
+/**
+ * Waits for the network before the Scout (task 096): without it the Scout's clones and the pull
+ * request checks fail and park repositories. The events go to the controller's log and the runs
+ * folder; an outage still open from a killed process goes on without a second event. The wait ends
+ * at the window's end too; the night then ends as any night after its window.
+ */
+export async function waitForNetworkBeforeScout(
+  epoch: string,
+  runDir: string,
+  env: EnvSource,
+  nightly: NightlyConfig,
+  watch: Pick<NetworkWatch, "look">,
+  timing: { lookMs?: number; pollMs?: number } = {},
+): Promise<boolean> {
+  const stateDir = nightStateDir(epoch, env);
+  const write = (kind: string, data: JsonObject): void => {
+    const event: CrewEvent = {
+      ts: new Date().toISOString(),
+      epoch,
+      agent: "controller",
+      kind,
+      data,
+    };
+    for (const dir of [stateDir, runDir]) appendEvent(dir, event, env);
+  };
+  const outage = new NetworkOutage(readEvents(stateDir), write, () => new Date());
+  const end = nightEnd(epoch, nightly).getTime();
+  return awaitNetwork({
+    watch,
+    outage,
+    ...(timing.lookMs === undefined ? {} : { lookMs: timing.lookMs }),
+    ...(timing.pollMs === undefined ? {} : { pollMs: timing.pollMs }),
+    open: () => Date.now() < end,
+    onFailed: (error) =>
+      write("controller.failed", {
+        step: "network_look",
+        message: error instanceof Error ? error.message : "unknown error",
+      }),
+  });
+}
+
 async function startReal(
   command: Extract<Command, { name: "night" | "resume" }>,
   config: CrewConfig,
@@ -352,6 +423,9 @@ async function startReal(
 ): Promise<NightResult> {
   const runDir = join(runsRoot, command.epoch);
   await requireSandbox(command.epoch, runDir, env);
+  // No network: wait for it before the Scout and the pull request checks, which need it.
+  const network = crewNetworkWatch();
+  await waitForNetworkBeforeScout(command.epoch, runDir, env, config.nightly, network);
   // Before any work: a night that cannot merge would park every approved module at its last step.
   const gh = resolveNightGh(env, (kind, data) =>
     appendEvent(
@@ -372,6 +446,7 @@ async function startReal(
     const deps: NightDeps = {
       ...real.deps,
       sandbox: buildSandbox,
+      network,
       // The controller's own log stays under SUNSET_HOME; this copy is the one in the runs folder.
       onEvent: (event: CrewEvent) => appendEvent(runDir, event, env),
     };
@@ -520,6 +595,8 @@ interface Heartbeat {
   inProgress: { module: string; step: string }[];
   spentUsd: number | undefined;
   ts: string;
+  /** Since when the night waits for the network (task 096); undefined when it does not. */
+  networkLostSince: string | undefined;
 }
 
 function lastHeartbeat(runDir: string): Heartbeat | undefined {
@@ -537,6 +614,10 @@ function lastHeartbeat(runDir: string): Heartbeat | undefined {
     inProgress,
     spentUsd: typeof data.spentUsd === "number" ? data.spentUsd : undefined,
     ts: beat.ts,
+    networkLostSince:
+      data.waitingFor === "network" && typeof data.networkLostSince === "string"
+        ? data.networkLostSince
+        : undefined,
   };
 }
 
@@ -564,6 +645,9 @@ function status(
   const running = (beat?.inProgress ?? []).filter((p) => !done.has(p.module));
   if (running.length === 0) lines.push("  none");
   for (const p of running) lines.push(`  ${p.module}: ${p.step}`);
+  if (beat?.networkLostSince !== undefined) {
+    lines.push(`waiting for the network since ${beat.networkLostSince} (heartbeat ${beat.ts})`);
+  }
   let spent = beat?.spentUsd;
   try {
     if (existsSync(budgetFile(budgetDir(env), epoch))) spent = nightSpentUsd(budgetDir(env), epoch);

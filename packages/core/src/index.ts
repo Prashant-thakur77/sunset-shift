@@ -9,6 +9,7 @@ export * from "./eol.js";
 export * from "./events.js";
 export * from "./manifest-memory.js";
 export * from "./memory.js";
+export * from "./network.js";
 export * from "./night.js";
 export * from "./omega.js";
 export * from "./paths.js";

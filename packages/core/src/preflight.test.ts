@@ -566,6 +566,36 @@ describe("run and output", () => {
     expect(text).toContain("Pre-flight failed:");
   });
 
+  it("waits for the network before the checks, and runs them when the wait is over", async () => {
+    const err: string[] = [];
+    const answers = [false, true];
+    const network = {
+      look: async () => ({
+        up: answers.shift() ?? true,
+        unreachable: ["GitHub", "SonarQube Cloud"],
+      }),
+    };
+    await main(["--json"], deps({ network, networkLookMs: 5 }), {
+      out: () => undefined,
+      err: (t) => err.push(t),
+    });
+    expect(err).toEqual([
+      "the network is gone (GitHub and SonarQube Cloud cannot be reached); waiting for it\n",
+      "the network is back\n",
+    ]);
+    const broken = {
+      look: async () => {
+        throw new Error("broke");
+      },
+    };
+    const later: string[] = [];
+    await main(["--json"], deps({ network: broken, networkWaitMs: 0 }), {
+      out: () => undefined,
+      err: (t) => later.push(t),
+    });
+    expect(later).toEqual(["the network watch failed; the checks run now\n"]);
+  });
+
   it("prints JSON", async () => {
     const out: string[] = [];
     const code = await main(["--json"], deps(), { out: (t) => out.push(t), err: () => undefined });
