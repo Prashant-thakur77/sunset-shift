@@ -7,10 +7,9 @@
  * `src/main/resources/junit-platform.properties` are hashed.
  */
 import { readFile, stat } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { compareCodeUnits } from "@sunset-shift/core";
 import { sha256, toPosix } from "./inventory.js";
-import { isWithin } from "./sandbox.js";
 import { asArray, parseXml, type XmlNode, type XmlValue } from "./surefire.js";
 
 export interface SettingHit {
@@ -198,7 +197,11 @@ async function findRepoRoot(start: string): Promise<string> {
   }
 }
 
-const isInside = (root: string, path: string): boolean => isWithin(root, path);
+// A folder whose own name starts with two dots (`..x`) is refused too, on purpose.
+const isInside = (root: string, path: string): boolean => {
+  const rel = relative(root, path);
+  return !rel.startsWith("..") && !isAbsolute(rel);
+};
 
 async function readOptional(path: string): Promise<string | undefined> {
   try {
