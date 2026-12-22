@@ -20,6 +20,7 @@ import {
 import {
   changesOf,
   formatWait,
+  lastAttemptEnd,
   mergedChecks,
   nextNightOf,
   nightEndMsOf,
@@ -50,7 +51,7 @@ import {
   type UnstartedSessions,
   unstartedSessionsOf,
 } from "./facts-machine.js";
-import { groupNeeds } from "./facts-needs.js";
+import { groupNeeds, reasonCode } from "./facts-needs.js";
 
 export { PACK_MOVES } from "./facts-extra.js";
 
@@ -141,6 +142,8 @@ export interface NeedItem {
   /** What to do, in words or as the exact command. */
   action: Fact<string>;
   waited: Fact<string>;
+  /** The wait in milliseconds; null when not recorded. */
+  waitedMs?: Fact<number | null>;
   links: Fact<{ label: string; url: string }[]>;
   /** Short names of the modules parked only because of this item. */
   blocks: Fact<string[]>;
@@ -239,6 +242,8 @@ export interface PersonFact extends ModuleId {
   action: Fact<string>;
   /** How long it has waited at the end of the night, in words. */
   waited: Fact<string>;
+  /** The same wait in milliseconds; null when not recorded. Absent in nights stored before it. */
+  waitedMs?: Fact<number | null>;
 }
 
 export interface EvalFact {
@@ -562,6 +567,20 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       source: src,
     };
   };
+  const waitedMsSince = (ts: string | undefined, src: string): Fact<number | null> => {
+    const since = ts === undefined ? Number.NaN : Date.parse(ts);
+    return {
+      value:
+        Number.isNaN(since) || Number.isNaN(referenceMs) ? null : Math.max(0, referenceMs - since),
+      source: src,
+    };
+  };
+  /** An `attempt_limit` reason says what the module's last attempt ended in, when the events hold it. */
+  const parkedReason = (reason: string, repo: string, module: string): string => {
+    if (reasonCode(reason) !== "attempt_limit") return reason;
+    const last = lastAttemptEnd(events, repo, module);
+    return last === null ? reason : `${reason}; ${last}`;
+  };
   for (const row of receiptRows) {
     if (
       typeof row.repo === "string" &&
@@ -630,9 +649,17 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
       needsPerson.push({
         ...id,
         what: { value: "parked", source: src },
-        reason: { value: text(data, "reason") ?? "no reason recorded", source: src },
+        reason: {
+          value: parkedReason(
+            text(data, "reason") ?? "no reason recorded",
+            event.repo ?? "",
+            event.module ?? "",
+          ),
+          source: src,
+        },
         action: { value: `pnpm sunset status --epoch ${epoch}`, source: src },
         waited: waitedSince(event.ts, src),
+        waitedMs: waitedMsSince(event.ts, src),
       });
     } else {
       skipped += 1;
@@ -666,6 +693,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
         source: src,
       },
       waited: waitedSince(approval.createdAt, src),
+      waitedMs: waitedMsSince(approval.createdAt, src),
     });
   }
   const endEvent = events.findLast((e) => e.kind.split(".").at(-1) === "night_ended");
@@ -682,6 +710,7 @@ export function collectFacts(epoch: string, sources: FactSources): NightFacts {
         source: src,
       },
       waited: waitedSince(endEvent?.ts, src),
+      waitedMs: waitedMsSince(endEvent?.ts, src),
     });
   }
 

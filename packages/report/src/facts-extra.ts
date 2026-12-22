@@ -25,6 +25,7 @@ import type {
   ProgressFact,
   RefusedAttemptFact,
 } from "./facts.js";
+import { codeWords, shortReason } from "./facts-needs.js";
 
 /** A runtime move a pack makes. Packs not listed here move no runtime. */
 export const PACK_MOVES: Readonly<
@@ -400,6 +401,47 @@ export function refusedAttemptsOf(
     });
   }
   return out;
+}
+
+/** The codes of a refusal event: `reasons` as a list (Challenger) or a comma-joined text (gate). */
+function refusalCodes(data: CrewEvent["data"]): string[] {
+  const reasons = data?.reasons;
+  const raw = Array.isArray(reasons)
+    ? reasons.filter((r): r is string => typeof r === "string")
+    : typeof reasons === "string"
+      ? reasons.split(",")
+      : [];
+  return raw.map((r) => r.trim()).filter((r) => r !== "");
+}
+
+/**
+ * What the module's last refused or failed attempt was, for an `attempt_limit` reason: `the last was
+ * refused by Test count dropped` or `the last run failed: <short reason>`; null when the night's
+ * events hold none. Reads `challenge_refused`, `gatekeeper.refused` and `attempt_failed`.
+ */
+export function lastAttemptEnd(
+  events: readonly CrewEvent[],
+  repo: string,
+  module: string,
+): string | null {
+  let found: string | null = null;
+  for (const e of events) {
+    if (e.repo !== repo || e.module !== module) continue;
+    const kind = baseKind(e);
+    if (kind === "attempt_failed") {
+      // The Migrator writes only `tirion failed`, which the sentence already says.
+      const why = shortReason(stringOf(e.data, "reason") ?? "");
+      found =
+        why === "" || why === "tirion failed"
+          ? "the last Tirion run failed"
+          : `the last run failed: ${why}`;
+    } else if (kind === "challenge_refused" || e.kind.endsWith("gatekeeper.refused")) {
+      const codes = refusalCodes(e.data);
+      if (codes.length > 0)
+        found = `the last was refused by ${codes.map((c) => codeWords(c)).join(", ")}`;
+    }
+  }
+  return found;
 }
 
 interface Used {

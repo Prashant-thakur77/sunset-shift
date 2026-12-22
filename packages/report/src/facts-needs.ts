@@ -24,7 +24,8 @@ export function shortModule(module: string): string {
 }
 
 /** The raw build output a reason may carry after its own words; the report cuts it off. */
-const MAVEN_TAIL = "; end of Maven output";
+const MAVEN_TAILS = ["; end of Maven output", "; end of Maven's output"] as const;
+const SESSION_MARK = "sess_";
 /** The longest reason the report shows; the full reason stays in the facts and in `sunset status`. */
 export const REASON_LIMIT = 160;
 
@@ -39,11 +40,31 @@ export const HASH_SHOWN = 12;
 const isHex = (ch: string): boolean =>
   (ch >= "0" && ch <= "9") || (ch >= "a" && ch <= "f") || (ch >= "A" && ch <= "F");
 
+/** `sess_<hex>` as `sess_…`, so reasons that differ only by a Tirion session id read the same. */
+function hideSessionIds(text: string): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const at = text.indexOf(SESSION_MARK, i);
+    if (at < 0) break;
+    let end = at + SESSION_MARK.length;
+    while (end < text.length && isHex(text.charAt(end))) end += 1;
+    if (end === at + SESSION_MARK.length) {
+      out += text.slice(i, end);
+    } else {
+      out += `${text.slice(i, at)}${SESSION_MARK}…`;
+    }
+    i = end;
+  }
+  return out + text.slice(i);
+}
+
 /**
  * Every run of `HASH_MIN` or more hex characters shortened to its first `HASH_SHOWN` and `…`. Read
  * character by character, so no pattern can backtrack on a long line.
  */
-export function shortHashes(text: string): string {
+export function shortHashes(input: string): string {
+  const text = hideSessionIds(input);
   let out = "";
   let i = 0;
   while (i < text.length) {
@@ -108,7 +129,8 @@ export function hideReasonPaths(text: string): string {
  * cut, so the cut never counts a path the reader does not see.
  */
 export function shortReason(reason: string): string {
-  const cut = reason.indexOf(MAVEN_TAIL);
+  const cuts = MAVEN_TAILS.map((t) => reason.indexOf(t)).filter((n) => n >= 0);
+  const cut = cuts.length === 0 ? -1 : Math.min(...cuts);
   let head = (cut >= 0 ? reason.slice(0, cut) : reason).trim();
   if (head.startsWith(ERROR_MARK)) head = head.slice(ERROR_MARK.length).trim();
   head = hideReasonPaths(shortGoal(head));
@@ -315,6 +337,22 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   exit_143_unsplittable: { heading: "Tirion was killed on work too small to split", meaning: null },
   environment_retries_spent: { heading: "The machine kept failing", meaning: null },
   night_limit: { heading: "Left for the next night", meaning: null },
+  tests_failed: {
+    heading: "New tests fail on the old code",
+    meaning:
+      "The tests the crew wrote to record the old behaviour fail on the old JDK, so nothing was changed. Read the failing tests in the attempt's log and fix them or the module.",
+  },
+  manifest_conflict: { heading: "The frozen-test manifest conflicts", meaning: null },
+  patch_refused: { heading: "The patch of new tests was refused", meaning: null },
+  no_test_keeper: { heading: "No Test-keeper was available", meaning: null },
+  pull_request_closed: { heading: "The pull request was closed", meaning: null },
+  coverage_unavailable: { heading: "Coverage could not be measured", meaning: null },
+  account: { heading: "The Tirion account stopped the work", meaning: null },
+  gitar_timeout: { heading: "Gitar did not answer in time", meaning: null },
+  sonar_timeout: { heading: "SonarQube did not answer in time", meaning: null },
+  head_moved: { heading: "The pull request changed before the merge", meaning: null },
+  head_not_shown: { heading: "GitHub did not show the pushed commit", meaning: null },
+  saga_unavailable: { heading: "The merge step was not available", meaning: null },
 };
 
 /** A code no heading names, said as words: `weird_code` as `Weird code`. */
@@ -498,6 +536,7 @@ export function groupNeeds(needs: readonly PersonFact[], options: GroupOptions):
       reason: root.reason,
       action,
       waited: waitedFrom.waited,
+      ...(waitedFrom.waitedMs === undefined ? {} : { waitedMs: waitedFrom.waitedMs }),
       links: { value: links, source: src },
       blocks: { value: blocked.map((b) => shortModule(b.module.value)), source: src },
       approval: { value: isApproval, source: src },
