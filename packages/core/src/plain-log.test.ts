@@ -230,6 +230,24 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says a machine failure charged nothing: a run without a session and a store key not set", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "migrator" } as const;
+    expect(text(ev("tirion.no_session", { message: "spawn failed", settledUsd: 0 }, at))).toEqual([
+      "acme/shop core: Tirion started but never opened a session, a fault of the machine and not of the module, so it runs again and nothing was charged",
+    ]);
+    expect(text(ev("tirion.no_session", { settledUsd: 0.25 }, at))[0]).toContain(
+      "only the $0.25 Tirion reported was charged",
+    );
+    const c = { agent: "controller" } as const;
+    expect(
+      text(ev("controller.store_key_failed", { message: "key file must have mode 0600" }, c)),
+    ).toEqual([
+      "the machine could not set up the key of its encrypted stores (key file must have mode 0600), so nothing was started and nothing was charged",
+    ]);
+    expect(plainLines(ev("controller.store_key", { source: "file" }, c), "UTC")).toEqual([]);
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {
