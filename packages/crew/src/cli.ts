@@ -62,6 +62,7 @@ import {
 } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
 import { runReportCommand } from "./report-command.js";
+import { type Cloner, runScanCommand } from "./scan-command.js";
 import {
   realNight,
   realReports,
@@ -91,7 +92,8 @@ export type Command =
       runsDir?: string;
     }
   | { name: "status"; epoch?: string; runsDir?: string }
-  | { name: "report"; epoch: string; postIssue: boolean; runsDir?: string };
+  | { name: "report"; epoch: string; postIssue: boolean; runsDir?: string }
+  | { name: "scan"; repository: string; json: boolean };
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -105,6 +107,7 @@ const USAGE = [
   "       sunset resume --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--wait-approvals] [--runs-dir <dir>]",
   "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
   "       sunset report --epoch <YYYY-MM-DD> [--post-issue] [--runs-dir <dir>]",
+  "       sunset scan <repository> [--json]",
 ].join("\n");
 
 function checkEpoch(value: string): string {
@@ -126,6 +129,14 @@ export function parseCommand(argv: readonly string[]): Command {
   }
   const { values, positionals } = parsed;
   const [name, ...rest] = positionals;
+  if (name === "scan") {
+    if (Object.keys(values).some((key) => key !== "json")) {
+      throw new UsageError("scan takes only a repository and --json");
+    }
+    if (rest.length !== 1) throw new UsageError("scan takes exactly one repository");
+    return { name, repository: rest[0] ?? "", json: values.json === true };
+  }
+  if (values.json === true) throw new UsageError("--json belongs to scan");
   if (rest.length > 0) throw new UsageError(`unexpected argument: ${rest[0] ?? ""}`);
   const runsDir = values["runs-dir"];
   const epoch = values.epoch;
@@ -190,6 +201,7 @@ const OPTIONS = {
   chaos: { type: "string" },
   "runs-dir": { type: "string" },
   "post-issue": { type: "boolean" },
+  json: { type: "boolean" },
 } as const;
 
 export interface CliIo {
@@ -214,6 +226,8 @@ export interface CliHooks {
   fetch?: typeof fetch;
   /** Sets the Omega store key in `process.env` once; default `ensureStoreKey`. */
   storeKey?: () => ReturnType<typeof ensureStoreKey>;
+  /** The cloner of `scan` for a GitHub name; default a shallow `git clone`. */
+  scanClone?: Cloner;
 }
 
 export interface ChaosStart {
@@ -690,13 +704,24 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   let command: Command;
   try {
     command = parseCommand(argv);
-    runsRootOf(command, repoRoot, env);
+    if (command.name !== "scan") runsRootOf(command, repoRoot, env);
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
     // `report` answers a usage error with 2; the other commands keep 1.
-    return argv[0] === "report" ? EXIT_USAGE : EXIT_ERROR;
+    return argv[0] === "report" || argv[0] === "scan" ? EXIT_USAGE : EXIT_ERROR;
   }
   try {
+    // `scan` needs no key, config file, budget, lease or store: it is handled before any is loaded.
+    if (command.name === "scan") {
+      return await runScanCommand({
+        repository: command.repository,
+        json: command.json,
+        env,
+        out: io.out,
+        err: io.err,
+        ...(hooks.scanClone === undefined ? {} : { clone: hooks.scanClone }),
+      });
+    }
     if (command.name === "report") {
       return await runReportCommand({
         epoch: command.epoch,

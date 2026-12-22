@@ -91,6 +91,14 @@ This runs one night on the built-in fixtures, kills the whole crew with SIGKILL 
 pull request, starts it again and counts what reached the remote. The pull request is opened once.
 To point the crew at your own repositories, see [Run it](#run-it).
 
+## See what it would do with your repository
+
+```sh
+pnpm sunset scan <folder, owner/name or https://github.com/owner/name> [--json]
+```
+
+This reads the repository without keys, config, a model or a build, and lists its modules in the order a night would take them, which ones need migrating and where the known trouble spots are. It changes and sends nothing.
+
 ## What you get in the morning
 
 - One pull request per module that passed every check, merged or waiting for your yes.

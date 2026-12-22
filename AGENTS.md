@@ -28,6 +28,7 @@ pnpm build           # build every package
 pnpm sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <seed>] [--runs-dir <dir>]
 pnpm sunset status [--epoch <YYYY-MM-DD>]   # reads stored files only
 pnpm sunset resume --epoch <YYYY-MM-DD>     # same as night for that epoch
+pnpm sunset scan <folder|owner/name|github url> [--json]   # what a night would do; no keys or config
 pnpm check:run-logs  # fail if runs/ holds OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT
 ```
 
