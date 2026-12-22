@@ -233,6 +233,47 @@ describe("GithubClient.openPullRequest on a branch with an open pull request", (
   });
 });
 
+describe("GithubClient.jobLog and check runs", () => {
+  const make = (answer: { ok: boolean; status: number; text?: string }) => {
+    const urls: string[] = [];
+    const c = new GithubClient({
+      repo: "fork/repo",
+      token: "secret-token",
+      fetch: async (url) => {
+        urls.push(url);
+        return {
+          ok: answer.ok,
+          status: answer.status,
+          json: async () => ({
+            check_runs: [
+              { id: 9, html_url: "https://h/job/9", name: "scan", head_sha: "abc" },
+              { name: "bare" },
+            ],
+          }),
+          ...(answer.text === undefined ? {} : { text: async () => answer.text ?? "" }),
+        };
+      },
+    });
+    return { c, urls };
+  };
+
+  it("reads a job's log as text and the id and URL of check runs", async () => {
+    const { c, urls } = make({ ok: true, status: 200, text: "[ERROR] x" });
+    expect(await c.jobLog(9)).toBe("[ERROR] x");
+    expect(urls[0]).toBe("https://api.github.com/repos/fork/repo/actions/jobs/9/logs");
+    const runs = await c.checkRuns("abc");
+    expect(runs.map((r) => [r.id, r.url])).toEqual([
+      [9, "https://h/job/9"],
+      [0, ""],
+    ]);
+  });
+
+  it("throws for a log it cannot read", async () => {
+    await expect(make({ ok: false, status: 410 }).c.jobLog(9)).rejects.toThrow("HTTP 410");
+    await expect(make({ ok: true, status: 200 }).c.jobLog(9)).rejects.toThrow("no text body");
+  });
+});
+
 describe("GithubClient.request errors", () => {
   const answering = (status: number, json: () => Promise<unknown>): GithubClient =>
     new GithubClient({

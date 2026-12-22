@@ -381,6 +381,29 @@ describe("gatekeep", () => {
     expect(w.refusals[0]).toEqual([{ reason: "sonar_gate_failed", evidence: "new_bugs 1" }]);
   });
 
+  it("sends the error lines of a failed scan job back to the Migrator", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        sonar: async () => ({
+          status: "failed",
+          reason: "scan_failed",
+          detail: "scan job scan ended failure",
+          findings: ["[ERROR] Unsupported class file major version 61"],
+        }),
+      }),
+      input,
+    );
+    expect(report.state).toBe("refused");
+    expect(report.checks.find((c) => c.name === "sonar")?.detail).toBe(
+      "scan_failed: scan job scan ended failure",
+    );
+    expect(w.refusals[0]).toEqual([
+      { reason: "sonar_gate_failed", evidence: "[ERROR] Unsupported class file major version 61" },
+    ]);
+    expect(w.calls.challenge).toEqual([]);
+  });
+
   it("stops the merge after a push and runs the checks again on the new head", async () => {
     const w = world();
     let pushed = false;

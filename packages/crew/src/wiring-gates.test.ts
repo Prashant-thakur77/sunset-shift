@@ -1,13 +1,17 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { sunsetPath, type Verdict } from "@sunset-shift/core";
+import type { ChallengeOptions } from "@sunset-shift/challenger";
+import { compareCodeUnits, sunsetPath, type Verdict } from "@sunset-shift/core";
 import { createGitRunner, type ReleaseGateInput } from "@sunset-shift/tools";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   baseSnapshot,
   gatekeeperChallenge,
   githubGateway,
   migrationBeforeFile,
+  packageBaseline,
+  packageBaselines,
+  packageBeforeFile,
   RELEASE_CHECK_TIMEOUT_MS,
   releaseChecks,
   snapshotAtCommit,
@@ -117,6 +121,7 @@ describe("gatekeeperChallenge", () => {
     mkdirSync(join(dir, "src", "test"), { recursive: true });
     const r = recorder();
     const calls: string[] = [];
+    const seen: ChallengeOptions[] = [];
     const challenge = gatekeeperChallenge({
       module: "core",
       dir,
@@ -129,7 +134,9 @@ describe("gatekeeperChallenge", () => {
       oldJavaHome: "/jdk8",
       env,
       emit: r.emit as never,
-      challenge: async () => {
+      packageBefore: async () => ({ status: "passed" }),
+      challenge: async (_m, _d, o) => {
+        seen.push(o);
         calls.push("default");
         return verdict();
       },
@@ -138,13 +145,14 @@ describe("gatekeeperChallenge", () => {
         return verdict("test-migration");
       },
     });
-    return { challenge, calls, r, runDir, dir };
+    return { challenge, calls, r, runDir, dir, seen };
   }
 
   it("uses the default Challenger for a pack without a challenge mode", async () => {
     const s = await setup(undefined);
     expect((await s.challenge("head")).mode).toBeUndefined();
     expect(s.calls).toEqual(["default"]);
+    expect(s.seen[0]?.packageBefore).toBeDefined();
     expect(s.r.events[0]).toEqual({
       kind: "challenger_mode",
       data: { mode: "default", headSha: "head" },
@@ -218,6 +226,153 @@ describe("the base-commit snapshot", () => {
       writeFileSync(file, bad);
       expect(await baseSnapshot({ ...options, emit: r.emit as never })).toEqual(first);
     }
+  });
+
+  it("packages the base commit on the old JDK once per base commit, beside the manifest", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    const manifestFile = join(runDir, "manifests", "core.json");
+    writeFileSync(manifestFile, JSON.stringify({ hash: "h1", manifest: { m: 1 } }));
+    writeFileSync(join(repo, "pom.xml"), "<project>dirty</project>");
+    const r = recorder();
+    const seen: { dir: string; javaHome: string; pom: string }[] = [];
+    const options = {
+      runDir,
+      module: "core",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      runPackage: async (dir: string, o: { javaHome: string }) => {
+        seen.push({ dir, javaHome: o.javaHome, pom: readFileSync(join(dir, "pom.xml"), "utf8") });
+        return { status: "failed" as const, evidence: "[ERROR] old" };
+      },
+    };
+    expect(await packageBaseline(options)).toEqual({ status: "failed", evidence: "[ERROR] old" });
+    expect(await packageBaseline(options)).toEqual({ status: "failed", evidence: "[ERROR] old" });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ javaHome: "/jdk8", pom: "<project/>" });
+    expect(readdirSync(join(home, "base-builds"))).toEqual([]);
+    expect(r.events.map((e) => e.kind)).toEqual([
+      "package_before_started",
+      "package_before_saved",
+      "package_before_cached",
+    ]);
+    expect(JSON.parse(readFileSync(packageBeforeFile(runDir, "core"), "utf8"))).toEqual({
+      baseCommit: commit,
+      baseline: { status: "failed", evidence: "[ERROR] old" },
+    });
+    // The manifest and its hash are untouched.
+    expect(JSON.parse(readFileSync(manifestFile, "utf8"))).toEqual({
+      hash: "h1",
+      manifest: { m: 1 },
+    });
+    // A file kept for another base commit is not used.
+    writeFileSync(
+      packageBeforeFile(runDir, "core"),
+      JSON.stringify({ baseCommit: "other", baseline: { status: "passed" } }),
+    );
+    expect((await packageBaseline(options)).status).toBe("failed");
+    expect(seen).toHaveLength(2);
+  });
+
+  it("measures the old build once although three Challenger runs ask for it", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    const r = recorder();
+    const dirs: string[] = [];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const shared = packageBaselines({
+      runDir,
+      git,
+      oldJavaHome: "/jdk8",
+      env,
+      runPackage: async (dir) => {
+        dirs.push(dir);
+        await gate;
+        return { status: "passed" as const };
+      },
+    });
+    const ask = (module: string) =>
+      shared({ repo: "o/a", module, repoPath: repo, baseCommit: commit, emit: r.emit as never });
+    // The codemod's and a Migrator attempt's runs ask while the build runs, another module too.
+    const codemodRun = ask("core");
+    const migratorRun = ask("core");
+    const otherModule = ask("api");
+    await vi.waitFor(() => expect(dirs).toHaveLength(2));
+    release();
+    expect(await codemodRun).toEqual({ status: "passed" });
+    expect(await migratorRun).toEqual({ status: "passed" });
+    expect(await otherModule).toEqual({ status: "passed" });
+    // The Gatekeeper's run, later, gets the same result.
+    expect(await ask("core")).toEqual({ status: "passed" });
+    expect(dirs).toHaveLength(2);
+    // Two modules of one repository never share a folder or a file.
+    expect(dirs[0]).not.toBe(dirs[1]);
+    expect(packageBeforeFile(runDir, "core")).not.toBe(packageBeforeFile(runDir, "api"));
+    expect(readdirSync(join(runDir, "manifests")).sort(compareCodeUnits)).toEqual([
+      "api.package-before.json",
+      "core.package-before.json",
+    ]);
+    expect(r.events.filter((e) => e.kind === "package_before_started")).toHaveLength(2);
+    expect(r.events.filter((e) => e.kind === "package_before_shared")).toHaveLength(2);
+  });
+
+  it("measures again after a failed measurement or one the machine spoiled", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const r = recorder();
+    let runs = 0;
+    const shared = packageBaselines({
+      runDir: join(home, "runs", "e1"),
+      git,
+      oldJavaHome: "/jdk8",
+      env,
+      runPackage: async () => {
+        runs++;
+        return { status: "not_run" as const, reason: "offline", cause: "environment" as const };
+      },
+    });
+    const input = { repo: "o/a", module: "core", repoPath: repo, emit: r.emit as never };
+    await shared({ ...input, baseCommit: commit });
+    await shared({ ...input, baseCommit: commit });
+    expect(runs).toBe(2);
+    const bad = { ...input, baseCommit: "0".repeat(40) };
+    await expect(shared(bad)).rejects.toThrow();
+    await expect(shared(bad)).rejects.toThrow();
+    expect(r.events.filter((e) => e.kind === "package_before_failed")).toHaveLength(2);
+  });
+
+  it("keeps no baseline the machine caused, and reports a failed checkout", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    const r = recorder();
+    let runs = 0;
+    const options = {
+      runDir,
+      module: "core",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      runPackage: async () => {
+        runs++;
+        return { status: "not_run" as const, reason: "offline", cause: "environment" as const };
+      },
+    };
+    await packageBaseline(options);
+    await packageBaseline(options);
+    expect(runs).toBe(2);
+    expect(r.events.map((e) => e.kind)).toContain("package_before_not_kept");
+    await expect(packageBaseline({ ...options, baseCommit: "0".repeat(40) })).rejects.toThrow();
+    expect(r.events.at(-1)?.kind).toBe("package_before_failed");
   });
 });
 

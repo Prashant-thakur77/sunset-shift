@@ -288,6 +288,8 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   mutation_score_dropped: { heading: "The tests catch fewer mutants than before", meaning: null },
   class_version_wrong: { heading: "Classes were built for the wrong Java version", meaning: null },
   fuzz_counterexample: { heading: "Fuzzing found a difference in behaviour", meaning: null },
+  package_failed: { heading: "The module can no longer be packaged", meaning: null },
+  scan_failed: { heading: "The SonarQube scan job failed", meaning: null },
   production_file_changed: {
     heading: "A test migration changed production code",
     meaning: null,

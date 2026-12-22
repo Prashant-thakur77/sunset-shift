@@ -357,7 +357,9 @@ async function run(
         set(name, "not_run", `${result.reason}: ${result.detail}`);
         parked.push(result.reason);
       } else {
-        set(name, "failed", result.detail);
+        // A failed scan job (`scan_failed`) is handed back like a failed quality gate.
+        const why = "reason" in result && result.reason !== undefined ? `${result.reason}: ` : "";
+        set(name, "failed", `${why}${result.detail}`);
         for (const finding of result.findings) refusals.push({ reason, evidence: finding });
         if (result.findings.length === 0) refusals.push({ reason, evidence: result.detail });
       }

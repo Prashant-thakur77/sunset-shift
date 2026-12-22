@@ -111,6 +111,35 @@ describe("plain lines", () => {
     );
   });
 
+  it("says that a failed run's patch is judged", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const m = { agent: "migrator" } as const;
+    expect(text(ev("failed_run_judged", { outcome: "failed" }, m))).toEqual([
+      "Tirion's run failed but left a new patch; the Challenger judges it",
+    ]);
+    expect(text(ev("failed_run_judged", { outcome: "cost_cap" }, m))).toEqual([
+      "Tirion's run stopped at its spending cap but left a new patch; the Challenger judges it",
+    ]);
+    expect(text(ev("failed_run_judged", {}, m))[0]).toMatch(/^Tirion's run failed /);
+  });
+
+  it("names the package check and a failed scan job in plain words", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    expect(text(ev("challenger.package_check", { status: "failed" }, g))).toEqual([
+      "the module can no longer be packaged",
+    ]);
+    expect(text(ev("challenger.package_check", { status: "passed" }, g))).toEqual([
+      "the module still packages",
+    ]);
+    expect(text(ev("package_check", { status: "not_run", detail: "old code" }, g))).toEqual([
+      "the packaging check did not run: old code",
+    ]);
+    expect(text(ev("sonar.scan_failed", { conclusion: "failure" }, g))).toEqual([
+      "the SonarQube scan job ended failure; no longer waiting for SonarQube",
+    ]);
+  });
+
   it("leaves quiet kinds out", () => {
     expect(plainLines(ev("controller.heartbeat"), "UTC")).toEqual([]);
     expect(plainLines(ev("run.started"), "UTC")).toEqual([]);
@@ -250,6 +279,22 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says the Migrator gets the refusals of the automatic rewrite, with and without reasons", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "controller" } as const;
+    expect(
+      text(ev("codemod_refusals_sent", { reasons: ["assertion_removed", "package_failed"] }, at)),
+    ).toEqual([
+      "acme/shop core: the checks refused the automatic rewrite (assertion_removed, package_failed), so the Migrator gets the evidence and fixes it",
+    ]);
+    expect(text(ev("codemod_refusals_sent", undefined, at))[0]).toContain("(no reason recorded)");
+  });
+
+  it("leaves a shared old-build measurement out", () => {
+    const c = { agent: "gatekeeper", module: "core" } as const;
+    expect(plainLines(ev("package_before_shared", { module: "core" }, c), "UTC")).toEqual([]);
+  });
+
   it("says the issue is posted when the report files fail, with and without the error", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const c = { agent: "clerk" } as const;
@@ -294,6 +339,42 @@ describe("plain lines", () => {
       "the machine could not set up the key of its encrypted stores (key file must have mode 0600), so nothing was started and nothing was charged",
     ]);
     expect(plainLines(ev("controller.store_key", { source: "file" }, c), "UTC")).toEqual([]);
+  });
+
+  it("says the crew runs the refused build itself and what it gave", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "migrator" } as const;
+    expect(text(ev("crew_build_started", { goal: "test" }, at))).toEqual([
+      "acme/shop core: Tirion may not run the build, so the crew runs it itself in the worktree, offline",
+    ]);
+    const done = {
+      started: true,
+      exitCode: 1,
+      durationMs: 42_400,
+      tests: 4,
+      failures: 1,
+      errors: 0,
+    };
+    expect(text(ev("crew_build_done", done, at))).toEqual([
+      "acme/shop core: the crew's own build ended with exit code 1 after 42 seconds, 4 tests run, 1 failed, 0 errors; the result goes to the session",
+    ]);
+    expect(text(ev("crew_build_done", { started: true, timedOut: true }, at))[0]).toContain(
+      "did not finish within its time limit after 0 seconds;",
+    );
+    expect(
+      text(ev("crew_build_done", { started: false, reason: "no JDK is configured" }, at)),
+    ).toEqual([
+      "acme/shop core: the crew's own build could not start (no JDK is configured); the session is told so",
+    ]);
+    expect(text(ev("tirion_permission_resume", { resume: 2, maxResumes: 3 }, at))[0]).toContain(
+      "continuing the same session with the crew's build result (2 of 3)",
+    );
+    expect(
+      text(ev("tirion_permission_resume", { resume: 1, maxResumes: 3, build: false }, at))[0],
+    ).toContain("the crew does not run it and continues the same session without it (1 of 3)");
+    expect(text(ev("crew_build_started", { goal: "test", command: "unknown" }, at))).toEqual([
+      "acme/shop core: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline",
+    ]);
   });
 
   it("formats every table entry, with and without data", () => {

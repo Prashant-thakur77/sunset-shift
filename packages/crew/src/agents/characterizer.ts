@@ -61,22 +61,33 @@ import {
   type TirionWorkerContext,
   type WorkerOutcome,
 } from "@sunset-shift/tools";
-import { buildInstructions } from "./build-text.js";
+import {
+  buildInstructions,
+  permissionResumeNote,
+  refusalEventData,
+  refusedCommandKind,
+  refusedCommandNote,
+  runCrewBuild,
+} from "./build-text.js";
 import { noSessionRetry } from "./no-session.js";
 
 /** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
 export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
 
-/** Resumes of the same Tirion session after a refused permission, per attempt. */
-export const MAX_PERMISSION_RESUMES = 2;
+/**
+ * Resumes of the same Tirion session after a refused permission, per attempt. Each brings the result
+ * of the crew's own build; the session's cost cap holds for all of them.
+ */
+export const MAX_PERMISSION_RESUMES = 3;
 
-/** Sent to the resumed session: fixed text, no data from the run. */
-export const PERMISSION_RESUME_NOTE =
-  "Your last command was refused because it reached outside the worktree. Do not run it again. Keep every read and write inside the worktree, and use the worktree's temporary directory for scratch files. Continue the task.";
-
-/** A failed Tirion session whose evidence says its sandbox refused a permission. */
+/**
+ * A failed Tirion session whose sandbox refused a permission: the worker found the refusal in
+ * stderr (`refused`, with the command when the stream named it), or the evidence says so.
+ */
 export function isPermissionRefusal(outcome: WorkerOutcome): boolean {
-  return outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED);
+  return (
+    outcome.kind === "failed" && (outcome.refused || outcome.evidence.includes(PERMISSION_REFUSED))
+  );
 }
 
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
@@ -1275,6 +1286,12 @@ class Run {
     await git(wt.path, ["checkout", "-B", branch]);
     emit("test_keeper_started", { branch, uncovered: coverage.uncovered.length });
     const agent = agentBody(await readFile(tk.agentFile ?? DEFAULT_AGENT_FILE, "utf8"));
+    // The old JDK: Tirion builds with it, and so does the crew after a refused build command.
+    const build = {
+      localRepo: ctx.localRepo ?? sunsetPath(["m2"], ctx.env),
+      javaHome: ctx.javaHome,
+      worktree: wt.path,
+    };
     const prompt = [
       agent,
       "",
@@ -1284,11 +1301,7 @@ class Run {
       "",
       "## Building",
       "",
-      buildInstructions({
-        localRepo: ctx.localRepo ?? sunsetPath(["m2"], ctx.env),
-        javaHome: ctx.javaHome,
-        worktree: wt.path,
-      }),
+      buildInstructions(build),
     ].join("\n");
     const attempt = 1;
     const runKey = `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`;
@@ -1305,8 +1318,9 @@ class Run {
       ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
     let outcome = await run(task(runKey, prompt));
-    // A refused command is told to the same session, as the Migrator does (task 074). Each resume has
-    // its own key; only reported costs reduce the cap of the resume.
+    // A refused command is told to the same session, as the Migrator does (task 074), with the result
+    // of the build the crew ran itself (task 075). Each resume has its own key; only reported costs
+    // reduce the cap of the resume.
     let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
     let permissionResumes = 0;
     while (
@@ -1315,13 +1329,30 @@ class Run {
       permissionResumes < MAX_PERMISSION_RESUMES
     ) {
       permissionResumes++;
+      // Only the build Tirion was told to run is run by the crew; any other refused command is
+      // compared, never run, and the session goes on without it.
+      const refusedCommand = outcome.refusedCommand;
+      const refusal = refusedCommandKind(refusedCommand, wt.path);
       emit("tirion_permission_resume", {
         attempt,
         resume: permissionResumes,
         maxResumes: MAX_PERMISSION_RESUMES,
+        ...refusalEventData(refusal, refusedCommand, ctx.env),
       });
+      const note =
+        refusal === "other"
+          ? refusedCommandNote()
+          : permissionResumeNote(
+              await runCrewBuild({
+                build,
+                maven: ctx.runner ?? runMaven,
+                emit,
+                ...(ctx.env === undefined ? {} : { env: ctx.env }),
+                refusedCommand,
+              }),
+            );
       outcome = await run({
-        ...task(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
+        ...task(`${runKey}:r${permissionResumes}`, note),
         resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
       });
       if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;

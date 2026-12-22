@@ -841,7 +841,10 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
             ? Math.round(task.maxUsd * 1_000_000)
             : (previous.settledMicros.get(resumeId) ?? 0);
       }
-      const spentMicros = micros + Math.max(settledEarlier, sessionMicros);
+      // What the resumed session itself has spent: the part of `spentMicros` that is its own.
+      const sessionSpentMicros =
+        resumeId === undefined ? 0 : Math.max(settledEarlier, sessionMicros);
+      const spentMicros = micros + sessionSpentMicros;
       const capUsd = Math.max(0, task.maxUsd - spentMicros / 1_000_000);
       if (capUsd < 0.000001) {
         // Nothing is left: starting Tirion would only be refused or overspend. What this call spent
@@ -872,7 +875,14 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       }
       const invocation: TirionInvocation = {
         ...base,
-        sessionCostCapUsd: capUsd,
+        // Tirion's session cap counts all the session has spent, also before a resume: it gets what
+        // is left plus the session's own spend, so that spend is not taken off twice. A new session
+        // gets what is left. Never more than the run's `maxUsd`.
+        // Counted in whole micros, so that $0.62 left plus $0.38 spent is exactly $1.00.
+        sessionCostCapUsd: Math.min(
+          task.maxUsd,
+          (Math.round(capUsd * 1_000_000) + sessionSpentMicros) / 1_000_000,
+        ),
         prompt,
         ...(resumeId === undefined ? {} : { resumeSessionId: resumeId }),
       };

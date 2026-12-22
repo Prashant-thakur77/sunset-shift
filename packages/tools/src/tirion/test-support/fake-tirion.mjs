@@ -185,6 +185,20 @@ switch (scenario) {
     writeFileSync(join(worktree, "pom.xml"), `<project><!-- dep ${calls} --></project>\n`);
     completed({ change: false });
     break;
+  case "migrate-pom-fail":
+    // A dependency added to the build file, then a failed run: its own check could not fetch it.
+    writeFileSync(join(worktree, "pom.xml"), "<project><!-- mockito-inline 4.11.0 --></project>\n");
+    header();
+    process.stderr.write("error: could not resolve org.mockito:mockito-inline:4.11.0 offline\n");
+    process.exit(1);
+    break;
+  case "permission-pom":
+    // A dependency added to the build file, then the sandbox refused a permission.
+    writeFileSync(join(worktree, "pom.xml"), "<project><!-- mockito-inline 4.11.0 --></project>\n");
+    header();
+    process.stderr.write("error: non-interactive prompt requested permission\n");
+    process.exit(1);
+    break;
   case "fail":
     header();
     process.stderr.write(
@@ -242,6 +256,25 @@ switch (scenario) {
     // Reports the cost given as the second word, then fails with exit 75 so the worker retries.
     header();
     usage(Number(prompt.split(" ")[1] ?? "0"));
+    process.stderr.write("error: provider unreachable\n");
+    process.exit(75);
+    break;
+  case "retrysplit":
+    // `retrysplit <session micros> <run micros>`: the first call reports a session cost and exits 75,
+    // the second (resumed) one a cost of scope `run` and exits 75, the third completes.
+    header();
+    if (calls === 0) usage(Number(prompt.split(" ")[1] ?? "0"));
+    else if (calls === 1) {
+      line("session_usage", {
+        cost: { estimated_usd_micros: Number(prompt.split(" ")[2] ?? "0") },
+        cost_scope: "run",
+      });
+    } else {
+      usage(0);
+      outcome("completed");
+      edit();
+      break;
+    }
     process.stderr.write("error: provider unreachable\n");
     process.exit(75);
     break;

@@ -11,7 +11,12 @@ import {
   challenge as challengeModule,
   challengeTestMigration,
   type Manifest,
+  type MavenRunner,
   type MigrationSnapshot,
+  type PackageBaseline,
+  type PackageOptions,
+  type PackageOutcome,
+  runPackage,
   snapshotForMigration,
   type TestMigrationOptions,
 } from "@sunset-shift/challenger";
@@ -19,6 +24,7 @@ import {
   type EnvSource,
   type JsonObject,
   moduleSlug,
+  redact,
   SYSTEM_PROGRAM_PATH,
   sunsetPath,
   systemProgram,
@@ -239,6 +245,154 @@ export async function baseSnapshot(options: BaseSnapshotOptions): Promise<Migrat
   return snapshot;
 }
 
+/** Where the old JDK's packaging of a module's base commit is kept, beside the manifest. */
+export function packageBeforeFile(runDir: string, module: string): string {
+  return join(runDir, "manifests", `${moduleSlug(module)}.package-before.json`);
+}
+
+export interface PackageBaselineOptions {
+  runDir: string;
+  module: string;
+  git: GitRunner;
+  /** The clone that holds the commit. */
+  repoPath: string;
+  baseCommit: string;
+  /** The old JDK. */
+  oldJavaHome: string;
+  env: EnvSource;
+  emit: Emit;
+  /** Default `runPackage` with the default Maven runner. */
+  runPackage?: (dir: string, options: PackageOptions) => Promise<PackageOutcome>;
+  runner?: MavenRunner;
+}
+
+function readPackageCache(file: string, baseCommit: string): PackageBaseline | undefined {
+  let value: { baseCommit?: unknown; baseline?: { status?: unknown } } | null;
+  try {
+    value = JSON.parse(readFileSync(file, "utf8")) as typeof value;
+  } catch {
+    return undefined;
+  }
+  const status = value?.baseline?.status;
+  if (value?.baseCommit !== baseCommit) return undefined;
+  if (status !== "passed" && status !== "failed" && status !== "not_run") return undefined;
+  return value?.baseline as PackageBaseline;
+}
+
+/**
+ * The old JDK's `mvn package -DskipTests` of the base commit, measured once per module and base
+ * commit and kept in its own file beside the manifest (the manifest and its hash stay as they are),
+ * like the `test-migration` snapshot. git writes the commit's files into a fresh folder below
+ * SUNSET_HOME, which is built offline and removed. A result the machine caused (`cause:
+ * "environment"`) is not kept, so a later night measures it again. Safe to repeat after a crash.
+ */
+export async function packageBaseline(options: PackageBaselineOptions): Promise<PackageBaseline> {
+  const file = packageBeforeFile(options.runDir, options.module);
+  const cached = readPackageCache(file, options.baseCommit);
+  if (cached !== undefined) {
+    options.emit("package_before_cached", { module: options.module, status: cached.status });
+    return cached;
+  }
+  const base = sunsetPath(["base-builds"], options.env);
+  mkdirSync(base, { recursive: true });
+  const dir = mkdtempSync(join(base, "package "));
+  options.emit("package_before_started", {
+    module: options.module,
+    baseCommit: options.baseCommit,
+  });
+  let baseline: PackageBaseline;
+  try {
+    await options.git({
+      cwd: dir,
+      args: [
+        `--git-dir=${join(options.repoPath, ".git")}`,
+        `--work-tree=${dir}`,
+        "restore",
+        `--source=${options.baseCommit}`,
+        "--worktree",
+        "--",
+        ".",
+      ],
+    });
+    baseline = await (options.runPackage ?? runPackage)(dir, {
+      // The Challenger's local repository (`runMaven`'s default), as for the head commit.
+      javaHome: options.oldJavaHome,
+      env: options.env,
+      ...(options.runner === undefined ? {} : { runner: options.runner }),
+    });
+  } catch (error) {
+    options.emit("package_before_failed", {
+      module: options.module,
+      message: redact(error instanceof Error ? error.message : String(error), options.env),
+    });
+    throw error;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  if (baseline.status === "not_run" && baseline.cause === "environment") {
+    options.emit("package_before_not_kept", { module: options.module, reason: baseline.reason });
+    return baseline;
+  }
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify({ baseCommit: options.baseCommit, baseline }));
+  renameSync(tmp, file);
+  options.emit("package_before_saved", {
+    module: options.module,
+    baseCommit: options.baseCommit,
+    status: baseline.status,
+  });
+  return baseline;
+}
+
+/** What {@link packageBaselines} needs of one module. */
+export interface ModuleBaseline {
+  repo: string;
+  module: string;
+  /** The clone that holds the commit. */
+  repoPath: string;
+  baseCommit: string;
+  /** The events of the agent that asks. */
+  emit: Emit;
+}
+
+/**
+ * The one function every Challenger run of the night asks for a module's old packaging: the run
+ * after the codemod, the runs inside the Migrator's attempts and the Gatekeeper's run. A module and
+ * base commit is measured once: callers that ask while it is measured, or later, share its result,
+ * which {@link packageBaseline} also stores beside the manifest. A failed measurement or one the
+ * machine spoiled is not kept here, so a later run measures it again. Different modules, of one
+ * repository too, measure at once, each in its own folder (`mkdtemp`) and its own file.
+ */
+export function packageBaselines(
+  common: Omit<PackageBaselineOptions, "module" | "repoPath" | "baseCommit" | "emit">,
+): (input: ModuleBaseline) => Promise<PackageBaseline> {
+  const known = new Map<string, Promise<PackageBaseline>>();
+  return (input) => {
+    const key = JSON.stringify([input.repo, input.module, input.baseCommit]);
+    const shared = known.get(key);
+    if (shared !== undefined) {
+      input.emit("package_before_shared", { module: input.module });
+      return shared;
+    }
+    const measured = packageBaseline({
+      ...common,
+      module: input.module,
+      repoPath: input.repoPath,
+      baseCommit: input.baseCommit,
+      emit: input.emit,
+    });
+    known.set(key, measured);
+    measured.then(
+      (baseline) => {
+        if (baseline.status === "not_run" && baseline.cause === "environment") known.delete(key);
+      },
+      () => known.delete(key),
+    );
+    return measured;
+  };
+}
+
 export interface GatekeeperChallengeOptions {
   module: string;
   /** The module's worktree. */
@@ -248,6 +402,8 @@ export interface GatekeeperChallengeOptions {
   challengeMode: "test-migration" | undefined;
   /** The snapshot of the base commit; read only for `test-migration` (see {@link baseSnapshot}). */
   before?: () => Promise<MigrationSnapshot>;
+  /** The old JDK's packaging of the base commit (see {@link packageBaseline}); default Challenger. */
+  packageBefore?: () => Promise<PackageBaseline>;
   javaHome: string;
   /** Old JDK, for the default Challenger. */
   oldJavaHome: string;
@@ -293,6 +449,9 @@ export function gatekeeperChallenge(
       javaHome: options.javaHome,
       oldJavaHome: options.oldJavaHome,
       env: options.env,
+      // The packaging build of the head commit runs offline in the test build's local repository,
+      // which `resolveDependencies` of the Migrator filled.
+      ...(options.packageBefore === undefined ? {} : { packageBefore: options.packageBefore }),
       emit,
     });
   };

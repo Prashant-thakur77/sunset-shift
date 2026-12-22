@@ -321,15 +321,55 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
     }
   });
 
-  it("gives a resumed session what is left of its reservation", async () => {
+  it("gives a resumed session what is left plus its own spend, since Tirion counts the whole session", async () => {
     const s = await setup();
     const ctx = context(s);
     try {
-      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
-      await runTirion(ctx, task(s, "cancelcost 300000", { maxUsd: 1 }));
+      await runTirion(ctx, task(s, "cancelcost 380000", { maxUsd: 1 }));
+      await runTirion(ctx, task(s, "cancelcost 380000", { maxUsd: 1 }));
       expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
         "1.000000",
-        "0.700000",
+        "1.000000",
+      ]);
+      expect(readEvents(s.runDir).filter((e) => e.kind === "tirion.cost_cap")).toEqual([]);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("gives a continued session of another key $1.00 after $0.38 spent, a fresh one $1.00", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      await runTirion(ctx, task(s, "patched", { maxUsd: 1, key: "fresh" }));
+      await runTirion(
+        ctx,
+        task(s, "patched", {
+          maxUsd: 1,
+          key: "continued",
+          resumeSession: { id: "sess_e2628fb56962a31b", spentUsd: 0.38 },
+        }),
+      );
+      expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
+        "1.000000",
+        "1.000000",
+      ]);
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("gives a session with other spend on the task what is left plus its own spend", async () => {
+    const s = await setup();
+    const ctx = context(s);
+    try {
+      // 0.2 spent by the session, then 0.1 of another scope: 0.7 left, plus the session's 0.2.
+      const outcome = await runTirion(ctx, task(s, "retrysplit 200000 100000", { maxUsd: 1 }));
+      expect(outcome).toMatchObject({ kind: "patched", retries: 2 });
+      expect(calls(s).map((c) => c.env.TIRION_SESSION_COST_CAP_USD)).toEqual([
+        "1.000000",
+        "1.000000",
+        "0.900000",
       ]);
     } finally {
       ctx.budget.close();

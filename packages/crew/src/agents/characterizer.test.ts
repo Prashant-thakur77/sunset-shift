@@ -1,7 +1,12 @@
 import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type CaptureOptions, type Manifest, manifestHash } from "@sunset-shift/challenger";
+import {
+  type CaptureOptions,
+  type Manifest,
+  type MavenOptions,
+  manifestHash,
+} from "@sunset-shift/challenger";
 import {
   type CrewEvent,
   createManifestMemory,
@@ -25,6 +30,7 @@ import {
   fakeMemory,
   jacocoXml,
 } from "../test-support/characterizer.js";
+import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
 import {
   agentBody,
   type CharacterizeResult,
@@ -37,7 +43,6 @@ import {
   MAX_PERMISSION_RESUMES,
   NO_MANIFEST_RECORD,
   PERMISSION_REFUSED,
-  PERMISSION_RESUME_NOTE,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
@@ -49,6 +54,9 @@ import {
   successorKey,
   testTreeOf,
 } from "./characterizer.js";
+
+/** A value in the shape of a GitHub token, put together at run time so no file holds one. */
+const FAKE_TOKEN = ["gh", "p_", "abcdefghijklmnop", "qrstuvwxyz0123"].join("");
 
 const closers: Array<{ close(): void }> = [];
 afterAll(() => {
@@ -1113,6 +1121,89 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(red.gateway.opened).toHaveLength(0);
   });
 
+  /** A keeper whose first session is refused `refusedCommand`, and the crew's builds it ran. */
+  async function refusedKeeper(refusedCommand?: string) {
+    const k = await keeper();
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    const refused: WorkerOutcome = {
+      ...patched(),
+      kind: "failed",
+      sessionId: "s1",
+      costUsd: 0.25,
+      refused: true,
+      evidence: "refused under fail-on-ask: tool shell",
+      ...(refusedCommand === undefined ? {} : { refusedCommand }),
+    };
+    const outcomes = [refused, patched()];
+    const normal = k.s.ctx.runner ?? fakeMaven(k.s.build);
+    const crewBuilds: MavenOptions[] = [];
+    k.s.ctx.runner = async (options) => {
+      if (!options.args.some((a) => a.startsWith("-Dmaven.repo.local.tail=")))
+        return normal(options);
+      crewBuilds.push(options);
+      return {
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1500,
+        reportFiles: [],
+        results: {},
+        outputTail: "[INFO] BUILD SUCCESS\n",
+      };
+    };
+    tk.run = async (task) => {
+      k.tasks.push(task);
+      await k.work.files(task.worktree);
+      return outcomes.shift() ?? patched();
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ state: "awaiting_merge" });
+    expect(k.tasks).toHaveLength(2);
+    const resume = k.s.events.find((e) => e.kind === "tirion_permission_resume");
+    const started = k.s.events.find((e) => e.kind === "crew_build_started");
+    return { k, crewBuilds, note: k.tasks[1]?.prompt ?? "", resume, started };
+  }
+
+  it("runs the crew's build when the refused command is the build Tirion was told to run", async () => {
+    const command = `cd . && JAVA_HOME=/jdk8 mvn test -o -B '-Dmaven.repo.local.tail=/s/m2' -Dtoken=${FAKE_TOKEN}`;
+    const { crewBuilds, note, resume, started } = await refusedKeeper(command);
+    expect(crewBuilds).toHaveLength(1);
+    expect(note).toContain("The crew ran the build itself. Here is the result. Exit code: 0.");
+    expect(resume?.data).toMatchObject({ build: true });
+    const shown = JSON.stringify([resume?.data, started?.data]);
+    expect(shown).toContain("mvn test -o -B");
+    expect(shown).not.toContain(FAKE_TOKEN);
+  });
+
+  it("runs no build when another command was refused, and says the task goes on without it", async () => {
+    const { crewBuilds, note, resume, started } = await refusedKeeper("cat /etc/passwd");
+    expect(crewBuilds).toHaveLength(0);
+    expect(started).toBeUndefined();
+    expect(note).toBe(
+      [
+        "Your last command was refused. Do not run it again, and do not work around it with another command or tool.",
+        "Keep every read and write inside the worktree.",
+        "",
+        "The crew did not run it and sends no result for it. Go on with the task without it.",
+      ].join("\n"),
+    );
+    expect(note).not.toContain("Exit code");
+    expect(resume?.data).toEqual({
+      attempt: 1,
+      resume: 1,
+      maxResumes: 3,
+      build: false,
+      command: "cat /etc/passwd",
+    });
+  });
+
+  it("runs the build as before when the refused command is unknown", async () => {
+    const { crewBuilds, resume, started } = await refusedKeeper();
+    expect(crewBuilds).toHaveLength(1);
+    expect(resume?.data).toMatchObject({ build: true, command: "unknown" });
+    expect(started?.data).toMatchObject({ command: "unknown" });
+  });
+
   it("resumes the same session after a refused permission, then goes on with the patch", async () => {
     const k = await keeper();
     const tk = k.s.ctx.testKeeper;
@@ -1125,6 +1216,21 @@ describe("low coverage, end to end with a fake Tirion", () => {
       evidence: `tirion: ${PERMISSION_REFUSED}`,
     };
     const outcomes = [refused, patched()];
+    const normal = k.s.ctx.runner ?? fakeMaven(k.s.build);
+    const crewBuilds: MavenOptions[] = [];
+    k.s.ctx.runner = async (options) => {
+      if (!options.args.some((a) => a.startsWith("-Dmaven.repo.local.tail=")))
+        return normal(options);
+      crewBuilds.push(options);
+      return {
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1500,
+        reportFiles: [],
+        results: {},
+        outputTail: `[INFO] Scanning\n[ERROR] ATest.java:[9,3] cannot find symbol, token ${FAKE_TOKEN}\n[INFO] BUILD FAILURE\n`,
+      };
+    };
     tk.run = async (task) => {
       k.tasks.push(task);
       await k.work.files(task.worktree);
@@ -1139,11 +1245,29 @@ describe("low coverage, end to end with a fake Tirion", () => {
     const [first, second] = k.tasks;
     expect(first?.resumeSession).toBeUndefined();
     expect(second?.key).toBe(`${first?.key}:r1`);
-    expect(second?.prompt).toBe(PERMISSION_RESUME_NOTE);
+    // One build of the crew's own, on the old JDK, offline, in the test-keeper's worktree.
+    expect(crewBuilds).toHaveLength(1);
+    expect(crewBuilds[0]).toMatchObject({
+      cwd: first?.worktree,
+      javaHome: "/jdk8",
+      offline: true,
+      timeoutMs: CREW_BUILD_TIMEOUT_MS,
+    });
+    expect(crewBuilds[0]?.args.at(-1)).toBe("test");
+    const prompt = second?.prompt ?? "";
+    expect(prompt).toContain("do not try another way to run it");
+    expect(prompt).toContain("Exit code: 1.");
+    expect(prompt).toContain("[ERROR] ATest.java:[9,3] cannot find symbol");
+    expect(prompt).not.toContain(FAKE_TOKEN);
+    expect(kinds(k.s.events)).toEqual(
+      expect.arrayContaining(["crew_build_started", "crew_build_done"]),
+    );
     expect(second?.resumeSession).toEqual({ id: "s1", spentUsd: 0.25 });
     expect(second?.maxUsd).toBe(first?.maxUsd);
     const resumes = k.s.events.filter((e) => e.kind === "tirion_permission_resume");
-    expect(resumes.map((e) => e.data)).toEqual([{ attempt: 1, resume: 1, maxResumes: 2 }]);
+    expect(resumes.map((e) => e.data)).toEqual([
+      { attempt: 1, resume: 1, maxResumes: 3, build: true, command: "unknown" },
+    ]);
   });
 
   it("ends as test_keeper_failed when every resume is refused", async () => {
@@ -1159,7 +1283,7 @@ describe("low coverage, end to end with a fake Tirion", () => {
     });
     expect(k.tasks).toHaveLength(1 + MAX_PERMISSION_RESUMES);
     const key = k.tasks[0]?.key ?? "";
-    expect(k.tasks.map((t) => t.key)).toEqual([key, `${key}:r1`, `${key}:r2`]);
+    expect(k.tasks.map((t) => t.key)).toEqual([key, `${key}:r1`, `${key}:r2`, `${key}:r3`]);
     expect(k.gateway.opened).toHaveLength(0);
   });
 
