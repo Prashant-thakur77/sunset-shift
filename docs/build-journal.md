@@ -1375,6 +1375,23 @@ SonarQube gate passed at 85.4% coverage on new code.
 
 Tirion: 3 runs, $2.97 (Sonnet, on the plan, so an estimate).
 
+## [#126](https://github.com/Prashant-thakur77/sunset-shift/pull/126) Not every difference is the patch's fault
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Benchmark, `ph-xpath2` | Refused three times because `ArrayList.remove(-1)` throws `IndexOutOfBoundsException` on JDK 17 and its subclass on JDK 8. The patch never touched that class, so no fix could pass | A control run calls the old classes on the new JDK. If they throw the same new JDK exception twice, the JDK changed it: the check names it and lets it through |
+| The same rule for returned values | A changed value reaches the program's users whoever caused it | Still refused. The evidence now says when the JDK caused it |
+| Benchmark, `springmock`, and the night of 21 December | `<argLine>@{argLine} --add-opens …</argLine>` was refused as a dropped test, but it keeps the coverage agent | Accepted, unless it would switch on a property that was ignored before |
+| Reading the second round | A POM that already had `@{argLine}` would have been refused for dropping it | Fixed in a third round of the same session, with a test |
+| CI on the pull request | The new test with real JDKs expected a message the harness leaves out | Fixed. The test now runs both JDKs, and it was run here before the next push |
+| JDK 8 and 17 side by side | The exception passes and is named. A planted off-by-one in the same class is refused for all 15 inputs that show it | Works |
+
+The benchmark's arm D ran before this change and is not run again.
+
+SonarQube gate passed at 94.1% coverage on new code.
+
+Tirion: 4 runs, $1.74 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
