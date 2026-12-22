@@ -56,13 +56,20 @@ import {
   type WorkerOutcome,
 } from "@sunset-shift/tools";
 import type { RecipePack } from "../recipes/pack.js";
-import { type BuildInstructions, buildInstructions } from "./build-text.js";
+import {
+  type BuildInstructions,
+  buildInstructions,
+  permissionResumeNote,
+  refusalEventData,
+  refusedCommandKind,
+  refusedCommandNote,
+  runCrewBuild,
+} from "./build-text.js";
 import {
   firstErrorLine,
   isPermissionRefusal,
   MAX_PERMISSION_RESUMES,
   PERMISSION_REFUSED,
-  PERMISSION_RESUME_NOTE,
 } from "./characterizer.js";
 import {
   baseTreeFiles,
@@ -200,7 +207,7 @@ export interface MigratorContext {
 }
 
 // The permission resume constants live with the characterizer, which uses them too (task 074).
-export { MAX_PERMISSION_RESUMES, PERMISSION_REFUSED, PERMISSION_RESUME_NOTE };
+export { MAX_PERMISSION_RESUMES, PERMISSION_REFUSED };
 /** Downloading the dependencies of a real module takes minutes; the Challenger's builds get 30. */
 export const DEFAULT_RESOLVE_TIMEOUT_MS = 30 * 60_000;
 /** Console tail kept to name the first error of a failed resolution. */
@@ -721,7 +728,8 @@ export async function migrate(
         ...(hooksConfig === undefined ? {} : { hooksConfig }),
       });
       let outcome = await runTirion(ctx.worker, tirionTask(runKey, prompt));
-      // A refused command is told to the same session, at most twice. Each resume has its own key, so
+      // A refused command is told to the same session, at most three times, each time with the result
+      // of the build the crew ran itself in the worktree. Each resume has its own key, so
       // a restart replays the finished ones from the journal and continues the unfinished one.
       // An estimate (no cost reported) is the whole reservation, not what was spent: the resume has
       // a reservation of its own, so only reported costs reduce its cap.
@@ -736,14 +744,35 @@ export async function migrate(
         permissionResumes < MAX_PERMISSION_RESUMES
       ) {
         permissionResumes++;
+        // Only the build Tirion was told to run is run by the crew; any other refused command is
+        // compared, never run, and the session goes on without it.
+        const refusedCommand = outcome.refusedCommand;
+        const refusal = refusedCommandKind(refusedCommand, input.dir);
         emit("tirion_permission_resume", {
           attempt: number,
           resume: permissionResumes,
           maxResumes: MAX_PERMISSION_RESUMES,
+          ...refusalEventData(refusal, refusedCommand, env),
         });
         journal("permission_resume", { attempt: number, resume: permissionResumes });
+        const note =
+          refusal === "other"
+            ? refusedCommandNote()
+            : permissionResumeNote(
+                await runCrewBuild({
+                  build: {
+                    localRepo: localRepoOf(ctx, env),
+                    javaHome: ctx.javaHome,
+                    worktree: input.dir,
+                  },
+                  maven: ctx.maven ?? runMaven,
+                  emit,
+                  env,
+                  refusedCommand,
+                }),
+              );
         outcome = await runTirion(ctx.worker, {
-          ...tirionTask(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
+          ...tirionTask(`${runKey}:r${permissionResumes}`, note),
           resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
         });
         if (outcome.costEstimated) anyEstimated = true;
