@@ -103,6 +103,9 @@ export function isGap(text: string): boolean {
 
 /** Parses `source` completely or throws `JavaParseError`. Returns tokens in source order. */
 export function tokenize(source: string, parser: (text: string) => unknown = javaParse): Token[] {
+  // Only whitespace and closed comments: no tokens. The parser would return its end-of-file token,
+  // which has no offset. A file that ends inside an open comment is not a gap and is still refused.
+  if (isGap(source)) return [];
   let cst: unknown;
   try {
     cst = parser(source);

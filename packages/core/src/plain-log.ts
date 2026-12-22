@@ -437,6 +437,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
   },
+  package_retried_online: (event) =>
+    say(
+      "challenger",
+      event,
+      "the packaging build lacked an artifact offline and ran once more online",
+    ),
+  package_not_checked: (event) =>
+    say(
+      event.agent,
+      event,
+      `goes on with packaging not checked, the machine failed it again: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    ),
   "sonar.scan_failed": (event) =>
     say(
       "gatekeeper",

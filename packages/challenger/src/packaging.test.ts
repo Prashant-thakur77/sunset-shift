@@ -7,10 +7,12 @@ import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
 import {
   errorLines,
   evaluatePackage,
+  missingOffline,
   onlyPomPackaging,
   PACKAGE_EVIDENCE_CHARS,
   type PackageBaseline,
   packageOutcome,
+  packagingOnlyMachineFault,
   runPackage,
 } from "./packaging.js";
 import { recordingSink } from "./recording-sink.js";
@@ -26,6 +28,11 @@ const result = (over: Partial<MavenResult> = {}): MavenResult => ({
   outputTail: "",
   ...over,
 });
+
+const OFFLINE =
+  "[ERROR] Cannot access central (https://repo) in offline mode and the artifact org.apache.maven.plugins:maven-jar-plugin:jar:3.4.2 has not been downloaded from it before.";
+const STILL_MISSING =
+  "[ERROR] Plugin org.apache.maven.plugins:maven-jar-plugin:9.9 or one of its dependencies could not be resolved: Could not find artifact org.apache.maven.plugins:maven-jar-plugin:jar:9.9 in central";
 
 const REPACKAGE =
   "[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:2.4.0:repackage (repackage): Unsupported class file major version 61";
@@ -95,9 +102,69 @@ describe("packageOutcome", () => {
       }),
     );
     expect(offline).toMatchObject({ status: "not_run", cause: "environment" });
+    expect(missingOffline(offline)).toBe(true);
     expect(
       packageOutcome(result({ exitCode: 1, environmentCause: "No space left on device" })),
     ).toMatchObject({ status: "not_run", cause: "environment" });
+  });
+
+  it("calls an artifact still missing online not_run without a machine cause", () => {
+    const missing = packageOutcome(
+      result({ exitCode: 1, outputTail: STILL_MISSING }),
+      {},
+      {
+        online: true,
+      },
+    );
+    expect(missing).toEqual({
+      status: "not_run",
+      reason: expect.stringContaining("could not be found online either"),
+    });
+    expect(missing).not.toHaveProperty("cause");
+    expect(missingOffline(missing)).toBe(false);
+  });
+
+  it("keeps the base build's missing artifact not_run without a cause", () => {
+    for (const before of [undefined, { status: "failed" as const, evidence: "old" }]) {
+      const missing = packageOutcome(
+        result({ exitCode: 1, outputTail: STILL_MISSING }),
+        {},
+        { online: true, ...(before === undefined ? {} : { before }) },
+      );
+      expect(missing).toMatchObject({ status: "not_run" });
+      expect(missing).not.toHaveProperty("cause");
+    }
+  });
+
+  it("refuses the head build that asks online for an artifact nobody has", () => {
+    const before: PackageBaseline = { status: "passed", durationMs: 1_000 };
+    const now = packageOutcome(
+      result({ exitCode: 1, outputTail: `[INFO] x\n${STILL_MISSING}\n[ERROR]` }),
+      {},
+      { online: true, before },
+    );
+    expect(now).toEqual({ status: "failed", evidence: STILL_MISSING });
+    const { check, refusals } = evaluatePackage(before, now);
+    expect(check.status).toBe("failed");
+    expect(refusals).toEqual([{ reason: "package_failed", evidence: STILL_MISSING }]);
+  });
+
+  it("keeps a build without network an environment failure", () => {
+    for (const before of [undefined, { status: "passed" as const, durationMs: 1_000 }]) {
+      for (const text of [
+        "Could not transfer artifact x:y:pom:1 from/to central",
+        "Unknown host repo.maven.apache.org",
+        "Connection refused",
+        "Network is unreachable",
+      ]) {
+        const outcome = packageOutcome(
+          result({ exitCode: 1, outputTail: `[ERROR] Plugin could not be resolved: ${text}` }),
+          {},
+          { online: true, ...(before === undefined ? {} : { before }) },
+        );
+        expect(outcome).toMatchObject({ status: "not_run", cause: "environment" });
+      }
+    }
   });
 
   it("keeps at most 10 error lines of at most 300 characters", () => {
@@ -127,12 +194,45 @@ describe("runPackage", () => {
     });
   });
 
+  it("runs online, without -o, when asked", async () => {
+    const seen: MavenOptions[] = [];
+    const runner: MavenRunner = async (options) => {
+      seen.push(options);
+      return result();
+    };
+    await runPackage("/w", { javaHome: "/jdk8", runner, online: true });
+    expect(seen[0]?.offline).toBe(false);
+  });
+
   it("is not_run when Maven cannot start", async () => {
     const outcome = await runPackage("/w", {
       javaHome: "/jdk17",
       runner: () => Promise.reject(new Error("spawn mvn ENOENT")),
     });
     expect(outcome).toMatchObject({ status: "not_run", reason: expect.stringContaining("ENOENT") });
+  });
+});
+
+describe("packagingOnlyMachineFault", () => {
+  const machine = {
+    name: "package",
+    status: "not_run" as const,
+    detail: "no network",
+    cause: "environment" as const,
+  };
+  const passed = { name: "tests", status: "passed" as const, detail: "ok" };
+
+  it("names packaging when it is the only fault, a machine one", () => {
+    expect(packagingOnlyMachineFault({ ok: true, checks: [passed, machine] })).toBe(machine);
+  });
+
+  it("is undefined otherwise", () => {
+    const other = { ...passed, status: "not_run" as const, cause: "environment" as const };
+    expect(packagingOnlyMachineFault({ ok: true, checks: [other, machine] })).toBeUndefined();
+    expect(packagingOnlyMachineFault({ ok: true, checks: [passed] })).toBeUndefined();
+    const { cause: _cause, ...module } = machine;
+    expect(packagingOnlyMachineFault({ ok: true, checks: [passed, module] })).toBeUndefined();
+    expect(packagingOnlyMachineFault({ ok: false, checks: [passed, machine] })).toBeUndefined();
   });
 });
 
@@ -243,6 +343,49 @@ describe("the package check in challenge", () => {
     expect(fast.verdict.ok ? [] : fast.verdict.refusals).toEqual([
       { reason: "package_failed", evidence: expect.stringContaining("packaged in 30 s") },
     ]);
+  });
+
+  it("runs the head build once more online, only for a missing artifact", async () => {
+    const seen: MavenOptions[] = [];
+    const sink = recordingSink();
+    const packages: MavenRunner = async (options) => {
+      if (!options.args.includes("package")) return fakeRunner(61, baseline)(options);
+      seen.push(options);
+      return options.offline === true
+        ? result({ exitCode: 1, outputTail: OFFLINE })
+        : result({ durationMs: 7 });
+    };
+    const verdict = await challenge(manifest, await copyFixture("package-online"), {
+      emit: sink.emit,
+      javaHome: "/jdk17",
+      behaviour: false,
+      runner: packages,
+      packageBefore: async () => ({ status: "passed" }),
+    });
+    expect(seen.map((o) => o.offline)).toEqual([true, false]);
+    expect(verdict.checks.find((c) => c.name === "package")?.status).toBe("passed");
+    expect(sink.events).toContainEqual(expect.objectContaining({ kind: "package_retried_online" }));
+    expect(sink.events).toContainEqual(
+      expect.objectContaining({
+        kind: "package_check",
+        data: expect.objectContaining({ status: "passed", retriedOnline: true }),
+      }),
+    );
+
+    const failedOnce: MavenOptions[] = [];
+    const failing: MavenRunner = async (options) => {
+      if (!options.args.includes("package")) return fakeRunner(61, baseline)(options);
+      failedOnce.push(options);
+      return result({ exitCode: 1, outputTail: REPACKAGE });
+    };
+    await challenge(manifest, await copyFixture("package-online-failed"), {
+      emit: () => {},
+      javaHome: "/jdk17",
+      behaviour: false,
+      runner: failing,
+      packageBefore: async () => ({ status: "passed" }),
+    });
+    expect(failedOnce.map((o) => o.offline)).toEqual([true]);
   });
 
   it("passes a module that packages, and is not_run when the old code did not", async () => {

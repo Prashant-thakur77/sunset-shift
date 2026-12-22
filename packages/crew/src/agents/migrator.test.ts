@@ -990,6 +990,25 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("goes on after one retry when packaging alone was not checked for the machine", async () => {
+    const s = await setup(["migrate"]);
+    const packaging = vi.fn(
+      async (): Promise<Verdict> => ({
+        ok: true,
+        checks: [
+          { name: "frozen_oracle", status: "passed", detail: "ok" },
+          { name: "package", status: "not_run", detail: "no network", cause: "environment" },
+        ],
+      }),
+    );
+    const ctx = context(s, { challenge: packaging });
+    expect(await migrate(module(s), ctx)).toMatchObject({ state: "retry", environmentRetries: 1 });
+    const second = await migrate(module(s), ctx);
+    expect(second).toMatchObject({ state: "passed", environmentRetries: 1 });
+    expect(second.verdict?.checks.find((c) => c.name === "package")?.status).toBe("not_run");
+    ctx.worker.budget.close();
+  });
+
   it("parks at once as a machine fault when the Challenger's build cannot find Maven", async () => {
     const s = await setup(["migrate"]);
     const detail = "the build could not run on this machine: build sandbox: program not found: mvn";

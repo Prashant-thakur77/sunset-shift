@@ -31,9 +31,12 @@ import {
 } from "./maven.js";
 import {
   evaluatePackage,
+  missingOffline,
   onlyPomPackaging,
   PACKAGE_CHECK,
   type PackageBaseline,
+  type PackageOptions,
+  type PackageOutcome,
   runPackage,
 } from "./packaging.js";
 import { errorEnvironmentCause } from "./run-dir.js";
@@ -613,25 +616,34 @@ async function withPackage(
       ...(causeOf(error) === undefined ? {} : { cause: "environment" as const }),
     };
   }
-  const now =
-    before.status === "passed"
-      ? await runPackage(worktree, {
-          javaHome:
-            options.javaHome ??
-            javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
-          timeoutMs: options.timeoutMs ?? 30 * 60_000,
-          ...(options.runner === undefined ? {} : { runner: options.runner }),
-          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-          ...(options.env === undefined ? {} : { env: options.env }),
-          before,
-        })
-      : undefined;
+  let now: PackageOutcome | undefined;
+  let retriedOnline = false;
+  if (before.status === "passed") {
+    const packageOptions: PackageOptions = {
+      javaHome:
+        options.javaHome ?? javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
+      timeoutMs: options.timeoutMs ?? 30 * 60_000,
+      ...(options.runner === undefined ? {} : { runner: options.runner }),
+      ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+      ...(options.env === undefined ? {} : { env: options.env }),
+      before,
+    };
+    now = await runPackage(worktree, packageOptions);
+    // A patch may raise a plugin version nothing downloaded yet: once more online, in the sandbox,
+    // and that result counts.
+    if (missingOffline(now)) {
+      retriedOnline = true;
+      emit("package_retried_online", { check: PACKAGE_CHECK });
+      now = await runPackage(worktree, { ...packageOptions, online: true });
+    }
+  }
   const { check, refusals } = evaluatePackage(before, now);
   const data = {
     check: PACKAGE_CHECK,
     status: check.status,
     detail: check.detail,
     ...(check.cause === undefined ? {} : { cause: check.cause }),
+    ...(retriedOnline ? { retriedOnline: true } : {}),
   };
   emit(check.status === "passed" ? "check_finished" : "check_failed", data);
   // Said in plain words in the log: "the module can no longer be packaged".
