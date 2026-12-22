@@ -661,6 +661,50 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `goes on with packaging not checked, the machine failed it again: ${str(event.data, "detail") ?? "no reason recorded"}`,
     ),
+  scan_download_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the SonarQube scan job of ${str(event.data, "headSha") ?? "the head"} could not download: ${str(event.data, "host") ?? "a host"} answered ${str(event.data, "status") ?? "with an error"}; the patch is not to blame`,
+    ),
+  scan_started_again: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `closed and reopened the pull request to start the scan job again (try ${num(event.data, "try") ?? "?"})`,
+    ),
+  scan_restart_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not start the scan job again: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
+  scan_download_parked: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the scan job kept failing on a download, nothing is wrong with the patch; tried again the next night (${reasonOf(event.data) ?? "no reason recorded"})`,
+    ),
+  "scan_restart.closed": (event) =>
+    say("gatekeeper", event, "closed the pull request for a moment to start its scan job again"),
+  "scan_restart.reopened": (event) =>
+    say("gatekeeper", event, "reopened the pull request; its scan job starts again"),
+  "scan_restart.reopened_after_crash": (event) =>
+    say("gatekeeper", event, "reopened the pull request the crew had closed before a crash"),
+  "scan_restart.closed_by_person": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `left the pull request ${str(event.data, "state") ?? "closed"}: the crew did not close it, so it is not reopened`,
+    ),
+  "scan_restart.no_new_scan": (event) =>
+    say("gatekeeper", event, "no new scan job showed after reopening the pull request"),
+  "controller.fault_not_counted": (event) =>
+    say(
+      "controller",
+      event,
+      `an outside service failed the module, not this machine; not counted as a fault in a row (${reasonOf(event.data) ?? "no reason recorded"})`,
+    ),
   "sonar.scan_failed": (event) =>
     say(
       "gatekeeper",
@@ -1370,6 +1414,8 @@ export const QUIET_KINDS: readonly string[] = [
   "controller.workers_abandoned",
   "gitar_delta",
   "sonar_delta",
+  // `scan_download_failed` of the gatekeeper says it in words.
+  "scan_download_fault",
   "heartbeat",
   "run.started",
   "run.finished",

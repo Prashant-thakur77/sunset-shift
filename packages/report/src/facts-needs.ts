@@ -290,6 +290,15 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   fuzz_counterexample: { heading: "Fuzzing found a difference in behaviour", meaning: null },
   package_failed: { heading: "The module can no longer be packaged", meaning: null },
   scan_failed: { heading: "The SonarQube scan job failed", meaning: null },
+  scan_download_failed: {
+    heading: "The scan job could not download what it needs",
+    meaning:
+      "The SonarQube scan job failed twice more after it was started again, because a download or service outside the crew failed (the host and status are named). Nothing is wrong with the patch; the module is tried again the next night.",
+  },
+  scan_restart_failed: {
+    heading: "The scan job could not be started again",
+    meaning: null,
+  },
   production_file_changed: {
     heading: "A test migration changed production code",
     meaning: null,

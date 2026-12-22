@@ -8,12 +8,29 @@ import type { FetchLike } from "../../sonar/api.js";
 import { parseIssuePage, type SonarIssue } from "../../sonar/types.js";
 import type { CheckRun } from "../client.js";
 import { type PollOptions, pollWithBackoff } from "./poll.js";
+import { type ScanDownloadFault, scanDownloadFault } from "./scan-fault.js";
 
 export type GateEmit = (kind: string, data: Record<string, string | number | boolean>) => void;
 
+/** A scan check run, by id and start time: the run a restart of the scan must be newer than. */
+export interface ScanRunRef {
+  id: number;
+  startedAt: string | null;
+}
+
+/** A scan job that failed on a download or the service: what failed it, and on which run. */
+export type ScanDownload = ScanDownloadFault & { run: ScanRunRef };
+
 export type GateResult =
   | { status: "passed"; detail: string }
-  | { status: "failed"; detail: string; findings: string[]; reason?: "scan_failed" }
+  | {
+      status: "failed";
+      detail: string;
+      findings: string[];
+      reason?: "scan_failed" | "scan_download_failed";
+      /** Set with `scan_download_failed`: the patch is not to blame. */
+      download?: ScanDownload;
+    }
   | { status: "parked"; reason: string; detail: string };
 
 /**
@@ -25,6 +42,7 @@ export interface SonarVerdict {
   detail: string;
   findings: string[];
   scan?: true;
+  download?: ScanDownload;
   issuesUnavailable?: string;
 }
 
@@ -78,19 +96,49 @@ export function failedScanRun(
   runs: readonly CheckRun[],
   jobNames: readonly string[],
   headSha: string,
+  after?: ScanRunRef,
 ): CheckRun | undefined {
-  let newest: CheckRun | undefined;
-  for (const run of runs) {
-    if (!jobNames.includes(run.name)) continue;
-    if (run.headSha !== "" && run.headSha !== headSha) continue;
-    if (newest === undefined || isNewer(run, newest)) newest = run;
-  }
+  const newest = newestScanRun(runs, jobNames, headSha, after);
   if (newest === undefined) return undefined;
   return newest.status === "completed" &&
     newest.conclusion !== "success" &&
     newest.conclusion !== "cancelled"
     ? newest
     : undefined;
+}
+
+/**
+ * The newest scan check run of `headSha`; with `after`, only a run newer than that one (a scan
+ * started again), so an older failed run no longer counts once a newer one exists.
+ */
+export function newestScanRun(
+  runs: readonly CheckRun[],
+  jobNames: readonly string[],
+  headSha: string,
+  after?: ScanRunRef,
+): CheckRun | undefined {
+  const floor: CheckRun | undefined =
+    after === undefined
+      ? undefined
+      : {
+          id: after.id,
+          startedAt: after.startedAt,
+          url: "",
+          name: "",
+          appSlug: "",
+          headSha,
+          status: "completed",
+          conclusion: null,
+          completedAt: null,
+        };
+  let newest: CheckRun | undefined;
+  for (const run of runs) {
+    if (!jobNames.includes(run.name)) continue;
+    if (run.headSha !== "" && run.headSha !== headSha) continue;
+    if (floor !== undefined && (run.id === floor.id || !isNewer(run, floor))) continue;
+    if (newest === undefined || isNewer(run, newest)) newest = run;
+  }
+  return newest;
 }
 
 export interface SonarGateOptions {
@@ -247,12 +295,16 @@ export class SonarGate {
    * or a finding that names the job when the log cannot be read. `undefined` while it is queued,
    * running, passed or cancelled, and on a read error (emitted).
    */
-  private async scanFailure(headSha: string, emit: GateEmit): Promise<SonarVerdict | undefined> {
+  private async scanFailure(
+    headSha: string,
+    emit: GateEmit,
+    after: ScanRunRef | undefined,
+  ): Promise<SonarVerdict | undefined> {
     const scan = this.options.scan;
     if (scan === undefined || scan.jobNames.length === 0) return undefined;
     let run: CheckRun | undefined;
     try {
-      run = failedScanRun(await scan.checkRuns(headSha), scan.jobNames, headSha);
+      run = failedScanRun(await scan.checkRuns(headSha), scan.jobNames, headSha, after);
     } catch (error) {
       emit("sonar.check_runs_failed", {
         message: redact(error instanceof Error ? error.message : "unknown"),
@@ -262,8 +314,11 @@ export class SonarGate {
     if (run === undefined) return undefined;
     const where = run.url === "" ? `job ${run.id}` : run.url;
     let findings: string[];
+    let download: ScanDownloadFault | undefined;
     try {
-      findings = scanLogFindings(await scan.jobLog(run.id));
+      const log = await scan.jobLog(run.id);
+      download = scanDownloadFault(log);
+      findings = scanLogFindings(log);
       if (findings.length === 0)
         findings = [
           `the scan job ${run.name} ended ${run.conclusion}; its log holds no error line: ${where}`,
@@ -276,24 +331,33 @@ export class SonarGate {
       findings = [`the log of the scan job ${run.name} could not be read: ${where}`];
     }
     emit("sonar.scan_failed", { headSha, job: run.id, conclusion: run.conclusion ?? "none" });
-    return {
-      status: "failed",
-      detail: `scan job ${run.name} ended ${run.conclusion} for ${headSha} before SonarQube had a result`,
-      findings,
-      scan: true,
-    };
+    const detail = `scan job ${run.name} ended ${run.conclusion} for ${headSha} before SonarQube had a result`;
+    if (download !== undefined) {
+      emit("sonar.scan_download_fault", { headSha, job: run.id, ...download });
+      return {
+        status: "failed",
+        detail: `${detail}: ${download.host} answered ${download.status}`,
+        findings,
+        scan: true,
+        download: { ...download, run: { id: run.id, startedAt: run.startedAt } },
+      };
+    }
+    return { status: "failed", detail, findings, scan: true };
   }
 
   /**
    * Waits for the gate of `headSha`; the time limit gives `parked` with `sonar_timeout`. Each look
    * also reads the scan job: a scan that failed while SonarQube has no result ends the wait as
-   * `failed` with `scan_failed`. A SonarQube result for the commit always wins.
+   * `failed` with `scan_failed`, or with `scan_download_failed` when its log shows a download or
+   * service fault and nothing the patch did. A SonarQube result for the commit always wins. With
+   * `after`, scan runs not newer than that one are not read (the scan was started again).
    */
   async waitFor(
     prNumber: number,
     headSha: string,
     poll: PollOptions,
     emit: GateEmit,
+    after?: ScanRunRef,
   ): Promise<GateResult> {
     emit("sonar.waiting", { prNumber, headSha });
     if (this.options.scan !== undefined && this.options.scan.jobNames.length === 0)
@@ -305,7 +369,7 @@ export class SonarGate {
       } catch (error) {
         emit("sonar.read_failed", { message: error instanceof Error ? error.message : "unknown" });
       }
-      return this.scanFailure(headSha, emit);
+      return this.scanFailure(headSha, emit, after);
     };
     const verdict = await pollWithBackoff(async () => {
       const v = await look();
@@ -324,6 +388,14 @@ export class SonarGate {
     }
     emit(`sonar.${verdict.status}`, { prNumber, headSha, findings: verdict.findings.length });
     if (verdict.status === "passed") return { status: "passed", detail: verdict.detail };
+    if (verdict.download !== undefined)
+      return {
+        status: "failed",
+        reason: "scan_download_failed",
+        detail: verdict.detail,
+        findings: verdict.findings,
+        download: verdict.download,
+      };
     return verdict.scan === true
       ? {
           status: "failed",

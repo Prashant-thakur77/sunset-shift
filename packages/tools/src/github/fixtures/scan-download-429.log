@@ -1,0 +1,5 @@
+2026-12-22T15:31:10.0000000Z [INFO] Scanning for projects...
+2026-12-22T15:31:19.1195761Z [ERROR] Plugin org.jacoco:jacoco-maven-plugin:0.8.13 or one of its dependencies could not be resolved:
+2026-12-22T15:31:19.1197454Z [ERROR] 	The following artifacts could not be resolved: org.jacoco:jacoco-maven-plugin:pom:0.8.13 (absent): Could not transfer artifact org.jacoco:jacoco-maven-plugin:pom:0.8.13 from/to central (https://repo.maven.apache.org/maven2/): status code: 429, reason phrase: Too Many Requests
+2026-12-22T15:31:19.1199167Z [ERROR] -> [Help 1]
+2026-12-22T15:31:19.2000000Z ##[error]Process completed with exit code 1.

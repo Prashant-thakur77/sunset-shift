@@ -157,6 +157,13 @@ export const MAX_NETWORK_PUT_BACKS = 3;
 const putBackable = (outcome: ModuleOutcome): boolean =>
   outcome.machineFault === true || outcome.reason.startsWith("environment:");
 
+/**
+ * A machine fault of an outside service, not of the crew's machine (task 107): a scan job that kept
+ * failing on a download. Restarting the process cannot mend it, so the controller does not count it.
+ */
+export const isOutsideServiceFault = (reason: string): boolean =>
+  reason.startsWith("scan_download_failed:");
+
 /** Tirion outcomes that say nothing about the model account: the run never reached the provider. */
 const UNDECIDED_TIRION: ReadonlySet<string> = new Set(["retry", "budget_refused", "cancelled"]);
 
@@ -1233,6 +1240,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                   planned.module,
                 );
               }
+            }
+            // A scan job that kept failing on a download (task 107) is the outside service's fault,
+            // not this machine's: it neither counts towards the faults in a row nor breaks the row.
+            if (outcome.machineFault === true && isOutsideServiceFault(outcome.reason)) {
+              log(
+                "controller.fault_not_counted",
+                { reason: firstLine(outcome.reason), cause: "outside_service" },
+                planned.repo,
+                planned.module,
+              );
+              writeOutcome(dir, key, outcome, env);
+              markDone(planned, outcome);
+              return { state: outcome.state };
             }
             if (outcome.machineFault === true) {
               const cause = faultCause(outcome.reason, planned.repo, planned.module);
