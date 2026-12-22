@@ -745,6 +745,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     why: string,
     verdict: Verdict,
     review?: { prNumber: number; headSha: string; key?: string },
+    cause?: string,
   ): Promise<ModuleOutcome> => {
     const hash = patchHash ?? "";
     const key = review?.key ?? approvalKey(input.repo, input.module, hash);
@@ -760,6 +761,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     emit("approval_requested", {
       key,
       reason: why,
+      ...(cause === undefined ? {} : { cause }),
       patchHash: hash,
       ...(review === undefined ? {} : { pullRequest: review.prNumber, head: review.headSha }),
     });
@@ -1233,11 +1235,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     currentVerdict = verdict;
     if (approved) return mergeApproved(verdict);
     if (approveEverything) {
-      return askAfterReview("merge needs a person (.sunset.yml: approve everything)", verdict);
+      return askAfterReview(
+        "merge needs a person (.sunset.yml: approve everything)",
+        "approve_everything",
+        verdict,
+      );
     }
     const decision = autonomy.approval(stepKey, input.repo);
     if (decision.needed)
-      return askAfterReview(`merge needs a person (${decision.reason})`, verdict);
+      return askAfterReview(`merge needs a person (${decision.reason})`, decision.reason, verdict);
     return settled(await gate());
   };
 
@@ -1246,7 +1252,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     "ready" in result ? park("gatekeeper held a merge nobody asked it to hold") : result;
 
   /** Opens the pull request and runs every check first; only then is a person asked. */
-  const askAfterReview = async (why: string, verdict: Verdict): Promise<ModuleOutcome> => {
+  const askAfterReview = async (
+    why: string,
+    cause: string,
+    verdict: Verdict,
+  ): Promise<ModuleOutcome> => {
     const result = await gate({ hold: true });
     if (!("ready" in result)) return result;
     const { prNumber, headSha, checks } = result.ready;
@@ -1258,7 +1268,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         ? ""
         : `; the crew answered Gitar's finding "${redact(closedFindings.join("; ")).slice(0, REASON_LIMIT)}" and Gitar closed it`;
     const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${answeredNote}`;
-    return parkForApproval(reason, verdict, { prNumber, headSha });
+    return parkForApproval(reason, verdict, { prNumber, headSha }, cause);
   };
 
   /**
@@ -1301,7 +1311,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         head: headSha,
       });
       const why = `merge needs a person (head moved after approval): review https://github.com/${input.repo}/pull/${prNumber}`;
-      return parkForApproval(why, verdict, { prNumber, headSha, key });
+      return parkForApproval(why, verdict, { prNumber, headSha, key }, "head_moved");
     }
     return park("approval: head kept moving", {
       awaiting: "approval",

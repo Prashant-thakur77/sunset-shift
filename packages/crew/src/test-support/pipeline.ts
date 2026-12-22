@@ -1,10 +1,11 @@
+import { join } from "node:path";
 import type { CrewEvent, Refusal, Verdict } from "@sunset-shift/core";
 import type { CharacterizeResult } from "../agents/characterizer.js";
 import type { CodemodResult } from "../agents/codemod.js";
 import type { GatekeeperReport } from "../agents/gatekeeper.js";
 import type { MigratorResult } from "../agents/migrator.js";
 import type { ScoutReport } from "../agents/scout.js";
-import type { ModuleInput, PipelineDeps } from "../pipeline.js";
+import { type ModuleInput, type PipelineDeps, runModule, storeApprovals } from "../pipeline.js";
 import type { RecipePack } from "../recipes/pack.js";
 
 export const EPOCH = "2026-09-22";
@@ -156,6 +157,26 @@ export function fakeDeps(overrides: Partial<PipelineDeps> = {}): {
     ...overrides,
   };
   return { deps, events, calls };
+}
+
+/**
+ * The `approval_requested` event the real pipeline writes for a first merge on `o/a`, module `m`.
+ * `home` is a scratch directory the caller has set as `SUNSET_HOME`.
+ */
+export async function firstMergeApprovalEvent(home: string): Promise<CrewEvent> {
+  const { deps, events } = fakeDeps({
+    approvals: storeApprovals(join(home, "approvals", "permissions.json")),
+    autonomy: {
+      approval: () => ({ needed: true, reason: "first_merge" }),
+      recordPass: () => true,
+      recordRefusal: () => undefined,
+      recordMerge: () => undefined,
+    },
+  });
+  await runModule(moduleInput("o/a", "m"), deps);
+  const event = events.find((e) => e.kind === "approval_requested");
+  if (event === undefined) throw new Error("the pipeline wrote no approval_requested event");
+  return event;
 }
 
 /** A Scout report with the fields the Dispatcher reads. */

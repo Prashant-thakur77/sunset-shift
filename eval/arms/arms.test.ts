@@ -1,8 +1,10 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
 import { SYSTEM_PROGRAM_PATH, sunsetHome } from "@sunset-shift/core";
+import { scratchDir } from "@sunset-shift/core/test-support";
 import { nightOutcomesDir, nightStateDir } from "@sunset-shift/crew";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { firstMergeApprovalEvent } from "../../packages/crew/src/test-support/pipeline.js";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
 import {
@@ -695,6 +697,78 @@ describe("arm D: the crew", () => {
       const diff = readFileSync(join(r.cellDir, "patch.diff"), "utf8");
       expect(diff.split("int a;").length - 1).toBe(1);
       expect(result.notes).toContain("#1");
+    });
+
+    describe("which approval qualifies", () => {
+      afterEach(() => vi.unstubAllEnvs());
+      const sha = "a".repeat(40);
+      const sentence = (cause: string): string =>
+        `merge needs a person (${cause}): review https://github.com/o/a/pull/7, SonarQube gate passed, Gitar approved`;
+      const heads = (data: Record<string, unknown>) =>
+        approvalHeads(
+          [
+            {
+              ts: "t",
+              epoch: "e",
+              agent: "gatekeeper" as const,
+              kind: "approval_requested",
+              repo: "fleet/name",
+              module: "m",
+              data: { pullRequest: 7, head: sha, ...data },
+            },
+          ],
+          [
+            {
+              repo: "fleet/name",
+              module: "m",
+              state: "parked",
+              awaiting: "approval",
+              verdict: { ok: true },
+            },
+          ] as never,
+          "fleet/name",
+        );
+
+      it("reads the sentence of an event without a cause", () => {
+        expect(heads({ reason: sentence("first_merge") })).toHaveLength(1);
+        expect(heads({ reason: "first_merge" })).toHaveLength(1);
+        expect(heads({ reason: sentence("not_earned") })).toHaveLength(0);
+        expect(heads({ reason: sentence("head moved after approval") })).toHaveLength(0);
+        expect(heads({ reason: sentence(".sunset.yml: approve everything") })).toHaveLength(0);
+      });
+
+      it("trusts the cause over the sentence", () => {
+        expect(heads({ cause: "first_merge", reason: "anything" })).toHaveLength(1);
+        expect(heads({ cause: "not_earned", reason: sentence("first_merge") })).toHaveLength(0);
+      });
+
+      it("qualifies the event the real pipeline writes for a first merge", async () => {
+        const dir = scratchDir("arm-d-event");
+        vi.stubEnv("SUNSET_HOME", dir);
+        const event = await firstMergeApprovalEvent(dir);
+        const found = approvalHeads(
+          // The fake Gatekeeper's head is "sha"; a real one is a full hash.
+          [
+            {
+              ...event,
+              repo: "fleet/name",
+              module: "m",
+              data: { ...event.data, head: "b".repeat(40) },
+            },
+          ],
+          [
+            {
+              repo: "fleet/name",
+              module: "m",
+              state: "parked",
+              awaiting: "approval",
+              verdict: { ok: true },
+            },
+          ] as never,
+          "fleet/name",
+        );
+        expect(found).toEqual([{ module: "m", pullRequest: 7, head: "b".repeat(40) }]);
+      });
     });
 
     it("takes the latest event of a module and keeps the order of the events", () => {
