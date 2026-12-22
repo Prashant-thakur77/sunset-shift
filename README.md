@@ -34,7 +34,7 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | Tirion runs that wrote the crew | 379, $249.52 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | SonarQube on those merged migrations | Gate passed on 11 of 11. 0 new issues and 0 new security hotspots in 123 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
-| MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
+| MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. Both that the crew was ready to merge pass; [why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
 where Omega, SonarQube, Gitar and Tirion each do their part, with links to the code.
@@ -351,7 +351,7 @@ First results, 21 December 2026, on the 30 held-out repositories
 | --- | --- | --- | --- |
 | A, recipes alone | 8 of 29 | 0 of 29 | $0 |
 | B, one Tirion run without the crew | 11 of 29 | 0 of 29 | $2.51 |
-| D, Sunset Shift | not run yet | not run yet | not run yet |
+| D, Sunset Shift | not run | not run | not run |
 
 B passed 5 repositories that A failed, and A passed 2 that B failed: on `fleetman-webapp` and
 `TLVCodec`, B's version upgrades broke the build. Neither arm passes maximal migration on any
@@ -367,21 +367,44 @@ committed before any arm ran on them ([`results/eval-fresh-3-ABD.csv`](results/e
 | --- | --- | --- | --- |
 | A, recipes alone | 5 of 19 | 1 of 19 | $0 |
 | B, one Tirion run without the crew | 6 of 18 | 1 of 18 | $5.43 |
-| D, Sunset Shift | running | running | running |
+| D, Sunset Shift | 2 of 19 | 1 of 19 | $4.17 |
 <!-- fresh:end -->
 
-One repository, `yangjm/winlet`, cannot be scored in any arm: its base commit is no longer on GitHub.
-In arm B, Tirion could not start on `pchudzik/springmock`, so that cell has no score. Arms B and D use
-the same Tirion preset and the same cost limit for each repository.
+The crew finishes the fewest. Both repositories it was ready to merge pass the evaluator. It did not
+offer a patch for the other 17:
 
-The arm D result is from the sixth start. The first five were stopped before the sample was finished.
-Three stopped on our own harness: no Maven on its path, results read from the wrong folder, Tirion not
-found. Two showed faults in the crew, and those were fixed: its packaging check parked modules whose
-plugins had never been downloaded, its Java reader refused a test file that holds only comments, and it
-measured a project's tests on the newest commit instead of the one being migrated
-([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fixes are general and name no
-repository, but the last two faults were found on this sample. All of arm D then ran again from the
-first repository.
+| Where the other 17 stopped | Repositories |
+| --- | --- |
+| The crew's attempts were refused by its own checks, or it stopped trying | 8 |
+| Too few tests to judge a change. The crew wrote some and waits for a person to merge them, and nobody does during a benchmark | 4 |
+| Its tests do not run in the crew's build on JDK 8 | 3 |
+| Stopped at the time limit of 30 minutes, with 5 of grace. Counted as not passed | 2 |
+
+The evaluator asks for a green build on Java 17 with no test lost. The crew also compares what the old
+and the new program answer, plants bugs to see if the tests still catch them, and builds the archive.
+Whether that finds real problems in patches the evaluator accepts is measured next, by a
+[plan](docs/plans/passing-patches.md) written before the first result.
+
+How it was run:
+
+- `yangjm/winlet` cannot be scored in any arm: its base commit is no longer on GitHub. In arm B, Tirion
+  could not start on `pchudzik/springmock`, so that cell has no score.
+- Arms B and D use the same Tirion preset, the same cost limit for each repository and the same time
+  limit. The last two repositories of arm D, `springmock` and `conversation-kit`, ran through the
+  owner's Claude plan with the same model, and without the Triage role's model.
+- A first merge always waits for a person, so by a rule from before the run
+  ([#68](https://github.com/Prashant-thakur77/sunset-shift/pull/68)) a pull request that passed every
+  check and waits only for that is scored. A fault in our harness missed both of them, and their
+  patches were collected after the run from the commits the crew had recorded
+  ([#127](https://github.com/Prashant-thakur77/sunset-shift/pull/127)).
+- The arm D result is from the sixth start. The first five were stopped before the sample was finished.
+  Three stopped on the harness: no Maven on its path, results read from the wrong folder, Tirion not
+  found. Two showed faults in the crew, and those were fixed: its packaging check parked modules whose
+  plugins had never been downloaded, its Java reader refused a test file that holds only comments, and
+  it measured a project's tests on the newest commit instead of the one being migrated
+  ([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fixes are general and name
+  no repository, but the last two faults were found on this sample. All of arm D then ran again from
+  the first repository.
 
 ## Tirion inside Omega
 
@@ -485,8 +508,10 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- Arm D of the benchmark, the crew itself, is still running on the fresh sample (see Measuring it),
-  so there is no result yet that compares the crew with Tirion alone.
+- On the benchmark the crew finishes fewer repositories than the recipes alone or one Tirion run: 2 of
+  19 (see [Measuring it](#measuring-it)).
+- A project whose POM names no Surefire version gets the one Maven brings, and new ones refuse JUnit
+  older than 4.12. Its tests then do not run on JDK 8, and the crew skips it.
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both
