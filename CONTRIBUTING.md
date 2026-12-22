@@ -19,8 +19,8 @@ versions you have built with. The lowest one matters, because the guide asks for
 
 ## Add a migration
 
-A migration is a folder of data in `recipes/`. For one that runs on Maven, a single
-line of the crew's own code changes (step 1 below):
+A migration is a folder of data in `recipes/`. For one that runs on Maven, the crew's own code
+changes by one line (step 1 below), and it needs a fixture and a test (step 2):
 
 ```text
 recipes/<name>/
