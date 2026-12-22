@@ -245,6 +245,25 @@ switch (scenario) {
     process.stderr.write("error: provider unreachable\n");
     process.exit(75);
     break;
+  case "retrysplit":
+    // `retrysplit <session micros> <run micros>`: the first call reports a session cost and exits 75,
+    // the second (resumed) one a cost of scope `run` and exits 75, the third completes.
+    header();
+    if (calls === 0) usage(Number(prompt.split(" ")[1] ?? "0"));
+    else if (calls === 1) {
+      line("session_usage", {
+        cost: { estimated_usd_micros: Number(prompt.split(" ")[2] ?? "0") },
+        cost_scope: "run",
+      });
+    } else {
+      usage(0);
+      outcome("completed");
+      edit();
+      break;
+    }
+    process.stderr.write("error: provider unreachable\n");
+    process.exit(75);
+    break;
   case "sigint":
     header();
     process.exit(130);

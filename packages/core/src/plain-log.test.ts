@@ -282,6 +282,36 @@ describe("plain lines", () => {
     expect(plainLines(ev("controller.store_key", { source: "file" }, c), "UTC")).toEqual([]);
   });
 
+  it("says the crew runs the refused build itself and what it gave", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "migrator" } as const;
+    expect(text(ev("crew_build_started", { goal: "test" }, at))).toEqual([
+      "acme/shop core: Tirion may not run the build, so the crew runs it itself in the worktree, offline",
+    ]);
+    const done = {
+      started: true,
+      exitCode: 1,
+      durationMs: 42_400,
+      tests: 4,
+      failures: 1,
+      errors: 0,
+    };
+    expect(text(ev("crew_build_done", done, at))).toEqual([
+      "acme/shop core: the crew's own build ended with exit code 1 after 42 seconds, 4 tests run, 1 failed, 0 errors; the result goes to the session",
+    ]);
+    expect(text(ev("crew_build_done", { started: true, timedOut: true }, at))[0]).toContain(
+      "did not finish within its time limit after 0 seconds;",
+    );
+    expect(
+      text(ev("crew_build_done", { started: false, reason: "no JDK is configured" }, at)),
+    ).toEqual([
+      "acme/shop core: the crew's own build could not start (no JDK is configured); the session is told so",
+    ]);
+    expect(text(ev("tirion_permission_resume", { resume: 2, maxResumes: 3 }, at))[0]).toContain(
+      "continuing the same session with the crew's build result (2 of 3)",
+    );
+  });
+
   it("formats every table entry, with and without data", () => {
     const full = { reason: "r", reasons: ["a", "b"], files: 2, tests: 3 };
     for (const [kind, format] of Object.entries(PLAIN_FORMATTERS)) {
