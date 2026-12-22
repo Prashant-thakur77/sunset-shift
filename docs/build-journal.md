@@ -1288,6 +1288,22 @@ SonarQube gate passed at 92.4% coverage on new code.
 
 Tirion: Three runs, $2.98 (Opus).
 
+## [#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116) The baseline is measured on the commit the patch starts from
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Benchmark, arm D, `phax/ph-css` | The crew parked the module after 54 seconds and $0, although plain Tirion had migrated it. The test baseline was measured in the clone, which sits on the fork's default branch, while the patch starts from `sunset-base`. The newest version of the project already needs Java 17, so its build failed on Java 8 | Fixed: the module list, the coverage and the frozen test baseline are read from the base commit |
+| Count over the clones | The default branch had moved past the base commit in 31 of 109 forks. On the night of 21 December 37 of the 113 modules with a stored result belonged to them, and all 37 were parked. The 11 repositories merged so far are all among the other 78, where both branches hold the same sources | No merged result has to be taken back |
+| Review | Nothing would have noticed a baseline of the wrong commit | Fixed: the crew compares the commit it measures with the commit it stores the baseline under, and parks the module if they differ |
+| CI on this pull request | Two Java tests failed: they gave the crew a plain folder, and it now needs a git repository | Fixed: the tests commit their fixture and go through the real worktree |
+| Gitar | A failed scan without a start time would hide the scan that was started after it | Fixed: the run's number decides then |
+
+Arm D of the benchmark was stopped after 5 of its 19 repositories when this was found, and starts again from the first one. The fix is general, but it was found on this sample, and the README says so.
+
+SonarQube gate passed at 93.75% coverage on new code.
+
+Tirion: Three runs, $2.59 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
@@ -1310,7 +1326,7 @@ Most of what stopped modules was the crew's own fault. Each fault was fixed befo
 | SonarQube refused `Just-Evaluator` at 0% coverage, and it has 164 tests | The scan we had set up in the fleet never measured coverage, so every change to Java code would have failed | The fleet's own scan, see below |
 | After a restart, a patch with Tirion's edits in it was recorded as the codemod's, and that skips the release gate | The module began again in a worktree that still held the edits | #111 |
 
-One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. A person set JDK 17 in the workflows of eight fleet repositories on their `sunset-base` branch, as part of setting a repository up.
+One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. The coding assistant named in the README set JDK 17 in those workflows for the owner, outside the crew, on the `sunset-base` branch: first in eight fleet repositories, then, after the benchmark showed the same refusal on `ph-css#1`, in the 25 others whose workflows still named an older JDK. It is part of setting a repository up.
 
 The scan was ours to repair, not the gate. On 22 December a setup script, run outside the crew, added JaCoCo to the scan workflow on `sunset-base` in 121 of the 156 fleet repositories; the other 35 already use it. The gate's limit of 80% on new code stayed as it is. After the change SonarQube measured 84.1% on `contargo-types` and 89.7% on `liquibase-linter`, both 0% before.
 

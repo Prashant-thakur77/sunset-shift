@@ -8,7 +8,7 @@ part named in its row. Search for the name if a line has moved.
 
 | Omega part | Where | What it does for the crew |
 |---|---|---|
-| `OmegaRuntime`, `DurableRunWorker`, `DurableRunController` | [`packages/crew/src/night.ts:981-993`](../packages/crew/src/night.ts#L981-L993), [`packages/core/src/runs.ts`](../packages/core/src/runs.ts) | One durable run per module. A restart picks a run up at the step it reached, not from the start. |
+| `OmegaRuntime`, `DurableRunWorker`, `DurableRunController` | [`packages/crew/src/night.ts:1305-1317`](../packages/crew/src/night.ts#L1305-L1317), [`packages/core/src/runs.ts`](../packages/core/src/runs.ts) | One durable run per module. A restart picks a run up at the step it reached, not from the start. |
 | `SqliteDurableRunStore`, `SqliteWorkflowRunStore`, `SqliteOmegaDurableTaskJournalStore` | [`packages/core/src/durable.ts:71-73`](../packages/core/src/durable.ts#L71-L73) | The night's run, workflow and tool journal stores, on disk under `SUNSET_HOME`. |
 | `setDefaultToolJournal`, `requireToolJournal` | [`packages/core/src/durable.ts:76-77`](../packages/core/src/durable.ts#L76-L77) | Every tool call goes to the journal. A run with no journal fails at start instead of running unrecorded. |
 | `createSqliteSideEffectLedger` and `commitOnce` | [`packages/core/src/durable.ts:48`](../packages/core/src/durable.ts#L48), [`packages/core/src/effect.ts:248`](../packages/core/src/effect.ts#L248) | The ledger under `effect()`, the one gateway for writes that leave the machine. A write that is in the ledger is never sent again. A write that was sent but not recorded is found by asking GitHub first. This is what `scripts/judge-kill.sh` tests. |
@@ -20,7 +20,7 @@ part named in its row. Search for the name if a line has moved.
 
 | Omega part | Where | What it does for the crew |
 |---|---|---|
-| `SubagentSupervisor`, `FileSubagentSessionStore` | [`packages/tools/src/tirion/worker.ts:401-416`](../packages/tools/src/tirion/worker.ts#L401-L416) | Tirion runs headless under Omega's supervisor: one session per module, with its record kept on disk. |
+| `SubagentSupervisor`, `FileSubagentSessionStore` | [`packages/tools/src/tirion/worker.ts:494-509`](../packages/tools/src/tirion/worker.ts#L494-L509) | Tirion runs headless under Omega's supervisor: one session per module, with its record kept on disk. |
 | `createShellSubagentProfile`, `LocalSandbox` | [`packages/tools/src/tirion/profile.ts:120-142`](../packages/tools/src/tirion/profile.ts#L120-L142) | Tirion's profile: its command and arguments, the module worktree as its working folder, a scratch folder inside the worktree and the session's cost cap. |
 | `createOmegaCodeWorkerAdapterManifest`, `omega delegated-work code-worker-admit` | [`packages/tools/src/delegated/admission.ts:276-315`](../packages/tools/src/delegated/admission.ts#L276-L315) | Tirion is admitted as a code worker before it gets a module. |
 | `omega delegated-work patch-capture`, `review`, `merge`, `patch-release-gate` | [`packages/tools/src/delegated/release-gate.ts:249-359`](../packages/tools/src/delegated/release-gate.ts#L249-L359) | Tirion's patch is captured, reviewed and passed through Omega's patch release gate before the Gatekeeper may merge it. |

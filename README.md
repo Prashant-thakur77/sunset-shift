@@ -26,12 +26,12 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
-| Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 90 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 145 rows in the journal (a row can group several findings), 132 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,031 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
+| Pull requests that built the crew, each through the SonarQube gate | 116. SonarQube's gate failed 13 of them before they merged, CI failed 13, and Gitar raised findings on 72; Tirion runs fixed 51 of those. 91 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Gitar findings while building it | 146 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,588 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 368, $242.95 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 371, $245.54 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
@@ -44,8 +44,9 @@ The fleet is 156 public Java 8 repositories, forked into
 [sunset-shift-fleet](https://github.com/sunset-shift-fleet). Each pull request below was opened by
 the crew and merged after SonarQube, Gitar, the frozen tests and the behaviour checks accepted the
 same commit. They were merged in day runs on 22 December that tested the crew between two nights. The
-first merge into a repository needs a person's yes;
-[who gave it, and why](docs/build-journal.md#who-approves), is in the journal.
+first merge into a repository needs a yes from outside the crew. The owner gave one of them and the
+coding assistant gave the others for the owner, after reading each diff;
+[each decision and its reason](docs/build-journal.md#who-approves) is in the journal.
 
 <!-- merged:start -->
 | Repository | What had to change | Files | Merged (UTC) |
@@ -135,7 +136,7 @@ each of them. SonarQube Cloud and Gitar then read the pull request, as they woul
 ### What if the machine dies in the middle of the night?
 
 Run `pnpm sunset resume` and it carries on. Every outside write is journaled first and checked
-against the remote after a restart, so nothing is sent twice. In 120 forced kills nothing was sent
+against the remote after a restart, so nothing is sent twice. In 200 forced kills nothing was sent
 twice; with that check turned off, 5 kills sent 3 duplicates
 ([`results/chaos.csv`](results/chaos.csv), [`results/chaos-control.csv`](results/chaos-control.csv)).
 
@@ -418,15 +419,15 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
    or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L281)).
 2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
-   Challenger compare against ([`wiring.ts:261`](packages/crew/src/wiring.ts#L261-L288)).
+   Challenger compare against ([`wiring.ts:272`](packages/crew/src/wiring.ts#L272-L299)).
 3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
-   ([`worker.ts:401`](packages/tools/src/tirion/worker.ts#L401-L416)).
+   ([`worker.ts:494`](packages/tools/src/tirion/worker.ts#L494-L509)).
 4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
-   merge ([`gatekeeper.ts:388`](packages/crew/src/agents/gatekeeper.ts#L388)).
+   merge ([`gatekeeper.ts:432`](packages/crew/src/agents/gatekeeper.ts#L432)).
 5. Triage answers a failed gate or a blocking Gitar finding with `reprompt`
    ([`triage.ts:176`](packages/crew/src/agents/triage.ts#L176-L185)), and the findings, with file and
    line, go back to Tirion for another attempt
-   ([`pipeline.ts:920`](packages/crew/src/pipeline.ts#L920-L948)).
+   ([`pipeline.ts:1167`](packages/crew/src/pipeline.ts#L1167-L1200)).
 
 Steps 3 to 5 repeat until the gate passes, at most `maxAttemptsPerModule` times
 ([`config/nightly.json`](config/nightly.json), 5). Known mechanical changes, such as the OpenRewrite
