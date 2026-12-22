@@ -28,7 +28,7 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
 | Pull requests that built the crew, each through the SonarQube gate | 128. SonarQube's gate failed 14 of them before they merged, CI failed 14, and Gitar raised findings on 80; Tirion runs fixed 51 of those. 100 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 149 rows in the journal (a row can group several findings), 133 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| Gitar findings while building it | 152 rows in the journal (a row can group several findings), 138 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
 | SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 49,704 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
 | Tirion runs that wrote the crew | 391, $256.85 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
@@ -370,10 +370,11 @@ committed before any arm ran on them ([`results/eval-fresh-3-ABD.csv`](results/e
 | D, Sunset Shift | 2 of 19 | 1 of 19 | $4.17 |
 <!-- fresh:end -->
 
-The crew finishes the fewest. Both repositories it was ready to merge pass the evaluator. It did not
-offer a patch for the other 17:
+The crew finishes the fewest. Both repositories it was ready to merge pass the evaluator. For the
+other 17 it had no migration ready; four of those have a pull request with new tests that waits for a
+person:
 
-| Where the other 17 stopped | Repositories |
+| Where those 17 stopped | Repositories |
 | --- | --- |
 | The crew's attempts were refused by its own checks, or it stopped trying | 8 |
 | Too few tests to judge a change. The crew wrote some and waits for a person to merge them, and nobody does during a benchmark | 4 |

@@ -1369,7 +1369,7 @@ Tirion: 2 runs, $0.30 (Sonnet).
 | The API account ran out of credit on 22 December | The crew could not start without `MODEL_API_KEY`, although Tirion can use the Claude plan a machine is signed in to | `MODEL_PROVIDER=claude_code` needs no key. The Clerk and Triage ask Tirion, read-only and from an empty folder, through an Omega `ModelProvider` inside the same spend ledger |
 | Asking what a plan does at its usage limit | It would have counted as a failed attempt and used up the module's tries | It counts as a busy provider: the night holds and looks again. The wording of that message is assumed, no real run has met it |
 | One real call | Triage's question was answered in 4.2 seconds, estimated at $0.003 | Works |
-| Gitar | The provider was cast past the compiler, and it claimed an output limit that Tirion does not have | The compiler checks it now. Omega's ledger needs the claim, so an answer that reports more output than allowed is refused |
+| Gitar | The provider was cast past the compiler, and it claimed an output limit that Tirion does not have | Fixed. The compiler checks it now. Omega's ledger needs the claim, so an answer that reports more output than allowed is refused |
 
 SonarQube gate passed at 85.4% coverage on new code.
 
@@ -1414,7 +1414,7 @@ Tirion: 2 runs, $0.49 (Sonnet, on the plan, so an estimate).
 | Reading the first version | At the time limit only `pnpm` was stopped; Maven and its JVMs would have run on | The whole process group is ended, with a test that looks for the child |
 | SonarQube | S7737 in `scan-command.ts`, an object literal as a default parameter | Fixed |
 | SonarQube | Gate failed: S8705, the option `--script` let the command line choose what is executed | The option is gone. Tests give their stand-in through the function |
-| Gitar, edge case | A work folder outside the home folder was created before it was refused | The path is checked first, and the test looks that nothing was created |
+| Gitar, edge case | A work folder outside the home folder was created before it was refused | Fixed. The path is checked first, and the test looks that nothing was created |
 | A trial on `contargo-types`, a repository outside the study | 441 calls gave the same answers, and 251 of 335 planted bugs were killed before and after | Works |
 
 SonarQube gate passed at 88.4% coverage on new code.
