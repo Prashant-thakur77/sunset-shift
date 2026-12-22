@@ -951,8 +951,12 @@ Finished migrations were thrown away for reasons that had nothing to do with the
 | Gitar, quality | A comment had moved away from its function | Fixed |
 | Gitar, bug | "The base commit" was read as the worktree's `HEAD`, which moves when Tirion commits: the committed work would have vanished from the patch again | Fixed: the commit recorded when the worktree was made is passed to every place that measures or restores |
 | Gitar, bug | Any git error, not only a repository without commits, made the crew take a snapshot as its base, by then possibly with the migration in it | Fixed: only an empty repository gets a snapshot; every other error is a fault of the machine and the module is tried again |
+| Gitar, bug | In such a repository, a change to a workflow file could not be put back and stayed in the patch | Fixed: the module is parked before any push and the reason names the files |
+| Gitar, bug | The log said the worktree had no commit when it had one by then | Fixed: said only when a snapshot is taken for that reason |
 
-Tirion: 5 runs, $7.24 (Opus).
+SonarQube gate passed at 98.0% coverage on new code.
+
+Tirion: 6 runs, $8.03 (Opus).
 
 ## [#91](https://github.com/Prashant-thakur77/sunset-shift/pull/91) Draw a benchmark sample outside the nightly fleet
 
@@ -1005,8 +1009,50 @@ On 21 December one change passed every check at 23:05 and waited for a yes until
 | Source | Finding | Result |
 | --- | --- | --- |
 | Gitar on [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93), bug | A module that faulted after a fault stop was decided was missing from its record | Fixed here: the record is made after the workers have stopped, and every module in it is put back |
+| Gitar, bug | An approved module whose run had crashed as often as allowed went on "waiting" without a word | Fixed: it ends with a reason, and the report names it |
+| Gitar, bug | A repository without a commit at the start: after a restart, a commit Tirion had made was taken for the starting point, and the work counted as "nothing done" | Fixed: the first recorded value stays, also when it is "no commit yet" |
 
-Tirion: 2 runs, $2.16 (Opus).
+SonarQube gate passed at 90.8% coverage on new code.
+
+Tirion: 4 runs, $3.26 (Opus).
+
+## [#96](https://github.com/Prashant-thakur77/sunset-shift/pull/96) Show the night as a station board
+
+Night Control drew one box per module, and 114 modules made a wall of boxes. It is now a station board: one line per repository, one lamp per module, and nine stations from the yard to main. The lamp's place says how far a module got and its colour how it ended. Beside each line is the reason in words, and a list named "Needs you" holds the approvals to decide.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Screenshots of the 21 December night at 1440 and 390 px, before the review | Station names stood one station off, the board counted 150 modules where the night had 114, and lamps that stood for several modules were blank | Fixed: only the night's own modules count, and a shared lamp shows its number |
+
+SonarQube gate passed at 87.9% coverage on new code. Gitar had no finding.
+
+Tirion: 3 runs, $7.78 (Opus).
+
+## [#98](https://github.com/Prashant-thakur77/sunset-shift/pull/98) Update a module's open pull request when its patch changes
+
+Found in a rehearsal on 22 December. `Just-Evaluator` passed every check and was then parked with "HTTP 422": its pull request was still open from the night before, the new patch differed, and the crew tried to open a second one from the same branch. Every module that carries over with a new patch would have ended there. The open pull request now gets the new patch's title and text. One a person opened from that branch is left alone.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The error now carries GitHub's own words, which name the branch, so one fault in three repositories no longer counted as one cause and the night would not have stopped | Fixed: owner and branch are taken out before causes are compared |
+
+When the rehearsal went on with this change, it updated `Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1` in place.
+
+Tirion: 2 runs, $0.92 (Opus).
+
+## [#99](https://github.com/Prashant-thakur77/sunset-shift/pull/99) Go on the same night once a test pull request is merged
+
+A module whose tests cover too little gets a pull request with new tests and waits for a person to merge it. The crew noticed the merge only on the next night. It now looks once a minute while the window is open. A test-writing session that is refused a command goes on with the same session, as the Migrator's does; on 21 December three of them had ended there.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the diff, before the review | A run that kept crashing after such a merge would have waited without a word | Fixed: it ends with a reason and carries over |
+| Tirion, while fixing that | A module run that threw an error counted as succeeded in Omega, because a tool's error goes back to the model by default, so it was never tried again | Fixed: the night's tool registry is set to raise |
+| Counting files after a test run | The tests of the test writer had left about 370 folders in the crew's real state directory | Fixed: they use a scratch directory, and the count stays the same over a run |
+
+SonarQube gate passed at 91.1% coverage on new code. Gitar had no finding.
+
+Tirion: 2 runs, $5.10 (Opus).
 
 ## Who approves
 
