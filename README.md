@@ -27,11 +27,11 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 88 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
-| Gitar findings while building it | 142 rows in the journal (a row can group several findings), 130 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 46,424 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 90 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Gitar findings while building it | 145 rows in the journal (a row can group several findings), 132 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 47,031 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew | 365, $239.97 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Tirion runs that wrote the crew | 368, $242.95 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
@@ -344,6 +344,12 @@ committed before any arm ran on them ([`results/eval-fresh-3-ABD.csv`](results/e
 One repository, `yangjm/winlet`, cannot be scored in any arm: its base commit is no longer on GitHub.
 In arm B, Tirion could not start on `pchudzik/springmock`, so that cell has no score. Arms B and D use
 the same Tirion preset and the same cost limit for each repository.
+
+Arm D was started twice. The first five repositories showed a bug in the crew: it measured a
+project's tests on the newest commit instead of the one being migrated
+([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fix is general and names no
+repository, but it was found on this sample. All of arm D was then run again from the first
+repository with the fixed version.
 
 ## Tirion inside Omega
 

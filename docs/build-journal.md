@@ -1255,6 +1255,39 @@ SonarQube gate passed at 85.9% coverage on new code.
 
 Tirion: Two runs, $4.41 (Opus).
 
+## [#114](https://github.com/Prashant-thakur77/sunset-shift/pull/114) The crew can answer a review finding with evidence
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `jcommander-spring-boot-starter` | Gitar asked for a change that was already on the base branch. Tirion rightly changed nothing, the patch came out the same, and the module was parked as `same_patch` | Fixed: when Tirion can show that a finding is wrong, the crew replies in the finding's own thread with that evidence. Gitar decides, and the crew waits at most 5 minutes for it |
+| Trial by hand on that pull request | Gitar read a reply, changed its verdict to "Approved with suggestions" and closed the thread in 44 seconds. Its documentation says that a promise to fix something later also closes a finding | Built around it: sentences that promise later work are removed before the reply is posted, so only evidence can close a finding |
+| Review of the first merge into a repository | A module waiting for a person never got the second chance that other modules get | Fixed |
+| Gitar | A patch that really weakened the tests could pass if the machine lost a mutation result in both measurements | Fixed: every lost result is counted as killed, and if the score is still too low the patch is refused |
+| Gitar | The filter for promises removed honest sentences that only contained "later" or "will" | Fixed: it looks for phrases that promise something |
+
+The approval request and the Morning Report name every finding that was answered instead of fixed.
+
+SonarQube gate passed at 91.9% coverage on new code.
+
+Tirion: Four runs, $4.81 (Opus).
+
+## [#115](https://github.com/Prashant-thakur77/sunset-shift/pull/115) A failed download starts the scan again instead of blaming the patch
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `Just-Evaluator`, `jcommander-spring-boot-starter`, `kotlin-aspectj-maven-example` | Maven Central answered GitHub's shared runners with 429, and once SonarQube Cloud answered the scanner with 502. The crew sent each back to Tirion as a failed patch, and each cost an attempt | Fixed: the crew reads the failed job's log. A 429, a 5xx, a broken connection or a lost runner is the service's fault, a compiler error or a rule violation is the patch's |
+| The crew's GitHub token | It may not start a job again, and should not be able to | The crew closes and reopens its own pull request, which starts the scan on the same commit. That happens at most twice for a commit, after 2 and then 5 minutes |
+| Review | A crash between closing and reopening would leave the pull request closed | Fixed before the first run: the crew writes down that it is closing it, and a restart opens it again. A pull request that a person closed stays closed |
+| Review of the log reader | A project's own test can print "Connection refused" while the scan fails for another reason | Fixed: such words count only on a line about a download or the scanner |
+| CI on this pull request | The log file the new test reads was missing: `.gitignore` leaves out every `*.log`, so the test passed only on the machine that wrote it | Fixed: the file is in the repository |
+| Gitar | The filter for promises still removes a sentence such as "fixed in a later commit" | Left as it is: a sentence too few makes the answer weaker, and can never close a finding wrongly |
+
+After two restarts the module is parked as the service's fault, with no attempt used.
+
+SonarQube gate passed at 92.4% coverage on new code.
+
+Tirion: Three runs, $2.98 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
