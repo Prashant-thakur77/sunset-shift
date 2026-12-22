@@ -23,7 +23,7 @@
 import { execFile } from "node:child_process";
 import { mkdir, open, readFile, realpath, stat } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import {
   compareCodeUnits,
@@ -56,10 +56,17 @@ export interface SandboxSpec {
   statusFd?: number;
 }
 
+/**
+ * Whether a path from `path.relative` climbs out of its base: it is the parent segment `..` or
+ * starts with it. A name that merely starts with two dots (`..cache`) stays inside.
+ */
+export function leavesBase(rel: string): boolean {
+  return rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel);
+}
+
 /** Whether `child` is `parent` or below it. Both absolute and normalized. */
 export function isWithin(parent: string, child: string): boolean {
-  const rel = relative(parent, child);
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  return !leavesBase(relative(parent, child));
 }
 
 const isStrictlyWithin = (parent: string, child: string): boolean =>

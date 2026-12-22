@@ -18,6 +18,7 @@ import {
   interpreterOf,
   isMissingProgram,
   isWithin,
+  leavesBase,
   MISSING_PROGRAM_TEXT,
   PROBE_ARGS,
   planSandbox,
@@ -128,6 +129,17 @@ describe("sandboxArgs", () => {
     expect(isWithin("/a", "/a/b")).toBe(true);
     expect(isWithin("/a", "/ab")).toBe(false);
     expect(isWithin("/a", "/a")).toBe(true);
+    expect(isWithin("/home/u", "/home/u/..cache")).toBe(true);
+    expect(isWithin("/home/u", "/home/u/..cache/jdk/bin")).toBe(true);
+    expect(isWithin("/home/u/..cache", "/home/u")).toBe(false);
+    expect(isWithin("/home/u/..cache", "/home/u/..cachex")).toBe(false);
+    expect(isWithin("/home/u", "/home")).toBe(false);
+    expect(isWithin("/home/u", "/home/v")).toBe(false);
+    expect(leavesBase("..cache")).toBe(false);
+    expect(leavesBase("...")).toBe(false);
+    expect(leavesBase("..")).toBe(true);
+    expect(leavesBase("../..cache")).toBe(true);
+    expect(leavesBase("/abs")).toBe(true);
     expect(installationOf("/opt/maven/bin/mvn")).toBe("/opt/maven");
     expect(installationOf("/opt/tools/mvn")).toBe("/opt/tools");
     expect(tailRepositories(["-Dmaven.repo.local.tail=/a, /b c", "test", "-Dx=1"])).toEqual([
