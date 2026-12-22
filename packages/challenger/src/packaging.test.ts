@@ -202,6 +202,18 @@ describe("runPackage", () => {
     };
     await runPackage("/w", { javaHome: "/jdk8", runner, online: true });
     expect(seen[0]?.offline).toBe(false);
+    expect(seen[0]?.noCredentials).toBe(true);
+  });
+
+  it("keeps the usual settings offline", async () => {
+    const seen: MavenOptions[] = [];
+    const runner: MavenRunner = async (options) => {
+      seen.push(options);
+      return result();
+    };
+    await runPackage("/w", { javaHome: "/jdk8", runner });
+    await runPackage("/w", { javaHome: "/jdk8", runner, online: false });
+    expect(seen.map((o) => o.noCredentials)).toEqual([undefined, undefined]);
   });
 
   it("is not_run when Maven cannot start", async () => {

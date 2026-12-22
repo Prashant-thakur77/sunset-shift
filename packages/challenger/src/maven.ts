@@ -5,9 +5,9 @@
  * file sandbox of `sandbox.ts` when this machine has one.
  */
 import { spawn } from "node:child_process";
-import { mkdir, readdir, readFile, realpath, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { delimiter, dirname, join, relative } from "node:path";
-import { compareCodeUnits, redact, sunsetPath } from "@sunset-shift/core";
+import { compareCodeUnits, type EnvSource, redact, sunsetPath } from "@sunset-shift/core";
 import {
   isReadableReport,
   type ReportFile,
@@ -40,6 +40,12 @@ export interface MavenOptions {
   /** Default `SUNSET_HOME/m2`. */
   localRepo?: string;
   offline?: boolean;
+  /**
+   * Run with `-s` and `-gs` on an empty settings file (`emptySettingsFile`), so no `<server>`
+   * credentials of any `settings.xml` reach a repository the build's own pom declares. Set for every
+   * online build of untrusted code.
+   */
+  noCredentials?: boolean;
   /** Maven executable, default `mvn` on PATH. */
   command?: string;
   /** Characters of console output kept in `outputTail`, default 8000. */
@@ -179,16 +185,39 @@ export async function findTargetDirs(
   return out;
 }
 
+/** The whole text of the empty settings file: no servers, mirrors, proxies or profiles. */
+export const EMPTY_SETTINGS =
+  '<?xml version="1.0" encoding="UTF-8"?>\n<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"/>\n';
+
+/**
+ * Writes `SUNSET_HOME/maven/empty-settings.xml` unless it already holds exactly
+ * {@link EMPTY_SETTINGS}, through a temporary file and a rename, and returns its real path (the
+ * path the sandbox mounts). Repeatable: a crash leaves the old file or the new one, never half.
+ */
+export async function emptySettingsFile(env: EnvSource = process.env): Promise<string> {
+  const path = sunsetPath(["maven", "empty-settings.xml"], env);
+  const current = await readFile(path, "utf8").catch(() => undefined);
+  if (current !== EMPTY_SETTINGS) {
+    await mkdir(dirname(path), { recursive: true });
+    const temporary = `${path}.${process.pid}.${Date.now()}.tmp`;
+    await writeFile(temporary, EMPTY_SETTINGS, { mode: 0o644 });
+    await rename(temporary, path);
+  }
+  return realpath(path);
+}
+
 export const runMaven: MavenRunner = async (options) => {
   // Stale reports or class files from an earlier build, in any module, must never count. This
   // removes local build output only, not a write to a remote, so it does not go through effect().
   for (const dir of await findTargetDirs(options.cwd))
     await rm(dir, { recursive: true, force: true });
   const localRepo = options.localRepo ?? sunsetPath(["m2"]);
+  const settings = options.noCredentials === true ? await emptySettingsFile() : undefined;
   const args = [
     "-B",
     "--no-transfer-progress",
     ...(options.offline ? ["-o"] : []),
+    ...(settings === undefined ? [] : ["-s", settings, "-gs", settings]),
     `-Dmaven.repo.local=${localRepo}`,
     ...options.args,
   ];
@@ -212,6 +241,8 @@ export const runMaven: MavenRunner = async (options) => {
               localRepo,
               runDir,
               path: env.PATH ?? "",
+              // The empty settings file lies below the hidden SUNSET_HOME: mounted read-only.
+              ...(settings === undefined ? {} : { readable: [settings] }),
               ...(options.sandboxRoots === undefined ? {} : { allowedRoots: options.sandboxRoots }),
             })),
             statusFd: STATUS_FD,

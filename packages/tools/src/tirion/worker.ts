@@ -22,6 +22,7 @@ import { holdWorktree } from "../git/worktree.js";
 import {
   invocationProblem,
   type TirionInvocation,
+  taskTooLarge,
   tirionProfile,
   tirionSandbox,
 } from "./profile.js";
@@ -32,6 +33,7 @@ import {
   TirionStreamParser,
   type TirionStreamSummary,
 } from "./result.js";
+import { clearScratch, ensureScratchDir } from "./scratch.js";
 import { acquireSupervisor } from "./supervisor-pool.js";
 
 export type WorkerOutcomeKind =
@@ -779,6 +781,12 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     ...(ctx.command === undefined ? {} : { command: ctx.command }),
   };
   const problem = invocationProblem(base);
+  if (problem !== undefined && taskTooLarge(base.prompt) !== undefined) {
+    // The task text comes from the module (its evidence and repository text): its own problem,
+    // never a fault of the machine or of the settings. Nothing ran and nothing is charged.
+    emit("task_too_large", { message: problem });
+    return finish(outcome({ kind: "too_large", stopNight: false, evidence: problem }));
+  }
   if (problem !== undefined) {
     return finish(outcome({ kind: "misconfigured", stopNight: false, evidence: problem }));
   }
@@ -849,6 +857,16 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
   // What this call has spent and not yet settled under its own reservation key: the cost of its runs,
   // or the whole reservation when a run reported no cost. A resumed session reports the cost of the
   // whole session, so what finished runs of it settled earlier is taken off, never below zero.
+  /** Removes the worktree's scratch folder (see `clearScratch`); true when it was removed. */
+  const removeScratch = async (baseHead: string | null): Promise<boolean> => {
+    const result = await clearScratch(git, task.worktree, baseHead, env);
+    if (result.status === "removed") emit("scratch_removed", { link: result.link });
+    else if (result.status === "tracked") emit("scratch_kept", { reason: "tracked at the base" });
+    else if (result.status === "failed") {
+      emit("scratch_remove_failed", { message: redact(result.message, env) });
+    }
+    return result.status === "removed";
+  };
   const callUsd = (): number => {
     if (!priced) return task.maxUsd;
     const earlier = sessionId === null ? 0 : (previous.settledMicros.get(sessionId) ?? 0);
@@ -898,6 +916,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     const baseHead =
       previous.baseHead === undefined ? await headCommit(git, task.worktree) : previous.baseHead;
     if (baseHead === null) emit("worktree_unborn", { reason: "HEAD has no commit yet" });
+    let scratchCleared = false;
     journal(ctx.runDir, task.key, "starting", {
       baseHead,
       worktree: task.worktree,
@@ -968,18 +987,26 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       };
       // From here Tirion may spend money: an error after this point is charged as an estimate.
       launched = true;
+      // A retry after a removal gets its scratch folder (TMPDIR) again.
+      if (scratchCleared) await ensureScratchDir(task.worktree);
       emit("started", { resume: resumeId ?? null, retry: retries });
-      const report = await runOnce(
-        ctx,
-        task,
-        invocation,
-        (id) => {
-          sessionId = id;
-          journal(ctx.runDir, task.key, "session", { sessionId: id });
-          emit("session", { sessionId: id });
-        },
-        (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
-      );
+      let report: Awaited<ReturnType<typeof runOnce>>;
+      try {
+        report = await runOnce(
+          ctx,
+          task,
+          invocation,
+          (id) => {
+            sessionId = id;
+            journal(ctx.runDir, task.key, "session", { sessionId: id });
+            emit("session", { sessionId: id });
+          },
+          (count, supervisorId) => emit("sessions_swept", { count, supervisorId }),
+        );
+      } finally {
+        // The session has ended: what Tirion left in the scratch folder is not part of the patch.
+        scratchCleared = await removeScratch(baseHead);
+      }
       const usage = report.summary.cost;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;

@@ -4,7 +4,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { compareCodeUnits } from "@sunset-shift/core";
+import { compareCodeUnits, SCRATCH_DIR } from "@sunset-shift/core";
 import { sha256, toPosix } from "./inventory.js";
 
 export const JAVA_MAJOR: Readonly<Record<number, number>> = { 8: 52, 11: 55, 17: 61, 21: 65 };
@@ -39,6 +39,15 @@ export interface ClassScan {
 }
 
 const SKIP_DIRS = new Set([".git", "node_modules"]);
+
+export interface ScanOptions {
+  /**
+   * Whether the crew's scratch folder (`SCRATCH_DIR`) is read. False by default: Tirion unpacks
+   * libraries there, and none of it is part of the patch. True only when the repository itself
+   * tracks a folder of that name (see `scratchTracked`).
+   */
+  scanScratch?: boolean;
+}
 /** Production output: a `target/classes` directory at any depth of the reactor. */
 const PRODUCTION_DIR = /(^|\/)target\/classes\//;
 
@@ -47,7 +56,8 @@ const PRODUCTION_DIR = /(^|\/)target\/classes\//;
  * excluded. A production class whose SHA-256 equals a `.class` file of the source tree was copied
  * there by the resources plugin and is not counted. Other `target` output is not read for versions.
  */
-export async function scanClasses(root: string): Promise<ClassScan> {
+export async function scanClasses(root: string, options: ScanOptions = {}): Promise<ClassScan> {
+  const skipScratch = options.scanScratch !== true;
   const built: { file: string; bytes: Buffer }[] = [];
   const source = new Map<string, string>();
   const visit = async (dir: string, inTarget: boolean): Promise<void> => {
@@ -57,6 +67,7 @@ export async function scanClasses(root: string): Promise<ClassScan> {
       const rel = toPosix(relative(root, full));
       if (entry.isDirectory()) {
         if (SKIP_DIRS.has(entry.name) || /(^|\/)META-INF\/versions$/.test(rel)) continue;
+        if (skipScratch && entry.name === SCRATCH_DIR) continue;
         await visit(full, inTarget || entry.name === "target");
       } else if (entry.name.endsWith(".class")) {
         const bytes = await readFile(full);
@@ -85,6 +96,9 @@ export async function scanClasses(root: string): Promise<ClassScan> {
 }
 
 /** The compiled classes of {@link scanClasses}. */
-export async function scanClassVersions(root: string): Promise<ClassVersion[]> {
-  return (await scanClasses(root)).classes;
+export async function scanClassVersions(
+  root: string,
+  options: ScanOptions = {},
+): Promise<ClassVersion[]> {
+  return (await scanClasses(root, options)).classes;
 }

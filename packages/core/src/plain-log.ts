@@ -653,6 +653,40 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `tirion vortex status could not be asked (${str(event.data, "message") ?? "no reason recorded"}), so it is asked ${which}${wait}`,
     );
   },
+  // `tirion.scratch_removed`: the crew's scratch folder is never part of a patch.
+  scratch_removed: (event) =>
+    say(
+      "migrator",
+      event,
+      "Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger",
+    ),
+  // `tirion.scratch_kept`: a folder of that name that the repository tracks is its own.
+  scratch_kept: (event) =>
+    say(
+      "migrator",
+      event,
+      "the repository itself tracks a folder named like the crew's scratch folder, so it is left alone and checked like any other",
+    ),
+  scratch_remove_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `the crew's scratch folder could not be removed (${reasonOf(event.data) ?? "no reason recorded"}); the checks still skip it`,
+    ),
+  // `challenger.scratch_check_failed`: git could not say whether the scratch folder is tracked.
+  scratch_check_failed: (event) =>
+    say(
+      "challenger",
+      event,
+      `git could not say whether the repository tracks the scratch folder (${reasonOf(event.data) ?? "no reason recorded"}), so the class scan skips it`,
+    ),
+  // `tirion.task_too_large`: the module's task text does not fit one argument.
+  task_too_large: (event) =>
+    say(
+      "migrator",
+      event,
+      `the module's task text is too large to hand to Tirion (${reasonOf(event.data) ?? "no reason recorded"}), so the module is parked; the machine is fine`,
+    ),
   // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
   no_session: (event) => {
     const settled = num(event.data, "settledUsd") ?? 0;
