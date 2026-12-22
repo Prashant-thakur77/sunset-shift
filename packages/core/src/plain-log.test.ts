@@ -468,6 +468,13 @@ describe("plain lines", () => {
     expect(text(ev("tirion.no_session", { settledUsd: 0.25 }, at))[0]).toContain(
       "only the $0.25 Tirion reported was charged",
     );
+    const retry = { try: 2, tries: 3, waitMs: 5000, message: "tirion vortex status timed out" };
+    expect(text(ev("tirion.vortex_retry", retry, at))).toEqual([
+      "acme/shop core: tirion vortex status could not be asked (tirion vortex status timed out), so it is asked again (try 2 of 3) in 5 s",
+    ]);
+    expect(text(ev("tirion.vortex_retry", {}, at))).toEqual([
+      "acme/shop core: tirion vortex status could not be asked (no reason recorded), so it is asked again",
+    ]);
     expect(
       text(ev("base_tree_failed", { reason: "git ls-tree failed: object store unreadable" }, at)),
     ).toEqual([

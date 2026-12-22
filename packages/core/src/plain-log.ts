@@ -556,6 +556,28 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion's run ${why} but left a new patch; the Challenger judges it`,
     );
   },
+  tirion_admission_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `Tirion's admission trial failed (${reasonOf(event.data) ?? "no reason recorded"}); the next module asks again`,
+    ),
+  // `tirion.vortex_retry`: `tirion vortex status` could not be asked and is asked again.
+  vortex_retry: (event) => {
+    const next = num(event.data, "try");
+    const tries = num(event.data, "tries");
+    const waitMs = num(event.data, "waitMs");
+    const which =
+      next === undefined
+        ? "again"
+        : `again (try ${next}${tries === undefined ? "" : ` of ${tries}`})`;
+    const wait = waitMs === undefined ? "" : ` in ${Math.round(waitMs / 1000)} s`;
+    return say(
+      "migrator",
+      event,
+      `tirion vortex status could not be asked (${str(event.data, "message") ?? "no reason recorded"}), so it is asked ${which}${wait}`,
+    );
+  },
   // `tirion.no_session`, met by its base like the worker's other `tirion.*` events.
   no_session: (event) => {
     const settled = num(event.data, "settledUsd") ?? 0;

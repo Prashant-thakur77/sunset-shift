@@ -2,9 +2,15 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
-import { type CrewEvent, openBudget, type Verdict } from "@sunset-shift/core";
+import { type CommandRunner, type CrewEvent, openBudget, type Verdict } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
-import { type Admission, runGit, type TirionWorkerContext, untrusted } from "@sunset-shift/tools";
+import {
+  type Admission,
+  runGit,
+  type TirionWorkerContext,
+  untrusted,
+  vortexGate,
+} from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
 import { EMPTY_PATCH_HASH } from "./codemod.js";
@@ -228,6 +234,31 @@ describe("migrate, no session", () => {
     expect(second.reason).toMatch(/^environment: .*the worker failed before a session/);
     expect(kinds(s)).toContain("tirion_environment");
     expect(kinds(s)).not.toContain("tirion_no_session");
+    ctx.worker.budget.close();
+  });
+
+  it("retries a module whose Vortex check could not be asked three times, not misconfigured", async () => {
+    const s = await setup(["migrate"]);
+    const base = context(s, { maxEnvironmentRetries: 1 });
+    const run = vi.fn<CommandRunner>(async () => ({
+      exitCode: 1,
+      stdout: "",
+      stderr: "could not reach sonarcloud.io",
+      timedOut: false,
+    }));
+    const ctx = {
+      ...base,
+      worker: { ...base.worker, vortex: vortexGate(run, {}, 1_000, { sleep: async () => {} }) },
+    };
+    const first = await migrate(module(s), ctx);
+    expect(first).toMatchObject({ state: "retry", attempts: 0, environmentRetries: 1 });
+    expect(first.reason).not.toMatch(/misconfigured/);
+    expect(run).toHaveBeenCalledTimes(3);
+    const second = await migrate(module(s), ctx);
+    expect(run).toHaveBeenCalledTimes(6);
+    expect(second).toMatchObject({ state: "parked", machineFault: true });
+    expect(second.reason).toContain("Vortex could not be asked");
+    expect(kinds(s)).toContain("tirion_environment");
     ctx.worker.budget.close();
   });
 

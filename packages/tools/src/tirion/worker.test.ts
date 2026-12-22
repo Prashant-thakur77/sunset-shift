@@ -128,6 +128,28 @@ function calls(s: Setup): Call[] {
     .map((line) => JSON.parse(line) as Call);
 }
 
+const done = (exitCode: number | null, stdout = "", stderr = "") => ({
+  exitCode,
+  stdout,
+  stderr,
+  timedOut: false,
+});
+const unreachable = (text: string) => done(1, "", text);
+const notEnabled = done(1, "Vortex is not enabled for organization acme");
+
+/** A runner that answers in turn, repeating the last answer. */
+function sequence(answers: ReturnType<typeof done>[]) {
+  let i = 0;
+  return vi.fn<CommandRunner>(async () => {
+    const answer = answers[Math.min(i, answers.length - 1)] ?? done(0);
+    i++;
+    return answer;
+  });
+}
+
+/** `run`, for tests whose own `run` is a command runner. */
+const runWorker = (prompt: string, extra: Partial<TirionWorkerContext> = {}) => run(prompt, extra);
+
 async function run(prompt: string, extra: Partial<TirionWorkerContext> = {}) {
   const s = await setup();
   const ctx = context(s, extra);
@@ -484,6 +506,60 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     expect(events.at(-1)?.kind).toBe("tirion.finished");
   });
 
+  it("asks Vortex again after a failure, and one failure then a warning gives a normal night", async () => {
+    const run = sequence([unreachable("could not reach sonarcloud.io"), notEnabled]);
+    const sleep = vi.fn(async (_ms: number) => undefined);
+    const gate = vortexGate(run, {}, 1_000, { sleep });
+    const { outcome, events } = await runWorker("patched", { vortex: gate });
+    expect(outcome.kind).toBe("patched");
+    expect(sleep.mock.calls).toEqual([[5_000]]);
+    expect(events.filter((e) => e.kind === "tirion.vortex_retry")).toHaveLength(1);
+    expect(events.find((e) => e.kind === "tirion.vortex_checked")?.data).toMatchObject({
+      status: "warn",
+    });
+  });
+
+  it("retries the module when Vortex could not be asked three times, and the next module asks again", async () => {
+    const secret = "vortex-secret-value-1234";
+    const env = { SONAR_TOKEN: secret };
+    const run = sequence([
+      unreachable("could not check"),
+      unreachable("connect ETIMEDOUT"),
+      unreachable(`could not reach host with ${secret}\nnext: run it again`),
+      done(0, "ready"),
+    ]);
+    const sleep = vi.fn(async (_ms: number) => undefined);
+    const gate = vortexGate(run, env, 1_000, { sleep });
+    const first = await runWorker("patched", { vortex: gate });
+    expect(first.outcome).toMatchObject({ kind: "retry", stopNight: false, sessionId: null });
+    expect(first.outcome.evidence).toMatch(/^worker error: Vortex could not be asked: /);
+    expect(first.outcome.evidence).toContain("could not reach host with [redacted:SONAR_TOKEN]");
+    expect(JSON.stringify(first.events)).not.toContain(secret);
+    expect(calls(first.s)).toHaveLength(0);
+    expect(sleep.mock.calls).toEqual([[5_000], [20_000]]);
+    expect(first.events.filter((e) => e.kind === "tirion.vortex_retry")).toHaveLength(2);
+    expect(first.events.find((e) => e.kind === "tirion.vortex_checked")?.data).toMatchObject({
+      status: "fail",
+      cause: "unreachable",
+      reason: "could not reach host with [redacted:SONAR_TOKEN]",
+    });
+    const second = await runWorker("patched", { vortex: gate });
+    expect(second.outcome.kind).toBe("patched");
+    expect(run).toHaveBeenCalledTimes(4);
+  });
+
+  it("stops the night with no second try when Vortex is off in the settings", async () => {
+    const run = sequence([done(1, "Vortex is off in the settings\nnext: tirion vortex enable")]);
+    const sleep = vi.fn(async (_ms: number) => undefined);
+    const { outcome } = await runWorker("patched", {
+      vortex: vortexGate(run, {}, 1_000, { sleep }),
+    });
+    expect(outcome).toMatchObject({ kind: "misconfigured", stopNight: true });
+    expect(outcome.evidence).toContain("Vortex is off in the settings");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
   it("reports a refused budget", async () => {
     const s = await setup();
     const ctx = context(s);
@@ -807,8 +883,47 @@ describe("vortexGate", () => {
   it("reuses preflight's decision: not enabled is a warning, other errors fail", async () => {
     const warn = vortexGate(runner("Vortex is not enabled for organization acme", 1), {});
     expect((await warn.check()).status).toBe("warn");
-    const fail = vortexGate(runner("boom", 1), {});
+    const fail = vortexGate(runner("boom", 1), {}, 1_000, { sleep: async () => undefined });
     expect((await fail.check()).status).toBe("fail");
+  });
+
+  it("shares one round between callers that ask at the same time", async () => {
+    let release: () => void = () => undefined;
+    const gate_ = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const run = vi.fn<CommandRunner>(async () => {
+      await gate_;
+      return { exitCode: 0, stdout: "ready", stderr: "", timedOut: false };
+    });
+    const gate = vortexGate(run, {});
+    const both = Promise.all([gate.check(), gate.check()]);
+    release();
+    expect((await both).map((r) => r.status)).toEqual(["pass", "pass"]);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a failed round to its callers and keeps nothing", async () => {
+    const run = vi.fn<CommandRunner>(async () => ({
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      timedOut: true,
+    }));
+    const gate = vortexGate(run, {}, 1_000, { sleep: async () => undefined });
+    const both = await Promise.all([gate.check(), gate.check()]);
+    expect(both.map((r) => r.cause)).toEqual(["unreachable", "unreachable"]);
+    expect(run).toHaveBeenCalledTimes(3);
+    await gate.check();
+    expect(run).toHaveBeenCalledTimes(6);
+  });
+
+  it("treats a runner that throws as a check that could not be asked", async () => {
+    const run = vi.fn<CommandRunner>(async () => {
+      throw new Error("spawn EAGAIN");
+    });
+    const gate = vortexGate(run, {}, 1_000, { tries: 1 });
+    expect(await gate.check()).toMatchObject({ status: "fail", cause: "unreachable" });
   });
 });
 

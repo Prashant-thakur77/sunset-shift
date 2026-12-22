@@ -287,21 +287,83 @@ export async function checkDisk(deps: PreflightDeps): Promise<CheckResult> {
 
 export const VORTEX_NOT_ENABLED = /Vortex is not enabled for organization/;
 
-export async function checkTirion(deps: PreflightDeps): Promise<CheckResult> {
+/**
+ * Why `tirion vortex status` failed: `misconfigured` when it ran and answered about the settings (asking
+ * again gives the same answer), `unreachable` when it could not be asked (a timeout, a network or DNS
+ * error, an exit with a text nobody knows), which a later try may answer.
+ */
+export type TirionFailureCause = "misconfigured" | "unreachable";
+
+export interface TirionCheckResult extends CheckResult {
+  /** Set on a `fail`. */
+  cause?: TirionFailureCause;
+  /** The last line of the command's own output, redacted and cut; absent when it printed none. */
+  reason?: string;
+}
+
+/** The longest reason kept from the command's output. */
+export const TIRION_REASON_MAX = 200;
+
+/** Answers about the settings, in lower case: the command ran and the settings are wrong. */
+const TIRION_SETTINGS_ANSWERS: readonly string[] = [
+  "vortex is off in the settings",
+  "no sonarqube connection",
+  "no sonarqube project",
+];
+const TOKEN_REFUSALS: readonly string[] = ["refused", "rejected", "revoked", "invalid", "expired"];
+
+/** Whether the output of `tirion vortex status` is an answer about its settings. */
+export function isTirionSettingsAnswer(output: string): boolean {
+  return output
+    .toLowerCase()
+    .split("\n")
+    .some(
+      (line) =>
+        TIRION_SETTINGS_ANSWERS.some((answer) => line.includes(answer)) ||
+        (line.includes("token") && TOKEN_REFUSALS.some((word) => line.includes(word))),
+    );
+}
+
+/**
+ * The last non-empty line of the output that is not a `next:` hint, redacted and cut to
+ * {@link TIRION_REASON_MAX} characters; `undefined` when there is none.
+ */
+export function tirionReason(output: string, env: EnvSource): string | undefined {
+  const lines = output
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.toLowerCase().startsWith("next:"));
+  const last = lines.at(-1);
+  if (last === undefined) return undefined;
+  return redact(last, env).slice(0, TIRION_REASON_MAX);
+}
+
+export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResult> {
   const r = await deps.run("tirion", ["vortex", "status"], { timeoutMs: deps.timeoutMs });
   if (ok(r)) return pass("tirion", "tirion vortex status is ready");
-  if (!r.timedOut && VORTEX_NOT_ENABLED.test(`${r.stdout}\n${r.stderr}`)) {
+  const output = `${r.stdout}\n${r.stderr}`;
+  if (!r.timedOut && VORTEX_NOT_ENABLED.test(output)) {
     return {
       name: "tirion",
       status: "warn",
       message: "Vortex is not enabled for the organization; the crew runs without Vortex",
     };
   }
-  return fail(
-    "tirion",
-    `tirion vortex status ${describeFailure(r)}`,
-    "run `tirion vortex status` and fix what it reports",
-  );
+  const reason = tirionReason(output, deps.env);
+  const answered = !r.timedOut && r.exitCode !== null && isTirionSettingsAnswer(output);
+  const cause: TirionFailureCause = answered ? "misconfigured" : "unreachable";
+  const what = `tirion vortex status ${describeFailure(r)}`;
+  return {
+    ...fail(
+      "tirion",
+      reason === undefined ? what : `${what}: ${reason}`,
+      answered
+        ? "run `tirion vortex status` and fix what it reports"
+        : "tirion vortex status could not be asked; check the network and run it again",
+    ),
+    cause,
+    ...(reason === undefined ? {} : { reason }),
+  };
 }
 
 // sonarqube
