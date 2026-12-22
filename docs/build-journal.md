@@ -1349,6 +1349,19 @@ SonarQube gate passed at 93.8% coverage on new code.
 
 Tirion: 2 runs, $1.40 (Sonnet).
 
+## [#123](https://github.com/Prashant-thakur77/sunset-shift/pull/123) The work order on a repository's own page
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Asking who would run `sunset scan` | A team had to check out this project first | `uses: Prashant-thakur77/sunset-shift@main` prints the same text on the summary page of a workflow run. It needs no secret, and CI runs it on a fixture for every pull request |
+| Running its script by hand on a real repository | A relative folder was looked up in the action's own folder instead of the caller's checkout, and the text pointed to a file the caller does not have | Fixed in a second round of the same Tirion session |
+| Using it from another repository after the merge | It printed the work order of [apache/commons-cli](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140177601) and of [a repository with four modules](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140188241) in under 40 seconds each | Works |
+| Gitar on #122 | A usage error exited with 1 when an option came before the command | Fixed here |
+
+SonarQube gate passed at 94.4% coverage on new code.
+
+Tirion: 2 runs, $0.30 (Sonnet).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

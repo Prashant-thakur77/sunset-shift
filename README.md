@@ -106,7 +106,8 @@ On GitHub, two lines in a workflow put the same work order on the run's summary 
 - uses: Prashant-thakur77/sunset-shift@main
 ```
 
-`with: repository:` takes a subfolder or another public repository.
+`with: repository:` takes a subfolder or another public repository. An example is
+[this run on apache/commons-cli](https://github.com/sunset-shift-fleet/night-reports/actions/runs/51140177601).
 
 ## What you get in the morning
 
