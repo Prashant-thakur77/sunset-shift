@@ -47,3 +47,9 @@ and `.env.example`.
 
 `pnpm typecheck`, `pnpm lint`, and the tests of the files you touched with `pnpm vitest run <files>`. Do not run the whole
 suite and do not call the real `tirion`.
+
+## Review findings
+
+1. Annotate the provider literal as `ModelProvider` instead of the double cast.
+2. Omega's ledger needs `honorsMaxOutputTokens`, and Tirion has no output limit: refuse an answer that
+   reports more output than the request allows.

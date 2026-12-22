@@ -183,9 +183,12 @@ export function createTirionProvider(options: TirionModelOptions): ModelProvider
     return new Error(redact(reason, env).slice(0, 200));
   };
 
-  const provider = {
+  const provider: ModelProvider = {
     id: model,
     supports: ["text"],
+    // Omega's spend ledger refuses a provider without this flag (spend-budget.js, `evaluate`). Tirion has no
+    // output-limit option, so it is true in effect by refusing an answer that reports more output than the
+    // request allows (below); the real limit on what a call can spend is the session cost cap.
     honorsMaxOutputTokens: true,
     billing: "paid",
     requestModel: model,
@@ -255,6 +258,12 @@ export function createTirionProvider(options: TirionModelOptions): ModelProvider
         if (result.finalText === null) throw fail("tirion result has no final_text");
 
         const cost = result.cost;
+        const outputLimit = request.maxOutputTokens ?? TIRION_MODEL_MAX_OUTPUT_TOKENS;
+        if (cost?.outputTokens != null && cost.outputTokens > outputLimit) {
+          throw fail(
+            `tirion reported ${cost.outputTokens} output tokens, over the limit ${outputLimit}`,
+          );
+        }
         const usage: NonNullable<ModelResponse["usage"]> = {
           ...(cost?.inputTokens == null ? {} : { inputTokens: cost.inputTokens }),
           ...(cost?.outputTokens == null ? {} : { outputTokens: cost.outputTokens }),
@@ -281,5 +290,5 @@ export function createTirionProvider(options: TirionModelOptions): ModelProvider
       }
     },
   };
-  return provider as unknown as ModelProvider;
+  return provider;
 }

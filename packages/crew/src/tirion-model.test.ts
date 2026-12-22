@@ -169,6 +169,15 @@ describe("the Tirion model provider", () => {
     expect(Number(seen?.env.TIRION_SESSION_COST_CAP_USD)).toBeLessThanOrEqual(0.1);
   });
 
+  it("refuses an answer whose reported output is over the request's limit", async () => {
+    const { env } = setup();
+    const provider = createTirionProvider({ model: MODEL, env });
+    await expect(
+      provider.generate({ ...request("choose"), maxOutputTokens: 5 } as unknown as ModelRequest),
+    ).rejects.toThrow(/12 output tokens, over the limit 5/);
+    await expect(provider.generate(request("choose"))).resolves.toMatchObject({ content: "park" });
+  });
+
   it("never gives the key to the child", async () => {
     const { env, logs } = setup();
     await createTirionProvider({ model: MODEL, env }).generate(request("choose"));
