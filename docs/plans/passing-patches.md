@@ -1,6 +1,6 @@
 # Do patches that pass the benchmark still behave like the old program?
 
-Written on 22 December 2026, 19:50 UTC, before the script existed and before anyone had looked at a
+Written on 22 December 2026, 19:45 UTC, before the script existed and before anyone had looked at a
 result.
 
 MigrationBench accepts a patch when `mvn clean verify` passes on Java 17, the classes are built for

@@ -374,11 +374,14 @@ One repository, `yangjm/winlet`, cannot be scored in any arm: its base commit is
 In arm B, Tirion could not start on `pchudzik/springmock`, so that cell has no score. Arms B and D use
 the same Tirion preset and the same cost limit for each repository.
 
-Arm D was started twice. The first five repositories showed a bug in the crew: it measured a
-project's tests on the newest commit instead of the one being migrated
-([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fix is general and names no
-repository, but it was found on this sample. All of arm D was then run again from the first
-repository with the fixed version.
+The arm D result is from the sixth start. The first five were stopped before the sample was finished.
+Three stopped on our own harness: no Maven on its path, results read from the wrong folder, Tirion not
+found. Two showed faults in the crew, and those were fixed: its packaging check parked modules whose
+plugins had never been downloaded, its Java reader refused a test file that holds only comments, and it
+measured a project's tests on the newest commit instead of the one being migrated
+([#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116)). The fixes are general and name no
+repository, but the last two faults were found on this sample. All of arm D then ran again from the
+first repository.
 
 ## Tirion inside Omega
 
