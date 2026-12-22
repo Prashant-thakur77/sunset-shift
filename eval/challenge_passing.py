@@ -197,11 +197,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True)
     parser.add_argument("--runs-dir", type=Path, default=None)
-    parser.add_argument("--script", type=Path, default=None, help="stand-in for challenge_patch.ts (tests)")
     parser.add_argument("--results-dir", type=Path, default=None, help="where the CSV goes (tests)")
     args = parser.parse_args(argv)
     try:
-        path = challenge_run(args.run, args.runs_dir, args.results_dir, args.script)
+        path = challenge_run(args.run, args.runs_dir, args.results_dir)
     except (HarnessError, OSError, ValueError, KeyError) as error:
         print(f"challenge_passing: {error}", file=sys.stderr)
         return 1

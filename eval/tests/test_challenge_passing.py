@@ -162,7 +162,13 @@ def test_bad_cell_values_are_refused_before_the_script_starts(work: Path) -> Non
     assert "repo" in challenge_passing.run_challenge(state, cell, "/remote", FAKE)["error"]
 
 
-def test_start_failure_and_main(work: Path, capsys: Any) -> None:
+def test_start_failure_and_main(work: Path, capsys: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    real_run = challenge_passing.challenge_run
+    monkeypatch.setattr(
+        challenge_passing,
+        "challenge_run",
+        lambda run, runs, results, script=None: real_run(run, runs, results, FAKE),
+    )
     cell = add_cell(work, "o/clean", "A")
     state = common.read_json(work / "runs" / "r1" / "cells" / f"{cell.name}.json")
     report = challenge_passing.run_challenge(state, cell, "/remote", work / "missing.py")
@@ -170,7 +176,7 @@ def test_start_failure_and_main(work: Path, capsys: Any) -> None:
     assert challenge_passing.main(["--run", "nope", "--runs-dir", str(work / "runs")]) == 1
     assert "no run nope" in capsys.readouterr().err
     code = challenge_passing.main(
-        ["--run", "r1", "--runs-dir", str(work / "runs"), "--script", str(FAKE), "--results-dir", str(work / "res")]
+        ["--run", "r1", "--runs-dir", str(work / "runs"), "--results-dir", str(work / "res")]
     )
     assert code == 0
     assert "passing-patches-r1.csv" in capsys.readouterr().out

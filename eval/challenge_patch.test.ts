@@ -215,8 +215,10 @@ describe("challenge_patch", () => {
 
   it("refuses a work folder outside SUNSET_HOME and leaves it alone", async () => {
     const s = setup(PASS);
-    const report = await runChallenge({ ...s.input, work: "/nonexistent-outside/w" }, s.deps);
-    expect(report.error).toBeDefined();
+    const outside = join(scratch("cp-outside"), "..", "..", "outside dir", "w");
+    const report = await runChallenge({ ...s.input, work: outside }, s.deps);
+    expect(report.error).toContain("not below SUNSET_HOME/worktrees");
+    expect(existsSync(outside)).toBe(false);
   });
 
   it("summarizes and redacts", () => {

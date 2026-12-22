@@ -10,7 +10,7 @@
  * Exit code 0: judged (the report may still hold `not_judged` modules), 1: could not judge, 2: usage.
  */
 import { cpSync, mkdirSync, rmSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
@@ -192,6 +192,12 @@ export async function runChallenge(
   // Every step is inside the try: whatever goes wrong still ends in a report that says what.
   try {
     // The guard needs the folder to exist; whatever an earlier run left in it is removed.
+    // A path outside SUNSET_HOME/worktrees is refused before anything is created.
+    const allowed = resolve(sunsetPath(["worktrees"], env));
+    const inside = relative(allowed, resolve(input.work));
+    if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside)) {
+      throw new Error("the work folder is not below SUNSET_HOME/worktrees");
+    }
     mkdirSync(input.work, { recursive: true });
     assertWorktreeInHome(input.work, env);
     guarded = true;
