@@ -57,6 +57,21 @@ describe("kinds", () => {
     expect([...missing]).toEqual([]);
   });
 
+  it("names an attempt's cap when it is above the fixed value", () => {
+    const raised = ev(
+      "attempt_cap_raised",
+      { capUsd: 1.333333, fixedUsd: 0.8, leftUsd: 8, rule: "share" },
+      { agent: "migrator", repo: "o/r", module: "m", attempt: 1 },
+    );
+    expect(plainLines(raised, "UTC")).toEqual([
+      expect.stringContaining("attempt 1 may spend $1.33, more than the fixed $0.80"),
+    ]);
+    // The attempt's own event, with the cap and how it was reached, stays out of the plain log.
+    const fixed = ev("attempt_started", { capUsd: 0.8, fixedUsd: 0.8, rule: "fixed" });
+    expect(plainLines(fixed, "UTC")).toEqual([]);
+    expect(plainLines(ev("attempt_cap_raised", {}), "UTC")[0]).toContain("more than the fixed cap");
+  });
+
   it("says that the branch moved and the module starts at the new commit", () => {
     const data = {
       module: "com.acme:core",

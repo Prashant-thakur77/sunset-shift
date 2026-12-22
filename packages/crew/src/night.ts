@@ -804,6 +804,14 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         emit(event);
       },
       budget: gate,
+      // The repository's modules of tonight's plan that have not ended: the Migrator shares the
+      // repository's budget left among them.
+      openModules: (repo) =>
+        Math.max(
+          1,
+          modules.filter((o) => o.repo === repo && !ended.has(keyOf(o)) && !stopped.has(keyOf(o)))
+            .length,
+        ),
       now,
     };
 

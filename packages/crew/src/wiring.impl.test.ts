@@ -351,7 +351,10 @@ describe("realNight with fakes", () => {
       maxEnvironmentRetries: 2,
       timeoutS: 1800,
       configSet: "cheap",
+      // The Migrator's cap comes from the budget left; the fixed value is its floor.
+      shareBudget: true,
     });
+    expect(typeof ctx?.maxUsd).toBe("number");
     expect(typeof ctx?.lessons).toBe("function");
   });
 

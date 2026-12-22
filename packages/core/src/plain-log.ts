@@ -418,6 +418,17 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `${str(event.data, "name") ?? "a check"} did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     ),
+  // Emitted only when an attempt got more than the fixed cap of a session.
+  attempt_cap_raised: (event) => {
+    const cap = num(event.data, "capUsd");
+    const fixed = num(event.data, "fixedUsd");
+    const left = num(event.data, "leftUsd");
+    return say(
+      "migrator",
+      event,
+      `attempt ${event.attempt ?? "?"} may spend ${cap === undefined ? "more" : usd(cap)}, more than the fixed ${fixed === undefined ? "cap" : usd(fixed)}${left === undefined ? "" : `: ${usd(left)} of the budget is left`}`,
+    );
+  },
   tirion_cost_cap: (event) => {
     const cost = num(event.data, "costUsd");
     const cap = num(event.data, "maxUsd");

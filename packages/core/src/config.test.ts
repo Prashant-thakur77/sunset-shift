@@ -3,9 +3,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { compareCodeUnits } from "./compare.js";
 import {
+  attemptCapUsd,
   autonomySettings,
   ConfigError,
   loadConfig,
+  MAX_SESSION_USD,
   parseBudget,
   parseNightly,
   parseRoster,
@@ -96,6 +98,41 @@ describe("loadConfig", () => {
     expect(cap).toBeCloseTo(0.8, 10);
     expect(cap).toBeGreaterThanOrEqual(0.8 - 1e-9);
     expect(sessionCapUsd(8, 0)).toBe(4);
+  });
+
+  it("gives an attempt what is left over the attempts left plus one, within its bounds", () => {
+    const base = { fixedUsd: 0.8, openModules: 1, repoLeftUsd: 8, nightLeftUsd: 30 };
+    // $8 and five attempts: the first gets $1.33.
+    const first = attemptCapUsd({ ...base, attemptsLeft: 5 });
+    expect(first).toMatchObject({ capUsd: 1.333333, fixedUsd: 0.8, leftUsd: 8, rule: "share" });
+    // A cheap first attempt leaves more for the second.
+    const second = attemptCapUsd({ ...base, attemptsLeft: 4, repoLeftUsd: 8 - 0.18 - 0 });
+    expect(second.capUsd).toBeGreaterThan(first.capUsd);
+    expect(second.capUsd).toBeCloseTo(7.82 / 5, 5);
+    // Never below the fixed value unless less is left.
+    expect(attemptCapUsd({ ...base, attemptsLeft: 5, repoLeftUsd: 3 })).toMatchObject({
+      capUsd: 0.8,
+      rule: "fixed",
+    });
+    expect(attemptCapUsd({ ...base, attemptsLeft: 1, repoLeftUsd: 0.5 })).toMatchObject({
+      capUsd: 0.5,
+      rule: "left",
+    });
+    // The night's budget left counts too, the lower winning.
+    expect(attemptCapUsd({ ...base, attemptsLeft: 1, nightLeftUsd: 0.3 }).capUsd).toBe(0.3);
+    // Never above MAX_SESSION_USD.
+    expect(attemptCapUsd({ ...base, attemptsLeft: 1, repoLeftUsd: 20 })).toMatchObject({
+      capUsd: MAX_SESSION_USD,
+      rule: "max_session",
+    });
+    expect(attemptCapUsd({ ...base, attemptsLeft: 1, repoLeftUsd: -1 }).capUsd).toBe(0);
+  });
+
+  it("divides what is left among the repository's unfinished modules first", () => {
+    const base = { fixedUsd: 0.5, attemptsLeft: 3, repoLeftUsd: 16, nightLeftUsd: 30 };
+    expect(attemptCapUsd({ ...base, openModules: 2 }).capUsd).toBe(2);
+    expect(attemptCapUsd({ ...base, openModules: 1 }).capUsd).toBe(3);
+    expect(attemptCapUsd({ ...base, openModules: 0 }).capUsd).toBe(3);
   });
 
   it("names the file and field for an invalid value", async () => {

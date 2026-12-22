@@ -315,6 +315,27 @@ describe("runModule: migrate", () => {
     expect(seen).toEqual({ frozenTests: ["src/test/java/FooTest.java"], module: "m" });
   });
 
+  it("lets the Migrator ask how many modules of the repository are not finished", async () => {
+    let open: number | undefined;
+    const asked: string[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      migrate: async (i) => {
+        open = i.openModules?.();
+        return migrated();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), {
+      ...deps,
+      openModules: (repo) => {
+        asked.push(repo);
+        return 3;
+      },
+    });
+    expect(open).toBe(3);
+    expect(asked).toEqual(["o/a"]);
+  });
+
   it("gives the Gatekeeper the worker session of a Migrator patch, and none for a codemod-only one", async () => {
     const sessions: Array<string | undefined> = [];
     const gatekeep = async (i: { workerSessionId?: string; patchSource: string }) => {

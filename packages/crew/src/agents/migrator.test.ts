@@ -10,8 +10,10 @@ import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
 import { EMPTY_PATCH_HASH } from "./codemod.js";
 import {
   agentBody,
+  attemptCap,
   attemptJournalFile,
   buildTask,
+  costCapEvidence,
   failureSignature,
   type Lesson,
   MAX_PERMISSION_RESUMES,
@@ -1260,8 +1262,80 @@ describe("migrate", () => {
     const result = await migrate(module(s), ctx);
     expect(result).toMatchObject({ state: "passed", attempts: 2, environmentRetries: 0 });
     expect(kinds(s)).toContain("tirion_cost_cap");
-    expect(readFileSync(taskFile(s, 2), "utf8")).toContain("attempt 1: tirion_failed");
+    const next = readFileSync(taskFile(s, 2), "utf8");
+    expect(next).toContain("attempt 1: tirion_failed");
+    // The fixed cap: the plain log has nothing to say about it.
+    expect(kinds(s)).not.toContain("attempt_cap_raised");
+    // No patch was left: the next task says the money ran out.
+    expect(next).toContain(
+      "the last session ran out of money at its cap of $1.00 and left no patch",
+    );
     ctx.worker.budget.close();
+  });
+
+  it("names what a cost-capped session had done when its outcome text says so", () => {
+    expect(costCapEvidence(0.8, "  ")).toBe(
+      "the last session ran out of money at its cap of $0.80 and left no patch",
+    );
+    expect(costCapEvidence(1.5, "Migrated 3 of 48 tests to JUnit 5.")).toBe(
+      "the last session ran out of money at its cap of $1.50 and left no patch; what it had done:\nMigrated 3 of 48 tests to JUnit 5.",
+    );
+  });
+
+  it("caps each attempt from the budget left when it starts, the fixed cap its floor", async () => {
+    const s = await setup(["fail", "migrate"]);
+    const ctx = context(s, { maxAttemptsPerModule: 5, maxUsd: 0.8, shareBudget: true });
+    ctx.worker.budget.close();
+    ctx.worker.budget = openBudget(join(s.dir, "budget8"), EPOCH, { nightUsd: 30, repoUsd: 8 });
+    const result = await migrate(module(s), ctx);
+    expect(result).toMatchObject({ state: "passed", attempts: 2 });
+    const started = s.events.filter((e) => e.kind === "attempt_started");
+    expect(started[0]?.data).toMatchObject({
+      capUsd: 1.333333,
+      fixedUsd: 0.8,
+      rule: "share",
+      attemptsLeft: 5,
+      openModules: 1,
+      leftUsd: 8,
+    });
+    expect(s.events.filter((e) => e.kind === "attempt_cap_raised")).toHaveLength(2);
+    const second = started[1]?.data as { capUsd: number; leftUsd: number; attemptsLeft: number };
+    expect(second.attemptsLeft).toBe(4);
+    expect(second.capUsd).toBeCloseTo(second.leftUsd / 5, 5);
+    // The journal keeps each attempt's cap, so a restart reserves the same.
+    const journal = readModuleJournal(s.runDir, "acme/app:core", s.base);
+    expect(journal.caps.get(1)).toBe(1.333333);
+    ctx.worker.budget.close();
+  });
+
+  it("shares the repository's budget left among its unfinished modules", async () => {
+    const s = await setup(["migrate"]);
+    const ctx = context(s, { maxAttemptsPerModule: 3, maxUsd: 0.5, shareBudget: true });
+    ctx.worker.budget.close();
+    ctx.worker.budget = openBudget(join(s.dir, "budget16"), EPOCH, { nightUsd: 30, repoUsd: 16 });
+    await ctx.worker.budget.reserve("other", { repo: "acme/app", module: "web" }, 4);
+    await ctx.worker.budget.settle("other", 4, {});
+    await migrate(module(s, { openModules: () => 2 }), ctx);
+    const started = s.events.find((e) => e.kind === "attempt_started");
+    // ($16 - $4 of the other module) / 2 modules / (3 + 1).
+    expect(started?.data).toMatchObject({ capUsd: 1.5, openModules: 2, repoLeftUsd: 12 });
+    ctx.worker.budget.close();
+  });
+
+  it("asks for the fixed cap when nothing is left, so the ledger refuses it", () => {
+    const budget = {
+      status: () => ({ spentUsd: 10, reservedUsd: 0, capUsd: 10, level: "hard_stop" as const }),
+    };
+    const cap = attemptCap(
+      { repo: "acme/app" },
+      { maxUsd: 0.8, shareBudget: true, worker: { budget } as never },
+      2,
+    );
+    expect(cap).toMatchObject({ capUsd: 0.8, data: { rule: "fixed", leftUsd: 0 } });
+    expect(attemptCap({ repo: "acme/app" }, { maxUsd: 0.8, worker: {} as never }, 2)).toEqual({
+      capUsd: 0.8,
+      data: { capUsd: 0.8, fixedUsd: 0.8, rule: "fixed" },
+    });
   });
 
   it("returns retry without counting when Tirion asks for one, and parks a misconfigured run", async () => {

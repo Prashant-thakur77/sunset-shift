@@ -306,6 +306,11 @@ export interface PipelineDeps {
   emit: (event: CrewEvent) => void;
   /** Asked before each step that spends on Tirion; anything but `ok` parks the module. */
   budget?: Pick<Budget, "status">;
+  /**
+   * Modules of `repo` in tonight's plan not finished yet; the Migrator shares the repository's budget
+   * left among them. Set by the night controller.
+   */
+  openModules?: (repo: string) => number;
   contexts?: Partial<AgentContexts>;
   gatekeeper?: GatekeeperDeps;
   /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
@@ -1053,6 +1058,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     refusedHash?: string,
   ): Promise<{ verdict: Verdict } | { end: ModuleOutcome } | { unchanged: MigratorResult }> => {
     if (manifest === undefined || residue === undefined) missing("the module's manifest");
+    const openModules = deps.openModules;
     for (let i = 0; i <= nightly.maxEnvironmentRetries + maxAttempts; i++) {
       const stop = budgetStop("migrate");
       if (stop !== undefined) return { end: stop };
@@ -1072,6 +1078,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(openModules === undefined ? {} : { openModules: () => openModules(input.repo) }),
         ...(codemodEvidence === undefined || codemodEvidence.length === 0
           ? {}
           : { codemodEvidence }),

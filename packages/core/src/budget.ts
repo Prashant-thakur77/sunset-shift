@@ -46,6 +46,11 @@ export interface BudgetStatus {
   level: "ok" | "soft_stop" | "hard_stop";
 }
 
+export interface RepoBudgetStatus {
+  committedUsd: number;
+  capUsd: number;
+}
+
 export interface Budget {
   reserve(
     key: string,
@@ -54,6 +59,11 @@ export interface Budget {
   ): Promise<Reservation | { refused: BudgetRefusalReason }>;
   settle(key: string, actualUsd: number, usage: JsonObject): Promise<void>;
   status(): BudgetStatus;
+  /**
+   * One repository's committed dollars (spent plus open reservations, every module of it) and its
+   * cap, as `reserve` counts them. Optional: a budget without it gives the repository no own limit.
+   */
+  repoStatus?(repo: string): RepoBudgetStatus;
   close(): void;
   /**
    * Lowers the cap of one repository for this process (a repository's `.sunset.yml`). A value at or
@@ -228,6 +238,19 @@ class SqliteBudget implements Budget {
     } catch {
       // Nothing can be known about tonight's spending, so nothing more may be spent.
       return { spentUsd: capUsd, reservedUsd: 0, capUsd, level: "hard_stop" };
+    }
+  }
+
+  repoStatus(repo: string): RepoBudgetStatus {
+    const capUsd = fromMicros(this.repoCaps.get(repo) ?? this.repo);
+    try {
+      return this.transaction((db) => {
+        this.reap(db);
+        return { committedUsd: fromMicros(this.committed(db, repo)), capUsd };
+      });
+    } catch {
+      // Nothing can be known about the repository's spending, so nothing more may be spent.
+      return { committedUsd: capUsd, capUsd };
     }
   }
 
