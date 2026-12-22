@@ -407,6 +407,8 @@ flowchart LR
   (`packages/core/src/omega.ts`, `durable.ts`, `memory.ts`). Only the Clerk (the report's summary
   line) and Triage (a refusal no rule matches) call a model, as Omega agents with no tools, and each
   call is charged to the night's ledger (`packages/crew/src/role-model.ts`).
+- [Notes for the teams behind the tools](docs/tool-notes.md): what held up over whole nights, what
+  surprised us, how to see it, and the change that would have saved us work.
 - The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page lists
   each of these with today's SonarQube Cloud figures and the Omega map, read when the site is built.
 - **Future AGI** makes Omega. Sending traces and evaluations to the Future AGI platform is written
