@@ -34,6 +34,7 @@ import {
   readEnv,
   runCommand,
   SYSTEM_PROGRAM_DIRS,
+  sessionCapUsd,
   sunsetPath,
 } from "@sunset-shift/core";
 import { runMergeSaga } from "@sunset-shift/saga";
@@ -557,7 +558,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     env,
     command: tirionCommand,
   };
-  const maxUsd = config.budget.repoUsd / (config.nightly.maxAttemptsPerModule * 2);
+  const maxUsd = sessionCapUsd(config.budget.repoUsd, config.nightly.maxAttemptsPerModule);
 
   /** The module's `test-migration` snapshot: its base commit's, read through git. */
   const snapshotOf = (input: ModuleInput, emit: Emit) =>

@@ -543,9 +543,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         data.reason = [...new Set(outcome.refusals.map((r) => r.reason))].join(", ");
         data.detail = reason;
       }
-      // First lines only: the plain log keeps one line per refusal; details reach the Migrator.
       data.evidence = outcome.refusals
-        .map((r) => `${r.reason}: ${redact(r.evidence.split("\n", 1)[0] ?? "")}`)
+        .map((r) => `${r.reason}: ${redact(firstLine(r.evidence))}`)
         .join("; ");
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
@@ -785,10 +784,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           repo: input.repo,
           module: input.module,
           attempt: attempts,
-          summary: refusals.map((r) => `${r.reason}: ${r.evidence}`).join("\n"),
+          summary: refusals.map((r) => `${r.reason}: ${firstLine(r.evidence)}`).join("\n"),
           sonarGateFailed: reasons.includes("sonar_gate_failed"),
           gitarBlocking: reasons.includes("gitar_blocking"),
-          findings: refusals.map((r) => r.evidence),
+          findings: refusals.map((r) => firstLine(r.evidence)),
           flakyReruns,
           environmentRetries,
           maxEnvironmentRetries: nightly.maxEnvironmentRetries,

@@ -555,10 +555,6 @@ export class GithubClient {
     return result;
   }
 
-  /**
-   * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
-   * message body, then moves `branch` to it without force.
-   */
   /** Whether `commit` is `head` or an ancestor of it (GitHub's compare: `identical` or `ahead`). */
   private async contains(head: string, commit: string): Promise<boolean> {
     if (head === commit) return true;
@@ -573,6 +569,12 @@ export class GithubClient {
     return status === "identical" || status === "ahead";
   }
 
+  /**
+   * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
+   * message body, then moves `branch` to it without force. `extraParents` follow `parent`: a branch
+   * made on an older base gets the new base as a second parent, so the pull request's merge base is
+   * the new base and its diff shows only the migration.
+   */
   private async commitTree(spec: {
     branch: string;
     parent: string;
