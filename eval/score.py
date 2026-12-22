@@ -36,9 +36,9 @@ SCORE_TIMEOUT_S = 2 * 3600
 # The oracle clones a repository and reads its test files.
 ORACLE_TIMEOUT_S = 30 * 60
 OUTPUT_LIMIT = 256 * 1024
-REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
-COMMIT_PATTERN = re.compile(r"[0-9a-f]{7,64}")
-REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~/-]*)?|/[A-Za-z0-9._~ /+@-]*)")
+REPO_PATTERN = common.REPO_PATTERN
+COMMIT_PATTERN = common.COMMIT_PATTERN
+REMOTE_PATTERN = common.REMOTE_PATTERN
 # MigrationBench's `--is_maximal_migration` value and the log file of each mode. Minimal migration
 # (builds on Java 17, classes at major version 61, test count kept) is the headline; maximal also
 # needs every dependency at the versions of `reference/dependency_version.json`.
@@ -110,22 +110,11 @@ def run_oracle(
     cell: Dict[str, Any], cell_dir: Path, home: Path, remote_base: str
 ) -> Dict[str, Any]:
     """`eval/oracle.ts` on the patch; returns its report or `{"error": ...}`."""
-    # Every value that came from a file is checked before it becomes an argument.
-    repo = str(cell.get("repo", ""))
-    base_commit = str(cell.get("base_commit", ""))
-    if not REPO_PATTERN.fullmatch(repo):
-        return {"error": "oracle input: repo is not owner/name"}
-    if not COMMIT_PATTERN.fullmatch(base_commit):
-        return {"error": "oracle input: base_commit is not a commit id"}
-    if not REMOTE_PATTERN.fullmatch(remote_base) or remote_base.startswith("-"):
-        return {"error": "oracle input: remote_base is not a URL or absolute path"}
     try:
-        cell_dir = common.checked_path(cell_dir, "cell folder")
-        home = common.checked_path(home, "oracle home", [common.sunset_home().resolve()])
-        patch = common.checked_path(cell_dir / "patch.diff", "patch", [cell_dir])
-        work = common.checked_path(home / "worktrees" / "oracle", "oracle work", [home])
+        job = common.checked_patch_job(cell, cell_dir, home, remote_base, "oracle")
     except HarnessError as error:
-        return {"error": f"oracle input: {error}"}
+        return {"error": str(error)}
+    cell_dir, patch, work = job["cell_dir"], job["patch"], job["work"]
     out = cell_dir / "oracle.json"
     # `oracle.ts` takes only option values and no positional ones, so there is no `--` to pass;
     # every value above starts with a letter, a digit or `/` and cannot read as an option.
@@ -135,9 +124,9 @@ def run_oracle(
         "tsx",
         str(common.EVAL_DIR / "oracle.ts"),
         "--clone-url",
-        f"{remote_base}/{repo}",
+        job["clone_url"],
         "--base-commit",
-        base_commit,
+        job["base_commit"],
         "--patch",
         str(patch),
         "--work",

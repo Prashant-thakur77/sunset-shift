@@ -161,3 +161,40 @@ def repo_cap_usd(root: Optional[Path] = None) -> float:
             "no per-repository cap: set repoUsd in config/budget.json or REPO_BUDGET_USD"
         )
     return min(caps)
+
+
+REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{7,64}")
+REMOTE_PATTERN = re.compile(r"(https://[A-Za-z0-9._~-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~/-]*)?|/[A-Za-z0-9._~ /+@-]*)")
+
+
+def checked_patch_job(
+    cell: Dict[str, Any], cell_dir: Path, home: Path, remote_base: str, label: str
+) -> Dict[str, Any]:
+    """The checked arguments of a script that reads a cell's `patch.diff` (`oracle`, `challenge`).
+
+    Every value that came from a file is checked before it becomes an argument. Raises
+    `HarnessError` (`<label> input: ...`); the work folder is `<home>/worktrees/<label>`.
+    """
+    repo = str(cell.get("repo", ""))
+    base_commit = str(cell.get("base_commit", ""))
+    if not REPO_PATTERN.fullmatch(repo):
+        raise HarnessError(f"{label} input: repo is not owner/name")
+    if not COMMIT_PATTERN.fullmatch(base_commit):
+        raise HarnessError(f"{label} input: base_commit is not a commit id")
+    if not REMOTE_PATTERN.fullmatch(remote_base) or remote_base.startswith("-"):
+        raise HarnessError(f"{label} input: remote_base is not a URL or absolute path")
+    try:
+        cell_dir = checked_path(cell_dir, "cell folder")
+        home = checked_path(home, f"{label} home", [sunset_home().resolve()])
+        patch = checked_path(cell_dir / "patch.diff", "patch", [cell_dir])
+        work = checked_path(home / "worktrees" / label, f"{label} work", [home])
+    except HarnessError as error:
+        raise HarnessError(f"{label} input: {error}") from error
+    return {
+        "clone_url": f"{remote_base}/{repo}",
+        "base_commit": base_commit,
+        "patch": patch,
+        "work": work,
+        "cell_dir": cell_dir,
+    }
