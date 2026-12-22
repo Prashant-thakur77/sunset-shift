@@ -56,72 +56,201 @@ export function commandForEvent(command: string, env: EnvSource = process.env): 
   return text.length > COMMAND_EVENT_CHARS ? `${text.slice(0, COMMAND_EVENT_CHARS)}...` : text;
 }
 
-/** Shell characters outside quotes that make a command more than plain words. */
-const SHELL_SPECIAL = new Set(["|", "<", ">", "`", "$", "(", ")", "{", "}", "\n", "\r"]);
+/** A word of a shell command; `expands` when it holds a variable (`$NAME`, `${NAME}`, `$?`). */
+export interface ShellWord {
+  text: string;
+  expands: boolean;
+}
+
+/** A simple command: its words and how many redirects it has (`> out`, `2>&1`). */
+export interface SimpleCommand {
+  words: ShellWord[];
+  redirects: number;
+}
+
+/** Simple commands joined by `|`. */
+export type Pipeline = SimpleCommand[];
+
+type ShellToken = { kind: "word"; word: ShellWord } | { kind: "op"; op: string };
+
+/** Text read from a command up to and including index `end`. */
+interface ShellRead {
+  text: string;
+  expands: boolean;
+  end: number;
+}
+
+/** Characters outside quotes that start an operator. */
+const OPERATOR_CHARS = new Set([";", "|", "&", "<", ">"]);
+/** Characters outside quotes that make a command more than words and operators. */
+const REFUSED_CHARS = new Set(["`", "(", ")", "{", "}", "\n", "\r"]);
+
+/** The variable at the `$` at `i`; `undefined` for a substitution `$(...)` or anything inside `${}`. */
+function readVariable(command: string, i: number): ShellRead | undefined {
+  const next = command[i + 1];
+  if (next === "(") return undefined;
+  if (next !== "{") return { text: "$", expands: true, end: i };
+  const close = command.indexOf("}", i + 2);
+  if (close < 0) return undefined;
+  const body = command.slice(i + 2, close);
+  if (body.includes("$") || body.includes("`") || body.includes("(")) return undefined;
+  return { text: command.slice(i, close + 1), expands: true, end: close };
+}
+
+/** The double-quoted text starting at `start`; `undefined` when unclosed or with a substitution. */
+function readDoubleQuoted(command: string, start: number): ShellRead | undefined {
+  let text = "";
+  let expands = false;
+  let i = start + 1;
+  while (i < command.length) {
+    const c = command[i] ?? "";
+    if (c === '"') return { text, expands, end: i };
+    if (c === "`") return undefined;
+    if (c === "$") {
+      const variable = readVariable(command, i);
+      if (variable === undefined) return undefined;
+      text += variable.text;
+      expands = true;
+      i = variable.end;
+    } else if (c === "\\" && i + 1 < command.length) {
+      i++;
+      text += command[i] ?? "";
+    } else {
+      text += c;
+    }
+    i++;
+  }
+  return undefined;
+}
+
+/** The operator at `i`: `;`, `|`, `||`, `|&`, `&`, `&&` or `redirect`; `undefined` for a heredoc. */
+function readOperator(command: string, i: number): { op: string; end: number } | undefined {
+  const c = command[i];
+  const next = command[i + 1];
+  if (c === ";") return { op: ";", end: i };
+  if (c === "|") {
+    return next === "|" || next === "&" ? { op: `|${next}`, end: i + 1 } : { op: "|", end: i };
+  }
+  if (c === "&") {
+    if (next === "&") return { op: "&&", end: i + 1 };
+    if (next === ">") return { op: "redirect", end: command[i + 2] === ">" ? i + 2 : i + 1 };
+    return { op: "&", end: i };
+  }
+  if (c === "<") {
+    if (next === "<") return undefined;
+    return { op: "redirect", end: next === "&" || next === ">" ? i + 1 : i };
+  }
+  return { op: "redirect", end: next === ">" || next === "&" || next === "|" ? i + 1 : i };
+}
+
+/** Words and operators of a shell command; `undefined` for substitutions, groups and open quotes. */
+function shellTokens(command: string): ShellToken[] | undefined {
+  const tokens: ShellToken[] = [];
+  const current: { word: ShellWord | undefined; quoted: boolean } = {
+    word: undefined,
+    quoted: false,
+  };
+  const endWord = (): void => {
+    if (current.word !== undefined) tokens.push({ kind: "word", word: current.word });
+    current.word = undefined;
+    current.quoted = false;
+  };
+  let i = 0;
+  while (i < command.length) {
+    const c = command[i] ?? "";
+    let read: ShellRead | undefined;
+    if (c === " " || c === "\t") {
+      endWord();
+      i++;
+      continue;
+    }
+    if (OPERATOR_CHARS.has(c)) {
+      const operator = readOperator(command, i);
+      if (operator === undefined) return undefined;
+      // `2>`: digits right before a redirect name a file descriptor, not a word.
+      const word = current.word;
+      if (operator.op === "redirect" && word !== undefined && !current.quoted) {
+        if (!word.expands && /^\d+$/.test(word.text)) current.word = undefined;
+      }
+      endWord();
+      tokens.push({ kind: "op", op: operator.op });
+      i = operator.end + 1;
+      continue;
+    }
+    if (REFUSED_CHARS.has(c)) return undefined;
+    if (c === "'") {
+      const close = command.indexOf("'", i + 1);
+      read =
+        close < 0 ? undefined : { text: command.slice(i + 1, close), expands: false, end: close };
+      current.quoted = true;
+    } else if (c === '"') {
+      read = readDoubleQuoted(command, i);
+      current.quoted = true;
+    } else if (c === "\\") {
+      read =
+        i + 1 < command.length
+          ? { text: command[i + 1] ?? "", expands: false, end: i + 1 }
+          : undefined;
+      current.quoted = true;
+    } else if (c === "$") {
+      read = readVariable(command, i);
+    } else {
+      read = { text: c, expands: false, end: i };
+    }
+    if (read === undefined) return undefined;
+    const word = current.word ?? { text: "", expands: false };
+    word.text += read.text;
+    word.expands ||= read.expands;
+    current.word = word;
+    i = read.end + 1;
+  }
+  endWord();
+  return tokens;
+}
 
 /**
- * Splits a shell command into its simple commands (separated by `&&` or `;`) and their words, with
- * single and double quotes and backslash escapes. `undefined` for anything else: pipes, redirects,
- * substitutions, globs, background `&` and unclosed quotes. Only compared, never run.
+ * Splits a shell command into pipelines (separated by `&&` or `;`) of simple commands, with single
+ * and double quotes, backslash escapes, variables and redirects. `undefined` for anything else:
+ * substitutions, groups, heredocs, `||`, background `&`, empty commands and unclosed quotes. Only
+ * compared, never run.
  */
-export function shellWords(command: string): string[][] | undefined {
-  const segments: string[][] = [];
-  let words: string[] = [];
-  let word = "";
-  let inWord = false;
-  let quote: "'" | '"' | undefined;
-  const endWord = (): void => {
-    if (inWord) words.push(word);
-    word = "";
-    inWord = false;
-  };
-  const endSegment = (): boolean => {
-    endWord();
-    if (words.length === 0) return false;
-    segments.push(words);
-    words = [];
-    return true;
-  };
-  for (let i = 0; i < command.length; i++) {
-    const c = command[i] ?? "";
-    if (quote === "'") {
-      if (c === "'") quote = undefined;
-      else word += c;
+export function shellPipelines(command: string): Pipeline[] | undefined {
+  const tokens = shellTokens(command);
+  if (tokens === undefined) return undefined;
+  const pipelines: Pipeline[] = [];
+  let pipeline: Pipeline = [];
+  let simple: SimpleCommand = { words: [], redirects: 0 };
+  let lastOp: string | undefined;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === undefined) break;
+    if (token.kind === "word") {
+      simple.words.push(token.word);
       continue;
     }
-    if (quote === '"') {
-      if (c === '"') quote = undefined;
-      else if (c === "$" || c === "`") return undefined;
-      else if (c === "\\" && i + 1 < command.length) word += command[++i] ?? "";
-      else word += c;
-      continue;
-    }
-    if (c === "'" || c === '"') {
-      quote = c;
-      inWord = true;
-    } else if (c === "\\") {
-      if (i + 1 >= command.length) return undefined;
-      word += command[++i] ?? "";
-      inWord = true;
-    } else if (c === " " || c === "\t") {
-      endWord();
-    } else if (c === ";") {
-      if (!endSegment()) return undefined;
-    } else if (c === "&") {
-      if (command[i + 1] !== "&") return undefined;
+    if (token.op === "redirect") {
+      if (tokens[i + 1]?.kind !== "word") return undefined;
       i++;
-      if (!endSegment()) return undefined;
-    } else if (SHELL_SPECIAL.has(c)) {
-      return undefined;
-    } else {
-      word += c;
-      inWord = true;
+      simple.redirects++;
+      continue;
     }
+    if (simple.words.length === 0) return undefined;
+    pipeline.push(simple);
+    simple = { words: [], redirects: 0 };
+    lastOp = token.op;
+    if (token.op === "|") continue;
+    if (token.op !== "&&" && token.op !== ";") return undefined;
+    pipelines.push(pipeline);
+    pipeline = [];
   }
-  if (quote !== undefined) return undefined;
-  endWord();
-  if (words.length > 0) segments.push(words);
-  return segments.length > 0 ? segments : undefined;
+  if (simple.words.length > 0) {
+    pipeline.push(simple);
+    pipelines.push(pipeline);
+  } else if (pipeline.length > 0 || simple.redirects > 0 || lastOp !== ";") {
+    // Only a trailing `;` may end a command.
+    return undefined;
+  }
+  return pipelines;
 }
 
 /** Maven options followed by a separate value, which is not a goal. */
@@ -153,50 +282,102 @@ const MAVEN_VALUE_OPTIONS = new Set([
 /** Goals the crew's build covers: `test`, after the `clean` its runner does first anyway. */
 const BUILD_GOALS = new Set(["clean", "test"]);
 
-const isAssignment = (word: string): boolean => {
-  const eq = word.indexOf("=");
-  return eq > 0 && /^[A-Za-z_]\w*$/.test(word.slice(0, eq));
+/** Programs that only show, filter or copy the output piped into them. */
+const OUTPUT_FILTERS = new Set(["tail", "head", "grep", "tee", "cat", "sed", "awk", "less", "wc"]);
+
+/** `NAME=value`; the value may hold a variable (substitutions never reach here). */
+const isAssignment = (word: ShellWord): boolean => {
+  const eq = word.text.indexOf("=");
+  return eq > 0 && /^[A-Za-z_]\w*$/.test(word.text.slice(0, eq));
 };
 
-/** Whether `words` run Maven (`mvn`, not the wrapper) with the goal `test`, after env assignments. */
-function isMavenTest(words: readonly string[]): boolean {
+/** The words of a pipeline that is one simple command without redirects. */
+function plainCommand(pipeline: Pipeline): ShellWord[] | undefined {
+  const [only] = pipeline;
+  return pipeline.length === 1 && only !== undefined && only.redirects === 0
+    ? only.words
+    : undefined;
+}
+
+/** `cd <worktree>`: the `cd` goes nowhere but the worktree. */
+function isCdIntoWorktree(pipeline: Pipeline, worktree: string): boolean {
+  const words = plainCommand(pipeline);
+  if (words?.length !== 2 || words.some((word) => word.expands)) return false;
+  return words[0]?.text === "cd" && resolve(worktree, words[1]?.text ?? "") === resolve(worktree);
+}
+
+/** `NAME=value ...` or `export NAME=value ...`. */
+function isEnvSetting(pipeline: Pipeline): boolean {
+  const words = plainCommand(pipeline);
+  if (words === undefined) return false;
+  const first = words[0];
+  const assignments = first?.text === "export" && !first.expands ? words.slice(1) : words;
+  return assignments.length > 0 && assignments.every(isAssignment);
+}
+
+/** Whether `command` runs Maven (`mvn`, not the wrapper) with the goal `test`, after env assignments. */
+function isMavenTest(command: SimpleCommand): boolean {
+  const { words } = command;
   let i = 0;
-  while (i < words.length && isAssignment(words[i] ?? "")) i++;
-  const program = words[i];
+  while (i < words.length && isAssignment(words[i] ?? { text: "", expands: false })) i++;
+  const rest = words.slice(i);
+  if (rest.some((word) => word.expands)) return false;
+  const [program, ...options] = rest.map((word) => word.text);
   if (program === undefined || basename(program) !== "mvn") return false;
   const goals: string[] = [];
-  for (let j = i + 1; j < words.length; j++) {
-    const word = words[j] ?? "";
+  for (let j = 0; j < options.length; j++) {
+    const word = options[j] ?? "";
     if (MAVEN_VALUE_OPTIONS.has(word)) j++;
     else if (!word.startsWith("-")) goals.push(word);
   }
   return goals.includes("test") && goals.every((goal) => BUILD_GOALS.has(goal));
 }
 
+/** `tail -50`, `grep ERROR`, `tee out` and the like, with any arguments. */
+function isOutputFilter(command: SimpleCommand): boolean {
+  const program = command.words[0];
+  return program !== undefined && !program.expands && OUTPUT_FILTERS.has(basename(program.text));
+}
+
+/** `echo "exit $?"`, `echo ${PIPESTATUS[0]}`: a report of the build's status after it. */
+function isEcho(pipeline: Pipeline): boolean {
+  const words = plainCommand(pipeline);
+  return words?.[0]?.text === "echo" && !words[0].expands;
+}
+
+/** The build, its output piped only into filters: `mvn test 2>&1 | tail -50`. */
+function isBuildPipeline(pipeline: Pipeline): boolean {
+  const [build, ...filters] = pipeline;
+  return build !== undefined && isMavenTest(build) && filters.every(isOutputFilter);
+}
+
 /** How a refused command relates to the build Tirion was told to run. */
 export type RefusedCommandKind = "build" | "other" | "unknown";
 
 /**
- * Whether the refused `command` is the build: a shell command that starts Maven with the goal
- * `test`, options in any order, maybe after environment assignments or a `cd` into `worktree`.
- * `unknown` when Tirion's output did not name the command. The command is only compared.
+ * Whether the refused `command` is the build: a shell command whose first simple command starts
+ * Maven with the goal `test`, options in any order, maybe after environment assignments (also
+ * `export`) or a `cd` into `worktree`. Redirects of its output, pipes into output filters and a
+ * trailing `echo` of its status keep it the build. `unknown` when Tirion's output did not name the
+ * command. The command is only compared, never run, so what follows the build does not matter.
  */
 export function refusedCommandKind(
   command: string | undefined,
   worktree: string,
 ): RefusedCommandKind {
   if (command === undefined || command.trim() === "") return "unknown";
-  const segments = shellWords(command);
-  if (segments === undefined || segments.length > 2) return "other";
-  const [first, second] = segments;
-  if (second === undefined) return first !== undefined && isMavenTest(first) ? "build" : "other";
-  // `cd <worktree> && mvn ... test`: the `cd` goes nowhere but the worktree.
-  const isCd =
-    first !== undefined &&
-    first.length === 2 &&
-    first[0] === "cd" &&
-    resolve(worktree, first[1] ?? "") === resolve(worktree);
-  return isCd && isMavenTest(second) ? "build" : "other";
+  const pipelines = shellPipelines(command);
+  if (pipelines === undefined) return "other";
+  let i = 0;
+  let cd = false;
+  for (; i < pipelines.length; i++) {
+    const pipeline = pipelines[i] ?? [];
+    if (!cd && isCdIntoWorktree(pipeline, worktree)) cd = true;
+    else if (!isEnvSetting(pipeline)) break;
+  }
+  const build = pipelines[i];
+  if (build === undefined || !isBuildPipeline(build)) return "other";
+  return pipelines.slice(i + 1).every(isEcho) ? "build" : "other";
 }
 
 /** The data of `tirion_permission_resume` about the refused command, redacted. */
@@ -264,7 +445,12 @@ export function testCounts(
 /**
  * The crew runs the build Tirion was refused, the same command outside Tirion: offline, with the
  * worktree's `.sunset-m2` and the crew's repository as tail, the same JDK, goal `test`, at most
- * {@link CREW_BUILD_TIMEOUT_MS}. `runMaven` removes `target/` first; nothing it writes is part of a
+ * {@link CREW_BUILD_TIMEOUT_MS}.
+ *
+ * Trust boundary: this build runs code that Tirion may have changed, outside Tirion's sandbox, as
+ * the crew's own check of every attempt does. It is offline (Maven `-o`), gets an allow-listed
+ * environment without keys, has a time limit, and runs a fixed command (`mvn` with these arguments,
+ * no shell); the refused command text is only compared, never run. `runMaven` removes `target/` first; nothing it writes is part of a
  * patch (`target/` and `.sunset-m2` are excluded). Emits `crew_build_started` and `crew_build_done`;
  * never throws.
  */

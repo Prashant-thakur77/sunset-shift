@@ -9,7 +9,7 @@ import {
   refusedCommandKind,
   refusedCommandNote,
   runCrewBuild,
-  shellWords,
+  shellPipelines,
   testCounts,
 } from "./build-text.js";
 
@@ -163,6 +163,9 @@ describe("the crew's own build", () => {
   });
 });
 
+/** `${` written so that it is plainly no template placeholder. */
+const BRACE_VAR = "$\u007b";
+
 describe("the refused command", () => {
   const wt = "/w/a b";
   it.each([
@@ -177,6 +180,21 @@ describe("the refused command", () => {
     "cd . && mvn test",
     "mvn -o '-Dmaven.repo.local=/w/a b/.sunset-m2' test",
     "mvn -o -Dmaven.repo.local=/w/a\\ b/.sunset-m2 test",
+    "mvn -o -B test 2>&1 | tail -50",
+    "mvn test > out.txt",
+    "mvn test > /tmp/out",
+    "mvn test | tee out",
+    "mvn test &> out.txt",
+    "mvn test 2>&1 | grep -E 'ERROR|Tests run' | head -n 40",
+    "mvn test | sed -n '1,20p' | awk '{print}' | wc -l",
+    "mvn test | cat | less",
+    'mvn test 2>&1 | tail -50; echo "exit $?"',
+    `mvn test | tail -5; echo ${BRACE_VAR}PIPESTATUS[0]}`,
+    "mvn test;",
+    "JAVA_HOME=$JAVA17_HOME mvn test",
+    'PATH="$JAVA_HOME/bin:$PATH" mvn test',
+    "export JAVA_HOME=/jdk/17 && mvn test",
+    'export JAVA_HOME=/jdk/17 PATH="$JAVA_HOME/bin:$PATH"; cd "/w/a b" && mvn -o test | tail -50',
   ])("is the build: %s", (command) => {
     expect(refusedCommandKind(command, wt)).toBe("build");
   });
@@ -186,9 +204,25 @@ describe("the refused command", () => {
     "mvn test verify",
     "mvn -o",
     "./mvnw test",
-    "mvn test | tee out",
-    "mvn test > /tmp/out",
     "mvn test & sleep 1",
+    "mvn test | sh",
+    "mvn test || echo failed",
+    "mvn test |& tail",
+    "mvn test <<EOF",
+    "mvn test >",
+    "mvn test | $PAGER",
+    "mvn test; echo done; rm -r x",
+    "mvn test | tail; ls",
+    "mvn -Dx=$HOME test",
+    "JAVA_HOME=$(cat j) mvn test",
+    "JAVA_HOME=`cat j` mvn test",
+    'PATH="$(pwd)/bin" mvn test',
+    `JAVA_HOME=${BRACE_VAR}X:-$(id)} mvn test`,
+    "export && mvn test",
+    "cd '/w/a b' && cd '/w/a b' && mvn test",
+    "cd $HOME && mvn test",
+    "tail -50 | mvn test",
+    "(mvn test)",
     "mvn test $(id)",
     'mvn "-Dx=$(id)" test',
     "mvn test `id`",
@@ -211,14 +245,31 @@ describe("the refused command", () => {
     expect(refusedCommandKind("  ", wt)).toBe("unknown");
   });
 
-  it("splits words with quotes and escapes, and refuses what is more than words", () => {
-    expect(shellWords(`cd "a \\"b" && x='1 2' y`)).toEqual([
-      ["cd", 'a "b'],
-      ["x=1 2", "y"],
+  it("splits pipelines with quotes, escapes, variables and redirects, and refuses the rest", () => {
+    const word = (text: string, expands = false) => ({ text, expands });
+    expect(shellPipelines(`cd "a \\"b" && x='1 2' y`)).toEqual([
+      [{ words: [word("cd"), word('a "b')], redirects: 0 }],
+      [{ words: [word("x=1 2"), word("y")], redirects: 0 }],
     ]);
-    expect(shellWords("''")).toEqual([[""]]);
-    expect(shellWords("a <b")).toBeUndefined();
-    expect(shellWords("")).toBeUndefined();
+    expect(shellPipelines("''")).toEqual([[{ words: [word("")], redirects: 0 }]]);
+    expect(shellPipelines('a 2>&1 <b | c "$X" "2">o')).toEqual([
+      [
+        { words: [word("a")], redirects: 2 },
+        { words: [word("c"), word("$X", true), word("2")], redirects: 1 },
+      ],
+    ]);
+    expect(shellPipelines(`a ${BRACE_VAR}B}c`)).toEqual([
+      [{ words: [word("a"), word(`${BRACE_VAR}B}c`, true)], redirects: 0 }],
+    ]);
+    expect(shellPipelines("")).toBeUndefined();
+    expect(shellPipelines("a | ; b")).toBeUndefined();
+    expect(shellPipelines(`a ${BRACE_VAR}B`)).toBeUndefined();
+    expect(shellPipelines('a "b')).toBeUndefined();
+    expect(shellPipelines('a "$(b)"')).toBeUndefined();
+    expect(shellPipelines('a "`b`"')).toBeUndefined();
+    expect(shellPipelines('a "\\$b"')).toEqual([
+      [{ words: [word("a"), word("$b")], redirects: 0 }],
+    ]);
   });
 
   it("goes into the resume event redacted and cut, or as unknown", () => {
