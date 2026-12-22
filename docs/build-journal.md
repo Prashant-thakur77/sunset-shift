@@ -1327,6 +1327,16 @@ SonarQube gate passed at 93.0% coverage on new code.
 
 Tirion: 2 runs, $0.98 (Sonnet).
 
+## [#121](https://github.com/Prashant-thakur77/sunset-shift/pull/121) Two modules of one repository no longer collide
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| CI on #119, a test that failed now and then | Gitar suggested a longer timeout. The second checkout never came at all: `git restore` locks the repository's index, so two modules that restored their base commit at once collided, one failed and would have been parked. 6 of 6 tries collided | Fixed: each restore has its own index file, removed with its folder. Four at once pass five times in a row, and the test fails without the change |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 1 run, $0.17 (Sonnet).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
