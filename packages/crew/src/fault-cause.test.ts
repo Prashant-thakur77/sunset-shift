@@ -22,6 +22,47 @@ describe("faultCause", () => {
     expect(faultCause("parser error", "o/a", "m")).not.toBe(faultCause("a 403", "o/a", "m"));
   });
 
+  it("gives one cause for one GitHub answer across owners, repositories, branches and modules", () => {
+    const a = faultCause(
+      "GitHub POST /repos/o1/r1/pulls answered HTTP 422: Validation Failed: A pull request already exists for o1:sunset/com.acme_core-aaaabbbbcc.",
+      "o1/r1",
+      "com.acme:core",
+    );
+    const b = faultCause(
+      "GitHub POST /repos/acme/web/pulls answered HTTP 422: Validation Failed: A pull request already exists for acme:feature.",
+      "acme/web",
+      "web-ui",
+    );
+    expect(a).toBe(b);
+    expect(a).toBe(
+      "GitHub POST <path> answered HTTP <id>: Validation Failed: A pull request already exists for <head>.",
+    );
+  });
+
+  it("keeps the kind of a GitHub answer in the cause", () => {
+    const exists = faultCause(
+      "GitHub POST /repos/o1/r1/pulls answered HTTP 422: Validation Failed: A pull request already exists for o1:main.",
+      "o1/r1",
+      "m",
+    );
+    const empty = faultCause(
+      "GitHub POST /repos/o1/r1/pulls answered HTTP 422: Validation Failed: No commits between o1:main and o1:feature.",
+      "o1/r1",
+      "m",
+    );
+    expect(empty).toBe(
+      "GitHub POST <path> answered HTTP <id>: Validation Failed: No commits between <head> and <head>.",
+    );
+    expect(exists).not.toBe(empty);
+  });
+
+  it("leaves head references alone without a repository owner", () => {
+    expect(faultCause("exists for acme:feature", "", "m")).toBe("exists for acme:feature");
+    expect(faultCause("exists for other:feature", "acme/web", "m")).toBe(
+      "exists for other:feature",
+    );
+  });
+
   it("keeps punctuation alone and words without digits", () => {
     expect(faultCause("  ::  disk   full ", "o/a", "m")).toBe(":: disk full");
     expect(faultCause("", "o/a", "m")).toBe("");

@@ -309,6 +309,22 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     const pr = str(event.data, "pullRequest") ?? str(event.data, "url");
     return say("gatekeeper", event, pr === undefined ? "pull request opened" : `opened ${pr}`);
   },
+  pull_request_updated: (event) => {
+    const n = num(event.data, "prNumber");
+    return say(
+      "gatekeeper",
+      event,
+      `updated the open pull request${n === undefined ? "" : ` #${n}`} with the new patch instead of opening one`,
+    );
+  },
+  pull_request_taken: (event) => {
+    const n = num(event.data, "prNumber");
+    return say(
+      "gatekeeper",
+      event,
+      `left a person's open pull request${n === undefined ? "" : ` #${n}`} on the branch alone and opened none`,
+    );
+  },
   patch_pushed: (event) => {
     const files = event.data?.files;
     const count = Array.isArray(files) ? files.length : undefined;
