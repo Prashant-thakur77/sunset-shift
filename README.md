@@ -451,8 +451,8 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- Arm D of the benchmark, the crew itself, has not been run yet. It runs on the fresh sample (see
-  Measuring it).
+- Arm D of the benchmark, the crew itself, is still running on the fresh sample (see Measuring it),
+  so there is no result yet that compares the crew with Tirion alone.
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
   HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both
