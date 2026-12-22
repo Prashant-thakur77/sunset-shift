@@ -135,7 +135,19 @@ export interface WorktreeRequest {
    * most 3 kept, and made again.
    */
   onDirty: "recreate" | "keep";
+  /**
+   * The night the worktree is prepared for, kept in its record. With it, `keep` keeps a dirty
+   * worktree only when the work goes on from it: a restart in the epoch the record names, or a reason
+   * in `carriedOver`. A dirty worktree of an earlier epoch (or of a record without one) is made again
+   * at its base commit, so a module that starts again from the first step starts clean.
+   */
+  epoch?: string;
+  /** Why a module carried over from an earlier epoch goes on from its worktree, e.g. its approval. */
+  carriedOver?: string;
 }
+
+/** Why a dirty worktree was kept, named in the `worktree_kept` event. */
+export type KeptFor = "same_epoch_restart" | "carried_over" | "resumable";
 
 export interface Worktree {
   path: string;
@@ -149,6 +161,8 @@ export interface Worktree {
 interface Record_ {
   baseCommit: string;
   state: "creating" | "ready";
+  /** The epoch the worktree was last prepared for; absent in records written before it. */
+  epoch?: string;
 }
 
 async function readRecord(path: string): Promise<Record_ | undefined> {
@@ -160,8 +174,14 @@ async function readRecord(path: string): Promise<Record_ | undefined> {
       typeof (value as Record_).baseCommit === "string" &&
       COMMIT.test((value as Record_).baseCommit) &&
       ((value as Record_).state === "creating" || (value as Record_).state === "ready")
-    )
-      return { baseCommit: (value as Record_).baseCommit, state: (value as Record_).state };
+    ) {
+      const epoch = (value as Record_).epoch;
+      return {
+        baseCommit: (value as Record_).baseCommit,
+        state: (value as Record_).state,
+        ...(typeof epoch === "string" ? { epoch } : {}),
+      };
+    }
   } catch {
     // missing or torn record: treated as no record
   }
@@ -246,6 +266,12 @@ async function excludeSafely(
   }
 }
 
+function keptReason(keptFor: KeptFor | undefined, request: WorktreeRequest): string {
+  if (keptFor === "same_epoch_restart") return `a restart in epoch ${request.epoch ?? ""}`;
+  if (keptFor === "carried_over") return `carried over: ${request.carriedOver ?? ""}`;
+  return "a session can resume there";
+}
+
 /** Creates, reuses or recreates the worktree of one module and attempt. */
 export async function prepareWorktree(
   clone: string,
@@ -295,6 +321,20 @@ export async function prepareWorktree(
           resumable = await isAncestor(options.run, path, baseCommit);
         }
       }
+      // Dirty work is kept only where it goes on: a restart in the same epoch or a carried module.
+      let keptFor: KeptFor | undefined;
+      let stale = false;
+      if (resumable) {
+        if (request.epoch === undefined) keptFor = "resumable";
+        else if (record?.epoch === request.epoch) keptFor = "same_epoch_restart";
+        else if (request.carriedOver !== undefined) keptFor = "carried_over";
+        else {
+          resumable = false;
+          stale = true;
+        }
+      }
+      if ((healthy || resumable) && request.epoch !== undefined && record?.epoch !== request.epoch)
+        await writeRecord(recordPath, { baseCommit, state: "ready", epoch: request.epoch });
       // The exclude entry is only written for a worktree that is kept. Its failure is an event of its
       // own and does not decide the state of the worktree.
       if (healthy || resumable) {
@@ -308,7 +348,11 @@ export async function prepareWorktree(
       if (resumable) {
         emit(
           "worktree_kept",
-          { path, reason: "dirty, base commit is an ancestor of HEAD" },
+          {
+            path,
+            reason: `dirty, base commit is an ancestor of HEAD; ${keptReason(keptFor, request)}`,
+            keptFor: keptFor ?? "resumable",
+          },
           ...where,
         );
         return { path, baseCommit, recreated: false, dirty: true };
@@ -321,20 +365,29 @@ export async function prepareWorktree(
       } else {
         await removeCopy(clone, path, options);
         recreated = true;
-        emit("worktree_removed", { reason: "dirty or half made" }, ...where);
+        emit(
+          "worktree_removed",
+          {
+            reason: stale
+              ? "dirty from an earlier epoch: the module starts again from the first step"
+              : "dirty or half made",
+          },
+          ...where,
+        );
       }
     } else {
       // A registration without a directory is pruned so the path can be used again.
       await options.run({ args: ["worktree", "prune"], cwd: clone });
     }
-    await writeRecord(recordPath, { baseCommit, state: "creating" });
+    const epochOf = request.epoch === undefined ? {} : { epoch: request.epoch };
+    await writeRecord(recordPath, { baseCommit, state: "creating", ...epochOf });
     await options.run({
       args: ["worktree", "add", "--detach", "--", path, baseCommit],
       cwd: clone,
     });
     await excludeLocalRepo(path, options, emit, where);
     await ensureScratch(path);
-    await writeRecord(recordPath, { baseCommit, state: "ready" });
+    await writeRecord(recordPath, { baseCommit, state: "ready", ...epochOf });
     emit("worktree_created", { path, baseCommit }, ...where);
     return { path, baseCommit, recreated, dirty: false };
   } catch (error) {

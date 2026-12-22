@@ -309,7 +309,6 @@ function missing(what: string): never {
   throw new Error(`${what} is not configured`);
 }
 
-/** Moves one module from its start to an end state. Never throws. */
 /**
  * The pull request body's line on workflow files the crew left as they were: one plain sentence that
  * names them, or nothing when there are none.
@@ -320,6 +319,7 @@ export function workflowNote(files: readonly string[]): string {
   return `\nPlease update ${names.length === 1 ? "this workflow file" : "these workflow files"} to the new JDK by hand: ${names.join(", ")}.\n`;
 }
 
+/** Moves one module from its start to an end state. Never throws. */
 export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise<ModuleOutcome> {
   const { nightly } = deps;
   const base = {

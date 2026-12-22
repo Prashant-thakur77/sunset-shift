@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Manifest, MavenOptions, MavenResult } from "@sunset-shift/challenger";
 import {
@@ -15,6 +15,7 @@ import {
   type CodemodContext,
   codemod,
   diffSnapshots,
+  EMPTY_PATCH_HASH,
   ensureOwnGitRoot,
   findForbiddenImports,
   MAX_TEXT,
@@ -248,6 +249,49 @@ describe("codemod", () => {
       expect.objectContaining({
         data: { files: [".github/workflows/ci.yml", ".github/workflows/new.yml"] },
       }),
+    ]);
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+  });
+
+  it("measures a worktree that already holds the migration against the base commit", async () => {
+    const clean = await moduleDir();
+    await commitBase(clean);
+    const fresh = await run({}, undefined, clean);
+    // An earlier night migrated this worktree and changed a test file; nothing was merged.
+    const kept = await moduleDir();
+    await commitBase(kept);
+    await writeFile(join(kept, "pom.xml"), "<source>17</source>\n");
+    await writeFile(join(kept, "src", "test", "java", "a", "ATest.java"), "changed\n");
+    const { result, events } = await run({}, undefined, kept);
+    expect(result.state).toBe("codemod-only");
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+    expect(result.patchHash).toBe(fresh.result.patchHash);
+    expect(result.patchHash).not.toBe(EMPTY_PATCH_HASH);
+    expect(result.restoredTestFiles).toEqual([
+      { file: "src/test/java/a/ATest.java", change: "modified" },
+    ]);
+    expect(await readFile(join(kept, "src", "test", "java", "a", "ATest.java"), "utf8")).toBe(
+      "package a;\nclass ATest {}\n",
+    );
+    expect(events.find((e) => e.kind === "codemod_patch")?.data?.measuredAgainst).toBe("base");
+  });
+
+  it("gives the empty patch only when the worktree equals the base commit", async () => {
+    const dir = await moduleDir();
+    await writeFile(join(dir, "pom.xml"), "<source>17</source>\n");
+    await commitBase(dir);
+    const { result } = await run({}, undefined, dir);
+    expect(result.changedFiles).toEqual([]);
+    expect(result.patchHash).toBe(EMPTY_PATCH_HASH);
+  });
+
+  it("restores a test file deleted from the base commit", async () => {
+    const dir = await moduleDir();
+    await commitBase(dir);
+    await rm(join(dir, "src", "test", "java", "a", "ATest.java"));
+    const { result } = await run({}, undefined, dir);
+    expect(result.restoredTestFiles).toEqual([
+      { file: "src/test/java/a/ATest.java", change: "deleted" },
     ]);
     expect(result.changedFiles).toEqual(["pom.xml"]);
   });

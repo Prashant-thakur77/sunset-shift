@@ -6,6 +6,7 @@ import { type CrewEvent, openBudget, type Verdict } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { type Admission, runGit, type TirionWorkerContext, untrusted } from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_PATCH_HASH } from "./codemod.js";
 import {
   agentBody,
   attemptJournalFile,
@@ -334,6 +335,18 @@ describe("migrate", () => {
     expect(result.state).toBe("parked");
     expect(result.reason).toMatch(/^same_patch: attempt 2 gave the patch of attempt 1$/);
     expect(calls(s)).toBe(2);
+    ctx.worker.budget.close();
+  });
+
+  it("measures an attempt against the base commit, not the worktree it began with", async () => {
+    const s = await setup(["nochange"]);
+    // The codemod or an earlier night already changed the worktree; Tirion adds nothing.
+    writeFileSync(join(s.worktree, "src/main/java/Foo.java"), "class Foo { /* migrated */ }\n");
+    const ctx = context(s);
+    await migrate(module(s), ctx);
+    const patch = s.events.find((e) => e.kind === "attempt_patch")?.data;
+    expect(patch).toMatchObject({ files: 1, measuredAgainst: "base" });
+    expect(patch?.patchHash).not.toBe(EMPTY_PATCH_HASH);
     ctx.worker.budget.close();
   });
 

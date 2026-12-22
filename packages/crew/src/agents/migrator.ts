@@ -59,7 +59,7 @@ import { type BuildInstructions, buildInstructions } from "./build-text.js";
 import { firstErrorLine } from "./characterizer.js";
 import {
   baseTreeFiles,
-  diffSnapshots,
+  changedFromBase,
   literalPathspec,
   patchHashOf,
   type Residue,
@@ -590,17 +590,6 @@ export async function migrate(
       throw error;
     }
 
-    // The base the patch hash is measured from: taken once, before the first attempt.
-    const baseFile = join(moduleDir, "base.json");
-    if (!existsSync(baseFile)) {
-      const snapshot = await snapshotTree(input.dir);
-      writeIfChanged(baseFile, `${JSON.stringify(Object.fromEntries(snapshot))}\n`);
-      emit("base_recorded", { files: snapshot.size });
-    }
-    const base = new Map(
-      Object.entries(JSON.parse(readFileSync(baseFile, "utf8")) as Record<string, string>),
-    );
-
     const agentText = readFileSync(ctx.agentFile ?? AGENT_FILE, "utf8");
     const signature = failureSignature(input.pack.name, input.residue);
     let lessons: Lesson[] = [];
@@ -800,10 +789,17 @@ export async function migrate(
       }
       // The crew's token may not write workflow files: what Tirion did to them never reaches the patch.
       for (const file of await restoreWorkflows(input, git, emit, env)) workflowFiles.add(file);
+      // Measured against the base commit, as the codemod's patch and the pushed one: the worktree may
+      // hold the codemod's changes or an earlier night's, which a snapshot taken here would hide.
       const after = await snapshotTree(input.dir);
-      const changed = diffSnapshots(base, after);
+      const changed = await changedFromBase(input.dir, git);
       const patchHash = patchHashOf(changed, after);
-      emit("attempt_patch", { patchHash, outcome: outcome.kind });
+      emit("attempt_patch", {
+        patchHash,
+        outcome: outcome.kind,
+        files: changed.length,
+        measuredAgainst: "base",
+      });
 
       // A failed or cost-capped run counts as a failed attempt whatever its hash; a patched run repeats
       // only a patch the Challenger already refused, never one of a run that was not challenged.

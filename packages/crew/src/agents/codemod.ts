@@ -41,7 +41,7 @@ import {
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
-import { SKIP_DIRS } from "./skip-dirs.js";
+import { isInSkippedDir, SKIP_DIRS } from "./skip-dirs.js";
 
 export interface CompileError {
   file: string;
@@ -418,6 +418,53 @@ export async function removeAddedFiles(
   return added;
 }
 
+/** NUL-separated git output as paths; the last field is empty. */
+const nulFields = (text: string): string[] => text.split("\0").filter((f) => f !== "");
+
+/**
+ * The paths where the worktree differs from its base commit (`HEAD`), whatever it held before: tracked
+ * files changed or deleted and untracked files git does not ignore, none below a `SKIP_DIRS`
+ * directory, in code unit order. The Gatekeeper reads the pushed patch by the same rule. Throws when
+ * the worktree has no commit.
+ */
+export async function changedFromBase(dir: string, git: TreeGit): Promise<string[]> {
+  const tracked = await git(dir, ["diff", "--name-only", "--no-renames", "-z", "HEAD", "--"]);
+  const untracked = await git(dir, ["ls-files", "--others", "--exclude-standard", "-z"]);
+  const paths = new Set([...nulFields(tracked), ...nulFields(untracked)]);
+  return [...paths].filter((path) => !isInSkippedDir(path)).sort(compareCodeUnits);
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Puts the files `select` picks back as they are in the base commit: added ones are removed, changed
+ * and deleted ones are checked out. Returns what differed, in code unit order. Local and repeatable.
+ */
+export async function restoreBaseFiles(
+  dir: string,
+  base: ReadonlySet<string>,
+  git: TreeGit,
+  select: (path: string) => boolean,
+): Promise<RestoredTestFile[]> {
+  const restored: RestoredTestFile[] = (await removeAddedFiles(dir, base, select)).map((file) => ({
+    file,
+    change: "added",
+  }));
+  const changed = (await changedFromBase(dir, git)).filter((p) => select(p) && base.has(p));
+  for (const file of changed)
+    restored.push({ file, change: (await exists(join(dir, file))) ? "modified" : "deleted" });
+  if (changed.length > 0)
+    await git(dir, ["checkout", "HEAD", "--", ...changed.map(literalPathspec)]);
+  return restored.sort((a, b) => compareCodeUnits(a.file, b.file));
+}
+
 /**
  * Puts every file below `.github/workflows/` back as it is in the base commit and removes the added
  * ones; returns the paths that differed, in code unit order. Local and repeatable.
@@ -759,21 +806,19 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         emit("base_tree_unavailable", { reason: redact(errorText(error), env) });
       }
     }
+    // With a base commit, test files go back to it: a kept worktree may hold test files an earlier
+    // run changed or added, which the snapshot taken before the steps would keep.
     const restored: RestoredTestFile[] = testMigration
       ? []
-      : await restoreFiles(
-          input.dir,
-          testBytes,
-          await snapshotTree(input.dir),
-          beforeHashes,
-          isTestPath,
-        );
-    if (!testMigration && baseFiles !== undefined) {
-      // A test file absent from the base commit was added by a recipe: it never reaches the patch.
-      for (const file of await removeAddedFiles(input.dir, baseFiles, isTestPath))
-        restored.push({ file, change: "added" });
-      restored.sort((a, b) => compareCodeUnits(a.file, b.file));
-    }
+      : baseFiles === undefined
+        ? await restoreFiles(
+            input.dir,
+            testBytes,
+            await snapshotTree(input.dir),
+            beforeHashes,
+            isTestPath,
+          )
+        : await restoreBaseFiles(input.dir, baseFiles, ctx.git ?? treeGit, isTestPath);
     for (const r of restored) emit("test_file_restored", { file: r.file, change: r.change });
     // The crew's token may not write workflow files: they are put back, a person updates them.
     const restoredWorkflowFiles =
@@ -792,13 +837,19 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       emit("workflow_files_restored", { files: restoredWorkflowFiles });
 
     const after = await snapshotTree(input.dir);
-    // A file in neither the base commit nor the worktree (a leftover just removed) is no change of the
-    // patch, which git measures from the base commit.
-    const changedFiles = diffSnapshots(beforeHashes, after).filter(
-      (path) => baseFiles === undefined || baseFiles.has(path) || after.has(path),
-    );
+    // The patch is measured against the base commit, never against what the worktree held when the
+    // step began: a worktree kept from an earlier night may already hold the migrated files. Only a
+    // directory without a base commit (a repository just made) is measured from the snapshot.
+    const changedFiles =
+      baseFiles === undefined
+        ? diffSnapshots(beforeHashes, after)
+        : await changedFromBase(input.dir, ctx.git ?? treeGit);
     const patchHash = patchHashOf(changedFiles, after);
-    emit("codemod_patch", { patchHash, changedFiles });
+    emit("codemod_patch", {
+      patchHash,
+      changedFiles,
+      measuredAgainst: baseFiles === undefined ? "snapshot" : "base",
+    });
 
     const jdk = jdkForClassMajor(input.pack.checks.classMajor);
     emit("build_started", { jdk });

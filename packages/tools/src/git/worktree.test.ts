@@ -201,6 +201,64 @@ describe("clone and worktree", () => {
     expect(await exists(join(fresh.path, "new.txt"))).toBe(false);
   });
 
+  it("starts a new epoch clean and keeps a restart or a carried approval", async () => {
+    const clone = clonePath("demo", env);
+    const seen: { kind: string; data?: unknown }[] = [];
+    const own: WorktreeOptions = { ...options, emit: (e) => seen.push(e) };
+    const request: WorktreeRequest = {
+      repo: "demo",
+      module: "epochs",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+      epoch: "2026-12-20",
+    };
+    const first = await prepareWorktree(clone, request, own);
+    await writeFile(join(first.path, "a.txt"), "migrated\n");
+
+    const restart = await prepareWorktree(clone, request, own);
+    expect(restart).toMatchObject({ recreated: false, dirty: true });
+    expect(seen.at(-1)).toMatchObject({
+      kind: "worktree_kept",
+      data: { keptFor: "same_epoch_restart" },
+    });
+
+    const carried = await prepareWorktree(
+      clone,
+      { ...request, epoch: "2026-12-21", carriedOver: "its approval was decided" },
+      own,
+    );
+    expect(carried).toMatchObject({ recreated: false, dirty: true });
+    expect(seen.at(-1)).toMatchObject({
+      kind: "worktree_kept",
+      data: { keptFor: "carried_over" },
+    });
+    expect(await readFile(join(carried.path, "a.txt"), "utf8")).toBe("migrated\n");
+
+    const next = await prepareWorktree(clone, { ...request, epoch: "2026-12-22" }, own);
+    expect(next).toMatchObject({ recreated: true, dirty: false });
+    expect(await readFile(join(next.path, "a.txt"), "utf8")).toBe("one\n");
+    expect(seen.map((e) => e.kind)).toContain("worktree_removed");
+    expect(seen.find((e) => e.kind === "worktree_removed")?.data).toEqual({
+      reason: "dirty from an earlier epoch: the module starts again from the first step",
+    });
+  });
+
+  it("makes a dirty worktree of a record without an epoch again", async () => {
+    const clone = clonePath("demo", env);
+    const request: WorktreeRequest = {
+      repo: "demo",
+      module: "old-record",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    };
+    const first = await prepareWorktree(clone, request, options);
+    await writeFile(join(first.path, "a.txt"), "migrated\n");
+    const next = await prepareWorktree(clone, { ...request, epoch: "2026-12-21" }, options);
+    expect(next).toMatchObject({ recreated: true, dirty: false });
+  });
+
   it("recreates on keep when the base commit is not an ancestor of HEAD", async () => {
     const clone = clonePath("demo", env);
     const request = {
