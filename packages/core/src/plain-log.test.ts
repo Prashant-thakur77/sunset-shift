@@ -389,6 +389,12 @@ describe("plain lines", () => {
       "acme/shop core: SonarQube gate passed, Gitar no findings",
       "acme/shop core: merged as acme/shop#12",
     ]);
+    expect(
+      text(ev("module_merged", { pullRequest: "1" }, { repo: "acme/shop", module: "core" })),
+    ).toContain("acme/shop core: merged as #1");
+    expect(
+      text(ev("module_merged", { pullRequest: 7 }, { repo: "acme/shop", module: "core" })),
+    ).toContain("acme/shop core: merged as #7");
   });
 
   it("formats an unchanged module, a pushed patch and an empty one", () => {
@@ -454,6 +460,16 @@ describe("plain lines", () => {
       ],
     );
     expect(text(ev("checkpoint_not_used", undefined, at))[0]).toContain("no reason recorded");
+    expect(text(ev("worktree_started_clean", { removed: 3 }, at))).toEqual([
+      "acme/shop core: starts again from the base commit; 3 changed files of the interrupted run were removed",
+    ]);
+    expect(text(ev("worktree_started_clean", { removed: 1 }, at))[0]).toContain(
+      "1 changed file of the interrupted run was removed",
+    );
+    expect(text(ev("patch_source_unproven", undefined, at))[0]).toContain("release gate applies");
+    expect(text(ev("worktree_reset_failed", { reason: "locked" }, at))[0]).toContain(
+      "could not bring the worktree back to the base commit (locked)",
+    );
     expect(text(ev("checkpoint_failed", { step: "write", reason: "disk full" }, at))[0]).toContain(
       "could not save its place in the night (disk full)",
     );

@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { CrewEvent, Refusal } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { describe, expect, it } from "vitest";
@@ -13,10 +13,17 @@ import {
   worktreePatchHash,
   writeCheckpoint,
 } from "./checkpoint.js";
-import { type ModuleInput, type PipelineDeps, runModule } from "./pipeline.js";
+import {
+  type CheckpointPort,
+  type ModuleInput,
+  type ModuleOutcome,
+  type PipelineDeps,
+  runModule,
+} from "./pipeline.js";
 import { fakeManifest } from "./test-support/characterizer.js";
 import {
   captured,
+  codemodResult,
   fakeDeps,
   mergedReport,
   migrated,
@@ -52,6 +59,7 @@ interface Night {
     over: Partial<PipelineDeps>,
     present: string,
     input?: Partial<ModuleInput>,
+    port?: Partial<CheckpointPort>,
   ) => { done: Promise<unknown>; events: CrewEvent[]; calls: string[] };
 }
 
@@ -59,14 +67,14 @@ function night(name: string): Night {
   const path = checkpointFile(scratchDir(`checkpoint ${name}`), KEY);
   return {
     path,
-    run: (over, present, input = {}) => {
+    run: (over, present, input = {}, port = {}) => {
       const { deps, events, calls } = fakeDeps({
         characterize: async () => {
           calls.push("characterize");
           return { ...captured, manifest: fakeManifest() };
         },
         ...over,
-        checkpoint: { path, presentPatchHash: async () => present },
+        checkpoint: { path, presentPatchHash: async () => present, ...port },
       });
       const wrapped: PipelineDeps = {
         ...deps,
@@ -120,6 +128,21 @@ async function killedInMigrator(n: Night): Promise<void> {
   const kill = killedIn();
   void n.run({ codemod: async () => needsMigrator(), migrate: kill.hang }, "").done;
   await kill.reached;
+}
+
+/** The outcome a module was carried over with from an earlier night. */
+function carriedFrom(extra: Partial<ModuleOutcome> = {}): ModuleOutcome {
+  return {
+    repo: "o/a",
+    module: "m",
+    state: "parked",
+    reason: "environment: gone",
+    carryOver: true,
+    attempts: 0,
+    refusals: [],
+    environmentRetries: 0,
+    ...extra,
+  };
 }
 
 const merging = {
@@ -259,26 +282,170 @@ describe("a module after a crash", () => {
     expect(String(dataOf(second.events, "checkpoint_not_used")?.reason)).toContain("Challenger");
   });
 
-  it("a carried module ignores the checkpoint", async () => {
-    const n = night("carried");
-    await killedAtGates(n);
-    const second = n.run(merging, "p3", {
-      carried: {
-        repo: "o/a",
-        module: "m",
-        state: "parked",
-        reason: "environment: gone",
-        carryOver: true,
-        attempts: 0,
-        refusals: [],
-        environmentRetries: 0,
+  it("a carried module killed at the gates goes on at the gates", async () => {
+    const n = night("carried gates");
+    const kill = killedIn();
+    void n.run(
+      {
+        codemod: async () => needsMigrator(),
+        migrate: async () => migrated({ attempts: 2, patchHash: "p2", workerSessionId: "s-2" }),
+        gatekeep: kill.hang,
       },
+      "",
+      { carried: carriedFrom({ attempts: 1 }) },
+    ).done;
+    await kill.reached;
+    expect(JSON.parse(readFileSync(n.path, "utf8"))).toMatchObject({ stage: "gates", attempts: 2 });
+
+    const second = n.run(merging, "p2", { carried: carriedFrom({ attempts: 1 }) });
+    expect(await second.done).toMatchObject({ state: "merged", attempts: 2 });
+    expect(second.calls).toEqual(["gatekeep"]);
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({ stage: "gates" });
+  });
+
+  it("a carried module killed in the Migrator's second attempt goes on there, no codemod again", async () => {
+    const n = night("carried migrate");
+    const kill = killedIn();
+    const carried = carriedFrom({ attempts: 1, workerSessionId: "s-1", patchSource: "worker" });
+    void n.run({ codemod: async () => needsMigrator(), migrate: kill.hang }, "", { carried }).done;
+    await kill.reached;
+    expect(JSON.parse(readFileSync(n.path, "utf8"))).toMatchObject({
+      stage: "migrate",
+      attempts: 1,
     });
-    await second.done;
-    expect(second.calls[0]).toBe("characterize");
+
+    const resets: number[] = [];
+    const second = n.run(
+      { ...merging, migrate: async () => migrated({ attempts: 2, patchHash: "p2" }) },
+      "patch-1",
+      { carried },
+      { resetToBase: async () => resets.push(1) },
+    );
+    expect(await second.done).toMatchObject({ state: "merged", attempts: 2 });
+    expect(second.calls).toEqual(["migrate", "gatekeep"]);
+    expect(resets).toEqual([]);
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({
+      stage: "migrate",
+      attempt: 2,
+    });
+  });
+
+  it("a carried module with an approval decision ignores the checkpoint and its worktree", async () => {
+    const n = night("carried approval");
+    await killedAtGates(n);
+    const resets: number[] = [];
+    const second = n.run(
+      {
+        ...merging,
+        approvals: { state: async () => "pending", request: async () => undefined },
+      },
+      "p3",
+      {
+        carried: carriedFrom({
+          awaiting: "approval",
+          verdict: { ok: true, checks: [] },
+          patchHash: "p3",
+          reason: "approval: needed",
+        }),
+      },
+      { resetToBase: async () => resets.push(1) },
+    );
+    expect(await second.done).toMatchObject({ awaiting: "approval" });
+    expect(second.calls).toEqual([]);
+    expect(resets).toEqual([]);
     expect(kinds(second.events)).not.toContain("resumed_from_checkpoint");
     expect(kinds(second.events)).not.toContain("checkpoint_not_used");
   });
+
+  it("a damaged checkpoint with a dirty worktree starts clean at the base commit", async () => {
+    const n = night("damaged dirty");
+    await killedAtGates(n);
+    writeFileSync(n.path, "{ half");
+    // The worktree still holds the edits of Tirion's attempt: the codemod's patch would carry them.
+    let dirty = true;
+    const order: string[] = [];
+    const patches: { source: string | undefined }[] = [];
+    const second = n.run(
+      {
+        codemod: async () => {
+          order.push("codemod");
+          return codemodResult({ patchHash: dirty ? "codemod+old-edits" : "codemod-only" });
+        },
+        gatekeep: async (i) => {
+          patches.push({ source: i.patchSource });
+          return { ...mergedReport(), patchHash: i.patchHash };
+        },
+      },
+      "p3",
+      { carried: carriedFrom({ attempts: 1, workerSessionId: "s-1", patchSource: "worker" }) },
+      {
+        resetToBase: async () => {
+          order.push("reset");
+          dirty = false;
+          return 4;
+        },
+      },
+    );
+    expect(await second.done).toMatchObject({ state: "merged" });
+    expect(order).toEqual(["reset", "codemod"]);
+    expect(String(dataOf(second.events, "checkpoint_not_used")?.reason)).toContain("damaged");
+    expect(dataOf(second.events, "worktree_started_clean")).toEqual({ removed: 4 });
+    expect(second.calls).toEqual(["characterize", "codemod", "gatekeep"]);
+    // Reset and shown clean: the patch is the codemod's alone.
+    expect(patches).toEqual([{ source: "codemod" }]);
+  });
+
+  it("a reset that finds nothing says nothing, and a failed reset parks the module", async () => {
+    const n = night("reset quiet");
+    const quiet = n.run(merging, "", {}, { resetToBase: async () => 0 });
+    expect(await quiet.done).toMatchObject({ state: "merged" });
+    expect(kinds(quiet.events)).not.toContain("worktree_started_clean");
+
+    const failed = n.run(
+      merging,
+      "",
+      {},
+      {
+        resetToBase: async () => {
+          throw new Error("index.lock exists");
+        },
+      },
+    );
+    expect(await failed.done).toMatchObject({ state: "parked", machineFault: true });
+    expect(failed.calls).toEqual([]);
+    expect(dataOf(failed.events, "worktree_reset_failed")).toEqual({
+      reason: "index.lock exists",
+    });
+  });
+
+  it.each([
+    ["a carried module a Migrator worked on", { carried: carriedFrom({ attempts: 1 }) }, false],
+    ["a module whose checkpoint was not used", {}, true],
+  ] as const)(
+    "never calls a patch the codemod's without a reset: %s",
+    async (_n, input, damaged) => {
+      const n = night(`unproven ${_n}`);
+      if (damaged) {
+        mkdirSync(dirname(n.path), { recursive: true });
+        writeFileSync(n.path, "{ half");
+      }
+      const sources: string[] = [];
+      const run = n.run(
+        {
+          codemod: async () => codemodResult(),
+          gatekeep: async (i) => {
+            sources.push(i.patchSource);
+            return mergedReport();
+          },
+        },
+        "",
+        input,
+      );
+      await run.done;
+      expect(sources).toEqual(["worker"]);
+      expect(kinds(run.events)).toContain("patch_source_unproven");
+    },
+  );
 
   it("ended without a crash leaves no file, and a kept outcome keeps it", async () => {
     const n = night("plain");

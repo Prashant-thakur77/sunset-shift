@@ -28,6 +28,7 @@ import {
   ensureClone,
   prepareWorktree,
   removeWorktree,
+  resetWorktreeToBase,
   resolveCommit,
   type WorktreeOptions,
   type WorktreeRequest,
@@ -95,6 +96,51 @@ describe("clone and worktree", () => {
     expect(events).toEqual(
       expect.arrayContaining(["clone_done", "clone_reused", "clone_refreshed"]),
     );
+  });
+
+  it("resets a dirty worktree to its base commit, repeatably, and refuses a link or a path outside", async () => {
+    const clone = clonePath("demo", env);
+    const request = {
+      repo: "demo",
+      module: "reset",
+      attempt: 1,
+      baseCommit: commit,
+      onDirty: "keep",
+    } as const;
+    const made = await prepareWorktree(clone, request, options);
+    await writeFile(join(made.path, "a.txt"), "edited by an attempt\n");
+    await writeFile(join(made.path, "new.txt"), "added\n");
+    await mkdir(join(made.path, "target"), { recursive: true });
+    await writeFile(join(made.path, "target", "out.class"), "x");
+    const outside = join(root, "outside");
+    await mkdir(outside, { recursive: true });
+    await writeFile(join(outside, "keep.txt"), "keep\n");
+    await symlink(outside, join(made.path, "link"));
+    const place = { repo: "demo", module: "reset" };
+
+    expect(await resetWorktreeToBase(made.path, commit, options, place)).toEqual({ removed: 4 });
+    expect(await readFile(join(made.path, "a.txt"), "utf8")).toBe("one\n");
+    expect(await exists(join(made.path, "new.txt"))).toBe(false);
+    expect(await exists(join(made.path, "target"))).toBe(false);
+    expect(await exists(join(made.path, "link"))).toBe(false);
+    expect(await readFile(join(outside, "keep.txt"), "utf8")).toBe("keep\n");
+    expect(await exists(join(made.path, ".sunset-tmp"))).toBe(true);
+    expect(events).toContain("worktree_reset");
+    // Again after a crash: nothing more to remove.
+    expect(await resetWorktreeToBase(made.path, commit, options, place)).toEqual({ removed: 0 });
+
+    const linked = join(root, "home", "worktrees", "demo", "linked");
+    await symlink(made.path, linked);
+    await expect(resetWorktreeToBase(linked, commit, options, place)).rejects.toThrow(
+      "symbolic link",
+    );
+    await expect(resetWorktreeToBase(outside, commit, options, place)).rejects.toThrow();
+    await expect(resetWorktreeToBase(made.path, "HEAD", options, place)).rejects.toThrow(
+      "full commit id",
+    );
+    await expect(
+      resetWorktreeToBase(join(made.path, "a.txt"), commit, options, place),
+    ).rejects.toThrow("not a directory");
   });
 
   it("excludes .sunset-m2 and .sunset-tmp from git in a new and in a reused worktree", async () => {

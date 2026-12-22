@@ -61,6 +61,16 @@ function prefixed(event: CrewEvent, rest: string): string {
 }
 
 /** The reason of an event, from the first of `reason`, `reasons`, `evidence`, `message`, `error`. */
+/**
+ * The pull request of an event as a person reads it: a bare number becomes `#1`, a full reference
+ * such as `acme/shop#12` stays as it is.
+ */
+function pullRequestRef(data: JsonObject | undefined): string | undefined {
+  const value = str(data, "pullRequest") ?? num(data, "pullRequest")?.toString();
+  if (value === undefined) return undefined;
+  return /^\d+$/.test(value) ? `#${value}` : value;
+}
+
 function reasonOf(data: JsonObject | undefined): string | undefined {
   const reasons = data?.reasons;
   if (Array.isArray(reasons) && reasons.length > 0) return reasons.map(String).join(", ");
@@ -79,7 +89,7 @@ const mergedLines: PlainFormatter = (event) => {
     `Gitar ${str(data, "gitar") ?? "not known"}`,
     ...(release === undefined ? [] : [`release gate ${release.replaceAll("_", " ")}`]),
   ];
-  const pr = str(data, "pullRequest");
+  const pr = pullRequestRef(data);
   if (str(data, "mergedBy") === "person") {
     return say(
       "clerk",
@@ -466,6 +476,26 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "controller",
       event,
       `starts from the beginning: the saved place was not used, ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  worktree_started_clean: (event) => {
+    const removed = num(event.data, "removed") ?? 0;
+    return say(
+      "controller",
+      event,
+      `starts again from the base commit; ${plural(removed, "changed file")} of the interrupted run ${removed === 1 ? "was" : "were"} removed`,
+    );
+  },
+  patch_source_unproven: (event) =>
+    say(
+      "controller",
+      event,
+      "the automatic rewrite's patch counts as Tirion's: the worktree could not be shown to be the base commit's, so the release gate applies",
+    ),
+  worktree_reset_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not bring the worktree back to the base commit (${reasonOf(event.data) ?? "no reason recorded"}); the module waits for the next run`,
     ),
   checkpoint_failed: (event) =>
     say(
@@ -1150,6 +1180,7 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",
+  "worktree_reset",
   "worktree_reused",
   "worktree_set_aside",
   // Like `test_file_restored`: the pull request body names the workflow files for a person.

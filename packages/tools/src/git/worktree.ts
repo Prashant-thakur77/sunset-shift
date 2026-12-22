@@ -573,6 +573,42 @@ export async function prepareWorktree(
   }
 }
 
+/**
+ * Brings an existing worktree back to `baseCommit` as a worktree made new would be: tracked files
+ * reset, untracked and ignored files (build output included) cleaned, then the crew's exclude entries
+ * and scratch folder written again. Answers the number of changed files that were thrown away, as
+ * `git status` saw them. Local and repeatable: run again after a crash it finds nothing more to
+ * remove. Refuses a path outside `SUNSET_HOME/worktrees` and a path that is itself a symbolic link;
+ * `git clean` removes a link inside the worktree and never follows it.
+ */
+export async function resetWorktreeToBase(
+  path: string,
+  baseCommit: string,
+  options: WorktreeOptions,
+  /** Repository and module named in the events. */
+  place: { repo: string; module: string },
+): Promise<{ removed: number }> {
+  if (!COMMIT.test(baseCommit)) throw new Error("baseCommit must be a full commit id");
+  const info = await lstat(path);
+  if (info.isSymbolicLink())
+    throw new Error("the worktree path is a symbolic link; it is not reset");
+  if (!info.isDirectory()) throw new Error("the worktree path is not a directory");
+  assertWorktreeInHome(path, options.env);
+  const emit = emitter(options);
+  const status = await options.run({
+    args: ["status", "--porcelain", "--untracked-files=all"],
+    cwd: path,
+  });
+  const removed = status.stdout.split("\n").filter((line) => line.trim() !== "").length;
+  await options.run({ args: ["reset", "--hard", "--quiet", baseCommit], cwd: path });
+  await options.run({ args: ["clean", "-ffdxq"], cwd: path });
+  const where = [place.repo, place.module, 1] as const;
+  await excludeSafely(path, options, emit, where);
+  await ensureScratch(path);
+  emit("worktree_reset", { path, baseCommit, removed }, ...where);
+  return { removed };
+}
+
 const MAX_BROKEN = 3;
 
 /**
