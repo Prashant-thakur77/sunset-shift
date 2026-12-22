@@ -1056,6 +1056,23 @@ SonarQube gate passed at 91.1% coverage on new code. Gitar had no finding.
 
 Tirion: 2 runs, $5.10 (Opus).
 
+## [#100](https://github.com/Prashant-thakur77/sunset-shift/pull/100) Give a stopped session the result of the crew's own build
+
+Tirion's sandbox refuses some Maven commands, and the session then ends with the work half done. The rehearsal showed attempts used up that way. The crew now runs that one build itself, with the module's own JDK, and goes on in the same session with the result, at most three times per attempt. A resumed session also gets the cap that is really left; before, it got a full one.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | The build runs outside Tirion's sandbox, on code Tirion has just written | Fixed: only the build named in the task is run, the refused text is compared and never executed, and `docs/deviations.md` says what that build may reach. A file sandbox around every build of a target repository follows in a pull request of its own |
+| Gitar, bug | `mvn test \| tail -50` did not count as the build, so the session got no result | Fixed: pipes and redirections are read |
+| Gitar, bug | A build stopped at its time limit was reported to the session as "Exit code: null" | Fixed: it says in words how the build ended |
+| Gitar, quality | A string shaped like a GitHub token in a test | Fixed: it is put together at run time |
+| Gitar, quality | A measurement "on 22 December" beside a folder named `2026-12-26` | Fixed: the text explains that a rehearsal has a future date as its name |
+| Test run, before the review | Two processes that opened a new store at the same moment could fail on a lock | Fixed: opening is tried again for a short time |
+
+SonarQube gate passed at 96.1% coverage on new code.
+
+Tirion: 4 runs, $4.85 (Opus).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
