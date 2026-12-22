@@ -16,7 +16,12 @@ import {
   type ProgressFact,
 } from "./facts.js";
 import { OPTIONAL_KEYS } from "./facts-extra.js";
-import { ABORT_EXIT_CODE, type SupervisorExits, type UnstartedSessions } from "./facts-machine.js";
+import {
+  ABORT_EXIT_CODE,
+  type RepoFault,
+  type SupervisorExits,
+  type UnstartedSessions,
+} from "./facts-machine.js";
 import {
   COST_CAP_GROUP,
   costCapLine,
@@ -508,6 +513,15 @@ export function unstartedLine(u: UnstartedSessions): string {
   return `${plural(u.count, "Tirion session")} never started (${when}), a fault of the machine and not of the modules; ${parked}.${said}`;
 }
 
+/** Repositories the machine could not clone or scout, each with its reason: none of it ran. */
+export function repoFaultLine(faults: readonly RepoFault[]): string {
+  const named = faults
+    .map((f) => (f.reason === "" ? f.repo : `${f.repo} (${f.reason})`))
+    .join("; ");
+  const whose = faults.length === 1 ? "its" : "their";
+  return `${plural(faults.length, "repository", "repositories")} could not be cloned or scouted, a fault of the machine and not of the repository; none of ${whose} modules ran: ${named}.`;
+}
+
 function wentWrongLines(facts: NightFacts): string[] {
   const lines: string[] = [];
   // The night's real problems come first: refusals that ended a module, parks, a budget stop.
@@ -532,6 +546,8 @@ function wentWrongLines(facts: NightFacts): string[] {
   if (supervisor !== null && supervisor.stopped > 0) lines.push(supervisorLine(supervisor));
   const unstarted = facts.unstarted.value;
   if (unstarted !== null) lines.push(unstartedLine(unstarted));
+  const repoFaults = facts.repoFaults.value;
+  if (repoFaults.length > 0) lines.push(repoFaultLine(repoFaults));
   for (const n of facts.notRun) lines.push(`${n.name.value} did not run: ${n.detail.value}`);
   if (facts.retried.value > 0)
     lines.push(`${plural(facts.retried.value, "step")} ran again after a flaky or failed try.`);

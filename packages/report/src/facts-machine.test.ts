@@ -5,11 +5,18 @@ import { collectFacts } from "./facts.js";
 import { scoutingSinceOf } from "./facts-extra.js";
 import {
   estimatedUsdOf,
+  repoFaultsOf,
   SUPERVISE_LOG_FILE,
   supervisorExitsOf,
   unstartedSessionsOf,
 } from "./facts-machine.js";
-import { renderAll, supervisorLine, templateSummary, unstartedLine } from "./render.js";
+import {
+  renderAll,
+  repoFaultLine,
+  supervisorLine,
+  templateSummary,
+  unstartedLine,
+} from "./render.js";
 import { at, EPOCH, emit, event, makeNight, sourcesFor, spend } from "./test-support/fixtures.js";
 
 const render = (night: ReturnType<typeof makeNight>) => {
@@ -152,6 +159,58 @@ describe("sessions that never started", () => {
     const night = makeNight();
     emit(night, at("22:20", event("tirion.session", "acme/shop", "b", { key: "k2" })));
     expect(render(night).facts.unstarted.value).toBeNull();
+  });
+});
+
+describe("repositories the machine could not clone", () => {
+  const failed = (repo: string, message: string) =>
+    event("scout.failed", repo, undefined, { message });
+
+  it("names each repository whose last scouting failed, with its reason", () => {
+    const timeout = "git clone failed: time limit of 10 minutes reached";
+    expect(
+      repoFaultsOf([
+        failed("z/big", timeout),
+        failed("a/net", "git clone failed: Could not resolve host\nmore"),
+        failed("m/again", "boom"),
+        event("scout.reused", "m/again", undefined, {}),
+        event("scout_done", "ok/repo", undefined, {}),
+        event("scout.failed", "q/none", undefined, {}),
+      ]),
+    ).toEqual([
+      { repo: "a/net", reason: "git clone failed: Could not resolve host" },
+      { repo: "q/none", reason: "" },
+      { repo: "z/big", reason: timeout },
+    ]);
+    expect(repoFaultsOf([])).toEqual([]);
+  });
+
+  it("words the line for one and for several", () => {
+    expect(repoFaultLine([{ repo: "a/b", reason: "x" }])).toBe(
+      "1 repository could not be cloned or scouted, a fault of the machine and not of the repository; none of its modules ran: a/b (x).",
+    );
+    expect(
+      repoFaultLine([
+        { repo: "a/b", reason: "" },
+        { repo: "c/d", reason: "y" },
+      ]),
+    ).toBe(
+      "2 repositories could not be cloned or scouted, a fault of the machine and not of the repository; none of their modules ran: a/b; c/d (y).",
+    );
+  });
+
+  it("says it in What went wrong of the Morning Report", () => {
+    const night = makeNight();
+    emit(
+      night,
+      at("22:05", failed("acme/big", "git clone failed: time limit of 10 minutes reached")),
+    );
+    const { facts, text, markdown, html } = render(night);
+    expect(facts.repoFaults.value.map((f) => f.repo)).toEqual(["acme/big"]);
+    for (const out of [text, markdown, html]) {
+      expect(out).toContain("1 repository could not be cloned or scouted");
+      expect(out).toContain("time limit of 10 minutes reached");
+    }
   });
 });
 

@@ -1,6 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
 import { SYSTEM_PROGRAM_PATH, sunsetHome } from "@sunset-shift/core";
+import { nightOutcomesDir, nightStateDir } from "@sunset-shift/crew";
 import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
 import { runCodemodArm } from "./codemod.js";
@@ -15,6 +16,7 @@ import {
   missingNightProgram,
   nightCommand,
   nightMachineFault,
+  readNightOutcomes,
   readOutcomes,
   runCrewArm,
   summarize,
@@ -270,12 +272,38 @@ describe("arm D: the crew", () => {
     expect(readOutcomes(join(dir, "none"))).toEqual([]);
   });
 
-  /** Writes the outcome file of `module` as the night of `cellDir` would. */
+  /** The environment of the night of `cellDir`: a SUNSET_HOME of its own, so cells never share. */
+  function stateEnv(cellDir: string): NodeJS.ProcessEnv {
+    return { SUNSET_HOME: join(cellDir, "home") };
+  }
+
+  /** Writes the outcome file of `module` where the night of `cellDir` does: its state folder. */
   function writeOutcome(cellDir: string, runDate: string, module: string, outcome: object): void {
-    const dir = join(cellDir, "runs", runDate, "outcomes");
+    const dir = nightOutcomesDir(nightStateDir(runDate, stateEnv(cellDir)));
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${module}.json`), JSON.stringify(outcome));
   }
+
+  it("reads a night's outcomes from its state folder, and --from-night falls back to it", () => {
+    const cellDir = scratch("state");
+    const runsDir = join(cellDir, "runs");
+    const env = stateEnv(cellDir);
+    const runDate = "2031-05-05";
+    writeOutcome(cellDir, runDate, "m", { repo: "state" });
+    // The night the arm ran: the state folder, even when the runs folder holds outcomes too.
+    const stored = join(runsDir, runDate, "outcomes");
+    expect(readNightOutcomes({ runDate }, runsDir, env).map((o) => o.repo)).toEqual(["state"]);
+    // `--from-night` with none in the runs folder falls back to the state folder of that epoch.
+    const back = { runDate, fromNight: runsDir };
+    expect(readNightOutcomes(back, runsDir, env).map((o) => o.repo)).toEqual(["state"]);
+    mkdirSync(stored, { recursive: true });
+    expect(readNightOutcomes(back, runsDir, env).map((o) => o.repo)).toEqual(["state"]);
+    writeFileSync(join(stored, "x.json"), '{"repo":"runs"}');
+    expect(readNightOutcomes(back, runsDir, env).map((o) => o.repo)).toEqual(["runs"]);
+    expect(readNightOutcomes({ runDate }, runsDir, env).map((o) => o.repo)).toEqual(["state"]);
+    // Another epoch has nothing.
+    expect(readNightOutcomes({ runDate: "2031-05-06" }, runsDir, env)).toEqual([]);
+  });
 
   /** A folder with an executable `bin/<name>` for each name. */
   function programs(...names: string[]): string {
@@ -294,6 +322,12 @@ describe("arm D: the crew", () => {
       `${SYSTEM_PROGRAM_PATH}${delimiter}${join(maven, "bin")}`,
     );
     expect(childPath({})).toBe(SYSTEM_PROGRAM_PATH);
+    // An injected list of system folders keeps its place ahead of MAVEN_HOME/bin.
+    const system = programs();
+    expect(childPath({ MAVEN_HOME: maven }, join(system, "bin"))).toBe(
+      `${join(system, "bin")}${delimiter}${join(maven, "bin")}`,
+    );
+    expect(childPath({}, join(system, "bin"))).toBe(join(system, "bin"));
     const empty = programs();
     const notExecutable = programs();
     writeFileSync(join(notExecutable, "bin", "mvn"), "x");
@@ -305,31 +339,39 @@ describe("arm D: the crew", () => {
   });
 
   it("says which program the night is missing before it starts", () => {
+    // Empty system folders stand in for the real ones, so a Maven or a Tirion installed in
+    // /usr/bin on this machine changes nothing.
+    const none = join(programs(), "bin");
+    const missing = (env: NodeJS.ProcessEnv) => missingNightProgram(env, none);
     const maven = programs("mvn");
     const tools = programs("tirion");
     const tirion = join(tools, "bin", "tirion");
-    const ok = missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: tirion });
+    const ok = missing({ MAVEN_HOME: maven, TIRION_BIN: tirion });
     expect(ok).toBeUndefined();
-    expect(findOnPath("mvn", childPath({ MAVEN_HOME: maven }))).toBe(join(maven, "bin", "mvn"));
+    expect(findOnPath("mvn", childPath({ MAVEN_HOME: maven }, none))).toBe(
+      join(maven, "bin", "mvn"),
+    );
     expect(findOnPath("mvn", `relative${delimiter}${delimiter}${join(maven, "bin")}`)).toBe(
       join(maven, "bin", "mvn"),
     );
     // Maven and Tirion both in one MAVEN_HOME/bin: tirion is found on the night's PATH.
     const both = programs("mvn", "tirion");
-    expect(missingNightProgram({ MAVEN_HOME: both })).toBeUndefined();
-    expect(missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: "tirion" })).toContain(
+    expect(missing({ MAVEN_HOME: both })).toBeUndefined();
+    expect(missing({ MAVEN_HOME: maven, TIRION_BIN: "tirion" })).toContain(
       "program not found: tirion",
     );
-    expect(
-      missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: join(tools, "bin", "gone") }),
-    ).toContain("program not found: tirion");
-    if (findOnPath("tirion", SYSTEM_PROGRAM_PATH) === undefined) {
-      expect(missingNightProgram({ MAVEN_HOME: maven })).toContain("program not found: tirion");
-    }
-    if (findOnPath("mvn", SYSTEM_PROGRAM_PATH) === undefined) {
-      expect(missingNightProgram({ TIRION_BIN: tirion })).toContain("program not found: mvn");
-    }
-    expect(() => missingNightProgram({ MAVEN_HOME: "relative" })).toThrow("MAVEN_HOME");
+    expect(missing({ MAVEN_HOME: maven, TIRION_BIN: join(tools, "bin", "gone") })).toContain(
+      "program not found: tirion",
+    );
+    expect(missing({ MAVEN_HOME: maven })).toContain("program not found: tirion");
+    expect(missing({ TIRION_BIN: tirion })).toContain("program not found: mvn");
+    // The system folders come first: their mvn and tirion are found before MAVEN_HOME/bin's.
+    const system = programs("mvn", "tirion");
+    expect(missingNightProgram({}, join(system, "bin"))).toBeUndefined();
+    expect(findOnPath("mvn", childPath({ MAVEN_HOME: both }, join(system, "bin")))).toBe(
+      join(system, "bin", "mvn"),
+    );
+    expect(() => missing({ MAVEN_HOME: "relative" })).toThrow("MAVEN_HOME");
   });
 
   it("ends the cell as an infrastructure failure, with no night, when a program is missing", async () => {
@@ -380,6 +422,11 @@ describe("arm D: the crew", () => {
       `machine fault: ${sandbox}`,
     );
     expect(nightMachineFault([ev("merged", {})], [], "f/n")).toBeUndefined();
+    // A repository whose clone failed has no module: the Scout's failure is the reason.
+    const clone = "git clone failed: time limit of 10 minutes reached";
+    expect(nightMachineFault([ev("scout.failed", { message: clone })], [], "f/n")).toBe(
+      `machine fault: no Scout report: ${clone}`,
+    );
   });
 
   it("scores a night whose modules all faulted as infrastructure, with the last parked reason", async () => {
@@ -389,6 +436,7 @@ describe("arm D: the crew", () => {
       armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
       {
         rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n",
+        env: stateEnv(r.cellDir),
         night: async (a, fleet) => {
           const day = join(a.cellDir, "runs", a.runDate);
           mkdirSync(day, { recursive: true });
@@ -802,6 +850,7 @@ describe("arm D: the crew", () => {
       armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
       {
         rosterText,
+        env: stateEnv(r.cellDir),
         night: async (a, fleet) => {
           seen.push(fleet);
           writeOutcome(a.cellDir, a.runDate, "m", { repo: fleet, state: "refused" });
@@ -821,6 +870,28 @@ describe("arm D: the crew", () => {
       { rosterText, night: async () => 3 },
     ); // fmt: skip
     expect(held.infra_failure).toContain("exit code 3");
+  });
+
+  it("reads a normal parked module from the state folder of the night it ran, not as a fault", async () => {
+    const r = remote();
+    const result = await runCrewArm(
+      armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
+      {
+        rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n",
+        env: stateEnv(r.cellDir),
+        night: async (a, fleet) => {
+          writeOutcome(a.cellDir, a.runDate, "m", {
+            repo: fleet,
+            state: "parked",
+            reason: "tests_failed: red",
+          });
+          return 0;
+        },
+      },
+    );
+    expect(result.infra_failure).toBeNull();
+    const summary = JSON.parse(readFileSync(join(r.cellDir, "crew-summary.json"), "utf8"));
+    expect(summary.states).toEqual(["parked"]);
   });
 
   it("a repository without a fork in the roster is reported, not scored", async () => {
