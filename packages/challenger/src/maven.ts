@@ -29,6 +29,8 @@ import {
 import { buildSandbox, planSandbox, type SandboxStatus, sandboxArgs } from "./sandbox.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
+export { errorEnvironmentCause } from "./run-dir.js";
+
 export interface MavenOptions {
   cwd: string;
   /** Goals and properties, for example `["test"]`. */
@@ -84,7 +86,8 @@ export class UnreadableReportError extends Error {
     readonly failures: SurefireFailure[],
   ) {
     super(
-      unreadableSummary(build.exitCode, failures) ?? "Maven ran, but a test report cannot be read",
+      unreadableSummary(build.exitCode, failures, build.timedOut) ??
+        "Maven ran, but a test report cannot be read",
     );
   }
 }

@@ -237,10 +237,15 @@ export function readReportFailures(reports: readonly ReportFile[]): SurefireFail
 export function unreadableSummary(
   exitCode: number | null,
   failures: readonly SurefireFailure[],
+  timedOut = false,
 ): string | undefined {
   const cut = failures.filter((f) => f.unreadable === true);
   if (cut.length === 0) return undefined;
-  const exit = exitCode === null ? "was stopped" : `exited ${exitCode}`;
+  const exit = timedOut
+    ? "was stopped at its time limit"
+    : exitCode === null
+      ? "was stopped"
+      : `exited ${exitCode}`;
   const what = cut.length === 1 ? "1 test report" : `${cut.length} test reports`;
   return oneLine(
     `Maven ran and ${exit}, but ${what} cannot be read: ${cut.map((f) => `${f.className}: ${f.cause}`).join("; ")}`,

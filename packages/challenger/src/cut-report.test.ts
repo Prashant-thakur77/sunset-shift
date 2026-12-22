@@ -127,6 +127,12 @@ describe("a cut-off report", () => {
     expect(summary).toContain(`io.just.EvaluatorTest: ${INACCESSIBLE}`);
     expect(summary).not.toContain("malformed XML");
     expect(unreadableSummary(null, failures.slice(3))).toMatch(/^Maven ran and was stopped, but 1/);
+    expect(unreadableSummary(null, failures.slice(3), true)).toMatch(
+      /^Maven ran and was stopped at its time limit, but 1/,
+    );
+    expect(unreadableSummary(null, failures.slice(3), false)).toMatch(
+      /^Maven ran and was stopped, /,
+    );
     expect(unreadableSummary(0, failures.slice(0, 1))).toBeUndefined();
     const many = Array.from({ length: 30 }, () => failures[1]).filter((f) => f !== undefined);
     expect((unreadableSummary(1, many) ?? "").length).toBe(MAX_UNREADABLE_SUMMARY);
@@ -287,6 +293,18 @@ describe("frozen_oracle with a cut-off report", () => {
     ]);
     expect(all[1]?.evidence).toBe("new test io.just.NewTest#sums fails");
     expect(JSON.stringify(all)).not.toContain(secret);
+  });
+
+  it("says Maven was stopped at its time limit when that is why", () => {
+    const error = new UnreadableReportError(
+      { ...RAN, exitCode: null, timedOut: true },
+      readReportFailures([{ file: "TEST-io.just.EmptyTest.xml", xml: "" }]),
+    );
+    expect(error.message).toMatch(
+      /^Maven ran and was stopped at its time limit, but 1 test report/,
+    );
+    const all = refusals(evaluate(manifest, observed(error)));
+    expect(all[0]?.evidence).toMatch(/^Maven ran and was stopped at its time limit/);
   });
 
   it("says Maven could not run only when it did not", () => {

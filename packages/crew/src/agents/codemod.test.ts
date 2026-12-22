@@ -81,6 +81,8 @@ interface Behaviour {
   cutReports?: boolean;
   /** Throws as `runMaven` does when a report cannot be read. */
   throwUnreadable?: boolean;
+  /** The confirmed machine cause of the build that left the unreadable report. */
+  unreadableCause?: string;
 }
 
 const CUT_IN_ERROR = `<testsuite name="a.CutTest"><testcase classname="a.CutTest" name="reflects"><error type="java.lang.reflect.InaccessibleObjectException" message="Unable to make field accessible @TOKEN@">java.lang.reflect.InaccessibleObjectException
@@ -181,7 +183,10 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
     const ran = { ...result, exitCode: b.buildExit ?? 0, outputTail: b.buildOutput ?? "" };
     if (b.throwUnreadable) {
       const { results: _results, ...rest } = ran;
-      throw new UnreadableReportError(rest, []);
+      throw new UnreadableReportError(
+        b.unreadableCause === undefined ? rest : { ...rest, environmentCause: b.unreadableCause },
+        [],
+      );
     }
     return ran;
   };
@@ -653,6 +658,63 @@ describe("codemod", () => {
       expect(kinds(events).includes("build_report_unreadable")).toBe(throwUnreadable);
       expect(result.state).toBe("migrator");
     }
+  });
+
+  it("answers retry when the machine cut off a report, and challenges nothing", async () => {
+    const { result, events, challenged } = await run({
+      buildExit: 1,
+      cutReports: true,
+      throwUnreadable: true,
+      unreadableCause: "No space left on device",
+    });
+    expect(result.state).toBe("retry");
+    expect(result.reason).toContain("retry later");
+    expect(result.reason).toContain("No space left on device");
+    expect(result.residue.failingTests).toEqual([]);
+    expect(result.environmentRetries).toBe(1);
+    expect(challenged).toEqual([]);
+    const failed = events.find((e) => e.kind === "build_failed");
+    expect(failed?.data).toMatchObject({ cause: "environment" });
+    expect(kinds(events)).toContain("module_retry");
+    expect(kinds(events)).not.toContain("handed_to_migrator");
+  });
+
+  it("answers retry when a codemod step left a report the machine cut off", async () => {
+    const dir = await moduleDir();
+    const events: CrewEvent[] = [];
+    const result = await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: (e) => events.push(e),
+        env: ENV,
+        runner: async () => {
+          throw new UnreadableReportError(
+            {
+              exitCode: 1,
+              timedOut: false,
+              durationMs: 1,
+              reportFiles: [],
+              outputTail: "",
+              environmentCause: "Disk quota exceeded",
+            },
+            [],
+          );
+        },
+      },
+    );
+    expect(result.state).toBe("retry");
+    expect(result.reason).toContain("Disk quota exceeded");
+    expect(kinds(events)).toContain("module_retry");
+    expect(kinds(events)).not.toContain("module_parked");
   });
 
   it("hands to the migrator when the Challenger refuses or fails", async () => {

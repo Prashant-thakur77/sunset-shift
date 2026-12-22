@@ -24,6 +24,7 @@ import {
   type CaptureOptions,
   captureManifest,
   type EventSink,
+  errorEnvironmentCause,
   isMissingProgram,
   type JarFetcher,
   type Manifest,
@@ -1128,15 +1129,25 @@ class Run {
   private async measure(dir: string): Promise<Step<CoverageReport>> {
     const { ctx, emit } = this;
     emit("build_started", { dir: this.module.path });
-    const run: MavenResult = await (ctx.runner ?? runMaven)(
-      this.mavenOptions(dir, [
-        `${JACOCO}:prepare-agent`,
-        "test",
-        `${JACOCO}:report`,
-        // Tests that fail on the old JDK are recorded in the manifest, not a reason to stop here.
-        "-Dmaven.test.failure.ignore=true",
-      ]),
-    );
+    let run: MavenResult;
+    try {
+      run = await (ctx.runner ?? runMaven)(
+        this.mavenOptions(dir, [
+          `${JACOCO}:prepare-agent`,
+          "test",
+          `${JACOCO}:report`,
+          // Tests that fail on the old JDK are recorded in the manifest, not a reason to stop here.
+          "-Dmaven.test.failure.ignore=true",
+        ]),
+      );
+    } catch (error) {
+      // A report cut off by a full disk or a killed process is the machine's, retried later; a
+      // missing Maven and every other error stay with `characterize`.
+      const machine = isMissingProgram(error) ? undefined : errorEnvironmentCause(error);
+      if (machine === undefined) throw error;
+      emit("build_failed", { reason: cut(machine), cause: "environment" });
+      return stop("environment", cut(machine));
+    }
     if (run.timedOut) {
       emit("build_failed", { reason: "Maven timed out on the old JDK" });
       return stop("capture_failed", "Maven timed out on the old JDK");

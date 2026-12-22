@@ -15,6 +15,7 @@ import {
   challenge as challengeModule,
   challengeTestMigration,
   collectReports,
+  errorEnvironmentCause,
   findTargetDirs,
   firstMavenErrors,
   isMissingProgram,
@@ -754,6 +755,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       let run: MavenResult | undefined;
       let failure: string | undefined;
       let missingProgram = false;
+      let thrownMachine: string | undefined;
       try {
         run = await runner({
           ...maven,
@@ -768,6 +770,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       } catch (error) {
         failure = errorText(error);
         missingProgram = isMissingProgram(error);
+        // A report the machine cut off (full disk, killed process) is the machine's, as is an errno.
+        thrownMachine = missingProgram ? undefined : errorEnvironmentCause(error);
       }
       if (failure !== undefined) {
         const tail = run === undefined ? "" : run.outputTail.slice(-MAX_TEXT).trim();
@@ -777,7 +781,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           reason: redact(failure, env),
           ...(run === undefined ? {} : { output: { ...clean(run.outputTail.slice(-MAX_TEXT)) } }),
         });
-        const machine = run?.environmentCause;
+        const machine = run?.environmentCause ?? thrownMachine;
         const failed = {
           patchHash: patchHashOf([], beforeHashes),
           changedFiles: [],
@@ -883,6 +887,21 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         tailChars: BUILD_TAIL_CHARS,
       });
     } catch (error) {
+      // The machine, not the module, failed: also a report cut off by a full disk or a killed run.
+      const machine = isMissingProgram(error) ? undefined : errorEnvironmentCause(error);
+      if (machine !== undefined) {
+        const reason = `the machine failed during the build, not the module; retry later: ${redact(`${machine}: ${errorText(error)}`, env)}`;
+        emit("build_failed", { reason, cause: "environment" });
+        return {
+          patchHash,
+          changedFiles,
+          residue: { ...empty },
+          restoredTestFiles: restored,
+          restoredWorkflowFiles,
+          classMajors: [],
+          ...machineFailure(reason, { machine: redact(machine, env) }),
+        };
+      }
       if (error instanceof UnreadableReportError) {
         // Maven ran; a cut-off report is named below with what can still be read of it.
         build = { ...error.build, results: {} };
