@@ -17,6 +17,7 @@ import {
   autonomySettings,
   type Budget,
   type CrewEvent,
+  compareCodeUnits,
   effectKey,
   type JsonObject,
   listApprovals,
@@ -315,6 +316,16 @@ function missing(what: string): never {
   throw new Error(`${what} is not configured`);
 }
 
+/**
+ * The pull request body's line on workflow files the crew left as they were: one plain sentence that
+ * names them, or nothing when there are none.
+ */
+export function workflowNote(files: readonly string[]): string {
+  if (files.length === 0) return "";
+  const names = [...new Set(files)].sort(compareCodeUnits).map((f) => `\`${f}\``);
+  return `\nPlease update ${names.length === 1 ? "this workflow file" : "these workflow files"} to the new JDK by hand: ${names.join(", ")}.\n`;
+}
+
 /** Moves one module from its start to an end state. Never throws. */
 export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise<ModuleOutcome> {
   const { nightly } = deps;
@@ -333,6 +344,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let attempts = base.attempts;
   let environmentRetries = base.environmentRetries;
   let flakyReruns = 0;
+  // Workflow files the codemod or the Migrator put back: the pull request names them for a person.
+  const workflowFiles = new Set<string>();
 
   const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
     deps.emit({
@@ -595,7 +608,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           base: input.base,
           title: `Migrate ${input.module} with ${input.pack.name}`,
           pack: input.pack.name,
-          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n`,
+          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n${workflowNote([...workflowFiles])}`,
           ...(input.pack.challengeMode === undefined
             ? {}
             : { challengeMode: input.pack.challengeMode }),
@@ -804,6 +817,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         goal:
           input.goal ??
           `Make the module build and pass its tests with the ${input.pack.name} pack.`,
@@ -825,6 +839,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       if (result.patchHash !== undefined) patchHash = result.patchHash;
       workerSessionId = result.workerSessionId;
       patchSource = "worker";
+      for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
       if (result.state === "passed") {
         if (result.verdict === undefined) {
@@ -939,6 +954,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         pack: input.pack,
         manifest,
         environmentRetries,
@@ -953,6 +969,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       return park(`environment: codemod still failing after ${environmentRetries} retries`);
     }
     residue = result.residue;
+    for (const file of result.restoredWorkflowFiles) workflowFiles.add(file);
     const codemodEnds = result.state === "codemod-only" || result.state === "awaiting_approval";
     // The hash of no changed file: the codemod's patch is empty, so there is nothing to approve.
     if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();

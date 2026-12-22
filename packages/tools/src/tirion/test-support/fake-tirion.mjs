@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A stand-in for `tirion` in tests. The scenario is the first word of the `--prompt` text. Each call
 // appends its arguments and environment names to `fake-calls.jsonl` next to the worktree.
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -130,6 +130,14 @@ switch (scenario) {
       join(worktree, "src/main/java/Foo.java"),
       `class Foo { /* migrated ${calls} */ }\n`,
     );
+    completed({ change: false });
+    break;
+  case "migrate-workflow":
+    // The work of `migrate`, and a change to the workflow files the crew may not write.
+    writeFileSync(join(worktree, "src/main/java/Foo.java"), `class Foo { /* wf ${calls} */ }\n`);
+    mkdirSync(join(worktree, ".github/workflows"), { recursive: true });
+    writeFileSync(join(worktree, ".github/workflows/ci.yml"), "java-version: 17\n");
+    writeFileSync(join(worktree, ".github/workflows/new.yml"), "java-version: 17\n");
     completed({ change: false });
     break;
   case "migrate-same":

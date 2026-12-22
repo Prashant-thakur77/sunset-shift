@@ -208,7 +208,17 @@ export interface DoneEntry {
   pullRequest?: number;
   mergeCommit?: string;
   baseCommit?: string;
+  /**
+   * Set on every entry written since the patch is measured against the base commit. A `skipped`
+   * entry without it may have measured an earlier night's leftovers as an empty patch, so it is
+   * not done (`countsAsDone`).
+   */
+  measuredAgainst?: "base";
 }
+
+/** Whether a ledger entry keeps its module out of the plan: `merged`, or `skipped` with the marker. */
+export const countsAsDone = (entry: DoneEntry): boolean =>
+  entry.state === "merged" || entry.measuredAgainst === "base";
 
 /** A file name for `owner/name`: every character outside `[A-Za-z0-9._-]` becomes `_`. */
 function repoSlug(repo: string): string {
@@ -227,7 +237,8 @@ function isDoneEntry(value: unknown): value is DoneEntry {
     typeof o.module === "string" &&
     typeof o.pack === "string" &&
     typeof o.epoch === "string" &&
-    (o.state === "merged" || o.state === "skipped")
+    (o.state === "merged" || o.state === "skipped") &&
+    (o.measuredAgainst === undefined || o.measuredAgainst === "base")
   );
 }
 
@@ -274,6 +285,7 @@ export function doneEntryOf(
     pack: outcome.pack ?? pack,
     state: outcome.state,
     epoch,
+    measuredAgainst: "base",
     ...(outcome.pullRequest === undefined ? {} : { pullRequest: outcome.pullRequest }),
     ...(outcome.mergeCommit === undefined ? {} : { mergeCommit: outcome.mergeCommit }),
     ...(outcome.baseCommit === undefined ? {} : { baseCommit: outcome.baseCommit }),
@@ -472,12 +484,22 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
     const pack = packs[0] ?? "";
     // Excluded modules and those behind them, by module id, with the excluded name.
     const excludedBy = new Map<string, string>();
-    const finished = new Map(
-      loadDone(entry.repo, env)
-        // An entry of this very epoch is a night in progress: a resume still reads its outcome.
-        .filter((e) => e.pack === pack && e.epoch !== input.epoch)
-        .map((e) => [e.module, e] as const),
-    );
+    const ledger = loadDone(entry.repo, env)
+      // An entry of this very epoch is a night in progress: a resume still reads its outcome.
+      .filter((e) => e.pack === pack && e.epoch !== input.epoch);
+    for (const e of ledger.filter((d) => !countsAsDone(d))) {
+      emit(
+        "dispatcher.done_remeasured",
+        {
+          state: e.state,
+          epoch: e.epoch,
+          reason: "skipped before the patch was measured against the base commit",
+        },
+        entry.repo,
+        e.module,
+      );
+    }
+    const finished = new Map(ledger.filter(countsAsDone).map((e) => [e.module, e] as const));
     const byId = new Map(report.modules.map((m) => [m.id, m]));
     for (const id of report.order) {
       const meta = byId.get(id);

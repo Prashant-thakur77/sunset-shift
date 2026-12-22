@@ -879,6 +879,83 @@ describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
     }
   });
 
+  /** Journals a run that started and was killed before Tirion named its session. */
+  const killedBeforeSession = (s: Setup) => {
+    mkdirSync(s.runDir, { recursive: true });
+    appendFileSync(
+      sessionJournalFile(s.runDir),
+      `${JSON.stringify({ key: KEY, state: "starting", baseHead: null, ts: new Date().toISOString() })}\n`,
+    );
+  };
+
+  it("after a kill before the session id, skips the reset where HEAD has no commit and still cleans", async () => {
+    const dir = scratchDir("tirion");
+    vi.stubEnv("SUNSET_HOME", dir);
+    const worktree = join(dir, "worktrees", "unborn");
+    mkdirSync(worktree, { recursive: true });
+    await runGit(worktree, ["init", "-q"]);
+    const s: Setup = {
+      dir,
+      worktree,
+      runDir: join(dir, "runs", EPOCH),
+      budgetDir: join(dir, "budget"),
+    };
+    killedBeforeSession(s);
+    writeFileSync(join(worktree, "junk.txt"), "left by the killed run\n");
+    const gitCalls: string[][] = [];
+    const ctx = context(s, {
+      git: async (cwd, args) => {
+        gitCalls.push([...args]);
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      const outcome = await runTirion(ctx, task(s, "nochange"));
+      expect(outcome).toMatchObject({ kind: "failed", resumed: false });
+      expect(existsSync(join(worktree, "junk.txt"))).toBe(false);
+      expect(gitCalls.some((a) => a[0] === "reset")).toBe(false);
+      expect(gitCalls).toContainEqual(["clean", "-ffdx"]);
+      const cleaned = readEvents(s.runDir).find((e) => e.kind === "tirion.worktree_cleaned");
+      expect(cleaned?.data).toMatchObject({ reset: false });
+    } finally {
+      ctx.budget.close();
+    }
+  });
+
+  it("after a kill before the session id, still resets a worktree with a commit and reports a git failure", async () => {
+    const s = await setup();
+    killedBeforeSession(s);
+    writeFileSync(join(s.worktree, "a.txt"), "changed by the killed run\n");
+    const ok = context(s);
+    try {
+      await runTirion(ok, task(s, "nochange"));
+      expect(readFileSync(join(s.worktree, "a.txt"), "utf8")).toBe("hello\n");
+      const cleaned = readEvents(s.runDir).find((e) => e.kind === "tirion.worktree_cleaned");
+      expect(cleaned?.data).toMatchObject({ reset: true });
+    } finally {
+      ok.budget.close();
+    }
+
+    const t = await setup();
+    killedBeforeSession(t);
+    const broken = context(t, {
+      git: async (cwd, args) => {
+        if (args[0] === "reset") throw new Error("git reset failed: index locked");
+        return runGit(cwd, args);
+      },
+    });
+    try {
+      const outcome = await runTirion(broken, task(t, "nochange"));
+      expect(outcome.evidence).toContain("git reset failed: index locked");
+      expect(calls(t)).toHaveLength(0);
+      const events = readEvents(t.runDir);
+      expect(events.map((e) => e.kind)).toContain("tirion.error");
+      expect(events.map((e) => e.kind)).not.toContain("tirion.worktree_cleaned");
+    } finally {
+      broken.budget.close();
+    }
+  });
+
   it("a kill before the session id was reported starts fresh in a clean worktree", async () => {
     const s = await setup();
     await killDuring(s, "hang-before-header", () => existsSync(join(s.worktree, "junk.txt")));

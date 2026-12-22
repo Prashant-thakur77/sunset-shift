@@ -37,7 +37,8 @@ function context(events: CrewEvent[]): CodemodContext {
 
 async function runTwice(dir: string, pack: RecipePack, manifest: Manifest) {
   const events: CrewEvent[] = [];
-  const input = { repo: "fixtures", module: "m", dir, pack, manifest };
+  // The copy has no commit: the codemod makes its repository and measures from a snapshot.
+  const input = { repo: "fixtures", module: "m", dir, baseCommit: "0".repeat(40), pack, manifest };
   const first = await codemod(input, context(events));
   const second = await codemod(input, context(events));
   return { first, second, events };
