@@ -1,12 +1,14 @@
 /**
  * Capture for real on the challenger fixture on JDK 8: needs JAVA8_HOME, `mvn` and a Maven
  * repository primed by `scripts/prime-maven.sh` (JaCoCo 0.8.16, PIT). Maven runs offline. Fixture
- * paths contain spaces.
+ * paths contain spaces. The fixture is committed to a real git repository, so the Characterizer
+ * measures it in a real worktree of that commit below a scratch `SUNSET_HOME`.
  */
 import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CrewEvent, createManifestMemory, sunsetPath } from "@sunset-shift/core";
+import { createGitRunner } from "@sunset-shift/tools";
 import { describe, expect, it } from "vitest";
 import { type CharacterizerContext, characterize } from "./characterizer.js";
 
@@ -26,17 +28,41 @@ const env = (name: string): string => {
   return value;
 };
 
-async function setup(): Promise<{ repo: string; ctx: CharacterizerContext; events: CrewEvent[] }> {
+interface Setup {
+  repo: string;
+  baseCommit: string;
+  ctx: CharacterizerContext;
+  events: CrewEvent[];
+}
+
+/**
+ * Copies the fixture into a temporary folder, lets `prepare` change it, and commits it to a new git
+ * repository with a local identity; `baseCommit` is that commit.
+ */
+async function setup(prepare?: (repo: string) => Promise<void>): Promise<Setup> {
   const base = sunsetPath(["tests", "characterizer java"]);
   await mkdir(base, { recursive: true });
   const root = await mkdtemp(join(base, "case "));
+  const home = join(root, "sunset home");
+  await mkdir(home, { recursive: true });
   const repo = join(root, "java8 module");
   await cp(FIXTURE, repo, { recursive: true });
+  if (prepare !== undefined) await prepare(repo);
+  const git = createGitRunner();
+  await git({ args: ["init", "--quiet"], cwd: repo });
+  await git({ args: ["config", "user.name", "Test"], cwd: repo });
+  await git({ args: ["config", "user.email", "test@example.invalid"], cwd: repo });
+  await git({ args: ["add", "."], cwd: repo });
+  await git({ args: ["commit", "--quiet", "-m", "fixture"], cwd: repo });
+  const baseCommit = (await git({ args: ["rev-parse", "HEAD"], cwd: repo })).stdout.trim();
   const events: CrewEvent[] = [];
   return {
     repo,
+    baseCommit,
     events,
     ctx: {
+      // Maven and git still need PATH; the worktree lands below the scratch home.
+      env: { ...process.env, SUNSET_HOME: home },
       epoch: "e1",
       runDir: join(root, "runs", "e1"),
       emit: (e) => events.push(e),
@@ -52,9 +78,9 @@ async function setup(): Promise<{ repo: string; ctx: CharacterizerContext; event
 
 describe("characterizer on JDK 8", () => {
   it("captures the fixture, stores it once and verifies it on the second call", async () => {
-    const { repo, ctx } = await setup();
+    const { repo, baseCommit, ctx } = await setup();
     const module = { id: "com.example:calc", path: "." };
-    const target = { name: "fixture", path: repo, baseCommit: "d".repeat(40) };
+    const target = { name: "fixture", path: repo, baseCommit };
     const first = await characterize(target, module, ctx);
     if (first.state !== "captured") throw new Error(JSON.stringify(first));
     expect(first.created).toBe(true);
@@ -67,11 +93,12 @@ describe("characterizer on JDK 8", () => {
   });
 
   it("skips a module whose build fails on JDK 8", async () => {
-    const { repo, ctx, events } = await setup();
-    const file = join(repo, "src", "main", "java", "com", "example", "calc", "Calculator.java");
-    await writeFile(file, `${await readFile(file, "utf8")}\nthis does not compile\n`);
+    const { repo, baseCommit, ctx, events } = await setup(async (dir) => {
+      const file = join(dir, "src", "main", "java", "com", "example", "calc", "Calculator.java");
+      await writeFile(file, `${await readFile(file, "utf8")}\nthis does not compile\n`);
+    });
     const result = await characterize(
-      { name: "fixture", path: repo, baseCommit: "e".repeat(40) },
+      { name: "fixture", path: repo, baseCommit },
       { id: "com.example:calc", path: "." },
       ctx,
     );

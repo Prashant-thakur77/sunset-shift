@@ -82,6 +82,12 @@ const forbidden = (name: string) => async () => {
 
 const gitStub = (async () => ({ stdout: "", stderr: "" })) as never;
 
+/** The Scout's worktree, faked: the clone's own path at the commit asked for. */
+const fakeTree = (async (clone: string, spec: { baseCommit: string }) => ({
+  path: clone,
+  baseCommit: spec.baseCommit,
+})) as never;
+
 function options(
   impl: Partial<WiringImpl> = {},
   extra: Partial<WiringOptions> = {},
@@ -104,6 +110,7 @@ describe("realReports", () => {
       CONFIG,
       options({
         resolveCommit: (async () => "a".repeat(40)) as never,
+        prepareWorktree: fakeTree,
         ensureClone: (async (
           spec: { name: string; refresh?: boolean },
           o: { emit: (e: never) => void },
@@ -124,8 +131,14 @@ describe("realReports", () => {
     expect(Object.keys(reports)).toEqual(["o/a"]);
     expect(reports["o/a"]).toMatchObject({ key: "org_o_a" });
     const events = readEvents(runDir());
-    expect(events.map((e) => e.kind)).toEqual(["clone_done", "clone_done", "scout.failed"]);
-    expect(events[2]).toMatchObject({ repo: "o/b", data: { message: "clone failed" } });
+    expect(events.map((e) => e.kind)).toEqual([
+      "clone_done",
+      "scout.base_resolved",
+      "clone_done",
+      "scout.failed",
+    ]);
+    expect(events[1]).toMatchObject({ repo: "o/a", data: { branch: "main", sha: "a".repeat(40) } });
+    expect(events[3]).toMatchObject({ repo: "o/b", data: { message: "clone failed" } });
   });
 
   it("scouts only the repositories asked for", async () => {
@@ -134,6 +147,8 @@ describe("realReports", () => {
       CONFIG,
       options({
         ensureClone: (async () => join(home, "clone")) as never,
+        resolveCommit: (async () => "b".repeat(40)) as never,
+        prepareWorktree: fakeTree,
         scout: (async (t: { name: string }) => ({ name: t.name })) as never,
       }),
       ["o/b"],

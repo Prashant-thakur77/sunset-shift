@@ -28,6 +28,9 @@ const result = await characterize(
     javaHome: "/jdk8",
     targetClassVersion: 61,
     runner: fakeMaven({ coverage: () => ({ covered: 9, missed: 1 }), calls: [] }),
+    // A fixed checkout whose HEAD is the base commit; the real worktree is tested elsewhere.
+    checkout: async () => join(base, "repo"),
+    headOf: async () => "c".repeat(40),
     capture: async () => {
       if (mode === "die-in-capture") kill();
       return fakeManifest("child");

@@ -1204,6 +1204,7 @@ export const QUIET_KINDS: readonly string[] = [
   "build_done",
   "build_failed",
   "build_started",
+  "capture_commit_checked",
   "capture_failed",
   "capture_started",
   "captured",
