@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|apply_patch|shell|Write|Edit|Bash",
+        "hooks": [
+          {
+            "id": "sunset-frozen-paths",
+            "command": "/home/prashant/.volta/tools/image/node/22.23.4/bin/node",
+            "args": [
+              "/home/prashant/.cache/sunset-shift/wt/night/packages/tools/src/guard/frozen-paths.ts",
+              "/home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-21/migrator/sunset-shift-fleet_blog-2014-12-06-mock-spring-bean_net.lkrnac.blog.testing_mock-1aaf9926782f/frozen-paths.txt",
+              "/home/prashant/.cache/sunset-shift/worktrees/sunset-shift-fleet__blog-2014-12-06-mock-spring-bean/net.lkrnac.blog.testing_mock-spring-bean-7895a9619d-1"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

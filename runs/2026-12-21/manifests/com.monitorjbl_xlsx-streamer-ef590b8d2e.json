@@ -1,0 +1,1751 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/excel-streaming-reader",
+    "module": "com.monitorjbl:xlsx-streamer",
+    "baseCommit": "ce3aba66cd8824ac4df250953bde579b3365bbb6"
+  },
+  "hash": "caa6cef3006bdd5c751d724fbb2f164dc7435d142efcf930060a373061d9fdb4",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.monitorjbl.xlsx.StreamingReader",
+          "com.monitorjbl.xlsx.XmlUtils",
+          "com.monitorjbl.xlsx.exceptions.CloseException",
+          "com.monitorjbl.xlsx.exceptions.MissingSheetException",
+          "com.monitorjbl.xlsx.exceptions.NotSupportedException",
+          "com.monitorjbl.xlsx.exceptions.OpenException",
+          "com.monitorjbl.xlsx.exceptions.ParseException",
+          "com.monitorjbl.xlsx.exceptions.ReadException",
+          "com.monitorjbl.xlsx.impl.StreamingCell",
+          "com.monitorjbl.xlsx.impl.StreamingRow",
+          "com.monitorjbl.xlsx.impl.StreamingSheet",
+          "com.monitorjbl.xlsx.impl.StreamingSheetReader",
+          "com.monitorjbl.xlsx.impl.StreamingWorkbook",
+          "com.monitorjbl.xlsx.impl.StreamingWorkbookReader",
+          "com.monitorjbl.xlsx.impl.StringSupplier",
+          "com.monitorjbl.xlsx.impl.Supplier",
+          "com.monitorjbl.xlsx.impl.TempFileUtil",
+          "com.monitorjbl.xlsx.sst.BufferedStringsTable",
+          "com.monitorjbl.xlsx.sst.FileBackedList",
+          "com.monitorjbl.xlsx.sst.LRUCache"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.monitorjbl.xlsx.impl.StreamingSheetReader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 11,
+              "total": 17
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 7,
+              "total": 10
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 28,
+              "total": 45
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 5,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 6,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 4
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingCell": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 19,
+              "total": 27
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 12,
+              "total": 19
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 3,
+              "total": 12
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.StreamingReader$Builder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 7,
+              "total": 11
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingWorkbookReader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 5,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 3,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingRow": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 4,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 5,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 2,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingWorkbook": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 3,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.sst.BufferedStringsTable": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.sst.LRUCache": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.XmlUtils$NamespaceContextImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.sst.FileBackedList": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingSheet": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingSheetReader$StreamingRowIterator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.StreamingReader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.XmlUtils": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingWorkbookReader$StreamingSheetIterator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.impl.TempFileUtil": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StreamingSheetReader$1": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.monitorjbl.xlsx.impl.StringSupplier": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/poi/poi/5.0.0/poi-5.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jcl-over-slf4j/1.7.30/jcl-over-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-collections4/4.4/commons-collections4-4.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/SparseBitSet/1.2/SparseBitSet-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/poi/poi-ooxml/5.0.0/poi-ooxml-5.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/poi/poi-ooxml-lite/5.0.0/poi-ooxml-lite-5.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlbeans/xmlbeans/4.0.0/xmlbeans-4.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-compress/1.20/commons-compress-1.20.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/virtuald/curvesapi/1.06/curvesapi-1.06.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.68/bcpkix-jdk15on-1.68.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.68/bcprov-jdk15on-1.68.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/santuario/xmlsec/2.2.1/xmlsec-2.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/woodstox/woodstox-core/5.2.1/woodstox-core-5.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/woodstox/stax2-api/4.2/stax2-api-4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-all/1.13/batik-all-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-anim/1.13/batik-anim-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-shared-resources/1.13/batik-shared-resources-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xml-apis/xml-apis-ext/1.3.04/xml-apis-ext-1.3.04.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-awt-util/1.13/batik-awt-util-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/xmlgraphics-commons/2.4/xmlgraphics-commons-2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/1.3.1/commons-io-1.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-bridge/1.13/batik-bridge-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-codec/1.13/batik-codec-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-constants/1.13/batik-constants-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-css/1.13/batik-css-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-dom/1.13/batik-dom-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xalan/xalan/2.7.2/xalan-2.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xalan/serializer/2.7.2/serializer-2.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-ext/1.13/batik-ext-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-extension/1.13/batik-extension-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-gui-util/1.13/batik-gui-util-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-gvt/1.13/batik-gvt-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-i18n/1.13/batik-i18n-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-parser/1.13/batik-parser-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-rasterizer-ext/1.13/batik-rasterizer-ext-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-rasterizer/1.13/batik-rasterizer-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-script/1.13/batik-script-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-slideshow/1.13/batik-slideshow-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-squiggle-ext/1.13/batik-squiggle-ext-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-squiggle/1.13/batik-squiggle-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-svg-dom/1.13/batik-svg-dom-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-svgbrowser/1.13/batik-svgbrowser-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-svggen/1.13/batik-svggen-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-svgpp/1.13/batik-svgpp-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-svgrasterizer/1.13/batik-svgrasterizer-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-swing/1.13/batik-swing-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-transcoder/1.13/batik-transcoder-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-util/1.13/batik-util-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-ttf2svg/1.13/batik-ttf2svg-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/xmlgraphics/batik-xml/1.13/batik-xml-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/de/rototor/pdfbox/graphics2d/0.30/graphics2d-0.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/pdfbox/pdfbox/2.0.22/pdfbox-2.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/pdfbox/fontbox/2.0.22/fontbox-2.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-log4j12/1.7.30/slf4j-log4j12-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/log4j/log4j/1.2.17/log4j-1.2.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-core/2.14.1/log4j-core-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.14.1/log4j-api-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.7.1/junit-jupiter-engine-5.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.7.1/junit-platform-engine-1.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.7.1/junit-platform-commons-1.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.7.1/junit-jupiter-api-5.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/nanohttpd/nanohttpd/2.3.1/nanohttpd-2.3.1.jar"
+      ],
+      "sources": {
+        "com/monitorjbl/xlsx/StreamingReader.java": "fc8078525ff3da74005bed793a45a20f71550b6f015063978dc1f7935c05556f",
+        "com/monitorjbl/xlsx/XmlUtils.java": "242910762ba3610bc6972ef6f6b4ab9b2d9aa72f91ac03c8029db13c2958f195",
+        "com/monitorjbl/xlsx/exceptions/CloseException.java": "0f19185eb63d61188b34368c1176f172d8d68a7404af4b57abaf7104fae3afc2",
+        "com/monitorjbl/xlsx/exceptions/MissingSheetException.java": "98474e7a80537650b2744e309dea144f5b0eeb507dca3731d5241d11bb988340",
+        "com/monitorjbl/xlsx/exceptions/NotSupportedException.java": "7f07c9ed944670ae7d3065ac82126bac204ca7eb36d675e236ee5b88b13282b3",
+        "com/monitorjbl/xlsx/exceptions/OpenException.java": "4512bb94a579040f7be07b3a9008a0de46bf3197b819c5eaec02ea5cff1baaca",
+        "com/monitorjbl/xlsx/exceptions/ParseException.java": "1aee377b7f8eadbcaf2ba7bdd364c27f12d36c008270e2b5fdb5afdabbeb0cfd",
+        "com/monitorjbl/xlsx/exceptions/ReadException.java": "9047cca99ac6bf806150feb51a3c77bda5e41a951cf55a2cd57a4bbc269781bf",
+        "com/monitorjbl/xlsx/impl/StreamingCell.java": "7ebacd06f323f3bcdda2966cdfae10d9abe2be068b0689ee5ae4c30ed16e4ccd",
+        "com/monitorjbl/xlsx/impl/StreamingRow.java": "68a22f8f13327a35c40b8eca199327d184e409283b1bb34fcc36ed86e260a0e3",
+        "com/monitorjbl/xlsx/impl/StreamingSheet.java": "d0119efefe9d1bbd12914777d881f172e25aec8c509797d3a9b6a8c72f6a9557",
+        "com/monitorjbl/xlsx/impl/StreamingSheetReader.java": "b24413bb6cf9bdb8593a4ab5c7addbf09895a98da759ee3030411dc51b0ef43f",
+        "com/monitorjbl/xlsx/impl/StreamingWorkbook.java": "67e90e4697c76c91cda03a9d121c7d4a8f7efcebf48f5a4c47a30144af6a507c",
+        "com/monitorjbl/xlsx/impl/StreamingWorkbookReader.java": "ee545a02e049f2d53e505df9659ed3194d03596ee37aa4b0b014cb179b089ed1",
+        "com/monitorjbl/xlsx/impl/StringSupplier.java": "4b1f2932c41e92ecfc0375e4050e4e69414b1bce2668d65e64e60360d3d3700a",
+        "com/monitorjbl/xlsx/impl/Supplier.java": "ff44ffb0e0f62e794d0976c09ed809706ed90347230bf0d88ea8ecd22873a7fc",
+        "com/monitorjbl/xlsx/impl/TempFileUtil.java": "670d8208196983ea057e38dba5311377063177fb39f77293017330edcfb98c97",
+        "com/monitorjbl/xlsx/sst/BufferedStringsTable.java": "40619b1a78f6a1763ce085ee255b247e8fe2a04295d155f8c35aec9709015c9d",
+        "com/monitorjbl/xlsx/sst/FileBackedList.java": "5d08f59051141ddf48ebecd0ee68178497a17348f8ae8bc97b9bea463f5844af",
+        "com/monitorjbl/xlsx/sst/LRUCache.java": "2eea517af29d792015f22dcd6bc3604f3d63fdea521ad934d451d7cba3fd6b44"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/bb7c6a9e4b881efb2dafd3d4640dbcff/classes",
+        "sha256": "bb7c6a9e4b881efb2dafd3d4640dbcff34b403233b827afe0531f8a91b47bba7"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader#builder()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader$Builder)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.StreamingReader$Builder)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.StreamingReader$Builder)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.StreamingReader$Builder)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#bufferSize(int)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getBufferSize()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getPassword()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getRowCacheSize()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getSheetIndex()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getSheetName()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#getSstCacheSizeBytes()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#password(java.lang.String)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#rowCacheSize(int)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#sheetIndex(int)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#sheetName(java.lang.String)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          },
+          {
+            "id": "com.monitorjbl.xlsx.StreamingReader$Builder#sstCacheSizeBytes(int)",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via com.monitorjbl.xlsx.StreamingReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.io.File (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.FileOutputStream (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.io.RandomAccessFile (via com.monitorjbl.xlsx.sst.FileBackedList)",
+              "java.net.URI (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Files (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.Path",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.Path (via com.monitorjbl.xlsx.impl.TempFileUtil)",
+              "java.nio.file.attribute.FileAttribute",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.StreamingWorkbookReader)",
+              "java.nio.file.attribute.FileAttribute (via com.monitorjbl.xlsx.impl.TempFileUtil)"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/BufferedStringsTableTest.java",
+          "sha256": "2c01c47aafe117740cd59f70fcdd7db924eca26b17c281f63a4300f61bc9fa45"
+        },
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/PerformanceTest.java",
+          "sha256": "3afbf93204d91149d028cf0038b73a15a7ec3c78cda75ab200808890b6b5017c"
+        },
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "sha256": "054b4a190e3dc6f40393baf7c7c9d1fd21950aba64fceaf031023f48b46f6122"
+        },
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/StreamingSheetTest.java",
+          "sha256": "9cfea64333900fd1479f97ace81fadb6eec71dbd38648b3edd936c1197269c49"
+        },
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "sha256": "daf53967d2aaf5252c5b6b0aee6e9cd1bc344b777ba65369f73abb0ce8b1871b"
+        },
+        {
+          "path": "src/test/java/com/monitorjbl/xlsx/TestUtils.java",
+          "sha256": "8465e42975a6dbe4e94c2b2e581364ded8562d1dc82cbe8f97fda292d637370a"
+        },
+        {
+          "path": "src/test/resources/1904Dates.xlsx",
+          "sha256": "4369b82fd49555a160111e85b4d4aa6e35a08d6e1eddff24c2cd9fbb47fe7475"
+        },
+        {
+          "path": "src/test/resources/blank_cell_StringCellValue.xlsx",
+          "sha256": "e2e946b60ea3e8130333fffc184f2a7bfd9e0f42402a2cf3950bf1195c393640"
+        },
+        {
+          "path": "src/test/resources/blank_cells.xlsx",
+          "sha256": "b62a27d1d2336cdf89588bd2cfddacbdff1cc49ea36edb06e6e1d34073c9401d"
+        },
+        {
+          "path": "src/test/resources/blank_sst_reference_doctored.xlsx",
+          "sha256": "26e78c0c4e1dc3d5a86d7f6a98b1a6383944ac91b522e1476a66aa9511c324f6"
+        },
+        {
+          "path": "src/test/resources/data_types.xlsx",
+          "sha256": "646856b58c319e3b01eb9d097d76f4776ad70278d871cdc8f15c7d4888ef6927"
+        },
+        {
+          "path": "src/test/resources/empty_sheet.xlsx",
+          "sha256": "b44f9b42dadf66c74e25325e32c5bffe8321265dccc457121ac2ec91a840b6b8"
+        },
+        {
+          "path": "src/test/resources/encrypted.xlsx",
+          "sha256": "e168a293b127cb93fa1e1bdb4e0e370a80b350867163233a573c73bbfa1560ac"
+        },
+        {
+          "path": "src/test/resources/entity-expansion-exploit-poc-file.xlsx",
+          "sha256": "87640ad0da635bd80c1ce464dfa5c71b812dd0541ad2da087e69e1d333b613f4"
+        },
+        {
+          "path": "src/test/resources/formula_cell.xlsx",
+          "sha256": "4fd292afed5bb4e2dcb8dfb15a400fa93838e92fe891ff1aa96e9234d4a6146d"
+        },
+        {
+          "path": "src/test/resources/formula_outside_cell.xlsx",
+          "sha256": "4558167a1f3dfd4b39ae564676a78a0452b8d3af4588123a382ea093dad6c868"
+        },
+        {
+          "path": "src/test/resources/formula_test.xlsx",
+          "sha256": "1fddf0fe22f4dfcc3b6b6874479332b11d48c667bdc5f34f5212f83f85ae6e8d"
+        },
+        {
+          "path": "src/test/resources/gaps.xlsx",
+          "sha256": "1160f8ebf928dce53fcb99bf6e74824de8e391a7db28d08e9d5e7f4e5c5c23a6"
+        },
+        {
+          "path": "src/test/resources/has_spreadsheetdrawing.xlsx",
+          "sha256": "5c4d9255be3897031f9fab85147fd55de807d3d1ad701ecbd7c9d0c215e54cd2"
+        },
+        {
+          "path": "src/test/resources/hidden.xlsx",
+          "sha256": "b7f7e4a646055861a47766f63c0c91072281b7102316c36e713947141c00408a"
+        },
+        {
+          "path": "src/test/resources/inline.xlsx",
+          "sha256": "55c7592b6f2ae559a8f99f458dfefb762cc3f9a6a688c5d4ef30495f196ad288"
+        },
+        {
+          "path": "src/test/resources/large.xlsx",
+          "sha256": "1688458848b942e9c8ee73210829972b7e62b23464669638bb42f56822e54243"
+        },
+        {
+          "path": "src/test/resources/leadingZeroes.xlsx",
+          "sha256": "aca0220c26f3571be2c8ac2d4b0ed15566326577aee4fec9fe914f9d5d528385"
+        },
+        {
+          "path": "src/test/resources/log4j.properties",
+          "sha256": "3a3f6d539e3ef0ef5c8fabed8dbddf95220ca1236bdc22b9bd290010368d4be4"
+        },
+        {
+          "path": "src/test/resources/missing-r-attrs.xlsx",
+          "sha256": "7ad72ac66513ccbbf65b1c2e20e651169604c8bf2d1b90f769d6f263ccb8a648"
+        },
+        {
+          "path": "src/test/resources/no_type_cell.xlsx",
+          "sha256": "968cb74f6ca97ac1c75a30c5c7b2c9f6817368acbeba346a8f8ea0965d2c6420"
+        },
+        {
+          "path": "src/test/resources/null_cell.xlsx",
+          "sha256": "46d6c0c48fdf37f14029ec0eccc6e6ad569da483be2eff796ab96854dfd2de83"
+        },
+        {
+          "path": "src/test/resources/null_celltype.xlsx",
+          "sha256": "cc9082af9f1b5a8ca78c0a8e8efb2111a281b7eea7343c6bd1e46488248b3f1d"
+        },
+        {
+          "path": "src/test/resources/shared_styled_string.xlsx",
+          "sha256": "784ec70d9872290e4acf08d268393f28caf06e9a7ae910425b54b93dd37bbc6f"
+        },
+        {
+          "path": "src/test/resources/sheets.xlsx",
+          "sha256": "7dd2ad3546f17aba08087217862a18fb4f1038a59d35f4685e875fe20eaa3932"
+        },
+        {
+          "path": "src/test/resources/sparse-columns.xlsx",
+          "sha256": "fdfa4b051ead187aaa913debf9eae3b05c430f6a8af76462dcc90be771b5df0f"
+        },
+        {
+          "path": "src/test/resources/special_types.xlsx",
+          "sha256": "80a94ffb8c18118433b340594fd8dd964cb062d5e983792c48ea3c14547fa009"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWithMultipleXmlElements/0",
+          "testId": "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWithMultipleXmlElements",
+          "file": "src/test/java/com/monitorjbl/xlsx/BufferedStringsTableTest.java",
+          "className": "com.monitorjbl.xlsx.BufferedStringsTableTest",
+          "name": "testStringsWithMultipleXmlElements",
+          "line": 21,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWrappedInFormatting/0",
+          "testId": "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWrappedInFormatting",
+          "file": "src/test/java/com/monitorjbl/xlsx/BufferedStringsTableTest.java",
+          "className": "com.monitorjbl.xlsx.BufferedStringsTableTest",
+          "name": "testStringsWrappedInFormatting",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testTypes/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testTypes",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testTypes",
+          "line": 58,
+          "kind": "Test",
+          "assertions": 64,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testGetDateCellValue",
+          "line": 158,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue1904/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue1904",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testGetDateCellValue1904",
+          "line": 192,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testGetFirstCellNum/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testGetFirstCellNum",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testGetFirstCellNum",
+          "line": 222,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testGaps/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testGaps",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testGaps",
+          "line": 245,
+          "kind": "Test",
+          "assertions": 23,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_alpha/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_alpha",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testMultipleSheets_alpha",
+          "line": 292,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_zulu/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_zulu",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testMultipleSheets_zulu",
+          "line": 318,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_zulu/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_zulu",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testSheetName_zulu",
+          "line": 345,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_alpha/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_alpha",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testSheetName_alpha",
+          "line": 372,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInStream/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInStream",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testSheetName_missingInStream",
+          "line": 398,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInFile/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInFile",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testSheetName_missingInFile",
+          "line": 408,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testIteration/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testIteration",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testIteration",
+          "line": 419,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testLeadingZeroes/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testLeadingZeroes",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testLeadingZeroes",
+          "line": 436,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testReadingEmptyFile/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testReadingEmptyFile",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testReadingEmptyFile",
+          "line": 457,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testSpecialStyles/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testSpecialStyles",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testSpecialStyles",
+          "line": 467,
+          "kind": "Test",
+          "assertions": 19,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testBlankNumerics/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testBlankNumerics",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testBlankNumerics",
+          "line": 507,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testFirstRowNumIs0/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testFirstRowNumIs0",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testFirstRowNumIs0",
+          "line": 519,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testNoTypeCell/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testNoTypeCell",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testNoTypeCell",
+          "line": 528,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testEncryption/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testEncryption",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testEncryption",
+          "line": 541,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testStringCellValue/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testStringCellValue",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testStringCellValue",
+          "line": 557,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testNullValueType/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testNullValueType",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testNullValueType",
+          "line": 572,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testInlineCells/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testInlineCells",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testInlineCells",
+          "line": 589,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testMissingRattrs/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testMissingRattrs",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testMissingRattrs",
+          "line": 603,
+          "kind": "Test",
+          "assertions": 10,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testClosingFiles/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testClosingFiles",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testClosingFiles",
+          "line": 626,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#shouldIgnoreSpreadsheetDrawingRows/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#shouldIgnoreSpreadsheetDrawingRows",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "shouldIgnoreSpreadsheetDrawingRows",
+          "line": 632,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnNullForMissingCellPolicy_RETURN_BLANK_AS_NULL/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnNullForMissingCellPolicy_RETURN_BLANK_AS_NULL",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testShouldReturnNullForMissingCellPolicy_RETURN_BLANK_AS_NULL",
+          "line": 645,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnBlankForMissingCellPolicy_CREATE_NULL_AS_BLANK/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnBlankForMissingCellPolicy_CREATE_NULL_AS_BLANK",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testShouldReturnBlankForMissingCellPolicy_CREATE_NULL_AS_BLANK",
+          "line": 657,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldHandleBlankSSTReference/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldHandleBlankSSTReference",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testShouldHandleBlankSSTReference",
+          "line": 674,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testForumulaOutsideCellIgnored/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testForumulaOutsideCellIgnored",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testForumulaOutsideCellIgnored",
+          "line": 689,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testFormulaWithDifferentTypes/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testFormulaWithDifferentTypes",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testFormulaWithDifferentTypes",
+          "line": 708,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldIncrementColumnNumberIfExplicitCellAddressMissing/0",
+          "testId": "com.monitorjbl.xlsx.StreamingReaderTest#testShouldIncrementColumnNumberIfExplicitCellAddressMissing",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingReaderTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingReaderTest",
+          "name": "testShouldIncrementColumnNumberIfExplicitCellAddressMissing",
+          "line": 742,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingSheetTest#testLastRowNum/0",
+          "testId": "com.monitorjbl.xlsx.StreamingSheetTest#testLastRowNum",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingSheetTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingSheetTest",
+          "name": "testLastRowNum",
+          "line": 25,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingSheetTest#testEmptyCellShouldHaveGeneralStyle/0",
+          "testId": "com.monitorjbl.xlsx.StreamingSheetTest#testEmptyCellShouldHaveGeneralStyle",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingSheetTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingSheetTest",
+          "name": "testEmptyCellShouldHaveGeneralStyle",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testIterateSheets/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testIterateSheets",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testIterateSheets",
+          "line": 45,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenCells/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenCells",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testHiddenCells",
+          "line": 67,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenSheets/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenSheets",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testHiddenSheets",
+          "line": 86,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testFormulaCells/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testFormulaCells",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testFormulaCells",
+          "line": 103,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testNumericFormattedFormulaCell/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testNumericFormattedFormulaCell",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testNumericFormattedFormulaCell",
+          "line": 124,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testStringFormattedFormulaCell/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testStringFormattedFormulaCell",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testStringFormattedFormulaCell",
+          "line": 141,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testQuotedStringFormattedFormulaCell/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testQuotedStringFormattedFormulaCell",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testQuotedStringFormattedFormulaCell",
+          "line": 159,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.monitorjbl.xlsx.StreamingWorkbookTest#testEntityExpansion/0",
+          "testId": "com.monitorjbl.xlsx.StreamingWorkbookTest#testEntityExpansion",
+          "file": "src/test/java/com/monitorjbl/xlsx/StreamingWorkbookTest.java",
+          "className": "com.monitorjbl.xlsx.StreamingWorkbookTest",
+          "name": "testEntityExpansion",
+          "line": 178,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWrappedInFormatting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.BufferedStringsTableTest#testStringsWithMultipleXmlElements": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testShouldHandleBlankSSTReference": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testClosingFiles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testNullValueType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testIteration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testGaps": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnNullForMissingCellPolicy_RETURN_BLANK_AS_NULL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testForumulaOutsideCellIgnored": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testBlankNumerics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testNoTypeCell": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testReadingEmptyFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_alpha": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testShouldReturnBlankForMissingCellPolicy_CREATE_NULL_AS_BLANK": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testMissingRattrs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#shouldIgnoreSpreadsheetDrawingRows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testStringCellValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testFormulaWithDifferentTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testFirstRowNumIs0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testSpecialStyles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_zulu": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testLeadingZeroes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_alpha": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testMultipleSheets_zulu": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testGetDateCellValue1904": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testShouldIncrementColumnNumberIfExplicitCellAddressMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testSheetName_missingInStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testInlineCells": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testGetFirstCellNum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingReaderTest#testEncryption": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingSheetTest#testEmptyCellShouldHaveGeneralStyle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingSheetTest#testLastRowNum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testStringFormattedFormulaCell": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenCells": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testQuotedStringFormattedFormulaCell": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testIterateSheets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testHiddenSheets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testEntityExpansion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testFormulaCells": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.monitorjbl.xlsx.StreamingWorkbookTest#testNumericFormattedFormulaCell": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 564,
+      "missed": 391,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/cryptid-java",
+    "module": "cryptid:cryptid-core",
+    "baseCommit": "5b46069ed1bc82ebed1340f3509b4e9a2d9f4258"
+  },
+  "hash": "d15e5e3f6ae61f0e1b7e7284e2a8c6852bd4b441bebc234423ac8d3a29327e9f",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: 0 in central (https://repo.maven.apache.org/maven2) and 'parent.relativePath' points at wrong local POM @ line 11, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: 0 in central (https://repo.maven.apache.org/maven2) and 'parent.relativePath' points at wrong local POM @ line 11, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n"
+      },
+      "oldClasspath": [],
+      "sources": {
+        "cryptid/CryptID.java": "f467316d999c72710921aa742cbeb98193d63db39495a6dcb44ea90d9df17888",
+        "cryptid/complex/Complex.java": "9395ec1bd54cbe70414c943ed834237057c9a27226e2fef602ec9dbe340dc1a4",
+        "cryptid/complex/package-info.java": "c20ae76413848afcc44dab582a78b064a84446ffc7c7ab3dbb08c60579ad96c0",
+        "cryptid/ellipticcurve/EllipticCurve.java": "b3d5bd75327b45569494a6b42429ee7676bb8c99be9c4259d019795e7ae8863f",
+        "cryptid/ellipticcurve/TypeOneEllipticCurve.java": "6352f642111754462131f151e2db94ffe91bd4e2dfa696012573f755d4a8e6ea",
+        "cryptid/ellipticcurve/package-info.java": "d0302a42ceecf0708ddb26aa0a8fcae74721324ca73c81cffb7e8f7231ba3e65",
+        "cryptid/ellipticcurve/pairing/package-info.java": "52a29c07812b738afcfc1ec2b848370734423617734e665b66df8c109dd288ed",
+        "cryptid/ellipticcurve/pairing/tate/TatePairing.java": "95f9ef4fe5f200e286edd847f42e19de27d429fb4972954e3e2f8492c053f1c0",
+        "cryptid/ellipticcurve/pairing/tate/TatePairingFactory.java": "df3c46b8efe4a2d140aee17dca039f8232a2564de661dfd1851be6124b51431c",
+        "cryptid/ellipticcurve/pairing/tate/distortion/DistortionMap.java": "658e744e2bfabfebf0e6232e5f221ef7be97da8c6adbdf2d896ee39eb48236ee",
+        "cryptid/ellipticcurve/pairing/tate/distortion/XiDistortionMap.java": "ff3a6fcf46e0eb0252deeaaa899335f14b271845d028739f81f72f2e6f710be6",
+        "cryptid/ellipticcurve/pairing/tate/distortion/package-info.java": "93a155e83b04aec6fd8a4dee9f5171d7ef08eefa81510f54b70105a32980bdd7",
+        "cryptid/ellipticcurve/pairing/tate/miller/MillerAlgorithm.java": "d534b1125a1fbc92d8ae0a9379af5b9e7331989e2799873979baa5c4291cd6a2",
+        "cryptid/ellipticcurve/pairing/tate/miller/StanfordMillerAlgorithmImpl.java": "d0f0000305d2987334d30da307173293f817980437d0e4dec3747b513ed705c1",
+        "cryptid/ellipticcurve/pairing/tate/miller/package-info.java": "aee7918e596558288f3f32b05e7b8cb8fa0eac4a1cea9d5ee615728877e91eeb",
+        "cryptid/ellipticcurve/pairing/tate/package-info.java": "f031881f4fb6abbd246cbb15f59f552eb10d52cdc4b41b130071d2425d2a022c",
+        "cryptid/ellipticcurve/point/affine/AffinePoint.java": "3aa058b571ad7fcad0929c5d944106bf5c23875855bd82345f9b71c58f339859",
+        "cryptid/ellipticcurve/point/affine/generator/AffinePointGenerationStrategy.java": "8c4b9852a6ed21d13ac1bed883b19493a4383c6467132eba572e2548dfc457f0",
+        "cryptid/ellipticcurve/point/affine/generator/GenerationStrategyFactory.java": "d088ae82117f778a2811044316b87546a756a9db2e3dde671ffb6569c82b531f",
+        "cryptid/ellipticcurve/point/affine/generator/Mod3GenerationStrategy.java": "41e2d1129463e6cda4ffaffe435f9f88fcc5587ea47000eb75ba407506cfea91",
+        "cryptid/ellipticcurve/point/affine/generator/package-info.java": "d4a8dadac8ff7da5799d7d0b93be6cf78588b3db10537b98b3e9c6bf3e027adb",
+        "cryptid/ellipticcurve/point/affine/package-info.java": "e693c73e546d23b99718094b68d1daaa2aeff2257ecfb96d8e570c89d982fef3",
+        "cryptid/ellipticcurve/point/complexaffine/ComplexAffinePoint.java": "616f4963b4689962f61eab04aeb0838c45619d14eb66f7ef96cae5ab50be19ce",
+        "cryptid/ellipticcurve/point/complexaffine/package-info.java": "bcc5f499c54743d87f7df18a99bd48c4c602de1974d5dbf46844838ccaa06f8d",
+        "cryptid/ellipticcurve/point/package-info.java": "73a664707ac96b40f7660cb6b7392235aad7cc6bebda6b59f3ad69599dc363fd",
+        "cryptid/ibe/IbeClient.java": "00f990954ef0ffb950e1bfc2860ff6c745fa5fb9f3391a321471689f6d48066f",
+        "cryptid/ibe/IbeComponentFactory.java": "f661a1877cbf869b34f4b243424a12f77662dadd83f16db25c7eac014de4d0a6",
+        "cryptid/ibe/IbeInitializer.java": "00d86a201020acb2ec9ca73d4c1c696637e3b369d96ffa037b4a73efbf287433",
+        "cryptid/ibe/IdentityBasedEncryption.java": "cd48c29fcf68a8432a3cc9ced2a03c3c3194b2d1787d08bdfbd520e91c329867",
+        "cryptid/ibe/PrivateKeyGenerator.java": "37c643c86ea0a17948cca5277c104fddc4870b34c5e397a8d8b11a71e6d4d5a4",
+        "cryptid/ibe/bonehfranklin/BonehFranklinIbeClientImpl.java": "f4aa1e56b2c589331dcf585670a732d808c928a27942093c2598c480f3c0a76a",
+        "cryptid/ibe/bonehfranklin/BonehFranklinIbeComponentFactoryImpl.java": "19d5f5977d78461d5e55adbdf156bacc4b94235e7b718c1bfc3ceb5049cd013a",
+        "cryptid/ibe/bonehfranklin/BonehFranklinIbeInitializer.java": "23bc97fa59f63a29eba3519af9b1cd6c21cf036e1515bfe641aa895420bd46ad",
+        "cryptid/ibe/bonehfranklin/BonehFranklinPrivateKeyGeneratorImpl.java": "600928c502c6ba387e8fbadf4618eeb9dd4a49ddde5174fe3598364630b5f966",
+        "cryptid/ibe/bonehfranklin/package-info.java": "46e95afc29e34bc63bade15dcb4703fa4400ac10e6c81409a536c231a6e2107f",
+        "cryptid/ibe/domain/CipherTextTuple.java": "a51f350f687584ec083fe7e7e3c20a8ba32ba729dca55d18dd2c4dff6e6002e2",
+        "cryptid/ibe/domain/IbeSetup.java": "01fd0f5071e4f1497172e2c731c59858b0be064964ab8fc8b3b7b9e741b71d2d",
+        "cryptid/ibe/domain/PrivateKey.java": "bb30f68d22280ba0e28c40efc4b0f4ea462935d6a4f92a32d2d696d5eafb76bb",
+        "cryptid/ibe/domain/PublicParameters.java": "9b793929fcb2d48a20ca1dd73bc20f973654764472c1474df38977759e3f71fc",
+        "cryptid/ibe/domain/SecurityLevel.java": "302174af9b14f2fcf2e3fbbb5d40f62310e22596e54748728b89447f668513b8",
+        "cryptid/ibe/domain/package-info.java": "c7e080b6ac42e8c5828bed4786ca3aa238fdc0fa395196e8b0cb49b2f8106a7d",
+        "cryptid/ibe/exception/ComponentConstructionException.java": "438122cb5a3e71b4611631f99a5b9f605731da5245c531826c410bbfd78f3376",
+        "cryptid/ibe/exception/SetupException.java": "ef4bdaea9f30870c0710b8b1b1ad9ee6be0ebc95778e05a06351db5fdc12f219",
+        "cryptid/ibe/exception/package-info.java": "97ff0ee03b904b4ef8a5533c086f48da9af1c48cb64b04d25ae68eccb755299d",
+        "cryptid/ibe/package-info.java": "0997a9d9969f51fa7289ed12e0a7c61ed3c93813116354b6802463cc590bc8ac",
+        "cryptid/ibe/util/CanonicalUtils.java": "3aa4dc7248c0cf1e98dacef39e2a6b7568d9d2a3cb34c7f1767fb8580e6eb46b",
+        "cryptid/ibe/util/HashUtils.java": "e0210c0ca622907555c0ec5b4ce7efa7e4e2c12103b3058949fb05e5b5044227",
+        "cryptid/ibe/util/SolinasPrimeFactory.java": "8efb32b187dc9488d39e2370a790506c3efeaf49cfded864c1583ecb42de7ce1",
+        "cryptid/ibe/util/package-info.java": "5b38c7e2df3ea0f40542b294b129bbb862bef8dd4ad366a54f37efcf6c3c0767",
+        "cryptid/package-info.java": "16dc29687d9e5745383bde71c2d3bd0d7bcfe57b1ee9469622dbdf34cb326cf4",
+        "cryptid/util/BigIntegerUtils.java": "5199bba03963f9bc3a4f14d47c6a5563f4c9ca7e938a9061033a6ce5b47ab1fc",
+        "cryptid/util/MessageDigestFactory.java": "0a2230df1e154bd712123bef38cb57246e5f672304ed9b61d32ee16b38697d6f",
+        "cryptid/util/package-info.java": "60b74fc3d79b5989ef58c392d8c791723c5a95086401fa3d5f495ef21c8b93ec"
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/groovy/cryptid/complex/ComplexSpec.groovy",
+          "sha256": "cfa0c31c455b3ca0c5c78881cd158d1ecc306070951c8bc2aef7f4e244f2e97b"
+        },
+        {
+          "path": "src/test/groovy/cryptid/ellipticcurve/pairing/miller/StanfordMillerAlgorithmImplSpec.groovy",
+          "sha256": "e22d9960d4d426c21bd450011e1f0674e59095f6d184ba1944de7f775a79faae"
+        },
+        {
+          "path": "src/test/groovy/cryptid/ellipticcurve/point/affine/AffinePointSpec.groovy",
+          "sha256": "6e3d3db57539b283af0c5090b45061ad72f39c8fcad7d6e0daf1d09f21366632"
+        },
+        {
+          "path": "src/test/groovy/cryptid/ellipticcurve/point/complexaffine/ComplexAffinePointSpec.groovy",
+          "sha256": "5a44a2217ec0a567c0091c046af17c42b417935627821c478c307f89256c6d94"
+        },
+        {
+          "path": "src/test/groovy/cryptid/ibe/bonehfranklin/BonehFranklinIbeSpec.groovy",
+          "sha256": "9278f0efd1aa1b0604c8487770d3c8662419f62ad7c36cefafc266ca1ff6e155"
+        }
+      ],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "pom.xml:argLine": [
+          "${jacocoAgent}"
+        ],
+        "pom.xml:include": [
+          "**/*Spec.java"
+        ]
+      },
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "cryptid.complex.ComplexSpec#": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#modAdd should be commutative.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#additiveInverse should result in the additive inverse.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The power of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo power of complex numbers should work well.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_5 | modMulScalar should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The multiplicative inverse of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_7 | Multiplying": {
+        "executed": 48,
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo of two Complex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#GF_131 | E": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#RFC 5091": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#RFC 5091 predefined extract should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 287,
+      "passed": 287,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 580,
+      "missed": 146,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

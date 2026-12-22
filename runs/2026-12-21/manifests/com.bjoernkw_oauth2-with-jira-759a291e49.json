@@ -1,0 +1,244 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/oauth2-with-jira",
+    "module": "com.bjoernkw:oauth2-with-jira",
+    "baseCommit": "8c5763f4ec91e5e8340b935b89869a94d85a548f"
+  },
+  "hash": "c3c727f56ae514c4a4833c4316ce13839340550f7f31a6aef9633fd95293770d",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplication",
+          "com.bjoernkw.oauth2withjira.config.ClientRegistrationConfig",
+          "com.bjoernkw.oauth2withjira.config.SecurityConfig",
+          "com.bjoernkw.oauth2withjira.config.WebMvcConfig",
+          "com.bjoernkw.oauth2withjira.controllers.LoginController"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.bjoernkw.oauth2withjira.config.ClientRegistrationConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "com.bjoernkw.oauth2withjira.config.SecurityConfig$1": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.bjoernkw.oauth2withjira.config.SecurityConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "com.bjoernkw.oauth2withjira.controllers.LoginController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          }
+        }
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-security/2.1.2.RELEASE/spring-boot-starter-security-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.1.2.RELEASE/spring-boot-starter-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.1.2.RELEASE/spring-boot-starter-logging-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.11.1/log4j-to-slf4j-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.11.1/log4j-api-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.25/jul-to-slf4j-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.23/snakeyaml-1.23.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.1.4.RELEASE/spring-aop-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.1.4.RELEASE/spring-beans-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.1.3.RELEASE/spring-security-config-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.1.4.RELEASE/spring-context-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.1.3.RELEASE/spring-security-web-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.1.4.RELEASE/spring-expression-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.1.2.RELEASE/spring-boot-starter-web-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.1.2.RELEASE/spring-boot-starter-json-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.9.8/jackson-datatype-jdk8-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.9.8/jackson-datatype-jsr310-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.9.8/jackson-module-parameter-names-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.1.2.RELEASE/spring-boot-starter-tomcat-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.14/tomcat-embed-core-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.14/tomcat-embed-el-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.14/tomcat-embed-websocket-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.14.Final/hibernate-validator-6.0.14.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.3.2.Final/jboss-logging-3.3.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.4.0/classmate-1.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.1.4.RELEASE/spring-web-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.1.4.RELEASE/spring-webmvc-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-thymeleaf/2.1.2.RELEASE/spring-boot-starter-thymeleaf-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf-spring5/3.0.11.RELEASE/thymeleaf-spring5-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf/3.0.11.RELEASE/thymeleaf-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/attoparser/attoparser/2.0.5.RELEASE/attoparser-2.0.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/unbescape/unbescape/1.1.6.RELEASE/unbescape-1.1.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/extras/thymeleaf-extras-java8time/3.0.2.RELEASE/thymeleaf-extras-java8time-3.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/extras/thymeleaf-extras-springsecurity5/3.0.4.RELEASE/thymeleaf-extras-springsecurity5-3.0.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/oauth/boot/spring-security-oauth2-autoconfigure/2.1.2.RELEASE/spring-security-oauth2-autoconfigure-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.9.0/jackson-annotations-2.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.9.8/jackson-databind-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.8/jackson-core-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-core/2.3.0.1/jaxb-core-2.3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-impl/2.3.0.1/jaxb-impl-2.3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.1.2.RELEASE/spring-boot-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.1.2.RELEASE/spring-boot-autoconfigure-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/oauth/spring-security-oauth2/2.3.4.RELEASE/spring-security-oauth2-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.11/commons-codec-1.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.13/jackson-mapper-asl-1.9.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/jackson/jackson-core-asl/1.9.13/jackson-core-asl-1.9.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-jwt/1.0.9.RELEASE/spring-security-jwt-1.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.56/bcpkix-jdk15on-1.56.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.56/bcprov-jdk15on-1.56.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-oauth2-client/5.1.3.RELEASE/spring-security-oauth2-client-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/nimbusds/oauth2-oidc-sdk/6.0/oauth2-oidc-sdk-6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/mail/javax.mail/1.6.2/javax.mail-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/activation/1.1/activation-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/nimbusds/lang-tag/1.7/lang-tag-1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.1.3.RELEASE/spring-security-core-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-oauth2-core/5.1.3.RELEASE/spring-security-oauth2-core-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.1.4.RELEASE/spring-core-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.1.4.RELEASE/spring-jcl-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-oauth2-jose/5.1.3.RELEASE/spring-security-oauth2-jose-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/nimbusds/nimbus-jose-jwt/6.0.2/nimbus-jose-jwt-6.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.1.2.RELEASE/spring-boot-starter-test-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.1.2.RELEASE/spring-boot-test-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.1.2.RELEASE/spring-boot-test-autoconfigure-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.11.1/assertj-core-3.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.4/mockito-core-2.23.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.9.7/byte-buddy-1.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.9.7/byte-buddy-agent-1.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.1.4.RELEASE/spring-test-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.2/xmlunit-core-2.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-test/5.1.3.RELEASE/spring-security-test-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-devtools/2.1.2.RELEASE/spring-boot-devtools-2.1.2.RELEASE.jar"
+      ],
+      "sources": {
+        "com/bjoernkw/oauth2withjira/Oauth2WithJiraApplication.java": "c48f40781f71682e4676fd2e46525615587fdafa1acd79bfd08004f27e87e4f8",
+        "com/bjoernkw/oauth2withjira/config/ClientRegistrationConfig.java": "adf8904b936b96455ae5f14a1f51a7dff66abb78a0373ef3f7208304ee3a1e49",
+        "com/bjoernkw/oauth2withjira/config/SecurityConfig.java": "75ad9db7c49fd2ad2c5b7ceb5c9d11962e132cfe7999653433824df0155ac109",
+        "com/bjoernkw/oauth2withjira/config/WebMvcConfig.java": "d7871aa2b51a4cd21e33b056afd530670d8b125b40d7b408003522dcf121e01d",
+        "com/bjoernkw/oauth2withjira/controllers/LoginController.java": "a464b4b19396edea863bda6e299c71d70f7165e4f6cd161a033372e20da468ce"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/afebaaeae454ecea2b65f7872202cbb7/classes",
+        "sha256": "afebaaeae454ecea2b65f7872202cbb72bb12f744cdc0f244a18456e73321e0e"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.bjoernkw.oauth2withjira.config.SecurityConfig#userService()",
+            "params": []
+          }
+        ],
+        "calls": [],
+        "unstable": [
+          "com.bjoernkw.oauth2withjira.config.SecurityConfig#userService()|0"
+        ],
+        "unstableEntryPoints": [
+          "com.bjoernkw.oauth2withjira.config.SecurityConfig#userService()"
+        ],
+        "skipped": [
+          {
+            "id": "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read",
+              "refused: java.io.FilePermission /home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-core/2.3.0.1/jaxb-api.jar read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/bjoernkw/oauth2withjira/Oauth2WithJiraApplicationTests.java",
+          "sha256": "ed92a2304d6d5beaa0dd871c6de6db3d59479f066588e7a12a847dfcfc41930b"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplicationTests#contextLoads/0",
+          "testId": "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplicationTests#contextLoads",
+          "file": "src/test/java/com/bjoernkw/oauth2withjira/Oauth2WithJiraApplicationTests.java",
+          "className": "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplicationTests",
+          "name": "contextLoads",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.bjoernkw.oauth2withjira.Oauth2WithJiraApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 58,
+      "missed": 20,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,11 @@
+src/test/java/com/maddenabbott/jcommander/spring/JCommanderSpringTest.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/EchoApplication.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/EchoCommand.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/EchoService.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/ErrorMessageCommand.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/NestedErrorMessageCommand.java
+src/test/java/com/maddenabbott/jcommander/spring/echo/NoErrorMessageCommand.java
+src/test/java/com/maddenabbott/jcommander/spring/invalidcommand/InvalidCommand.java
+src/test/java/com/maddenabbott/jcommander/spring/invalidcommand/InvalidCommandApplication.java
+src/test/java/com/maddenabbott/jcommander/spring/nocommand/NoCommandApplication.java
+src/test/resources/application.yaml

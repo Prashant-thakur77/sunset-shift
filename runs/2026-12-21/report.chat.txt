@@ -1,0 +1,6 @@
+Good morning. While you slept (22:01 to 04:46 UTC), nothing was merged, and 3 things went wrong, see below.
+Verdict: nothing is ready to merge; 1 approval would let 1 module go on, and 52 more things need you.
+Nothing merged on 2026-12-21: 1 module refused, 106 parked, 7 skipped; the Challenger refused 7 attempts, then the modules parked.
+Needs you: Waiting for your approval (1); Waiting for a module it depends on (1); Old code does not build or test on the old JDK (6), and 6 more.
+Spent $32.51 of $40.00.
+Full report: runs/2026-12-21/report.html

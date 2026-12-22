@@ -1,0 +1,5 @@
+cryptid-core/src/test/groovy/cryptid/complex/ComplexSpec.groovy
+cryptid-core/src/test/groovy/cryptid/ellipticcurve/pairing/miller/StanfordMillerAlgorithmImplSpec.groovy
+cryptid-core/src/test/groovy/cryptid/ellipticcurve/point/affine/AffinePointSpec.groovy
+cryptid-core/src/test/groovy/cryptid/ellipticcurve/point/complexaffine/ComplexAffinePointSpec.groovy
+cryptid-core/src/test/groovy/cryptid/ibe/bonehfranklin/BonehFranklinIbeSpec.groovy

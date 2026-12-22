@@ -1,0 +1,2362 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/myoss-starter-projects",
+    "module": "app.myoss.cloud.boot:myoss-starter-projects",
+    "baseCommit": "194f188cddc680d0a0920c4b230178f1512b28dd"
+  },
+  "hash": "bca8a774a72763b1f9c5c3e766ea85e21e0b8c9de281f955258a23200dda7d2b",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "junit-platform-launcher-1.6.3.jar is not in the local Maven repository; run scripts/prime-maven.sh"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/app/myoss/cloud/boot/myoss-starter-core/2.3.1.RELEASE/myoss-starter-core-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.3.5.RELEASE/spring-boot-starter-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.3.5.RELEASE/spring-boot-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.3.5.RELEASE/spring-boot-autoconfigure-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/29.0-jre/guava-29.0-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/2.11.1/checker-qual-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.3.4/error_prone_annotations-2.3.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/app/myoss/cloud/boot/myoss-starter-apm/2.3.1.RELEASE/myoss-starter-apm-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-sleuth/2.2.6.RELEASE/spring-cloud-starter-sleuth-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter/2.2.6.RELEASE/spring-cloud-starter-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-context/2.2.6.RELEASE/spring-cloud-context-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-rsa/1.0.9.RELEASE/spring-security-rsa-1.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.64/bcpkix-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.64/bcprov-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-aop/2.3.5.RELEASE/spring-boot-starter-aop-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.6/aspectjweaver-1.9.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-sleuth-core/2.2.6.RELEASE/spring-cloud-sleuth-core-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjrt/1.9.6/aspectjrt-1.9.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave/5.12.7/brave-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/reporter2/zipkin-reporter-brave/2.15.2/zipkin-reporter-brave-2.15.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-context-slf4j/5.12.7/brave-context-slf4j-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-messaging/5.12.7/brave-instrumentation-messaging-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-rpc/5.12.7/brave-instrumentation-rpc-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-spring-web/5.12.7/brave-instrumentation-spring-web-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-http/5.12.7/brave-instrumentation-http-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-spring-rabbit/5.12.7/brave-instrumentation-spring-rabbit-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-kafka-clients/5.12.7/brave-instrumentation-kafka-clients-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-kafka-streams/5.12.7/brave-instrumentation-kafka-streams-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-httpclient/5.12.7/brave-instrumentation-httpclient-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-httpasyncclient/5.12.7/brave-instrumentation-httpasyncclient-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-spring-webmvc/5.12.7/brave-instrumentation-spring-webmvc-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-servlet/5.12.7/brave-instrumentation-servlet-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/brave/brave-instrumentation-jms/5.12.7/brave-instrumentation-jms-5.12.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/reporter2/zipkin-reporter-metrics-micrometer/2.15.2/zipkin-reporter-metrics-micrometer-2.15.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/reporter2/zipkin-reporter/2.15.2/zipkin-reporter-2.15.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/zipkin/zipkin2/zipkin/2.21.7/zipkin-2.21.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-openfeign/2.2.6.RELEASE/spring-cloud-starter-openfeign-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-openfeign-core/2.2.6.RELEASE/spring-cloud-openfeign-core-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-ribbon/2.2.6.RELEASE/spring-cloud-netflix-ribbon-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-archaius/2.2.6.RELEASE/spring-cloud-netflix-archaius-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/form/feign-form-spring/3.8.0/feign-form-spring-3.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/form/feign-form/3.8.0/feign-form-3.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-fileupload/commons-fileupload/1.4/commons-fileupload-1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.2/commons-io-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-commons/2.2.6.RELEASE/spring-cloud-commons-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-crypto/5.3.5.RELEASE/spring-security-crypto-5.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-core/10.10.1/feign-core-10.10.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-slf4j/10.10.1/feign-slf4j-10.10.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-hystrix/10.10.1/feign-hystrix-10.10.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/archaius/archaius-core/0.7.6/archaius-core-0.7.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-configuration/commons-configuration/1.8/commons-configuration-1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-lang/commons-lang/2.6/commons-lang-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.11.3/jackson-annotations-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.11.3/jackson-core-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/hystrix/hystrix-core/1.5.18/hystrix-core-1.5.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava/1.3.8/rxjava-1.3.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.9/HdrHistogram-2.1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.3.5.RELEASE/spring-boot-starter-logging-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.3/log4j-to-slf4j-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/janino/janino/3.1.2/janino-3.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/janino/commons-compiler/3.1.2/commons-compiler-3.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/app/myoss/cloud/boot/myoss-starter-web/2.3.1.RELEASE/myoss-starter-web-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.3.5.RELEASE/spring-boot-starter-web-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.3.5.RELEASE/spring-boot-starter-json-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.11.3/jackson-databind-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.11.3/jackson-datatype-jdk8-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.11.3/jackson-datatype-jsr310-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.11.3/jackson-module-parameter-names-2.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/squareup/okhttp3/okhttp/3.14.9/okhttp-3.14.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/squareup/okio/okio/1.17.2/okio-1.17.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jetty/2.3.5.RELEASE/spring-boot-starter-jetty-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/servlet/jakarta.servlet-api/4.0.4/jakarta.servlet-api-4.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/websocket/jakarta.websocket-api/1.1.2/jakarta.websocket-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-servlets/9.4.33.v20201020/jetty-servlets-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-continuation/9.4.33.v20201020/jetty-continuation-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-http/9.4.33.v20201020/jetty-http-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-util/9.4.33.v20201020/jetty-util-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-io/9.4.33.v20201020/jetty-io-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-webapp/9.4.33.v20201020/jetty-webapp-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-xml/9.4.33.v20201020/jetty-xml-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-servlet/9.4.33.v20201020/jetty-servlet-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-security/9.4.33.v20201020/jetty-security-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-server/9.4.33.v20201020/jetty-server-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/websocket-server/9.4.33.v20201020/websocket-server-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/websocket-common/9.4.33.v20201020/websocket-common-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/websocket-api/9.4.33.v20201020/websocket-api-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/websocket-client/9.4.33.v20201020/websocket-client-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-client/9.4.33.v20201020/jetty-client-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/websocket-servlet/9.4.33.v20201020/websocket-servlet-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/javax-websocket-server-impl/9.4.33.v20201020/javax-websocket-server-impl-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-annotations/9.4.33.v20201020/jetty-annotations-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-plus/9.4.33.v20201020/jetty-plus-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/9.0/asm-9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm-commons/9.0/asm-commons-9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm-tree/9.0/asm-tree-9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm-analysis/9.0/asm-analysis-9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/websocket/javax-websocket-client-impl/9.4.33.v20201020/javax-websocket-client-impl-9.4.33.v20201020.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.10.RELEASE/spring-webmvc-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.10.RELEASE/spring-aop-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.10.RELEASE/spring-beans-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.10.RELEASE/spring-context-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.10.RELEASE/spring-core-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.10.RELEASE/spring-jcl-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.10.RELEASE/spring-expression-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.10.RELEASE/spring-web-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-jaeger-cloud-starter/3.2.2/opentracing-spring-jaeger-cloud-starter-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-jaeger-starter/3.2.2/opentracing-spring-jaeger-starter-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-tracer-configuration-starter/0.4.0/opentracing-spring-tracer-configuration-starter-0.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-noop/0.33.0/opentracing-noop-0.33.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-util/0.33.0/opentracing-util-0.33.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-tracerresolver/0.1.8/opentracing-tracerresolver-0.1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-api/0.33.0/opentracing-api-0.33.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jaegertracing/jaeger-client/1.1.0/jaeger-client-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jaegertracing/jaeger-thrift/1.1.0/jaeger-thrift-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/thrift/libthrift/0.13.0/libthrift-0.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jaegertracing/jaeger-core/1.1.0/jaeger-core-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/gson/gson/2.8.6/gson-2.8.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jaegertracing/jaeger-tracerresolver/1.1.0/jaeger-tracerresolver-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-starter/0.5.3/opentracing-spring-cloud-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-core/0.5.3/opentracing-spring-cloud-core-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-concurrent/0.4.0/opentracing-concurrent-0.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-web-starter/3.0.1/opentracing-spring-web-starter-3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-web/3.0.1/opentracing-spring-web-3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-web-servlet-filter/0.4.0/opentracing-web-servlet-filter-0.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-messaging-starter/1.0.0/opentracing-spring-messaging-starter-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-messaging/1.0.0/opentracing-spring-messaging-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-rabbitmq-starter/3.0.0/opentracing-spring-rabbitmq-starter-3.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-rabbitmq/3.0.0/opentracing-spring-rabbitmq-3.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-jdbc-starter/0.5.3/opentracing-spring-cloud-jdbc-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-jdbc/0.2.8/opentracing-jdbc-0.2.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/common/0.1.4/common-0.1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-jms-starter/0.5.3/opentracing-spring-cloud-jms-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-jms-spring/0.1.7/opentracing-jms-spring-0.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-jms-2/0.1.7/opentracing-jms-2-0.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-jms-common/0.1.7/opentracing-jms-common-0.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-kafka-starter/0.5.3/opentracing-spring-cloud-kafka-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-kafka-spring/0.1.12/opentracing-kafka-spring-0.1.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-kafka-client/0.1.12/opentracing-kafka-client-0.1.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-feign-starter/0.5.3/opentracing-spring-cloud-feign-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/opentracing/feign-opentracing/0.4.0/feign-opentracing-0.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/opentracing/feign-hystrix-opentracing/0.4.0/feign-hystrix-opentracing-0.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-hystrix-starter/0.5.3/opentracing-spring-cloud-hystrix-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-reactor-starter/0.5.3/opentracing-spring-cloud-reactor-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-reactor/0.1.2/opentracing-reactor-0.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-rxjava-starter/0.5.3/opentracing-spring-cloud-rxjava-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-rxjava-1/0.1.3/opentracing-rxjava-1-0.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-redis-starter/0.5.3/opentracing-spring-cloud-redis-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-redis-spring-data2/0.1.14/opentracing-redis-spring-data2-0.1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-redis-common/0.1.14/opentracing-redis-common-0.1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-mongo-starter/0.5.3/opentracing-spring-cloud-mongo-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-mongo-driver/0.1.5/opentracing-mongo-driver-0.1.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-mongo-common/0.1.5/opentracing-mongo-common-0.1.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-websocket-starter/0.5.3/opentracing-spring-cloud-websocket-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-zuul-starter/0.5.3/opentracing-spring-cloud-zuul-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-spring-cloud-gateway-starter/0.5.3/opentracing-spring-cloud-gateway-starter-0.5.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/alibaba/fastjson/1.2.72/fastjson-1.2.72.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-configuration-processor/2.3.5.RELEASE/spring-boot-configuration-processor-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.18.16/lombok-1.18.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.3.5.RELEASE/spring-boot-starter-test-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.3.5.RELEASE/spring-boot-test-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.3.5.RELEASE/spring-boot-test-autoconfigure-2.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.16.1/assertj-core-3.16.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.6.3/junit-jupiter-5.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.3/junit-jupiter-api-5.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.3/junit-platform-commons-1.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.6.3/junit-jupiter-params-5.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.3/junit-jupiter-engine-5.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/vintage/junit-vintage-engine/5.6.3/junit-vintage-engine-5.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.3/junit-platform-engine-1.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.1/junit-4.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.17/byte-buddy-1.10.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.17/byte-buddy-agent-1.10.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.10.RELEASE/spring-test-5.2.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/612c9dd210f49e8056c573315313e192/classes",
+        "sha256": "612c9dd210f49e8056c573315313e1925f31cbabe42c8049b780620e37721b3a"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "myoss-starter-apm",
+        "myoss-starter-cache",
+        "myoss-starter-core",
+        "myoss-starter-web",
+        "myoss-starter-webflux",
+        "myoss-starter-webmvc"
+      ],
+      "files": {}
+    },
+    "results": {
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAfterCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodAroundCase2Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableMonitorMethodBeforeCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAfterCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAfterCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase2Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodAroundCase2Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodAround": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodBefore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodBeforeCase1Tests#didNotInjectMonitorMethodAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.DisableUnMonitorMethodBeforeCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase0Tests#checkClassAnnotationTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase0Tests#allWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase0Tests#doAfterReturningTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase0Tests#wantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase0Tests#unWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase0Tests#checkClassAnnotationTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase0Tests#allWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase0Tests#wantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase0Tests#doAroundTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase0Tests#unWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase4Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase4Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase4Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase4Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase5Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase5Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase5Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase5Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase6Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase0Tests#doBeforeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase0Tests#checkClassAnnotationTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase0Tests#allWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase0Tests#wantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase0Tests#unWantToMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase4Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase4Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.MonitorMethodBeforeCase4Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAfterCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase4Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase4Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase4Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase4Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase5Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase5Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase5Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase5Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase6Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodAroundCase6Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase1Tests#logOnMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase1Tests#logOnMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase1Tests#logOnMethodIsNotMatchTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase1Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase2Tests#logOnClassMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase2Tests#logOnClassMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase2Tests#logOnClassMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase2Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase3Tests#isInjectMonitorMethodAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.apm.log.method.UnMonitorMethodBeforeCase3Tests#logOnClassAndMethodMatchTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#parse2YearMonthTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#autoConvertTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#autoConvertTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#parse2DateTimeENTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#checkDateTimeOverlapTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#checkDateTimeOverlapTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#checkDateTimeOverlapTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#checkDateTimeOverlapTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#checkDateTimeOverlapTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2DateTimeENTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2DateTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#isSameDayTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#isSameDayTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#isSameDayTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#isSameDayTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2TimeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#withTimeAtStartOfDayTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#withTimeAtEndOfDayTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2YearMonthTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#parse2DateENTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#parseDaylightSavingTimeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#withTimeAtEndOfDayAndRemoveNanoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2DateTimeCNTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2DateTimeCNTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#print2DateENTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.DateTimeFormatUtilsTests#parse2DateTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toPascalCaseTest7": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.base.StringUtilTests#toCamelCaseTest7": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.concurrent.ExecutorEngineTest#executeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.concurrent.ExecutorEngineTest#executeTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.concurrent.ExecutorEngineTest#executeTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.concurrent.ExecutorEngineTest#executeTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.concurrent.ExecutorEngineTest#executeTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DictItemTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DictItemTests#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DictItemTests#test3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DictItemTests#test4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringIllegalArgumentExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringIllegalArgumentExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringIllegalArgumentExceptionTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringOrNullTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringOrNullTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#checkValueTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringOrNullIllegalArgumentExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.DirectionTests#fromStringOrNullIllegalArgumentExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.OrderTests#nullPropertyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.OrderTests#checkValueTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.OrderTests#whitespacePropertyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.OrderTests#whitespacePropertyTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#getPageNumTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#getPageSizeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#constructorTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#constructorTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#constructorTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#constructorTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#constructorTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.PageTests#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#constructorTest6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#test3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#test4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.ResultTests#test5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#orderForTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#nullPropertyIllegalArgumentExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#nullPropertyIllegalArgumentExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#nullPropertyIllegalArgumentExceptionTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#checkValueTest6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#andTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#andTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#iteratorTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#sortSerializeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#sortSerializeTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#sortSerializeTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#nullOrderValueTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#nullOrderValueTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#sortDeserializeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#sortDeserializeTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#emptyOrderIllegalArgumentExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.SortTests#emptyOrderIllegalArgumentExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#setErrorInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#setErrorInfoTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#copyErrorInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#copyErrorInfoTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#copyErrorInfoTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValuePageTests#copyAllInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#setErrorInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#setErrorInfoTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#setErrorInfoTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#copyErrorInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#copyErrorInfoTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#copyErrorInfoTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#testConstructorIsPrivate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.dto.TransformValueResultTests#copyAllInfoTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.io.StreamUtilTests#compressByteTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.io.StreamUtilTests#compressBase64StringTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.io.StreamUtilTests#compressTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.lang.io.StreamUtilTests#compressStringTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#addBackslashTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#addBackslashTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#addBackslashTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#addBackslashTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#removeBackslashTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#removeBackslashTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#removeBackslashTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiUtilsTests#removeBackslashTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiValueFastJsonSerializerTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiValueGsonSerializerTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.EmojiValueJacksonSerializerTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#hkIdCard15Test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#ciyCodeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#twFirstCodeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#testConstructorIsPrivate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#summertimeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#summertimeTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#hkFirstCodeTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#macaoIdCard15Test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#macaoIdCard15Test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#twIdCard15Test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#twIdCard15Test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#idCard15Test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#idCard15Test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.IdCardUtilsTests#idCard18Test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#screamingSnakeCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#upperCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#snakeCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#pascalCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#originTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#camelCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.NameStyleTests#lowerCaseTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#testConstructorIsPrivate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#noProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#aopJdkDynamicProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#jdkProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#jdkProxyTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#nullTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#nullTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyClassUtilsTests#aopCglibProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#testConstructorIsPrivate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#noProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#noProxyTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#aopJdkDynamicProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#jdkProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#nullTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.core.utils.ProxyTargetUtilsTests#aopCglibProxyTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.http.HttpUrlBuilderTests#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#okTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#okTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#errorPostTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionInternalTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionInternalTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionInternalTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionInternalTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionInternalTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#errorGetTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase1Tests#handleExceptionTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#okTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#okTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#errorPostTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionInternalTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionInternalTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionInternalTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionInternalTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionInternalTest5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#errorGetTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionTest1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.AopLogControllerExceptionHandlerCase2Tests#handleExceptionTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.DisableAopLogControllerExceptionHandlerCase1Tests#didNotInjectControllerAdvice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app.myoss.cloud.web.spring.web.method.aspectj.DisableAopLogControllerExceptionHandlerCase1Tests#isInjectComponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 348,
+      "passed": 348,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

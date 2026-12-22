@@ -876,3 +876,477 @@ SonarQube Cloud had one open issue left on main, a major `typescript:S8786` in `
 SonarQube gate passed at 96.9% coverage on new code (15 lines); Gitar approved with no findings and marked it medium risk, because it changes how the codemod reads Maven output.
 
 Tirion: 1 run, $0.12 (Sonnet).
+
+## Fleet night, 21 December 2026 (UTC)
+
+The second full-fleet night, on `main` at 0f8e911, with a $40 night cap, a $4 repository cap and Tirion
+on the `default` config set. Its files are in [`runs/2026-12-21/`](../runs/2026-12-21/), and
+`pnpm night:stats --epoch 2026-12-21` prints the times, the module counts and the park reasons.
+
+The supervisor started the controller once, at 18:00:29, so the Scout could read 109 repositories. The
+night opened at 22:01:30 and stopped by itself at 04:46:16, after 6 h 44 min 45 s with no restart, no
+error exit, events at most a minute apart and timestamps in order. No one touched it. The crew was
+busy for 92.6 minutes of that time.
+
+| Figure | Value |
+| --- | --- |
+| Started | 60 modules: 0 merged, 52 parked, 1 refused, 7 skipped |
+| Parked before starting | 54, because a module they depend on parked |
+| Pull requests opened | 4, all in the fleet organisation |
+| Challenger refusals | 7 attempts |
+| Spend | $32.51 on the ledger. $6.51 was reported by Tirion; $26.00 is the estimate for 39 sessions that never started |
+
+The crew ran the whole window and merged nothing. The reasons, in the order they cost the most:
+
+| Finding | Result |
+| --- | --- |
+| At 23:05 the first merge approval made the approval store create an encryption key and put it in the process environment. The Tirion session store had been opened without one, so every Tirion session after that failed to open it | [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89): the key is settled once, before either store opens |
+| Those failed starts were each charged $0.67, the session cap. The pacer saw money going out, slowed the crew down, and modules used up their three attempts | #89: a session that never started costs nothing and uses no attempt |
+| At least 6 finished migrations were thrown away as "unchanged": the patch was measured against the worktree the night before had left, not against the base commit, and the module was then recorded as done | [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90): measured against the base commit, and those modules are tried again |
+| Build output (`target/`) in a repository without an ignore rule for it counted as part of the patch, so "the checks changed the patch" | #90: build output stays out of the patch |
+| A frozen test file that did not exist at the base commit broke the checkout that restores it; a recipe that edited `.github/workflows/` got HTTP 403, because the crew's token may not change workflows | #90 handles both |
+| Nothing noticed that one module after another failed for the same cause on our side | [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93): after a run of faults of our own the night stops, and the supervisor starts it again |
+| The morning report showed the estimates as money spent, and did not say that 39 sessions never started or that the cause was the crew's own | [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88): the report names the machine's faults and restarts, and splits estimates from reported cost |
+| One change passed every check, waited 5 h 40 min for a person, and could only have gone on the next night | [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95): a module goes on the same night when its approval arrives |
+
+Some parks were right: `keti`, `neba`, `nalu`, `simple-json-rpc`, `copybook4java` and `lsql` do not
+build or run a test on Java 8 as they stand, so there is nothing to compare a migration with.
+
+The morning report was posted by the crew at 04:46 as
+[sunset-shift-fleet/night-reports#3](https://github.com/sunset-shift-fleet/night-reports/issues/3).
+`events.jsonl` holds one event from after the night: the approval of `mock-spring-bean`'s first merge at
+09:38 UTC on 22 December. The owner approved that merge and asked for the crew's later merge requests to
+be reviewed and approved on their behalf. `SHA256SUMS` was written after that event.
+
+## [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88) Report the shift's real hours, restarts and machine faults
+
+The 20 December report opened with "While you slept (17:50 to 00:14 UTC)", because it took the controller's first event, hours before the window, for the start of the shift. The 21 December report showed $32.51 as spent and did not name the fault behind most of its parks. The report now takes the shift's hours from the plan and the night's own end, says since when the crew was reading repositories, counts the supervisor's restarts from `supervise.log`, names sessions that never started, and splits the spend into what Tirion reported and what was estimated. Read over the raw logs of both nights, the new code found 39 sessions that never started and $26.00 of estimates on 21 December.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Check on the real logs, before the review | An approval given at 09:38 the next morning moved the end of the shift to 09:43 | Fixed: the shift ends at the night's end event |
+| Gitar, bug | A night that was resumed and then killed was reported as ending when its first run ended, and an approval asked for later had a negative wait | Fixed: when a run started after the last end event, the latest event is the end |
+
+## [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89) Keep one store key per process and charge nothing for sessions that never started
+
+The fault that cost the 21 December night. Omega encrypts its stores with a key from `OMEGA_STORE_KEY`, or from its own key file when that is not set. The first merge approval of the night set the variable an hour in, and from then on the process could not read the Tirion session store it had written with the other key: 39 sessions failed before they started, each was charged its whole reservation, and the pacer slowed the crew down for money nobody had spent. The key is now set once, before any store opens. A run that ends without a session id settles at 0 and counts as a fault of the machine, not as one of the module's three attempts.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| CI | The admission trial was settled at its reservation, because its cost was read from the session record with another key: the same fault in a second place | Fixed: every store and child process of the admission uses the one key |
+| CI | Three new event kinds had no line in the plain-language log | Fixed |
+| Gitar, quality | Only `night` and `resume` settle the key first; `status` and `report` do not | Checked: those two open no encrypted store. The manifest memory has a key file of its own |
+| Gitar, quality | No test shows that the Migrator does not count such a run as an attempt | Added in [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93) |
+
+Tirion: 2 runs, $3.20 (Opus).
+
+## [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90) Measure a patch against its base commit and keep build output out of it
+
+Finished migrations were thrown away for reasons that had nothing to do with the code. A patch was measured against the worktree as the night before had left it, so a migration made on 20 December looked unchanged on 21 December and the module was recorded as done. It is now measured against the base commit, each night starts from a clean worktree, and modules recorded as done that way are measured again. Maven's `target/` stays out of the patch in repositories that do not ignore it, frozen tests that did not exist at the base commit no longer break the step that restores them, and changes a recipe makes to workflow files are put back.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The Migrator failed every attempt in a repository without a base commit | Fixed: measured from a snapshot taken before the first attempt. Tirion found the same assumption in the worker and fixed it there too |
+| Gitar, bug | The exclude line `target/` also hid new sources in a Java package named `target` | Fixed: only the `target/` beside a `pom.xml` is excluded |
+| Gitar, quality | A comment had moved away from its function | Fixed |
+| Gitar, bug | "The base commit" was read as the worktree's `HEAD`, which moves when Tirion commits: the committed work would have vanished from the patch again | Fixed: the commit recorded when the worktree was made is passed to every place that measures or restores |
+| Gitar, bug | Any git error, not only a repository without commits, made the crew take a snapshot as its base, by then possibly with the migration in it | Fixed: only an empty repository gets a snapshot; every other error is a fault of the machine and the module is tried again |
+| Gitar, bug | In such a repository, a change to a workflow file could not be put back and stayed in the patch | Fixed: the module is parked before any push and the reason names the files |
+| Gitar, bug | The log said the worktree had no commit when it had one by then | Fixed: said only when a snapshot is taken for that reason |
+
+SonarQube gate passed at 98.0% coverage on new code.
+
+Tirion: 6 runs, $8.03 (Opus).
+
+## [#91](https://github.com/Prashant-thakur77/sunset-shift/pull/91) Draw a benchmark sample outside the nightly fleet
+
+All 29 scored repositories of the first held-out sample are also in the nightly fleet, so faults found on nights over them have shaped the crew. `eval/sample.py` can now leave out every repository of the roster. `eval/samples/fresh-3.json` holds 20 repositories the fleet had never seen, drawn with seed 3 and committed before any arm ran on them.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| SonarQube | Gate failed: a vulnerability, `pythonsecurity:S8707`, because the roster's path came from the command line. Security rating C on new code | Fixed: the option takes no value and the roster is read from its fixed path |
+
+Tirion: 2 runs, $0.90 (Opus).
+
+## [#92](https://github.com/Prashant-thakur77/sunset-shift/pull/92) Cut the network with bwrap where unshare is blocked
+
+Every behaviour check of the 21 December night said that the network was not cut. `unshare --net` works in a shell on this machine, but Ubuntu refuses it to a systemd user unit, where nights run. The checks now try `unshare` and then `bwrap`.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Test run under `systemd-run --user`, before the review (Tirion's sandbox had to skip it) | With the first arguments, the JVM went on running after the kill at the time limit | Fixed: `bwrap` gets a process namespace of its own, which ends with it |
+| Gitar, edge case | The test of that kill skipped without a word wherever `bwrap` cannot run | Fixed: with `REQUIRE_BWRAP=1` it fails instead, and `docs/operating.md` has the command that checks a machine the way a night runs. On this one: 7 of 7 passed under a systemd user unit |
+
+Tirion: 3 runs, $0.97 (Opus).
+
+## [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93) Stop and restart a night that keeps failing for one cause
+
+On 21 December one fault on the crew's side failed 39 Tirion sessions in a row, and the night went on for five hours without noticing. A night now stops when three modules in a row end on a fault of the machine with the same cause. It puts those modules back and the supervisor starts it again; after three stops for one cause it ends. After a restart, modules that have not faulted go first, so one restart shows whether the fault is still there.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the diff, before the review | Three neighbouring repositories, each with a problem of its own, would have stopped the night too | Fixed: only faults with one cause count, compared without names, paths, numbers and ids |
+| Gitar, bug | A module that faulted after the stop was decided was missing from its record, so after the restart it lost its place behind the fresh ones | Fixed in [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) |
+
+SonarQube gate passed at 94.9% coverage on new code.
+
+Tirion: 2 runs, $4.38 (Opus).
+
+## [#94](https://github.com/Prashant-thakur77/sunset-shift/pull/94) Run the mutation check on modules where the machine had stopped it
+
+On 21 December the mutation check ran on 2 of the 11 modules that reached the behaviour checks. For most of the others one jar was missing from the local Maven repository, and a baseline stored once as `not_run` stayed that way on every later night. A missing jar is now fetched once. A baseline lost to the machine is measured again on the old JDK and the same base commit, once a night, and only the missing parts are filled in. The new manifest has its own write-once record that names the one it replaces, so the tamper check still covers every version.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Test run on the night's machine, before the review | Two new tests passed only where the local Maven repository lacks the jars | Fixed: each has an empty repository of its own |
+
+Tirion: 2 runs, $2.55 (Opus).
+
+## [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) Carry on with a module the same night once it is approved
+
+On 21 December one change passed every check at 23:05 and waited for a yes until the window closed. Had the yes come at 23:10, nothing would have happened before the next night. While the window is open, the crew now looks every 30 seconds at each module parked for an approval, and goes on with it once somebody decides. A module that depends on it waits with it. `--wait-approvals` does the same for a compressed run.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar on [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93), bug | A module that faulted after a fault stop was decided was missing from its record | Fixed here: the record is made after the workers have stopped, and every module in it is put back |
+| Gitar, bug | An approved module whose run had crashed as often as allowed went on "waiting" without a word | Fixed: it ends with a reason, and the report names it |
+| Gitar, bug | A repository without a commit at the start: after a restart, a commit Tirion had made was taken for the starting point, and the work counted as "nothing done" | Fixed: the first recorded value stays, also when it is "no commit yet" |
+
+SonarQube gate passed at 90.8% coverage on new code.
+
+Tirion: 4 runs, $3.26 (Opus).
+
+## [#96](https://github.com/Prashant-thakur77/sunset-shift/pull/96) Show the night as a station board
+
+Night Control drew one box per module, and 114 modules made a wall of boxes. It is now a station board: one line per repository, one lamp per module, and nine stations from the yard to main. The lamp's place says how far a module got and its colour how it ended. Beside each line is the reason in words, and a list named "Needs you" holds the approvals to decide.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Screenshots of the 21 December night at 1440 and 390 px, before the review | Station names stood one station off, the board counted 150 modules where the night had 114, and lamps that stood for several modules were blank | Fixed: only the night's own modules count, and a shared lamp shows its number |
+
+SonarQube gate passed at 87.9% coverage on new code. Gitar had no finding.
+
+Tirion: 3 runs, $7.78 (Opus).
+
+## [#98](https://github.com/Prashant-thakur77/sunset-shift/pull/98) Update a module's open pull request when its patch changes
+
+Found in a rehearsal on 22 December. `Just-Evaluator` passed every check and was then parked with "HTTP 422": its pull request was still open from the night before, the new patch differed, and the crew tried to open a second one from the same branch. Every module that carries over with a new patch would have ended there. The open pull request now gets the new patch's title and text. One a person opened from that branch is left alone.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The error now carries GitHub's own words, which name the branch, so one fault in three repositories no longer counted as one cause and the night would not have stopped | Fixed: owner and branch are taken out before causes are compared |
+
+When the rehearsal went on with this change, it updated `Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1` in place.
+
+SonarQube gate passed at 99.0% coverage on new code.
+
+Tirion: 2 runs, $0.92 (Opus).
+
+## [#99](https://github.com/Prashant-thakur77/sunset-shift/pull/99) Go on the same night once a test pull request is merged
+
+A module whose tests cover too little gets a pull request with new tests and waits for a person to merge it. The crew noticed the merge only on the next night. It now looks once a minute while the window is open. A test-writing session that is refused a command goes on with the same session, as the Migrator's does; on 21 December three of them had ended there.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the diff, before the review | A run that kept crashing after such a merge would have waited without a word | Fixed: it ends with a reason and carries over |
+| Tirion, while fixing that | A module run that threw an error counted as succeeded in Omega, because a tool's error goes back to the model by default, so it was never tried again | Fixed: the night's tool registry is set to raise |
+| Counting files after a test run | The tests of the test writer had left about 370 folders in the crew's real state directory | Fixed: they use a scratch directory, and the count stays the same over a run |
+
+SonarQube gate passed at 91.1% coverage on new code. Gitar had no finding.
+
+Tirion: 2 runs, $5.10 (Opus).
+
+## [#100](https://github.com/Prashant-thakur77/sunset-shift/pull/100) Give a stopped session the result of the crew's own build
+
+Tirion's sandbox refuses some Maven commands, and the session then ends with the work half done. The rehearsal showed attempts used up that way. The crew now runs that one build itself, with the module's own JDK, and goes on in the same session with the result, at most three times per attempt. A resumed session also gets the cap that is really left; before, it got a full one.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | The build runs outside Tirion's sandbox, on code Tirion has just written | Fixed: only the build named in the task is run, the refused text is compared and never executed, and `docs/deviations.md` says what that build may reach. A file sandbox around every build of a target repository follows in a pull request of its own |
+| Gitar, bug | `mvn test \| tail -50` did not count as the build, so the session got no result | Fixed: pipes and redirections are read |
+| Gitar, bug | A build stopped at its time limit was reported to the session as "Exit code: null" | Fixed: it says in words how the build ended |
+| Gitar, quality | A string shaped like a GitHub token in a test | Fixed: it is put together at run time |
+| Gitar, quality | A measurement "on 22 December" beside a folder named `2026-12-26` | Fixed: the text explains that a rehearsal has a future date as its name |
+| Test run, before the review | Two processes that opened a new store at the same moment could fail on a lock | Fixed: opening is tried again for a short time |
+
+SonarQube gate passed at 96.1% coverage on new code.
+
+Tirion: 4 runs, $4.85 (Opus).
+
+## [#101](https://github.com/Prashant-thakur77/sunset-shift/pull/101) Check that a migrated module still packages, and read a failed scan job at once
+
+Both gaps came from one pull request in the fleet, `Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1`. All 33 tests passed on Java 17, and `mvn package` could no longer build the application, because Spring Boot's plugin was too old to read Java 17 classes. The scan job had failed on that within a minute, and the crew still waited 20 minutes for a SonarQube result. The Challenger now packages the new code whenever the old code could be packaged, and the gate reads the scan job's own error lines and hands them to the Migrator.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | A package build that hits its time limit refuses the patch as if the code were broken | Fixed: it counts as not run. One exception stays: when the old build packaged in under a tenth of the limit, a timeout is a real difference and refuses |
+| Own review, before the pull request | The packaging check ran only after the pull request, the scan and the review, so a module that cannot be packaged cost a whole round | Fixed: every run of the Challenger makes the check, and the old build is measured once |
+| Own review, before the pull request | With two runs of the scan job for one commit, the older, failed one could decide | Fixed: only the newest run counts, and nothing ends while one is queued or running |
+
+SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 5 runs, $6.31 (Opus).
+
+## [#102](https://github.com/Prashant-thakur77/sunset-shift/pull/102) Hand the Migrator the cause of a failure and judge what a failed run leaves
+
+Three sound migrations were turned away by the crew's own faults, and one failure reached the Migrator 48 times without its reason. The class loader may now read the jars a class-path jar names in its manifest, and nothing else. A patch left by a session that stopped early is judged like any other. A refusal carries the innermost `Caused by`, the compiler's lines or Maven's first `[ERROR]` lines.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, security | Refusals of the recipe's own output reached the Migrator's task file without redaction, and Maven lines can hold a password in a URL | Fixed: every evidence text is redacted at the one place where the Migrator takes it in |
+| Tirion, while fixing that | The stored outcome of a module held the same text unredacted | Fixed. The new redaction was then run over all 283 stored outcomes: none changed, so patch hashes and approvals stay valid |
+| Own review | The count of downloaded libraries was always 0 | Fixed: Maven gives a jar the server's date, so the change time is read |
+
+SonarQube gate passed at 93.8% coverage on new code. The last commit of this branch reached `main` inside #103, which was stacked on it: the test step of its own last CI run failed twice, so SonarQube never scanned that commit alone. #103 holds the same commit and passed CI, the gate and the review.
+
+Tirion: 4 runs, $4.83 (Opus).
+
+## [#103](https://github.com/Prashant-thakur77/sunset-shift/pull/103) Merge approved work reliably and start modules at the newest commit
+
+A person had approved a migration, every gate was green, and the merge still did not happen: `gh` was looked for in system folders only. This change also covers a merge pressed on GitHub instead of in the crew, an approval that belongs to an earlier night, two modules at once, and modules that never left the commit they were first prepared on.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Rehearsal | An approved merge stopped at its last step | Fixed: `SUNSET_GH` names the program, and a night that cannot find it refuses to start |
+| Rehearsal | The second of two modules could not start Tirion | Fixed: they share one supervisor |
+| Own review of fleetman-webapp#2 | Its migration showed eight files, seven of them the tests already merged | Fixed: a pull request made on an older commit gets the new one as a second parent, so it shows the migration alone |
+
+Gitar approved it with no finding. SonarQube gate passed at 93.0% coverage on new code.
+
+Tirion: 3 runs, $8.07 (Opus).
+
+## [#104](https://github.com/Prashant-thakur77/sunset-shift/pull/104) Give the Migrator the whole review finding, not only its title
+
+The Migrator was told "Groovy 2.4 / Spock 1.1 test stack untouched for Java 17" and used up its attempts. Gitar's comment also named three lines, the reason and the versions to move to. The Migrator now gets all of it, and each SonarQube issue with its file, line and message. The text is cut, redacted, scanned for injected instructions and fenced as data. A module may now use five attempts, since a finding carries something to act on.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Own review | The first fixture was a comment put together by hand | Replaced by the real comment on `cryptid-java#1`, which has no "Suggested fix" heading |
+| Rehearsal | Gitar's verdict "Blocked" was unknown, so a module waited for a review it already had. The finding was right: the Docker image still ran Java 8 | Fixed: the verdict blocks at once, and the fix in a nested block is read |
+
+Gitar approved it with no finding. SonarQube gate passed at 93.9% coverage on new code.
+
+Tirion: 4 runs, $3.32 (Opus).
+
+## [#105](https://github.com/Prashant-thakur77/sunset-shift/pull/105) Run every build of a target repository in a file sandbox
+
+A Maven build runs whatever the repository tells it to, and it ran with the crew user's rights. Now it sees a read-only file system without the home folder, the crew's own folder and the session sockets, and can write only to its worktree, the library folder and its temporary folder. The network stays open for downloads. `docs/deviations.md` lists what is not covered.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, on #100 | The build of code Tirion had just written ran outside any sandbox | This pull request |
+| Own check with the real Maven | Every build would have failed: Maven was installed through a linked folder, and the link was hidden. The unit tests used stand-in programs and the CI machine has Maven in a system folder, so neither showed it | Fixed: programs and JDKs are called by their real path |
+| Own check with the real Maven | `bwrap` failing to start Maven counted as a failed migration | Fixed: it is a fault of the machine |
+| Gitar, bug | A folder whose name starts with two dots counted as outside its parent | Fixed with one shared check for every path |
+| SonarQube gate | Refused the pull request: security rating C, four times `S8707`. With the shared check it could no longer follow how `--runs-dir` is guarded | Fixed: `cli.ts` checks that argument itself again |
+| Gitar, changes requested | That fix went too far: it also put the strict check back where modules are read, so a module folder named `..mod` was dropped | Fixed: only the command line argument has the strict check |
+
+SonarQube gate passed at 93.2% coverage on new code. The 31 Java tests, which run real builds on JDK 8, 17 and 21, pass inside the sandbox; one of them needs it off and says why. One build of the test fixture takes 2.6 s in the sandbox and 2.2 s without.
+
+Tirion: 13 runs, $5.06 (Opus).
+
+## [#106](https://github.com/Prashant-thakur77/sunset-shift/pull/106) Give the evaluation's crew arm its programs and tell machine faults from results
+
+The evaluation's crew arm started its first night on the new sample without Maven: its fixed `PATH` holds system folders only. The module stopped, no outcome was written, and the cell would have been scored as a failed migration. The arm now takes Maven from `MAVEN_HOME`, checks for it and for Tirion before it starts, and records a night that only met machine faults as an infrastructure failure.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Own run of the arm | A missing program was scored like a wrong migration | Fixed in the arm, and in the crew: "program not found" parks the module at once as a fault of the machine and never refuses it |
+| Own run of the arm | The night wrote its outcomes to one folder and the arm read another, so every cell looked unfinished | Fixed: the arm asks the crew for the folder |
+| Own run of the arm | Cloning a 145 MB repository was stopped after 60 seconds | Fixed: 10 minutes, and one more try after half a minute |
+| CI | A test passed only on a machine without Maven in `/usr/bin` | Fixed |
+| CI | The second try of a clone had no sentence in the readable log | Fixed |
+
+Gitar approved it with no finding. SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 4 runs, $4.58 (Opus).
+
+## [#107](https://github.com/Prashant-thakur77/sunset-shift/pull/107) Five faults a rehearsal of the new code showed, and 47 more repositories
+
+The first hour of the second rehearsal on 22 December turned away or delayed sound work in five new ways.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Rehearsal, `Just-Evaluator` | A test process ended while writing its report, and the Migrator was told about malformed XML. The first session cost $0.47 and changed the wrong thing; the second got the real exception and fixed it in a minute | Fixed: the task names the test class and what can still be read of the exception. A cut-off report still never passes |
+| Rehearsal, `Just-Evaluator` | "Behaviour changed": a function that returns random numbers gave -37 and not -31. Its two baseline runs had happened to agree on one input | Fixed: a difference is run again on the old build first, and only what the old build repeats is compared |
+| Own review of that fix | In the fuzz step, a constant that became random would have been excused too | Fixed: only the old build decides |
+| Rehearsal, `liquibase-linter` | Two seconds after a push GitHub still named the old commit, and the module waited for a review that never comes | Fixed: the gates are asked about the pushed commit |
+| Rehearsal, `Just-Evaluator` | Tirion left a refused patch as it was, and the crew waited for the same scan and the same review again | Fixed: an unchanged patch is sent back at once, and the module waits for a person after the second one |
+| Rehearsal, `spring-data-ebean` | A session was stopped at $0.54 although $7 of the repository's budget were unused | Fixed: what an attempt does not use goes to the next one, with $3 as the most for one session |
+| CI | A test that waited one second for a review passed on the laptop and timed out on the runner | Fixed: it waits up to ten |
+
+The roster grows from 109 to 156 repositories, and a night runs three modules at a time instead of two.
+
+SonarQube gate passed at 95.0% coverage on new code.
+
+Tirion: 11 runs, $10.34 (Opus).
+
+## [#108](https://github.com/Prashant-thakur77/sunset-shift/pull/108) A lost network, a missing plugin and a session that ended badly no longer stop good work
+
+Two day shifts on 22 December parked or refused every module they touched, and one of them ended early. None of those modules had a fault of its own.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day shift, 13:29 UTC | The internet was gone for some seconds. One failed question to Tirion was kept as the answer for the whole run, and every module after it was parked | Fixed: only a definite answer is kept, and a question that got none is asked three times |
+| Own review of that fault | A few minutes without internet count as faults of the machine, and the third stop with one cause ends the night | Fixed: the crew waits until the network is back, counts no fault, and the Morning Report says how long it waited |
+| Day shift, `enumstatemachine` | The packaging check of the old build ran offline, so Maven could not get plugins nobody had downloaded. A good patch was parked | Fixed: the old build may download them, and the new build may once when something is missing |
+| Benchmark run, `CoCoTemp` | A test file that holds only comments could not be read, and the repository was parked | Fixed: such a file has no tests to freeze |
+| Day shift, `contargo-types` | SonarQube, Gitar, the Challenger and the frozen tests accepted a patch, and the release gate refused it because Tirion's session had ended as failed | Fixed: the gate judges the patch by its checks and records that the session failed. With one failed check it still refuses |
+| Gitar, on this pull request | The new build's one online run would have used the machine's own Maven settings, so a patch could have named a repository that receives the stored passwords | Fixed: the online run gets an empty settings file |
+| Gitar, on this pull request | The clearer wording of the rule on outside calls came in the same change that relied on it | The rule went first, in its own pull request [#110](https://github.com/Prashant-thakur77/sunset-shift/pull/110) |
+
+SonarQube gate passed at 96.2% coverage on new code.
+
+Tirion: 6 runs, $8.03 (Opus).
+
+## [#109](https://github.com/Prashant-thakur77/sunset-shift/pull/109) A restart goes on where the module stood
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day shift, `Just-Evaluator` | The crew was stopped while a patch waited at the gates. After the restart the module began again: the codemod's patch was pushed over Tirion's and three paid attempts were lost. Nothing was sent twice, but work was repeated | Fixed: each module keeps a checkpoint of its last accepted patch and its place, and a restart goes on from there. A checkpoint that no longer fits is not used, and the log says why |
+| Day shift, `spring-data-ebean` | Tirion unpacked a library in the scratch folder, and the Challenger counted its class files as part of the patch: about 270 refusals about nothing | Fixed: the scratch folder is removed after each session and never scanned |
+| Same module | Those refusals made the next task 103,257 bytes long, more than Tirion takes | Fixed: equal refusals are grouped, their evidence has a limit, and the task always fits |
+
+The kill tests passed on this version: 12 kills of the soak run and the judge's kill test, no step repeated and no module lost.
+
+SonarQube gate passed at 94.2% coverage on new code.
+
+Tirion: 2 runs, $4.29 (Opus).
+
+## [#111](https://github.com/Prashant-thakur77/sunset-shift/pull/111) A carried-over module keeps its place, and Tirion is asked before a module is given up
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Live restart by day, 14:21 UTC | `Just-Evaluator` went on at the gates as #109 promised. `enumstatemachine` began again, because the task for #109 had left out modules carried over from an earlier night, and those are most of a normal night | Fixed: they keep a checkpoint too |
+| The same restart | It began again in a worktree with Tirion's edits in it. The codemod ran over them and the patch was recorded as the codemod's, which skips the release gate. Its approval request was not granted | Fixed: a new start is a clean base commit, and a patch is the codemod's only when that can be shown |
+| Benchmark, `CoCoTemp`; night of 21 December, `adaptive-alerting` | The recipes had also changed test files. With the tests put back the code did not compile, and the module was parked before Tirion had seen it | Fixed: Tirion is asked to make the old tests work by changing main code and build files only |
+| Night of 21 December, `dkpro-jwpl` | The crew read two modules as needing each other, so all eleven modules of the repository waited | Fixed: the parent link wins, and a cycle never holds a night |
+
+SonarQube gate passed at 92.7% coverage on new code.
+
+Tirion: 2 runs, $4.58 (Opus).
+
+## [#112](https://github.com/Prashant-thakur77/sunset-shift/pull/112) Every rule violation is named, and lost mutation results are measured again
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `liquibase-linter` | PMD refused three patches in the pull request's own build. The crew passed on "the build failed" without the rule or the line, so Tirion had to find them one at a time | Fixed: each violation goes back with its file, line and rule |
+| The same module | PMD runs in Maven's `verify` phase, and the crew's local check stopped at `package`, so each refusal cost a push and a wait | Fixed: the check runs `verify`, or `package` where the old code does not pass `verify` either |
+| The same module, mutation check at 14:58 UTC | The patch was refused because the score fell. The machine had lost 28 results: 549 counted, against 577 in three other runs | Fixed: results without an outcome are counted as lost, a drop is measured once more alone, and a run that still loses results is "not run", never a refusal |
+| Gitar on #111 | A module that restarts named only the last test file it had put back | Fixed: the checkpoint keeps the whole list |
+| Benchmark, arm D | The pre-flight check looked for `tirion` on the `PATH` while the crew used `TIRION_BIN`, so no benchmark cell could start | Fixed: one rule for both, and a program that cannot start is named as a setting |
+| Gitar on #112 | A Tirion run that the machine killed was reported as a wrong setting, like a program that cannot start | Fixed: only a failed start is a setting; a killed run is a machine fault |
+
+SonarQube gate passed at 97.5% coverage on new code.
+
+Tirion: Seven runs, $3.64 (Opus).
+
+## [#113](https://github.com/Prashant-thakur77/sunset-shift/pull/113) A night waits when the model provider refuses the account
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Trial run of Tirion with a made-up key | The session starts and gets an id, and the provider refuses it before the first token. #89 covers only sessions that never started, so each refused run was still booked at its full reservation | Fixed: a run refused before its first token costs nothing in the ledger |
+| Review of the same case | A model account without credit would refuse every module in turn, and each one would be parked as if its migration had failed | Fixed: the attempt is put back uncounted, new work waits, and one module goes through every 10 minutes to test the account |
+| Review | Nobody would know why the night was quiet | Fixed: one chat message for each hold, and the wait is in the plain log, the heartbeat and the Morning Report |
+
+The tests use the recording of that trial run.
+
+SonarQube gate passed at 85.9% coverage on new code.
+
+Tirion: Two runs, $4.41 (Opus).
+
+## [#114](https://github.com/Prashant-thakur77/sunset-shift/pull/114) The crew can answer a review finding with evidence
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `jcommander-spring-boot-starter` | Gitar asked for a change that was already on the base branch. Tirion rightly changed nothing, the patch came out the same, and the module was parked as `same_patch` | Fixed: when Tirion can show that a finding is wrong, the crew replies in the finding's own thread with that evidence. Gitar decides, and the crew waits at most 5 minutes for it |
+| Trial by hand on that pull request | Gitar read a reply, changed its verdict to "Approved with suggestions" and closed the thread in 44 seconds. Its documentation says that a promise to fix something later also closes a finding | Built around it: sentences that promise later work are removed before the reply is posted, so only evidence can close a finding |
+| Review of the first merge into a repository | A module waiting for a person never got the second chance that other modules get | Fixed |
+| Gitar | A patch that really weakened the tests could pass if the machine lost a mutation result in both measurements | Fixed: every lost result is counted as killed, and if the score is still too low the patch is refused |
+| Gitar | The filter for promises removed honest sentences that only contained "later" or "will" | Fixed: it looks for phrases that promise something |
+
+The approval request and the Morning Report name every finding that was answered instead of fixed.
+
+SonarQube gate passed at 91.9% coverage on new code.
+
+Tirion: Four runs, $4.81 (Opus).
+
+## [#115](https://github.com/Prashant-thakur77/sunset-shift/pull/115) A failed download starts the scan again instead of blaming the patch
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Day run, `Just-Evaluator`, `jcommander-spring-boot-starter`, `kotlin-aspectj-maven-example` | Maven Central answered GitHub's shared runners with 429, and once SonarQube Cloud answered the scanner with 502. The crew sent each back to Tirion as a failed patch, and each cost an attempt | Fixed: the crew reads the failed job's log. A 429, a 5xx, a broken connection or a lost runner is the service's fault, a compiler error or a rule violation is the patch's |
+| The crew's GitHub token | It may not start a job again, and should not be able to | The crew closes and reopens its own pull request, which starts the scan on the same commit. That happens at most twice for a commit, after 2 and then 5 minutes |
+| Review | A crash between closing and reopening would leave the pull request closed | Fixed before the first run: the crew writes down that it is closing it, and a restart opens it again. A pull request that a person closed stays closed |
+| Review of the log reader | A project's own test can print "Connection refused" while the scan fails for another reason | Fixed: such words count only on a line about a download or the scanner |
+| CI on this pull request | The log file the new test reads was missing: `.gitignore` leaves out every `*.log`, so the test passed only on the machine that wrote it | Fixed: the file is in the repository |
+| Gitar | The filter for promises still removes a sentence such as "fixed in a later commit" | Left as it is: a sentence too few makes the answer weaker, and can never close a finding wrongly |
+
+After two restarts the module is parked as the service's fault, with no attempt used.
+
+SonarQube gate passed at 92.4% coverage on new code.
+
+Tirion: Three runs, $2.98 (Opus).
+
+## [#116](https://github.com/Prashant-thakur77/sunset-shift/pull/116) The baseline is measured on the commit the patch starts from
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Benchmark, arm D, `phax/ph-css` | The crew parked the module after 54 seconds and $0, although plain Tirion had migrated it. The test baseline was measured in the clone, which sits on the fork's default branch, while the patch starts from `sunset-base`. The newest version of the project already needs Java 17, so its build failed on Java 8 | Fixed: the module list, the coverage and the frozen test baseline are read from the base commit |
+| Count over the clones | The default branch had moved past the base commit in 31 of 109 forks. On the night of 21 December 37 of the 113 modules with a stored result belonged to them, and all 37 were parked. The 11 repositories merged so far are all among the other 78, where both branches hold the same sources | No merged result has to be taken back |
+| Review | Nothing would have noticed a baseline of the wrong commit | Fixed: the crew compares the commit it measures with the commit it stores the baseline under, and parks the module if they differ |
+| CI on this pull request | Two Java tests failed: they gave the crew a plain folder, and it now needs a git repository | Fixed: the tests commit their fixture and go through the real worktree |
+| Gitar | A failed scan without a start time would hide the scan that was started after it | Fixed: the run's number decides then |
+
+Arm D of the benchmark was stopped after 5 of its 19 repositories when this was found, and starts again from the first one. The fix is general, but it was found on this sample, and the README says so.
+
+SonarQube gate passed at 93.75% coverage on new code.
+
+Tirion: Three runs, $2.59 (Opus).
+
+## Rehearsal, 22 December 2026 (daytime)
+
+Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
+
+Most of what stopped modules was the crew's own fault. Each fault was fixed before the next night:
+
+| Seen in the rehearsal | Cause | Fixed in |
+| --- | --- | --- |
+| "HTTP 422" for a module that had passed every check | A second pull request from a branch that already had one | #98 |
+| Attempts used up on a build that Tirion's sandbox refused | The session ended on the refused command and the crew gave it nothing back | #100 |
+| "Behaviour changed" for a module whose behaviour was the same | The check's own sandbox kept the class loader from a jar that a manifest named | #102 |
+| A 20-minute wait for a scan that had failed in its third minute | The gate asked SonarQube only and never looked at the job | #101 |
+| All tests pass, and the module can no longer be packaged | No check built the archive | #101 |
+| With two modules at once, the second could not start Tirion | Each run opened an Omega supervisor under one id | #103 |
+| An approved merge could not run | `gh` was looked for in system folders only, and here it is in the user's own | #103 |
+| A module went on without the tests a person had just merged for it, and its pull request showed eight files instead of one | It kept the commit it was first prepared on | #103 |
+| The Migrator got "passed on the old JDK and now fails" 48 times, and never the reason | The cause of a failing test was read and then dropped | #102 |
+| Gitar explained what was wrong and how to fix it, and the Migrator could not act on it | Only the title of the finding was passed on | #104 |
+| A module waited for a review that was already there | Gitar's verdict was "Blocked", which the crew did not know | #104 |
+| SonarQube refused `Just-Evaluator` at 0% coverage, and it has 164 tests | The scan we had set up in the fleet never measured coverage, so every change to Java code would have failed | The fleet's own scan, see below |
+| After a restart, a patch with Tirion's edits in it was recorded as the codemod's, and that skips the release gate | The module began again in a worktree that still held the edits | #111 |
+
+One stop was not the crew's. Gitar refused `kafka-connect-jdbc-sink#1` and `jcommander-spring-boot-starter#1` because their own CI still built with JDK 8. The crew's token may not write workflow files, and that stays so. The coding assistant named in the README set JDK 17 in those workflows for the owner, outside the crew, on the `sunset-base` branch: first in eight fleet repositories, then, after the benchmark showed the same refusal on `ph-css#1`, in the 25 others whose workflows still named an older JDK. It is part of setting a repository up.
+
+The scan was ours to repair, not the gate. On 22 December a setup script, run outside the crew, added JaCoCo to the scan workflow on `sunset-base` in 121 of the 156 fleet repositories; the other 35 already use it. The gate's limit of 80% on new code stayed as it is. After the change SonarQube measured 84.1% on `contargo-types` and 89.7% on `liquibase-linter`, both 0% before.
+
+## Who approves
+
+The crew asks a person before the first merge into a repository, and before it relies on tests it wrote itself. On 22 December the owner handed the reading of those requests in the `sunset-shift-fleet` repositories to the coding assistant named in the README. Each diff is read before the decision, and nothing with a failed scan or a blocking review is merged by hand.
+
+| Request | Decision | Why |
+| --- | --- | --- |
+| [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1), migration | Approved | Gate, Gitar, frozen tests and behaviour checks all passed on the same commit |
+| [fleetman-webapp#1](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/1), 681 lines of new tests | Merged | Tests only; they pin the locale and the time zone, record present quirks as they are, and the scan and Gitar passed |
+| [spring-boot-helloWorld#1](https://github.com/sunset-shift-fleet/spring-boot-helloWorld/pull/1), migration | Merged by the owner | Spring Boot 2.1.3 to 2.7.18 and Java 17, the Docker image to match, the JUnit 4 engine kept; the scan, Gitar and every check passed. The owner pressed Merge on GitHub 23 seconds after the crew asked, before the assistant had read it |
+| [excel-streaming-reader#1](https://github.com/sunset-shift-fleet/excel-streaming-reader/pull/1), migration | Approved | Java 17 release, three plugin versions and one pattern match; 171 of 357 mutants killed before and after |
+| [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1), migration | Approved | Spring Boot 2.4.0 to 2.5.14 with one setting that keeps the old order of `data.sql`; Gitar had found a version going down, and that was fixed on the way; 12 of 18 mutants killed before and after |
+| [contargo-types#1](https://github.com/sunset-shift-fleet/contargo-types/pull/1), migration | Approved | Java 17 release, compiler plugin 3.5.1 to 3.16.0, Mockito 1.10.19 to 3.12.4; every gate passed. The repository's own `pipeline` job fails because GitHub no longer runs `actions/cache@v1`, not because of the patch |
+| [enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1), migration | Not approved | Gate and Gitar passed, but the crew had recorded the wrong author for the patch and so had skipped the release gate (#111). The module runs again after the fix |
+| [pheno4j#1](https://github.com/sunset-shift-fleet/pheno4j/pull/1), migration | Approved | Four attempts. Gitar twice asked what a 2017 Neo4j does on Java 17; Tirion then gave the two database profiles a JVM of their own with the opens Neo4j needs. No test covers that part, so the README's command was run by hand on Java 17: the graph built (280,512 nodes) and the server answered queries |
+| [liquibase-linter#1](https://github.com/sunset-shift-fleet/liquibase-linter/pull/1), migration | Approved | Four attempts. The project's own PMD rules refused three patches, SonarQube one (72.9% coverage on new code) and Gitar two; Tirion fixed each. The mutation score of the last patch was first measured too low, because the machine had lost 28 results, and passed when measured again (#112). Tests unchanged |
+| [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1), migration | Approved | Two attempts. Gitar saw that the image's build stage still used JDK 8 and Tirion moved it. Spring Boot 2.3.3 to 2.5.5, the first line with Java 17 support; 540 recorded calls give the same answers and the mutation score is unchanged (69 of 152) |
+| [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1), migration | Approved | One attempt, one file. Spring Boot 2.1.1 to 2.7.18 with the Spring Cloud line that belongs to it. The project's two tests start the server, through `main` and with the full context, and both pass on Java 17. SonarQube passed and Gitar approved without findings |
+| [kotlin-aspectj-maven-example#1](https://github.com/sunset-shift-fleet/kotlin-aspectj-maven-example/pull/1), migration | Approved | Four attempts. The challenger refused the first, whose classes were not built for Java 17. The scan job failed on the second because SonarQube Cloud answered 502 and on the third because Maven Central answered 429; #115 stops counting such faults against the patch. AspectJ 1.9.1 to 1.9.8 and Kotlin 1.3.40 to 1.6.0, the first lines that compile for Java 17, and `http` repository addresses to `https`. The project's test passes only when the aspect is woven into the class. SonarQube passed and Gitar approved without findings |
+| [oauth2-with-jira#1](https://github.com/sunset-shift-fleet/oauth2-with-jira/pull/1), migration | Approved | Second attempt; the challenger refused the first because the mutation score fell. Spring Boot 2.1.2 to 2.7.18, its OAuth auto-configuration to 2.6.8, and the CircleCI image from JDK 8 to 17. The JUnit 5 engine is left out so the project's JUnit 4 test still runs, and that test starts the whole application. A real login at Jira could not be tested. SonarQube passed and Gitar approved without findings |
+| [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |

@@ -1,0 +1,5 @@
+src/test/java/net/lkrnac/blog/testing/mockbean/AddressServiceITest.java
+src/test/java/net/lkrnac/blog/testing/mockbean/ApplicationTests.java
+src/test/java/net/lkrnac/blog/testing/mockbean/UserServiceITest.java
+src/test/java/net/lkrnac/blog/testing/mockbean/fake/AddressDaoMock.java
+src/test/java/net/lkrnac/blog/testing/mockbean/fake/AddressServiceSpy.java

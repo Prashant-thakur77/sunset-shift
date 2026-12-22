@@ -1,0 +1,2544 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/spring-data-ebean",
+    "module": "io.github.hexagonframework.data:spring-data-ebean",
+    "baseCommit": "5b6a6db4eab08cdf3a8cef6d32f3b2bc95747f7a"
+  },
+  "hash": "10cf2e9771a4d6e507d13686576e98b1dcbb77f1e58b3dd00c084de4560500e5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "org.springframework.data.ebean.annotation.ExprParam",
+          "org.springframework.data.ebean.annotation.IncludeFields",
+          "org.springframework.data.ebean.annotation.Modifying",
+          "org.springframework.data.ebean.annotation.Query",
+          "org.springframework.data.ebean.domain.AbstractAggregateRoot",
+          "org.springframework.data.ebean.domain.AbstractEntity",
+          "org.springframework.data.ebean.domain.DomainEvent",
+          "org.springframework.data.ebean.domain.DomainService",
+          "org.springframework.data.ebean.querychannel.EbeanQueryChannelService",
+          "org.springframework.data.ebean.querychannel.ExprType",
+          "org.springframework.data.ebean.querychannel.QueryChannelService",
+          "org.springframework.data.ebean.repository.EbeanRepository",
+          "org.springframework.data.ebean.repository.config.EbeanRepositoriesRegistrar",
+          "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension",
+          "org.springframework.data.ebean.repository.config.EbeanRepositoryNameSpaceHandler",
+          "org.springframework.data.ebean.repository.config.EnableEbeanRepositories",
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQuery",
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution",
+          "org.springframework.data.ebean.repository.query.AbstractStringBasedEbeanQuery",
+          "org.springframework.data.ebean.repository.query.EbeanQueryCreator",
+          "org.springframework.data.ebean.repository.query.EbeanQueryFactory",
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy",
+          "org.springframework.data.ebean.repository.query.EbeanQueryMethod",
+          "org.springframework.data.ebean.repository.query.EbeanQueryWrapper",
+          "org.springframework.data.ebean.repository.query.ExpressionBasedStringQuery",
+          "org.springframework.data.ebean.repository.query.InvalidEbeanQueryMethodException",
+          "org.springframework.data.ebean.repository.query.NamedEbeanQuery",
+          "org.springframework.data.ebean.repository.query.NativeEbeanQuery",
+          "org.springframework.data.ebean.repository.query.NativeEbeanUpdate",
+          "org.springframework.data.ebean.repository.query.OrmEbeanQuery",
+          "org.springframework.data.ebean.repository.query.OrmEbeanUpdate",
+          "org.springframework.data.ebean.repository.query.ParameterBinder",
+          "org.springframework.data.ebean.repository.query.ParameterMetadataProvider",
+          "org.springframework.data.ebean.repository.query.PartTreeEbeanQuery",
+          "org.springframework.data.ebean.repository.query.SpelExpressionStringQueryParameterBinder",
+          "org.springframework.data.ebean.repository.query.StringQuery",
+          "org.springframework.data.ebean.repository.query.StringQueryParameterBinder",
+          "org.springframework.data.ebean.repository.support.EbeanEntityInformation",
+          "org.springframework.data.ebean.repository.support.EbeanRepositoryFactory",
+          "org.springframework.data.ebean.repository.support.EbeanRepositoryFactoryBean",
+          "org.springframework.data.ebean.repository.support.SimpleEbeanRepository",
+          "org.springframework.data.ebean.util.Converters",
+          "org.springframework.data.ebean.util.ExampleExpressionBuilder"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "org.springframework.data.ebean.querychannel.EbeanQueryChannelService": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 32
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 33
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 10,
+              "total": 31
+            }
+          },
+          "org.springframework.data.ebean.domain.AbstractEntity": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 18
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 14
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 30
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.support.SimpleEbeanRepository": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 18
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 16
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 20
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryWrapper": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 14
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery$LikeParameterBinding": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 10
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery$ParameterBinding": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.domain.AbstractAggregateRoot": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 12
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 20
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.ParameterBinder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 10
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryCreator$ExpressionBuilder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 19
+            }
+          },
+          "org.springframework.data.ebean.repository.query.SpelExpressionStringQueryParameterBinder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 12
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 5
+            }
+          },
+          "org.springframework.data.ebean.repository.query.PartTreeEbeanQuery$QueryPreparer": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "org.springframework.data.ebean.repository.query.ParameterMetadataProvider$ParameterMetadata": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryMethod": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.ExpressionBasedStringQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryFactory": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQueryParameterBinder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "org.springframework.data.ebean.repository.support.EbeanRepositoryFactory": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.ParameterMetadataProvider": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$UpdateExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractStringBasedEbeanQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "org.springframework.data.ebean.repository.query.NativeEbeanQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.NativeEbeanUpdate": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.PartTreeEbeanQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryCreator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.support.EbeanEntityInformation": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy$DeclaredQueryLookupStrategy": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            }
+          },
+          "org.springframework.data.ebean.util.Converters": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery$InParameterBinding": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser$ParameterBindingType": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.support.EbeanRepositoryFactoryBean": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.NamedEbeanQuery": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy$CreateIfNotFoundQueryLookupStrategy": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.config.EbeanRepositoriesRegistrar": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$StreamExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$DeleteExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.config.EbeanRepositoryNameSpaceHandler": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy$CreateQueryLookupStrategy": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$SlicedExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$CollectionExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.OrmEbeanUpdate": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.EbeanQueryLookupStrategy$AbstractQueryLookupStrategy": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$ExistsExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$SingleEntityExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.repository.query.AbstractEbeanQueryExecution$PagedExecution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "org.springframework.data.ebean.util.ExampleExpressionBuilder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        }
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.1.2.RELEASE/spring-data-commons-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.1.2.RELEASE/spring-beans-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.1.2.RELEASE/spring-context-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.1.2.RELEASE/spring-aop-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.1.2.RELEASE/spring-expression-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.1.2.RELEASE/spring-jdbc-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.1.2.RELEASE/spring-tx-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.1.2.RELEASE/spring-core-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.1.2.RELEASE/spring-jcl-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/ebean/ebean/11.21.1/ebean-11.21.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.21/snakeyaml-1.21.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/ebean/persistence-api/2.2.1/persistence-api-2.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/ebean/ebean-annotation/4.2/ebean-annotation-4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/avaje/avaje-datasource/3.2.2/avaje-datasource-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/avaje/avaje-datasource-api/3.2/avaje-datasource-api-3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/avaje/avaje-classpath-scanner/3.1.1/avaje-classpath-scanner-3.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/avaje/avaje-classpath-scanner-api/2.2/avaje-classpath-scanner-api-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/ebean/ebean-migration/11.8.2/ebean-migration-11.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/antlr4-runtime/4.7.1/antlr4-runtime-4.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.5/jackson-core-2.9.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/ebean/ebean-spring-txn/11.10.4/ebean-spring-txn-11.10.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.1.2.RELEASE/spring-aspects-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.2/aspectjweaver-1.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.16.16/lombok-1.16.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.196/h2-1.4.196.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.1.2.RELEASE/spring-test-5.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar"
+      ],
+      "sources": {
+        "org/springframework/data/ebean/annotation/ExprParam.java": "4995862d921067a104c13b09abf6707d8062057a010036003c17d92fa85026cc",
+        "org/springframework/data/ebean/annotation/IncludeFields.java": "0fa452a636fb7ada912fb0031b4245acaab3a9cc64d0cb56d4278bd51c62db69",
+        "org/springframework/data/ebean/annotation/Modifying.java": "adc9095a757f82829a2584deb3f69940aee1b80b3cc4d2487d6c1321818a250a",
+        "org/springframework/data/ebean/annotation/Query.java": "030f46611fc6f597dac88d703b5b1be17899db45de056e7ab199933792a6d416",
+        "org/springframework/data/ebean/annotation/package-info.java": "d782907c1732951e55c429b389e72456c327fbea3e6aa5e48ea6799e9ebda6d1",
+        "org/springframework/data/ebean/domain/AbstractAggregateRoot.java": "975651913ccb1d4910170c82c148c7181c51fa241cbf44420d53adc2af52f41d",
+        "org/springframework/data/ebean/domain/AbstractEntity.java": "2083cf3578c73628709eefd57bf78b42a579130398c0cd27bae51496a6105008",
+        "org/springframework/data/ebean/domain/DomainEvent.java": "ea696c68f1157153f5b2175e039856a2cab56be0b129b859e0fbfcb89c00ea30",
+        "org/springframework/data/ebean/domain/DomainService.java": "720b664abcdf9507c325704cb3dc787962c291ba57d8102da642f838fe26ce47",
+        "org/springframework/data/ebean/domain/package-info.java": "d9367517329534f72a5c2f77a49618acc04c1b24360e27084152368d948954d0",
+        "org/springframework/data/ebean/querychannel/EbeanQueryChannelService.java": "6f3dec84fee2a62c4c6e7488db9cffb2a2cc78417b9a6676afb03d0b1935a504",
+        "org/springframework/data/ebean/querychannel/ExprType.java": "c95997e858470991d986d79162000957b5951f9a9f30611d6e94b34287840ba4",
+        "org/springframework/data/ebean/querychannel/QueryChannelService.java": "9e0da75fad1f69ccf99b680b5f18b561d630317fd3be97ad1c3a5cc74044a050",
+        "org/springframework/data/ebean/querychannel/package-info.java": "ca883ab3758a18cf0f85b2bdb74c637ae24a8a58ed160a123ec4b7f4043e5036",
+        "org/springframework/data/ebean/repository/EbeanRepository.java": "016e674c325cff7bc08419bb39ef4391de9e3793055736d7598469d6857816c4",
+        "org/springframework/data/ebean/repository/config/EbeanRepositoriesRegistrar.java": "ea7404e35a3a76729892c6421124950e89acde69a894bfff2113c46c850d6186",
+        "org/springframework/data/ebean/repository/config/EbeanRepositoryConfigExtension.java": "60020f8cea48765d7aad95a4a391a03ba87fe9058b10386a678034677326ae17",
+        "org/springframework/data/ebean/repository/config/EbeanRepositoryNameSpaceHandler.java": "428bff11f9f925384dd8856e33dd817a4558cc887dfe04c2a4c4a9eb3d78641d",
+        "org/springframework/data/ebean/repository/config/EnableEbeanRepositories.java": "de7eb7879d888f4da50aa81048619e011d7c89e38c98de6eadfecc46282c4698",
+        "org/springframework/data/ebean/repository/config/package-info.java": "06542b04d11838e318392c4bc30ef2fc2e856df339766c752f9c106c6ec8f7fb",
+        "org/springframework/data/ebean/repository/package-info.java": "f9716605f9351fbb1059c11f391ec6e8a675a21b10399ce4858cb5ca4e656ce0",
+        "org/springframework/data/ebean/repository/query/AbstractEbeanQuery.java": "b0fdaa1e326881d0cb652532ecac8e8bfade78643460a7b41cfac38da4ebfd93",
+        "org/springframework/data/ebean/repository/query/AbstractEbeanQueryExecution.java": "5b86bf80008fce1041d029763b3173b3dbc97dc4610d8c9887213fa96fa08dac",
+        "org/springframework/data/ebean/repository/query/AbstractStringBasedEbeanQuery.java": "7ffb9a0c704642f2dc844a4bf1a1112a98e35a3a43816d09cafd93b13b1ecde9",
+        "org/springframework/data/ebean/repository/query/EbeanQueryCreator.java": "57cbc3d1a4bf98d5b4d7b5c4555e6b6e1902fda0b3df2bd8d8f7c0723cf561d7",
+        "org/springframework/data/ebean/repository/query/EbeanQueryFactory.java": "51f73179ded6366686d7c5c9e3a3af8ec5c10410ea5d5433f5c4737538eaa6f9",
+        "org/springframework/data/ebean/repository/query/EbeanQueryLookupStrategy.java": "1d436ad733c7b393589ff5ae60f07a2a44397d959d9732e3d32a0d8d8cb03fc7",
+        "org/springframework/data/ebean/repository/query/EbeanQueryMethod.java": "2171fc993b820e8e15f45481f3fafc05d34c7a03e5eb3b354b3e2ce3480661ac",
+        "org/springframework/data/ebean/repository/query/EbeanQueryWrapper.java": "26fb4e63565cbcab503a9975e7c57946906f1ef5edde72a6573b7f3f8235657b",
+        "org/springframework/data/ebean/repository/query/ExpressionBasedStringQuery.java": "84f66613d92189c4a5fdd071e740c1ec06f6dc5a9ec7fb5cb3dbf538f025813b",
+        "org/springframework/data/ebean/repository/query/InvalidEbeanQueryMethodException.java": "bc5aa99bcb30a2c8d56c07ee4d05988194695923931eee63295b3e897a1099d9",
+        "org/springframework/data/ebean/repository/query/NamedEbeanQuery.java": "c460b53c54a014ad4072f918f660e51a33460628b37fbffc1227a748e937363b",
+        "org/springframework/data/ebean/repository/query/NativeEbeanQuery.java": "a2e68c422cc36d2d864277867b12407f74081dda8905123711b93d3f4028aba1",
+        "org/springframework/data/ebean/repository/query/NativeEbeanUpdate.java": "9665201bd7623823417459648650213c43a69f1635431f5d9c526873ce01123e",
+        "org/springframework/data/ebean/repository/query/OrmEbeanQuery.java": "1fc329b40fa0e9bd7081b5743edf0bf4d9d24591e0bd6cd1fd848469a9c811b1",
+        "org/springframework/data/ebean/repository/query/OrmEbeanUpdate.java": "5a6812067208c2d5896c971dddc415328402c923b1fdfe2477771b51c9fa9348",
+        "org/springframework/data/ebean/repository/query/ParameterBinder.java": "41be6dda770afc7058e9b6fce613ae139d34bdb65e97bc7e0ef42aec4e9cf03e",
+        "org/springframework/data/ebean/repository/query/ParameterMetadataProvider.java": "8222dabcbf42ecfc88aa91db2d82b1aeaf151842d856f74f92bc622178351f92",
+        "org/springframework/data/ebean/repository/query/PartTreeEbeanQuery.java": "806b1fdb068a2d76c71cc744415fce0a417e4970ba5da8f85f83275b37e74d1b",
+        "org/springframework/data/ebean/repository/query/SpelExpressionStringQueryParameterBinder.java": "2812d4ce86a1f5f1f513bc69087c0ff0e4c98889d66d349e7de35006e210bb7c",
+        "org/springframework/data/ebean/repository/query/StringQuery.java": "382e986ae222cbe3c8a8594fc666bcbeee1d527af62508a9ca660690017d45dd",
+        "org/springframework/data/ebean/repository/query/StringQueryParameterBinder.java": "540a47855a162acb6b57a477d57cda797acb65706ff144e15087c3a268693477",
+        "org/springframework/data/ebean/repository/query/package-info.java": "8857bd58b43c058c7521efc2043968e8f4450a734b94dd115c827267e3a9794c",
+        "org/springframework/data/ebean/repository/support/EbeanEntityInformation.java": "ddbd66018b4a5229500d0ddd54ffd977a6baef5e470896f84f16e4f90b47ca5e",
+        "org/springframework/data/ebean/repository/support/EbeanRepositoryFactory.java": "a77ce80725e961ebc2e2dbd14b204dc8c7f6a84d034fbf3fc68055160fa145f8",
+        "org/springframework/data/ebean/repository/support/EbeanRepositoryFactoryBean.java": "d25de7a1041f5433bfe33984efc91c73747c1a1adf0a8be24c3111d91ee1c77a",
+        "org/springframework/data/ebean/repository/support/SimpleEbeanRepository.java": "d71ab6cdcd3037498641e0adef0bd93fa270035f35b9c8dc84c7fce7ef922068",
+        "org/springframework/data/ebean/repository/support/package-info.java": "3f8a8b150f1bca4c93a983f0efadc6148489af26de06f379783894ab8710f07d",
+        "org/springframework/data/ebean/util/Converters.java": "0643b2a1cdab3c13fb51d361ed48a8141cd01138c58c04d6c65d1c1441e3e1a2",
+        "org/springframework/data/ebean/util/ExampleExpressionBuilder.java": "d04d4c863e9b6deb051c9b04fbe48f006f95a663e8079388bc12deeadb00b2b4",
+        "org/springframework/data/ebean/util/package-info.java": "af481987bdb59a0b93b354bc768b748211408c860f349267b0a062aee863182b"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/1e9394b19f5cf3ba21a4da39f95294fd/classes",
+        "sha256": "1e9394b19f5cf3ba21a4da39f95294fd55f38e8ca01c117049d02a61b490fe9b"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.springframework.data.ebean.querychannel.ExprType#values()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getModuleName()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getRepositoryFactoryBeanClassName()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryNameSpaceHandler#init()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#values()",
+            "params": []
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#values()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db()|0",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db()",
+            "args": [],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|0",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|1",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|2",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|3",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|4",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|5",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|6",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|7",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "|(s'"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|8",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "F'd2}uY"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|9",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "\"x[Wej"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|10",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "&*RE"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|11",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "+m&-fqEJSW"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|12",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "gHyF3c"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|13",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "61%5tyaDi"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|14",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "'c<D#-32"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|15",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              "ck;FP.-5ene"
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)|16",
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#db(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NoClassDefFoundError"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|0",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|1",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|2",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|3",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|4",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|5",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|6",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|7",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "*"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|8",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "mRVb ehM{"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|9",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "?/6L0IOf$A"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|10",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "0zo*"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|11",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              ";%"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|12",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "NC[&[U(\\dQ:"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|13",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "X?d."
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|14",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "(hSL9L~>K"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|15",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "_33@lfJ1}A<"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)|16",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#valueOf(java.lang.String)",
+            "args": [
+              "Qn"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.querychannel.ExprType#values()|0",
+            "id": "org.springframework.data.ebean.querychannel.ExprType#values()",
+            "args": [],
+            "out": "returns [org.springframework.data.ebean.querychannel.ExprType.DEFAULT,org.springframework.data.ebean.querychannel.ExprType.EQ,org.springframework.data.ebean.querychannel.ExprType.NE,org.springframework.data.ebean.querychannel.ExprType.GT,org.springframework.data.ebean.querychannel.ExprType.GE,org.springframework.data.ebean.querychannel.ExprType.LT,org.springframework.data.ebean.querychannel.ExprType.LE,org.springframework.data.ebean.querychannel.ExprType.LIKE,org.springframework.data.ebean.querychannel.ExprType.STARTS_WITH,org.springframework.data.ebean.querychannel.ExprType.ENDS_WITH,org.springframework.data.ebean.querychannel.ExprType.CONTAINS,org.springframework.data.ebean.querychannel.ExprType.IN]"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getModuleName()|0",
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getModuleName()",
+            "args": [],
+            "out": "returns \"Ebean\""
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getRepositoryFactoryBeanClassName()|0",
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryConfigExtension#getRepositoryFactoryBeanClassName()",
+            "args": [],
+            "out": "returns \"org.springframework.data.ebean.repository.support.EbeanRepositoryFactoryBean\""
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.config.EbeanRepositoryNameSpaceHandler#init()|0",
+            "id": "org.springframework.data.ebean.repository.config.EbeanRepositoryNameSpaceHandler#init()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|0",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|1",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|2",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|3",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|4",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|5",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|6",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|7",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "e-(ks^]o"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|8",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "Ar>awB"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|9",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "6K1;"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|10",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "0:8U^!KS"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|11",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "T@wSI'"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|12",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "lEN"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|13",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "~"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|14",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|15",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)|16",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#valueOf(java.lang.String)",
+            "args": [
+              "Sm~}{{Q"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#values()|0",
+            "id": "org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType#values()",
+            "args": [],
+            "out": "returns [org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType.QUERY,org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType.UPDATE,org.springframework.data.ebean.repository.query.EbeanQueryWrapper$QueryType.SQL_UPDATE]"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|0",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|1",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|2",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|3",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|4",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|5",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|6",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|7",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "Gqc"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|8",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "<w"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|9",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "g(h>)"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|10",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "y&xw3:1u}0"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|11",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "U"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|12",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "<\"#^e!c-+i"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|13",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "(POac`_c0"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|14",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              ">z{Vm2j&ue"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|15",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              "f("
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)|16",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#valueOf(java.lang.String)",
+            "args": [
+              ",kvv"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#values()|0",
+            "id": "org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser#values()",
+            "args": [],
+            "out": "returns [org.springframework.data.ebean.repository.query.StringQuery$ParameterBindingParser.INSTANCE]"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelService#createSqlQuery(java.lang.String)",
+            "reasons": [
+              "refused: java.io.FilePermission application.yml read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": false
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "sha256": "198ef6d74cae26cf885092516beb346b5f9e8f3c3e0f7bd463b8c66ce038c515"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/querychannel/UserDTO.java",
+          "sha256": "c6f42a3b4bcdc93b8dac55d9033b2fed3f0955534cc973a637785dc262a2063d"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/querychannel/UserQuery.java",
+          "sha256": "f5207a67ebc0ad8150aa628bb6d4cf37c054fe8a28487abcfa3b5dfb8ee78b0f"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "sha256": "ddb49ead09871863b61e7237698b638b1ec1c7cb822de1bf764852c6560f7b9a"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/config/SampleConfig.java",
+          "sha256": "2d9707f4b3128a1a654a1957ef7a55984e13f0043e2ec633067002d0dfc7b4d0"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/Address.java",
+          "sha256": "681cb5ea22cc54573466659a43e3167576a10582cd40a5a65652841b889eb5c4"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/FullName.java",
+          "sha256": "f05cb053b587c8da671ab196476479360b2015ff5f5b06de948bf2782a00827f"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/Role.java",
+          "sha256": "e66e4ee4384771c493704fe1fa396909f420dfd8f1af5d183690c1b62fc12835"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/User.java",
+          "sha256": "0ca83e21b1db32824a6f365016938709839227651dc3a191ea0a705619414565"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/UserDomainService.java",
+          "sha256": "386601d5351bce7a38d56c59c8779ff38b10a56e8a531fc3d177d8ea372d5401"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/UserEmailChangedEvent.java",
+          "sha256": "e4a310cb2faf1f907d89a325ee34b4ae7839d8745ecb6867c3133a04fd92d9e1"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/UserInfo.java",
+          "sha256": "6844ba3b94114fd578eec7b8e401a41fd3af6bc257d19c08898e69a0c78242d1"
+        },
+        {
+          "path": "src/test/java/org/springframework/data/ebean/sample/domain/UserRepository.java",
+          "sha256": "0cdbc5a01bf6fe2dd0a4e6621f5e53a519903701bc98c2b5a6c0ddbd58f24c49"
+        },
+        {
+          "path": "src/test/resources/application.properties",
+          "sha256": "02044106362ebccca6573772ba33bb448fdd0840e9ee08c2b0b5b01617abead4"
+        },
+        {
+          "path": "src/test/resources/ebean-xml-mappings/UserDTOMapping.xml",
+          "sha256": "69163758232bb788c51c9f0e24f7b01306a534f7681ef288b7c38ac5b4b4c321"
+        },
+        {
+          "path": "src/test/resources/ebean-xml-mappings/UserInfoMapping.xml",
+          "sha256": "76c09c6370dfde8e6b95f491f33f2a33b6f22cbadc8790884665e1b4b384dd0d"
+        },
+        {
+          "path": "src/test/resources/ebean-xml-mappings/UserMapping.xml",
+          "sha256": "991f90255ba28e00a9c254825c9fce3d434abbde4b6a13e2519fab0885ee4253"
+        },
+        {
+          "path": "src/test/resources/ebean.mf",
+          "sha256": "cc6162eee8698c80c4614eb298cf349a70e931a61304708e0b3f8500be407aec"
+        },
+        {
+          "path": "src/test/resources/logback-test.xml",
+          "sha256": "c9471175d4ad961e855f4d5b456469619ca4836525c1808cfd8e433241ba2fb8"
+        }
+      ],
+      "methods": [
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createSqlQueryMappingColumns/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createSqlQueryMappingColumns",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "createSqlQueryMappingColumns",
+          "line": 43,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQuery/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQuery",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "createNamedQuery",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQueryWhere/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQueryWhere",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "createNamedQueryWhere",
+          "line": 81,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createDtoQuery/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createDtoQuery",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "createDtoQuery",
+          "line": 90,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedDtoQuery/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedDtoQuery",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "createNamedDtoQuery",
+          "line": 100,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#query_queryObject/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#query_queryObject",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "query_queryObject",
+          "line": 109,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#applyQueryObject/0",
+          "testId": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#applyQueryObject",
+          "file": "src/test/java/org/springframework/data/ebean/querychannel/EbeanQueryChannelServiceIntegrationTest.java",
+          "className": "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest",
+          "name": "applyQueryObject",
+          "line": 127,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateQuery/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateQuery",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "updateQuery",
+          "line": 43,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#sqlUpdateOf/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#sqlUpdateOf",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "sqlUpdateOf",
+          "line": 48,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#save/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#save",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "save",
+          "line": 53,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#saveAll/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#saveAll",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "saveAll",
+          "line": 60,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#update/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#update",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "update",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateAll/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateAll",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "updateAll",
+          "line": 85,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteById/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteById",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "deleteById",
+          "line": 101,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#delete/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#delete",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "delete",
+          "line": 115,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "deleteAll",
+          "line": 123,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll_entities/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll_entities",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "deleteAll_entities",
+          "line": 129,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findById",
+          "line": 142,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById_fetchPath/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById_fetchPath",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findById_fetchPath",
+          "line": 149,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findByProperty",
+          "line": 157,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty_fetchPath/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty_fetchPath",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findByProperty_fetchPath",
+          "line": 165,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAllByProperty",
+          "line": 173,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAllByProperty_fetchPath",
+          "line": 181,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath_sort/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath_sort",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAllByProperty_fetchPath_sort",
+          "line": 189,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllById/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllById",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAllById",
+          "line": 199,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll",
+          "line": 207,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_sort/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_sort",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_sort",
+          "line": 213,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath",
+          "line": 222,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_ids/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_ids",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_ids",
+          "line": 231,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_sort/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_sort",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_sort",
+          "line": 240,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_pageable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_pageable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_pageable",
+          "line": 249,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_example",
+          "line": 258,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_example",
+          "line": 270,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_sort/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_sort",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_example_sort",
+          "line": 282,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_sort/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_sort",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_example_sort",
+          "line": 298,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_pageable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_pageable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_example_pageable",
+          "line": 313,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_pageable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_pageable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_fetchPath_example_pageable",
+          "line": 321,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_pageable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_pageable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findAll_pageable",
+          "line": 329,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findOne_example/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findOne_example",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findOne_example",
+          "line": 335,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "count",
+          "line": 345,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#exists_example/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#exists_example",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "exists_example",
+          "line": 355,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#existsById/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#existsById",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "existsById",
+          "line": 365,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count_example/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count_example",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "count_example",
+          "line": 373,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#queryAndMethod/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#queryAndMethod",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "queryAndMethod",
+          "line": 383,
+          "kind": "Test",
+          "assertions": 19,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testFindByMethodName/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testFindByMethodName",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "testFindByMethodName",
+          "line": 450,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testAuditable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testAuditable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "testAuditable",
+          "line": 458,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testDomainEvent/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testDomainEvent",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "testDomainEvent",
+          "line": 465,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findUserByEmailAddressEqualsOql_pageable/0",
+          "testId": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findUserByEmailAddressEqualsOql_pageable",
+          "file": "src/test/java/org/springframework/data/ebean/repository/UserRepositoryIntegrationTest.java",
+          "className": "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest",
+          "name": "findUserByEmailAddressEqualsOql_pageable",
+          "line": 474,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createDtoQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createSqlQueryMappingColumns": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedDtoQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#applyQueryObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#query_queryObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQueryWhere": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.querychannel.EbeanQueryChannelServiceIntegrationTest#createNamedQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty_fetchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_sort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findOne_example": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#sqlUpdateOf": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_sort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findUserByEmailAddressEqualsOql_pageable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_sort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#updateQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testDomainEvent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_pageable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#queryAndMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_pageable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#save": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count_example": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#count": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteAll_entities": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_example_pageable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#existsById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_ids": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findById_fetchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findByProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testAuditable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath_example_pageable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#testFindByMethodName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#deleteById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAllByProperty_fetchPath_sort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#saveAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_sort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#findAll_fetchPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springframework.data.ebean.repository.UserRepositoryIntegrationTest#exists_example": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 48,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 701,
+      "missed": 455,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}
