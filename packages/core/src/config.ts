@@ -334,6 +334,14 @@ export function parseBudget(text: string, file: string, env: EnvSource): BudgetC
 
 export const DEFAULT_AUTONOMY_K = 5;
 
+/**
+ * The cost cap of one Tirion session: the repository's cap over twice the attempts, so a module's
+ * attempts with a retry each stay inside the repository's cap.
+ */
+export function sessionCapUsd(repoUsd: number, maxAttemptsPerModule: number): number {
+  return repoUsd / (Math.max(1, maxAttemptsPerModule) * 2);
+}
+
 export interface AutonomySettings {
   k: number;
   firstMergeNeedsApproval: boolean;

@@ -4,6 +4,7 @@
  * error, an unknown pull request or a missing analysis is never a pass. `fetch` is injected.
  */
 import type { FetchLike } from "../../sonar/api.js";
+import { parseIssuePage, type SonarIssue } from "../../sonar/types.js";
 import { type PollOptions, pollWithBackoff } from "./poll.js";
 
 export type GateEmit = (kind: string, data: Record<string, string | number | boolean>) => void;
@@ -60,6 +61,27 @@ export function readGateStatus(
   return { status: "unknown", why: `quality gate status ${status ?? "missing"}` };
 }
 
+/** Most open issues of a failed gate handed back as findings: one page. */
+export const MAX_GATE_ISSUES = 50;
+
+/** `<project>:<path>` of SonarQube as the path in the repository. */
+function filePath(component: string, projectKey: string): string {
+  return component.startsWith(`${projectKey}:`)
+    ? component.slice(projectKey.length + 1)
+    : component;
+}
+
+/**
+ * An open issue as a finding: `issue <rule> at <file>:<line>: <message>`, one line. The message and
+ * path come from the repository and are untrusted; the Migrator scans and fences them.
+ */
+export function issueFinding(issue: SonarIssue, projectKey: string): string {
+  const file = filePath(issue.component.text, projectKey);
+  const at = file === "" ? "" : ` at ${file}${issue.line === undefined ? "" : `:${issue.line}`}`;
+  const message = issue.message.text.split("\n").join(" ").trim();
+  return `issue ${issue.rule}${at}: ${message}`;
+}
+
 export class SonarGate {
   private readonly baseUrl: string;
   private readonly auth: string;
@@ -89,7 +111,15 @@ export class SonarGate {
   async check(
     prNumber: number,
     headSha: string,
-  ): Promise<{ status: "passed" | "failed"; detail: string; findings: string[] } | undefined> {
+  ): Promise<
+    | {
+        status: "passed" | "failed";
+        detail: string;
+        findings: string[];
+        issuesUnavailable?: string;
+      }
+    | undefined
+  > {
     const prs = await this.get("/api/project_pull_requests/list", {
       project: this.options.projectKey,
     });
@@ -109,13 +139,37 @@ export class SonarGate {
       return { status: "passed", detail: `new-code gate OK for ${headSha}`, findings: [] };
     }
     if (gate.status === "ERROR") {
+      const issues = await this.openIssues(prNumber);
       return {
         status: "failed",
         detail: `new-code gate ERROR for ${headSha}`,
-        findings: gate.failed,
+        findings: [...gate.failed, ...("findings" in issues ? issues.findings : [])],
+        ...("unavailable" in issues ? { issuesUnavailable: issues.unavailable } : {}),
       };
     }
     return undefined;
+  }
+
+  /**
+   * The pull request's open issues with rule, file, line and message, so the Migrator learns what
+   * to change and not only which condition failed. A failed read leaves the conditions alone.
+   */
+  private async openIssues(
+    prNumber: number,
+  ): Promise<{ findings: string[] } | { unavailable: string }> {
+    try {
+      const page = parseIssuePage(
+        await this.get("/api/issues/search", {
+          componentKeys: this.options.projectKey,
+          pullRequest: String(prNumber),
+          resolved: "false",
+          ps: String(MAX_GATE_ISSUES),
+        }),
+      );
+      return { findings: page.issues.map((i) => issueFinding(i, this.options.projectKey)) };
+    } catch (error) {
+      return { unavailable: error instanceof Error ? error.message : "unknown" };
+    }
   }
 
   /** Waits for the gate of `headSha`; the time limit gives `parked` with `sonar_timeout`. */
@@ -142,6 +196,9 @@ export class SonarGate {
         reason: "sonar_timeout",
         detail: `no SonarQube result for ${headSha} within ${poll.timeoutMs} ms`,
       };
+    }
+    if (verdict.issuesUnavailable !== undefined) {
+      emit("sonar.issues_unavailable", { prNumber, headSha, reason: verdict.issuesUnavailable });
     }
     emit(`sonar.${verdict.status}`, { prNumber, headSha, findings: verdict.findings.length });
     return verdict.status === "passed"

@@ -626,7 +626,14 @@ export async function migrate(
       for (let n = 1; n <= before; n++) {
         seed.push(
           n === before
-            ? { attempt: n, patchHash, evidence: earlier, judged: true }
+            ? {
+                attempt: n,
+                patchHash,
+                // Gate findings are written by other systems from repository content: redacted
+                // here like the Challenger's, then scanned and fenced with the rest.
+                evidence: earlier.map((e) => ({ ...e, evidence: redact(e.evidence, env) })),
+                judged: true,
+              }
             : { attempt: n, patchHash: "", evidence: [], judged: false },
         );
       }

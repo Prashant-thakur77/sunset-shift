@@ -637,6 +637,7 @@ export const QUIET_KINDS: readonly string[] = [
   "settle_failed",
   "settled",
   "settling_previous",
+  "sonar.issues_unavailable",
   "sonar.read_failed",
   "sonar.timeout",
   "sonar.waiting",
