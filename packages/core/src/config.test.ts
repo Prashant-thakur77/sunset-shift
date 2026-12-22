@@ -87,11 +87,11 @@ describe("loadConfig", () => {
     expect(config.budget).toEqual({ nightUsd: 30, repoUsd: 6 });
   });
 
-  it("ships 5 attempts and 2 parallel modules, and a session still gets $0.80 of an $8 cap", async () => {
+  it("ships 5 attempts and 3 parallel modules, and a session still gets $0.80 of an $8 cap", async () => {
     const repoConfig = join(import.meta.dirname, "..", "..", "..", "config");
     const config = await loadConfig(repoConfig, { NIGHT_BUDGET_USD: "30", REPO_BUDGET_USD: "8" });
     expect(config.nightly.maxAttemptsPerModule).toBe(5);
-    expect(config.nightly.parallelModules).toBe(2);
+    expect(config.nightly.parallelModules).toBe(3);
     const cap = sessionCapUsd(config.budget.repoUsd, config.nightly.maxAttemptsPerModule);
     expect(cap).toBeCloseTo(0.8, 10);
     expect(cap).toBeGreaterThanOrEqual(0.8 - 1e-9);
