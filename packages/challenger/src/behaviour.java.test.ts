@@ -58,4 +58,38 @@ describe("harness on JDK 8", () => {
       'throws java.lang.IllegalStateException: "bad a"',
     );
   });
+
+  it("records a JDK exception class that differs between JDKs (ArrayList.remove(-1))", async () => {
+    const javaHome = process.env.JAVA8_HOME;
+    if (!javaHome) throw new Error("JAVA8_HOME is not set");
+    const dir = join(await scratch("harness-jdk-exception"), "target module");
+    const src = join(dir, "src", "demo");
+    const classes = join(dir, "classes");
+    await mkdir(src, { recursive: true });
+    await mkdir(classes, { recursive: true });
+    await writeFile(
+      join(src, "Pop.java"),
+      `package demo;
+public class Pop {
+  public static void pop() { new java.util.ArrayList<String>().remove(-1); }
+}
+`,
+    );
+    // One small class: 2 minutes and 1 MiB of compiler output are ample.
+    await run(join(javaHome, "bin", "javac"), ["-d", classes, join(src, "Pop.java")], {
+      timeout: 120_000,
+      maxBuffer: 1024 * 1024,
+    });
+    const golden = await recordGolden(
+      jvmHarness(javaHome, 300),
+      { javaHome, classpath: [classes] },
+      classes,
+      7,
+    );
+    // JDK 8 throws the subclass; JDK 17 throws IndexOutOfBoundsException, which the control run
+    // tells apart from a change of the patch.
+    expect(golden.calls.find((c) => c.key === "demo.Pop#pop()|0")?.out).toBe(
+      'throws java.lang.ArrayIndexOutOfBoundsException: "-1"',
+    );
+  });
 });

@@ -37,6 +37,49 @@ describe("argLineChange", () => {
   });
 });
 
+describe("argLineChange with the argLine property", () => {
+  const at = `@${"{argLine}"}`;
+  const dollar = `$${"{argLine}"}`;
+  const opens = "--add-opens java.base/java.lang=ALL-UNNAMED";
+
+  it("refuses the placeholder without a context", () => {
+    expect(argLineChange([], [`${at} ${opens}`])).toContain(at);
+  });
+
+  it("accepts the placeholder when the context allows it", () => {
+    expect(argLineChange([], [`${at} ${opens}`], { placeholderOk: true })).toBeNull();
+    expect(argLineChange(["-Xmx1g"], [`${dollar} -Xmx1g`], { placeholderOk: true })).toBeNull();
+  });
+
+  it("ignores the tokens the property brings in", () => {
+    expect(
+      argLineChange([], ["-javaagent:jacoco.jar -Xmx1g"], {
+        placeholderOk: true,
+        inherited: ["-javaagent:jacoco.jar -Xmx1g"],
+      }),
+    ).toBeNull();
+  });
+
+  it("keeps a placeholder the old argLine already had", () => {
+    const ok = { placeholderOk: true };
+    expect(argLineChange([at], [`${at} --add-opens a=b`], ok)).toBeNull();
+    expect(argLineChange([dollar], [`${dollar} --add-opens a=b`], ok)).toBeNull();
+    expect(
+      argLineChange(["-Xmx1g"], [`${at} -Xmx1g`], { ...ok, inherited: ["-Xmx1g"] }),
+    ).toBeNull();
+    expect(argLineChange(["-Xmx1g"], ["-Xmx1g"], { ...ok, inherited: ["-Xmx1g"] })).toBeNull();
+  });
+
+  it("refuses another added option and a dropped placeholder", () => {
+    expect(argLineChange([], [`${at} -Dgroups=fast`], { placeholderOk: true })).toContain(
+      "-Dgroups=fast",
+    );
+    expect(argLineChange([`${at} -Xmx1g`], ["-Xmx1g"], { placeholderOk: true })).toContain(
+      `dropped ${at}`,
+    );
+  });
+});
+
 describe("resolveProperties", () => {
   it("resolves nested properties and keeps unknown ones", () => {
     const ref = (name: string): string => `$\{${name}}`;

@@ -253,6 +253,8 @@ export const networkNote = (isolated: boolean): string =>
 export interface CompareGoldenOptions {
   /** The old build on the old JDK, when it is at hand; differences are confirmed on it. */
   old?: JvmSide;
+  /** The old class path on the new JDK; tells a change of the JDK from a change of the patch. */
+  control?: JvmSide;
   emit?: ConfirmEmit;
 }
 
@@ -326,12 +328,27 @@ export async function compareGolden(
     found.push({ call: c, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
+  const control = await controlRun(
+    runner,
+    options.control,
+    confirmed.kept.map((d) => ({ call: d.call, old: d.call.out, now: d.out })),
+    { run: "golden_control_run", failed: "golden_control_failed" },
+    options.emit,
+  );
   const differences: string[] = [];
   const changed = new Set<string>();
+  const letThrough: ControlDiff[] = [];
   for (const { call: c, out } of confirmed.kept) {
+    if (control.jdk.has(c.key)) {
+      letThrough.push({ call: c, old: c.out, now: out });
+      continue;
+    }
     changed.add(c.id);
-    differences.push(`${c.id} with ${JSON.stringify(c.args)}: ${out}, was ${c.out}`);
+    differences.push(
+      `${c.id} with ${JSON.stringify(c.args)}: ${out}, was ${c.out}${control.sameValue.has(c.key) ? SAME_VALUE_NOTE : ""}`,
+    );
   }
+  const byJdk = jdkDetail(letThrough);
   const refusals: Refusal[] = differences.slice(0, MAX_LISTED).map((evidence) => ({
     reason: "golden_output_changed",
     evidence,
@@ -354,13 +371,107 @@ export async function compareGolden(
     );
   if (confirmed.failure !== undefined)
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
+  if (byJdk !== undefined) notes.push(byJdk);
   return {
     check: {
       name: "golden",
       status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated)}`,
+      detail: `${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
     },
     refusals,
     changed,
   };
+}
+
+/** The exception class of a `throws` outcome kind, or undefined for any other kind. */
+const thrownClass = (text: string): string | undefined => {
+  const kind = outcomeKind(text);
+  return kind.startsWith("throws ") ? kind.slice("throws ".length) : undefined;
+};
+
+/** A difference between the old build and the new build, as the control run looks at it. */
+export interface ControlDiff {
+  call: Call;
+  old: string;
+  now: string;
+}
+
+/**
+ * Whether a difference may be the JDK's doing: both outcomes throw a JDK exception class (the name
+ * starts with `java.`) and the two classes differ.
+ */
+export function jdkCandidate(d: { old: string; now: string }): boolean {
+  const a = thrownClass(d.old);
+  const b = thrownClass(d.now);
+  return (
+    a !== undefined && b !== undefined && a.startsWith("java.") && b.startsWith("java.") && a !== b
+  );
+}
+
+const bothReturn = (d: { old: string; now: string }): boolean =>
+  d.old.startsWith("returns ") && d.now.startsWith("returns ");
+
+export interface ControlOutcome {
+  /** Keys of the calls the JDK changed: the old classes on the new JDK give the new outcome. */
+  jdk: Set<string>;
+  /** Keys of returned values the old classes on the new JDK give too; still refused. */
+  sameValue: Set<string>;
+  isolated: boolean;
+}
+
+export const SAME_VALUE_NOTE =
+  "; the old classes give the same on the new JDK, so the JDK changed it, not the patch";
+
+/**
+ * The control run: the old class path on the new JDK, twice, in one harness call per run. It covers
+ * every `throws` candidate and the first {@link MAX_LISTED} returned-value differences (for the
+ * evidence only). A call is the JDK's only when both runs give exactly the new outcome. Without a
+ * control side, or without anything to run, nothing runs; when the runs fail, every difference
+ * stays refused.
+ */
+export async function controlRun(
+  runner: HarnessRunner,
+  control: JvmSide | undefined,
+  diffs: readonly ControlDiff[],
+  events: { run: string; failed: string },
+  emit?: ConfirmEmit,
+): Promise<ControlOutcome> {
+  const none: ControlOutcome = { jdk: new Set(), sameValue: new Set(), isolated: true };
+  if (control === undefined) return none;
+  const throwing = diffs.filter(jdkCandidate);
+  const returning = diffs.filter(bothReturn).slice(0, MAX_LISTED);
+  const todo = [...throwing, ...returning];
+  if (todo.length === 0) return none;
+  try {
+    const calls = todo.map((d) => d.call);
+    const first = await runner.call(control, calls);
+    const second = await runner.call(control, calls);
+    const a = new Map(first.rows.map((o) => [o.k, outcomeText(o)]));
+    const b = new Map(second.rows.map((o) => [o.k, outcomeText(o)]));
+    const same = (d: ControlDiff): boolean =>
+      a.get(d.call.key) === d.now && b.get(d.call.key) === d.now;
+    const jdk = new Set(throwing.filter(same).map((d) => d.call.key));
+    const sameValue = new Set(returning.filter(same).map((d) => d.call.key));
+    emit?.(events.run, {
+      differences: diffs.length,
+      jdk: new Set(throwing.filter((d) => jdk.has(d.call.key)).map((d) => d.call.id)).size,
+      same_value: sameValue.size,
+    });
+    return { jdk, sameValue, isolated: first.isolated && second.isolated };
+  } catch (error) {
+    emit?.(events.failed, { reason: errorText(error) });
+    return none;
+  }
+}
+
+/** `changed by the JDK, not by the patch: id (A to B), ...`, each entry point once, at most 5. */
+export function jdkDetail(letThrough: readonly ControlDiff[]): string | undefined {
+  const seen = new Map<string, string>();
+  for (const d of letThrough)
+    if (!seen.has(d.call.id))
+      seen.set(d.call.id, `${d.call.id} (${thrownClass(d.old)} to ${thrownClass(d.now)})`);
+  if (seen.size === 0) return undefined;
+  const shown = [...seen.values()].slice(0, 5);
+  const more = seen.size - shown.length;
+  return `changed by the JDK, not by the patch: ${shown.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
 }

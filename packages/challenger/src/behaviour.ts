@@ -407,6 +407,11 @@ export async function challengeBehaviour(
     })();
     return oldBuild;
   };
+  // The control side: the old class path on the new JDK.
+  const controlOf = (old: JvmSide): JvmSide => ({
+    javaHome: options.javaHome,
+    classpath: old.classpath,
+  });
   const step = async (name: string, body: () => Promise<{ check: Check; refusals: Refusal[] }>) => {
     emit("check_started", { check: name });
     try {
@@ -439,7 +444,7 @@ export async function challengeBehaviour(
     if ("detail" in old) emit("golden_confirm_unavailable", { reason: old.detail });
     const r = await compareGolden(harness, now, baseline.golden, {
       emit,
-      ...("side" in old ? { old: old.side } : {}),
+      ...("side" in old ? { old: old.side, control: controlOf(old.side) } : {}),
     });
     changed = r.changed;
     return r;
@@ -485,6 +490,7 @@ export async function challengeBehaviour(
     const after = await fileHashes(join(worktree, "src", "main", "java"));
     return fuzz(harness, {
       old: old.side,
+      control: controlOf(old.side),
       now,
       emit,
       baseline: golden,

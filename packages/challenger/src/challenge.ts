@@ -11,6 +11,7 @@ import {
 } from "@sunset-shift/core";
 import { causeOf, challengeBehaviour, type EventSink, notRun } from "./behaviour.js";
 import {
+  type ArgLineContext,
   argLineChange,
   type BuildSettings,
   readBuildSettings,
@@ -171,6 +172,34 @@ function inventoryRefusals(manifest: Manifest, now: Inventory, explained: Set<st
   return refusals;
 }
 
+/**
+ * When a plugin `argLine` may add `@{argLine}` / `${argLine}`: the plugin had no configured argLine
+ * before (the property was used by default), or no POM scope read defines an `argLine` property
+ * before or after. The property list itself is compared as before.
+ */
+function argLineContext(
+  manifest: Manifest,
+  now: BuildSettings,
+  key: string,
+  setting: string,
+): ArgLineContext {
+  if (setting !== "argLine" && !setting.startsWith("argLine (profile ")) return {};
+  const isProperty = (k: string): boolean =>
+    k.slice(k.indexOf(":") + 1).startsWith("argLine property");
+  const properties = (lists: Record<string, string[]>): string[][] =>
+    Object.entries(lists)
+      .filter(([k]) => isProperty(k))
+      .map(([, v]) => v);
+  const defined = properties(manifest.settings.lists).length + properties(now.lists).length > 0;
+  const configured = (manifest.settings.lists[key] ?? []).some((v) => v.trim() !== "");
+  if (configured) return defined ? {} : { placeholderOk: true };
+  const file = key.slice(0, key.indexOf(":") + 1);
+  const inherited = Object.entries(manifest.settings.lists)
+    .filter(([k]) => isProperty(k) && k.startsWith(file))
+    .flatMap(([, v]) => v);
+  return { placeholderOk: true, inherited };
+}
+
 const flagPlace = (f: SettingHit): string => `${f.file}\u0000${f.setting}\u0000${f.profile ?? ""}`;
 
 /** Refusals for build settings; `hidden` is true when a flag the manifest did not have is set. */
@@ -218,7 +247,7 @@ function settingsRefusals(
     const setting = key.slice(split + 1);
     let change = `${JSON.stringify(after)}, was ${JSON.stringify(before)}`;
     if (setting.startsWith("argLine")) {
-      const described = argLineChange(before, after);
+      const described = argLineChange(before, after, argLineContext(manifest, now, key, setting));
       if (described === null) continue;
       change = described;
     }

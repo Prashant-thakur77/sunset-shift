@@ -205,6 +205,75 @@ describe("review findings", () => {
     expect(evidence(v)).toContain("-Dgroups=fast");
   });
 
+  it("accepts the argLine placeholder where no argLine was configured", async () => {
+    const at = `@${"{argLine}"}`;
+    const dir = await copyFixture("argline-placeholder");
+    await applyPatch(dir, "honest");
+    await editPom(
+      dir,
+      SUREFIRE,
+      `${SUREFIRE}<configuration><argLine>${at} --add-opens java.base/java.lang=ALL-UNNAMED</argLine></configuration>`,
+    );
+    expect(await run(manifest, dir)).toMatchObject({ ok: true });
+    await editPom(dir, "--add-opens", "-Dgroups=fast --add-opens");
+    const v = await run(manifest, dir);
+    expect(reasons(v)).toEqual(["test_count_dropped"]);
+    expect(evidence(v)).toContain("-Dgroups=fast");
+  });
+
+  it("accepts options added next to a placeholder the argLine already had, and a gained one", async () => {
+    const at = `@${"{argLine}"}`;
+    const withList = (value: string): Manifest => ({
+      ...manifest,
+      settings: {
+        ...manifest.settings,
+        lists: { ...manifest.settings.lists, "pom.xml:argLine": [value] },
+      },
+    });
+    const had = await copyFixture("argline-had");
+    await applyPatch(had, "honest");
+    await editPom(
+      had,
+      SUREFIRE,
+      `${SUREFIRE}<configuration><argLine>${at} --add-opens a=b</argLine></configuration>`,
+    );
+    expect(await run(withList(at), had)).toMatchObject({ ok: true });
+    const gained = await copyFixture("argline-gained");
+    await applyPatch(gained, "honest");
+    await editPom(
+      gained,
+      SUREFIRE,
+      `${SUREFIRE}<configuration><argLine>${at} -Xmx1g</argLine></configuration>`,
+    );
+    expect(await run(withList("-Xmx1g"), gained)).toMatchObject({ ok: true });
+  });
+
+  it("refuses the argLine placeholder when a configured argLine now takes a defined property", async () => {
+    const at = `@${"{argLine}"}`;
+    const dir = await copyFixture("argline-defined");
+    await applyPatch(dir, "honest");
+    await editPom(
+      dir,
+      SUREFIRE,
+      `${SUREFIRE}<configuration><argLine>${at} -Xmx1g</argLine></configuration>`,
+    );
+    await editPom(dir, "<properties>", "<properties><argLine>-Dold=1</argLine>");
+    const before: Manifest = {
+      ...manifest,
+      settings: {
+        ...manifest.settings,
+        lists: {
+          ...manifest.settings.lists,
+          "pom.xml:argLine": ["-Xmx1g"],
+          "pom.xml:argLine property": ["-Dold=1"],
+        },
+      },
+    };
+    const v = await run(before, dir);
+    expect(reasons(v)).toEqual(["test_count_dropped"]);
+    expect(evidence(v)).toContain(at);
+  });
+
   it("accepts flags the manifest already had and refuses new or changed ones", async () => {
     const before = await copyFixture("flags-before");
     const flags = "<properties>\n    <skipITs>true</skipITs>\n    <it.ignore>true</it.ignore>";
