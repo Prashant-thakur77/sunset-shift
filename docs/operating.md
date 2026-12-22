@@ -5,18 +5,22 @@ stop it, what to look at in the morning and what to do when something goes wrong
 
 ## Before the first night
 
-1. Fill in `.env` from `.env.example`. Set at least one of `SLACK_WEBHOOK_URL` and
+1. Run `pnpm sunset scan <repository>` on each repository you plan to list. It needs no keys or
+   config and builds nothing. It shows the modules in the order a night would take them, which ones
+   need migrating, and which of them have no tests, so the crew would first open a test pull request
+   for you to merge.
+2. Fill in `.env` from `.env.example`. Set at least one of `SLACK_WEBHOOK_URL` and
    `DISCORD_WEBHOOK_URL`, so the sunrise report and approval requests reach a person. Java packs
    also need `JAVA8_HOME` and `JAVA17_HOME` (and `JAVA21_HOME` for `java21`) in the environment,
    each pointing at a JDK, and `mvn` on the `PATH`. For SonarQube, run `docker pull mcp/sonarqube` once: the night then reads SonarQube through the
    MCP server in Docker, and falls back to the Web API without it. `TIRION_CONFIG_SET` picks the Tirion model
    profile the Migrator runs with; leave it unset for Tirion's default.
-2. List the repositories in `config/roster.yml` and set the caps. A cap comes from
+3. List the repositories in `config/roster.yml` and set the caps. A cap comes from
    `config/budget.json` (`nightUsd`, `repoUsd`) or from `NIGHT_BUDGET_USD` and `REPO_BUDGET_USD`.
    When both set one, the lower wins. With no cap at all the crew refuses to start.
-3. Run `scripts/preflight.sh`. It checks the tools, keys and caps and names anything missing. Fix
+4. Run `scripts/preflight.sh`. It checks the tools, keys and caps and names anything missing. Fix
    everything it reports before the first night.
-4. Check that the harness's network cut, and the kill at the time limit inside it, work the way a
+5. Check that the harness's network cut, and the kill at the time limit inside it, work the way a
    night runs them: under a systemd user unit, with bwrap required. From the workspace directory:
 
    ```sh
