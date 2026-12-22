@@ -9,6 +9,7 @@ import { epochDate, type NightWindow, nightEnd, nightStart } from "./night.js";
 import { type OmegaCommand, runOmega } from "./omega.js";
 import type { EnvSource } from "./paths.js";
 import { createRedactor } from "./redact.js";
+import { openStore } from "./store.js";
 import type { CrewEvent, JsonObject } from "./types.js";
 
 export const SCHEDULE_FILE = "nightly.schedule.json";
@@ -66,12 +67,9 @@ export function leaseFile(dir: string): string {
 
 function openLeases(file: string): DatabaseSync {
   mkdirSync(join(file, ".."), { recursive: true });
-  const db = new DatabaseSync(file, { timeout: 10_000 });
-  db.exec("PRAGMA journal_mode = WAL");
-  db.exec(
+  return openStore(file, [
     "CREATE TABLE IF NOT EXISTS leases (epoch TEXT PRIMARY KEY, pid INTEGER NOT NULL, host TEXT NOT NULL, proc_start TEXT NOT NULL, acquired_at TEXT NOT NULL)",
-  );
-  return db;
+  ]);
 }
 
 /**

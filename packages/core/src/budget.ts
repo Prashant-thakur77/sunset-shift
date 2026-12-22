@@ -11,6 +11,7 @@ import {
 } from "@future-agi/omega-core";
 import { holderAlive, processStart } from "./effect.js";
 import { type EnvSource, sunsetPath } from "./paths.js";
+import { openStore } from "./store.js";
 import type { JsonObject } from "./types.js";
 
 /** Share of the night cap after which no new module starts. */
@@ -284,15 +285,7 @@ class SqliteBudget implements Budget {
   private open(): DatabaseSync {
     if (this.db !== undefined) return this.db;
     mkdirSync(this.dir, { recursive: true });
-    const db = new DatabaseSync(this.file, { timeout: 10_000 });
-    try {
-      db.exec("PRAGMA journal_mode = WAL");
-      db.exec("PRAGMA synchronous = FULL");
-      db.exec(SCHEMA);
-    } catch (error) {
-      db.close();
-      throw error;
-    }
+    const db = openStore(this.file, ["PRAGMA synchronous = FULL", SCHEMA]);
     this.db = db;
     return db;
   }
