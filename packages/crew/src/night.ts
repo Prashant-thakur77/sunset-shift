@@ -65,6 +65,7 @@ import {
   writeRunTimeZone,
 } from "@sunset-shift/core";
 import {
+  breakCycles,
   type DispatcherDeps,
   dependencyGate,
   doneEntryOf,
@@ -178,6 +179,12 @@ export interface NightOptions {
   env?: EnvSource;
 }
 
+/** Resets one module's worktree to its base commit; see `NightDeps.resetWorktree`. */
+export type ResetWorktree = (
+  input: ModuleInput,
+  emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void,
+) => Promise<number>;
+
 /** What the pipeline needs besides what the controller supplies (`emit`, `budget`, `now`). */
 export type NightPipelineDeps = Omit<PipelineDeps, "emit" | "budget" | "now">;
 
@@ -192,6 +199,12 @@ export interface NightDeps {
    * run of this epoch made it at an older one.
    */
   moduleInput: (module: PlannedModule, start?: ModuleStart) => ModuleInput | Promise<ModuleInput>;
+  /**
+   * Brings a module's worktree back to its base commit before a run that starts from the beginning
+   * (task 101), answering the number of changed files thrown away. Without it the worktree is taken
+   * as it is, and a codemod patch of a carried module that a Migrator worked on counts as a worker's.
+   */
+  resetWorktree?: ResetWorktree;
   /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
   clerk: (epoch: string) => Promise<unknown>;
   /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
@@ -844,7 +857,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     }
     let lastNetworkLook = Date.now();
     const parallel = Math.max(1, options.nightly.parallelModules);
-    const modules = nightPlan.modules;
+    // A plan stored before cycles were broken still holds them: the later links are not waited for.
+    const broken = breakCycles(nightPlan.modules);
+    const modules = broken.modules;
+    for (const link of broken.dropped) {
+      log(
+        "controller.cycle_link_dropped",
+        { dependency: link.dependency, reason: "dependency cycle: later module not waited for" },
+        link.repo,
+        link.module,
+      );
+    }
     const keyOf = (m: Pick<PlannedModule, "repo" | "module">) =>
       moduleRunKey(epoch, m.repo, m.module);
     const byKey = new Map(modules.map((m) => [keyOf(m), m]));
@@ -960,6 +983,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
               const input = await deps.moduleInput(planned, { fromStart });
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
+              const reset = deps.resetWorktree;
               outcome = await runModule(
                 {
                   ...input,
@@ -983,6 +1007,12 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                   checkpoint: {
                     path: checkpointPath,
                     presentPatchHash: () => worktreePatchHash(input.dir, input.baseCommit),
+                    ...(reset === undefined
+                      ? {}
+                      : {
+                          resetToBase: () =>
+                            reset(input, (e) => log(e.kind, e.data, planned.repo, planned.module)),
+                        }),
                     // A module this process may put back keeps its place; see below.
                     keep: (o) =>
                       deps.network !== undefined && stored === undefined && putBackable(o),

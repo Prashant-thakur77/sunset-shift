@@ -44,6 +44,7 @@ import {
   type CodemodResult,
   codemod,
   EMPTY_PATCH_HASH,
+  RESTORED_TESTS_REASON,
 } from "./agents/codemod.js";
 import {
   type GatekeeperDeps,
@@ -58,6 +59,7 @@ import {
   type MigratorModule,
   type MigratorResult,
   migrate,
+  restoredTestsEvidence,
 } from "./agents/migrator.js";
 import { type Decision, type Failure, type TriageContext, triage } from "./agents/triage.js";
 import {
@@ -129,6 +131,11 @@ export interface ModuleOutcome {
   testPullRequest?: string;
   /** `person`: a person merged the pull request on GitHub before the crew did. */
   mergedBy?: "person";
+  /**
+   * Test files the recipes changed, restored and frozen, with which the module did not compile after
+   * the codemod; the Migrator was asked to make the build work with them (task 102).
+   */
+  restoredTestFiles?: string[];
 }
 
 export interface ModuleInput {
@@ -294,14 +301,21 @@ export function storeApprovals(
 }
 
 /**
- * The module's checkpoint in the night's run folder (task 100). A run that is not a carried module
- * goes on from it after a crash; a module that ends removes it.
+ * The module's checkpoint in the night's run folder (task 100). A run goes on from it after a crash,
+ * a carried module too (task 101), unless it goes on from a decision on an approval; a module that
+ * ends removes it.
  */
 export interface CheckpointPort {
   /** The checkpoint file (`checkpointFile(runDir, key)`). */
   path: string;
   /** The patch hash of the worktree as it is now (`worktreePatchHash`). */
   presentPatchHash: () => Promise<string>;
+  /**
+   * Brings the worktree back to the base commit before a run that starts from the beginning and
+   * answers the number of changed files thrown away (task 101). Without it the worktree is taken as
+   * it is.
+   */
+  resetToBase?: () => Promise<number>;
   /**
    * An ended outcome whose checkpoint stays, because the controller may put the module back
    * (`controller.network_put_back`); the controller removes the file when it does not.
@@ -484,6 +498,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let flakyReruns = 0;
   // Workflow files the codemod or the Migrator put back: the pull request names them for a person.
   const workflowFiles = new Set<string>();
+  // Test files the recipes changed that were restored and broke the compile: named in the outcome.
+  let restoredTests: string[] = [];
 
   const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
     deps.emit({
@@ -635,6 +651,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       ...(patchHash === undefined ? {} : { patchHash }),
       ...(workerSessionId === undefined ? {} : { workerSessionId }),
       ...(patchSource === undefined ? {} : { patchSource }),
+      ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       state,
       reason,
       ...rest,
@@ -664,6 +681,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       data.carryOver = outcome.carryOver;
       if (outcome.machineFault === true) data.machineFault = true;
     }
+    if (state !== "merged" && outcome.restoredTestFiles !== undefined)
+      data.restoredTestFiles = outcome.restoredTestFiles.join(", ");
     data.attempts = outcome.attempts;
     dropCheckpoint(outcome);
     emit(`module_${state}`, data);
@@ -831,10 +850,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let round = 0;
   // The Gatekeeper loop the next `gate()` starts at: above 0 only after a resumed checkpoint.
   let loopFrom = 0;
+  // Task 101: true only while the worktree is shown to hold nothing but the base commit and the
+  // codemod's work. Any run of the Migrator ends it; a patch is the codemod's only while it holds.
+  let baseShown = false;
+  // A checkpoint file was found, used or not: a run before this one worked in the worktree.
+  let checkpointSeen = false;
 
   /**
-   * Writes the module's place (task 100). A carried module keeps none. A failed write is an event and
-   * the module goes on: a crash then starts it from the beginning, as before.
+   * Writes the module's place (task 100), a carried module's too (task 101). A failed write is an
+   * event and the module goes on: a crash then starts it from the beginning, as before.
    */
   const saveCheckpoint = async (
     stage: CheckpointStage,
@@ -849,7 +873,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     } = {},
   ): Promise<void> => {
     const port = deps.checkpoint;
-    if (port === undefined || input.carried !== undefined) return;
+    if (port === undefined) return;
     if (manifest === undefined || residue === undefined || patchHash === undefined) return;
     // Only a patch the Challenger accepted is kept for the gates.
     if (stage === "gates" && extra.verdict?.ok !== true) return;
@@ -1209,6 +1233,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ? {}
           : { codemodEvidence }),
       };
+      // Whatever the Migrator does from here on is in the worktree: no later patch is the codemod's.
+      baseShown = false;
       const result = await asRole(
         "migrator",
         retryFrom === undefined ? "module ready to migrate" : "refusal sent back to the migrator",
@@ -1267,7 +1293,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
     // A module carried over while it waited for a person goes on from that decision.
     const carried = input.carried;
+    const fromApproval =
+      carried?.awaiting === "approval" && carried.verdict !== undefined && patchHash !== undefined;
     if (
+      fromApproval &&
       carried?.awaiting === "approval" &&
       carried.verdict !== undefined &&
       patchHash !== undefined
@@ -1308,10 +1337,36 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       }
     }
 
-    // 0. after a crash of this epoch: go on where the module stood (task 100).
-    if (carried === undefined && deps.checkpoint !== undefined) {
+    // 0. after a crash of this epoch: go on where the module stood (task 100), a carried module too
+    // (task 101). A run that went on from an approval decision does not look.
+    if (!fromApproval && deps.checkpoint !== undefined) {
       const resumed = await resume(deps.checkpoint);
       if (resumed !== undefined) return resumed;
+    }
+
+    // 0b. a start from the beginning starts at the base commit (task 101).
+    const reset = deps.checkpoint?.resetToBase;
+    if (reset !== undefined) {
+      let removed: number;
+      try {
+        removed = await reset();
+      } catch (error) {
+        const reason = redact(firstLine(describe(error))).slice(0, REASON_LIMIT);
+        emit("worktree_reset_failed", { reason });
+        return park(`worktree: could not reset to the base commit: ${reason}`, {
+          machineFault: true,
+        });
+      }
+      if (removed > 0) emit("worktree_started_clean", { removed });
+      baseShown = true;
+    } else {
+      // Without a reset the worktree is the base commit's only when nothing can have worked in it.
+      baseShown =
+        !checkpointSeen &&
+        (carried === undefined ||
+          ((carried.attempts ?? 0) === 0 &&
+            carried.workerSessionId === undefined &&
+            carried.patchSource !== "worker"));
     }
 
     // 1. characterize
@@ -1387,11 +1442,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       case "parked":
         return park(result.reason, result.machineFault === true ? { machineFault: true } : {});
       case "awaiting_approval":
-        patchSource = "codemod";
+        patchSource = codemodSource();
         if (result.verdict === undefined) return park("awaiting approval without a verdict");
         return parkForApproval(result.reason, result.verdict);
       case "codemod-only":
-        patchSource = "codemod";
+        patchSource = codemodSource();
         if (result.verdict?.ok !== true) {
           return park(`codemod-only without an ok verdict: ${result.reason}`);
         }
@@ -1418,10 +1473,30 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ...(r.test === undefined ? {} : { test: r.test }),
           ...(r.cause === undefined ? {} : { cause: r.cause }),
         }));
+        // Recipes that also changed tests: the restored, frozen tests must compile against main code
+        // and build files the Migrator changes (task 102).
+        if (
+          result.reason.startsWith(RESTORED_TESTS_REASON) &&
+          result.restoredTestFiles.length > 0
+        ) {
+          restoredTests = result.restoredTestFiles.map((r) => r.file).sort(compareCodeUnits);
+          codemodEvidence.push(restoredTestsEvidence(result.restoredTestFiles, result.residue));
+          emit("restored_tests_sent", { files: restoredTests.join(", ") });
+        }
         await saveCheckpoint("migrate", { evidence: codemodEvidence });
         return afterMigrate(await migrateLoop(undefined, codemodEvidence));
       }
     }
+  };
+
+  /**
+   * The source of a patch the codemod ended with: `codemod` only while the worktree is shown to have
+   * been the base commit's when the codemod began; else the worker's, so the release gate applies.
+   */
+  const codemodSource = (): PatchSource => {
+    if (baseShown) return "codemod";
+    emit("patch_source_unproven", { patchHash: patchHash ?? "" });
+    return "worker";
   };
 
   /** The Migrator's first result: an end, or its accepted patch to the gates. */
@@ -1443,6 +1518,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const resume = async (port: CheckpointPort): Promise<ModuleOutcome | undefined> => {
     const read = await readCheckpoint(port.path);
     if (read.state === "none") return undefined;
+    checkpointSeen = true;
     const notUsed = (reason: string): undefined => {
       emit("checkpoint_not_used", { reason });
       try {
@@ -1486,11 +1562,20 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     patchHash = cp.patchHash;
     patchSource = cp.patchSource;
     workerSessionId = cp.workerSessionId;
-    attempts = Math.max(attempts, cp.attempts);
-    environmentRetries = Math.max(environmentRetries, cp.environmentRetries);
+    // The checkpoint's own counters win over the carried ones (task 101): it was written later.
+    attempts = cp.attempts;
+    environmentRetries = cp.environmentRetries;
     flakyReruns = cp.flakyReruns;
     round = cp.round;
     for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
+    // The restored test files the codemod's evidence named stay named in the outcome after a restart.
+    for (const e of cp.evidence ?? []) {
+      if (e.reason !== RESTORED_TESTS_REASON) continue;
+      restoredTests = e.evidence
+        .split("\n")
+        .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
+        .filter((file): file is string => file !== undefined);
+    }
     emit("resumed_from_checkpoint", {
       stage: cp.stage,
       // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.

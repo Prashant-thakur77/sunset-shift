@@ -210,6 +210,16 @@ describe("realNight with fakes", () => {
     expect(specs[2]).toMatchObject({ carriedOver: "its approval was awaited or decided" });
   });
 
+  it("wires the reset of a worktree to its base commit, which refuses a path it cannot vouch for", async () => {
+    const { night } = setup();
+    const input = await night.deps.moduleInput(planned("o/a", "core", { packs: ["java17"] }));
+    const reset = night.deps.resetWorktree;
+    expect(reset).toBeDefined();
+    await expect(
+      reset?.({ ...input, dir: `${input.dir}-missing` }, () => undefined),
+    ).rejects.toThrow();
+  });
+
   it("refuses a module without a pack or with a malformed repository name", async () => {
     const { night } = setup();
     await expect(night.deps.moduleInput(planned("nobody", "m"))).rejects.toThrow("owner/name");
