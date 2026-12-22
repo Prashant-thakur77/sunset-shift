@@ -38,7 +38,23 @@ interface Setup {
   worktree: string;
   runDir: string;
   events: CrewEvent[];
+  /** The base commit recorded for the worktree. */
+  base: string;
 }
+
+const commitAll = async (dir: string, message: string): Promise<void> => {
+  await runGit(dir, ["add", "."]);
+  await runGit(dir, [
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-q",
+    "-m",
+    message,
+  ]);
+};
 
 async function setup(script: string[]): Promise<Setup> {
   const dir = scratchDir("migrator");
@@ -61,7 +77,8 @@ async function setup(script: string[]): Promise<Setup> {
     "-m",
     "init",
   ]);
-  return { dir, worktree, runDir: join(dir, "runs", EPOCH), events: [] };
+  const base = (await runGit(worktree, ["rev-parse", "HEAD"])).trim();
+  return { dir, worktree, runDir: join(dir, "runs", EPOCH), events: [], base };
 }
 
 function module(s: Setup, extra: Partial<MigratorModule> = {}): MigratorModule {
@@ -69,6 +86,7 @@ function module(s: Setup, extra: Partial<MigratorModule> = {}): MigratorModule {
     repo: "acme/app",
     module: "core",
     dir: s.worktree,
+    baseCommit: s.base,
     goal: "Make the module build and pass its tests on Java 17.",
     pack: { name: "java17", guide: { path: "guide.md", text: "Replace javax.xml.bind.\n" } },
     residue: {
@@ -142,6 +160,9 @@ const calls = (s: Setup): number => {
 const taskFile = (s: Setup, n: number) =>
   join(s.runDir, "migrator", moduleSlug("acme/app", "core"), `attempt-${n}.md`);
 const kinds = (s: Setup) => s.events.map((e) => e.kind);
+const baseFile = (s: Setup) =>
+  join(s.runDir, "migrator", moduleSlug("acme/app", "core"), "base.json");
+const MIGRATED = "class Foo { /* migrated */ }\n";
 
 describe("migrate", () => {
   it("refuses a deleted assertion, gives the evidence to the next attempt and passes", async () => {
@@ -192,7 +213,7 @@ describe("migrate", () => {
     expect(existsSync(join(s.worktree, added))).toBe(false);
     expect(readFileSync(join(s.worktree, TEST_FILE), "utf8")).toBe(TEST_TEXT);
     const checkouts = gitCalls.filter((a) => a[0] === "checkout");
-    expect(checkouts).toEqual([["checkout", "HEAD", "--", `:(literal)${TEST_FILE}`]]);
+    expect(checkouts).toEqual([["checkout", s.base, "--", `:(literal)${TEST_FILE}`]]);
     expect(s.events.find((e) => e.kind === "frozen_added_removed")?.data).toEqual({
       files: [added],
     });
@@ -214,6 +235,8 @@ describe("migrate", () => {
       "-m",
       "workflows",
     ]);
+    // The worktree was made at the commit that holds the workflow files.
+    s.base = (await runGit(s.worktree, ["rev-parse", "HEAD"])).trim();
     const ctx = context(s);
     const result = await migrate(module(s), ctx);
     expect(result.state).toBe("passed");
@@ -362,6 +385,7 @@ describe("migrate", () => {
     expect(result.attempts).toBe(2);
     expect(kinds(s).filter((k) => k === "base_tree_unavailable")).toHaveLength(1);
     expect(kinds(s).filter((k) => k === "base_recorded")).toHaveLength(1);
+    expect(existsSync(baseFile(s))).toBe(true);
     expect(kinds(s)).toContain("frozen_restore_skipped");
     expect(kinds(s)).not.toContain("workflow_restore_failed");
     expect(kinds(s)).not.toContain("migrator_failed");
@@ -387,6 +411,8 @@ describe("migrate", () => {
       "-m",
       "workflows",
     ]);
+    // The worktree was made at the commit that holds the workflow files.
+    s.base = (await runGit(s.worktree, ["rev-parse", "HEAD"])).trim();
     const ctx = context(s, {
       git: async (cwd, args) => {
         if (args[0] === "checkout") throw new Error("checkout failed");
@@ -396,6 +422,51 @@ describe("migrate", () => {
     await expect(migrate(module(s), ctx)).rejects.toThrow("checkout failed");
     expect(kinds(s)).toContain("workflow_restore_failed");
     expect(kinds(s)).toContain("migrator_failed");
+    ctx.worker.budget.close();
+  });
+
+  it("measures migration work committed on top of the base commit as the same patch left uncommitted", async () => {
+    const patchOf = async (commit: boolean) => {
+      const s = await setup(["nochange"]);
+      writeFileSync(join(s.worktree, "src/main/java/Foo.java"), MIGRATED);
+      if (commit) await commitAll(s.worktree, "migrate");
+      const ctx = context(s);
+      await migrate(module(s), ctx);
+      ctx.worker.budget.close();
+      return s.events.find((e) => e.kind === "attempt_patch")?.data;
+    };
+    const uncommitted = await patchOf(false);
+    const committed = await patchOf(true);
+    expect(committed).toMatchObject({ files: 1, measuredAgainst: "base" });
+    expect(committed?.patchHash).not.toBe(EMPTY_PATCH_HASH);
+    expect(committed?.patchHash).toBe(uncommitted?.patchHash);
+  });
+
+  it("throws a failing ls-tree, records no snapshot, and measures the full patch on a later run", async () => {
+    const s = await setup(["nochange"]);
+    writeFileSync(join(s.worktree, "src/main/java/Foo.java"), MIGRATED);
+    await commitAll(s.worktree, "migrate");
+    const broken = context(s, {
+      git: async (cwd, args) => {
+        if (args[0] === "ls-tree") throw new Error("git ls-tree failed: object store unreadable");
+        return runGit(cwd, args);
+      },
+    });
+    await expect(migrate(module(s), broken)).rejects.toThrow("ls-tree failed");
+    expect(existsSync(baseFile(s))).toBe(false);
+    expect(kinds(s)).toContain("base_tree_failed");
+    expect(kinds(s)).toContain("migrator_failed");
+    expect(kinds(s)).not.toContain("base_recorded");
+    expect(calls(s)).toBe(0);
+    broken.worker.budget.close();
+
+    s.events.length = 0;
+    const ctx = context(s);
+    await migrate(module(s), ctx);
+    expect(existsSync(baseFile(s))).toBe(false);
+    const patch = s.events.find((e) => e.kind === "attempt_patch")?.data;
+    expect(patch).toMatchObject({ files: 1, measuredAgainst: "base" });
+    expect(patch?.patchHash).not.toBe(EMPTY_PATCH_HASH);
     ctx.worker.budget.close();
   });
 
@@ -748,6 +819,7 @@ describe("buildTask", () => {
     repo: "acme/app",
     module: "core",
     dir: "/x",
+    baseCommit: "a".repeat(40),
     goal: "Goal text.",
     pack: { name: "java17", guide: { path: "guide.md", text: "Guide text." } },
     residue: {

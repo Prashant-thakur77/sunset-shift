@@ -76,6 +76,20 @@ const WORKFLOWS = join(".github", "workflows");
 const LEFTOVER = "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker";
 const git = createGitRunner({ timeoutMs: 30_000, maxBuffer: 1024 * 1024 });
 
+/** A commit id that no test repository holds, for a directory without any commit. */
+const NO_COMMIT = "0".repeat(40);
+
+/** The commit of HEAD, the base commit the worktree was made at; `NO_COMMIT` without one. */
+async function baseOf(dir: string): Promise<string> {
+  try {
+    return (
+      await git({ args: ["rev-parse", "--verify", "HEAD^{commit}"], cwd: dir })
+    ).stdout.trim();
+  } catch {
+    return NO_COMMIT;
+  }
+}
+
 /** Commits the module directory as the base commit, with one workflow file. */
 async function commitBase(dir: string): Promise<void> {
   await mkdir(join(dir, WORKFLOWS), { recursive: true });
@@ -171,6 +185,7 @@ async function run(
       repo: "o/r",
       module: "m",
       dir: target,
+      baseCommit: await baseOf(target),
       pack,
       manifest,
       attempt: 1,
@@ -330,7 +345,10 @@ describe("codemod", () => {
       challengeTestMigration: async () => ({ ok: true, checks: [], requiresApproval: true }),
     };
     const pack = await loadPack("junit5");
-    const result = await codemod({ repo: "o/r", module: "m", dir, pack, manifest }, ctx);
+    const result = await codemod(
+      { repo: "o/r", module: "m", dir, baseCommit: await baseOf(dir), pack, manifest },
+      ctx,
+    );
     expect(result.restoredTestFiles).toEqual([]);
     expect(await readFile(join(dir, LEFTOVER), "utf8")).toBe("mock-maker-inline\n");
   });
@@ -356,7 +374,10 @@ describe("codemod", () => {
       },
     };
     const pack = await loadPack("junit5");
-    const result = await codemod({ repo: "o/r", module: "m", dir, pack, manifest }, ctx);
+    const result = await codemod(
+      { repo: "o/r", module: "m", dir, baseCommit: await baseOf(dir), pack, manifest },
+      ctx,
+    );
     expect(legacyCalled).toBe(false);
     expect(before).toEqual(["src/test/java/a/ATest.java"]);
     expect(result.restoredTestFiles).toEqual([]);
@@ -543,7 +564,14 @@ describe("codemod", () => {
     const events: CrewEvent[] = [];
     const calls: MavenOptions[] = [];
     const result = await codemod(
-      { repo: "o/r", module: "m", dir: outside, pack: await loadPack("java17"), manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir: outside,
+        baseCommit: NO_COMMIT,
+        pack: await loadPack("java17"),
+        manifest,
+      },
       {
         epoch: "e1",
         maxEnvironmentRetries: 2,
@@ -586,7 +614,14 @@ describe("codemod", () => {
     const dir = await moduleDir();
     const events: CrewEvent[] = [];
     const result = await codemod(
-      { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
       {
         epoch: "e1",
         maxEnvironmentRetries: 2,
@@ -659,7 +694,14 @@ describe("codemod", () => {
     const dir = await moduleDir();
     const events: CrewEvent[] = [];
     await codemod(
-      { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
       {
         epoch: "e1",
         maxEnvironmentRetries: 2,
@@ -679,7 +721,14 @@ describe("codemod", () => {
     const dir = await moduleDir();
     const events: CrewEvent[] = [];
     const result = await codemod(
-      { repo: "o/r", module: "m", dir, pack: await loadPack("java17"), manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
       {
         epoch: "e1",
         maxEnvironmentRetries: 2,
@@ -710,6 +759,7 @@ describe("codemod", () => {
           repo: "o/r",
           module: "m",
           dir: join(dir, "plain-file"),
+          baseCommit: NO_COMMIT,
           pack: await loadPack("java17"),
           manifest,
         },
@@ -732,6 +782,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir: await moduleDir(),
+        baseCommit: NO_COMMIT,
         pack: await loadPack("java17"),
         manifest,
       },
@@ -855,7 +906,66 @@ describe("residue parsers", () => {
     const after = await snapshotTree(dir);
     expect(after.has("src/main/java/target/Old.java")).toBe(true);
     expect(diffSnapshots(before, after)).toEqual([source]);
-    expect(await changedFromBase(dir, tree)).toEqual([source]);
+    expect(await changedFromBase(dir, tree, await baseOf(dir))).toEqual([source]);
+  });
+
+  it("measures work committed on top of the base commit as the same patch left uncommitted", async () => {
+    const codemodOf = async (commit: boolean) => {
+      const dir = await moduleDir();
+      await commitBase(dir);
+      const base = await baseOf(dir);
+      // An earlier run already migrated the POM; the step finds nothing left to change.
+      await writeFile(join(dir, "pom.xml"), "<source>17</source>\n");
+      if (commit) {
+        await git({ args: ["add", "."], cwd: dir });
+        await git({
+          args: [
+            "-c",
+            "user.name=T",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "m",
+          ],
+          cwd: dir,
+        });
+        expect(await baseOf(dir)).not.toBe(base);
+      }
+      const tree = async (cwd: string, args: readonly string[]): Promise<string> =>
+        (await git({ args, cwd })).stdout;
+      expect(await changedFromBase(dir, tree, base)).toEqual(["pom.xml"]);
+      const result = await codemod(
+        {
+          repo: "o/r",
+          module: "m",
+          dir,
+          baseCommit: base,
+          pack: await loadPack("java17"),
+          manifest,
+        },
+        {
+          epoch: "e1",
+          maxEnvironmentRetries: 2,
+          emit: () => undefined,
+          env: ENV,
+          runner: fakeRunner({}, []),
+          challenge: async () => ({ ok: true, checks: [] }),
+        },
+      );
+      return result;
+    };
+    const uncommitted = await codemodOf(false);
+    const committed = await codemodOf(true);
+    expect(committed.changedFiles).toEqual(["pom.xml"]);
+    expect(committed.patchHash).not.toBe(EMPTY_PATCH_HASH);
+    expect(committed.patchHash).toBe(uncommitted.patchHash);
+  });
+
+  it("refuses a base that is not a full commit id", async () => {
+    const tree = async (): Promise<string> => "";
+    await expect(changedFromBase("/x", tree, "HEAD")).rejects.toThrow("full commit id");
   });
 
   it("a file under .sunset-tmp does not change the patch hash", async () => {

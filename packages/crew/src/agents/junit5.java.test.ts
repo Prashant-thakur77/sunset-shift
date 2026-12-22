@@ -55,7 +55,8 @@ describe("junit5 pack on JDK 17", () => {
 
     const events: CrewEvent[] = [];
     const result = await codemod(
-      { repo: "fixtures", module: "junit4", dir, pack, manifest },
+      // The copy has no commit: the codemod makes its repository and measures from a snapshot.
+      { repo: "fixtures", module: "junit4", dir, baseCommit: "0".repeat(40), pack, manifest },
       {
         epoch: "java-test",
         emit: (e) => events.push(e),
@@ -110,7 +111,8 @@ describe("junit5 pack on JDK 17", () => {
       behaviour: false,
     });
     const result = await codemod(
-      { repo: "fixtures", module: "junit4", dir, pack, manifest },
+      // The copy has no commit: the codemod makes its repository and measures from a snapshot.
+      { repo: "fixtures", module: "junit4", dir, baseCommit: "0".repeat(40), pack, manifest },
       {
         epoch: "java-test",
         emit: () => undefined,

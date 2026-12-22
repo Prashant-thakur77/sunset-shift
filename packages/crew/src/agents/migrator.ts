@@ -42,6 +42,7 @@ import {
   frozenHookScript,
   frozenHooksDocument,
   frozenListText,
+  headCommit,
   type InjectionHit,
   type PromptInjectionClient,
   type RepoText,
@@ -82,6 +83,11 @@ export interface MigratorModule {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /**
+   * The base commit recorded for the worktree (`prepareWorktree`): every attempt's patch is measured
+   * against it, never against `HEAD`, which Tirion may move. Unused in a directory without a commit.
+   */
+  baseCommit: string;
   goal: string;
   pack: Pick<RecipePack, "name" | "guide">;
   residue: Residue;
@@ -604,7 +610,7 @@ export async function migrate(
     const injectionClient = ctx.injectionClient ?? aiEvaluationClient(env);
     const hooksConfig = prepareHook(input, ctx, moduleDir, emit);
     const git = ctx.git ?? runGit;
-    const base = await patchBase(input.dir, moduleDir, git, emit, env);
+    const base = await patchBase(input, moduleDir, git, emit, env);
     const residueText: RepoText = {
       source: "build output",
       text: residueLines(input.residue).join("\n"),
@@ -798,7 +804,7 @@ export async function migrate(
       const after = await snapshotTree(input.dir);
       const changed =
         base.kind === "commit"
-          ? await changedFromBase(input.dir, git)
+          ? await changedFromBase(input.dir, git, base.commit)
           : diffSnapshots(base.hashes, after);
       const patchHash = patchHashOf(changed, after);
       emit("attempt_patch", {
@@ -925,31 +931,41 @@ export async function migrate(
 }
 
 /**
- * What an attempt's patch is measured from: the files of the base commit, or, in a directory without
- * one (a repository `ensureOwnGitRoot` just made), a snapshot of the worktree.
+ * What an attempt's patch is measured from: the recorded base commit and its files, or, in a
+ * directory without any commit (a repository `ensureOwnGitRoot` just made), a snapshot of the worktree.
  */
 type PatchBase =
-  | { kind: "commit"; files: ReadonlySet<string> }
+  | { kind: "commit"; commit: string; files: ReadonlySet<string> }
   | { kind: "snapshot"; hashes: Map<string, string> };
 
 /**
- * The base of every attempt's patch, read once before the first attempt. Without a base commit the
- * worktree is snapshotted, as the codemod does (`base_tree_unavailable`), and the snapshot is kept in
- * `base.json`, so a restart measures from the same one.
+ * The base of every attempt's patch, read once before the first attempt: the base commit recorded for
+ * the module, whatever `HEAD` names now. Only when `HEAD` has no commit yet is the worktree
+ * snapshotted, as the codemod does (`base_tree_unavailable`), and the snapshot kept in `base.json`,
+ * so a restart measures from the same one. Any other git failure is thrown: a snapshot then could
+ * already hold the migration and hide it from the patch, so nothing is recorded and the module is
+ * tried again on a working machine.
  */
 async function patchBase(
-  dir: string,
+  input: MigratorModule,
   moduleDir: string,
   git: WorkerGit,
   emit: (kind: string, data?: JsonObject) => void,
   env: EnvSource,
 ): Promise<PatchBase> {
-  try {
-    return { kind: "commit", files: await baseTreeFiles(dir, git) };
-  } catch (error) {
-    emit("base_tree_unavailable", { reason: redact(errorText(error), env) });
-  }
   const file = join(moduleDir, "base.json");
+  try {
+    // A snapshot already recorded stays the base, even once Tirion committed in that repository.
+    if (!existsSync(file) && (await headCommit(git, input.dir)) !== null) {
+      const files = await baseTreeFiles(input.dir, git, input.baseCommit);
+      return { kind: "commit", commit: input.baseCommit, files };
+    }
+  } catch (error) {
+    emit("base_tree_failed", { reason: redact(errorText(error), env) });
+    throw error;
+  }
+  emit("base_tree_unavailable", { reason: "the worktree had no commit when the base was read" });
+  const dir = input.dir;
   if (!existsSync(file)) {
     const snapshot = await snapshotTree(dir);
     writeIfChanged(file, `${JSON.stringify(Object.fromEntries(snapshot))}\n`);
@@ -1026,7 +1042,7 @@ async function restoreFrozen(
     const base = patch.files;
     const committed = paths.filter((path) => base.has(path));
     if (committed.length > 0)
-      await git(input.dir, ["checkout", "HEAD", "--", ...committed.map(literalPathspec)]);
+      await git(input.dir, ["checkout", patch.commit, "--", ...committed.map(literalPathspec)]);
     const removed: string[] = [];
     for (const path of paths.filter((p) => !base.has(p))) {
       const full = resolve(input.dir, path);
@@ -1056,7 +1072,7 @@ async function restoreWorkflows(
   // Without a base commit there is nothing to restore to.
   if (base.kind === "snapshot") return [];
   try {
-    const files = await restoreWorkflowFiles(input.dir, base.files, git);
+    const files = await restoreWorkflowFiles(input.dir, base.files, git, base.commit);
     if (files.length > 0) emit("workflow_files_restored", { files });
     return files;
   } catch (error) {

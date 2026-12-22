@@ -809,6 +809,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         goal:
           input.goal ??
           `Make the module build and pass its tests with the ${input.pack.name} pack.`,
@@ -928,6 +929,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        baseCommit: input.baseCommit,
         pack: input.pack,
         manifest,
         environmentRetries,

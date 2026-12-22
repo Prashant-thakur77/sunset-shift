@@ -113,6 +113,11 @@ export interface CodemodInput {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /**
+   * The base commit recorded for the worktree (`prepareWorktree`): the patch is measured against it,
+   * never against `HEAD`, which may have moved. Unused in a directory without a commit.
+   */
+  baseCommit: string;
   pack: RecipePack;
   /** Locked manifest of the module, for the Challenger. */
   manifest: Manifest;
@@ -397,9 +402,25 @@ export type TreeGit = (cwd: string, args: readonly string[]) => Promise<string>;
 /** A pathspec that git takes as the path itself, never as a pattern. */
 export const literalPathspec = (path: string): string => `:(literal)${path}`;
 
-/** The paths of the base commit (`HEAD` of the worktree). Throws when the worktree has no commit. */
-export async function baseTreeFiles(dir: string, git: TreeGit): Promise<Set<string>> {
-  const out = await git(dir, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]);
+/** A full commit id: anything else, an option or a ref that may move, is never passed to git. */
+const FULL_COMMIT = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+/** Throws unless `baseCommit` is a full commit id. */
+export function assertBaseCommit(baseCommit: string): void {
+  if (!FULL_COMMIT.test(baseCommit)) throw new Error("baseCommit must be a full commit id");
+}
+
+/**
+ * The paths of the base commit, the one recorded for the worktree; never `HEAD`, which moves when
+ * work is committed on top of it. Throws when git cannot read that commit.
+ */
+export async function baseTreeFiles(
+  dir: string,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<Set<string>> {
+  assertBaseCommit(baseCommit);
+  const out = await git(dir, ["ls-tree", "-r", "--name-only", "-z", baseCommit]);
   return new Set(out.split("\0").filter((path) => path !== ""));
 }
 
@@ -423,13 +444,18 @@ export async function removeAddedFiles(
 const nulFields = (text: string): string[] => text.split("\0").filter((f) => f !== "");
 
 /**
- * The paths where the worktree differs from its base commit (`HEAD`), whatever it held before: tracked
- * files changed or deleted and untracked files git does not ignore, none below a `SKIP_DIRS`
- * directory, in code unit order. The Gatekeeper reads the pushed patch by the same rule. Throws when
- * the worktree has no commit.
+ * The paths where the worktree differs from its base commit, whatever it held before and whatever was
+ * committed on top of the base: files changed, added or deleted since `baseCommit`, committed or not,
+ * and untracked files git does not ignore, none below a `SKIP_DIRS` directory, in code unit order.
+ * The Gatekeeper reads the pushed patch by the same rule. Throws when git cannot read the commit.
  */
-export async function changedFromBase(dir: string, git: TreeGit): Promise<string[]> {
-  const tracked = await git(dir, ["diff", "--name-only", "--no-renames", "-z", "HEAD", "--"]);
+export async function changedFromBase(
+  dir: string,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<string[]> {
+  assertBaseCommit(baseCommit);
+  const tracked = await git(dir, ["diff", "--name-only", "--no-renames", "-z", baseCommit, "--"]);
   const untracked = await git(dir, ["ls-files", "--others", "--exclude-standard", "-z"]);
   const paths = new Set([...nulFields(tracked), ...nulFields(untracked)]);
   return [...paths].filter((path) => !isInSkippedDir(path)).sort(compareCodeUnits);
@@ -453,16 +479,19 @@ export async function restoreBaseFiles(
   base: ReadonlySet<string>,
   git: TreeGit,
   select: (path: string) => boolean,
+  baseCommit: string,
 ): Promise<RestoredTestFile[]> {
   const restored: RestoredTestFile[] = (await removeAddedFiles(dir, base, select)).map((file) => ({
     file,
     change: "added",
   }));
-  const changed = (await changedFromBase(dir, git)).filter((p) => select(p) && base.has(p));
+  const changed = (await changedFromBase(dir, git, baseCommit)).filter(
+    (p) => select(p) && base.has(p),
+  );
   for (const file of changed)
     restored.push({ file, change: (await exists(join(dir, file))) ? "modified" : "deleted" });
   if (changed.length > 0)
-    await git(dir, ["checkout", "HEAD", "--", ...changed.map(literalPathspec)]);
+    await git(dir, ["checkout", baseCommit, "--", ...changed.map(literalPathspec)]);
   return restored.sort((a, b) => compareCodeUnits(a.file, b.file));
 }
 
@@ -474,12 +503,14 @@ export async function restoreWorkflowFiles(
   dir: string,
   base: ReadonlySet<string>,
   git: TreeGit,
+  baseCommit: string,
 ): Promise<string[]> {
+  assertBaseCommit(baseCommit);
   const before = await snapshotTree(dir);
   const added = await removeAddedFiles(dir, base, isWorkflowPath);
   const tracked = [...base].filter(isWorkflowPath).sort(compareCodeUnits);
   if (tracked.length === 0) return added;
-  await git(dir, ["checkout", "HEAD", "--", ...tracked.map(literalPathspec)]);
+  await git(dir, ["checkout", baseCommit, "--", ...tracked.map(literalPathspec)]);
   const after = await snapshotTree(dir);
   const changed = tracked.filter((path) => before.get(path) !== after.get(path));
   return [...added, ...changed].sort(compareCodeUnits);
@@ -802,7 +833,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     let baseFiles: Set<string> | undefined;
     if (!initialised) {
       try {
-        baseFiles = await baseTreeFiles(input.dir, ctx.git ?? treeGit);
+        baseFiles = await baseTreeFiles(input.dir, ctx.git ?? treeGit, input.baseCommit);
       } catch (error) {
         emit("base_tree_unavailable", { reason: redact(errorText(error), env) });
       }
@@ -819,7 +850,13 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
             beforeHashes,
             isTestPath,
           )
-        : await restoreBaseFiles(input.dir, baseFiles, ctx.git ?? treeGit, isTestPath);
+        : await restoreBaseFiles(
+            input.dir,
+            baseFiles,
+            ctx.git ?? treeGit,
+            isTestPath,
+            input.baseCommit,
+          );
     for (const r of restored) emit("test_file_restored", { file: r.file, change: r.change });
     // The crew's token may not write workflow files: they are put back, a person updates them.
     const restoredWorkflowFiles =
@@ -833,7 +870,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
               isWorkflowPath,
             )
           ).map((r) => r.file)
-        : await restoreWorkflowFiles(input.dir, baseFiles, ctx.git ?? treeGit);
+        : await restoreWorkflowFiles(input.dir, baseFiles, ctx.git ?? treeGit, input.baseCommit);
     if (restoredWorkflowFiles.length > 0)
       emit("workflow_files_restored", { files: restoredWorkflowFiles });
 
@@ -844,7 +881,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     const changedFiles =
       baseFiles === undefined
         ? diffSnapshots(beforeHashes, after)
-        : await changedFromBase(input.dir, ctx.git ?? treeGit);
+        : await changedFromBase(input.dir, ctx.git ?? treeGit, input.baseCommit);
     const patchHash = patchHashOf(changedFiles, after);
     emit("codemod_patch", {
       patchHash,
