@@ -208,6 +208,8 @@ export async function runPackage(dir: string, options: PackageOptions): Promise<
     // a Maven run leave room for a first run with a large module.
     timeoutMs: options.timeoutMs ?? PACKAGE_TIMEOUT_MS,
     offline: options.online !== true,
+    // An online build's pom is the patch's own and may declare any repository: no credentials.
+    ...(options.online === true ? { noCredentials: true } : {}),
     ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
   };
   try {

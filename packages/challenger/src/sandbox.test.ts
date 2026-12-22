@@ -10,7 +10,13 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { sunsetPath, systemProgram } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
-import { buildEnv, programNeverStarted, runMaven, sandboxStartFault } from "./maven.js";
+import {
+  buildEnv,
+  emptySettingsFile,
+  programNeverStarted,
+  runMaven,
+  sandboxStartFault,
+} from "./maven.js";
 import { errorEnvironmentCause, withRunDir } from "./run-dir.js";
 import {
   findBuildSandbox,
@@ -461,6 +467,41 @@ describe("runMaven with the sandbox", () => {
     expect(programNeverStarted("bwrap: execvp mvn")).toBe(false);
     expect(programNeverStarted("bwrap: execvp : x")).toBe(false);
     expect(programNeverStarted("")).toBe(false);
+  });
+
+  it("mounts the empty settings file read-only for a run without credentials", async () => {
+    const home = await realpath(await scratch("settings"));
+    const worktree = join(home, "w");
+    await mkdir(worktree);
+    const fake = join(home, "fake bwrap.cjs");
+    await writeFile(
+      fake,
+      `#!${process.execPath}\nconst fs = require("node:fs");\nfs.writeSync(3, '{"child-pid": 4242}\\n');\nfs.writeFileSync("bwrap-args.json", JSON.stringify(process.argv.slice(2)));\n`,
+    );
+    await chmod(fake, 0o755);
+    const result = await runMaven({
+      cwd: worktree,
+      args: ["package"],
+      javaHome: "/j",
+      timeoutMs: 20_000,
+      command: "/usr/bin/true",
+      noCredentials: true,
+      sandbox: { active: true, command: fake },
+    });
+    expect(result.exitCode).toBe(0);
+    const args = JSON.parse(await readFile(join(worktree, "bwrap-args.json"), "utf8")) as string[];
+    const settings = await emptySettingsFile();
+    // The folder that hides it: SUNSET_HOME, or the home folder that holds it.
+    const hideAt = args.findIndex(
+      (a, i) => a === "--tmpfs" && settings.startsWith(`${args[i + 1] ?? ""}/`),
+    );
+    const mountAt = args.findIndex(
+      (a, i) => a === "--ro-bind" && args[i + 1] === settings && args[i + 2] === settings,
+    );
+    expect(hideAt).toBeGreaterThanOrEqual(0);
+    expect(mountAt).toBeGreaterThan(hideAt);
+    const program = args.slice(args.indexOf("--") + 1);
+    expect(program).toEqual(expect.arrayContaining(["-s", settings, "-gs", settings]));
   });
 
   it("runs as before without the sandbox", async () => {
