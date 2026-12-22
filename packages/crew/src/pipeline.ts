@@ -902,6 +902,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       environmentRetries,
       flakyReruns,
       restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits),
+      ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       evidence: extra.evidence ?? [],
       refusals: extra.refusals ?? [],
       ...(extra.finding === undefined ? {} : { finding: extra.finding }),
@@ -1582,14 +1583,17 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     flakyReruns = cp.flakyReruns;
     round = cp.round;
     for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
-    // The restored test files the codemod's evidence named stay named in the outcome after a restart.
-    for (const e of cp.evidence ?? []) {
-      if (e.reason !== RESTORED_TESTS_REASON) continue;
-      restoredTests = e.evidence
-        .split("\n")
-        .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
-        .filter((file): file is string => file !== undefined);
-    }
+    // The restored test files stay named in the outcome after a restart: all of them from the
+    // checkpoint, or, from a checkpoint written before it kept them, those the codemod's evidence named.
+    if (cp.restoredTestFiles !== undefined) restoredTests = [...cp.restoredTestFiles];
+    else
+      for (const e of cp.evidence ?? []) {
+        if (e.reason !== RESTORED_TESTS_REASON) continue;
+        restoredTests = e.evidence
+          .split("\n")
+          .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
+          .filter((file): file is string => file !== undefined);
+      }
     emit("resumed_from_checkpoint", {
       stage: cp.stage,
       // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.

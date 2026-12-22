@@ -357,8 +357,17 @@ export function tirionReason(output: string, env: EnvSource): string | undefined
   return redact(last, env).slice(0, TIRION_REASON_MAX);
 }
 
+/**
+ * The Tirion program the crew runs: `TIRION_BIN` when it is set and not empty, else `tirion` from
+ * `PATH`. The pre-flight, the worker's Vortex gate and the crew's wiring all use this one rule.
+ */
+export function tirionProgram(env: EnvSource): string {
+  return env.TIRION_BIN?.trim() || "tirion";
+}
+
 export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResult> {
-  const r = await deps.run("tirion", ["vortex", "status"], { timeoutMs: deps.timeoutMs });
+  const program = tirionProgram(deps.env);
+  const r = await deps.run(program, ["vortex", "status"], { timeoutMs: deps.timeoutMs });
   if (ok(r)) return pass("tirion", "tirion vortex status is ready");
   const output = `${r.stdout}\n${r.stderr}`;
   if (!r.timedOut && VORTEX_NOT_ENABLED.test(output)) {
@@ -366,6 +375,17 @@ export async function checkTirion(deps: PreflightDeps): Promise<TirionCheckResul
       name: "tirion",
       status: "warn",
       message: "Vortex is not enabled for the organization; the crew runs without Vortex",
+    };
+  }
+  if (!r.timedOut && r.exitCode === null && r.overflow !== true) {
+    // The program could not be started: a setting of this machine, which asking again does not change.
+    return {
+      ...fail(
+        "tirion",
+        `tirion vortex status could not be started: ${program} was tried (from TIRION_BIN when set, else PATH)`,
+        "set TIRION_BIN to the Tirion program, or put tirion on PATH",
+      ),
+      cause: "misconfigured",
     };
   }
   const reason = tirionReason(output, deps.env);

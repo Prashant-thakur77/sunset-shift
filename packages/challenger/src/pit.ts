@@ -39,11 +39,27 @@ const PIT_MAX_BUFFER = 16 * 1024 * 1024;
 export type MutationCounts = Record<string, Record<string, { killed: number; total: number }>>;
 
 export type PitBaseline =
-  | { status: "ran"; targetClasses: string[]; mutators: string; counts: MutationCounts }
+  | {
+      status: "ran";
+      targetClasses: string[];
+      mutators: string;
+      counts: MutationCounts;
+      /**
+       * Mutants PIT reported without a result (see {@link LOST}). Absent in baselines stored before
+       * it was counted: unknown, not 0.
+       */
+      lost?: number;
+    }
   | { status: "not_run"; reason: string; cause?: "environment" };
 
 const KILLED = new Set(["KILLED", "TIMED_OUT", "MEMORY_ERROR"]);
 const COUNTED = new Set([...KILLED, "SURVIVED", "NO_COVERAGE"]);
+/**
+ * PIT 1.17.4 `DetectionStatus` values of a mutant that has no result: its minion failed, or never
+ * got to it. That is the machine (a loaded host, a killed minion), not the test suite. NON_VIABLE
+ * is a mutant that cannot be loaded and is left out as before.
+ */
+export const LOST: ReadonlySet<string> = new Set(["RUN_ERROR", "NOT_STARTED", "STARTED"]);
 
 const text = (node: XmlValue | undefined, name: string): string => {
   if (node === undefined || typeof node === "string" || Array.isArray(node)) return "";
@@ -53,14 +69,21 @@ const text = (node: XmlValue | undefined, name: string): string => {
 
 /** Killed and total per mutated class and mutator. TIMED_OUT counts as killed, NO_COVERAGE not. */
 export function parseMutations(xml: string): MutationCounts {
+  return parseMutationReport(xml).counts;
+}
+
+/** {@link parseMutations} and the number of mutants without a result ({@link LOST}). */
+export function parseMutationReport(xml: string): { counts: MutationCounts; lost: number } {
   const root = parseXml(xml).mutations;
   const counts: MutationCounts = {};
+  let lost = 0;
   const list =
     root === undefined || typeof root === "string" || Array.isArray(root)
       ? []
       : asArray(root.mutation);
   for (const m of list) {
     const status = attr(m, "status") ?? "";
+    if (LOST.has(status)) lost++;
     if (!COUNTED.has(status)) continue;
     const cls = text(m, "mutatedClass");
     const mutator = text(m, "mutator");
@@ -71,7 +94,7 @@ export function parseMutations(xml: string): MutationCounts {
     entry.total++;
     if (KILLED.has(status)) entry.killed++;
   }
-  return counts;
+  return { counts, lost };
 }
 
 const topLevel = (cls: string): string => cls.split("$")[0] ?? cls;
@@ -98,6 +121,42 @@ export function score(
 
 const percent = (s: { killed: number; total: number }): number =>
   s.total === 0 ? 100 : (100 * s.killed) / s.total;
+
+type Ran = Extract<PitBaseline, { status: "ran" }>;
+
+/** Killed, total and lost of `run` over the target classes and mutators of `before`. */
+export function pitSummary(
+  before: Ran,
+  run: Ran,
+): { killed: number; total: number; lost: number | null } {
+  const mutators = new Set(Object.values(before.counts).flatMap((m) => Object.keys(m)));
+  return { ...score(run.counts, before.targetClasses, mutators), lost: run.lost ?? null };
+}
+
+const lostText = (lost: number): string =>
+  `${lost} ${lost === 1 ? "mutant" : "mutants"} without a result (run error, not started or still running)`;
+
+/**
+ * Whether a score drop of `after` may be results the machine lost rather than a weaker suite: PIT
+ * reported mutants without a result, or the total fell by at least as many mutants as the kills
+ * fell. The old and new compilers give slightly different mutant sets, so the fall of the total is
+ * allowed the same noise as the score ({@link SCORE_TOLERANCE_POINTS} of the old total). A real
+ * drop has fewer kills of about the same total and is not measured again.
+ */
+export function lostSuspected(
+  before: PitBaseline | undefined,
+  after: PitBaseline,
+  tolerancePoints: number = SCORE_TOLERANCE_POINTS,
+): boolean {
+  if (before?.status !== "ran" || after.status !== "ran") return false;
+  const mutators = new Set(Object.values(before.counts).flatMap((m) => Object.keys(m)));
+  const was = score(before.counts, before.targetClasses, mutators);
+  const now = score(after.counts, before.targetClasses, mutators);
+  if (!(percent(now) + tolerancePoints < percent(was))) return false;
+  if ((after.lost ?? 0) > 0) return true;
+  const noise = Math.ceil((tolerancePoints * was.total) / 100);
+  return was.total > now.total && was.total - now.total + noise >= was.killed - now.killed;
+}
 
 export function comparePit(
   before: PitBaseline | undefined,
@@ -127,8 +186,23 @@ export function comparePit(
   const mutators = new Set(Object.values(before.counts).flatMap((m) => Object.keys(m)));
   const was = score(before.counts, before.targetClasses, mutators);
   const now = score(after.counts, before.targetClasses, mutators);
-  const raw = `killed ${now.killed} of ${now.total} (${percent(now).toFixed(1)}%), was ${was.killed} of ${was.total} (${percent(was).toFixed(1)}%), mutators ${before.mutators}, classes ${before.targetClasses.join(", ")}`;
-  if (percent(now) + tolerancePoints < percent(was))
+  const lostNote = [
+    ...(after.lost ? [`${lostText(after.lost)} in this run`] : []),
+    ...(before.lost ? [`${lostText(before.lost)} in the old build's run`] : []),
+  ];
+  const raw = `killed ${now.killed} of ${now.total} (${percent(now).toFixed(1)}%), was ${was.killed} of ${was.total} (${percent(was).toFixed(1)}%), mutators ${before.mutators}, classes ${before.targetClasses.join(", ")}${lostNote.length === 0 ? "" : `; ${lostNote.join("; ")}`}`;
+  const dropped = percent(now) + tolerancePoints < percent(was);
+  if (dropped && (after.lost ?? 0) > 0)
+    return {
+      check: {
+        name: "pit",
+        status: "not_run",
+        cause: "environment",
+        detail: `the machine lost ${after.lost} mutation ${after.lost === 1 ? "result" : "results"}, so the score is not measured: ${raw}`,
+      },
+      refusals: [],
+    };
+  if (dropped)
     return {
       check: { name: "pit", status: "failed", detail: raw },
       refusals: [{ reason: "mutation_score_dropped", evidence: raw }],
@@ -215,6 +289,42 @@ export interface PitOptions {
   runner?: MavenRunner;
   offline?: boolean;
   emit?: EventSink;
+  /** Waits until no other PIT run of this process is running and keeps others out meanwhile. */
+  alone?: boolean;
+}
+
+/** PIT runs of this process in flight, and the run that holds the machine alone, if any. */
+let sharedRuns = 0;
+const idleWaiters: (() => void)[] = [];
+let exclusiveRun: Promise<void> | undefined;
+
+/**
+ * Runs `body` beside other PIT runs, or, with `alone`, once every other run has finished and
+ * with every new run waiting for it. A measurement repeated because results were lost runs alone
+ * so that a loaded machine does not lose them again.
+ */
+export async function pitSlot<T>(alone: boolean, body: () => Promise<T>): Promise<T> {
+  while (exclusiveRun !== undefined) await exclusiveRun;
+  if (!alone) {
+    sharedRuns++;
+    try {
+      return await body();
+    } finally {
+      sharedRuns--;
+      if (sharedRuns === 0) for (const wake of idleWaiters.splice(0)) wake();
+    }
+  }
+  let release: () => void = () => undefined;
+  exclusiveRun = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  try {
+    if (sharedRuns > 0) await new Promise<void>((resolve) => idleWaiters.push(resolve));
+    return await body();
+  } finally {
+    exclusiveRun = undefined;
+    release();
+  }
 }
 
 /** Fetches one artifact into the local repository. Resolves with the outcome, never rejects. */
@@ -380,29 +490,31 @@ export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBa
   try {
     // PIT's main process and its minions write agent jars to java.io.tmpdir: a directory of this
     // run below SUNSET_HOME, removed afterwards, also after a failure or a timeout.
-    await withRunDir("pit-runs", (tmp) =>
-      run(
-        join(options.javaHome, "bin", "java"),
-        [
-          `-Djava.io.tmpdir=${tmp}`,
-          ...args,
-          "--jvmArgs",
-          `${JVM_FLAGS.join(",")},-Djava.io.tmpdir=${tmp}`,
-        ],
-        {
-          cwd: copy.dir,
-          env: {
-            PATH: process.env.PATH ?? "",
-            HOME: copy.dir,
-            JAVA_HOME: options.javaHome,
-            TZ: "UTC",
-            LC_ALL: "C.UTF-8",
-            TMPDIR: tmp,
+    await pitSlot(options.alone === true, () =>
+      withRunDir("pit-runs", (tmp) =>
+        run(
+          join(options.javaHome, "bin", "java"),
+          [
+            `-Djava.io.tmpdir=${tmp}`,
+            ...args,
+            "--jvmArgs",
+            `${JVM_FLAGS.join(",")},-Djava.io.tmpdir=${tmp}`,
+          ],
+          {
+            cwd: copy.dir,
+            env: {
+              PATH: process.env.PATH ?? "",
+              HOME: copy.dir,
+              JAVA_HOME: options.javaHome,
+              TZ: "UTC",
+              LC_ALL: "C.UTF-8",
+              TMPDIR: tmp,
+            },
+            timeout: PIT_TIMEOUT_MS,
+            killSignal: "SIGKILL",
+            maxBuffer: PIT_MAX_BUFFER,
           },
-          timeout: PIT_TIMEOUT_MS,
-          killSignal: "SIGKILL",
-          maxBuffer: PIT_MAX_BUFFER,
-        },
+        ),
       ),
     );
   } catch (error) {
@@ -424,10 +536,12 @@ export async function runPit(copy: WorkCopy, options: PitOptions): Promise<PitBa
   }
   const xml = await readFile(join(reportDir, "mutations.xml"), "utf8").catch(() => undefined);
   if (xml === undefined) return { status: "not_run", reason: "PIT wrote no mutations.xml" };
+  const report = parseMutationReport(xml);
   return {
     status: "ran",
     targetClasses: [...targetClasses],
     mutators: PIT_MUTATORS,
-    counts: parseMutations(xml),
+    counts: report.counts,
+    lost: report.lost,
   };
 }

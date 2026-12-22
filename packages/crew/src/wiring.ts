@@ -37,6 +37,7 @@ import {
   SYSTEM_PROGRAM_DIRS,
   sessionCapUsd,
   sunsetPath,
+  tirionProgram,
 } from "@sunset-shift/core";
 import { runMergeSaga } from "@sunset-shift/saga";
 import {
@@ -514,7 +515,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     chat === undefined ? undefined : chatApprovalNotifier(env, chat, runDir),
     emit,
   );
-  const tirionCommand = env.TIRION_BIN?.trim() || "tirion";
+  const tirionCommand = tirionProgram(env);
   const git = options.git ?? createGitRunner({ env, tokenVariable: "GITHUB_TOKEN" });
   // Reading a commit's files into a folder is a checkout of the whole repository: it gets its own
   // limit (5 minutes), not the 60 s of an ordinary git call. Its output is a few bytes.
