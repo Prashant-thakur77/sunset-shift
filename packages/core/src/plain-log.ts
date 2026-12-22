@@ -382,6 +382,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   },
   release_gate_failed: (event) =>
     say("gatekeeper", event, `release gate failed: ${reasonOf(event.data) ?? "?"}`),
+  manifest_remeasured: (event) => {
+    const filled = event.data?.filled;
+    const parts = Array.isArray(filled) ? filled.join(" and ") : "the missing checks";
+    return say(
+      "characterizer",
+      event,
+      `measured ${parts} of the old build again, which the machine had kept from running before`,
+    );
+  },
+  manifest_remeasure_failed: (event) =>
+    say(
+      "characterizer",
+      event,
+      `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
+    ),
 };
 
 /**
@@ -411,6 +426,7 @@ export const QUIET_KINDS: readonly string[] = [
   "behaviour_capture_failed",
   "behaviour_capture_started",
   "behaviour_not_run",
+  "behaviour_remeasure_started",
   "budget_checked",
   "build_done",
   "build_failed",
@@ -487,8 +503,12 @@ export const QUIET_KINDS: readonly string[] = [
   "manifest_conflict",
   "manifest_copied",
   "manifest_loaded",
+  "manifest_remeasure_skipped",
+  "manifest_remeasure_started",
   "manifest_stored",
   "manifest_tampered",
+  "pit_jar_fetch_failed",
+  "pit_jar_fetched",
   "merge",
   "merge_decided",
   "merge_parked",
@@ -560,6 +580,7 @@ export const QUIET_KINDS: readonly string[] = [
   "triage_decision",
   "verify",
   "vortex_checked",
+  "work_copy_built",
   "worktree_cleaned",
   "worktree_created",
   "worktree_failed",

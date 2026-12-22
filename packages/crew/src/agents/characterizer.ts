@@ -24,11 +24,14 @@ import {
   type CaptureOptions,
   captureManifest,
   type EventSink,
+  type JarFetcher,
   type Manifest,
   type MavenResult,
   type MavenRunner,
   manifestHash,
   parseXml,
+  remeasureBehaviour,
+  remeasureParts,
   runMaven,
   type XmlValue,
 } from "@sunset-shift/challenger";
@@ -144,6 +147,10 @@ export interface CharacterizerContext {
   offline?: boolean;
   runner?: MavenRunner;
   behaviour?: CaptureOptions["behaviour"];
+  /** Fetches a JAR PIT needs when a baseline is measured again; default Maven's `dependency:get`. */
+  fetchJar?: JarFetcher;
+  /** Replaces `remeasureBehaviour`, for tests. */
+  remeasure?: typeof remeasureBehaviour;
   /** Replaces `captureManifest`, for tests. */
   capture?: (moduleDir: string, options: CaptureOptions) => Promise<Manifest>;
   /** Open SonarQube issues of the module; absent or `unavailable` is recorded, never fatal. */
@@ -304,6 +311,40 @@ interface StoredFile {
   key: ManifestKey;
   hash: string;
   manifest: Manifest;
+  /** Set on a manifest whose `not_run` parts were measured again: the hash it replaces. */
+  remeasured?: { from: string };
+}
+
+/**
+ * The memory key of the manifest that replaces the one with hash `from`. Memory is write-once per
+ * key, so a manifest measured again gets its own record, through the same gate as a new one: one
+ * successor per hash, never two. The chain from the base key to its last successor is the record.
+ */
+export const successorKey = (key: ManifestKey, from: string): ManifestKey => ({
+  ...key,
+  module: `${key.module}#remeasured-from:${from}`,
+});
+
+/** The longest chain of successors read; one per night at most, so far above a real chain. */
+const MAX_SUCCESSORS = 1000;
+
+/** The hashes recorded for `key` and its successors, oldest first. */
+async function recordedChain(memory: ManifestMemory, key: ManifestKey, first: string) {
+  const chain = [first];
+  for (let latest = first; chain.length <= MAX_SUCCESSORS; ) {
+    const next = [...new Set(await memory.get(successorKey(key, latest)))];
+    if (next.length > 1)
+      throw new ManifestTamperedError(
+        `memory holds ${next.length} different successors of hash ${latest}`,
+      );
+    const [hash] = next;
+    if (hash === undefined) return chain;
+    if (chain.includes(hash))
+      throw new ManifestTamperedError(`memory holds a cycle of successors at hash ${hash}`);
+    chain.push(hash);
+    latest = hash;
+  }
+  throw new ManifestTamperedError(`memory holds more than ${MAX_SUCCESSORS} successors`);
 }
 
 const isKey = (value: unknown): value is ManifestKey =>
@@ -339,7 +380,13 @@ async function readStoredFile(path: string): Promise<StoredFile | undefined> {
     throw new ManifestTamperedError(`manifest file ${path} has no key, hash or manifest`);
   if (manifestHash(parsed.manifest) !== parsed.hash)
     throw new ManifestTamperedError(`manifest file ${path} does not hash to its recorded hash`);
-  return { key: parsed.key, hash: parsed.hash, manifest: parsed.manifest };
+  const from = (parsed.remeasured as { from?: unknown } | undefined)?.from;
+  return {
+    key: parsed.key,
+    hash: parsed.hash,
+    manifest: parsed.manifest,
+    ...(typeof from === "string" ? { remeasured: { from } } : {}),
+  };
 }
 
 const sameKey = (a: ManifestKey, b: ManifestKey): boolean =>
@@ -467,23 +514,34 @@ async function loadStored(
   const hashes = [...new Set(await ctx.memory.get(key))];
   if (hashes.length > 1)
     throw new ManifestTamperedError(`memory holds ${hashes.length} different hashes for the key`);
-  const [recorded] = hashes;
-  if (recorded === undefined) {
+  const [first] = hashes;
+  if (first === undefined) {
     const file = await readStoredFile(manifestFile(ctx.runDir, module));
-    if (file === undefined || !sameKey(file.key, key)) return undefined;
+    if (file === undefined || !sameKey(file.key, key) || file.remeasured !== undefined)
+      return undefined;
     await ctx.memory.putFirst(key, file.hash);
     emit("manifest_completed", { hash: file.hash });
     return file;
   }
+  const chain = await recordedChain(ctx.memory, key, first);
+  const recorded = chain.at(-1) ?? first;
+  const own = manifestFile(ctx.runDir, module);
   for (const path of await candidateFiles(ctx.runDir, module)) {
     const file = await readStoredFile(path);
     if (file === undefined) continue;
     if (!sameKey(file.key, key)) continue;
+    // An earlier manifest of the chain, replaced by one measured again: not the current one.
+    if (file.hash !== recorded && chain.includes(file.hash)) continue;
+    if (file.hash !== recorded && path === own && file.remeasured?.from === recorded) {
+      // Measured again and written, killed before the memory record: completed, as above.
+      await ctx.memory.putFirst(successorKey(key, recorded), file.hash);
+      emit("manifest_completed", { hash: file.hash, from: recorded });
+      return file;
+    }
     if (file.hash !== recorded)
       throw new ManifestTamperedError(
         `manifest file hash ${file.hash} differs from the stored hash ${recorded}`,
       );
-    const own = manifestFile(ctx.runDir, module);
     if (path !== own) {
       // Keep this night's evidence complete: the verified file is copied into this epoch.
       await copyFileAtomic(path, own);
@@ -504,22 +562,32 @@ export async function storeManifest(
   module: CharacterizeModule,
   key: ManifestKey,
   manifest: Manifest,
+  /** The hash of the manifest this one replaces after a new measurement; its record is the gate. */
+  from?: string,
 ): Promise<{ hash: string; path: string; created: boolean }> {
   const hash = manifestHash(manifest);
   const path = manifestFile(ctx.runDir, module);
-  const stored = [...new Set(await ctx.memory.get(key))];
+  const gate = from === undefined ? key : successorKey(key, from);
+  const stored = [...new Set(await ctx.memory.get(gate))];
   if (stored.length > 0 && (stored.length > 1 || stored[0] !== hash))
     throw new ManifestConflictError(key, stored.join(","), hash);
   const existing = await readStoredFile(path);
-  if (existing !== undefined && (!sameKey(existing.key, key) || existing.hash !== hash))
+  // This night's copy of the replaced manifest is overwritten; anything else is a conflict.
+  const replaced = existing !== undefined && from !== undefined && existing.hash === from;
+  if (
+    existing !== undefined &&
+    !replaced &&
+    (!sameKey(existing.key, key) || existing.hash !== hash)
+  )
     throw new ManifestConflictError(key, existing.hash, hash);
-  if (existing === undefined) {
+  if (existing === undefined || replaced) {
     await mkdir(dirname(path), { recursive: true });
     const tmp = `${path}.${process.pid}.tmp`;
-    await writeFile(tmp, `${JSON.stringify({ key, hash, manifest }, null, 2)}\n`);
+    const doc = { key, hash, manifest, ...(from === undefined ? {} : { remeasured: { from } }) };
+    await writeFile(tmp, `${JSON.stringify(doc, null, 2)}\n`);
     await rename(tmp, path);
   }
-  const written = await ctx.memory.putFirst(key, hash);
+  const written = await ctx.memory.putFirst(gate, hash);
   return { hash, path, created: written === "written" };
 }
 
@@ -787,7 +855,9 @@ class Run {
     if (state === undefined) {
       const stored = await loadStored(ctx, module, this.key(repo.baseCommit), emit);
       if (stored !== undefined && ctx.recapture !== true)
-        return this.captured(stored, this.key(repo.baseCommit), false);
+        return this.refresh(stored, this.key(repo.baseCommit), async () =>
+          this.moduleDir(repo.path),
+        );
       const dir = this.moduleDir(repo.path);
       if (module.packaging === "pom") {
         emit("coverage_not_applicable", { reason: "packaging pom has no code to cover" });
@@ -807,7 +877,18 @@ class Run {
     if (!merged.ok) return merged.result;
     const key = this.key(merged.value);
     const stored = await loadStored(ctx, module, key, emit);
-    if (stored !== undefined && ctx.recapture !== true) return this.captured(stored, key, false);
+    if (stored !== undefined && ctx.recapture !== true)
+      return this.refresh(stored, key, async () => this.moduleDir(await this.mergeWorktree(key)));
+    const dir = this.moduleDir(await this.mergeWorktree(key));
+    const measured = await this.measure(dir);
+    if (!measured.ok) return measured.result;
+    emit("coverage_after_tests", { ratio: reportRatio(measured.value) });
+    return this.captureAndStore(dir, key, measured.value);
+  }
+
+  /** A worktree of the merge commit of the characterization tests. */
+  private async mergeWorktree(key: ManifestKey): Promise<string> {
+    const { module, repo } = this;
     const tk = this.testKeeper();
     const wt = await prepareWorktree(
       tk.clone,
@@ -815,16 +896,93 @@ class Run {
         repo: moduleSlug(repo.name),
         module: `${module.id}:manifest`,
         attempt: 1,
-        baseCommit: merged.value,
+        baseCommit: key.baseCommit,
         onDirty: "recreate",
       },
       this.worktreeOptions(tk),
     );
-    const dir = this.moduleDir(wt.path);
-    const measured = await this.measure(dir);
-    if (!measured.ok) return measured.result;
-    emit("coverage_after_tests", { ratio: reportRatio(measured.value) });
-    return this.captureAndStore(dir, key, measured.value);
+    return wt.path;
+  }
+
+  /**
+   * A stored manifest whose behaviour baseline is `not_run` because of the machine is measured
+   * again, once per module and night, on the same base commit with the old JDK. Only the parts that
+   * were `not_run` are filled in; inventory, results and golden outputs stay as recorded. The new
+   * manifest goes through {@link storeManifest} with the replaced hash as its gate.
+   */
+  private async refresh(
+    stored: StoredFile,
+    key: ManifestKey,
+    dirOf: () => Promise<string>,
+  ): Promise<CharacterizeResult> {
+    const { ctx, emit } = this;
+    const behaviour = stored.manifest.behaviour;
+    const parts = remeasureParts(behaviour);
+    if (behaviour === undefined || parts.length === 0 || ctx.behaviour === false)
+      return this.captured(stored, key, false);
+    if (!(await this.claimRemeasure())) {
+      emit("manifest_remeasure_skipped", {
+        hash: stored.hash,
+        reason: "already measured again this night",
+      });
+      return this.captured(stored, key, false);
+    }
+    emit("manifest_remeasure_started", { hash: stored.hash, parts });
+    let result: Awaited<ReturnType<typeof remeasureBehaviour>>;
+    try {
+      const harness = ctx.behaviour?.harness;
+      result = await (ctx.remeasure ?? remeasureBehaviour)(await dirOf(), behaviour, {
+        javaHome: ctx.javaHome,
+        // The suite of the stored manifest: green when no frozen test failed on the old JDK.
+        suiteGreen: stored.manifest.failingBefore.length === 0,
+        emit: (kind, data) => emit(kind, data),
+        ...(harness === undefined ? {} : { harness }),
+        ...(ctx.fetchJar === undefined ? {} : { fetchJar: ctx.fetchJar }),
+        ...(ctx.localRepo === undefined ? {} : { localRepo: ctx.localRepo }),
+        ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),
+        ...(ctx.runner === undefined ? {} : { runner: ctx.runner }),
+      });
+    } catch (error) {
+      emit("manifest_remeasure_failed", {
+        hash: stored.hash,
+        reason: cut(error instanceof Error ? error.message : String(error)),
+      });
+      return this.captured(stored, key, false);
+    }
+    if (result.filled.length === 0) {
+      emit("manifest_remeasure_failed", {
+        hash: stored.hash,
+        reason: "still not run on this machine; the stored manifest stays",
+      });
+      return this.captured(stored, key, false);
+    }
+    const manifest: Manifest = { ...stored.manifest, behaviour: result.baseline };
+    const saved = await storeManifest(ctx, this.module, key, manifest, stored.hash);
+    emit("manifest_remeasured", { from: stored.hash, hash: saved.hash, filled: result.filled });
+    return {
+      state: "captured",
+      manifest: deepFreeze(structuredClone(manifest)),
+      hash: saved.hash,
+      path: saved.path,
+      baseCommit: key.baseCommit,
+      created: saved.created,
+    };
+  }
+
+  /**
+   * Claims this night's one new measurement of the module: a marker file in `runs/<epoch>`, made
+   * with `wx`, so a resumed night or a second process does not measure again.
+   */
+  private async claimRemeasure(): Promise<boolean> {
+    const marker = join(this.ctx.runDir, "manifests", `${moduleSlug(this.module.id)}.remeasure`);
+    await mkdir(dirname(marker), { recursive: true });
+    try {
+      await writeFile(marker, `${this.ctx.epoch}\n`, { flag: "wx" });
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+      throw error;
+    }
   }
 
   private testKeeper(): TestKeeperDeps {
