@@ -293,6 +293,12 @@ B passed 5 repositories that A failed, and A passed 2 that B failed: on `fleetma
 `TLVCodec`, B's version upgrades broke the build. Neither arm passes maximal migration on any
 repository.
 
+The 29 scored repositories are also in the nightly fleet, and faults found on nights over them have
+shaped the crew, so this sample is no longer a fair test of it. A second sample,
+[`eval/samples/fresh-3.json`](eval/samples/fresh-3.json), holds 20 repositories that were never in
+the fleet, drawn with seed 3 and committed before any arm ran on them. One of them, `yangjm/winlet`,
+cannot be scored: its base commit is no longer on GitHub.
+
 ## Tirion inside Omega
 
 Omega runs the night; Tirion does the one job that needs a coding agent. Each module's path through
@@ -393,12 +399,16 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
 
 - Vortex is not available for this organization (see above).
 - Packs for Node, ESLint and Python are planned (`tasks/022-node-python-packs.md`) but not built.
-- Arm D of the benchmark, the crew itself, has not been run yet. It runs after the 21 December
-  night, on the same 30 repositories (see Measuring it).
+- Arm D of the benchmark, the crew itself, has not been run yet. It runs on the fresh sample (see
+  Measuring it).
 - The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
   merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
-  HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both are fixed (#59, #63); the journal lists
-  what else it found. A six-hour night with merges has not been logged yet.
+  HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both
+  are fixed (#59, #63).
+- The second ([`runs/2026-12-21/`](runs/2026-12-21/)) ran 6 h 44 min unattended and merged nothing
+  either. It opened 4 pull requests; one passed every check and waited for a person until the
+  window closed. An hour in, a fault of the crew's own stopped every Tirion session after it. The
+  causes and their fixes (#88 to #95) are in the [journal](docs/build-journal.md).
 - Future AGI platform keys did not arrive before the deadline (the account is still on the
   waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
   night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and

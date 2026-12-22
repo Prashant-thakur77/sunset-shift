@@ -902,12 +902,12 @@ The crew ran the whole window and merged nothing. The reasons, in the order they
 | --- | --- |
 | At 23:05 the first merge approval made the approval store create an encryption key and put it in the process environment. The Tirion session store had been opened without one, so every Tirion session after that failed to open it | [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89): the key is settled once, before either store opens |
 | Those failed starts were each charged $0.67, the session cap. The pacer saw money going out, slowed the crew down, and modules used up their three attempts | #89: a session that never started costs nothing and uses no attempt |
-| At least 6 finished migrations were thrown away as "unchanged": the patch was measured against the worktree the night before had left, not against the base commit, and the module was then recorded as done | Task `tasks/066`: measured against the base commit, and those modules are tried again |
-| Build output (`target/`) in a repository without an ignore rule for it counted as part of the patch, so "the checks changed the patch" | [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90): build output stays out of the patch |
+| At least 6 finished migrations were thrown away as "unchanged": the patch was measured against the worktree the night before had left, not against the base commit, and the module was then recorded as done | [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90): measured against the base commit, and those modules are tried again |
+| Build output (`target/`) in a repository without an ignore rule for it counted as part of the patch, so "the checks changed the patch" | #90: build output stays out of the patch |
 | A frozen test file that did not exist at the base commit broke the checkout that restores it; a recipe that edited `.github/workflows/` got HTTP 403, because the crew's token may not change workflows | #90 handles both |
-| Nothing noticed that one module after another failed for the same cause on our side | Task `tasks/067`: after a run of faults of our own the night stops, and the supervisor starts it again |
+| Nothing noticed that one module after another failed for the same cause on our side | [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93): after a run of faults of our own the night stops, and the supervisor starts it again |
 | The morning report showed the estimates as money spent, and did not say that 39 sessions never started or that the cause was the crew's own | [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88): the report names the machine's faults and restarts, and splits estimates from reported cost |
-| One change passed every check, waited 5 h 40 min for a person, and could only have gone on the next night | Task `tasks/068`: a module goes on the same night when its approval arrives |
+| One change passed every check, waited 5 h 40 min for a person, and could only have gone on the next night | [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95): a module goes on the same night when its approval arrives |
 
 Some parks were right: `keti`, `neba`, `nalu`, `simple-json-rpc`, `copybook4java` and `lsql` do not
 build or run a test on Java 8 as they stand, so there is nothing to compare a migration with.
@@ -926,3 +926,74 @@ The 20 December report opened with "While you slept (17:50 to 00:14 UTC)", becau
 | --- | --- | --- |
 | Check on the real logs, before the review | An approval given at 09:38 the next morning moved the end of the shift to 09:43 | Fixed: the shift ends at the night's end event |
 | Gitar, bug | A night that was resumed and then killed was reported as ending when its first run ended, and an approval asked for later had a negative wait | Fixed: when a run started after the last end event, the latest event is the end |
+
+## [#89](https://github.com/Prashant-thakur77/sunset-shift/pull/89) Keep one store key per process and charge nothing for sessions that never started
+
+The fault that cost the 21 December night. Omega encrypts its stores with a key from `OMEGA_STORE_KEY`, or from its own key file when that is not set. The first merge approval of the night set the variable an hour in, and from then on the process could not read the Tirion session store it had written with the other key: 39 sessions failed before they started, each was charged its whole reservation, and the pacer slowed the crew down for money nobody had spent. The key is now set once, before any store opens. A run that ends without a session id settles at 0 and counts as a fault of the machine, not as one of the module's three attempts.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| CI | The admission trial was settled at its reservation, because its cost was read from the session record with another key: the same fault in a second place | Fixed: every store and child process of the admission uses the one key |
+| CI | Three new event kinds had no line in the plain-language log | Fixed |
+| Gitar, quality | Only `night` and `resume` settle the key first; `status` and `report` do not | Checked: those two open no encrypted store. The manifest memory has a key file of its own |
+| Gitar, quality | No test shows that the Migrator does not count such a run as an attempt | Added in [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93) |
+
+Tirion: 2 runs, $3.20 (Opus).
+
+## [#90](https://github.com/Prashant-thakur77/sunset-shift/pull/90) Measure a patch against its base commit and keep build output out of it
+
+Finished migrations were thrown away for reasons that had nothing to do with the code. A patch was measured against the worktree as the night before had left it, so a migration made on 20 December looked unchanged on 21 December and the module was recorded as done. It is now measured against the base commit, each night starts from a clean worktree, and modules recorded as done that way are measured again. Maven's `target/` stays out of the patch in repositories that do not ignore it, frozen tests that did not exist at the base commit no longer break the step that restores them, and changes a recipe makes to workflow files are put back.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar, bug | The Migrator failed every attempt in a repository without a base commit | Fixed: measured from a snapshot taken before the first attempt. Tirion found the same assumption in the worker and fixed it there too |
+| Gitar, bug | The exclude line `target/` also hid new sources in a Java package named `target` | Fixed: only the `target/` beside a `pom.xml` is excluded |
+| Gitar, quality | A comment had moved away from its function | Fixed |
+| Gitar, bug | "The base commit" was read as the worktree's `HEAD`, which moves when Tirion commits: the committed work would have vanished from the patch again | Fixed: the commit recorded when the worktree was made is passed to every place that measures or restores |
+| Gitar, bug | Any git error, not only a repository without commits, made the crew take a snapshot as its base, by then possibly with the migration in it | Fixed: only an empty repository gets a snapshot; every other error is a fault of the machine and the module is tried again |
+
+Tirion: 5 runs, $7.24 (Opus).
+
+## [#91](https://github.com/Prashant-thakur77/sunset-shift/pull/91) Draw a benchmark sample outside the nightly fleet
+
+All 29 scored repositories of the first held-out sample are also in the nightly fleet, so faults found on nights over them have shaped the crew. `eval/sample.py` can now leave out every repository of the roster. `eval/samples/fresh-3.json` holds 20 repositories the fleet had never seen, drawn with seed 3 and committed before any arm ran on them.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| SonarQube | Gate failed: a vulnerability, `pythonsecurity:S8707`, because the roster's path came from the command line. Security rating C on new code | Fixed: the option takes no value and the roster is read from its fixed path |
+
+Tirion: 2 runs, $0.90 (Opus).
+
+## [#92](https://github.com/Prashant-thakur77/sunset-shift/pull/92) Cut the network with bwrap where unshare is blocked
+
+Every behaviour check of the 21 December night said that the network was not cut. `unshare --net` works in a shell on this machine, but Ubuntu refuses it to a systemd user unit, where nights run. The checks now try `unshare` and then `bwrap`.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Test run under `systemd-run --user`, before the review (Tirion's sandbox had to skip it) | With the first arguments, the JVM went on running after the kill at the time limit | Fixed: `bwrap` gets a process namespace of its own, which ends with it |
+| Gitar, edge case | The test of that kill skipped without a word wherever `bwrap` cannot run | Fixed: with `REQUIRE_BWRAP=1` it fails instead, and `docs/operating.md` has the command that checks a machine the way a night runs. On this one: 7 of 7 passed under a systemd user unit |
+
+Tirion: 3 runs, $0.97 (Opus).
+
+## [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93) Stop and restart a night that keeps failing for one cause
+
+On 21 December one fault on the crew's side failed 39 Tirion sessions in a row, and the night went on for five hours without noticing. A night now stops when three modules in a row end on a fault of the machine with the same cause. It puts those modules back and the supervisor starts it again; after three stops for one cause it ends. After a restart, modules that have not faulted go first, so one restart shows whether the fault is still there.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Reading the diff, before the review | Three neighbouring repositories, each with a problem of its own, would have stopped the night too | Fixed: only faults with one cause count, compared without names, paths, numbers and ids |
+| Gitar, bug | A module that faulted after the stop was decided was missing from its record, so after the restart it lost its place behind the fresh ones | Fixed in [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) |
+
+SonarQube gate passed at 94.9% coverage on new code.
+
+Tirion: 2 runs, $4.38 (Opus).
+
+## [#94](https://github.com/Prashant-thakur77/sunset-shift/pull/94) Run the mutation check on modules where the machine had stopped it
+
+On 21 December the mutation check ran on 2 of the 11 modules that reached the behaviour checks. For most of the others one jar was missing from the local Maven repository, and a baseline stored once as `not_run` stayed that way on every later night. A missing jar is now fetched once. A baseline lost to the machine is measured again on the old JDK and the same base commit, once a night, and only the missing parts are filled in. The new manifest has its own write-once record that names the one it replaces, so the tamper check still covers every version.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Test run on the night's machine, before the review | Two new tests passed only where the local Maven repository lacks the jars | Fixed: each has an empty repository of its own |
+
+Tirion: 2 runs, $2.55 (Opus).
