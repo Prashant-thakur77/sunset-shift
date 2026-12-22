@@ -16,7 +16,7 @@ import {
   numbersIn,
   type ProgressFact,
 } from "./facts.js";
-import { OPTIONAL_KEYS } from "./facts-extra.js";
+import { formatWait, OPTIONAL_KEYS } from "./facts-extra.js";
 import {
   ABORT_EXIT_CODE,
   type AccountHolds,
@@ -26,6 +26,7 @@ import {
   type UnstartedSessions,
 } from "./facts-machine.js";
 import {
+  APPROVAL_GROUP,
   COST_CAP_GROUP,
   costCapLine,
   groupByCause,
@@ -297,6 +298,14 @@ export function checkRow(checks: readonly CheckChip[]): string {
   return checks.map((c) => `${c.name} ${c.symbol}`).join("  ");
 }
 
+/** The one line that stands for a row of checks when none was recorded for the pull request. */
+export const NO_CHECKS_LINE = "No check results recorded for this pull request.";
+
+/** Whether a pull request's checks are all `unknown`: nothing was recorded for it. */
+export function noChecksRecorded(checks: readonly CheckChip[]): boolean {
+  return checks.length > 0 && checks.every((c) => c.state === "unknown");
+}
+
 /** The same row in words, for a reader that cannot see the symbols. */
 export function checkWords(checks: readonly CheckChip[]): string {
   return checks.map((c) => `${c.name} ${c.word}`).join(", ");
@@ -329,16 +338,93 @@ export function greetingLine(facts: NightFacts): string {
   return `Good morning. ${main}${tail}`;
 }
 
+/** The short reason of an item, as `needLine` puts it after the name. */
+function needReason(p: NeedItem, code: string): string {
+  return code === COST_CAP_GROUP
+    ? costCapLine(p.reason.value)
+    : shortReason(reasonAfterCode(p.reason.value, code));
+}
+
+/** Items of one group with the same reason and action are folded into one line from this many. */
+const FOLD_MIN = 3;
+
+/** `48 min`, or `48 min to 4 h 48 min`; null when any item's wait is not recorded. */
+function waitedRange(items: readonly NeedItem[]): string | null {
+  const values: number[] = [];
+  for (const i of items) {
+    const ms = i.waitedMs?.value;
+    if (ms === undefined || ms === null) return null;
+    values.push(ms);
+  }
+  const shortest = formatWait(Math.min(...values));
+  const longest = formatWait(Math.max(...values));
+  return shortest === longest ? shortest : `${shortest} to ${longest}`;
+}
+
+function foldedLine(items: readonly NeedItem[], code: string): string {
+  const first = items[0];
+  const reason = first === undefined ? "" : clean(needReason(first, code));
+  const waited = waitedRange(items);
+  // Each part is cleaned alone and then joined: the whole line has no limit, so no name is lost.
+  const names = items.map((i) => clean(shortName(i.repo.value, i.module.value) || i.what.value));
+  const head = `${items.length} modules, one cause${reason === "" ? "" : `: ${reason}`}`;
+  return `${head}${waited === null ? "" : `; waited ${waited}`}: ${names.join(", ")}`;
+}
+
+/**
+ * The items of a group as lines: items with the same short reason and action, with no links and no
+ * blocked modules, become one line when there are `FOLD_MIN` or more. The folded line stands where
+ * its first item stood; the approval group is never folded.
+ */
+function needItemsOf(
+  g: { code: string; items: readonly NeedItem[] },
+  action: string | null,
+): { text: string; action: string | null; links: { label: string; url: string }[] }[] {
+  const foldable = (i: NeedItem): boolean =>
+    g.code !== APPROVAL_GROUP &&
+    !i.approval.value &&
+    i.links.value.length === 0 &&
+    i.blocks.value.length === 0;
+  const keyOf = (i: NeedItem): string => JSON.stringify([needReason(i, g.code), i.action.value]);
+  const buckets = new Map<string, NeedItem[]>();
+  for (const i of g.items) {
+    if (!foldable(i)) continue;
+    const list = buckets.get(keyOf(i)) ?? [];
+    list.push(i);
+    buckets.set(keyOf(i), list);
+  }
+  const out: {
+    text: string;
+    action: string | null;
+    links: { label: string; url: string }[];
+  }[] = [];
+  for (const i of g.items) {
+    const bucket = foldable(i) ? buckets.get(keyOf(i)) : undefined;
+    if (bucket !== undefined && bucket.length >= FOLD_MIN) {
+      if (bucket[0] !== i) continue;
+      out.push({
+        text: foldedLine(bucket, g.code),
+        action: i.action.value === action ? null : clean(i.action.value),
+        links: [],
+      });
+      continue;
+    }
+    out.push({
+      text: clean(needLine(i, g.code)),
+      action: i.action.value === action ? null : clean(i.action.value),
+      links: i.links.value.map((l) => ({ label: clean(l.label), url: clean(l.url) })),
+    });
+  }
+  return out;
+}
+
 /**
  * One short line of a "Needs you" group: `nalu nalu-parent: <short reason>; blocks 5; waited 5 min`.
  * The code the group is named by is left out of the reason.
  */
 export function needLine(p: NeedItem, code: string): string {
   const name = shortName(p.repo.value, p.module.value) || p.what.value;
-  const reason =
-    code === COST_CAP_GROUP
-      ? costCapLine(p.reason.value)
-      : shortReason(reasonAfterCode(p.reason.value, code));
+  const reason = needReason(p, code);
   const parts = [reason === "" ? name : `${name}: ${reason}`];
   const blocks = p.blocks.value.length;
   if (blocks > 0) parts.push(`blocks ${blocks}`);
@@ -369,11 +455,7 @@ function needBlocks(items: readonly NeedItem[]): Block[] {
       heading: clean(`${g.heading} (${g.items.length})`),
       meaning: g.meaning === null ? null : clean(g.meaning),
       action: action === null ? null : clean(action),
-      items: g.items.map((i) => ({
-        text: clean(needLine(i, g.code)),
-        action: i.action.value === action ? null : clean(i.action.value),
-        links: i.links.value.map((l) => ({ label: clean(l.label), url: clean(l.url) })),
-      })),
+      items: needItemsOf(g, action),
     };
   });
 }
@@ -387,17 +469,40 @@ function skippedBlocks(skipped: NightFacts["skippedModules"]): Block[] {
       heading: clean(`${g.heading} (${g.items.length})`),
       meaning: null,
       action: null,
-      items: g.items.map((s) => {
-        const name = shortName(s.repo.value, s.module.value);
-        const reason = shortReason(s.reason.value);
-        return {
-          text: clean(reason === "" ? name : `${name}: ${reason}`),
-          action: null,
-          links: [],
-        };
-      }),
+      items: skippedItemsOf(g.items),
     }),
   );
+}
+
+/** Skipped modules with the same short reason fold into one line from `FOLD_MIN`: `7 modules: <reason>: a, b`. */
+function skippedItemsOf(
+  items: readonly NightFacts["skippedModules"][number][],
+): { text: string; action: null; links: [] }[] {
+  const nameOf = (s: (typeof items)[number]): string =>
+    clean(shortName(s.repo.value, s.module.value));
+  const buckets = new Map<string, (typeof items)[number][]>();
+  for (const s of items) {
+    const reason = shortReason(s.reason.value);
+    buckets.set(reason, [...(buckets.get(reason) ?? []), s]);
+  }
+  const out: { text: string; action: null; links: [] }[] = [];
+  for (const s of items) {
+    const reason = shortReason(s.reason.value);
+    const bucket = buckets.get(reason) ?? [];
+    if (bucket.length >= FOLD_MIN) {
+      if (bucket[0] !== s) continue;
+      const head = `${bucket.length} modules${reason === "" ? "" : `: ${clean(reason)}`}`;
+      out.push({ text: `${head}: ${bucket.map(nameOf).join(", ")}`, action: null, links: [] });
+      continue;
+    }
+    const name = nameOf(s);
+    out.push({
+      text: clean(reason === "" ? name : `${name}: ${reason}`),
+      action: null,
+      links: [],
+    });
+  }
+  return out;
 }
 
 function evalLine(e: EvalFact): string {
@@ -828,8 +933,9 @@ function textBlock(b: Block): string[] {
     case "card":
       return [
         `- ${b.title}: ${b.pullRequest}`,
-        `    ${checkRow(b.checks)}`,
-        `    In words: ${checkWords(b.checks)}.`,
+        ...(noChecksRecorded(b.checks)
+          ? [`    ${NO_CHECKS_LINE}`]
+          : [`    ${checkRow(b.checks)}`, `    In words: ${checkWords(b.checks)}.`]),
         `    ${b.usage}`,
       ];
     case "merged":
@@ -942,7 +1048,7 @@ function markdownBlock(b: Block): string[] {
     }
     case "card":
       return [
-        `| ${m(b.title)} | ${linkMarkdown(b.pullRequest)} | ${m(b.checks.length === 0 ? "not recorded" : checkWords(b.checks))} | ${m(b.usage)} |`,
+        `| ${m(b.title)} | ${linkMarkdown(b.pullRequest)} | ${m(b.checks.length === 0 ? "not recorded" : noChecksRecorded(b.checks) ? NO_CHECKS_LINE : checkWords(b.checks))} | ${m(b.usage)} |`,
       ];
     case "merged":
       return [
@@ -1100,7 +1206,7 @@ function htmlBlock(b: Block): string {
       return `${chip}<strong>${e(b.heading)}</strong>${about}<ul>${items}</ul></li>`;
     }
     case "card": {
-      const chips = chipsHtml(b.checks);
+      const chips = noChecksRecorded(b.checks) ? e(NO_CHECKS_LINE) : chipsHtml(b.checks);
       return `<li class="card merged"><strong>${e(b.title)}</strong>: ${linkHtml(b.pullRequest)}<br>${chips}<br>${e(b.usage)}</li>`;
     }
     case "log":
