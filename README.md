@@ -189,7 +189,9 @@ A module merges only when all of these accept the same commit:
 
 The first merge into a repository, and any change the crew has not yet earned the right to merge
 alone, also waits for a yes from a person in chat. The person gets a link to the reviewed pull
-request with its SonarQube and Gitar results, not an unseen patch.
+request with its SonarQube and Gitar results, not an unseen patch. A yes during the night is seen
+within 30 seconds and the module goes on that same night. Who decided on the fleet's requests, and
+why, is in the [journal](docs/build-journal.md#who-approves).
 
 Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
 five checks decide a merge, not six. The organisers confirmed on 17 December 2026 that Night Shift
@@ -385,8 +387,8 @@ Java 17 recipes, are made without a model; they go through the same gate.
 Almost all of it was built with the hackathon's own tools:
 
 - **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API
-  (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the early tasks and Claude Haiku 5.5 for a few
-  small fixes). Every run, with its Tirion session id, model, result and cost, is listed in
+  (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the first tasks and for most of the work since
+  20 December, and Claude Haiku 5.5 for small fixes). Every run, with its Tirion session id, model, result and cost, is listed in
   `docs/tirion-runs.md`.
 - **SonarQube Cloud** checked every pull request against its quality gate.
 - **Gitar** reviewed every pull request.

@@ -997,3 +997,23 @@ On 21 December the mutation check ran on 2 of the 11 modules that reached the be
 | Test run on the night's machine, before the review | Two new tests passed only where the local Maven repository lacks the jars | Fixed: each has an empty repository of its own |
 
 Tirion: 2 runs, $2.55 (Opus).
+
+## [#95](https://github.com/Prashant-thakur77/sunset-shift/pull/95) Carry on with a module the same night once it is approved
+
+On 21 December one change passed every check at 23:05 and waited for a yes until the window closed. Had the yes come at 23:10, nothing would have happened before the next night. While the window is open, the crew now looks every 30 seconds at each module parked for an approval, and goes on with it once somebody decides. A module that depends on it waits with it. `--wait-approvals` does the same for a compressed run.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar on [#93](https://github.com/Prashant-thakur77/sunset-shift/pull/93), bug | A module that faulted after a fault stop was decided was missing from its record | Fixed here: the record is made after the workers have stopped, and every module in it is put back |
+
+Tirion: 2 runs, $2.16 (Opus).
+
+## Who approves
+
+The crew asks a person before the first merge into a repository, and before it relies on tests it wrote itself. On 22 December the owner handed the reading of those requests in the `sunset-shift-fleet` repositories to the coding assistant named in the README. Each diff is read before the decision, and nothing with a failed scan or a blocking review is merged by hand.
+
+| Request | Decision | Why |
+| --- | --- | --- |
+| [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1), migration | Approved | Gate, Gitar, frozen tests and behaviour checks all passed on the same commit |
+| [fleetman-webapp#1](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/1), 681 lines of new tests | Merged | Tests only; they pin the locale and the time zone, record present quirks as they are, and the scan and Gitar passed |
+| [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |
