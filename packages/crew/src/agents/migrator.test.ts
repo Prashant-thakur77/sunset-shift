@@ -6,6 +6,7 @@ import { type CommandRunner, type CrewEvent, openBudget, type Verdict } from "@s
 import { scratchDir } from "@sunset-shift/core/test-support";
 import {
   type Admission,
+  MAX_TASK_BYTES,
   runGit,
   type TirionWorkerContext,
   untrusted,
@@ -1521,6 +1522,42 @@ describe("buildTask", () => {
       { ...attempt, lessons: [], evidence: [] },
     );
     expect(text.match(/None\./g)?.length).toBe(6);
+  });
+
+  it("stays within MAX_TASK_BYTES with a huge repository text, and says what was left out", () => {
+    const huge = {
+      ...input(),
+      repoTexts: [
+        { source: "README.md", line: 1, text: "short" },
+        { source: "z.md", text: "y".repeat(MAX_TASK_BYTES * 2) },
+      ],
+    };
+    const text = buildTask(huge, attempt);
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+    expect(text).toContain("README.md:1");
+    expect(text).toContain("1 of 2 repository texts left out");
+    expect(text).toContain("test_method_removed");
+    expect(buildTask(huge, attempt)).toBe(text);
+  });
+
+  it("cuts the evidence too when the rest of the task is large", () => {
+    const big = {
+      ...input(),
+      pack: {
+        name: "java17",
+        guide: { path: "guide.md", text: "g".repeat(MAX_TASK_BYTES - 20_000) },
+      },
+    };
+    const evidence = Array.from({ length: 400 }, (_, i) => ({
+      attempt: 1,
+      kind: "refused" as const,
+      reason: `r${String(i).padStart(3, "0")}`,
+      evidence: "e".repeat(200),
+    }));
+    const text = buildTask(big, { ...attempt, evidence });
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+    expect(text).toContain("The evidence was cut to");
+    expect(text).toContain("lines of evidence left out");
   });
 
   it("keeps at most three active lessons and builds a signature", () => {

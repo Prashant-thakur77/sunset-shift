@@ -40,6 +40,7 @@ import {
   runPackage,
 } from "./packaging.js";
 import { errorEnvironmentCause } from "./run-dir.js";
+import { scratchTracked } from "./scratch.js";
 import { methodName } from "./surefire.js";
 
 export interface Observed {
@@ -484,6 +485,11 @@ export async function challenge(
 ): Promise<Verdict> {
   const { emit } = options;
   emit("challenge_started", {});
+  // The crew's scratch folder is never part of the patch; one the repository tracks is.
+  const scanScratch = await scratchTracked(worktree, (message) =>
+    emit("scratch_check_failed", { message: redact(message) }),
+  );
+  const scan = () => scanClasses(worktree, { scanScratch });
   const inventory = await buildInventory(worktree);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
@@ -508,7 +514,7 @@ export async function challenge(
     // module is refused, not retried. Only without a refusal does every check say
     // `cause: "environment"`, so that the crew retries later. Never `ok: true`.
     const detail = `the build could not run on this machine: ${machine}`;
-    const { sourceClasses } = await scanClasses(worktree);
+    const { sourceClasses } = await scan();
     const refusals = refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses });
     if (refusals.length > 0) {
       emit("check_failed", {
@@ -544,7 +550,7 @@ export async function challenge(
       ],
     };
   }
-  const { classes, sourceClasses } = await scanClasses(worktree);
+  const { classes, sourceClasses } = await scan();
   const observed: Observed = {
     inventory,
     settings,

@@ -17,6 +17,7 @@ import {
   nightSpentUsd,
   openBudget,
   readEvents,
+  SCRATCH_DIR,
   systemProgram,
 } from "@sunset-shift/core";
 import {
@@ -29,7 +30,7 @@ import {
 } from "@sunset-shift/core/test-support";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { gitEnv } from "../git/run.js";
-import { MAX_TASK_BYTES } from "./profile.js";
+import { isTaskTooLarge, MAX_TASK_BYTES } from "./profile.js";
 import { supervisorUsers } from "./supervisor-pool.js";
 import {
   isFinalOutcome,
@@ -491,10 +492,31 @@ describe("runTirion guards", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () => {
     expect(env.PATH).toBeDefined();
   });
 
-  it("refuses a task over 100 KB as misconfigured without running Tirion", async () => {
-    const { s, outcome } = await run(`patched ${"x".repeat(MAX_TASK_BYTES)}`);
-    expect(outcome).toMatchObject({ kind: "misconfigured", stopNight: false });
+  it("refuses a task over 100 KB as the module's too_large, not misconfigured, without running Tirion", async () => {
+    const { s, outcome, events } = await run(`patched ${"x".repeat(MAX_TASK_BYTES)}`);
+    expect(outcome).toMatchObject({ kind: "too_large", stopNight: false, costUsd: 0 });
+    expect(isTaskTooLarge(outcome.evidence)).toBe(true);
+    expect(events.map((e) => e.kind)).toContain("tirion.task_too_large");
     expect(calls(s)).toHaveLength(0);
+  });
+
+  it("removes the scratch folder when the session has ended", async () => {
+    const s = await setup();
+    const lib = join(s.worktree, SCRATCH_DIR, "agent", "x");
+    mkdirSync(lib, { recursive: true });
+    writeFileSync(join(lib, "Lib.class"), "lib");
+    const ctx = context(s);
+    try {
+      await runTirion(ctx, task(s, "patched"));
+    } finally {
+      ctx.budget.close();
+    }
+    expect(existsSync(join(s.worktree, SCRATCH_DIR))).toBe(false);
+    const kinds = readEvents(s.runDir).map((e) => e.kind);
+    expect(kinds.indexOf("tirion.scratch_removed")).toBeGreaterThan(
+      kinds.indexOf("tirion.started"),
+    );
+    expect(kinds.indexOf("tirion.scratch_removed")).toBeLessThan(kinds.indexOf("tirion.finished"));
   });
 
   it("does not start the night when Vortex is not ready", async () => {

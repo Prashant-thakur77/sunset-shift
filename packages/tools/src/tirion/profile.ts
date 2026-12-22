@@ -97,12 +97,28 @@ export function tirionArgs(invocation: TirionInvocation): string[] {
   return args;
 }
 
+/** The start of the evidence of a task over {@link MAX_TASK_BYTES} (see {@link taskTooLarge}). */
+export const TASK_TOO_LARGE_PREFIX = "task is ";
+
+/**
+ * Why the task text is too large for one argument, or `undefined`. The task is built from the module
+ * (its residue, evidence and repository text), so this is the module's problem, not the machine's.
+ */
+export function taskTooLarge(prompt: string): string | undefined {
+  const bytes = Buffer.byteLength(prompt, "utf8");
+  if (bytes <= MAX_TASK_BYTES) return undefined;
+  return `${TASK_TOO_LARGE_PREFIX}${bytes} bytes, more than the ${MAX_TASK_BYTES} bytes one argument may carry`;
+}
+
+/** Whether a worker's evidence is the one of {@link taskTooLarge}. */
+export function isTaskTooLarge(evidence: string): boolean {
+  return evidence.startsWith(TASK_TOO_LARGE_PREFIX) && evidence.endsWith("one argument may carry");
+}
+
 /** Why a task cannot be handed to Tirion at all, or `undefined`. */
 export function invocationProblem(invocation: TirionInvocation): string | undefined {
-  const bytes = Buffer.byteLength(invocation.prompt, "utf8");
-  if (bytes > MAX_TASK_BYTES) {
-    return `task is ${bytes} bytes, more than the ${MAX_TASK_BYTES} bytes one argument may carry`;
-  }
+  const tooLarge = taskTooLarge(invocation.prompt);
+  if (tooLarge !== undefined) return tooLarge;
   if (invocation.prompt.trim() === "") return "task text is empty";
   if (!Number.isInteger(invocation.timeoutS) || invocation.timeoutS <= 0) {
     return "timeoutS must be a positive whole number of seconds";

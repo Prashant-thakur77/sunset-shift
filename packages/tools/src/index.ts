@@ -26,5 +26,6 @@ export * from "./sonar/mcp.js";
 export * from "./sonar/types.js";
 export * from "./tirion/profile.js";
 export * from "./tirion/result.js";
+export * from "./tirion/scratch.js";
 export * from "./tirion/smoke.js";
 export * from "./tirion/worker.js";
