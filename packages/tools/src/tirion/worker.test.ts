@@ -947,6 +947,20 @@ describe("vortexGate", () => {
     const gate = vortexGate(run, {}, 1_000, { tries: 1 });
     expect(await gate.check()).toMatchObject({ status: "fail", cause: "unreachable" });
   });
+
+  it("asks the Tirion of TIRION_BIN, and asks a program that cannot start only once", async () => {
+    const run = runner("", 0);
+    run.mockResolvedValue({ exitCode: null, stdout: "", stderr: "", timedOut: false });
+    const sleep = vi.fn(async () => undefined);
+    const gate = vortexGate(run, { TIRION_BIN: "/opt/tirion/bin/tirion" }, 1_000, { sleep });
+    const r = await gate.check();
+    expect(r).toMatchObject({ status: "fail", cause: "misconfigured" });
+    expect(r.message).toContain("/opt/tirion/bin/tirion was tried");
+    expect(r.message).toContain("TIRION_BIN");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls[0]?.[0]).toBe("/opt/tirion/bin/tirion");
+    expect(sleep).not.toHaveBeenCalled();
+  });
 });
 
 describe("crash and resume", { timeout: KILL_TEST_TIMEOUT_MS }, () => {
