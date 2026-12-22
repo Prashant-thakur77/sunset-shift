@@ -57,6 +57,28 @@ jobs:
             -Dsonar.organization=prashant-thakur77
             -Dsonar.projectKey=Prashant-thakur77_sunset-shift
 
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: scan
+        uses: ./
+        with:
+          repository: packages/crew/fixtures/junit4
+
+      - name: Check the module line
+        env:
+          REPORT: ${{ steps.scan.outputs.report }}
+        run: |
+          set -euo pipefail
+          grep -E '^  1\. com\.example:junit4-calc: already there \(Java 17, [0-9]+ Java test methods?\)$' "$REPORT"
+
   java:
     runs-on: ubuntu-latest
     permissions:

@@ -692,6 +692,23 @@ function status(
   return EXIT_OK;
 }
 
+/**
+ * The command name of a command line that failed to parse: the first positional when parsing gets that
+ * far, else the first argument that is `scan` or `report` before any other word.
+ */
+function commandWord(argv: readonly string[]): string | undefined {
+  try {
+    return parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: true })
+      .positionals[0];
+  } catch {
+    for (const arg of argv) {
+      if (arg.startsWith("-")) continue;
+      return arg === "scan" || arg === "report" ? arg : undefined;
+    }
+    return undefined;
+  }
+}
+
 /** Runs the command line and returns the exit code. Output and errors are redacted. */
 export async function main(argv: readonly string[], hooks: CliHooks = {}): Promise<number> {
   const env = hooks.env ?? process.env;
@@ -708,7 +725,8 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
     // `report` answers a usage error with 2; the other commands keep 1.
-    return argv[0] === "report" || argv[0] === "scan" ? EXIT_USAGE : EXIT_ERROR;
+    const word = commandWord(argv);
+    return word === "report" || word === "scan" ? EXIT_USAGE : EXIT_ERROR;
   }
   try {
     // `scan` needs no key, config file, budget, lease or store: it is handled before any is loaded.

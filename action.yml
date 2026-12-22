@@ -1,0 +1,61 @@
+name: Sunset Shift scan
+description: Shows what a Sunset Shift night would do with a repository. Needs no secret and no token.
+
+inputs:
+  repository:
+    description: What to scan, as `sunset scan` takes it - a folder, owner/name or a GitHub URL. A folder is relative to the workspace.
+    required: false
+    default: ${{ github.workspace }}
+
+outputs:
+  report:
+    description: Path of the text file that holds the scan output.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        package-manager-cache: false
+
+    - name: Install and build Sunset Shift
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        npx --yes pnpm@12.14.0 install --frozen-lockfile
+        npx --yes pnpm@12.14.0 build
+
+    - name: Scan
+      id: scan
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+        ACTION_RUNNER_TEMP: ${{ runner.temp }}
+        WORKSPACE: ${{ github.workspace }}
+      run: |
+        set -euo pipefail
+        SUNSET_HOME="$ACTION_RUNNER_TEMP/sunset-shift-scan"
+        export SUNSET_HOME
+        mkdir -p "$SUNSET_HOME"
+        report="$SUNSET_HOME/scan-report.txt"
+        target="$REPOSITORY"
+        # A relative folder is a folder of the caller's checkout; owner/name and URLs pass on as they are.
+        if [[ "$REPOSITORY" != /* && -d "$WORKSPACE/$REPOSITORY" ]]; then
+          target="$WORKSPACE/$REPOSITORY"
+        fi
+        # A failed scan fails the step; its message is on stderr, so it is in the log.
+        npx --yes pnpm@12.14.0 --silent sunset scan "$target" > "$report"
+        cat "$report"
+        {
+          echo "## What a night would do here"
+          echo
+          # The text is untrusted: four spaces keep every line inside a code block.
+          sed 's/^/    /' "$report"
+          echo
+          echo "How to start a night: https://github.com/Prashant-thakur77/sunset-shift/blob/main/docs/operating.md"
+        } >> "$GITHUB_STEP_SUMMARY"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
