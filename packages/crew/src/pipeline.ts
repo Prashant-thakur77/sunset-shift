@@ -508,7 +508,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       }
       // First lines only: the plain log keeps one line per refusal; details reach the Migrator.
       data.evidence = outcome.refusals
-        .map((r) => `${r.reason}: ${r.evidence.split("\n", 1)[0] ?? ""}`)
+        .map((r) => `${r.reason}: ${redact(r.evidence.split("\n", 1)[0] ?? "")}`)
         .join("; ");
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
