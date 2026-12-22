@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-365 runs in 288 sessions. Total estimated cost: $239.97. The total adds, for each session, the
+368 runs in 291 sessions. Total estimated cost: $242.95. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -381,3 +381,6 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-22 15:35 | `t106b` run 1 | task `tasks/106` | `sess_0298c3fa65ab9c89` | claude-opus-5-5 | success | $1.07 |
 | 2026-12-22 15:40 | `t106c` run 1 | task `tasks/106` | `sess_22034114be4543ec` | claude-opus-5-5 | success | $0.16 |
 | 2026-12-22 15:43 | `t106d` run 1 | task `tasks/106` | `sess_53fb04e8512d932c` | claude-opus-5-5 | success | $0.48 |
+| 2026-12-22 15:48 | `t107` run 1 | task `tasks/107` | `sess_2b7a9ae5e65c7332` | not reported | incomplete | $2.47 |
+| 2026-12-22 15:52 | `t107b` run 1 | task `tasks/107` | `sess_b29837a954ac836b` | claude-opus-5-5 | success | $0.35 |
+| 2026-12-22 15:54 | `t107c` run 1 | task `tasks/107` | `sess_0cb4a8ed6981134e` | claude-opus-5-5 | success | $0.16 |

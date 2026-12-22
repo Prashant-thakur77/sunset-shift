@@ -27,12 +27,12 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 120 kills, 26 of them during a write and 27 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 86 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Pull requests that built the crew, each through the SonarQube gate | 110. SonarQube's gate failed 13 of them before they merged, CI failed 11, and Gitar raised findings on 67; Tirion runs fixed 51 of those. 88 have a journal entry with each finding and its fix | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
 | Gitar findings while building it | 142 rows in the journal (a row can group several findings), 130 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.7% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 45,405 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 46,424 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
 | Tirion runs that wrote the crew | 365, $239.97 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| Java 8 to 17 migrations merged after every check passed | 10, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | MigrationBench minimal migration, 29 scored held-out repositories (one of 30 could not be checked out) | Recipes alone 8, one Tirion run 11, Sunset Shift not run yet | [`results/eval-heldout-1-ABD.csv`](results/eval-heldout-1-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -60,6 +60,7 @@ first merge into a repository needs a person's yes;
 | [fhnw-verneauth#1](https://github.com/sunset-shift-fleet/fhnw-verneauth/pull/1) | Spring Boot 2.3.3 to 2.5.5, two Docker images moved to Java 17, the JUnit 4 engine kept | 3 (+10 −5) | 22 December, 15:11 |
 | [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1) | Spring Boot 2.1.1 to 2.7.18 with its Spring Cloud line, the JUnit 4 engine kept | 1 (+10 −11) | 22 December, 15:41 |
 | [kotlin-aspectj-maven-example#1](https://github.com/sunset-shift-fleet/kotlin-aspectj-maven-example/pull/1) | Kotlin 1.3.40 to 1.6.0, AspectJ 1.9.1 to 1.9.8, repository addresses to https | 1 (+10 −11) | 22 December, 15:43 |
+| [oauth2-with-jira#1](https://github.com/sunset-shift-fleet/oauth2-with-jira/pull/1) | Spring Boot 2.1.2 to 2.7.18 with its OAuth module, the CircleCI image moved to JDK 17, JUnit 4 kept | 2 (+20 −4) | 22 December, 15:54 |
 <!-- merged:end -->
 
 ## Who it is for
@@ -118,8 +119,8 @@ and cost nothing; only what the recipes leave goes to Tirion. In the benchmark, 
 each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
 
 <!-- cost:start -->
-The 10 migrations merged so far cost $12.27 of measured Tirion runs, every failed attempt included:
-from $0.15 to $4.11, with a median of $0.85. The ledger also booked $6.00 for 9
+The 11 migrations merged so far cost $12.85 of measured Tirion runs, every failed attempt included:
+from $0.15 to $4.11, with a median of $0.80. The ledger also booked $8.00 for 12
 sessions of the 21 December night that never started, a charge the crew no longer makes since #89
 ([`results/merged-cost.csv`](results/merged-cost.csv)).
 <!-- cost:end -->

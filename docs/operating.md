@@ -216,6 +216,9 @@ whose name holds another character is never hashed: `--write-sums` refuses the f
 | A module is parked | It ran out of attempts, or a check refused it | The report gives the reason; it is tried again on up to three later nights, then retired |
 | A merge waits for approval | The crew has not earned the right to merge that kind of change alone | Approve or refuse in chat; five clean passes earn the right, and one refusal takes it away |
 | Preflight fails | A key, a tool or a cap is missing | Fix what it names; the night does not start until it passes |
+| Chat says the model account was refused | The model provider turned the account away, usually for lack of credit | Top up or fix the key. No attempt is lost: new work waits, and one module tests the account every 10 minutes |
+| A module is parked with `scan_download_failed` | Maven Central, SonarQube Cloud or the runner failed the scan job three times | Nothing; no attempt was used, and it is tried again on the next night |
+| The report says a review finding was answered, not fixed | Tirion showed that the finding was wrong, and Gitar accepted the evidence | Read the reply in the pull request's thread before you approve the merge |
 
 The crew has no switch that turns a check off. A command-line flag it does not know is an error, and
 the SonarQube gate is read from SonarQube Cloud, never set by the crew.
