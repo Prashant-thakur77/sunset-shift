@@ -446,6 +446,33 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  resumed_from_checkpoint: (event) => {
+    const attempt = num(event.data, "attempt");
+    if (str(event.data, "stage") === "gates") {
+      return say(
+        "controller",
+        event,
+        `goes on at the gates with the patch of ${attempt === undefined || attempt === 0 ? "the automatic rewrite" : `attempt ${attempt}`}; nothing before it is done again`,
+      );
+    }
+    return say(
+      "controller",
+      event,
+      `goes on with the Migrator${attempt === undefined ? "" : ` at attempt ${attempt}`}`,
+    );
+  },
+  checkpoint_not_used: (event) =>
+    say(
+      "controller",
+      event,
+      `starts from the beginning: the saved place was not used, ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  checkpoint_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not ${str(event.data, "step") === "remove" ? "remove" : "save"} its place in the night (${reasonOf(event.data) ?? "no reason recorded"}); after a crash it starts from the beginning`,
+    ),
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -908,6 +935,9 @@ export const QUIET_KINDS: readonly string[] = [
   "behaviour_not_run",
   "behaviour_remeasure_started",
   "budget_checked",
+  // The module's place is saved and removed at every step; only a resume or an unused place is told.
+  "checkpoint_removed",
+  "checkpoint_written",
   "build_done",
   "build_failed",
   "build_started",

@@ -75,6 +75,7 @@ import {
   saveCarryOver,
 } from "./agents/dispatcher.js";
 import type { ScoutReport } from "./agents/scout.js";
+import { checkpointFile, removeCheckpoint, worktreePatchHash } from "./checkpoint.js";
 import { faultCause } from "./fault-cause.js";
 import {
   type EffectiveOverrides,
@@ -145,6 +146,10 @@ export type NightEndReason =
  * network is gone counts as any machine fault does, so the wait cannot loop for ever on one module.
  */
 export const MAX_NETWORK_PUT_BACKS = 3;
+
+/** An outcome the controller may put back while the network is gone (task 096). */
+const putBackable = (outcome: ModuleOutcome): boolean =>
+  outcome.machineFault === true || outcome.reason.startsWith("environment:");
 
 /** Exit code of a process that stopped for a machine fault; `scripts/supervise.sh` starts it again. */
 export const EXIT_FAULT_RESTART = 75;
@@ -946,6 +951,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // A held fault of the row is ended for this process, as a stored outcome is.
           if (row.has(key)) return { state: "fault" };
           running.add(name);
+          // The module's place in this night (task 100): a run after a crash goes on from it.
+          const checkpointPath = checkpointFile(dir, key);
           try {
             let outcome: ModuleOutcome;
             let lastBase: string | undefined;
@@ -973,6 +980,13 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 {
                   ...pipelineDeps,
                   handoffs: fileHandoffJournal(join(dir, "handoffs", `${key}.json`)),
+                  checkpoint: {
+                    path: checkpointPath,
+                    presentPatchHash: () => worktreePatchHash(input.dir, input.baseCommit),
+                    // A module this process may put back keeps its place; see below.
+                    keep: (o) =>
+                      deps.network !== undefined && stored === undefined && putBackable(o),
+                  },
                 },
               );
             } catch (error) {
@@ -1028,6 +1042,19 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                 planned.module,
               );
               return { state: "network" };
+            }
+            // Not put back: the module ended, and its place goes with it.
+            if (putBackable(outcome)) {
+              try {
+                removeCheckpoint(checkpointPath);
+              } catch (error) {
+                log(
+                  "controller.checkpoint_failed",
+                  { step: "remove", reason: firstLine(describe(error)) },
+                  planned.repo,
+                  planned.module,
+                );
+              }
             }
             if (outcome.machineFault === true) {
               const cause = faultCause(outcome.reason, planned.repo, planned.module);

@@ -1,0 +1,344 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { CrewEvent, Refusal } from "@sunset-shift/core";
+import { scratchDir } from "@sunset-shift/core/test-support";
+import { describe, expect, it } from "vitest";
+import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
+import type { GatekeeperReport } from "./agents/gatekeeper.js";
+import type { MigratorResult } from "./agents/migrator.js";
+import {
+  checkpointFile,
+  type ModuleCheckpoint,
+  readCheckpoint,
+  worktreePatchHash,
+  writeCheckpoint,
+} from "./checkpoint.js";
+import { type ModuleInput, type PipelineDeps, runModule } from "./pipeline.js";
+import { fakeManifest } from "./test-support/characterizer.js";
+import {
+  captured,
+  fakeDeps,
+  mergedReport,
+  migrated,
+  moduleInput,
+  needsMigrator,
+  refusedReport,
+} from "./test-support/pipeline.js";
+
+const KEY = "o-a-m";
+
+/** A step that never returns: the process was killed while it ran. */
+function killedIn(): { hang: () => Promise<never>; reached: Promise<void> } {
+  let reach: () => void = () => undefined;
+  const reached = new Promise<void>((resolve) => {
+    reach = resolve;
+  });
+  return {
+    reached,
+    hang: () => {
+      reach();
+      return new Promise<never>(() => undefined);
+    },
+  };
+}
+
+const kinds = (events: CrewEvent[]): string[] => events.map((e) => e.kind);
+const dataOf = (events: CrewEvent[], kind: string) => events.find((e) => e.kind === kind)?.data;
+
+interface Night {
+  path: string;
+  /** Runs the module once with the fakes in `over`; the worktree holds `present`. */
+  run: (
+    over: Partial<PipelineDeps>,
+    present: string,
+    input?: Partial<ModuleInput>,
+  ) => { done: Promise<unknown>; events: CrewEvent[]; calls: string[] };
+}
+
+function night(name: string): Night {
+  const path = checkpointFile(scratchDir(`checkpoint ${name}`), KEY);
+  return {
+    path,
+    run: (over, present, input = {}) => {
+      const { deps, events, calls } = fakeDeps({
+        characterize: async () => {
+          calls.push("characterize");
+          return { ...captured, manifest: fakeManifest() };
+        },
+        ...over,
+        checkpoint: { path, presentPatchHash: async () => present },
+      });
+      const wrapped: PipelineDeps = {
+        ...deps,
+        ...(over.migrate === undefined
+          ? {}
+          : {
+              migrate: async (i) => {
+                calls.push("migrate");
+                return (over.migrate ?? (async () => migrated()))(i);
+              },
+            }),
+        ...(over.codemod === undefined
+          ? {}
+          : {
+              codemod: async (i) => {
+                calls.push("codemod");
+                return (over.codemod ?? (async () => needsMigrator()))(i);
+              },
+            }),
+        ...(over.gatekeep === undefined
+          ? {}
+          : {
+              gatekeep: async (i) => {
+                calls.push("gatekeep");
+                return (over.gatekeep ?? (async () => mergedReport()))(i);
+              },
+            }),
+      };
+      const done = runModule(moduleInput("o/a", "m", input), wrapped);
+      return { done, events, calls };
+    },
+  };
+}
+
+/** The first run: the Migrator writes the patch of attempt 3, and the crew dies at the gates. */
+async function killedAtGates(n: Night): Promise<void> {
+  const kill = killedIn();
+  void n.run(
+    {
+      codemod: async () => needsMigrator(),
+      migrate: async () => migrated({ attempts: 3, patchHash: "p3", workerSessionId: "s-3" }),
+      gatekeep: kill.hang,
+    },
+    "",
+  ).done;
+  await kill.reached;
+}
+
+/** The first run: the crew dies while the Migrator works on the codemod's residue. */
+async function killedInMigrator(n: Night): Promise<void> {
+  const kill = killedIn();
+  void n.run({ codemod: async () => needsMigrator(), migrate: kill.hang }, "").done;
+  await kill.reached;
+}
+
+const merging = {
+  codemod: async () => needsMigrator(),
+  migrate: async () => migrated({ attempts: 1 }),
+  gatekeep: async (): Promise<GatekeeperReport> => mergedReport(),
+};
+
+describe("a module after a crash", () => {
+  it("killed at the gates with a Migrator patch, goes on at the gates and merges", async () => {
+    const n = night("gates");
+    await killedAtGates(n);
+    const saved = JSON.parse(readFileSync(n.path, "utf8")) as ModuleCheckpoint;
+    expect(saved).toMatchObject({
+      stage: "gates",
+      patchHash: "p3",
+      attempts: 3,
+      epoch: "2026-09-22",
+    });
+
+    const second = n.run(merging, "p3");
+    const outcome = await second.done;
+    expect(second.calls).toEqual(["gatekeep"]);
+    expect(outcome).toMatchObject({ state: "merged", attempts: 3, workerSessionId: "s-3" });
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({
+      stage: "gates",
+      attempt: 3,
+      patchHash: "p3",
+    });
+    expect(existsSync(n.path)).toBe(false);
+  });
+
+  it("killed during the Migrator, goes on with the Migrator without the codemod", async () => {
+    const n = night("migrate");
+    await killedInMigrator(n);
+    expect((await readCheckpoint(n.path)).state).toBe("found");
+
+    const second = n.run(merging, "patch-1");
+    expect(await second.done).toMatchObject({ state: "merged" });
+    expect(second.calls).toEqual(["migrate", "gatekeep"]);
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({
+      stage: "migrate",
+      attempt: 1,
+    });
+    expect(existsSync(n.path)).toBe(false);
+  });
+
+  it("killed in a round sent back by a gate, the counters go on", async () => {
+    const n = night("round");
+    const sonar: Refusal = { reason: "sonar_gate_failed", evidence: "1 new bug" };
+    const kill = killedIn();
+    let migrations = 0;
+    void n.run(
+      {
+        codemod: async () => needsMigrator(),
+        migrate: async (): Promise<MigratorResult> => {
+          migrations++;
+          if (migrations > 1) return kill.hang();
+          return migrated({ attempts: 1, patchHash: "p1", environmentRetries: 1 });
+        },
+        gatekeep: async () => refusedReport([sonar]),
+      },
+      "",
+    ).done;
+    await kill.reached;
+    expect(JSON.parse(readFileSync(n.path, "utf8"))).toMatchObject({
+      stage: "migrate",
+      round: 1,
+      attempts: 1,
+      environmentRetries: 1,
+    });
+
+    const retries: unknown[] = [];
+    const second = n.run(
+      {
+        ...merging,
+        migrate: async (i) => {
+          retries.push(i.retryFrom);
+          return migrated({ attempts: 2, patchHash: "p2" });
+        },
+      },
+      "p1",
+    );
+    const outcome = await second.done;
+    expect(second.calls).toEqual(["migrate", "gatekeep"]);
+    expect(retries[0]).toMatchObject({
+      round: 1,
+      attempts: 1,
+      patchHash: "p1",
+      evidence: [{ reason: "sonar_gate_failed", attempt: 1 }],
+    });
+    expect(outcome).toMatchObject({ state: "merged", attempts: 2, environmentRetries: 1 });
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({ attempt: 2 });
+  });
+
+  it.each([
+    ["a changed worktree", "other", {}, "the worktree no longer holds its patch"],
+    ["another base commit", "p3", { baseCommit: "def456" }, "another base commit"],
+    ["another epoch", "p3", { epoch: "2026-09-23" }, "another epoch"],
+  ] as const)("with %s starts over", async (_name, present, input, reason) => {
+    const n = night(`over ${_name}`);
+    await killedAtGates(n);
+    const second = n.run(merging, present, input);
+    expect(await second.done).toMatchObject({ state: "merged" });
+    expect(second.calls).toEqual(["characterize", "codemod", "migrate", "gatekeep"]);
+    expect(String(dataOf(second.events, "checkpoint_not_used")?.reason)).toContain(reason);
+    expect(kinds(second.events)).not.toContain("resumed_from_checkpoint");
+  });
+
+  it("with a damaged file starts over", async () => {
+    const n = night("damaged");
+    await killedAtGates(n);
+    writeFileSync(n.path, "{ half");
+    const second = n.run(merging, "p3");
+    expect(await second.done).toMatchObject({ state: "merged" });
+    expect(second.calls[0]).toBe("characterize");
+    expect(String(dataOf(second.events, "checkpoint_not_used")?.reason)).toContain("damaged");
+  });
+
+  it("with a worktree made new starts the Migrator's stage over", async () => {
+    const n = night("new");
+    await killedInMigrator(n);
+    const second = n.run(merging, EMPTY_PATCH_HASH);
+    await second.done;
+    expect(second.calls).toEqual(["characterize", "codemod", "migrate", "gatekeep"]);
+    expect(dataOf(second.events, "checkpoint_not_used")?.reason).toBe("the worktree was made new");
+  });
+
+  it("never goes to the gates with a patch the Challenger did not accept", async () => {
+    const n = night("unaccepted");
+    await killedAtGates(n);
+    const saved = JSON.parse(readFileSync(n.path, "utf8")) as ModuleCheckpoint;
+    await writeCheckpoint(n.path, { ...saved, verdict: { ok: false, refusals: [], checks: [] } });
+    const second = n.run(merging, "p3");
+    await second.done;
+    expect(second.calls[0]).toBe("characterize");
+    expect(String(dataOf(second.events, "checkpoint_not_used")?.reason)).toContain("Challenger");
+  });
+
+  it("a carried module ignores the checkpoint", async () => {
+    const n = night("carried");
+    await killedAtGates(n);
+    const second = n.run(merging, "p3", {
+      carried: {
+        repo: "o/a",
+        module: "m",
+        state: "parked",
+        reason: "environment: gone",
+        carryOver: true,
+        attempts: 0,
+        refusals: [],
+        environmentRetries: 0,
+      },
+    });
+    await second.done;
+    expect(second.calls[0]).toBe("characterize");
+    expect(kinds(second.events)).not.toContain("resumed_from_checkpoint");
+    expect(kinds(second.events)).not.toContain("checkpoint_not_used");
+  });
+
+  it("ended without a crash leaves no file, and a kept outcome keeps it", async () => {
+    const n = night("plain");
+    const first = n.run(merging, "");
+    expect(await first.done).toMatchObject({ state: "merged" });
+    expect(kinds(first.events)).toEqual(expect.arrayContaining(["checkpoint_written"]));
+    expect(existsSync(n.path)).toBe(false);
+
+    const { deps } = fakeDeps({
+      characterize: async () => ({ ...captured, manifest: fakeManifest() }),
+      codemod: async () => needsMigrator(),
+      migrate: async () => ({ ...migrated(), state: "parked", reason: "x", machineFault: true }),
+      checkpoint: {
+        path: n.path,
+        presentPatchHash: async () => "",
+        keep: (o) => o.machineFault === true,
+      },
+    });
+    expect(await runModule(moduleInput("o/a", "m"), deps)).toMatchObject({ state: "parked" });
+    expect((await readCheckpoint(n.path)).state).toBe("found");
+  });
+});
+
+describe("the checkpoint file", () => {
+  it("reads none, damaged and found", async () => {
+    const dir = scratchDir("checkpoint file");
+    const path = join(dir, "c.json");
+    expect(await readCheckpoint(path)).toEqual({ state: "none" });
+    writeFileSync(path, "[]");
+    expect(await readCheckpoint(path)).toMatchObject({ state: "damaged" });
+    writeFileSync(path, JSON.stringify({ version: 1, epoch: "e" }));
+    expect(await readCheckpoint(path)).toMatchObject({
+      state: "damaged",
+      reason: "the file has no repo",
+    });
+    const n = night("file");
+    await killedAtGates(n);
+    const saved = JSON.parse(readFileSync(n.path, "utf8")) as ModuleCheckpoint;
+    writeFileSync(path, JSON.stringify({ ...saved, manifestHash: "x" }));
+    expect(await readCheckpoint(path)).toMatchObject({
+      reason: "the manifest does not hash to the recorded hash",
+    });
+    writeFileSync(path, JSON.stringify({ ...saved, stage: "codemod" }));
+    expect(await readCheckpoint(path)).toMatchObject({ reason: "the file has no stage" });
+    writeFileSync(path, JSON.stringify({ ...saved, round: -1 }));
+    expect(await readCheckpoint(path)).toMatchObject({ reason: "the file has no round" });
+    writeFileSync(path, JSON.stringify({ ...saved, evidence: {} }));
+    expect(await readCheckpoint(path)).toMatchObject({ reason: "the file has no evidence" });
+    writeFileSync(path, JSON.stringify({ ...saved, pullRequest: "7" }));
+    expect(await readCheckpoint(path)).toMatchObject({ reason: "the pull request is damaged" });
+  });
+
+  it("hashes the worktree by the codemod's rule", async () => {
+    const dir = scratchDir("checkpoint tree");
+    const base = "a".repeat(40);
+    expect(await worktreePatchHash(dir, base, async () => "")).toBe(EMPTY_PATCH_HASH);
+    writeFileSync(join(dir, "A.java"), "class A {}");
+    const changed = await worktreePatchHash(dir, base, async (_cwd, args) =>
+      args[0] === "diff" ? "A.java\0" : "",
+    );
+    expect(changed).not.toBe(EMPTY_PATCH_HASH);
+  });
+});

@@ -10,7 +10,8 @@
  * Every step emits a `CrewEvent` (agent `pipeline` or the agent's own), the failure paths too. The
  * end of a module is one event of the kinds the Clerk reads (`REPORT_EVENT_TYPES`).
  */
-import type { Manifest } from "@sunset-shift/challenger";
+import { existsSync } from "node:fs";
+import { type Manifest, manifestHash } from "@sunset-shift/challenger";
 import {
   type AutonomySettings,
   approvalStorePath,
@@ -59,6 +60,13 @@ import {
   migrate,
 } from "./agents/migrator.js";
 import { type Decision, type Failure, type TriageContext, triage } from "./agents/triage.js";
+import {
+  type CheckpointStage,
+  type ModuleCheckpoint,
+  readCheckpoint,
+  removeCheckpoint,
+  writeCheckpoint,
+} from "./checkpoint.js";
 import { Autonomy } from "./learning/autonomy.js";
 import type { LessonMemory } from "./learning/memory.js";
 import type { RecipePack } from "./recipes/pack.js";
@@ -285,6 +293,22 @@ export function storeApprovals(
   };
 }
 
+/**
+ * The module's checkpoint in the night's run folder (task 100). A run that is not a carried module
+ * goes on from it after a crash; a module that ends removes it.
+ */
+export interface CheckpointPort {
+  /** The checkpoint file (`checkpointFile(runDir, key)`). */
+  path: string;
+  /** The patch hash of the worktree as it is now (`worktreePatchHash`). */
+  presentPatchHash: () => Promise<string>;
+  /**
+   * An ended outcome whose checkpoint stays, because the controller may put the module back
+   * (`controller.network_put_back`); the controller removes the file when it does not.
+   */
+  keep?: (outcome: ModuleOutcome) => boolean;
+}
+
 /** What each real agent needs besides the module; `epoch` and `emit` come from the pipeline. */
 export interface AgentContexts {
   characterizer: Omit<CharacterizerContext, "epoch" | "emit">;
@@ -324,6 +348,8 @@ export interface PipelineDeps {
   pullRequest?: (repo: string, prNumber: number) => Promise<PullRequestState>;
   /** Handoffs already made in an earlier process; a replayed module emits none of them again. */
   handoffs?: HandoffJournal;
+  /** Where the module's place is kept; without it every run starts from the first step. */
+  checkpoint?: CheckpointPort;
   now?: () => Date;
   // The agents. Each one defaults to the real agent over `contexts`.
   characterize?: (
@@ -568,6 +594,22 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     return value;
   };
 
+  /** Removes the checkpoint of a module that ended, unless the port keeps it for a put-back. */
+  const dropCheckpoint = (outcome: ModuleOutcome): void => {
+    const port = deps.checkpoint;
+    if (port === undefined || port.keep?.(outcome) === true) return;
+    try {
+      if (!existsSync(port.path)) return;
+      removeCheckpoint(port.path);
+      emit("checkpoint_removed", { state: outcome.state });
+    } catch (error) {
+      emit("checkpoint_failed", {
+        step: "remove",
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+    }
+  };
+
   /** Ends the module: one event of a kind the Clerk reads, then the outcome. */
   const finish = (
     state: ModuleEnd,
@@ -623,6 +665,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       if (outcome.machineFault === true) data.machineFault = true;
     }
     data.attempts = outcome.attempts;
+    dropCheckpoint(outcome);
     emit(`module_${state}`, data);
     return outcome;
   };
@@ -786,6 +829,68 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let manifest: Manifest | undefined;
   let residue: CodemodResult["residue"] | undefined;
   let round = 0;
+  // The Gatekeeper loop the next `gate()` starts at: above 0 only after a resumed checkpoint.
+  let loopFrom = 0;
+
+  /**
+   * Writes the module's place (task 100). A carried module keeps none. A failed write is an event and
+   * the module goes on: a crash then starts it from the beginning, as before.
+   */
+  const saveCheckpoint = async (
+    stage: CheckpointStage,
+    extra: {
+      verdict?: Verdict;
+      evidence?: AttemptEvidence[];
+      refusals?: Refusal[];
+      finding?: GateFinding;
+      unchangedTimes?: number;
+      pullRequest?: number;
+      loop?: number;
+    } = {},
+  ): Promise<void> => {
+    const port = deps.checkpoint;
+    if (port === undefined || input.carried !== undefined) return;
+    if (manifest === undefined || residue === undefined || patchHash === undefined) return;
+    // Only a patch the Challenger accepted is kept for the gates.
+    if (stage === "gates" && extra.verdict?.ok !== true) return;
+    const doc: ModuleCheckpoint = {
+      version: 1,
+      epoch: input.epoch,
+      repo: input.repo,
+      module: input.module,
+      pack: input.pack.name,
+      baseCommit: input.baseCommit,
+      manifestHash: manifestHash(manifest),
+      stage,
+      manifest,
+      residue,
+      patchHash,
+      ...(extra.verdict === undefined ? {} : { verdict: extra.verdict }),
+      ...(patchSource === undefined ? {} : { patchSource }),
+      ...(workerSessionId === undefined ? {} : { workerSessionId }),
+      attempts,
+      environmentRetries,
+      flakyReruns,
+      restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits),
+      evidence: extra.evidence ?? [],
+      refusals: extra.refusals ?? [],
+      ...(extra.finding === undefined ? {} : { finding: extra.finding }),
+      ...(extra.pullRequest === undefined ? {} : { pullRequest: extra.pullRequest }),
+      unchangedTimes: extra.unchangedTimes ?? 0,
+      round,
+      loop: extra.loop ?? 0,
+    };
+    try {
+      await writeCheckpoint(port.path, doc);
+      emit("checkpoint_written", { stage, attempts, patchHash, round });
+    } catch (error) {
+      emit("checkpoint_failed", {
+        step: "write",
+        stage,
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+    }
+  };
 
   const stepKey = { pack: input.pack.name, step: "merge", moduleType: input.moduleType };
   const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
@@ -794,7 +899,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
    * Sends a refused patch back to the Migrator. When `found` names a gate's finding and Tirion leaves
    * that patch unchanged, nothing is pushed and no gate is waited for: the Migrator gets one more
    * attempt with that news, and a second unchanged patch parks the module. `undefined` when a new
-   * patch goes to the gates.
+   * patch goes to the gates, with the Challenger's verdict of it.
    */
   const sendBack = async (
     hash: string,
@@ -802,18 +907,30 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     found: GateFinding | undefined,
     refused: (reason: string) => ModuleOutcome,
     extra: Partial<ModuleOutcome>,
-  ): Promise<ModuleOutcome | undefined> => {
+    /** Unchanged patches already seen in this round: above 0 only after a resumed checkpoint. */
+    unchangedBefore = 0,
+  ): Promise<{ end: ModuleOutcome } | { verdict: Verdict }> => {
     let sentEvidence = evidence;
-    let unchangedTimes = 0;
+    let unchangedTimes = unchangedBefore;
     for (;;) {
       round++;
+      await saveCheckpoint("migrate", {
+        evidence: sentEvidence,
+        refusals: extra.refusals ?? [],
+        ...(found === undefined ? {} : { finding: found }),
+        unchangedTimes,
+        ...(extra.pullRequest === undefined ? {} : { pullRequest: extra.pullRequest }),
+        loop: pass,
+      });
       const sent = await migrateLoop(
         { round, attempts, patchHash: hash, evidence: sentEvidence },
         undefined,
         found?.patchHash,
       );
-      if ("end" in sent) return sent.end;
-      if ("verdict" in sent || found === undefined) return undefined;
+      if ("end" in sent) return sent;
+      if ("verdict" in sent) return sent;
+      // Without a refused patch the Migrator's result is never `unchanged`.
+      if (found === undefined) return { end: park("the Migrator left the patch unchanged") };
       unchangedTimes++;
       emit("unchanged_patch", {
         patchHash: found.patchHash,
@@ -823,13 +940,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       });
       if (unchangedTimes >= 2) {
         const finding = redact(found.finding).slice(0, REASON_LIMIT);
-        return park(
-          `${found.gate} still blocks the merge with the finding "${finding}", and Tirion left the patch unchanged twice.`,
-          extra,
-        );
+        return {
+          end: park(
+            `${found.gate} still blocks the merge with the finding "${finding}", and Tirion left the patch unchanged twice.`,
+            extra,
+          ),
+        };
       }
       if (attempts >= maxAttempts) {
-        return refused(`attempt_limit: ${attempts} of ${maxAttempts} attempts made`);
+        return { end: refused(`attempt_limit: ${attempts} of ${maxAttempts} attempts made`) };
       }
       sentEvidence = [unchangedEvidence(found, attempts, sent.unchanged.answer), ...evidence];
     }
@@ -839,7 +958,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const gate = async (hold: GateHold = {}): Promise<Gated> => {
     // An empty patch needs no pull request: nothing goes to the Gatekeeper and GitHub sees no write.
     if (patchHash === EMPTY_PATCH_HASH) return unchanged();
-    for (let loop = 0; loop < maxLoops; loop++) {
+    const firstLoop = loopFrom;
+    loopFrom = 0;
+    for (let loop = firstLoop; loop < maxLoops; loop++) {
       pass = loop;
       step("started", { step: "gatekeep", loop });
       const hash = patchHash ?? "";
@@ -940,11 +1061,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             ...(r.test === undefined ? {} : { test: r.test }),
             ...(r.cause === undefined ? {} : { cause: r.cause }),
           }));
-          const ended = await sendBack(hash, evidence, found, refused, {
+          const sent = await sendBack(hash, evidence, found, refused, {
             refusals,
             pullRequest: report.prNumber,
           });
-          if (ended !== undefined) return ended;
+          if ("end" in sent) return sent.end;
+          await saveCheckpoint("gates", { verdict: sent.verdict, loop: loop + 1 });
           break;
         }
         case "rerun_flaky":
@@ -1186,6 +1308,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       }
     }
 
+    // 0. after a crash of this epoch: go on where the module stood (task 100).
+    if (carried === undefined && deps.checkpoint !== undefined) {
+      const resumed = await resume(deps.checkpoint);
+      if (resumed !== undefined) return resumed;
+    }
+
     // 1. characterize
     const stopBefore = budgetStop("characterize");
     if (stopBefore !== undefined) return stopBefore;
@@ -1267,6 +1395,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         if (result.verdict?.ok !== true) {
           return park(`codemod-only without an ok verdict: ${result.reason}`);
         }
+        await saveCheckpoint("gates", { verdict: result.verdict });
         return mergeStep(result.verdict, false);
       default: {
         // 3. migrate
@@ -1279,25 +1408,123 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             reasons: [...new Set(refusedBefore.map((r) => r.reason))].sort(compareCodeUnits),
           });
         }
-        const migrated = await migrateLoop(
-          undefined,
-          refusedBefore.map((r) => ({
-            attempt: 0,
-            kind: "refused" as const,
-            reason: r.reason,
-            evidence: r.evidence,
-            ...(r.file === undefined ? {} : { file: r.file }),
-            ...(r.line === undefined ? {} : { line: r.line }),
-            ...(r.test === undefined ? {} : { test: r.test }),
-            ...(r.cause === undefined ? {} : { cause: r.cause }),
-          })),
-        );
-        if ("end" in migrated) return migrated.end;
-        // Without a refused patch the Migrator's result is never `unchanged`.
-        if (!("verdict" in migrated)) return park("the Migrator left the patch unchanged");
-        return mergeStep(migrated.verdict, false);
+        const codemodEvidence: AttemptEvidence[] = refusedBefore.map((r) => ({
+          attempt: 0,
+          kind: "refused" as const,
+          reason: r.reason,
+          evidence: r.evidence,
+          ...(r.file === undefined ? {} : { file: r.file }),
+          ...(r.line === undefined ? {} : { line: r.line }),
+          ...(r.test === undefined ? {} : { test: r.test }),
+          ...(r.cause === undefined ? {} : { cause: r.cause }),
+        }));
+        await saveCheckpoint("migrate", { evidence: codemodEvidence });
+        return afterMigrate(await migrateLoop(undefined, codemodEvidence));
       }
     }
+  };
+
+  /** The Migrator's first result: an end, or its accepted patch to the gates. */
+  const afterMigrate = async (
+    migrated: Awaited<ReturnType<typeof migrateLoop>>,
+  ): Promise<ModuleOutcome> => {
+    if ("end" in migrated) return migrated.end;
+    // Without a refused patch the Migrator's result is never `unchanged`.
+    if (!("verdict" in migrated)) return park("the Migrator left the patch unchanged");
+    await saveCheckpoint("gates", { verdict: migrated.verdict });
+    return mergeStep(migrated.verdict, false);
+  };
+
+  /**
+   * Goes on from the module's checkpoint, or `undefined` when there is none or it does not fit: then
+   * the module starts from the beginning, as without a crash. A patch is taken to the gates only when
+   * the Challenger accepted it and the worktree still holds exactly it.
+   */
+  const resume = async (port: CheckpointPort): Promise<ModuleOutcome | undefined> => {
+    const read = await readCheckpoint(port.path);
+    if (read.state === "none") return undefined;
+    const notUsed = (reason: string): undefined => {
+      emit("checkpoint_not_used", { reason });
+      try {
+        removeCheckpoint(port.path);
+      } catch (error) {
+        emit("checkpoint_failed", {
+          step: "remove",
+          reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+        });
+      }
+      return undefined;
+    };
+    if (read.state === "damaged") return notUsed(`the file is damaged: ${read.reason}`);
+    const cp = read.checkpoint;
+    if (cp.epoch !== input.epoch) return notUsed("it is of another epoch");
+    if (cp.repo !== input.repo || cp.module !== input.module) {
+      return notUsed("it is of another module");
+    }
+    if (cp.pack !== input.pack.name) return notUsed("it is of another pack");
+    if (cp.baseCommit !== input.baseCommit) return notUsed("it is of another base commit");
+    let present: string;
+    try {
+      present = await port.presentPatchHash();
+    } catch (error) {
+      return notUsed(
+        `the worktree could not be read: ${redact(firstLine(describe(error))).slice(0, REASON_LIMIT)}`,
+      );
+    }
+    const verdict = cp.verdict;
+    if (cp.stage === "gates") {
+      if (verdict === undefined || verdict.ok !== true) {
+        return notUsed("the Challenger did not accept its patch");
+      }
+      if (present !== cp.patchHash) return notUsed("the worktree no longer holds its patch");
+    } else if (present === EMPTY_PATCH_HASH && cp.patchHash !== EMPTY_PATCH_HASH) {
+      return notUsed("the worktree was made new");
+    }
+
+    manifest = cp.manifest;
+    residue = cp.residue;
+    patchHash = cp.patchHash;
+    patchSource = cp.patchSource;
+    workerSessionId = cp.workerSessionId;
+    attempts = Math.max(attempts, cp.attempts);
+    environmentRetries = Math.max(environmentRetries, cp.environmentRetries);
+    flakyReruns = cp.flakyReruns;
+    round = cp.round;
+    for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
+    emit("resumed_from_checkpoint", {
+      stage: cp.stage,
+      // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.
+      attempt: cp.stage === "gates" ? attempts : attempts + 1,
+      patchHash: cp.patchHash,
+      round,
+    });
+    if (cp.stage === "gates" && verdict !== undefined) {
+      loopFrom = cp.loop;
+      return mergeStep(verdict, false);
+    }
+    if (cp.round === 0) return afterMigrate(await migrateLoop(undefined, cp.evidence));
+    // A round sent back by a gate: the same round again, the Migrator's journal holds its attempts.
+    round = cp.round - 1;
+    const refused = (reason: string): ModuleOutcome =>
+      finish("refused", reason, {
+        refusals: cp.refusals,
+        ...(cp.pullRequest === undefined ? {} : { pullRequest: cp.pullRequest }),
+      });
+    const sent = await sendBack(
+      cp.patchHash,
+      cp.evidence,
+      cp.finding,
+      refused,
+      {
+        refusals: cp.refusals,
+        ...(cp.pullRequest === undefined ? {} : { pullRequest: cp.pullRequest }),
+      },
+      cp.unchangedTimes,
+    );
+    if ("end" in sent) return sent.end;
+    loopFrom = cp.loop + 1;
+    await saveCheckpoint("gates", { verdict: sent.verdict, loop: loopFrom });
+    return mergeStep(sent.verdict, false);
   };
 
   try {
