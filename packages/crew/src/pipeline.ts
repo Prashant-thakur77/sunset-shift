@@ -108,6 +108,11 @@ export interface ModuleOutcome {
    * these in a row and stops the process when its own machine is at fault.
    */
   machineFault?: boolean;
+  /**
+   * The test pull request a module parked by the characterizer waits on (task 074); the night
+   * controller goes on with the module in the same night once a person merges or closes it.
+   */
+  testPullRequest?: string;
 }
 
 export interface ModuleInput {
@@ -930,6 +935,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       return park(`awaiting merge of test pull request ${captured.pullRequest}`, {
         awaiting: "merge",
         carryOver: true,
+        testPullRequest: String(captured.pullRequest),
       });
     }
     if (captured.state === "stopped") {

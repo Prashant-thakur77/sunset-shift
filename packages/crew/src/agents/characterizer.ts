@@ -39,6 +39,7 @@ import {
   type CrewContext,
   type CrewEvent,
   compareCodeUnits,
+  type EnvSource,
   effect,
   effectKey,
   type JsonObject,
@@ -62,6 +63,21 @@ import {
 } from "@sunset-shift/tools";
 import { buildInstructions } from "./build-text.js";
 import { noSessionRetry } from "./no-session.js";
+
+/** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
+export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
+
+/** Resumes of the same Tirion session after a refused permission, per attempt. */
+export const MAX_PERMISSION_RESUMES = 2;
+
+/** Sent to the resumed session: fixed text, no data from the run. */
+export const PERMISSION_RESUME_NOTE =
+  "Your last command was refused because it reached outside the worktree. Do not run it again. Keep every read and write inside the worktree, and use the worktree's temporary directory for scratch files. Continue the task.";
+
+/** A failed Tirion session whose evidence says its sandbox refused a permission. */
+export function isPermissionRefusal(outcome: WorkerOutcome): boolean {
+  return outcome.kind === "failed" && outcome.evidence.includes(PERMISSION_REFUSED);
+}
 
 export const JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.16";
 export const DEFAULT_MIN_LINE_COVERAGE = 0.4;
@@ -160,6 +176,11 @@ export interface CharacterizerContext {
   /** Capture again even when a manifest exists; the result must hash the same. */
   recapture?: boolean;
   now?: () => Date;
+  /**
+   * Where `SUNSET_HOME` is read for the test-keeper state, its worktrees and the default Maven
+   * repository; default the process environment. Tests pass their own scratch home.
+   */
+  env?: EnvSource;
 }
 
 export type DeepReadonly<T> = T extends readonly (infer U)[]
@@ -611,14 +632,21 @@ interface KeeperState {
  * Keyed by repo, module and base commit, under `SUNSET_HOME` and not under `runs/<epoch>`: a new
  * night finds the open pull request of an earlier one and waits for it.
  */
-export const stateFile = (repo: CharacterizeRepo, module: CharacterizeModule): string =>
-  sunsetPath([
-    "state",
-    "test-keeper",
-    moduleSlug(repo.name),
-    moduleSlug(module.id),
-    `${moduleSlug(repo.baseCommit)}.json`,
-  ]);
+export const stateFile = (
+  repo: CharacterizeRepo,
+  module: CharacterizeModule,
+  env?: EnvSource,
+): string =>
+  sunsetPath(
+    [
+      "state",
+      "test-keeper",
+      moduleSlug(repo.name),
+      moduleSlug(module.id),
+      `${moduleSlug(repo.baseCommit)}.json`,
+    ],
+    env,
+  );
 
 async function readState(path: string): Promise<KeeperState | undefined> {
   try {
@@ -857,7 +885,7 @@ class Run {
 
   async run(): Promise<CharacterizeResult> {
     const { ctx, emit, module, repo } = this;
-    const statePath = stateFile(repo, module);
+    const statePath = stateFile(repo, module, this.ctx.env);
     let state = await readState(statePath);
     if (state === undefined) {
       const stored = await loadStored(ctx, module, this.key(repo.baseCommit), emit);
@@ -1000,6 +1028,7 @@ class Run {
   private worktreeOptions(tk: TestKeeperDeps) {
     return {
       run: tk.git,
+      ...(this.ctx.env === undefined ? {} : { env: this.ctx.env }),
       emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) =>
         this.ctx.emit({
           ...event,
@@ -1216,23 +1245,47 @@ class Run {
       "## Building",
       "",
       buildInstructions({
-        localRepo: ctx.localRepo ?? sunsetPath(["m2"]),
+        localRepo: ctx.localRepo ?? sunsetPath(["m2"], ctx.env),
         javaHome: ctx.javaHome,
         worktree: wt.path,
       }),
     ].join("\n");
     const attempt = 1;
-    const outcome = await run({
+    const runKey = `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`;
+    const task = (key: string, text: string): TirionTask => ({
       repo: repo.name,
       module: module.id,
       attempt,
-      key: `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`,
-      prompt,
+      key,
+      prompt: text,
       worktree: wt.path,
       timeoutS: tk.timeoutS,
+      // The cap of the whole session: a resume is told what the session spent already.
       maxUsd: tk.maxUsd,
       ...(tk.configSet === undefined ? {} : { configSet: tk.configSet }),
     });
+    let outcome = await run(task(runKey, prompt));
+    // A refused command is told to the same session, as the Migrator does (task 074). Each resume has
+    // its own key; only reported costs reduce the cap of the resume.
+    let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
+    let permissionResumes = 0;
+    while (
+      isPermissionRefusal(outcome) &&
+      outcome.sessionId !== null &&
+      permissionResumes < MAX_PERMISSION_RESUMES
+    ) {
+      permissionResumes++;
+      emit("tirion_permission_resume", {
+        attempt,
+        resume: permissionResumes,
+        maxResumes: MAX_PERMISSION_RESUMES,
+      });
+      outcome = await run({
+        ...task(`${runKey}:r${permissionResumes}`, PERMISSION_RESUME_NOTE),
+        resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
+      });
+      if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+    }
     if (outcome.kind === "retry") {
       // Tirion asked for a retry, or the run failed before a session started: nothing reached the
       // provider and the module did not fail. A machine fault, run again under the environment limit.

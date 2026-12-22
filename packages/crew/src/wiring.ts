@@ -698,6 +698,16 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         stores.close();
       }
     },
+    // The same gateway status call the characterizer's `waitForMerge` makes (task 074).
+    testPullRequestState: async (repo, pullRequest) => {
+      const gateway = githubGateway({
+        client: github(repo),
+        git,
+        base: packFor(repo)?.branch ?? DEFAULT_BASE,
+        emit: (kind, data) => event("controller", kind, data),
+      });
+      return (await gateway.status(pullRequest)).state;
+    },
     readOverrides: async (repo) => {
       const [owner, name] = repo.split("/");
       if (owner === undefined || name === undefined) throw new Error("repo must be owner/name");
@@ -817,6 +827,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           javaHome: jdkHome(8, env),
           targetClassVersion: classMajor,
           localRepo: sunsetPath(["m2"], env),
+          // The test-keeper state and worktrees under the same SUNSET_HOME as the rest of the night.
+          env,
           testKeeper: {
             clone: repo.path,
             git,

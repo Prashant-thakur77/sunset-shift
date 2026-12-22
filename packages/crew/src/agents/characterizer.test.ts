@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CaptureOptions, type Manifest, manifestHash } from "@sunset-shift/challenger";
 import {
@@ -34,11 +34,15 @@ import {
   coverageRatio,
   firstErrorLine,
   isBuildOutput,
+  MAX_PERMISSION_RESUMES,
+  PERMISSION_REFUSED,
+  PERMISSION_RESUME_NOTE,
   type PullRequestGateway,
   parseJacocoReport,
   patchRefusal,
   productionClasses,
   reactorRoots,
+  stateFile,
   storeManifest,
   successorKey,
   testTreeOf,
@@ -92,6 +96,8 @@ async function setup(
       state.captures++;
       return fakeManifest("a");
     },
+    // State and worktrees stay below the scratch directory, never in the real SUNSET_HOME.
+    env: { SUNSET_HOME: join(root, "home") },
     ...overrides,
   };
   return {
@@ -912,6 +918,10 @@ async function keeper(): Promise<Keeper> {
   );
   s.build.coverage = () => coverage.value;
   s.ctx.runDir = join(root, "runs", "2026-09-22");
+  s.ctx.env = { SUNSET_HOME: join(root, "home") };
+  // The test-keeper state of this test is below its own scratch directory.
+  const state = stateFile({ name, path: origin.dir, baseCommit: origin.base }, MODULE, s.ctx.env);
+  expect(state.startsWith(`${root}${sep}`)).toBe(true);
   return { s, origin, name, gateway, tasks, git: real, work, coverage };
 }
 
@@ -1069,6 +1079,56 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(result).toMatchObject({ kind: "tests_failed" });
     expect((result as { reason: string }).reason).toContain("ATest failed");
     expect(red.gateway.opened).toHaveLength(0);
+  });
+
+  it("resumes the same session after a refused permission, then goes on with the patch", async () => {
+    const k = await keeper();
+    const tk = k.s.ctx.testKeeper;
+    if (tk === undefined) throw new Error("no keeper");
+    const refused: WorkerOutcome = {
+      ...patched(),
+      kind: "failed",
+      sessionId: "s1",
+      costUsd: 0.25,
+      evidence: `tirion: ${PERMISSION_REFUSED}`,
+    };
+    const outcomes = [refused, patched()];
+    tk.run = async (task) => {
+      k.tasks.push(task);
+      await k.work.files(task.worktree);
+      return outcomes.shift() ?? patched();
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toEqual({
+      state: "awaiting_merge",
+      pullRequest: "pr-1",
+    });
+    expect(k.tasks).toHaveLength(2);
+    const [first, second] = k.tasks;
+    expect(first?.resumeSession).toBeUndefined();
+    expect(second?.key).toBe(`${first?.key}:r1`);
+    expect(second?.prompt).toBe(PERMISSION_RESUME_NOTE);
+    expect(second?.resumeSession).toEqual({ id: "s1", spentUsd: 0.25 });
+    expect(second?.maxUsd).toBe(first?.maxUsd);
+    const resumes = k.s.events.filter((e) => e.kind === "tirion_permission_resume");
+    expect(resumes.map((e) => e.data)).toEqual([{ attempt: 1, resume: 1, maxResumes: 2 }]);
+  });
+
+  it("ends as test_keeper_failed when every resume is refused", async () => {
+    const k = await keeper();
+    k.work.outcome = {
+      ...patched(),
+      kind: "failed",
+      evidence: `tirion: ${PERMISSION_REFUSED}`,
+    };
+    const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+    expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({
+      kind: "test_keeper_failed",
+    });
+    expect(k.tasks).toHaveLength(1 + MAX_PERMISSION_RESUMES);
+    const key = k.tasks[0]?.key ?? "";
+    expect(k.tasks.map((t) => t.key)).toEqual([key, `${key}:r1`, `${key}:r2`]);
+    expect(k.gateway.opened).toHaveLength(0);
   });
 
   it("treats a retry outcome of the test-keeper as a machine fault, not the module's failure", async () => {

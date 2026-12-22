@@ -144,6 +144,14 @@ describe("plain lines", () => {
     expect(text(ev("controller.approval_seen", { decision: "denied" }, seen))).toEqual([
       "a person refused core, it is not merged",
     ]);
+    const prSeen = { pullRequest: "7", decision: "merged" };
+    expect(text(ev("controller.test_pull_request_seen", prSeen, seen))).toEqual([
+      "the test pull request 7 was merged; the module goes on",
+    ]);
+    const prClosed = { pullRequest: "7", decision: "closed" };
+    expect(text(ev("controller.test_pull_request_seen", prClosed, seen))).toEqual([
+      "the test pull request 7 was closed; the module goes on",
+    ]);
     expect(text(ev("process_killed", {}, c))).toEqual(["process stopped"]);
     const plan = { step: 4, point: "a:b", moment: "during the write" };
     expect(text(ev("chaos.plan", { ...plan, control: false }, c))).toEqual([
