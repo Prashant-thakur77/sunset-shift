@@ -18,6 +18,7 @@ import {
   runCommand,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
+import { holdWorktree } from "../git/worktree.js";
 import {
   invocationProblem,
   type TirionInvocation,
@@ -623,6 +624,16 @@ export async function runTirion(
   ctx: TirionWorkerContext,
   task: TirionTask,
 ): Promise<WorkerOutcome> {
+  // No worktree is removed or made again while a session of this process works in it.
+  const release = holdWorktree(task.worktree);
+  try {
+    return await runHeld(ctx, task);
+  } finally {
+    release();
+  }
+}
+
+async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<WorkerOutcome> {
   const env = ctx.env ?? process.env;
   const git = ctx.git ?? runGit;
   const sleep = ctx.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));

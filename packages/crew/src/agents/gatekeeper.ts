@@ -563,7 +563,12 @@ async function pushPatch(
     emit("patch_empty", { baseCommit: worktree.baseCommit });
     throw new Error(`the worktree of ${input.module} holds no change over ${worktree.baseCommit}`);
   }
-  const key = effectKey({ ...pick(input), action: "push_patch" });
+  // The base commit is part of the key: the same patch on a newer base is a new push to the branch.
+  const key = effectKey({
+    ...pick(input),
+    patchHash: `${input.patchHash}@${worktree.baseCommit}`,
+    action: "push_patch",
+  });
   const pushed = await push(deps.ctx, {
     key,
     branch: input.branch,

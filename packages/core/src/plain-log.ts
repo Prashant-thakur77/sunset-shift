@@ -508,6 +508,13 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
     ),
+  worktree_base_moved: (event) => {
+    const module = event.module ?? str(event.data, "module");
+    const place = [event.repo, module].filter((part) => part !== undefined).join(" ");
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 7);
+    const text = `the branch moved from ${short("from")} to ${short("to")}; the module starts at the new commit`;
+    return { agent: "controller", message: place === "" ? text : `${place}: ${text}` };
+  },
 };
 
 /**
@@ -700,6 +707,7 @@ export const QUIET_KINDS: readonly string[] = [
   "vortex_checked",
   "work_copy_built",
   "worktree_cleaned",
+  "worktree_base_kept",
   "worktree_created",
   "worktree_failed",
   "worktree_git_initialised",

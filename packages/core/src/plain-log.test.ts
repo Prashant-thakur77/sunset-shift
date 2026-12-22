@@ -57,6 +57,20 @@ describe("kinds", () => {
     expect([...missing]).toEqual([]);
   });
 
+  it("says that the branch moved and the module starts at the new commit", () => {
+    const data = {
+      module: "com.acme:core",
+      from: "ad68bd5".padEnd(40, "0"),
+      to: "b3dd5e4".padEnd(40, "1"),
+    };
+    const text = "the branch moved from ad68bd5 to b3dd5e4; the module starts at the new commit";
+    expect(plainLines(ev("worktree_base_moved", data, { agent: "controller" }), "UTC")).toEqual([
+      expect.stringContaining(`com.acme:core: ${text}`),
+    ]);
+    const placed = ev("worktree_base_moved", { from: "x" }, { repo: "o/r", module: "m" });
+    expect(plainLines(placed, "UTC")[0]).toContain("o/r m: the branch moved from x to ?;");
+  });
+
   it("keeps formatted kinds out of the quiet list", () => {
     const quiet = new Set(QUIET_KINDS);
     for (const kind of Object.keys(PLAIN_FORMATTERS)) expect(quiet.has(kind), kind).toBe(false);

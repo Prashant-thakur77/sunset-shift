@@ -770,7 +770,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       const baseCommit = await impl.resolveCommit(clone, `origin/${base}`, git);
       return readOverridesText(git, clone, baseCommit);
     },
-    moduleInput: async (m) => {
+    moduleInput: async (m, start) => {
       const [owner, name] = m.repo.split("/");
       if (owner === undefined || name === undefined) throw new Error("repo must be owner/name");
       const entry = packFor(m.repo);
@@ -793,12 +793,14 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           attempt: 1,
           baseCommit,
           onDirty: "keep",
-          // A new epoch starts the module from the first step at its base commit; only a restart of
-          // this epoch or a carried approval goes on from the worktree as it is.
+          // A new epoch starts the module from the first step at the branch's newest commit; only a
+          // restart of this epoch or a carried approval goes on from the worktree as it is. A merged
+          // test pull request starts it from the first step in this epoch, at the merge commit.
           epoch,
           ...(m.carried?.awaiting === "approval"
             ? { carriedOver: "its approval was awaited or decided" }
             : {}),
+          ...(start?.fromStart === true ? { fromStart: true } : {}),
         },
         wtOptions,
       );

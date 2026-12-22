@@ -21,6 +21,7 @@ import {
   noSessionRetry,
   PERMISSION_RESUME_NOTE,
   pickLessons,
+  readModuleJournal,
 } from "./migrator.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -1019,5 +1020,32 @@ describe("buildTask", () => {
     );
     expect(agentBody("no front matter")).toBe("no front matter");
     expect(agentBody("---\nname: x\n---\n\nBody\n")).toBe("Body");
+  });
+});
+
+describe("readModuleJournal", () => {
+  it("leaves out attempts and the end of another base commit, and keeps unnamed records", () => {
+    const runDir = scratchDir("migrator journal base");
+    const old = "a".repeat(40);
+    const moved = "b".repeat(40);
+    const line = (record: object) => `${JSON.stringify({ key: "o/r:core", ...record })}\n`;
+    writeFileSync(
+      attemptJournalFile(runDir),
+      [
+        line({ baseCommit: old, state: "attempt_started", attempt: 1 }),
+        line({ baseCommit: old, state: "attempt_counted", attempt: 1, patchHash: "h1" }),
+        line({ baseCommit: old, state: "final", result: "parked", reason: "x", attempts: 1 }),
+        line({ state: "environment_retry" }),
+        line({ baseCommit: moved, state: "attempt_started", attempt: 1 }),
+      ].join(""),
+    );
+    const now = readModuleJournal(runDir, "o/r:core", moved);
+    expect(now.counted).toEqual([]);
+    expect(now.final).toBeNull();
+    expect([...now.started]).toEqual([1]);
+    expect(now.environmentRetries).toBe(1);
+    const before = readModuleJournal(runDir, "o/r:core", old);
+    expect(before.counted.map((c) => c.patchHash)).toEqual(["h1"]);
+    expect(before.final?.state).toBe("parked");
   });
 });

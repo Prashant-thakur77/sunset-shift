@@ -788,6 +788,29 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     });
   });
 
+  it("pushes the same patch again on a moved base, based on the new commit", async () => {
+    const { w, tree, deps } = pushWorld();
+    await gatekeep(deps, patched);
+    const first = w.fake.branches["sunset/core"] ?? "";
+    // A person merged a test pull request: main moved from c0 to c1, and the module ran again there.
+    w.fake.trees.t1 = { ...w.fake.trees.t0, "FooTest.java": "test" };
+    w.fake.commits.c1 = { tree: "t1", parents: ["c0"], message: "merge tests" };
+    w.fake.branches.main = "c1";
+    const moved = w.build({
+      worktree: { ...tree, baseCommit: "c1" },
+      sonar: async () => stopAfterPr,
+      gitar: async () => stopAfterPr,
+    });
+    await gatekeep(moved, patched);
+    const head = w.fake.branches["sunset/core"] ?? "";
+    expect(head).not.toBe(first);
+    expect(w.fake.commits[head]?.parents).toEqual([first, "c1"]);
+    expect(w.fake.trees[w.fake.commits[head]?.tree ?? ""]).toMatchObject({
+      "FooTest.java": "test",
+      "a.txt": "new",
+    });
+  });
+
   it("after a restart between the push and the pull request, opens one pull request on one commit", async () => {
     const { w, deps } = pushWorld();
     w.setKill((op) => op === "update_ref");

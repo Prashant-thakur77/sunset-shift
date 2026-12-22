@@ -525,9 +525,25 @@ export class GithubClient {
    * Makes one commit of `entries` on top of `baseTree` with `parent` as its parent and `marker` in the
    * message body, then moves `branch` to it without force.
    */
+  /** Whether `commit` is `head` or an ancestor of it (GitHub's compare: `identical` or `ahead`). */
+  private async contains(head: string, commit: string): Promise<boolean> {
+    if (head === commit) return true;
+    const answer = obj(
+      await this.request(
+        "GET",
+        `/repos/${this.repo}/compare/${encodeURIComponent(commit)}...${encodeURIComponent(head)}`,
+      ),
+    );
+    const status = str(answer.status);
+    if (status === undefined) throw new Error("GitHub compare answer has no status");
+    return status === "identical" || status === "ahead";
+  }
+
   private async commitTree(spec: {
     branch: string;
     parent: string;
+    /** More parents after `parent`, for a branch made on an older base. */
+    extraParents?: readonly string[];
     baseTree: string;
     entries: TreeEntry[];
     message: string;
@@ -543,7 +559,7 @@ export class GithubClient {
       await this.request("POST", `/repos/${this.repo}/git/commits`, {
         message: `${spec.message}\n\n${spec.marker}`,
         tree: str(tree.sha),
-        parents: [spec.parent],
+        parents: [spec.parent, ...(spec.extraParents ?? [])],
       }),
     );
     const sha = str(commit.sha);
@@ -604,9 +620,13 @@ export class GithubClient {
         const baseTree = str(obj(baseCommit.tree).sha);
         if (baseTree === undefined) throw new Error(`commit ${spec.baseSha} has no tree`);
         // The tree is the base tree plus the patch, whatever an older attempt left on the branch.
+        // A branch made on an older base gets `baseSha` as a second parent, so the merge base of the
+        // pull request is the new base and its diff shows only the migration.
+        const extra = (await this.contains(parent, spec.baseSha)) ? [] : [spec.baseSha];
         return this.commitTree({
           branch: spec.branch,
           parent,
+          ...(extra.length === 0 ? {} : { extraParents: extra }),
           baseTree,
           entries,
           message: spec.message,

@@ -165,8 +165,12 @@ export interface NightDeps {
   approvals: DispatcherDeps["approvals"];
   /** The pipeline's agents and contexts; it gets the open durable stores. */
   pipeline: (durable: Durable) => NightPipelineDeps;
-  /** The worktree, branch and pack of a planned module. */
-  moduleInput: (module: PlannedModule) => ModuleInput | Promise<ModuleInput>;
+  /**
+   * The worktree, branch and pack of a planned module. `start.fromStart` says the module starts again
+   * from its first step in this epoch, so its worktree follows the branch's newest commit even after a
+   * run of this epoch made it at an older one.
+   */
+  moduleInput: (module: PlannedModule, start?: ModuleStart) => ModuleInput | Promise<ModuleInput>;
   /** Called once with the epoch after the carry-over is written; it runs the Clerk. */
   clerk: (epoch: string) => Promise<unknown>;
   /** The night's budget; by default `openBudget` over `SUNSET_HOME/budget`. */
@@ -272,6 +276,12 @@ export const APPROVAL_LOOK_MS = 30_000;
 export const TEST_PR_LOOK_MS = 60_000;
 /** Remote looks at test pull requests in one round of the controller, at most. */
 export const MAX_TEST_PR_LOOKS_PER_ROUND = 10;
+
+/** How a run of a module starts, told to `NightDeps.moduleInput`. */
+export interface ModuleStart {
+  /** The module starts again from its first step in the same epoch (after its test pull request). */
+  fromStart: boolean;
+}
 
 /** A module parked by the characterizer until a person merges its test pull request. */
 function awaitsTestPullRequest(outcome: ModuleOutcome): boolean {
@@ -788,11 +798,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // A module parked for a person goes on from the decision, read here again so a run started
           // before a restart goes on from it too; any other stored outcome is the module's end.
           let decided: ModuleOutcome | undefined;
+          // Only after a test pull request does a module start again from its first step in the same
+          // epoch. An approval (approved or refused) goes on from the approved patch on its recorded
+          // base; a crash retry of a run and the environment retries inside the pipeline go on in
+          // the same worktree; a module carried from an earlier night is in a new epoch anyway.
+          let fromStart = false;
           if (stored !== undefined && awaitsTestPullRequest(stored)) {
             // Goes on only in a run submitted for a merged or closed test pull request; the run's own
-            // record says so, also after a restart. The run starts again at the characterizer.
+            // record says so, also after a restart. The run starts again at the characterizer, on
+            // the commit the merge made, which holds the new tests.
             const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
             if (seen === undefined) return { state: stored.state };
+            fromStart = true;
           } else if (stored !== undefined) {
             if (!awaitsApproval(stored)) return { state: stored.state };
             const state = await deps.approvals.state(
@@ -816,7 +833,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             let outcome: ModuleOutcome;
             let lastBase: string | undefined;
             try {
-              const input = await deps.moduleInput(planned);
+              const input = await deps.moduleInput(planned, { fromStart });
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
               outcome = await runModule(

@@ -192,6 +192,24 @@ describe("realNight with fakes", () => {
     expect(second.pack.name).toBe("junit5");
   });
 
+  it("tells the worktree when the module starts from the first step, and a carried approval", async () => {
+    const specs: Array<Record<string, unknown>> = [];
+    const { night, tree } = setup({
+      prepareWorktree: (async (_clone: string, spec: { baseCommit: string }) => {
+        specs.push(spec);
+        return { path: tree, baseCommit: spec.baseCommit };
+      }) as never,
+    });
+    const m = planned("o/a", "core", { packs: ["java17"] });
+    await night.deps.moduleInput(m, { fromStart: true });
+    await night.deps.moduleInput(m, { fromStart: false });
+    const approval = { repo: "o/a", module: "core", awaiting: "approval" } as never;
+    await night.deps.moduleInput(planned("o/a", "core", { packs: ["java17"], carried: approval }));
+    expect(specs[0]).toMatchObject({ fromStart: true, baseCommit: "base1" });
+    expect(specs[1]).not.toHaveProperty("fromStart");
+    expect(specs[2]).toMatchObject({ carriedOver: "its approval was awaited or decided" });
+  });
+
   it("refuses a module without a pack or with a malformed repository name", async () => {
     const { night } = setup();
     await expect(night.deps.moduleInput(planned("nobody", "m"))).rejects.toThrow("owner/name");

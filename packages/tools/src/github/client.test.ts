@@ -347,6 +347,24 @@ describe("GithubClient.pushPatch", () => {
     expect(fake.writes).toHaveLength(before);
   });
 
+  it("bases a new push on a moved base: the base is a second parent, the tree the new base's", async () => {
+    const fake = seed();
+    const first = await client(fake).pushPatch(context(), spec);
+    // A person merged a test pull request: main moved from c0 to c1, which adds a test file.
+    fake.trees.t1 = { ...fake.trees.t0, "FooTest.java": "test" };
+    fake.commits.c1 = { tree: "t1", parents: ["c0"], message: "merge tests" };
+    fake.branches.main = "c1";
+    const moved = { ...spec, key: "push-c1", baseSha: "c1", marker: "sunset-shift:patch:def" };
+    const { sha } = await client(fake).pushPatch(context(), moved);
+    expect(fake.branches["sunset/core"]).toBe(sha);
+    expect(fake.commits[sha]?.parents).toEqual([first.sha, "c1"]);
+    expect(fake.trees[fake.commits[sha]?.tree ?? ""]).toMatchObject({ "FooTest.java": "test" });
+    // Pushed again on the same base: one parent, the branch already holds c1.
+    const again = { ...moved, key: "push-c1-2", marker: "sunset-shift:patch:ghi" };
+    const next = await client(fake).pushPatch(context(), again);
+    expect(fake.commits[next.sha]?.parents).toEqual([sha]);
+  });
+
   it("refuses a binary file, a symlink and an empty patch before any write", async () => {
     const fake = seed();
     const binary = {

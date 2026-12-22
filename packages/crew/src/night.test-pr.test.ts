@@ -101,9 +101,11 @@ describe("a test pull request merged during the night", () => {
     const c = clock(10_000);
     let state: PrState = "open";
     let calls = 0;
+    const starts: unknown[] = [];
     try {
+      const base = nightFixture({ home, repos: ["o/merged"], events, now: c.now });
       const night = prNight(
-        nightFixture({ home, repos: ["o/merged"], events, now: c.now }),
+        base,
         () => state,
         async (repo, pullRequest) => {
           expect([repo, pullRequest]).toEqual(["o/merged", "7"]);
@@ -112,10 +114,18 @@ describe("a test pull request merged during the night", () => {
           if (calls >= 4) state = "merged";
           return state;
         },
+        {
+          moduleInput: (m, start) => {
+            starts.push(start);
+            return base.deps.moduleInput(m, start);
+          },
+        },
       );
       const result = finished(await runNight(night.options, night.deps));
       expect(result.counts).toMatchObject({ merged: 1, parked: 0 });
       expect(night.characterized).toEqual(["core", "core"]);
+      // The run after the merge starts the module from the first step, at the merge commit.
+      expect(starts).toEqual([{ fromStart: false }, { fromStart: true }]);
       const seen = kinds(events, "controller.test_pull_request_seen");
       expect(seen.map((e) => e.data)).toEqual([
         { pullRequest: "7", decision: "merged", attempt: 2 },

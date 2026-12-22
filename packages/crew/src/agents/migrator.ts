@@ -450,7 +450,12 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
   return out;
 }
 
-export function readModuleJournal(runDir: string, key: string): ModuleJournal {
+/**
+ * The journal of module `key`. With `baseCommit`, records of another base commit are left out: the
+ * attempts and their evidence belong to the commit they were made on (a record written before the
+ * journal named its commit counts for any).
+ */
+export function readModuleJournal(runDir: string, key: string, baseCommit?: string): ModuleJournal {
   const state: ModuleJournal = {
     counted: [],
     started: new Set(),
@@ -460,6 +465,12 @@ export function readModuleJournal(runDir: string, key: string): ModuleJournal {
   };
   for (const record of readJsonLines(attemptJournalFile(runDir))) {
     if (record.key !== key) continue;
+    if (
+      baseCommit !== undefined &&
+      typeof record.baseCommit === "string" &&
+      record.baseCommit !== baseCommit
+    )
+      continue;
     if (record.state === "attempt_started" && typeof record.attempt === "number") {
       state.started.add(record.attempt);
     }
@@ -564,6 +575,7 @@ export async function migrate(
     appendJsonLine(attemptJournalFile(runDir), {
       ...data,
       key,
+      baseCommit: input.baseCommit,
       state,
       ts: new Date().toISOString(),
     });
@@ -587,7 +599,7 @@ export async function migrate(
 
   emit("migrator_started", { limit });
   try {
-    const state = readModuleJournal(runDir, key);
+    const state = readModuleJournal(runDir, key, input.baseCommit);
     if (state.final !== null) {
       emit("migrator_reused", { state: state.final.state, reason: state.final.reason });
       return state.final;
@@ -702,7 +714,10 @@ export async function migrate(
       }
       // A new key after a refused permission: a recorded final outcome would be replayed otherwise.
       const sandboxRuns = state.sandboxRetries.get(number) ?? 0;
-      const runKey = sandboxRuns === 0 ? `${key}:${number}` : `${key}:${number}:s${sandboxRuns}`;
+      // The base commit is in the key: a session of an older base is never resumed or replayed.
+      const based = `${key}@${input.baseCommit.slice(0, 12)}`;
+      const runKey =
+        sandboxRuns === 0 ? `${based}:${number}` : `${based}:${number}:s${sandboxRuns}`;
       const tirionTask = (taskKey: string, text: string): TirionTask => ({
         repo: input.repo,
         module: input.module,
