@@ -39,6 +39,7 @@ import {
 } from "@sunset-shift/challenger";
 import {
   assertWorktreeInHome,
+  buildLogFindings,
   type CrewEvent,
   compareCodeUnits,
   type EnvSource,
@@ -185,6 +186,9 @@ export interface CodemodContext {
 export const BUILD_TAIL_CHARS = 64_000;
 /** Console output kept from a codemod step: only the end is evidence of a failure. */
 export const STEP_TAIL_CHARS = 8_000;
+/** Findings of a failed step's output shown in its reason, and the characters kept of each. */
+const STEP_FINDING_LINES = 2;
+const STEP_FINDING_CHARS = 200;
 export const DEFAULT_TIMEOUT_MS = 30 * 60_000;
 /** Each residue text is cut to this length. */
 export const MAX_TEXT = 500;
@@ -802,8 +806,24 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         thrownMachine = missingProgram ? undefined : errorEnvironmentCause(error);
       }
       if (failure !== undefined) {
-        const tail = run === undefined ? "" : run.outputTail.slice(-MAX_TEXT).trim();
-        const reason = `codemod step ${step.id} failed: ${failure}${tail === "" ? "" : `; end of Maven's output: ${tail}`}`;
+        // The error lines of the whole kept tail, not its last characters, which are Maven's help text.
+        const found =
+          run === undefined
+            ? []
+            : buildLogFindings(run.outputTail, {
+                maxLines: STEP_FINDING_LINES,
+                maxChars: STEP_FINDING_CHARS,
+                env,
+                root: input.dir,
+              }).slice(0, STEP_FINDING_LINES);
+        const tail =
+          found.length > 0
+            ? found.join("; ")
+            : run === undefined
+              ? ""
+              : run.outputTail.slice(-MAX_TEXT).trim();
+        const marker = found.length > 0 ? "; " : "; end of Maven's output: ";
+        const reason = `codemod step ${step.id} failed: ${failure}${tail === "" ? "" : `${marker}${tail}`}`;
         emit("codemod_step_failed", {
           step: step.id,
           reason: redact(failure, env),

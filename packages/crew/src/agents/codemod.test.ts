@@ -73,6 +73,8 @@ const CLASS_61 = Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]);
 interface Behaviour {
   editTests?: boolean;
   stepFails?: boolean;
+  /** A failing step whose output ends in Maven's help text. */
+  stepHelp?: boolean;
   stepUnresolved?: boolean;
   buildOutput?: string;
   buildExit?: number;
@@ -147,6 +149,19 @@ function fakeRunner(b: Behaviour, calls: MavenOptions[]) {
         return {
           ...result,
           outputTail: "[WARNING] Failed to download jakarta.xml.bind-api\nBUILD SUCCESS",
+        };
+      if (b.stepHelp)
+        return {
+          ...result,
+          exitCode: 1,
+          outputTail: [
+            "[ERROR] Failed to execute goal org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run (default-cli) on project x: Execution default-cli failed",
+            "[ERROR] ",
+            "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.",
+            "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+            "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+            "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",
+          ].join("\n"),
         };
       if (b.stepFails) return { ...result, exitCode: 1, outputTail: `token ${ENV.GITHUB_TOKEN}` };
       const pom = await readFile(join(dir, "pom.xml"), "utf8");
@@ -602,6 +617,13 @@ describe("codemod", () => {
     expect(result.reason).toContain("exited with 1");
     expect(result.reason).toContain("end of Maven's output: token ");
     expect(result.reason).not.toContain(ENV.GITHUB_TOKEN);
+  });
+
+  it("names the failing goal when the tail of a failed step is Maven's help text", async () => {
+    const { result } = await run({ stepHelp: true });
+    expect(result.reason).toContain("exited with 1");
+    expect(result.reason).toContain("rewrite-maven-plugin:6.46.1:run");
+    expect(result.reason).not.toContain("To see the full stack trace");
   });
 
   it("gives the OpenRewrite step its own cache and compiles an unmigrated module", async () => {
