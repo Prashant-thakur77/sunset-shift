@@ -439,8 +439,9 @@ export function buildScanResult(
   report: ScoutReport,
   findings: readonly ScanFinding[],
   repository: string,
-  layout: ScanLayout = { topPom: true, pomFolders: [], otherTests: {} },
+  givenLayout?: ScanLayout,
 ): ScanResult {
+  const layout: ScanLayout = givenLayout ?? { topPom: true, pomFolders: [], otherTests: {} };
   const maven = report.buildSystem === "maven";
   const modules: ScanModule[] = maven
     ? report.modules.map((m) => {
