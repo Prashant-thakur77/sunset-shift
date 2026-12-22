@@ -246,6 +246,8 @@ export interface SandboxPlanInput {
   env?: EnvSource;
   /** Folders besides `SUNSET_HOME` a worktree may be in: a caller's temporary test folder. */
   allowedRoots?: readonly string[];
+  /** Further files or folders mounted read-only, such as the empty Maven settings file. */
+  readable?: readonly string[];
   /** Default the real user's home folders. */
   homes?: readonly string[];
   /** Default the process's uid. */
@@ -311,6 +313,7 @@ export async function planSandbox(input: SandboxPlanInput): Promise<SandboxSpec>
         installationOf(program),
         ...(interpreter === undefined ? [] : [installationOf(interpreter)]),
         ...tailRepositories(input.args),
+        ...(input.readable ?? []),
       ].map(real),
     )
   )
