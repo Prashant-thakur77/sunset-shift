@@ -153,6 +153,45 @@ export function migrationBeforeFile(runDir: string, module: string): string {
   return join(runDir, "manifests", `${moduleSlug(module)}.migration-before.json`);
 }
 
+/** The private index of a restore into `dir`: next to the folder, so the build never sees it. */
+export function privateIndexFile(dir: string): string {
+  return `${dir}.index`;
+}
+
+/** Removes a restore folder, its private index and that index's lock. Safe to repeat. */
+export function removeFolderAndIndex(dir: string): void {
+  rmSync(dir, { recursive: true, force: true });
+  rmSync(privateIndexFile(dir), { force: true });
+  rmSync(`${privateIndexFile(dir)}.lock`, { force: true });
+}
+
+/**
+ * Writes `baseCommit` of the clone `repoPath` into the fresh folder `dir`. `git restore` locks the
+ * index even with `--worktree`, so modules of one repository that restore at once would collide on
+ * `<repo>/.git/index.lock`. `GIT_INDEX_FILE` gives the call an index of its own, so the clone's index
+ * is neither read nor written. The caller removes it with {@link removeFolderAndIndex}.
+ */
+export async function restoreBaseCommit(
+  git: GitRunner,
+  repoPath: string,
+  baseCommit: string,
+  dir: string,
+): Promise<void> {
+  await git({
+    cwd: dir,
+    env: { GIT_INDEX_FILE: privateIndexFile(dir) },
+    args: [
+      `--git-dir=${join(repoPath, ".git")}`,
+      `--work-tree=${dir}`,
+      "restore",
+      `--source=${baseCommit}`,
+      "--worktree",
+      "--",
+      ".",
+    ],
+  });
+}
+
 /**
  * The snapshot of `baseCommit`, read through git and never from a worktree: git writes the commit's
  * files into a fresh folder below SUNSET_HOME (`restore --source <commit> --worktree`, with the
@@ -171,21 +210,10 @@ export async function snapshotAtCommit(options: {
   mkdirSync(base, { recursive: true });
   const dir = mkdtempSync(join(base, "snapshot "));
   try {
-    await options.git({
-      cwd: dir,
-      args: [
-        `--git-dir=${join(options.repoPath, ".git")}`,
-        `--work-tree=${dir}`,
-        "restore",
-        `--source=${options.baseCommit}`,
-        "--worktree",
-        "--",
-        ".",
-      ],
-    });
+    await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     return await snapshotForMigration(dir);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeFolderAndIndex(dir);
   }
 }
 
@@ -311,18 +339,7 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
   });
   let baseline: PackageBaseline;
   try {
-    await options.git({
-      cwd: dir,
-      args: [
-        `--git-dir=${join(options.repoPath, ".git")}`,
-        `--work-tree=${dir}`,
-        "restore",
-        `--source=${options.baseCommit}`,
-        "--worktree",
-        "--",
-        ".",
-      ],
-    });
+    await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     const build = options.runPackage ?? runPackage;
     // `verify` first; when the old code fails there, `package` decides and both builds use it.
     baseline = await measurePackageBaseline(async (goal) => {
@@ -351,7 +368,7 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
     });
     throw error;
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeFolderAndIndex(dir);
   }
   if (baseline.status === "not_run" && baseline.cause === "environment") {
     options.emit("package_before_not_kept", { module: options.module, reason: baseline.reason });

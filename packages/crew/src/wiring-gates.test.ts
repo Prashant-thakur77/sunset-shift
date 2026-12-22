@@ -207,6 +207,41 @@ describe("the base-commit snapshot", () => {
     expect(readdirSync(join(home, "base-snapshots"))).toEqual([]);
   });
 
+  async function bigRepo() {
+    const repo = join(home, "big");
+    mkdirSync(repo, { recursive: true });
+    await git({ cwd: repo, args: ["init", "-q"] });
+    for (let d = 0; d < 10; d++) {
+      mkdirSync(join(repo, `d${d}`), { recursive: true });
+      for (let f = 0; f < 40; f++) writeFileSync(join(repo, `d${d}`, `F${f}.txt`), `${d}-${f}`);
+    }
+    await git({ cwd: repo, args: ["add", "-A"] });
+    await git({ cwd: repo, args: [...ident, "commit", "-q", "-m", "base"] });
+    const commit = (await git({ cwd: repo, args: ["rev-parse", "HEAD"] })).stdout.trim();
+    return { repo, commit };
+  }
+
+  it("restores for four modules of one repository at once, five times, without the repo's index", async () => {
+    const { repo, commit } = await bigRepo();
+    for (let round = 0; round < 5; round++) {
+      const snapshots = await Promise.all(
+        [0, 1, 2, 3].map(() => snapshotAtCommit({ git, repoPath: repo, baseCommit: commit, env })),
+      );
+      for (const s of snapshots) expect(Object.keys(s.hashes)).toHaveLength(400);
+    }
+    expect(readdirSync(join(home, "base-snapshots"))).toEqual([]);
+    expect((await git({ cwd: repo, args: ["status", "--short"] })).stdout).toBe("");
+  });
+
+  it("leaves no index or lock file when git fails", async () => {
+    const { repo } = await repoWithCommit();
+    await expect(
+      snapshotAtCommit({ git, repoPath: repo, baseCommit: "0".repeat(40), env }),
+    ).rejects.toThrow();
+    expect(readdirSync(join(home, "base-snapshots"))).toEqual([]);
+    expect((await git({ cwd: repo, args: ["status", "--short"] })).stdout).toBe("");
+  });
+
   it("caches the snapshot by base commit and rebuilds it for another commit or a bad file", async () => {
     const { repo, commit } = await repoWithCommit();
     const runDir = join(home, "runs", "e1");
