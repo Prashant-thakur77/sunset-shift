@@ -3,6 +3,7 @@ export * from "./build-settings.js";
 export * from "./challenge.js";
 export * from "./class-version.js";
 export * from "./classfile.js";
+export * from "./failure-text.js";
 export * from "./fuzz.js";
 export * from "./golden.js";
 export * from "./harness-source.js";

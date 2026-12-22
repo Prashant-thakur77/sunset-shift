@@ -506,7 +506,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         data.reason = [...new Set(outcome.refusals.map((r) => r.reason))].join(", ");
         data.detail = reason;
       }
-      data.evidence = outcome.refusals.map((r) => `${r.reason}: ${r.evidence}`).join("; ");
+      // First lines only: the plain log keeps one line per refusal; details reach the Migrator.
+      data.evidence = outcome.refusals
+        .map((r) => `${r.reason}: ${r.evidence.split("\n", 1)[0] ?? ""}`)
+        .join("; ");
     } else if (state === "parked") {
       if (outcome.awaiting !== undefined) data.awaiting = outcome.awaiting;
       data.carryOver = outcome.carryOver;
@@ -692,6 +695,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             evidence: r.evidence,
             ...(r.file === undefined ? {} : { file: r.file }),
             ...(r.line === undefined ? {} : { line: r.line }),
+            ...(r.test === undefined ? {} : { test: r.test }),
+            ...(r.cause === undefined ? {} : { cause: r.cause }),
           }));
           const sent = await migrateLoop({
             round,

@@ -19,8 +19,10 @@ import { fileURLToPath } from "node:url";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
+  groupFailures,
   type Manifest,
   type MavenRunner,
+  NO_MESSAGE,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -128,9 +130,14 @@ export interface AttemptEvidence {
   attempt: number;
   kind: "refused" | "tirion_failed";
   reason: string;
+  /** First line as logs show it; further lines are detail (compiler errors, `[ERROR]` lines). */
   evidence: string;
   file?: string;
   line?: number;
+  /** The failing test of a refusal; such refusals are grouped by `cause` in the task file. */
+  test?: string;
+  /** Root cause of that test's failure: repository text, redacted. */
+  cause?: string;
 }
 
 export interface TaskAttempt {
@@ -215,8 +222,13 @@ function localRepoOf(ctx: MigratorContext, env: EnvSource): string {
   return ctx.localRepo ?? sunsetPath(["m2"], env);
 }
 
-/** Jar files below `root` written at or after `since` (ms): the artifacts a resolution fetched. */
-async function countArtifacts(root: string, since: number): Promise<number> {
+/**
+ * Jar files below `root` created at or after `since` (ms): the artifacts a resolution fetched.
+ * Maven sets a downloaded jar's `mtime` to the server's date, so the change time `ctimeMs` is
+ * used: setting `mtime` updates it (see the test). Only `.jar` files are stat'ed, those of one
+ * directory together; the walk is one `readdir` per directory.
+ */
+export async function countArtifacts(root: string, since: number): Promise<number> {
   let count = 0;
   const visit = async (dir: string): Promise<void> => {
     let entries: import("node:fs").Dirent[];
@@ -225,11 +237,17 @@ async function countArtifacts(root: string, since: number): Promise<number> {
     } catch {
       return;
     }
-    for (const entry of entries) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) await visit(full);
-      else if (entry.name.endsWith(".jar") && (await stat(full)).mtimeMs + 2000 >= since) count++;
-    }
+    const jars = entries.filter((e) => e.isFile() && e.name.endsWith(".jar"));
+    const times = await Promise.all(
+      jars.map((e) =>
+        stat(join(dir, e.name)).then(
+          (s) => s.ctimeMs,
+          () => 0,
+        ),
+      ),
+    );
+    count += times.filter((t) => t + 2000 >= since).length;
+    for (const entry of entries) if (entry.isDirectory()) await visit(join(dir, entry.name));
   };
   await visit(root);
   return count;
@@ -310,7 +328,9 @@ export function residueLines(residue: Residue): string[] {
     ...sorted(
       residue.compileErrors.map((e) => `compile error ${e.file}:${e.line}: ${e.message.text}`),
     ),
-    ...sorted(residue.failingTests.map((t) => `failing test ${t.id}: ${t.message.text}`)),
+    ...groupFailures(residue.failingTests.map((t) => ({ test: t.id, cause: t.message.text }))).map(
+      (g) => `failing ${g}`,
+    ),
     ...sorted(residue.dependencyConflicts.map((d) => `dependency ${d.kind}: ${d.message.text}`)),
     ...sorted(
       residue.forbiddenImports.map((f) => `forbidden import ${f.file}:${f.line}: ${f.import}`),
@@ -336,6 +356,41 @@ function sortEvidence(items: readonly AttemptEvidence[]): AttemptEvidence[] {
   return [...items].sort(
     (a, b) => a.attempt - b.attempt || compareCodeUnits(evidenceLine(a), evidenceLine(b)),
   );
+}
+
+/** The first line of an evidence text: what logs, reports and Night Control show. */
+export function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
+}
+
+/**
+ * Evidence as lines for the task file, per attempt in a fixed order: refusals with detail lines
+ * first (why the build stopped, detail indented below), then failing tests grouped by equal
+ * cause (`groupFailures`), then the rest, each sorted by code unit.
+ */
+export function evidenceLines(items: readonly AttemptEvidence[]): string[] {
+  const out: string[] = [];
+  const attempts = [...new Set(items.map((e) => e.attempt))].sort((a, b) => a - b);
+  for (const attempt of attempts) {
+    const mine = sortEvidence(items.filter((e) => e.attempt === attempt));
+    for (const e of mine.filter((x) => x.test === undefined && x.evidence.includes("\n"))) {
+      const [head = "", ...rest] = e.evidence.split("\n");
+      out.push(evidenceLine({ ...e, evidence: head }), ...rest.map((r) => `  ${r}`));
+    }
+    const tests = mine.filter((x) => x.test !== undefined);
+    const kinds = [...new Set(tests.map((x) => `${x.kind} ${x.reason}`))].sort(compareCodeUnits);
+    for (const kind of kinds) {
+      const group = tests.filter((x) => `${x.kind} ${x.reason}` === kind);
+      const lines = groupFailures(
+        group.map((x) => ({ test: x.test ?? "", cause: firstLine(x.cause ?? NO_MESSAGE) })),
+      );
+      out.push(...lines.map((l) => `attempt ${attempt}: ${kind}: failing ${l}`));
+    }
+    for (const e of mine.filter((x) => x.test === undefined && !x.evidence.includes("\n"))) {
+      out.push(evidenceLine(e));
+    }
+  }
+  return out;
 }
 
 /** Lessons for a task: active only, sorted by id, at most {@link MAX_LESSONS}. */
@@ -384,7 +439,7 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
     "refusal_evidence",
     evidence.length === 0
       ? "None."
-      : dataBlock("earlier attempts", evidence.map(evidenceLine).join("\n")),
+      : dataBlock("earlier attempts", evidenceLines(evidence).join("\n")),
   );
   const texts = [...module.repoTexts].sort(byCode);
   section(
@@ -442,7 +497,7 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
   const out: AttemptEvidence[] = [];
   for (const item of value) {
     if (!isObject(item)) continue;
-    const { attempt, kind, reason, evidence, file, line } = item;
+    const { attempt, kind, reason, evidence, file, line, test, cause } = item;
     if (typeof attempt !== "number" || typeof reason !== "string" || typeof evidence !== "string")
       continue;
     if (kind !== "refused" && kind !== "tirion_failed") continue;
@@ -453,6 +508,8 @@ function parseEvidence(value: JsonValue | undefined): AttemptEvidence[] {
       evidence,
       ...(typeof file === "string" ? { file } : {}),
       ...(typeof line === "number" ? { line } : {}),
+      ...(typeof test === "string" ? { test } : {}),
+      ...(typeof cause === "string" ? { cause } : {}),
     });
   }
   return out;
@@ -510,6 +567,8 @@ function evidenceRecord(e: AttemptEvidence): JsonObject {
     evidence: e.evidence,
     ...(e.file === undefined ? {} : { file: e.file }),
     ...(e.line === undefined ? {} : { line: e.line }),
+    ...(e.test === undefined ? {} : { test: e.test }),
+    ...(e.cause === undefined ? {} : { cause: e.cause }),
   };
 }
 
@@ -525,6 +584,8 @@ function refusalEvidence(
     evidence: redact(r.evidence, env),
     ...(r.file === undefined ? {} : { file: r.file }),
     ...(r.line === undefined ? {} : { line: r.line }),
+    ...(r.test === undefined ? {} : { test: r.test }),
+    ...(r.cause === undefined ? {} : { cause: redact(r.cause, env) }),
   }));
 }
 
@@ -659,7 +720,7 @@ export async function migrate(
         [
           ...input.repoTexts,
           residueText,
-          { source: "challenger evidence", text: evidence.map(evidenceLine).join("\n") },
+          { source: "challenger evidence", text: evidenceLines(evidence).join("\n") },
         ],
         {
           emit,
