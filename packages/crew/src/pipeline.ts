@@ -13,6 +13,7 @@
 import { existsSync } from "node:fs";
 import { type Manifest, manifestHash } from "@sunset-shift/challenger";
 import {
+  type AccountRefusal,
   type AutonomySettings,
   approvalStorePath,
   autonomySettings,
@@ -124,6 +125,11 @@ export interface ModuleOutcome {
    * these in a row and stops the process when its own machine is at fault.
    */
   machineFault?: boolean;
+  /**
+   * The provider refused the model account (task 104): not an end of the module. The night
+   * controller puts it back unended and holds the night until the account works.
+   */
+  accountRefused?: AccountRefusal;
   /**
    * The test pull request a module parked by the characterizer waits on (task 074); the night
    * controller goes on with the module in the same night once a person merges or closes it.
@@ -1272,6 +1278,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         return { end: park(result.reason, injected ? { carryOver: false } : {}) };
       }
       // retry
+      if (result.accountRefused !== undefined) {
+        return { end: park(result.reason, { accountRefused: result.accountRefused }) };
+      }
       if (/budget_refused/.test(result.reason)) {
         return { end: parkForBudget(`budget: ${firstLine(result.reason)}`) };
       }
@@ -1396,6 +1405,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         awaiting: "merge",
         carryOver: true,
         testPullRequest: String(captured.pullRequest),
+      });
+    }
+    if (captured.state === "stopped" && captured.accountRefused !== undefined) {
+      return park(`${captured.kind}: ${captured.reason}`, {
+        accountRefused: captured.accountRefused,
       });
     }
     if (captured.state === "stopped") {

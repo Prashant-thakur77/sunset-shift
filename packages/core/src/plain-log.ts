@@ -225,6 +225,47 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: `the network is back after ${goneText(num(event.data, "goneMs") ?? 0)}; work goes on`,
   }),
+  "controller.account_refused": (event) => {
+    const cause = str(event.data, "cause");
+    return {
+      agent: "controller",
+      message: `the model provider refuses the account (${cause ?? "unknown cause"}): ${str(event.data, "detail") ?? "no detail"}; nothing new starts until it works`,
+    };
+  },
+  "controller.account_back": (event) => ({
+    agent: "controller",
+    message: `the model account works again after ${goneText(num(event.data, "heldMs") ?? 0)}; work goes on`,
+  }),
+  "controller.account_put_back": (event) =>
+    say(
+      "controller",
+      event,
+      `put back unended while the model account is refused (${str(event.data, "cause") ?? "unknown cause"})`,
+    ),
+  "controller.account_probe": (event) =>
+    say("controller", event, "let through as the test of the model account"),
+  "controller.account_notified": () => ({
+    agent: "controller",
+    message: "the hold of the model account was said in the chat",
+  }),
+  "controller.account_notice_skipped": () => ({
+    agent: "controller",
+    message: "the hold of the model account was not said in the chat: no chat is configured",
+  }),
+  // `tirion.account_refused`, met by its base like the worker's other `tirion.*` events;
+  // `controller.account_refused` keeps its own formatter above.
+  account_refused: (event) =>
+    say(
+      "migrator",
+      event,
+      `Tirion's provider refused the account (${str(event.data, "cause") ?? "unknown cause"})`,
+    ),
+  tirion_account_refused: (event) =>
+    say(
+      "migrator",
+      event,
+      `the attempt waits: the provider refused the account (${str(event.data, "cause") ?? "unknown cause"}); not counted`,
+    ),
   "controller.network_put_back": (event) =>
     say(
       "controller",
@@ -901,6 +942,14 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   "report.issue_failed": (event) =>
     say("clerk", event, `report not posted as an issue: ${reasonOf(event.data) ?? "?"}`),
   chat_approval_posted: (event) => say("controller", event, "approval request posted to chat"),
+  chat_account_posted: () => ({
+    agent: "controller",
+    message: "the hold of the model account was posted to chat",
+  }),
+  chat_account_failed: (event) => ({
+    agent: "controller",
+    message: `the hold of the model account could not be posted to chat: ${str(event.data, "reason") ?? "no reason"}`,
+  }),
   chat_approval_failed: (event) =>
     say("controller", event, `approval request not posted to chat: ${reasonOf(event.data) ?? "?"}`),
   handoff: (event) => {

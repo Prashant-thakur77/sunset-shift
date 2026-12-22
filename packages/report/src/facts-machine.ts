@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type CrewEvent, compareCodeUnits } from "@sunset-shift/core";
+import { type CrewEvent, compareCodeUnits, spanTotalsOf } from "@sunset-shift/core";
 import { hhmmIn } from "./facts-extra.js";
 import { shortReason } from "./facts-needs.js";
 
@@ -154,24 +154,42 @@ export interface NetworkOutages {
  * `controller.network_back`; null when the network was never gone.
  */
 export function networkOutagesOf(events: readonly CrewEvent[]): NetworkOutages | null {
-  let count = 0;
-  let goneMs = 0;
-  let openSince: number | undefined;
-  for (const e of events) {
-    if (e.kind === "controller.network_lost") {
-      count += 1;
-      const at = Date.parse(e.ts);
-      openSince = Number.isNaN(at) ? undefined : at;
-    } else if (e.kind === "controller.network_back") {
-      const gone = e.data?.goneMs;
-      if (typeof gone === "number" && Number.isFinite(gone) && gone > 0) goneMs += gone;
-      openSince = undefined;
-    }
+  const spans = spanTotalsOf(
+    events,
+    "controller.network_lost",
+    "controller.network_back",
+    "goneMs",
+  );
+  return spans === null ? null : { count: spans.count, goneMs: spans.ms };
+}
+
+export interface AccountHolds {
+  /** Holds: `controller.account_refused` events. */
+  count: number;
+  /** Milliseconds held in all; a hold the night ended in counts up to the night's last event. */
+  heldMs: number;
+  /** The causes of the holds, each once, in the order they first came. */
+  causes: string[];
+}
+
+/**
+ * The night's holds of the model account (task 104), from `controller.account_refused` and
+ * `controller.account_back`; null when the account was never refused.
+ */
+export function accountHoldsOf(events: readonly CrewEvent[]): AccountHolds | null {
+  const spans = spanTotalsOf(
+    events,
+    "controller.account_refused",
+    "controller.account_back",
+    "heldMs",
+  );
+  if (spans === null) return null;
+  const causes: string[] = [];
+  for (const data of spans.opened) {
+    const cause = typeof data.cause === "string" ? data.cause : "unknown";
+    if (!causes.includes(cause)) causes.push(cause);
   }
-  if (count === 0) return null;
-  const lastAt = Date.parse(events.at(-1)?.ts ?? "");
-  if (openSince !== undefined && !Number.isNaN(lastAt)) goneMs += Math.max(0, lastAt - openSince);
-  return { count, goneMs };
+  return { count: spans.count, heldMs: spans.ms, causes };
 }
 
 /** Dollars settled as an estimate (`tirion.settled` with `estimated: true`). */

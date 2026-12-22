@@ -1,3 +1,4 @@
+export * from "./account.js";
 export * from "./approvals.js";
 export * from "./budget.js";
 export * from "./build-log.js";
@@ -19,6 +20,7 @@ export * from "./preflight.js";
 export * from "./program.js";
 export * from "./runs.js";
 export * from "./schedule.js";
+export * from "./span.js";
 export * from "./tracing.js";
 export * from "./types.js";
 export * from "./write-tool.js";

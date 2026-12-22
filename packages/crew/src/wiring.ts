@@ -70,7 +70,12 @@ import { type GatekeeperDeps, gatekeep, gitarGateFn, sonarGateFn } from "./agent
 import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
 import { MODEL_TIMEOUT_MS } from "./agents/triage.js";
-import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wiring.js";
+import {
+  chatAccountNotifier,
+  chatApprovalNotifier,
+  chatOptionsFor,
+  postChatReport,
+} from "./chat-wiring.js";
 import { resetWorktreeForStart } from "./checkpoint.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
@@ -729,6 +734,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
   const deps: NightDeps = {
     lessons,
     approvals,
+    ...(chat === undefined ? {} : { accountNotice: chatAccountNotifier(env, chat, runDir) }),
     budget,
     clerk: async (night) => {
       const stores = openEffectStores(sunsetPath(["runs", night], env));

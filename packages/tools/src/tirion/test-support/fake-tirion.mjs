@@ -220,6 +220,60 @@ switch (scenario) {
     process.exit(1);
     break;
   }
+  case "account401": {
+    // The recorded output of a run with a made-up key (fixtures/account-401.*).
+    const fixtures = join(dirname(dirname(fileURLToPath(import.meta.url))), "fixtures");
+    process.stdout.write(readFileSync(join(fixtures, "account-401.jsonl"), "utf8"));
+    process.stderr.write(readFileSync(join(fixtures, "account-401.stderr.txt"), "utf8"));
+    process.exit(1);
+    break;
+  }
+  case "account402":
+    // Not recorded: the documented HTTP 402 in the structured recovery.
+    header();
+    line("service_recovery", {
+      recovery: {
+        service: "provider",
+        state: "failed",
+        last_failure: { category: "billing", http_status: 402 },
+      },
+    });
+    line("failed", { message: "provider request failed", outcome: { status: "failed" } });
+    process.exit(1);
+    break;
+  case "billing":
+    header();
+    line("failed", {
+      message: "provider request failed: rejected request (billing_error) (request_id req_Y)",
+    });
+    process.exit(1);
+    break;
+  case "lowcredit":
+    header();
+    process.stderr.write("error: provider request failed: Your credit balance is too low\n");
+    process.exit(1);
+    break;
+  case "overloaded":
+    header();
+    line("service_recovery", {
+      recovery: { service: "provider", state: "failed", last_failure: { http_status: 529 } },
+    });
+    process.exit(1);
+    break;
+  case "modeltext":
+    // The phrases only in what the model and a command wrote: not the account.
+    header();
+    line("text_delta", "The API said: credit balance is too low (billing_error).");
+    line("tool_call_started", { call_id: "c1", name: "shell", arguments: { command: "cat x" } });
+    line("tool_call_completed", {
+      call_id: "c1",
+      tool_name: "shell",
+      output: "insufficient_quota: credit balance is too low",
+    });
+    process.stdout.write("credit balance is too low\n");
+    process.stderr.write("tool output: billing_error\nerror: build broke\n");
+    process.exit(1);
+    break;
   case "usage":
     process.stderr.write("error: unexpected argument\n");
     process.exit(2);

@@ -38,6 +38,7 @@ import {
   type XmlValue,
 } from "@sunset-shift/challenger";
 import {
+  type AccountRefusal,
   type CrewContext,
   type CrewEvent,
   compareCodeUnits,
@@ -212,6 +213,7 @@ export type StopKind =
   | "pull_request_closed"
   | "coverage_unavailable"
   | "environment"
+  | "account"
   | "capture_failed";
 
 export type CharacterizeResult =
@@ -235,6 +237,8 @@ export type CharacterizeResult =
       noSession?: true;
       /** The machine failed, not the module (Maven not found): the crew's own fault. */
       machineFault?: true;
+      /** The provider refused the account (task 104): the controller holds the night. */
+      accountRefused?: AccountRefusal;
     };
 
 /** A stored manifest that does not agree with its record. */
@@ -1375,6 +1379,29 @@ class Run {
         resumeSession: { id: outcome.sessionId, spentUsd: sessionSpentUsd },
       });
       if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+    }
+    if (outcome.accountRefused !== undefined) {
+      // The provider refused the account (task 104): not the module and not the machine; the
+      // controller holds the night and the module keeps its place.
+      const reason = cut(
+        `test-keeper: the provider refused the account (${outcome.accountRefused.cause})`,
+      );
+      emit("test_keeper_failed", {
+        outcome: outcome.kind,
+        reason,
+        refused: outcome.refused,
+        stopNight: outcome.stopNight,
+        cause: "account",
+      });
+      return {
+        ok: false,
+        result: {
+          state: "stopped",
+          kind: "account",
+          reason,
+          accountRefused: outcome.accountRefused,
+        },
+      };
     }
     if (outcome.kind === "retry") {
       // Tirion asked for a retry, or the run failed before a session started: nothing reached the

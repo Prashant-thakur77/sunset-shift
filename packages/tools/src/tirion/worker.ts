@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
+  type AccountRefusal,
   appendEvent,
   appendJsonLine,
   assertWorktreeInHome,
@@ -10,6 +11,7 @@ import {
   defaultDeps,
   type EnvSource,
   ensureStoreKey,
+  isAccountRefusalCause,
   type JsonObject,
   type JsonValue,
   readJsonLines,
@@ -27,11 +29,13 @@ import {
   tirionSandbox,
 } from "./profile.js";
 import {
+  accountRefusalKind,
   isCostCapStop,
   parseRefusal,
   TIRION_SCHEMA_VERSION,
   TirionStreamParser,
   type TirionStreamSummary,
+  tirionOwnWords,
 } from "./result.js";
 import { clearScratch, ensureScratchDir } from "./scratch.js";
 import { acquireSupervisor } from "./supervisor-pool.js";
@@ -75,6 +79,11 @@ export interface WorkerOutcome {
    * started. `omega delegated-work from-subagent` reads it.
    */
   subagentSessionId?: string;
+  /**
+   * The provider refused the account (task 104), with kind `retry`: no credit, a key that does not
+   * work, or the provider overloaded after the worker's own retries. Not the module's fault.
+   */
+  accountRefused?: AccountRefusal;
 }
 
 export interface TirionTask {
@@ -297,7 +306,14 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
   if (!isObject(value)) return null;
   const { kind, exitCode, sessionId, evidence, refused, refusedCommand, stopNight } = value;
   const { costUsd, costEstimated, retries, resumed, subagentSessionId } = value;
-  const { inputTokens, outputTokens } = value;
+  const { inputTokens, outputTokens, accountRefused } = value;
+  let account: AccountRefusal | undefined;
+  if (accountRefused !== undefined) {
+    if (!isObject(accountRefused)) return null;
+    const { cause, detail } = accountRefused;
+    if (!isAccountRefusalCause(cause) || typeof detail !== "string") return null;
+    account = { cause, detail };
+  }
   if (inputTokens !== undefined && typeof inputTokens !== "number") return null;
   if (outputTokens !== undefined && typeof outputTokens !== "number") return null;
   if (typeof kind !== "string" || !OUTCOME_KINDS.some((k) => k === kind)) return null;
@@ -331,6 +347,7 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
     retries,
     resumed,
     ...(subagentSessionId === undefined ? {} : { subagentSessionId }),
+    ...(account === undefined ? {} : { accountRefused: account }),
   };
 }
 
@@ -355,6 +372,14 @@ function outcomeRecord(outcome: WorkerOutcome, env: EnvSource): JsonObject {
     ...(outcome.subagentSessionId === undefined
       ? {}
       : { subagentSessionId: outcome.subagentSessionId }),
+    ...(outcome.accountRefused === undefined
+      ? {}
+      : {
+          accountRefused: {
+            cause: outcome.accountRefused.cause,
+            detail: redact(outcome.accountRefused.detail, env),
+          },
+        }),
   };
 }
 
@@ -403,6 +428,8 @@ export function journalState(runDir: string, key: string): JournalState {
     if (record.state === "session" && typeof record.sessionId === "string") {
       state.sessionId = record.sessionId;
     }
+    // A session the provider refused before it did anything is not resumed (task 104).
+    if (record.state === "session" && record.sessionId === null) state.sessionId = null;
     if (record.state === "finished") {
       state.finished = true;
       state.outcome = parseOutcome(record.result);
@@ -520,6 +547,15 @@ interface Verdict {
   stopNight: boolean;
   refused?: boolean;
   refusedCommand?: string;
+  accountRefused?: AccountRefusal;
+}
+
+/** The first line of Tirion's own words, redacted, without a request id: no key, no request id. */
+export function accountDetail(words: string, env: EnvSource): string {
+  const first = words.split("\n").find((line) => line.trim() !== "") ?? "";
+  const cut = first.indexOf("(request_id");
+  const plain = (cut < 0 ? first : first.slice(0, cut)).trim();
+  return redact(plain, env).slice(0, 300);
 }
 
 /**
@@ -592,6 +628,19 @@ async function classify(
       stopNight: false,
       evidence: redact(report.error ?? `Tirion ended ${report.status} without an exit code`, env),
     };
+  }
+  // The provider refused the account (task 104). A permission refusal is never one.
+  if (report.exitCode !== 0 && parseRefusal(report.stderr) === null) {
+    const cause = accountRefusalKind(summary, report.stderr);
+    if (cause !== null) {
+      const detail = accountDetail(tirionOwnWords(summary, report.stderr), env);
+      return {
+        kind: "retry",
+        stopNight: false,
+        evidence: `the provider refused the account (${cause}): ${detail}`,
+        accountRefused: { cause, detail },
+      };
+    }
   }
   switch (report.exitCode) {
     case 0: {
@@ -725,6 +774,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     evidence: verdict.evidence,
     refused: verdict.refused === true,
     ...(verdict.refusedCommand === undefined ? {} : { refusedCommand: verdict.refusedCommand }),
+    ...(verdict.accountRefused === undefined ? {} : { accountRefused: verdict.accountRefused }),
     stopNight: verdict.stopNight,
     costUsd: 0,
     costEstimated: false,
@@ -746,6 +796,9 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       ...(result.outputTokens === undefined ? {} : { outputTokens: result.outputTokens }),
       retries: result.retries,
       resumed: result.resumed,
+      ...(result.accountRefused === undefined
+        ? {}
+        : { accountRefused: result.accountRefused.cause }),
     });
     return result;
   };
@@ -893,7 +946,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       previous.settledMicros.set(resumeId, Math.round(task.resumeSession.spentUsd * 1_000_000));
       journal(ctx.runDir, task.key, "session", { sessionId: resumeId });
       emit("resuming", { sessionId: resumeId, after: "continuation" });
-    } else if (previous.started) {
+    } else if (previous.started && previous.lastFinished?.accountRefused === undefined) {
       // Killed before Tirion named its session: whatever it wrote is unknown; start clean.
       try {
         assertWorktreeInHome(task.worktree, env);
@@ -1007,7 +1060,21 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
         // The session has ended: what Tirion left in the scratch folder is not part of the patch.
         scratchCleared = await removeScratch(baseHead);
       }
+      let verdict = await classify(report, env, () =>
+        worktreeChanged(git, task.worktree, baseHead),
+      );
       const usage = report.summary.cost;
+      // Refused before any token (task 104): no tokens, no cost. What earlier runs reported is
+      // settled, not estimated, and never the reservation.
+      const noUsage =
+        usage === null ||
+        (usage.inputTokens === null &&
+          usage.outputTokens === null &&
+          usage.estimatedUsdMicros === null);
+      const refusedEarly =
+        (verdict.accountRefused !== undefined || report.exitCode === 75) &&
+        (report.summary.refusedBeforeTokens || noUsage) &&
+        (usage?.estimatedUsdMicros ?? null) === null;
       if (usage !== null && usage !== undefined) {
         if (usage.inputTokens !== null || usage.outputTokens !== null) tokensKnown = true;
         if (usage.scope === "session") {
@@ -1019,18 +1086,32 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
         }
       }
       const cost = report.summary.cost?.estimatedUsdMicros ?? null;
-      if (cost === null) priced = false;
-      else if (report.summary.cost?.scope === "session")
+      if (cost === null) {
+        if (!refusedEarly) priced = false;
+      } else if (report.summary.cost?.scope === "session")
         sessionMicros = Math.max(sessionMicros, cost);
       else micros += cost;
-      const verdict = await classify(report, env, () =>
-        worktreeChanged(git, task.worktree, baseHead),
-      );
+      // Exit 75 still there after the worker's own retries: the provider is unavailable (task 104).
+      if (
+        verdict.kind === "retry" &&
+        verdict.accountRefused === undefined &&
+        report.exitCode === 75 &&
+        retries >= MAX_RETRIES
+      ) {
+        const detail = accountDetail(
+          tirionOwnWords(report.summary, report.stderr) || "provider unreachable",
+          env,
+        );
+        verdict = { ...verdict, accountRefused: { cause: "unavailable", detail } };
+      }
       emit("exited", { exitCode: report.exitCode, status: report.status, outcome: verdict.kind });
       if (verdict.kind === "cost_cap") {
         emit("cost_cap", { maxUsd: task.maxUsd, capUsd, launched: true, priced });
       }
-      if (verdict.kind === "retry" && retries < MAX_RETRIES) {
+      // Credit and credentials are not retried: another try in 30 seconds is refused too.
+      const retryable =
+        verdict.accountRefused === undefined || verdict.accountRefused.cause === "unavailable";
+      if (verdict.kind === "retry" && retryable && retries < MAX_RETRIES) {
         const waitMs = (ctx.retryBaseMs ?? DEFAULT_RETRY_BASE_MS) * 2 ** retries;
         retries++;
         emit("retry", { retry: retries, waitMs, evidence: verdict.evidence });
@@ -1041,9 +1122,27 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       // Without a reported cost the whole reservation is spent, marked as an estimate.
       const costEstimated = !priced;
       const costUsd = callUsd();
+      // A refused account keeps the session only when the run made changes or reported a cost, so
+      // that session is resumed as the retry path does; otherwise the next run starts a new one.
+      let keptSession = sessionId;
+      if (verdict.accountRefused !== undefined && sessionId !== null) {
+        const worked =
+          costUsd > 0 || (await worktreeChanged(git, task.worktree, baseHead).catch(() => true));
+        if (!worked) {
+          keptSession = null;
+          journal(ctx.runDir, task.key, "session", { sessionId: null });
+        }
+      }
+      if (verdict.accountRefused !== undefined) {
+        emit("account_refused", {
+          cause: verdict.accountRefused.cause,
+          detail: verdict.accountRefused.detail,
+          sessionKept: keptSession !== null,
+        });
+      }
       const result = outcome(verdict, {
         exitCode: report.exitCode,
-        sessionId,
+        sessionId: keptSession,
         retries,
         resumed,
         costUsd,

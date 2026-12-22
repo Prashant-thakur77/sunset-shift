@@ -5,6 +5,7 @@
  * The network counts as lost only when none of the services answers; an answer with any HTTP status
  * means reachable, so an outage of one service changes nothing here.
  */
+import { EventSpan } from "./span.js";
 import type { CrewEvent, JsonObject } from "./types.js";
 
 /** The GitHub API, the default base address of the crew's GitHub client. */
@@ -86,46 +87,28 @@ export const NETWORK_BACK_KIND = "controller.network_back";
  * ends, each once. A process started again during an outage reads the open `network_lost` from the
  * night's earlier events and goes on with it, without a second event.
  */
-export class NetworkOutage {
-  private sinceMs: number | undefined;
-
+export class NetworkOutage extends EventSpan {
   constructor(
     prior: readonly CrewEvent[],
-    private readonly log: (kind: string, data: JsonObject) => void,
-    private readonly now: () => Date,
+    log: (kind: string, data: JsonObject) => void,
+    now: () => Date,
   ) {
-    const last = prior
-      .filter((e) => e.kind === NETWORK_LOST_KIND || e.kind === NETWORK_BACK_KIND)
-      .at(-1);
-    if (last?.kind === NETWORK_LOST_KIND) {
-      const at = Date.parse(last.ts);
-      this.sinceMs = Number.isNaN(at) ? now().getTime() : at;
-    }
+    super(prior, NETWORK_LOST_KIND, NETWORK_BACK_KIND, log, now);
   }
 
   /** Whether the network is gone now. */
   get lost(): boolean {
-    return this.sinceMs !== undefined;
-  }
-
-  /** When the outage began; undefined when there is none. */
-  get since(): Date | undefined {
-    return this.sinceMs === undefined ? undefined : new Date(this.sinceMs);
+    return this.isOpen;
   }
 
   /** The look found no service: begins an outage, unless one is open. */
   markLost(services: readonly string[]): void {
-    if (this.sinceMs !== undefined) return;
-    this.sinceMs = this.now().getTime();
-    this.log(NETWORK_LOST_KIND, { services: [...services] });
+    this.begin({ services: [...services] });
   }
 
   /** The look found a service: ends the open outage, if any. */
   markBack(): void {
-    if (this.sinceMs === undefined) return;
-    const goneMs = Math.max(0, this.now().getTime() - this.sinceMs);
-    this.sinceMs = undefined;
-    this.log(NETWORK_BACK_KIND, { goneMs });
+    this.end("goneMs");
   }
 
   /** One look: records a loss or a return and says whether the network is up. */

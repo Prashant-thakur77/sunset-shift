@@ -483,6 +483,48 @@ export async function postApprovalRequest(
   return results;
 }
 
+/**
+ * Posts the notice of one hold of the model account (task 104) to each channel that is set, through
+ * `effect()` keyed by the hold's own key, so a restart posts nothing new. The text names no key and
+ * no request id.
+ */
+export async function postAccountNotice(
+  ctx: CrewContext,
+  notice: { key: string; text: string },
+  options: ChatOptions,
+): Promise<ChatPostResult[]> {
+  const { config } = options;
+  const results: ChatPostResult[] = [];
+  for (const channel of configured(config)) {
+    const action = `post_account_notice_${channel}`;
+    const key = effectKey({ repo: "crew", module: "account", patchHash: notice.key, action });
+    const marker = markerOf(key);
+    const remote = remoteFor(options, channel, marker);
+    const send = async () =>
+      channel === "discord"
+        ? postDiscord(options, config.discordWebhookUrl ?? "", notice.text, marker)
+        : postSlack(
+            options,
+            config.slackWebhookUrl ?? "",
+            escapeSlack(notice.text),
+            [sectionBlock(escapeSlack(notice.text))],
+            marker,
+          );
+    results.push(
+      await tracedPost(ctx, options, {
+        key,
+        action,
+        channel,
+        kind: "account_notice",
+        send,
+        ...(remote === undefined ? {} : { remote }),
+      }),
+    );
+  }
+  if (results.length === 0) emitChat(ctx, "chat.not_configured", { what: "account notice" }, {});
+  return results;
+}
+
 export type Decision = "approved" | "rejected";
 
 export interface DecisionNote {
