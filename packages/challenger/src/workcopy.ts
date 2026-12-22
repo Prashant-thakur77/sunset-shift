@@ -3,9 +3,9 @@
  * module's worktree: harness inputs and PIT reports never land in the pull request. The test class
  * path comes from Maven's dependency plugin, pinned, without touching the module's POM.
  */
-import { cp, mkdir, readFile, rm } from "node:fs/promises";
+import { cp, lstat, mkdir, readFile, rm } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { redact, sunsetPath } from "@sunset-shift/core";
+import { type JsonObject, redact, sunsetPath } from "@sunset-shift/core";
 import { sha256 } from "./inventory.js";
 import { type MavenRunner, runMaven } from "./maven.js";
 
@@ -25,15 +25,41 @@ export interface WorkCopyOptions {
   offline?: boolean;
   runner?: MavenRunner;
   timeoutMs?: number;
+  /** Receives `work_copy_built` when the module had no build output and was built in the copy. */
+  emit?: (kind: string, data: JsonObject) => void;
 }
+
+const present = (path: string): Promise<boolean> =>
+  lstat(path).then(
+    () => true,
+    () => false,
+  );
 
 const SKIP = new Set(["target", ".git"]);
 
-/** Copies `moduleDir` (built) to a fresh work copy named after `label`. Throws when Maven fails. */
-export async function prepareWorkCopy(
+/**
+ * Copies `moduleDir` to a fresh work copy named after `label`. Throws when Maven fails.
+ *
+ * The module's `target` is taken when it is there. Without it (a checkout that was never built, as
+ * when a stored manifest is measured again, or output removed by a later Maven run in the same
+ * tree) the copy itself is built with `test-compile` in the same Maven call that reads the class
+ * path. A module that still has no `target/classes` or `target/test-classes` afterwards has nothing
+ * to compile there (packaging `pom`, no sources): those directories are made empty.
+ */
+export function prepareWorkCopy(
   moduleDir: string,
   label: string,
   options: WorkCopyOptions,
+): Promise<WorkCopy> {
+  return prepare(moduleDir, label, options, false);
+}
+
+/** `retried`: the module's `target` vanished during the copy once; a second time is an error. */
+async function prepare(
+  moduleDir: string,
+  label: string,
+  options: WorkCopyOptions,
+  retried: boolean,
 ): Promise<WorkCopy> {
   const dir = sunsetPath(["pit", sha256(`${moduleDir}\u0000${label}`).slice(0, 16)]);
   // Local scratch below SUNSET_HOME, not an external write.
@@ -44,9 +70,11 @@ export async function prepareWorkCopy(
     filter: (src) => !SKIP.has(src.slice(moduleDir.length + 1).split(/[\\/]/)[0] ?? ""),
   });
   const output = join(dir, "sunset-classpath.txt");
+  const built = !retried && (await present(join(moduleDir, "target")));
   const run = await (options.runner ?? runMaven)({
     cwd: dir,
     args: [
+      ...(built ? [] : ["test-compile"]),
       `${DEPENDENCY_PLUGIN}:build-classpath`,
       `-Dmdep.outputFile=${output}`,
       "-Dmdep.includeScope=test",
@@ -63,11 +91,25 @@ export async function prepareWorkCopy(
     .trim()
     .split(delimiter)
     .filter((p) => p !== "");
-  await cp(join(moduleDir, "target"), join(dir, "target"), { recursive: true });
+  if (built) {
+    // `force: false` and `errorOnExist: false` are the defaults; a `target` that vanished since the
+    // check above is the same as one that was never made, so ENOENT falls through to the build.
+    try {
+      await cp(join(moduleDir, "target"), join(dir, "target"), { recursive: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT" || retried) throw error;
+      return prepare(moduleDir, label, options, true);
+    }
+  } else options.emit?.("work_copy_built", { label });
+  const classesDir = join(dir, "target", "classes");
+  const testClassesDir = join(dir, "target", "test-classes");
+  // Local scratch below SUNSET_HOME, not an external write: empty when the module compiles nothing.
+  await mkdir(classesDir, { recursive: true });
+  await mkdir(testClassesDir, { recursive: true });
   return {
     dir,
-    classesDir: join(dir, "target", "classes"),
-    testClassesDir: join(dir, "target", "test-classes"),
+    classesDir,
+    testClassesDir,
     dependencies,
   };
 }
