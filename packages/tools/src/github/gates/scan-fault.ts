@@ -30,19 +30,39 @@ const NETWORK_MARKERS: readonly (readonly [string, string])[] = [
   ["unknown host", "unknown_host"],
 ];
 
+/** Words that show a download: a network marker counts only on such a line or a scanner line. */
+const DOWNLOAD_CONTEXT: readonly string[] = [
+  "Could not transfer artifact",
+  "Could not transfer metadata",
+  "Failed to download",
+  "could not be resolved",
+];
+
+/** Words that show the SonarScanner: its `HTTP code` answers and network markers count there. */
+const SCANNER_CONTEXT: readonly string[] = [
+  "Error during SonarScanner",
+  "org.sonar.",
+  "sonarcloud.io",
+];
+
+/** The host of the scanner's service when its line names none. */
+const SCANNER_HOST = "sonarcloud.io";
+
 /** The runner's own loss: the job died with the machine, whatever the patch is. */
 const RUNNER_MARKERS: readonly string[] = [
   "The runner has received a shutdown signal",
   "lost communication with the server",
 ];
 
-/** Lines that say the build ended on the patch: compiler errors, rule violations, test failures. */
+/**
+ * Lines that say the build ended on the patch: compiler errors, rule violations, an artifact that
+ * does not exist. Test failures are not among them: the scan runs Maven with
+ * `-Dmaven.test.failure.ignore=true`, so a failed test never ends the scan job.
+ */
 const PATCH_MARKERS: readonly string[] = [
   "Could not find artifact",
   "COMPILATION ERROR",
   "Compilation failure",
-  "There are test failures",
-  "Tests in error",
   "PMD violation",
   "CPD violation",
   "Checkstyle violation",
@@ -51,11 +71,11 @@ const PATCH_MARKERS: readonly string[] = [
   "Some Enforcer rules have failed",
 ];
 
-/** The digits right after `status code: `, or `undefined`. */
-function statusCode(line: string): string | undefined {
-  const at = line.indexOf("status code: ");
+/** The digits right after `prefix` (`status code: `, `HTTP code `), or `undefined`. */
+function statusCode(line: string, prefix = "status code: "): string | undefined {
+  const at = line.indexOf(prefix);
   if (at < 0) return undefined;
-  let end = at + "status code: ".length;
+  let end = at + prefix.length;
   const start = end;
   while (end < line.length && line.charCodeAt(end) >= 48 && line.charCodeAt(end) <= 57) end++;
   return end === start ? undefined : line.slice(start, end);
@@ -79,30 +99,44 @@ export function hostOf(line: string): string | undefined {
 /** Whether `line` says the build ended on the patch. */
 function isPatchFault(line: string): boolean {
   if (isBuildViolation(line)) return true;
-  if (PATCH_MARKERS.some((marker) => line.includes(marker))) return true;
-  // Surefire's summary with failures or errors: `Tests run: 3, Failures: 1, Errors: 0`.
-  if (line.includes("Tests run:"))
-    return !line.includes("Failures: 0") || !line.includes("Errors: 0");
-  return false;
+  return PATCH_MARKERS.some((marker) => line.includes(marker));
 }
 
-/** The fault one line shows, or `undefined`. */
+/** Whether `line` holds one of `words`. */
+function holdsAny(line: string, words: readonly string[]): boolean {
+  return words.some((word) => line.includes(word));
+}
+
+/**
+ * The fault one line shows, or `undefined`. Only the line itself is read: a project's own tests
+ * print network errors too, so those count only on a line that shows a download or the scanner.
+ */
 function lineFault(line: string): ScanDownloadFault | undefined {
   if (RUNNER_MARKERS.some((marker) => line.includes(marker)))
     return { host: "github-runner", status: "runner_lost" };
-  const host = hostOf(line) ?? "unknown";
-  if (line.includes("Could not transfer artifact")) {
+  const download = holdsAny(line, DOWNLOAD_CONTEXT);
+  const scanner = holdsAny(line, SCANNER_CONTEXT);
+  if (!download && !scanner) return undefined;
+  if (download) {
     const status = statusCode(line);
-    if (status !== undefined) return isServiceStatus(status) ? { host, status } : undefined;
+    if (status !== undefined)
+      return isServiceStatus(status) ? { host: hostOf(line) ?? "unknown", status } : undefined;
   }
+  if (scanner) {
+    const status = statusCode(line, "HTTP code ");
+    if (status !== undefined)
+      return isServiceStatus(status) ? { host: hostOf(line) ?? SCANNER_HOST, status } : undefined;
+  }
+  const host = hostOf(line) ?? (scanner ? SCANNER_HOST : "unknown");
   const marker = NETWORK_MARKERS.find(([text]) => line.includes(text));
   return marker === undefined ? undefined : { host, status: marker[1] };
 }
 
 /**
  * The download or service fault a failed scan job's log shows, or `undefined` when the log shows
- * none or also shows that the build ended on the patch (a compiler error, a rule violation, a test
- * failure, an artifact that does not exist). The first fault that names a host is kept.
+ * none or also shows that the build ended on the patch (a compiler error, a rule violation, an
+ * artifact that does not exist). A failed test does not rule a fault out: it never ends the scan
+ * job. The first fault that names a host is kept.
  */
 export function scanDownloadFault(log: string): ScanDownloadFault | undefined {
   let found: ScanDownloadFault | undefined;

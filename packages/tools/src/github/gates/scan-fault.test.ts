@@ -11,6 +11,17 @@ const LOG_429 = readFileSync(
 );
 const HEAD = "da4f9b83ca480c58dca2a9d865591f8a05326b09";
 const T = "2026-12-22T15:31:19.1195761Z ";
+const S = "2026-12-22T15:27:31.0000000Z ";
+
+/** The scan log of 22 December in which SonarQube Cloud answered `code`. */
+function sonarLog(code: string): string {
+  return [
+    `${S}[ERROR] Error during SonarScanner Engine execution`,
+    `${S}org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'jdk.internal.loader.ClassLoaders$AppClassLoader@66238be2-org.sonar.scanner.bootstrap.ScannerPluginRepository': Fail to load the list of plugins installed on the server: HTTP code ${code}`,
+    `${S}[INFO] BUILD FAILURE`,
+    `${S}[ERROR] Failed to execute goal org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar (default-cli) on project kotlin-aspectj-example: The scanner analysis has failed! See the logs for more details. -> [Help 1]`,
+  ].join("\n");
+}
 
 describe("scanDownloadFault", () => {
   it("finds Maven Central's 429 in the log of 22 December", () => {
@@ -39,13 +50,47 @@ describe("scanDownloadFault", () => {
     expect(scanDownloadFault(log)).toBeUndefined();
   });
 
-  it("blames the patch when a mixed log also shows a rule violation or a test failure", () => {
+  it("blames the patch when a mixed log also shows a rule violation or a compiler error", () => {
     const pmd = `${LOG_429}\n${T}[INFO] PMD Failure: com.acme.Foo:12 Rule:UnusedLocalVariable`;
     expect(scanDownloadFault(pmd)).toBeUndefined();
-    const tests = `${T}[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0\n${LOG_429}`;
-    expect(scanDownloadFault(tests)).toBeUndefined();
     const compile = `${T}[ERROR] COMPILATION ERROR :\n${LOG_429}`;
     expect(scanDownloadFault(compile)).toBeUndefined();
+  });
+
+  it("still finds a 429 download fault after a failed test: tests never end the scan job", () => {
+    const tests = [
+      `${T}[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0`,
+      `${T}[ERROR] There are test failures.`,
+      `${T}[ERROR] Tests in error:`,
+      LOG_429,
+    ].join("\n");
+    expect(scanDownloadFault(tests)).toEqual({ host: "repo.maven.apache.org", status: "429" });
+  });
+
+  it("finds SonarQube Cloud's 502 in the log of 22 December", () => {
+    expect(scanDownloadFault(sonarLog("502"))).toEqual({ host: "sonarcloud.io", status: "502" });
+    expect(scanDownloadFault(sonarLog("429"))).toEqual({ host: "sonarcloud.io", status: "429" });
+  });
+
+  it("does not take the scanner's 401, 403 or 404 for a service fault", () => {
+    for (const code of ["401", "403", "404"])
+      expect(scanDownloadFault(sonarLog(code))).toBeUndefined();
+  });
+
+  it("ignores a test's network errors when the scan failed for another reason", () => {
+    const log = [
+      `${T}[ERROR] testFetch(com.acme.ClientTest)  Time elapsed: 0.1 s  <<< ERROR!`,
+      `${T}java.net.ConnectException: Connection refused`,
+      `${T}[ERROR] Server answered HTTP code 503 Too Many Requests`,
+      `${T}[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0`,
+      `${T}[ERROR] Failed to execute goal org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar (default-cli) on project app: Quality profile not found -> [Help 1]`,
+    ].join("\n");
+    expect(scanDownloadFault(log)).toBeUndefined();
+  });
+
+  it("blames the patch for a 429 next to a compiler error", () => {
+    const log = `${LOG_429}\n${T}[ERROR] /home/runner/work/app/src/main/java/Foo.java:[12,5] cannot find symbol`;
+    expect(scanDownloadFault(log)).toBeUndefined();
   });
 
   it("does not blame passing tests", () => {
@@ -55,12 +100,19 @@ describe("scanDownloadFault", () => {
 
   it("finds connection faults and the runner's own loss", () => {
     expect(
-      scanDownloadFault(`${T}[ERROR] Connection reset by peer (https://plugins.gradle.org/m2)`),
+      scanDownloadFault(
+        `${T}[ERROR] Failed to download plugin: Connection reset by peer (https://plugins.gradle.org/m2)`,
+      ),
     ).toEqual({ host: "plugins.gradle.org", status: "connection_reset" });
-    expect(scanDownloadFault(`${T}java.net.UnknownHostException: repo`)).toEqual({
-      host: "unknown",
-      status: "unknown_host",
-    });
+    expect(
+      scanDownloadFault(
+        `${T}[ERROR] Could not transfer metadata a:b/maven-metadata.xml: java.net.UnknownHostException: repo`,
+      ),
+    ).toEqual({ host: "unknown", status: "unknown_host" });
+    expect(
+      scanDownloadFault(`${T}[ERROR] Error during SonarScanner Engine execution: Read timed out`),
+    ).toEqual({ host: "sonarcloud.io", status: "read_timed_out" });
+    expect(scanDownloadFault(`${T}java.net.UnknownHostException: repo`)).toBeUndefined();
     expect(scanDownloadFault(`${T}##[error]The runner has received a shutdown signal.`)).toEqual({
       host: "github-runner",
       status: "runner_lost",
