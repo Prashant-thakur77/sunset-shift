@@ -32,7 +32,7 @@ const REPACKAGE =
 
 describe("packageOutcome", () => {
   it("passes a build that exited 0 and refuses one that failed, with its error lines", () => {
-    expect(packageOutcome(result())).toEqual({ status: "passed" });
+    expect(packageOutcome(result())).toEqual({ status: "passed", durationMs: 5 });
     const failed = packageOutcome(
       result({ exitCode: 1, outputTail: `[INFO] x\n${REPACKAGE}\n[ERROR]\n[ERROR] -> [Help 1]` }),
     );
@@ -41,7 +41,49 @@ describe("packageOutcome", () => {
       status: "failed",
       evidence: "Maven exited 1: boom",
     });
-    expect(packageOutcome(result({ exitCode: null, timedOut: true })).status).toBe("failed");
+  });
+
+  const LIMIT = 30 * 60_000;
+  const hung = result({ exitCode: null, timedOut: true, durationMs: LIMIT });
+
+  it("does not check a build that timed out without an old measurement", () => {
+    const outcome = packageOutcome(hung, {}, { timeoutMs: LIMIT });
+    expect(outcome).toEqual({
+      status: "not_run",
+      reason:
+        "the package step was not checked: the build hit its time limit of 30 minutes, and a build that is too slow says nothing about the patch",
+    });
+    expect(packageOutcome(hung).status).toBe("not_run");
+    // A stored old measurement from before durations were kept counts as unknown.
+    expect(packageOutcome(hung, {}, { before: { status: "passed" } }).status).toBe("not_run");
+    expect(packageOutcome(hung, {}, { before: { status: "failed", evidence: "old" } }).status).toBe(
+      "not_run",
+    );
+  });
+
+  it("does not check a build that timed out when the old build was slow too", () => {
+    const outcome = packageOutcome(
+      result({ exitCode: null, timedOut: true, durationMs: 10 * 60_000 }),
+      {},
+      { timeoutMs: 10 * 60_000, before: { status: "passed", durationMs: 60_000 } },
+    );
+    expect(outcome).toMatchObject({
+      status: "not_run",
+      reason: expect.stringContaining("time limit of 10 minutes"),
+    });
+  });
+
+  it("refuses a build that timed out when the old one packaged in under a tenth of the limit", () => {
+    const outcome = packageOutcome(
+      hung,
+      {},
+      { timeoutMs: LIMIT, before: { status: "passed", durationMs: 42_000 } },
+    );
+    expect(outcome).toEqual({
+      status: "failed",
+      evidence:
+        "the package build hit its time limit of 30 minutes after 30 minutes, while the old build of the same module packaged in 42 s, less than a tenth of the limit",
+    });
   });
 
   it("calls a missing offline artifact and a machine failure an environment failure", () => {
@@ -75,7 +117,7 @@ describe("runPackage", () => {
       return result();
     };
     const outcome = await runPackage("/w", { javaHome: "/jdk17", runner, localRepo: "/m2" });
-    expect(outcome).toEqual({ status: "passed" });
+    expect(outcome).toEqual({ status: "passed", durationMs: 5 });
     expect(seen[0]).toMatchObject({
       cwd: "/w",
       args: ["package", "-DskipTests"],
@@ -173,6 +215,34 @@ describe("the package check in challenge", () => {
         data: expect.objectContaining({ check: "package" }),
       }),
     );
+  });
+
+  it("passes the old build to the time-out decision and says why nothing was checked", async () => {
+    const hung = result({ exitCode: null, timedOut: true, durationMs: 30 * 60_000 });
+    const slow = await run(await copyFixture("package-slow"), hung, async () => ({
+      status: "passed",
+      durationMs: 20 * 60_000,
+    }));
+    expect(slow.verdict.ok).toBe(true);
+    const notChecked = {
+      check: "package",
+      status: "not_run",
+      detail: expect.stringContaining("the package step was not checked"),
+    };
+    expect(slow.events).toContainEqual(
+      expect.objectContaining({ kind: "package_check", data: notChecked }),
+    );
+    expect(slow.events).toContainEqual(
+      expect.objectContaining({ kind: "check_failed", data: notChecked }),
+    );
+    const fast = await run(await copyFixture("package-hung"), hung, async () => ({
+      status: "passed",
+      durationMs: 30_000,
+    }));
+    expect(fast.verdict.ok).toBe(false);
+    expect(fast.verdict.ok ? [] : fast.verdict.refusals).toEqual([
+      { reason: "package_failed", evidence: expect.stringContaining("packaged in 30 s") },
+    ]);
   });
 
   it("passes a module that packages, and is not_run when the old code did not", async () => {

@@ -18,9 +18,27 @@ export const PACKAGE_ARGS: readonly string[] = ["package", "-DskipTests"];
 export const PACKAGE_EVIDENCE_LINES = 10;
 export const PACKAGE_EVIDENCE_CHARS = 300;
 
+/** The Challenger's own limit for a Maven run, the default limit of a packaging build. */
+export const PACKAGE_TIMEOUT_MS = 30 * 60_000;
+
+/**
+ * A time-out refuses only when the old build finished in less than this share of the limit: a
+ * build that fast before and hanging now was made to hang by the patch.
+ */
+export const PACKAGE_HANG_SHARE = 0.1;
+
+/** What {@link packageOutcome} needs to judge a build that hit its time limit. */
+export interface PackageContext {
+  /** The build's time limit; default {@link PACKAGE_TIMEOUT_MS}. */
+  timeoutMs?: number;
+  /** The old build of the same module, when it was measured. */
+  before?: PackageBaseline;
+}
+
 /** What one packaging build of a module showed. */
 export type PackageOutcome =
-  | { status: "passed" }
+  /** `durationMs`: how long the build took; absent in files stored before it was kept. */
+  | { status: "passed"; durationMs?: number }
   | { status: "failed"; evidence: string }
   | { status: "not_run"; reason: string; cause?: CheckCause };
 
@@ -34,6 +52,44 @@ export interface PackageOptions {
   /** Time limit of the build; default 30 minutes, the Challenger's own limit for a Maven run. */
   timeoutMs?: number;
   env?: Readonly<Record<string, string | undefined>>;
+  /** The old build of the same module, which decides what a time-out means. */
+  before?: PackageBaseline;
+}
+
+/** A duration in words: seconds below a minute, else minutes with one decimal. */
+export function formatDuration(ms: number): string {
+  if (ms < 60_000) return `${Math.round(ms / 100) / 10} s`;
+  return `${Math.round(ms / 6_000) / 10} minutes`;
+}
+
+/**
+ * What a build that hit its time limit means. A slow build says nothing about the patch, so it is
+ * `not_run`, unless the old build of the module packaged in less than a tenth of the limit: then the
+ * patch made it hang, and it is a refusal that names both times. An old build without a measured
+ * time counts as unknown.
+ */
+function timedOutOutcome(result: MavenResult, context: PackageContext): PackageOutcome {
+  const limitMs = context.timeoutMs ?? PACKAGE_TIMEOUT_MS;
+  const limit = `${Math.round(limitMs / 6_000) / 10} minutes`;
+  const before = context.before;
+  if (
+    before?.status === "passed" &&
+    before.durationMs !== undefined &&
+    before.durationMs < limitMs * PACKAGE_HANG_SHARE
+  )
+    return {
+      status: "failed",
+      evidence:
+        `the package build hit its time limit of ${limit} after ${formatDuration(result.durationMs)}, ` +
+        `while the old build of the same module packaged in ${formatDuration(before.durationMs)}, ` +
+        "less than a tenth of the limit",
+    };
+  return {
+    status: "not_run",
+    reason:
+      `the package step was not checked: the build hit its time limit of ${limit}, ` +
+      "and a build that is too slow says nothing about the patch",
+  };
 }
 
 /**
@@ -62,6 +118,7 @@ export function errorLines(
 export function packageOutcome(
   result: MavenResult,
   env: Readonly<Record<string, string | undefined>> = process.env,
+  context: PackageContext = {},
 ): PackageOutcome {
   if (result.environmentCause !== undefined)
     return {
@@ -69,9 +126,9 @@ export function packageOutcome(
       reason: `the build could not run on this machine: ${result.environmentCause}`,
       cause: "environment",
     };
-  if (result.exitCode === 0 && !result.timedOut) return { status: "passed" };
-  if (result.timedOut)
-    return { status: "failed", evidence: `Maven timed out after ${result.durationMs} ms` };
+  if (result.exitCode === 0 && !result.timedOut)
+    return { status: "passed", durationMs: result.durationMs };
+  if (result.timedOut) return timedOutOutcome(result, context);
   if (OFFLINE_MISSING.some((text) => result.outputTail.includes(text)))
     return {
       status: "not_run",
@@ -96,12 +153,15 @@ export async function runPackage(dir: string, options: PackageOptions): Promise<
     javaHome: options.javaHome,
     // A packaging build compiles and builds the archive only; the Challenger's own 30 minutes for
     // a Maven run leave room for a first run with a large module.
-    timeoutMs: options.timeoutMs ?? 30 * 60_000,
+    timeoutMs: options.timeoutMs ?? PACKAGE_TIMEOUT_MS,
     offline: true,
     ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
   };
   try {
-    return packageOutcome(await (options.runner ?? runMaven)(maven), options.env);
+    return packageOutcome(await (options.runner ?? runMaven)(maven), options.env, {
+      timeoutMs: maven.timeoutMs,
+      ...(options.before === undefined ? {} : { before: options.before }),
+    });
   } catch (error) {
     const reason = redact(error instanceof Error ? error.message : String(error), options.env);
     return {

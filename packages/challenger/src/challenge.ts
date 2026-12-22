@@ -556,6 +556,7 @@ async function withPackage(
           ...(options.runner === undefined ? {} : { runner: options.runner }),
           ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
           ...(options.env === undefined ? {} : { env: options.env }),
+          before,
         })
       : undefined;
   const { check, refusals } = evaluatePackage(before, now);
