@@ -276,6 +276,17 @@ describe("plain lines", () => {
     expect(text(ev("package_check", { status: "not_run", detail: "old code" }, g))).toEqual([
       "the packaging check did not run: old code",
     ]);
+    expect(text(ev("package_fell_back", { goal: "package" }, g))).toEqual([
+      "the old code already fails at verify, so the module is checked with package instead",
+    ]);
+    expect(
+      text(
+        ev("package_before_fell_back", { module: "core", goal: "package", status: "passed" }, g),
+      ),
+    ).toEqual(["the old build failed at verify, so package was measured: passed"]);
+    expect(text(ev("package_before_fell_back", { goal: "package" }, g))).toEqual([
+      "the old build failed at verify, so package was measured: no status recorded",
+    ]);
     expect(text(ev("sonar.scan_failed", { conclusion: "failure" }, g))).toEqual([
       "the SonarQube scan job ended failure; no longer waiting for SonarQube",
     ]);

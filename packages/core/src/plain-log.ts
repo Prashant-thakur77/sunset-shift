@@ -557,6 +557,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       "the packaging build lacked an artifact offline and ran once more online",
     ),
+  package_fell_back: (event) =>
+    say(
+      "challenger",
+      event,
+      "the old code already fails at verify, so the module is checked with package instead",
+    ),
+  package_before_fell_back: (event) =>
+    say(
+      event.agent,
+      event,
+      `the old build failed at verify, so package was measured: ${str(event.data, "status") ?? "no status recorded"}`,
+    ),
   package_not_checked: (event) =>
     say(
       event.agent,
