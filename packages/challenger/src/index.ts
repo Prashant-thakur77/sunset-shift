@@ -11,6 +11,7 @@ export * from "./java-source.js";
 export * from "./jvm.js";
 export * from "./manifest.js";
 export * from "./maven.js";
+export * from "./packaging.js";
 export * from "./pit.js";
 export * from "./reactor.js";
 export * from "./surefire.js";

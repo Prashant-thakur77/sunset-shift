@@ -44,6 +44,7 @@ export const REFUSAL_REASONS = [
   "prompt_injection",
   "production_file_changed",
   "test_migration_mismatch",
+  "package_failed",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 

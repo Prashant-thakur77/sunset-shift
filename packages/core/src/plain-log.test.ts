@@ -97,6 +97,23 @@ describe("plain lines", () => {
     );
   });
 
+  it("names the package check and a failed scan job in plain words", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    expect(text(ev("challenger.package_check", { status: "failed" }, g))).toEqual([
+      "the module can no longer be packaged",
+    ]);
+    expect(text(ev("challenger.package_check", { status: "passed" }, g))).toEqual([
+      "the module still packages",
+    ]);
+    expect(text(ev("package_check", { status: "not_run", detail: "old code" }, g))).toEqual([
+      "the packaging check did not run: old code",
+    ]);
+    expect(text(ev("sonar.scan_failed", { conclusion: "failure" }, g))).toEqual([
+      "the SonarQube scan job ended failure; no longer waiting for SonarQube",
+    ]);
+  });
+
   it("leaves quiet kinds out", () => {
     expect(plainLines(ev("controller.heartbeat"), "UTC")).toEqual([]);
     expect(plainLines(ev("run.started"), "UTC")).toEqual([]);
@@ -234,6 +251,22 @@ describe("plain lines", () => {
     expect(text(ev("gatekeeper.patch_empty", undefined, at))).toEqual([
       "acme/shop core: nothing to push, the worktree holds no change",
     ]);
+  });
+
+  it("says the Migrator gets the refusals of the automatic rewrite, with and without reasons", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "controller" } as const;
+    expect(
+      text(ev("codemod_refusals_sent", { reasons: ["assertion_removed", "package_failed"] }, at)),
+    ).toEqual([
+      "acme/shop core: the checks refused the automatic rewrite (assertion_removed, package_failed), so the Migrator gets the evidence and fixes it",
+    ]);
+    expect(text(ev("codemod_refusals_sent", undefined, at))[0]).toContain("(no reason recorded)");
+  });
+
+  it("leaves a shared old-build measurement out", () => {
+    const c = { agent: "gatekeeper", module: "core" } as const;
+    expect(plainLines(ev("package_before_shared", { module: "core" }, c), "UTC")).toEqual([]);
   });
 
   it("says the issue is posted when the report files fail, with and without the error", () => {

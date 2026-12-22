@@ -812,6 +812,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */
   const migrateLoop = async (
     retryFrom?: MigratorModule["retryFrom"],
+    codemodEvidence?: MigratorModule["codemodEvidence"],
   ): Promise<{ verdict: Verdict } | { end: ModuleOutcome }> => {
     if (manifest === undefined || residue === undefined) missing("the module's manifest");
     for (let i = 0; i <= nightly.maxEnvironmentRetries + maxAttempts; i++) {
@@ -833,6 +834,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(codemodEvidence === undefined || codemodEvidence.length === 0
+          ? {}
+          : { codemodEvidence }),
       };
       const result = await asRole(
         "migrator",
@@ -994,7 +998,26 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         return mergeStep(result.verdict, false);
       default: {
         // 3. migrate
-        const migrated = await migrateLoop();
+        // A refusal of the codemod's output (a module that no longer packages, say) reaches the
+        // Migrator with its evidence, as attempt 0.
+        const refusedBefore =
+          result.verdict === undefined || result.verdict.ok ? [] : result.verdict.refusals;
+        if (refusedBefore.length > 0) {
+          emit("codemod_refusals_sent", {
+            reasons: [...new Set(refusedBefore.map((r) => r.reason))].sort(compareCodeUnits),
+          });
+        }
+        const migrated = await migrateLoop(
+          undefined,
+          refusedBefore.map((r) => ({
+            attempt: 0,
+            kind: "refused" as const,
+            reason: r.reason,
+            evidence: r.evidence,
+            ...(r.file === undefined ? {} : { file: r.file }),
+            ...(r.line === undefined ? {} : { line: r.line }),
+          })),
+        );
         if ("end" in migrated) return migrated.end;
         return mergeStep(migrated.verdict, false);
       }

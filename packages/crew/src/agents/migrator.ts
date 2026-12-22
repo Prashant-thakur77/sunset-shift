@@ -111,6 +111,11 @@ export interface MigratorModule {
    * `attempts` earlier attempts count against the limit, and `evidence` reaches the next task file.
    */
   retryFrom?: { round: number; attempts: number; patchHash: string; evidence: AttemptEvidence[] };
+  /**
+   * Refusals of the Challenger run after the codemod (attempt 0), such as `package_failed` with
+   * its error lines: they reach every task file of this round, like an attempt's own refusals.
+   */
+  codemodEvidence?: readonly AttemptEvidence[];
   /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
   maxAttempts?: number;
 }
@@ -646,7 +651,7 @@ export async function migrate(
       }
       const number = attempts + 1;
       currentAttempt = number;
-      const evidence = counted.flatMap((c) => c.evidence);
+      const evidence = [...(input.codemodEvidence ?? []), ...counted.flatMap((c) => c.evidence)];
       const scan = await scanUntrusted(
         [
           ...input.repoTexts,

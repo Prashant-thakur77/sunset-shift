@@ -10,7 +10,13 @@ import { appendEvent, type CrewContext, effect, type JsonObject, redact } from "
 export type GithubFetch = (
   url: string,
   init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal },
-) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+) => Promise<{
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+  /** The body as text; needed only for answers that are not JSON (a job's log). */
+  text?(): Promise<string>;
+}>;
 
 export interface GithubClientOptions {
   /** `owner/name`. */
@@ -45,6 +51,10 @@ export interface IssueComment {
 }
 
 export interface CheckRun {
+  /** For a GitHub Actions check run, the id of its job. */
+  id: number;
+  /** `html_url`, empty when absent. */
+  url: string;
   name: string;
   appSlug: string;
   headSha: string;
@@ -222,6 +232,8 @@ export function parseCheckRuns(raw: unknown): CheckRun[] {
   return list(obj(raw).check_runs).map((item) => {
     const run = obj(item);
     return {
+      id: typeof run.id === "number" ? run.id : 0,
+      url: str(run.html_url) ?? "",
       name: str(run.name) ?? "",
       appSlug: str(obj(run.app).slug) ?? "",
       headSha: str(run.head_sha) ?? "",
@@ -378,6 +390,28 @@ export class GithubClient {
         `/repos/${this.repo}/commits/${sha}/check-runs?per_page=${PER_PAGE}`,
       ),
     );
+  }
+
+  /**
+   * The log of an Actions job as text (`GET /repos/{repo}/actions/jobs/{id}/logs`; GitHub answers
+   * with a redirect that `fetch` follows). Throws when it cannot be read.
+   */
+  async jobLog(jobId: number): Promise<string> {
+    const path = `/repos/${this.repo}/actions/jobs/${jobId}/logs`;
+    const response = await this.options.fetch(`${this.apiUrl}${path}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${this.options.token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      signal: AbortSignal.timeout(this.options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      throw new GithubError(response.status, `GitHub GET ${path} answered HTTP ${response.status}`);
+    }
+    if (response.text === undefined) throw new Error(`GitHub GET ${path} gave no text body`);
+    return response.text();
   }
 
   async reviewThreads(n: number): Promise<{ headSha: string; threads: ReviewThread[] }> {

@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readReactor } from "@sunset-shift/challenger";
+import { type PackageBaseline, readReactor } from "@sunset-shift/challenger";
 import {
   appendEvent,
   approvalStorePath,
@@ -77,6 +77,7 @@ import {
   type Emit,
   gatekeeperChallenge,
   githubGateway,
+  packageBaselines,
   workerReleaseGate,
 } from "./wiring-gates.js";
 
@@ -165,6 +166,13 @@ export interface RealNight {
   budget: Budget;
   runDir: string;
 }
+
+/**
+ * Check run names of the scan job of the workflow in each target repository. A person installs
+ * that workflow when the repository joins the fleet, because the crew's token may not write
+ * workflow files; its job `scan` shows on a pull request as the check run `scan`.
+ */
+export const SCAN_JOB_NAMES: readonly string[] = ["scan"];
 
 /** The SonarQube project of a repository: `<organization>_<owner>_<name>`. */
 export function sonarProjectKey(organization: string, repo: string): string {
@@ -532,6 +540,26 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       emit,
     });
 
+  /**
+   * The old JDK's packaging of a module's base commit: one function for the Challenger runs after the
+   * codemod, inside the Migrator's attempts and in the Gatekeeper, so it is measured once per module
+   * and base commit. A `test-migration` pack keeps its own evaluator and never asks for it.
+   */
+  const packageBefore = packageBaselines({
+    runDir,
+    git: snapshotGit,
+    oldJavaHome: jdkHome(8, env),
+    env,
+  });
+  const packageBeforeOf = (input: ModuleInput, emit: Emit) => () =>
+    packageBefore({
+      repo: input.repo,
+      module: input.module,
+      repoPath: input.repoPath,
+      baseCommit: input.baseCommit,
+      emit,
+    });
+
   const gatekeeperDeps = (
     durable: Parameters<NightDeps["pipeline"]>[0],
     repo: string,
@@ -551,6 +579,11 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       fetch: doFetch as never,
       token: crewEnv.sonarToken,
       projectKey,
+      scan: {
+        jobNames: SCAN_JOB_NAMES,
+        checkRuns: (sha) => client.checkRuns(sha),
+        jobLog: (id) => client.jobLog(id),
+      },
     });
     const deps: GatekeeperDeps = {
       ctx,
@@ -610,6 +643,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         runDir,
         challengeMode: input.pack.challengeMode,
         before: () => snapshotOf(input, gatekeeperEmit),
+        packageBefore: packageBeforeOf(input, gatekeeperEmit),
         javaHome: targetJavaHome,
         oldJavaHome: jdkHome(8, env),
         env,
@@ -629,6 +663,20 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       });
     }
     return deps;
+  };
+
+  /** The Migrator's Challenger options: the check `package` for a pack in the default mode. */
+  const migratorChallenge = (m: {
+    repo: string;
+    module: string;
+  }): { challengeOptions?: { packageBefore: () => Promise<PackageBaseline> } } => {
+    const known = modules.get(keyOf(m.repo, m.module));
+    if (known === undefined || known.pack.challengeMode === "test-migration") return {};
+    return {
+      challengeOptions: {
+        packageBefore: packageBeforeOf(known, (kind, data) => event("migrator", kind, data)),
+      },
+    };
   };
 
   const deps: NightDeps = {
@@ -789,6 +837,11 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
             if (known === undefined) throw new Error(`module ${i.repo}/${i.module} has no input`);
             return snapshotOf(known, (kind, data) => event("codemod", kind, data));
           },
+          packageBefore: async (i) => {
+            const known = modules.get(keyOf(i.repo, i.module));
+            if (known === undefined) throw new Error(`module ${i.repo}/${i.module} has no input`);
+            return packageBeforeOf(known, (kind, data) => event("codemod", kind, data))();
+          },
         },
         triage: {
           env,
@@ -887,6 +940,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           ),
           localRepo: sunsetPath(["m2"], env),
           ...(env.TIRION_CONFIG_SET === undefined ? {} : { configSet: env.TIRION_CONFIG_SET }),
+          ...migratorChallenge(input),
         });
       },
       gatekeep: (input) => impl.gatekeep(gatekeeperDeps(durable, input.repo, input.module), input),
