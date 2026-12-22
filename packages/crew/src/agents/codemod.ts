@@ -41,7 +41,7 @@ import {
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
 import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
-import { SKIP_DIRS } from "./skip-dirs.js";
+import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
 export interface CompileError {
   file: string;
@@ -91,6 +91,11 @@ export interface CodemodResult {
   residue: Residue;
   /** Test files the codemod changed, restored before anything was compared. */
   restoredTestFiles: RestoredTestFile[];
+  /**
+   * Files below `.github/workflows/` the codemod changed or added, put back as in the base commit: the
+   * crew may not write them, so a person updates them to the new JDK.
+   */
+  restoredWorkflowFiles: string[];
   /** Class major versions the build produced. */
   classMajors: number[];
   state: CodemodState;
@@ -108,6 +113,11 @@ export interface CodemodInput {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /**
+   * The base commit recorded for the worktree (`prepareWorktree`): the patch is measured against it,
+   * never against `HEAD`, which may have moved. Unused in a directory without a commit.
+   */
+  baseCommit: string;
   pack: RecipePack;
   /** Locked manifest of the module, for the Challenger. */
   manifest: Manifest;
@@ -138,6 +148,8 @@ export interface CodemodContext {
     module: string;
     dir: string;
   }) => Promise<MigrationSnapshot>;
+  /** Git in the worktree, for the base commit's files and workflow restores. Default: the real git. */
+  git?: TreeGit;
   localRepo?: string;
   offline?: boolean;
   /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
@@ -171,18 +183,19 @@ const sha256 = (data: string | Uint8Array): string =>
 /** Path to content hash of every file below `root`, build output and VCS data excluded. */
 export async function snapshotTree(root: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  const visit = async (dir: string): Promise<void> => {
+  const visit = async (dir: string, inSource: boolean): Promise<void> => {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const entry of entries) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) await visit(full);
+        if (!isSkippedDirName(entry.name, inSource))
+          await visit(full, inSource || entry.name === SOURCE_ROOT);
       } else if (entry.isFile()) {
         out.set(toPosix(relative(root, full)), sha256(await readFile(full)));
       }
     }
   };
-  await visit(root);
+  await visit(root, false);
   return out;
 }
 
@@ -349,16 +362,17 @@ export const residueIsEmpty = (r: Residue): boolean =>
   r.forbiddenImports.length === 0 &&
   r.unexplainedFailure === undefined;
 
-/** Restores test files to `before`; returns what was undone. */
-async function restoreTestFiles(
+/** Restores the files `select` picks to `before`; returns what was undone. */
+async function restoreFiles(
   dir: string,
   before: Map<string, Buffer>,
   after: Map<string, string>,
   beforeHashes: Map<string, string>,
+  select: (path: string) => boolean,
 ): Promise<RestoredTestFile[]> {
   const restored: RestoredTestFile[] = [];
   const paths = new Set([...beforeHashes.keys(), ...after.keys()]);
-  for (const path of [...paths].filter(isTestPath).sort(compareCodeUnits)) {
+  for (const path of [...paths].filter(select).sort(compareCodeUnits)) {
     const was = beforeHashes.get(path);
     const now = after.get(path);
     if (was === now) continue;
@@ -376,6 +390,132 @@ async function restoreTestFiles(
   return restored;
 }
 
+/** The folder of GitHub Actions workflows; the crew's token may not write below it. */
+export const WORKFLOW_DIR = ".github/workflows/";
+
+/** Whether a worktree path is a GitHub Actions workflow file. */
+export const isWorkflowPath = (path: string): boolean => path.startsWith(WORKFLOW_DIR);
+
+/** A git call in a worktree that answers its standard output. */
+export type TreeGit = (cwd: string, args: readonly string[]) => Promise<string>;
+
+/** A pathspec that git takes as the path itself, never as a pattern. */
+export const literalPathspec = (path: string): string => `:(literal)${path}`;
+
+/** A full commit id: anything else, an option or a ref that may move, is never passed to git. */
+const FULL_COMMIT = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+/** Throws unless `baseCommit` is a full commit id. */
+export function assertBaseCommit(baseCommit: string): void {
+  if (!FULL_COMMIT.test(baseCommit)) throw new Error("baseCommit must be a full commit id");
+}
+
+/**
+ * The paths of the base commit, the one recorded for the worktree; never `HEAD`, which moves when
+ * work is committed on top of it. Throws when git cannot read that commit.
+ */
+export async function baseTreeFiles(
+  dir: string,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<Set<string>> {
+  assertBaseCommit(baseCommit);
+  const out = await git(dir, ["ls-tree", "-r", "--name-only", "-z", baseCommit]);
+  return new Set(out.split("\0").filter((path) => path !== ""));
+}
+
+/**
+ * Removes the files `select` picks that are on disk but absent from the base commit; returns them.
+ * Build output and the crew's folders are not looked at (`snapshotTree` skips them).
+ */
+export async function removeAddedFiles(
+  dir: string,
+  base: ReadonlySet<string>,
+  select: (path: string) => boolean,
+): Promise<string[]> {
+  const added = [...(await snapshotTree(dir)).keys()]
+    .filter((path) => select(path) && !base.has(path))
+    .sort(compareCodeUnits);
+  for (const path of added) await rm(join(dir, path), { force: true });
+  return added;
+}
+
+/** NUL-separated git output as paths; the last field is empty. */
+const nulFields = (text: string): string[] => text.split("\0").filter((f) => f !== "");
+
+/**
+ * The paths where the worktree differs from its base commit, whatever it held before and whatever was
+ * committed on top of the base: files changed, added or deleted since `baseCommit`, committed or not,
+ * and untracked files git does not ignore, none below a `SKIP_DIRS` directory, in code unit order.
+ * The Gatekeeper reads the pushed patch by the same rule. Throws when git cannot read the commit.
+ */
+export async function changedFromBase(
+  dir: string,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<string[]> {
+  assertBaseCommit(baseCommit);
+  const tracked = await git(dir, ["diff", "--name-only", "--no-renames", "-z", baseCommit, "--"]);
+  const untracked = await git(dir, ["ls-files", "--others", "--exclude-standard", "-z"]);
+  const paths = new Set([...nulFields(tracked), ...nulFields(untracked)]);
+  return [...paths].filter((path) => !isInSkippedDir(path)).sort(compareCodeUnits);
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Puts the files `select` picks back as they are in the base commit: added ones are removed, changed
+ * and deleted ones are checked out. Returns what differed, in code unit order. Local and repeatable.
+ */
+export async function restoreBaseFiles(
+  dir: string,
+  base: ReadonlySet<string>,
+  git: TreeGit,
+  select: (path: string) => boolean,
+  baseCommit: string,
+): Promise<RestoredTestFile[]> {
+  const restored: RestoredTestFile[] = (await removeAddedFiles(dir, base, select)).map((file) => ({
+    file,
+    change: "added",
+  }));
+  const changed = (await changedFromBase(dir, git, baseCommit)).filter(
+    (p) => select(p) && base.has(p),
+  );
+  for (const file of changed)
+    restored.push({ file, change: (await exists(join(dir, file))) ? "modified" : "deleted" });
+  if (changed.length > 0)
+    await git(dir, ["checkout", baseCommit, "--", ...changed.map(literalPathspec)]);
+  return restored.sort((a, b) => compareCodeUnits(a.file, b.file));
+}
+
+/**
+ * Puts every file below `.github/workflows/` back as it is in the base commit and removes the added
+ * ones; returns the paths that differed, in code unit order. Local and repeatable.
+ */
+export async function restoreWorkflowFiles(
+  dir: string,
+  base: ReadonlySet<string>,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<string[]> {
+  assertBaseCommit(baseCommit);
+  const before = await snapshotTree(dir);
+  const added = await removeAddedFiles(dir, base, isWorkflowPath);
+  const tracked = [...base].filter(isWorkflowPath).sort(compareCodeUnits);
+  if (tracked.length === 0) return added;
+  await git(dir, ["checkout", baseCommit, "--", ...tracked.map(literalPathspec)]);
+  const after = await snapshotTree(dir);
+  const changed = tracked.filter((path) => before.get(path) !== after.get(path));
+  return [...added, ...changed].sort(compareCodeUnits);
+}
+
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
@@ -388,6 +528,15 @@ const gitRunner = createGitRunner({
   timeoutMs: GIT_INIT_TIMEOUT_MS,
   maxBuffer: GIT_INIT_MAX_BUFFER,
 });
+/** `ls-tree` of a large repository and `checkout` of its workflow files are local and take seconds. */
+const GIT_TREE_TIMEOUT_MS = 60_000;
+/** `ls-tree -r --name-only` of a repository with some 100,000 files fits in 32 MiB. */
+const GIT_TREE_MAX_BUFFER = 32 * 1024 * 1024;
+const treeRunner = createGitRunner({
+  timeoutMs: GIT_TREE_TIMEOUT_MS,
+  maxBuffer: GIT_TREE_MAX_BUFFER,
+});
+const treeGit: TreeGit = async (cwd, args) => (await treeRunner({ cwd, args })).stdout;
 
 /**
  * OpenRewrite finds the Git repository of a project by walking up from it and skips every file that
@@ -589,6 +738,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         forbiddenImports: [],
       },
       restoredTestFiles: [],
+      restoredWorkflowFiles: [],
       classMajors: [],
       state: "parked",
       reason,
@@ -598,8 +748,11 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
   try {
     const beforeHashes = await snapshotTree(input.dir);
     const testBytes = new Map<string, Buffer>();
-    for (const path of beforeHashes.keys())
+    const workflowBytes = new Map<string, Buffer>();
+    for (const path of beforeHashes.keys()) {
       if (isTestPath(path)) testBytes.set(path, await readFile(join(input.dir, path)));
+      if (isWorkflowPath(path)) workflowBytes.set(path, await readFile(join(input.dir, path)));
+    }
     // The junit5 pack changes test files: they are compared method by method, not restored.
     const testMigration = input.pack.challengeMode === "test-migration";
     const migrationBefore = testMigration
@@ -617,8 +770,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       dependencyConflicts: [],
       forbiddenImports: [],
     };
-    if (await ensureOwnGitRoot(input.dir, env))
-      emit("worktree_git_initialised", { dir: input.dir });
+    const initialised = await ensureOwnGitRoot(input.dir, env);
+    if (initialised) emit("worktree_git_initialised", { dir: input.dir });
     for (const step of input.pack.codemod) {
       const javaLevel = await moduleJavaLevel(input.dir);
       emit("codemod_step_started", { step: step.id, jdk: step.jdk });
@@ -652,6 +805,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           changedFiles: [],
           residue: empty,
           restoredTestFiles: [],
+          restoredWorkflowFiles: [],
           classMajors: [],
         };
         if (machine === undefined) {
@@ -674,15 +828,66 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     // Build output of the steps is not a change; removing it is local and repeatable.
     for (const target of await findTargetDirs(input.dir))
       await rm(target, { recursive: true, force: true });
-    const restored = testMigration
+    // The base commit's files: a worktree kept from an earlier run may hold files a recipe added then,
+    // which the snapshot taken before the steps already counts. A repository just made has none.
+    let baseFiles: Set<string> | undefined;
+    if (!initialised) {
+      try {
+        baseFiles = await baseTreeFiles(input.dir, ctx.git ?? treeGit, input.baseCommit);
+      } catch (error) {
+        emit("base_tree_unavailable", { reason: redact(errorText(error), env) });
+      }
+    }
+    // With a base commit, test files go back to it: a kept worktree may hold test files an earlier
+    // run changed or added, which the snapshot taken before the steps would keep.
+    const restored: RestoredTestFile[] = testMigration
       ? []
-      : await restoreTestFiles(input.dir, testBytes, await snapshotTree(input.dir), beforeHashes);
+      : baseFiles === undefined
+        ? await restoreFiles(
+            input.dir,
+            testBytes,
+            await snapshotTree(input.dir),
+            beforeHashes,
+            isTestPath,
+          )
+        : await restoreBaseFiles(
+            input.dir,
+            baseFiles,
+            ctx.git ?? treeGit,
+            isTestPath,
+            input.baseCommit,
+          );
     for (const r of restored) emit("test_file_restored", { file: r.file, change: r.change });
+    // The crew's token may not write workflow files: they are put back, a person updates them.
+    const restoredWorkflowFiles =
+      baseFiles === undefined
+        ? (
+            await restoreFiles(
+              input.dir,
+              workflowBytes,
+              await snapshotTree(input.dir),
+              beforeHashes,
+              isWorkflowPath,
+            )
+          ).map((r) => r.file)
+        : await restoreWorkflowFiles(input.dir, baseFiles, ctx.git ?? treeGit, input.baseCommit);
+    if (restoredWorkflowFiles.length > 0)
+      emit("workflow_files_restored", { files: restoredWorkflowFiles });
 
     const after = await snapshotTree(input.dir);
-    const changedFiles = diffSnapshots(beforeHashes, after);
+    // The patch is measured against the base commit, never against what the worktree held when the
+    // step began: a worktree kept from an earlier night may already hold the migrated files. Only a
+    // directory without a base commit (a repository just made) is measured from the snapshot.
+    const changedFiles =
+      baseFiles === undefined
+        ? diffSnapshots(beforeHashes, after)
+        : await changedFromBase(input.dir, ctx.git ?? treeGit, input.baseCommit);
     const patchHash = patchHashOf(changedFiles, after);
-    emit("codemod_patch", { patchHash, changedFiles });
+    emit("codemod_patch", {
+      patchHash,
+      changedFiles,
+      measuredAgainst: baseFiles === undefined ? "snapshot" : "base",
+    });
 
     const jdk = jdkForClassMajor(input.pack.checks.classMajor);
     emit("build_started", { jdk });
@@ -745,6 +950,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       changedFiles,
       residue,
       restoredTestFiles: restored,
+      restoredWorkflowFiles,
       classMajors,
       environmentRetries: retriedBefore,
     };

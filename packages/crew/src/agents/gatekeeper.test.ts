@@ -877,6 +877,15 @@ describe("gatekeep: the patch is pushed before the pull request", () => {
     expect(files.map((f) => f.path)).toEqual(["src/target.txt", "target"]);
   });
 
+  it("keeps a source file in a target package and leaves a nested module's target/ out", async () => {
+    const source = "core/src/main/java/com/acme/target/Foo.java";
+    const tree = worktree("", `${source}\0core/target/classes/A.class\0`, {
+      [source]: "package com.acme.target;\n",
+    });
+    const files = await readWorktreePatch(tree.git, tree.dir, "c0");
+    expect(files.map((f) => f.path)).toEqual([source]);
+  });
+
   it("reads deletions, untracked files and symlinks from the worktree", async () => {
     const tree = worktree("D\0old.txt\0M\0a.txt\0", "", { "a.txt": "x" });
     const { symlinkSync } = await import("node:fs");

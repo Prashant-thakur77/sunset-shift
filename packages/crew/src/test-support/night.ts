@@ -263,6 +263,7 @@ export function nightFixture(f: FixtureOptions): { options: NightOptions; deps: 
             forbiddenImports: [],
           },
           restoredTestFiles: [],
+          restoredWorkflowFiles: [],
           classMajors: [61],
           state: "codemod-only",
           reason: "ok",

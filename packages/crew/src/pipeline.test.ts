@@ -5,7 +5,7 @@ import { collectFacts } from "@sunset-shift/report";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_PATCH_HASH } from "./agents/codemod.js";
 import type { TriageContext } from "./agents/triage.js";
-import { type ModuleOutcome, runModule, storeApprovals } from "./pipeline.js";
+import { type ModuleOutcome, runModule, storeApprovals, workflowNote } from "./pipeline.js";
 import {
   codemodResult,
   EPOCH,
@@ -127,6 +127,39 @@ describe("runModule: codemod", () => {
     expect(calls).toEqual(["characterize", "codemod", "gatekeep"]);
     expect(kinds(events)).toContain("check_not_run");
     for (const e of events) expect(e.agent).toBe("pipeline");
+  });
+
+  it("names the workflow files a person should update in the pull request body, only when there are some", async () => {
+    const bodies: string[] = [];
+    const withFiles = fakeDeps({
+      codemod: async () => ({
+        ...needsMigrator(),
+        restoredWorkflowFiles: [".github/workflows/release.yml", ".github/workflows/ci.yml"],
+      }),
+      migrate: async () => ({
+        ...migrated(),
+        restoredWorkflowFiles: [".github/workflows/ci.yml"],
+      }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), withFiles.deps);
+    expect(bodies[0]).toBe(
+      "Sunset Shift migrates m with the java17 pack.\n\nPlease update these workflow files to the new JDK by hand: `.github/workflows/ci.yml`, `.github/workflows/release.yml`.\n",
+    );
+    const plain = fakeDeps({
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), plain.deps);
+    expect(bodies[1]).toBe("Sunset Shift migrates m with the java17 pack.\n");
+    expect(workflowNote([".github/workflows/ci.yml"])).toBe(
+      "\nPlease update this workflow file to the new JDK by hand: `.github/workflows/ci.yml`.\n",
+    );
   });
 
   it("parks codemod-only without an ok verdict, parked codemod, and a missing verdict", async () => {

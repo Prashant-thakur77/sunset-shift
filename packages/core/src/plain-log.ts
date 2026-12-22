@@ -343,6 +343,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion started but never opened a session, a fault of the machine and not of the module, so it runs again and ${charged}`,
     );
   },
+  base_tree_failed: (event) =>
+    say(
+      "migrator",
+      event,
+      `git could not read the module's base commit (${reasonOf(event.data) ?? "no reason recorded"}), so nothing was measured and the module is tried again`,
+    ),
   // `controller.store_key_failed`, and the same failure before an admission or an Omega call.
   store_key_failed: (event) =>
     say(
@@ -463,6 +469,7 @@ export const QUIET_KINDS: readonly string[] = [
   "autonomy_revoked",
   "autonomy_state_unreadable",
   "base_recorded",
+  "base_tree_unavailable",
   "behaviour_capture_failed",
   "behaviour_capture_started",
   "behaviour_not_run",
@@ -504,6 +511,7 @@ export const QUIET_KINDS: readonly string[] = [
   "cycle_found",
   "dispatcher.carried",
   "dispatcher.carry_over_read",
+  "dispatcher.done_remeasured",
   "dispatcher.planned",
   "dispatcher.scored",
   "dispatcher.skipped",
@@ -514,7 +522,9 @@ export const QUIET_KINDS: readonly string[] = [
   "finished",
   "frozen_hook_ready",
   "frozen_hook_unavailable",
+  "frozen_added_removed",
   "frozen_restore_failed",
+  "frozen_restore_skipped",
   "frozen_tests_restored",
   "gate",
   "gitar.no_verdict",
@@ -626,12 +636,16 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_failed",
   "worktree_git_initialised",
   "worktree_excluded",
+  "worktree_unborn",
   "worktree_exclude_failed",
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",
   "worktree_reused",
   "worktree_set_aside",
+  // Like `test_file_restored`: the pull request body names the workflow files for a person.
+  "workflow_files_restored",
+  "workflow_restore_failed",
   "chat.error",
   "chat.refused",
   "chat.update_failed",
