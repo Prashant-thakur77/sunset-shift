@@ -287,6 +287,11 @@ export interface NightView {
   }[];
   burnDown: { ts: string; left: number }[];
   links: Links;
+  /**
+   * Modules whose only event this night is `dispatcher.done`: finished on an earlier night. They are
+   * left out of `modules`, `counts` and the burn-down.
+   */
+  finishedEarlier: number;
 }
 
 export interface NightSources {
@@ -313,6 +318,25 @@ const LINK_KEYS = [
   ["sonarUrl", "sonar"],
   ["gitarUrl", "gitar"],
 ] as const;
+
+/** The kinds a worktree writes: `repo` is a worktree directory, `module` a step, never a module. */
+const WORKTREE_KINDS: ReadonlySet<string> = new Set([
+  "worktree_created",
+  "worktree_reused",
+  "worktree_kept",
+]);
+
+const EARLIER_KIND = "dispatcher.done";
+
+/**
+ * Whether an event names a module: it has `repo` and `module`, is not a worktree event, and is not
+ * a worktree's step (a `repo` without `/` with a `module` ending in `:characterize`).
+ */
+export function namesModule(event: Pick<CrewEvent, "kind" | "repo" | "module">): boolean {
+  if (event.repo === undefined || event.module === undefined) return false;
+  if (WORKTREE_KINDS.has(event.kind)) return false;
+  return event.repo.includes("/") || !event.module.endsWith(":characterize");
+}
 
 function str(data: CrewEvent["data"], key: string): string | undefined {
   const value = data?.[key];
@@ -418,6 +442,8 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
   let openedAt: string | null = null;
   const started = new Set<string>();
   const travels = new Map<string, Travel>();
+  // Modules with an event other than `dispatcher.done`: the rest were finished on an earlier night.
+  const tonight = new Set<string>();
   for (const event of events) {
     linksOf(event, links);
     if (event.kind === "controller.resubmitted" || event.kind === "controller.already_submitted")
@@ -431,8 +457,9 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
     } else if (event.kind === NIGHT_START_KIND && openedAt === null) openedAt = event.ts;
     else if (event.kind === "controller.heartbeat")
       beat = { ts: event.ts, entries: event.data?.inProgress };
-    if (event.repo === undefined || event.module === undefined) continue;
+    if (event.repo === undefined || event.module === undefined || !namesModule(event)) continue;
     const key = `${event.repo}/${event.module}`;
+    if (event.kind !== EARLIER_KIND) tonight.add(key);
     let entry = modules.get(key);
     if (entry === undefined) {
       entry = {
@@ -469,6 +496,12 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
       entry.pullRequest = str(event.data, "pullRequest") ?? entry.pullRequest;
       terminalAt.set(key, event.ts);
     }
+  }
+  let finishedEarlier = 0;
+  for (const key of [...modules.keys()]) {
+    if (tonight.has(key)) continue;
+    modules.delete(key);
+    finishedEarlier += 1;
   }
   const resolved = beat === null ? null : heartbeatModule(beat.entries, modules);
   let inProgress: NightView["inProgress"] =
@@ -592,6 +625,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
     })),
     burnDown: burn,
     links,
+    finishedEarlier,
   });
 }
 

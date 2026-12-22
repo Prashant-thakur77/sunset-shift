@@ -98,6 +98,14 @@ export function lampGroups(modules: readonly ModuleView[], room: number): LampGr
   return out;
 }
 
+/** The quiet line below the board for modules finished on an earlier night; empty for none. */
+export function earlierSentence(count: number): string {
+  if (count <= 0) return "";
+  return count === 1
+    ? "1 module was finished on an earlier night"
+    : `${count} modules were finished on an earlier night`;
+}
+
 /** How many lamps of `lampPx` (with `gapPx` between) fit around a station before the next one. */
 export function lampRoom(trackPx: number, lampPx: number, gapPx: number): number {
   const spacing = trackPx / Math.max(1, STATIONS.length - 1);

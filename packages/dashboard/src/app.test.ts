@@ -158,6 +158,8 @@ beforeEach(() => {
   vi.stubGlobal("EventSource", FakeEventSource);
 });
 afterEach(() => {
+  // The page goes away: a replay still playing stops before the document is emptied.
+  dispatchEvent(new Event("pagehide"));
   vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
@@ -218,6 +220,7 @@ describe("the live page", () => {
     expect(text("not-started-summary")).toBe("1 repository not started tonight");
     expect(text("not-started-list")).toBe("idle");
 
+    expect(document.getElementById("earlier")?.hidden).toBe(true);
     expect(document.getElementById("token-field")?.hidden).toBe(false);
     expect(document.querySelectorAll("#approvals li")).toHaveLength(2);
     expect(document.querySelector("#approvals .pr a")?.getAttribute("href")).toBe(
@@ -474,7 +477,32 @@ describe("focus survives a refresh", () => {
   });
 });
 
+describe("counted lamps and earlier nights", () => {
+  it("shows a counted lamp's number in its text and says how many finished earlier", async () => {
+    current = night({
+      modules: ["a", "b", "c"].map((name) => module("acme/many", name, "merged", { station: 8 })),
+      finishedEarlier: 9,
+    });
+    await load();
+    const counted = document.querySelector<HTMLButtonElement>("#lines .lamp.count");
+    expect(counted?.textContent).toBe("3");
+    expect(counted?.classList.contains("lane-merged")).toBe(true);
+    expect(text("earlier")).toBe("9 modules were finished on an earlier night");
+    expect(document.getElementById("earlier")?.hidden).toBe(false);
+  });
+});
+
 describe("a replay", () => {
+  it("writes nothing more once it is stopped", async () => {
+    await load("?epoch=2026-12-18&speed=600");
+    await vi.waitFor(() => expect(document.querySelectorAll("#spacer .row")).toHaveLength(1));
+    dispatchEvent(new Event("pagehide"));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(document.querySelectorAll("#spacer .row")).toHaveLength(1);
+    // The refusal of the second row never reached the board: acme/api is still not started.
+    expect(lamp("acme/api/db")).toBeNull();
+  });
+
   it("shows the label and plays the log without sending decisions", async () => {
     await load("?epoch=2026-12-18&speed=600");
     await vi.waitFor(() => expect(document.querySelectorAll("#spacer .row")).toHaveLength(2));

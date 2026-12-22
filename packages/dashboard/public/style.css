@@ -180,7 +180,7 @@ button.small {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
-.count {
+.counts .count {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -188,10 +188,10 @@ button.small {
   padding: 2px 10px;
   background: transparent;
 }
-.count .number {
+.counts .count .number {
   font-weight: 600;
 }
-.count[aria-pressed="true"] {
+.counts .count[aria-pressed="true"] {
   background: var(--raised);
   border-color: var(--text);
 }
@@ -217,8 +217,9 @@ button.small {
 .lane-running {
   --lamp: var(--amber);
 }
-.count .icon,
-.count .number,
+/* Scoped to the filter buttons: a counted lamp is `.lamp.count` too, and its number stays dark on its colour. */
+.counts .count .icon,
+.counts .count .number,
 .state .icon {
   color: var(--lamp);
 }
@@ -226,7 +227,8 @@ button.small {
 /* Layout */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  /* The side column gives way below about 1270 px so the board's track stays wide. */
+  grid-template-columns: minmax(0, 1fr) minmax(280px, min(380px, 30vw));
   gap: 24px;
   padding-top: 8px;
 }
@@ -253,7 +255,8 @@ button.small {
 .line,
 .stations {
   display: grid;
-  grid-template-columns: minmax(8rem, 27ch) minmax(0, 1fr) minmax(0, 18rem);
+  /* rem and fr only: `ch` would follow each row's font size and move the track between rows. */
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 4fr) minmax(6rem, 1.25fr);
   align-items: center;
   gap: 12px;
   min-height: 32px;
@@ -264,21 +267,27 @@ button.small {
   z-index: 1;
   background: var(--ground);
   border-bottom: 1px solid var(--line);
-  font-size: 0.75rem;
   color: var(--quiet);
   min-height: 24px;
 }
+/* The same column and inset as `.rail`, so each name stands centred over its tick. Alternate names
+   sit on two rows so neighbours never overlap. */
 .station-names {
   position: relative;
-  height: 24px;
+  height: 36px;
   margin: 0 14px;
+  font-size: 0.75rem;
+  line-height: 16px;
 }
 .station-name {
   position: absolute;
   left: var(--at);
-  top: 4px;
+  top: 2px;
   transform: translateX(-50%);
   white-space: nowrap;
+}
+.station-name:nth-child(even) {
+  top: 18px;
 }
 .line .name {
   white-space: nowrap;
@@ -302,6 +311,11 @@ button.small {
 .lamps {
   position: absolute;
   inset: 0 14px;
+}
+.lamps {
+  /* A lamp's width plus the gap, and half a lamp's width. */
+  --step: 28px;
+  --half: 12px;
 }
 .rail {
   background: linear-gradient(var(--line), var(--line)) left center / 100% 2px no-repeat;
@@ -338,7 +352,15 @@ button.small {
 .lamp {
   position: absolute;
   top: 50%;
-  left: calc(var(--at, 0%) + var(--shift, 0) * 28px);
+  /* The row of `--count` lamps is centred on its station, then moved inwards so its first lamp
+     starts no further left than the track's edge and its last ends no further right. */
+  left: calc(
+    clamp(
+        calc(var(--half) - 14px),
+        calc(var(--at, 0%) - (var(--count, 1) - 1) * var(--step) / 2),
+        calc(100% + 14px - var(--half) - (var(--count, 1) - 1) * var(--step))
+      ) + var(--index, 0) * var(--step)
+  );
   transform: translate(-50%, -50%);
   width: 24px;
   height: 24px;
@@ -384,10 +406,13 @@ button.small {
   font-weight: 600;
 }
 @media (pointer: coarse) {
+  .lamps {
+    --step: 48px;
+    --half: 22px;
+  }
   .lamp {
     width: 44px;
     height: 44px;
-    left: calc(var(--at, 0%) + var(--shift, 0) * 48px);
   }
   .track {
     height: 52px;
@@ -396,6 +421,11 @@ button.small {
 #not-started {
   margin-top: 8px;
   color: var(--quiet);
+}
+.earlier {
+  margin: 8px 0 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
 }
 #not-started summary {
   cursor: pointer;

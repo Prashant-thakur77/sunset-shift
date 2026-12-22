@@ -7,6 +7,7 @@ import {
   dependencyOrder,
   durabilityLine,
   durationWords,
+  earlierSentence,
   type Lane,
   lampMoveOf,
   lampStep,
@@ -20,6 +21,14 @@ import {
   visibleLog,
   webLink,
 } from "../public/logic.ts";
+
+describe("earlierSentence", () => {
+  it("says how many modules were finished on an earlier night, nothing for none", () => {
+    expect(earlierSentence(0)).toBe("");
+    expect(earlierSentence(1)).toBe("1 module was finished on an earlier night");
+    expect(earlierSentence(9)).toBe("9 modules were finished on an earlier night");
+  });
+});
 
 function mod(
   repo: string,

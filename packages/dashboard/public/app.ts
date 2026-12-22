@@ -12,6 +12,7 @@ import {
   COUNT_ORDER,
   countLanes,
   durabilityLine,
+  earlierSentence,
   type InProgress,
   isRefusal,
   LANE_ICON,
@@ -70,6 +71,8 @@ interface NightJson {
   eol: { label: string; endOfLife: string; days: number }[];
   burnDown: BurnPoint[];
   links: { trace?: string; sonar?: string; gitar?: string };
+  /** Modules finished on an earlier night, left out of `modules`. */
+  finishedEarlier?: number;
 }
 
 // Two lines of 18 px and a little air: a log line may wrap once, and the windowed list needs a
@@ -311,10 +314,15 @@ function makeLamp(key: string): HTMLElement {
   return lamp;
 }
 
-/** A lamp's place: its station along the track, `shift` lamp widths beside it. */
-function place(lamp: HTMLElement, station: number, shift: number): void {
+/**
+ * A lamp's place: the `index`-th of `count` lamps side by side at a station, centred on it. The
+ * style keeps the whole row of lamps inside the track (`.lamp` in `style.css`), so the lamps at
+ * the Yard and at Main move inwards rather than past the track's ends.
+ */
+function place(lamp: HTMLElement, station: number, index: number, count: number): void {
   lamp.style.setProperty("--at", `${(station / LAST_STATION) * 100}%`);
-  lamp.style.setProperty("--shift", String(shift));
+  lamp.style.setProperty("--index", String(index));
+  lamp.style.setProperty("--count", String(count));
 }
 
 function updateLamp(
@@ -445,7 +453,7 @@ function renderBoard(): void {
           update: (lamp, group) => {
             const index = seen.get(group.station) ?? 0;
             seen.set(group.station, index + 1);
-            place(lamp, group.station, index - ((counts.get(group.station) ?? 1) - 1) / 2);
+            place(lamp, group.station, index, counts.get(group.station) ?? 1);
             if (group.kind === "lamp") updateLamp(lamp, group.module, related, tabStop);
             else updateCountLamp(lamp, groupKeyOf(line.repo, group), group, tabStop);
           },
@@ -472,6 +480,9 @@ function renderBoard(): void {
     },
     update: () => {},
   });
+  const earlier = byId("earlier");
+  earlier.textContent = earlierSentence(night?.finishedEarlier ?? 0);
+  earlier.hidden = earlier.textContent === "";
 }
 
 function definition(list: HTMLElement, term: string, value: string): void {
@@ -811,12 +822,17 @@ function renderAll(): void {
   });
 }
 
+/** Stops the replay: aborted when another night is chosen or the page goes away. */
+const replayStop = new AbortController();
+
 function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
 }
 
-async function play(epoch: string): Promise<void> {
+/** Plays the night's log; once `signal` is aborted it writes nothing more to the page. */
+async function play(epoch: string, signal: AbortSignal): Promise<void> {
   const log = await getJson<{ events: LogRow[] }>(nightPath(epoch, "/log"));
+  if (signal.aborted) return;
   modules = modules.map((m) => ({
     ...m,
     state: "queued",
@@ -830,6 +846,7 @@ async function play(epoch: string): Promise<void> {
   let previous: string | null = null;
   for (const row of log.events) {
     if (previous !== null) await wait(replayDelayMs(previous, row.event.ts, replay.speed));
+    if (signal.aborted) return;
     previous = row.event.ts;
     clockEnd = Date.parse(row.event.ts);
     applyEvent(modules, row.event);
@@ -861,11 +878,14 @@ function wire(): void {
   });
   byId<HTMLSelectElement>("night").addEventListener("change", (e) => {
     const epoch = parseEpoch((e.target as HTMLSelectElement).value);
-    if (epoch !== null && epoch !== currentEpoch)
+    if (epoch !== null && epoch !== currentEpoch) {
+      replayStop.abort();
       location.assign(
         `${location.pathname}${addressWith(location.search, { epoch, module: null })}`,
       );
+    }
   });
+  addEventListener("pagehide", () => replayStop.abort());
   byId<HTMLInputElement>("token").addEventListener("input", (e) => {
     token = (e.target as HTMLInputElement).value;
     keepFocus(renderApprovals);
@@ -931,7 +951,10 @@ async function start(): Promise<void> {
   }
   renderAll();
   if (replay.replay) {
-    void play(epoch);
+    play(epoch, replayStop.signal).catch(() => {
+      // A replay stopped with the page has nowhere left to say so.
+      if (!replayStop.signal.aborted) byId("notice").textContent = "The replay stopped early.";
+    });
     return;
   }
   // The stream starts at the night's first line, so the log holds the whole night.
