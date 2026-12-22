@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { challenge } from "./challenge.js";
 import { jvmHarness } from "./jvm.js";
 import { captureManifest } from "./manifest.js";
-import { type MavenResult, runMaven } from "./maven.js";
+import { type MavenResult, runMaven, UnreadableReportError } from "./maven.js";
 import { runPit } from "./pit.js";
 import { recordingSink } from "./recording-sink.js";
 import {
@@ -111,6 +111,14 @@ describe("environment causes", () => {
       "No space left on device",
     );
     expect(errorEnvironmentCause(new Error("assertion failed"))).toBeUndefined();
+    const ran = { exitCode: 1, timedOut: false, durationMs: 1, reportFiles: [], outputTail: "" };
+    const cut = [{ className: "p.CutTest", name: "", cause: "cut off", unreadable: true as const }];
+    expect(
+      errorEnvironmentCause(
+        new UnreadableReportError({ ...ran, environmentCause: "Disk quota exceeded" }, cut),
+      ),
+    ).toBe("Disk quota exceeded");
+    expect(errorEnvironmentCause(new UnreadableReportError(ran, cut))).toBeUndefined();
     expect(environmentCause("tests failed")).toBeUndefined();
   });
 });
@@ -294,6 +302,46 @@ describe.each(ENVIRONMENT_TEXTS)("a machine that says %s", (text) => {
     ]);
     expect(verdict.checks[0]?.detail).toContain(text);
     expect(sink.events.some((e) => JSON.stringify(e.data).includes("environment"))).toBe(true);
+  });
+
+  it("makes challenge() answer not_run for a report the machine cut off, never a refusal", async () => {
+    const results = readSurefireReports(await recordedXml());
+    const manifest = await captureManifest(await copyFixture("env-base"), {
+      emit,
+      javaHome: "/jdk8",
+      targetClassVersion: 61,
+      runner: fakeRunner(52, results),
+    });
+    const runner = async (): Promise<MavenResult> => {
+      throw new UnreadableReportError(
+        {
+          exitCode: null,
+          timedOut: false,
+          durationMs: 1,
+          reportFiles: ["target/surefire-reports/TEST-p.CutTest.xml"],
+          outputTail: text,
+          environmentCause: text,
+        },
+        [{ className: "p.CutTest", name: "", cause: "cut off", unreadable: true }],
+      );
+    };
+    const sink = recordingSink();
+    const verdict = await challenge(manifest, await copyFixture("env-new"), {
+      emit: sink.emit,
+      javaHome: "/jdk17",
+      runner,
+    });
+    expect(verdict.ok ? [] : verdict.refusals).toEqual([]);
+    expect(verdict.checks.map((c) => `${c.name}:${c.status}:${c.cause}`)).toEqual([
+      "frozen_oracle:not_run:environment",
+      "golden:not_run:environment",
+      "pit:not_run:environment",
+      "fuzz:not_run:environment",
+    ]);
+    expect(verdict.checks[0]?.detail).toBe(`the build could not run on this machine: ${text}`);
+    expect(sink.events.find((e) => e.kind === "check_failed")?.data).toMatchObject({
+      cause: "environment",
+    });
   });
 
   it("is a harness failure that names the cause", async () => {

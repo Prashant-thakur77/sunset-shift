@@ -977,7 +977,10 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           maxAttemptsPerModule: config.nightly.maxAttemptsPerModule,
           maxEnvironmentRetries: config.nightly.maxEnvironmentRetries,
           timeoutS: MIGRATOR_TIMEOUT_S,
+          // The fixed cap is the floor: each attempt's cap comes from the budget left when it starts
+          // (task 093). The Test Keeper and the characterizer keep the fixed cap.
           maxUsd,
+          shareBudget: true,
           env,
           // Tirion builds offline with the JDK of the target, against the crew's own repository.
           javaHome: jdkHome(

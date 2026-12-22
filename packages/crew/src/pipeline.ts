@@ -306,6 +306,11 @@ export interface PipelineDeps {
   emit: (event: CrewEvent) => void;
   /** Asked before each step that spends on Tirion; anything but `ok` parks the module. */
   budget?: Pick<Budget, "status">;
+  /**
+   * Modules of `repo` in tonight's plan not finished yet; the Migrator shares the repository's budget
+   * left among them. Set by the night controller.
+   */
+  openModules?: (repo: string) => number;
   contexts?: Partial<AgentContexts>;
   gatekeeper?: GatekeeperDeps;
   /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
@@ -344,6 +349,72 @@ const PARK_RULES: ReadonlySet<string> = new Set([
 ]);
 
 const REASON_LIMIT = 300;
+
+/** Refusals that are a gate's finding a new patch can answer, with the gate's check and name. */
+const GATE_FINDINGS: Readonly<Record<string, { check: string; name: string }>> = {
+  sonar_gate_failed: { check: "sonar", name: "SonarQube" },
+  gitar_blocking: { check: "gitar", name: "Gitar" },
+};
+
+/** The last refusal by a gate's finding: the refused patch, its base commit, the gate and why. */
+export interface GateFinding {
+  patchHash: string;
+  baseCommit: string;
+  gate: string;
+  finding: string;
+}
+
+/**
+ * The gate finding of a refused report, or `undefined` when any refusal is something else: another
+ * check, or a failed scan job (the machine, not the patch). A time limit or a missing verdict parks
+ * the Gatekeeper's report and never reaches here.
+ */
+export function gateFindingOf(
+  report: GatekeeperReport,
+  patchHash: string,
+  baseCommit: string,
+): GateFinding | undefined {
+  if (report.state !== "refused" || patchHash === "" || report.refusals.length === 0) {
+    return undefined;
+  }
+  const gates = new Set<string>();
+  for (const refusal of report.refusals) {
+    const gate = GATE_FINDINGS[refusal.reason];
+    if (gate === undefined) return undefined;
+    const check = report.checks.find((c) => c.name === gate.check);
+    if (
+      check !== undefined &&
+      (check.status !== "failed" || check.detail.startsWith("scan_failed"))
+    ) {
+      return undefined;
+    }
+    gates.add(gate.name);
+  }
+  return {
+    patchHash,
+    baseCommit,
+    gate: [...gates].sort(compareCodeUnits).join(" and "),
+    finding: report.refusals.map((r) => firstLine(r.evidence)).join("; "),
+  };
+}
+
+/** What the Migrator is told when Tirion left the refused patch as it was. */
+export function unchangedEvidence(
+  found: GateFinding,
+  attempt: number,
+  answer: string | undefined,
+): AttemptEvidence {
+  return {
+    attempt,
+    kind: "refused",
+    reason: "unchanged_patch",
+    evidence: [
+      `The patch did not change, and the ${found.gate} finding still blocks the merge.`,
+      `Finding: ${found.finding}`,
+      `Tirion's last answer: ${answer === undefined || answer === "" ? "none recorded" : answer}`,
+    ].join("\n"),
+  };
+}
 
 function firstLine(text: string): string {
   return text.split("\n", 1)[0] ?? "";
@@ -719,6 +790,51 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const stepKey = { pack: input.pack.name, step: "merge", moduleType: input.moduleType };
   const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
 
+  /**
+   * Sends a refused patch back to the Migrator. When `found` names a gate's finding and Tirion leaves
+   * that patch unchanged, nothing is pushed and no gate is waited for: the Migrator gets one more
+   * attempt with that news, and a second unchanged patch parks the module. `undefined` when a new
+   * patch goes to the gates.
+   */
+  const sendBack = async (
+    hash: string,
+    evidence: AttemptEvidence[],
+    found: GateFinding | undefined,
+    refused: (reason: string) => ModuleOutcome,
+    extra: Partial<ModuleOutcome>,
+  ): Promise<ModuleOutcome | undefined> => {
+    let sentEvidence = evidence;
+    let unchangedTimes = 0;
+    for (;;) {
+      round++;
+      const sent = await migrateLoop(
+        { round, attempts, patchHash: hash, evidence: sentEvidence },
+        undefined,
+        found?.patchHash,
+      );
+      if ("end" in sent) return sent.end;
+      if ("verdict" in sent || found === undefined) return undefined;
+      unchangedTimes++;
+      emit("unchanged_patch", {
+        patchHash: found.patchHash,
+        gate: found.gate,
+        attempts,
+        times: unchangedTimes,
+      });
+      if (unchangedTimes >= 2) {
+        const finding = redact(found.finding).slice(0, REASON_LIMIT);
+        return park(
+          `${found.gate} still blocks the merge with the finding "${finding}", and Tirion left the patch unchanged twice.`,
+          extra,
+        );
+      }
+      if (attempts >= maxAttempts) {
+        return refused(`attempt_limit: ${attempts} of ${maxAttempts} attempts made`);
+      }
+      sentEvidence = [unchangedEvidence(found, attempts, sent.unchanged.answer), ...evidence];
+    }
+  };
+
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (hold: GateHold = {}): Promise<Gated> => {
     // An empty patch needs no pull request: nothing goes to the Gatekeeper and GitHub sees no write.
@@ -767,6 +883,10 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       }
       if (report.state === "ready") return { ready: report };
       if (report.state === "parked") {
+        // GitHub did not show the pushed commit in time: the machine's fault, tried again like one.
+        if (report.machineFault === true) {
+          return park(report.reason, { pullRequest: report.prNumber, machineFault: true });
+        }
         return park(report.reason, {
           pullRequest: report.prNumber,
           awaiting: "merge",
@@ -807,7 +927,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
               pullRequest: report.prNumber,
             });
           }
-          round++;
+          // An approval that is waiting is not affected: a held gate always pushes and checks.
+          const held = hold.hold === true || hold.approvedHeads !== undefined;
+          const found = held ? undefined : gateFindingOf(report, hash, input.baseCommit);
           const evidence: AttemptEvidence[] = refusals.map((r) => ({
             attempt: attempts,
             kind: "refused",
@@ -818,13 +940,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             ...(r.test === undefined ? {} : { test: r.test }),
             ...(r.cause === undefined ? {} : { cause: r.cause }),
           }));
-          const sent = await migrateLoop({
-            round,
-            attempts,
-            patchHash: hash,
-            evidence,
+          const ended = await sendBack(hash, evidence, found, refused, {
+            refusals,
+            pullRequest: report.prNumber,
           });
-          if ("end" in sent) return sent.end;
+          if (ended !== undefined) return ended;
           break;
         }
         case "rerun_flaky":
@@ -938,8 +1058,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const migrateLoop = async (
     retryFrom?: MigratorModule["retryFrom"],
     codemodEvidence?: MigratorModule["codemodEvidence"],
-  ): Promise<{ verdict: Verdict } | { end: ModuleOutcome }> => {
+    /** The patch a gate refused for a finding: the same patch again comes back as `unchanged`. */
+    refusedHash?: string,
+  ): Promise<{ verdict: Verdict } | { end: ModuleOutcome } | { unchanged: MigratorResult }> => {
     if (manifest === undefined || residue === undefined) missing("the module's manifest");
+    const openModules = deps.openModules;
     for (let i = 0; i <= nightly.maxEnvironmentRetries + maxAttempts; i++) {
       const stop = budgetStop("migrate");
       if (stop !== undefined) return { end: stop };
@@ -959,6 +1082,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(openModules === undefined ? {} : { openModules: () => openModules(input.repo) }),
         ...(codemodEvidence === undefined || codemodEvidence.length === 0
           ? {}
           : { codemodEvidence }),
@@ -975,6 +1099,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       patchSource = "worker";
       for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
+      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
+      if (
+        sameAsRefused &&
+        ((result.state === "passed" && result.verdict !== undefined) ||
+          (result.state === "parked" && result.reason.startsWith("same_patch")))
+      ) {
+        return { unchanged: result };
+      }
       if (result.state === "passed") {
         if (result.verdict === undefined) {
           return { end: park("the Migrator passed the module without a verdict") };
@@ -1156,9 +1288,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             evidence: r.evidence,
             ...(r.file === undefined ? {} : { file: r.file }),
             ...(r.line === undefined ? {} : { line: r.line }),
+            ...(r.test === undefined ? {} : { test: r.test }),
+            ...(r.cause === undefined ? {} : { cause: r.cause }),
           })),
         );
         if ("end" in migrated) return migrated.end;
+        // Without a refused patch the Migrator's result is never `unchanged`.
+        if (!("verdict" in migrated)) return park("the Migrator left the patch unchanged");
         return mergeStep(migrated.verdict, false);
       }
     }

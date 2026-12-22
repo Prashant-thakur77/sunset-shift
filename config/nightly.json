@@ -5,7 +5,7 @@
   "maxModulesPerNight": 600,
   "maxAttemptsPerModule": 5,
   "maxEnvironmentRetries": 2,
-  "parallelModules": 2,
+  "parallelModules": 3,
   "paceBudget": true,
   "autonomyK": 5,
   "firstMergeNeedsApproval": true,

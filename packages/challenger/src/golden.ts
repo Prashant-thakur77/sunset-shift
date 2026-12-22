@@ -1,11 +1,19 @@
 /**
  * Golden outputs: the public entry points of a module are called on the old JDK with seeded and
  * boundary inputs, twice; values that differ between the two runs are unstable and never compared.
- * On the new JDK the same calls must give the same canonical results.
+ * On the new JDK the same calls must give the same canonical results. Calls of an unstable entry
+ * point compare only the kind of outcome. A difference is run again on the old build, when it is at
+ * hand, before it becomes a refusal: a call the old build does not repeat is not compared.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
+import {
+  type Check,
+  compareCodeUnits,
+  type JsonObject,
+  type Refusal,
+  redact,
+} from "@sunset-shift/core";
 import { type ClassRefs, entryTaint, readClassRefs } from "./classfile.js";
 import {
   type Call,
@@ -20,6 +28,106 @@ import { generateInputs, methodSeed, type Value } from "./values.js";
 export const GOLDEN_RANDOM_INPUTS = 10;
 /** At most this many differences are written out one by one; the rest are counted. */
 export const MAX_LISTED = 20;
+/**
+ * Extra runs of the differing calls to confirm a difference; each run is one harness call with every
+ * call still to confirm. Nothing extra runs when there is no difference.
+ */
+export const MAX_CONFIRM_RUNS = 5;
+
+export type ConfirmEmit = (kind: string, data: JsonObject) => void;
+
+/**
+ * Whether an outcome is a plain result: a returned value or a thrown exception. A timeout, a crash, a
+ * refusal by the security manager or a missing method is never evidence that a call is unstable.
+ */
+export const settled = (text: string): boolean =>
+  (text.startsWith("returns ") && text !== "returns ?") || text.startsWith("throws ");
+
+/** The type of a canonical value as the harness prints it (`Integer:3`, `"x"`, `[..]`, `p.E.A`). */
+function valueType(value: string): string {
+  if (value === "null" || value === "void" || value === "?") return value;
+  if (value.startsWith('"')) return "String";
+  if (value.startsWith("[")) return "array or list";
+  if (value.startsWith("{")) return "map or set";
+  const colon = value.indexOf(":");
+  if (colon >= 0) return value.slice(0, colon);
+  // An enum constant `p.E.A` or a class name without its own toString.
+  const dot = value.lastIndexOf(".");
+  return dot < 0 ? value : value.slice(0, dot);
+}
+
+/**
+ * The kind of an outcome: the type of a returned value, the class of a thrown exception, or the
+ * whole text for anything else (timeout, refusal, missing method, no result).
+ */
+export function outcomeKind(text: string): string {
+  if (text.startsWith("returns ")) return `returns ${valueType(text.slice("returns ".length))}`;
+  if (text.startsWith("throws ")) {
+    const rest = text.slice("throws ".length);
+    const end = rest.indexOf(": ");
+    return `throws ${end < 0 ? rest : rest.slice(0, end)}`;
+  }
+  return text;
+}
+
+export interface RepeatCall {
+  call: Call;
+  /** The outcome this side gave first. */
+  expected: string;
+}
+
+export interface Repeats {
+  /**
+   * Whether `key` did not repeat its expected outcome on this side and `other`, a plain result, is
+   * of a kind this side gave for it. Only plain results count on both ends.
+   */
+  explains(key: string, other: string): boolean;
+  isolated: boolean;
+  /** Harness calls made. */
+  runs: number;
+}
+
+/**
+ * Runs `items` on `side` again, at most {@link MAX_CONFIRM_RUNS} times; a call that gave another
+ * plain result is not run again. Items whose expected outcome is not a plain result are not run.
+ */
+export async function repeatOutcomes(
+  runner: HarnessRunner,
+  side: JvmSide,
+  items: readonly RepeatCall[],
+): Promise<Repeats> {
+  const eligible = items.filter((i) => settled(i.expected));
+  const kinds = new Map(eligible.map((i) => [i.call.key, new Set([outcomeKind(i.expected)])]));
+  const varying = new Set<string>();
+  let isolated = true;
+  let runs = 0;
+  for (let run = 0; run < MAX_CONFIRM_RUNS; run++) {
+    const pending = eligible.filter((i) => !varying.has(i.call.key));
+    if (pending.length === 0) break;
+    const result = await runner.call(
+      side,
+      pending.map((i) => i.call),
+    );
+    runs++;
+    isolated &&= result.isolated;
+    const rows = new Map(result.rows.map((o) => [o.k, outcomeText(o)]));
+    for (const i of pending) {
+      const text = rows.get(i.call.key) ?? "no result";
+      if (!settled(text) || text === i.expected) continue;
+      varying.add(i.call.key);
+      kinds.get(i.call.key)?.add(outcomeKind(text));
+    }
+  }
+  return {
+    explains: (key, other) =>
+      settled(other) && varying.has(key) && kinds.get(key)?.has(outcomeKind(other)) === true,
+    isolated,
+    runs,
+  };
+}
+
+export const errorText = (error: unknown): string =>
+  redact(error instanceof Error ? error.message : String(error));
 
 export interface GoldenCall {
   key: string;
@@ -142,25 +250,85 @@ export async function recordGolden(
 export const networkNote = (isolated: boolean): string =>
   isolated ? "" : "; the network was not cut (neither unshare nor bwrap may do it here)";
 
+export interface CompareGoldenOptions {
+  /** The old build on the old JDK, when it is at hand; differences are confirmed on it. */
+  old?: JvmSide;
+  emit?: ConfirmEmit;
+}
+
+interface Difference {
+  call: GoldenCall;
+  out: string;
+}
+
+/**
+ * Runs the differing calls on the old build again. A call the old build does not repeat, with the
+ * new outcome of a kind it gave, is unstable; every other difference is kept. Without the old build,
+ * or when it cannot be run, every difference is kept.
+ */
+async function confirmOnOld(
+  runner: HarnessRunner,
+  differences: readonly Difference[],
+  options: CompareGoldenOptions,
+): Promise<{ kept: Difference[]; unstable: string[]; isolated: boolean; failure?: string }> {
+  const candidates = differences.filter((d) => settled(d.call.out) && settled(d.out));
+  if (options.old === undefined || candidates.length === 0)
+    return { kept: [...differences], unstable: [], isolated: true };
+  try {
+    const repeats = await repeatOutcomes(
+      runner,
+      options.old,
+      candidates.map((d) => ({
+        call: { key: d.call.key, id: d.call.id, args: d.call.args },
+        expected: d.call.out,
+      })),
+    );
+    const unstable = differences.filter((d) => repeats.explains(d.call.key, d.out));
+    options.emit?.("golden_confirmed", {
+      differences: differences.length,
+      runs: repeats.runs,
+      unstable: unstable.map((d) => d.call.key),
+    });
+    return {
+      kept: differences.filter((d) => !repeats.explains(d.call.key, d.out)),
+      unstable: [...new Set(unstable.map((d) => d.call.id))].sort(compareCodeUnits),
+      isolated: repeats.isolated,
+    };
+  } catch (error) {
+    const failure = errorText(error);
+    options.emit?.("golden_confirm_failed", { reason: failure });
+    return { kept: [...differences], unstable: [], isolated: true, failure };
+  }
+}
+
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
   runner: HarnessRunner,
   side: JvmSide,
   baseline: GoldenBaseline,
+  options: CompareGoldenOptions = {},
 ): Promise<{ check: Check; refusals: Refusal[]; changed: Set<string> }> {
   const result = await runner.call(
     side,
     baseline.calls.map(({ key, id, args }) => ({ key, id, args })),
   );
   const now = new Map(result.rows.map((o) => [o.k, o]));
-  const differences: string[] = [];
-  const changed = new Set<string>();
+  const unstableIds = new Set(baseline.unstableEntryPoints);
+  const found: Difference[] = [];
   const timeouts: string[] = [];
   for (const c of baseline.calls) {
     const o = now.get(c.key);
     const out = outcomeText(o);
     if (o?.timeout) timeouts.push(c.id);
     if (out === c.out) continue;
+    // An unstable entry point: only the kind of outcome is compared.
+    if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(c.out)) continue;
+    found.push({ call: c, out });
+  }
+  const confirmed = await confirmOnOld(runner, found, options);
+  const differences: string[] = [];
+  const changed = new Set<string>();
+  for (const { call: c, out } of confirmed.kept) {
     changed.add(c.id);
     differences.push(`${c.id} with ${JSON.stringify(c.args)}: ${out}, was ${c.out}`);
   }
@@ -180,11 +348,17 @@ export async function compareGolden(
   ];
   if (timeouts.length > 0)
     notes.push(`ran past the call limit: ${[...new Set(timeouts)].join(", ")}`);
+  if (confirmed.unstable.length > 0)
+    notes.push(
+      `not compared: the old build gives different values (${confirmed.unstable.join(", ")})`,
+    );
+  if (confirmed.failure !== undefined)
+    notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
   return {
     check: {
       name: "golden",
       status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${notes.join("; ")}${networkNote(result.isolated)}`,
+      detail: `${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated)}`,
     },
     refusals,
     changed,

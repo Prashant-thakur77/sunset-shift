@@ -343,6 +343,62 @@ export function sessionCapUsd(repoUsd: number, maxAttemptsPerModule: number): nu
   return repoUsd / (Math.max(1, maxAttemptsPerModule) * 2);
 }
 
+/** The highest cap one Migrator attempt may get, however much budget is left. */
+export const MAX_SESSION_USD = 3;
+
+export interface AttemptCapInput {
+  /** Today's fixed cap of a session, {@link sessionCapUsd}. */
+  fixedUsd: number;
+  /** Attempts left of the module, the one that starts included (at least 1). */
+  attemptsLeft: number;
+  /** Modules of the repository not finished yet, this one included (at least 1). */
+  openModules: number;
+  /** What the ledger would still accept for the repository: its cap less spent and reserved. */
+  repoLeftUsd: number;
+  /** What the ledger would still accept for the night. */
+  nightLeftUsd: number;
+}
+
+export interface AttemptCap {
+  capUsd: number;
+  fixedUsd: number;
+  /** `left / openModules / (attemptsLeft + 1)` before the bounds. */
+  shareUsd: number;
+  leftUsd: number;
+  /** Which rule set the cap. */
+  rule: "share" | "fixed" | "max_session" | "left";
+}
+
+/**
+ * The cap of one Migrator attempt, worked out when it starts: what is left of the repository's and the
+ * night's budget, divided by the repository's unfinished modules and by `attemptsLeft + 1`. Never below
+ * the fixed {@link sessionCapUsd} unless less is left, never above {@link MAX_SESSION_USD}, never
+ * above what the ledger would accept.
+ */
+export function attemptCapUsd(input: AttemptCapInput): AttemptCap {
+  const { fixedUsd } = input;
+  const leftUsd = Math.max(0, Math.min(input.repoLeftUsd, input.nightLeftUsd));
+  const shareUsd =
+    leftUsd / Math.max(1, Math.floor(input.openModules)) / (Math.max(1, input.attemptsLeft) + 1);
+  let capUsd = shareUsd;
+  let rule: AttemptCap["rule"] = "share";
+  if (capUsd < fixedUsd) {
+    capUsd = fixedUsd;
+    rule = "fixed";
+  }
+  if (capUsd > MAX_SESSION_USD) {
+    capUsd = MAX_SESSION_USD;
+    rule = "max_session";
+  }
+  if (capUsd > leftUsd) {
+    capUsd = leftUsd;
+    rule = "left";
+  }
+  // Whole micro-dollars rounded down, so the reservation never asks for more than is left.
+  capUsd = Math.floor(capUsd * 1_000_000) / 1_000_000;
+  return { capUsd, fixedUsd, shareUsd, leftUsd, rule };
+}
+
 export interface AutonomySettings {
   k: number;
   firstMergeNeedsApproval: boolean;

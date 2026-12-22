@@ -92,6 +92,43 @@ const refused: PlainFormatter = (event) => {
   return say("challenger", event, `refused${detail === "" ? "" : `, ${detail}`}`);
 };
 
+/** The first three strings of a list, with how many more there are; `undefined` for none. */
+function someOf(value: unknown): string | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const shown = value.slice(0, 3).map(String).join(", ");
+  return value.length > 3 ? `${shown} and ${value.length - 3} more` : shown;
+}
+
+/** Calls whose difference the old build does not repeat: `kind` names the check, `key` the list. */
+function notRepeated(kind: string, key: string, verdict: string): PlainFormatter {
+  return (event) => {
+    const calls = event.data?.[key];
+    const listed = someOf(calls);
+    if (listed === undefined)
+      return say(
+        "challenger",
+        event,
+        `the old build repeats its own result for every ${kind} difference, so each one stands`,
+      );
+    const count = Array.isArray(calls) ? calls.length : 0;
+    return say(
+      "challenger",
+      event,
+      `the old build does not repeat its own result for ${plural(count, `${kind} call`)}, so ${verdict}: ${listed}`,
+    );
+  };
+}
+
+/** The old build could not be asked about a difference, so every difference stands. */
+function oldNotAsked(kind: string): PlainFormatter {
+  return (event) =>
+    say(
+      "challenger",
+      event,
+      `could not ask the old build about a ${kind} difference, so every difference stands: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    );
+}
+
 /** A wait in milliseconds in words: whole seconds when it is a whole number of them. */
 function waitWords(ms: number | undefined): string {
   if (ms === undefined || ms < 0) return "a short wait";
@@ -373,6 +410,15 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `no change needed, ${str(event.data, "reason") ?? "the patch is empty"}`,
     ),
+  unchanged_patch: (event) => {
+    const hash = str(event.data, "patchHash");
+    const gate = str(event.data, "gate") ?? "the gate";
+    return say(
+      "controller",
+      event,
+      `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
+    );
+  },
   module_skipped: (event) =>
     say("controller", event, `skipped: ${reasonOf(event.data) ?? "no reason recorded"}`),
   merged: mergedLines,
@@ -435,12 +481,63 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `nothing to push, the worktree holds no change${base === undefined ? "" : ` over ${base}`}`,
     );
   },
+  head_waited: (event) => {
+    const seconds = num(event.data, "seconds");
+    return say(
+      "gatekeeper",
+      event,
+      `GitHub showed the pushed commit on the pull request after ${seconds === undefined ? "a wait" : plural(seconds, "second")}; the checks run on it`,
+    );
+  },
+  head_old: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `GitHub still shows ${str(event.data, "headSha") ?? "the old head"} after the push, waiting for the pushed commit`,
+    ),
+  head_not_shown: (event) => {
+    const seconds = num(event.data, "seconds");
+    return say(
+      "gatekeeper",
+      event,
+      `GitHub did not show the pushed commit on the pull request${seconds === undefined ? "" : ` within ${plural(seconds, "second")}`}; the module is tried again later`,
+    );
+  },
+  head_compare_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not compare the pull request's head with the pushed commit: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
+  head_changed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the pull request's head changed to ${str(event.data, "headSha") ?? "a new commit"} while the checks waited; they start again on it`,
+    ),
+  head_watch_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not look at the pull request's head while the checks waited: ${str(event.data, "message") ?? "no reason recorded"}`,
+    ),
   check_not_run: (event) =>
     say(
       "gatekeeper",
       event,
       `${str(event.data, "name") ?? "a check"} did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     ),
+  // Emitted only when an attempt got more than the fixed cap of a session.
+  attempt_cap_raised: (event) => {
+    const cap = num(event.data, "capUsd");
+    const fixed = num(event.data, "fixedUsd");
+    const left = num(event.data, "leftUsd");
+    return say(
+      "migrator",
+      event,
+      `attempt ${event.attempt ?? "?"} may spend ${cap === undefined ? "more" : usd(cap)}, more than the fixed ${fixed === undefined ? "cap" : usd(fixed)}${left === undefined ? "" : `: ${usd(left)} of the budget is left`}`,
+    );
+  },
   tirion_cost_cap: (event) => {
     const cost = num(event.data, "costUsd");
     const cap = num(event.data, "maxUsd");
@@ -541,6 +638,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the crew's own build ${end} after ${plural(seconds, "second")}${counts}; the result goes to the session`,
     );
   },
+  build_report_unreadable: (event) => {
+    const classes = event.data?.classes;
+    const named =
+      Array.isArray(classes) && classes.length > 0
+        ? classes.map(String).join(", ")
+        : "tests it could not name";
+    return say(
+      event.agent,
+      event,
+      `the build ran, but its test report is cut off for ${named}; what can still be read of it goes to the session`,
+    );
+  },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
@@ -620,6 +729,11 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `could not measure the old build again, so the stored baseline stays: ${reasonOf(event.data) ?? "?"}`,
     ),
+  golden_confirmed: notRepeated("golden", "unstable", "they are not held against the migration"),
+  golden_confirm_failed: oldNotAsked("golden"),
+  golden_confirm_unavailable: oldNotAsked("golden"),
+  fuzz_unconfirmed: notRepeated("fuzz", "calls", "they are no counterexample"),
+  fuzz_confirm_failed: oldNotAsked("fuzz"),
   // The evaluation's arms (`eval/arms`), written as `eval.<kind>` beside the arm's result.
   "eval.arm_started": (event) => {
     const data = event.data;

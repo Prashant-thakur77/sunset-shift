@@ -556,7 +556,7 @@ export class GithubClient {
   }
 
   /** Whether `commit` is `head` or an ancestor of it (GitHub's compare: `identical` or `ahead`). */
-  private async contains(head: string, commit: string): Promise<boolean> {
+  async contains(head: string, commit: string): Promise<boolean> {
     if (head === commit) return true;
     const answer = obj(
       await this.request(

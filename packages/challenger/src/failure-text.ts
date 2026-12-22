@@ -8,7 +8,15 @@ import { isAbsolute, relative } from "node:path";
 import { compareCodeUnits } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
 import { leavesBase } from "./sandbox.js";
-import { asArray, attr, methodName, parseXml, type XmlValue } from "./surefire.js";
+import {
+  asArray,
+  attr,
+  decodeEntities,
+  methodName,
+  parseXml,
+  readSurefireXml,
+  type XmlValue,
+} from "./surefire.js";
 
 /** Each part of a cause (exception and innermost cause) is cut to this many characters. */
 export const MAX_CAUSE_PART = 300;
@@ -75,6 +83,174 @@ export interface SurefireFailure {
   /** The test case name as reported, parameters included. */
   name: string;
   cause: string;
+  /** Set for a report that cannot be parsed: `name` is empty, `className` comes from the file. */
+  unreadable?: true;
+}
+
+/** A Surefire XML report, its path, and the plain text report beside it when one was read. */
+export interface ReportFile {
+  /** Path of the XML report; only its file name (`TEST-<class>.xml`) is used. */
+  file: string;
+  xml: string;
+  /** The `<class>.txt` report of the same folder, read only for an unreadable XML report. */
+  txt?: string;
+}
+
+/** The cause of an unreadable report when neither it nor its text report names one. */
+export const CUT_OFF = "its report is cut off: the test process ended before it was written";
+/** The summary of unreadable reports is cut to this many characters. */
+export const MAX_UNREADABLE_SUMMARY = 1000;
+
+/** The test class of `TEST-<class>.xml`; `(unknown)` without a file name. */
+export function reportClass(file: string): string {
+  const base = file.slice(Math.max(file.lastIndexOf("/"), file.lastIndexOf("\\")) + 1);
+  const name = base.startsWith("TEST-") ? base.slice("TEST-".length) : base;
+  const cls = name.endsWith(".xml") ? name.slice(0, -".xml".length) : name;
+  return cls === "" ? "(unknown)" : cls;
+}
+
+/** Whether a report parses as a Surefire report; a cut-off or empty one does not. */
+export function isReadableReport(xml: string): boolean {
+  try {
+    readSurefireXml(xml);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const decodeOrKeep = (text: string): string => {
+  try {
+    return decodeEntities(text);
+  } catch {
+    return text;
+  }
+};
+
+/** Index of the last `<tag` that opens that element (not `<tagName`), or -1. */
+function lastOpening(xml: string, tag: string): number {
+  let at = xml.lastIndexOf(`<${tag}`);
+  while (at !== -1) {
+    const next = xml[at + tag.length + 1];
+    if (next === undefined || next === ">" || next === "/" || next.trim() === "") return at;
+    if (at === 0) return -1;
+    at = xml.lastIndexOf(`<${tag}`, at - 1);
+  }
+  return -1;
+}
+
+/** The value of `name="..."` in an opening tag that may itself be cut off. */
+function tagAttribute(tag: string, name: string): string | undefined {
+  for (const quote of ['"', "'"]) {
+    const key = ` ${name}=${quote}`;
+    let at = tag.indexOf(key);
+    if (at === -1) at = tag.indexOf(`\n${name}=${quote}`);
+    if (at === -1) continue;
+    const start = at + key.length;
+    const end = tag.indexOf(quote, start);
+    const value = decodeOrKeep(tag.slice(start, end === -1 ? undefined : end)).trim();
+    return value === "" ? undefined : value;
+  }
+  return undefined;
+}
+
+/** The first `Caused by:` line of `text`, without the prefix. */
+function firstCause(text: string): string | undefined {
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (line.startsWith(CAUSED_BY)) {
+      const found = line.slice(CAUSED_BY.length).trim();
+      if (found !== "") return found;
+    }
+  }
+  return undefined;
+}
+
+function withCause(head: string | undefined, cause: string | undefined): string | undefined {
+  const h = head === undefined ? "" : oneLine(head);
+  const c = cause === undefined ? "" : oneLine(cause);
+  if (h === "") return c === "" ? undefined : c;
+  return c === "" || c === h ? h : `${h}; caused by ${c}`;
+}
+
+/**
+ * What the last `<error>` or `<failure>` of a cut-off report still tells: its `type` and `message`
+ * (or the first line of its text) and the first `Caused by:`.
+ */
+export function cutProblemCause(xml: string): string | undefined {
+  const at = Math.max(lastOpening(xml, "error"), lastOpening(xml, "failure"));
+  if (at === -1) return undefined;
+  const close = xml.indexOf(">", at);
+  const tag = xml.slice(at, close === -1 ? undefined : close);
+  const headText = [tagAttribute(tag, "type"), tagAttribute(tag, "message")]
+    .filter((t) => t !== undefined)
+    .join(": ");
+  const body = close === -1 ? "" : decodeOrKeep(xml.slice(close + 1).replace("<![CDATA[", ""));
+  const firstLine = body
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l !== "" && !l.startsWith("<"));
+  return withCause(headText === "" ? firstLine : headText, firstCause(body));
+}
+
+/** The exception and first `Caused by:` of Surefire's plain text report, after `<<< ERROR!`. */
+export function textReportCause(txt: string): string | undefined {
+  const lines = txt.split("\n");
+  // The `Tests run: ... <<< FAILURE!` line of the class comes first; the test's own line follows.
+  const marker = lines.findIndex(
+    (l) =>
+      !l.trim().startsWith("Tests run:") &&
+      (l.includes("<<< ERROR!") || l.includes("<<< FAILURE!")),
+  );
+  if (marker === -1) return undefined;
+  const rest = lines.slice(marker + 1);
+  const head = rest.map((l) => l.trim()).find((l) => l !== "");
+  return withCause(head, firstCause(rest.join("\n")));
+}
+
+/** The cause of an unreadable report: its cut element, else its text report, else {@link CUT_OFF}. */
+export function unreadableCause(xml: string, txt?: string): string {
+  return cutProblemCause(xml) ?? (txt === undefined ? undefined : textReportCause(txt)) ?? CUT_OFF;
+}
+
+/**
+ * Failed and errored test cases of every readable report, in report order, plus one entry per
+ * unreadable report: its test class and what can still be read of its cause. An unreadable report
+ * is never a pass; this only says why the build failed.
+ */
+export function readReportFailures(reports: readonly ReportFile[]): SurefireFailure[] {
+  const out: SurefireFailure[] = [];
+  for (const report of reports) {
+    if (isReadableReport(report.xml)) out.push(...readSurefireFailures([report.xml]));
+    else
+      out.push({
+        className: reportClass(report.file),
+        name: "",
+        cause: unreadableCause(report.xml, report.txt),
+        unreadable: true,
+      });
+  }
+  return out;
+}
+
+/** One line naming the unreadable reports and their causes, or `undefined` when there are none. */
+export function unreadableSummary(
+  exitCode: number | null,
+  failures: readonly SurefireFailure[],
+  timedOut = false,
+): string | undefined {
+  const cut = failures.filter((f) => f.unreadable === true);
+  if (cut.length === 0) return undefined;
+  const exit = timedOut
+    ? "was stopped at its time limit"
+    : exitCode === null
+      ? "was stopped"
+      : `exited ${exitCode}`;
+  const what = cut.length === 1 ? "1 test report" : `${cut.length} test reports`;
+  return oneLine(
+    `Maven ran and ${exit}, but ${what} cannot be read: ${cut.map((f) => `${f.className}: ${f.cause}`).join("; ")}`,
+    MAX_UNREADABLE_SUMMARY,
+  );
 }
 
 /**

@@ -23,6 +23,7 @@ import {
   type Verdict,
 } from "@sunset-shift/core";
 import {
+  abortableSleep,
   appendReceipt,
   type GateEmit,
   type GateResult,
@@ -76,18 +77,28 @@ export interface GatekeeperGithub {
   /** GitHub's own time of the last body or title edit; `null` when never edited. */
   lastEditedAt(n: number): Promise<string | null>;
   pullRequest(n: number): Promise<{ headSha: string }>;
+  /** Whether `commit` is `head` or an ancestor of it (see `GithubClient.contains`). */
+  contains?(head: string, commit: string): Promise<boolean>;
 }
 
 export type MergeOutcome =
   { state: "merged"; mergeCommit: string } | { state: "parked"; reason: string };
 
-/** `notBefore`: a verdict counts only when it is newer than this time (the body edit). */
+/**
+ * `notBefore`: a verdict counts only when it is newer than this time (the body edit). `signal`
+ * aborts the wait when the pull request's head changed; the gate then rejects and is not read.
+ */
 export type GateFn = (
   prNumber: number,
   headSha: string,
   emit: GateEmit,
   notBefore?: string,
+  signal?: AbortSignal,
 ) => Promise<GateResult>;
+
+/** The park reason when GitHub keeps answering with a head that lacks the pushed commit. */
+export const PUSHED_HEAD_NOT_SHOWN =
+  "GitHub does not show the pushed commit on the pull request yet";
 
 export interface GatekeeperDeps {
   ctx: CrewContext;
@@ -118,6 +129,16 @@ export interface GatekeeperDeps {
   /** Rounds of checks after the head moved before parking. Default 3. */
   maxRounds?: number;
   now?: () => string;
+  /** How long GitHub may answer with a head without the pushed commit. Default 120000. */
+  headWaitMs?: number;
+  /** Pause between two reads of the head while the pushed commit is not shown. Default 5000. */
+  headPollMs?: number;
+  /** Pause between two looks at the head while the gates wait. Default 30000. */
+  headWatchMs?: number;
+  /** Milliseconds now, for the head waits. Default `Date.now`. */
+  clock?: () => number;
+  /** The pause of the head waits; it may end early when `signal` aborts. Default a timer. */
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }
 
 export interface GatekeeperInput {
@@ -191,7 +212,7 @@ export type GatekeeperReport = {
 } & (
   | { state: "merged"; mergeCommit: string; receiptHash: string }
   | { state: "refused"; refusals: Refusal[] }
-  | { state: "parked"; reason: string }
+  | { state: "parked"; reason: string; machineFault?: true }
   | { state: "ready" }
 );
 
@@ -273,7 +294,9 @@ async function run(
     await deps.pushTemplates();
     emit("templates_pushed");
   }
-  if (deps.worktree !== undefined) await pushPatch(deps, input, deps.worktree, emit);
+  // The sha of the pushed commit: the first round waits until the pull request's head contains it.
+  const pushed =
+    deps.worktree === undefined ? undefined : await pushPatch(deps, input, deps.worktree, emit);
   const marker = prMarker(input);
   const pr = await deps.github.openPullRequest(ctx, {
     key: effectKey({ ...pick(input), action: "open_pull_request" }),
@@ -331,8 +354,18 @@ async function run(
       ...rest,
     }) as GatekeeperReport;
 
+  // A head seen to change while the gates waited: the next round checks it.
+  let seenHead: string | undefined;
   for (let round = 1; round <= maxRounds; round++) {
-    headSha = (await deps.github.pullRequest(pr.number)).headSha;
+    if (round === 1 && pushed !== undefined) {
+      const shown = await waitForPushedHead(deps, pr.number, pushed, emit);
+      if (shown === undefined) {
+        emit("parked", { reason: "head_not_shown", machineFault: true });
+        return report({ state: "parked", reason: PUSHED_HEAD_NOT_SHOWN, machineFault: true });
+      }
+      headSha = shown;
+    } else headSha = seenHead ?? (await deps.github.pullRequest(pr.number)).headSha;
+    seenHead = undefined;
     emit("round", { round, headSha });
     checks = [];
     const refusals: Refusal[] = [];
@@ -341,11 +374,15 @@ async function run(
       emit(`check.${name}`, { status, detail });
     };
 
-    // SonarQube and Gitar wait in parallel; each answers only for this head.
-    const [sonar, gitar] = await Promise.all([
-      deps.sonar?.(pr.number, headSha, gateEmit),
-      deps.gitar?.(pr.number, headSha, gateEmit, notBefore),
-    ]);
+    // SonarQube and Gitar wait in parallel; each answers only for this head. A head that changes
+    // meanwhile ends the wait: the next round checks the new head.
+    const waited = await waitForGates(deps, pr.number, headSha, gateEmit, emit, notBefore);
+    if ("moved" in waited) {
+      emit("head_changed", { round, from: headSha, headSha: waited.moved });
+      seenHead = waited.moved;
+      continue;
+    }
+    const [sonar, gitar] = waited.results;
     const parked: string[] = [];
     for (const [name, result, reason] of [
       ["sonar", sonar, "sonar_gate_failed"],
@@ -557,7 +594,7 @@ async function pushPatch(
   input: GatekeeperInput,
   worktree: NonNullable<GatekeeperDeps["worktree"]>,
   emit: (kind: string, data?: JsonObject) => void,
-): Promise<void> {
+): Promise<string> {
   const push = deps.github.pushPatch?.bind(deps.github);
   if (push === undefined) throw new Error("the GitHub client cannot push a patch");
   const files = await readWorktreePatch(worktree.git, worktree.dir, worktree.baseCommit);
@@ -584,6 +621,121 @@ async function pushPatch(
     sha: pushed.sha,
     files: files.map((f) => f.path),
   });
+  return pushed.sha;
+}
+
+type Emit = (kind: string, data?: JsonObject) => void;
+
+/**
+ * The head the first round checks after a push: the pushed commit or a newer head that contains it
+ * (a replayed push of an earlier run may lie behind a branch update). Right after a push GitHub may
+ * still answer with the old head, so the head is read again every `headPollMs` for up to
+ * `headWaitMs`. `undefined` when the time ran out: the gates are never asked about the wrong commit.
+ */
+async function waitForPushedHead(
+  deps: GatekeeperDeps,
+  prNumber: number,
+  pushed: string,
+  emit: Emit,
+): Promise<string | undefined> {
+  const clock = deps.clock ?? Date.now;
+  const sleep = deps.sleep ?? abortableSleep;
+  const limit = deps.headWaitMs ?? 120_000;
+  const pause = deps.headPollMs ?? 5_000;
+  const started = clock();
+  const seconds = () => Math.round((clock() - started) / 1000);
+  const shows = async (head: string): Promise<boolean> => {
+    if (head === pushed) return true;
+    if (deps.github.contains === undefined) return false;
+    try {
+      return await deps.github.contains(head, pushed);
+    } catch (error) {
+      // GitHub may not know the pushed commit yet (a 404 of compare): asked again on the next read.
+      emit("head_compare_failed", { sha: pushed, headSha: head, message: message(error) });
+      return false;
+    }
+  };
+  let head = (await deps.github.pullRequest(prNumber)).headSha;
+  if (await shows(head)) return head;
+  emit("head_old", { sha: pushed, headSha: head });
+  for (;;) {
+    const left = limit - (clock() - started);
+    if (left <= 0) {
+      emit("head_not_shown", { sha: pushed, headSha: head, seconds: seconds() });
+      return undefined;
+    }
+    await sleep(Math.min(pause, left));
+    head = (await deps.github.pullRequest(prNumber)).headSha;
+    if (await shows(head)) {
+      emit("head_waited", { sha: pushed, headSha: head, seconds: seconds() });
+      return head;
+    }
+  }
+}
+
+type GateResults = [GateResult | undefined, GateResult | undefined];
+
+/**
+ * Waits for SonarQube and Gitar on `headSha` while the pull request's head is looked at every
+ * `headWatchMs`. A different head ends the wait (`moved`); the gates' waits are aborted then.
+ */
+async function waitForGates(
+  deps: GatekeeperDeps,
+  prNumber: number,
+  headSha: string,
+  gateEmit: GateEmit,
+  emit: Emit,
+  notBefore: string | undefined,
+): Promise<{ results: GateResults } | { moved: string }> {
+  if (deps.sonar === undefined && deps.gitar === undefined) {
+    return { results: [undefined, undefined] };
+  }
+  const stop = new AbortController();
+  const gates = Promise.all([
+    deps.sonar?.(prNumber, headSha, gateEmit, undefined, stop.signal),
+    deps.gitar?.(prNumber, headSha, gateEmit, notBefore, stop.signal),
+  ]);
+  // A gate aborted after the head moved rejects; nobody reads it then.
+  gates.catch(() => undefined);
+  try {
+    return await Promise.race([
+      gates.then((results): { results: GateResults } => ({ results })),
+      watchHead(deps, prNumber, headSha, stop.signal, emit),
+    ]);
+  } finally {
+    stop.abort();
+  }
+}
+
+/** Settles with `moved` once the head differs from `headSha`; never settles otherwise. */
+function watchHead(
+  deps: GatekeeperDeps,
+  prNumber: number,
+  headSha: string,
+  signal: AbortSignal,
+  emit: Emit,
+): Promise<{ moved: string }> {
+  const sleep = deps.sleep ?? abortableSleep;
+  const pause = deps.headWatchMs ?? 30_000;
+  return new Promise((resolve) => {
+    const look = async (): Promise<void> => {
+      while (!signal.aborted) {
+        await sleep(pause, signal);
+        if (signal.aborted) return;
+        try {
+          const head = (await deps.github.pullRequest(prNumber)).headSha;
+          if (head !== headSha && !signal.aborted) {
+            resolve({ moved: head });
+            return;
+          }
+        } catch (error) {
+          // A failed look leaves the gates waiting; the next look asks again.
+          emit("head_watch_failed", { headSha, message: message(error) });
+        }
+      }
+    };
+    void look();
+  });
 }
 
 async function refuse(
@@ -609,13 +761,17 @@ export function gitarGateFn(
   gates: GatesConfig,
   poll: Omit<PollOptions, "timeoutMs"> = {},
 ): GateFn {
-  return (prNumber, headSha, emit, notBefore) =>
+  return (prNumber, headSha, emit, notBefore, signal) =>
     gitarGate(
       source,
       prNumber,
       headSha,
       gates.gitar,
-      { ...poll, timeoutMs: gates.gitar.timeoutMinutes * 60_000 },
+      {
+        ...poll,
+        timeoutMs: gates.gitar.timeoutMinutes * 60_000,
+        ...(signal === undefined ? {} : { signal }),
+      },
       emit,
       notBefore,
     );
@@ -627,11 +783,15 @@ export function sonarGateFn(
   gates: GatesConfig,
   poll: Omit<PollOptions, "timeoutMs"> = {},
 ): GateFn {
-  return (prNumber, headSha, emit) =>
+  return (prNumber, headSha, emit, _notBefore, signal) =>
     sonar.waitFor(
       prNumber,
       headSha,
-      { ...poll, timeoutMs: gates.sonar.timeoutMinutes * 60_000 },
+      {
+        ...poll,
+        timeoutMs: gates.sonar.timeoutMinutes * 60_000,
+        ...(signal === undefined ? {} : { signal }),
+      },
       emit,
     );
 }
