@@ -1016,7 +1016,11 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     };
 
     /** Stops the workers; at an abort, running modules first get the grace to reach a checkpoint. */
+    let workersStopped = false;
     const stopWorkers = async (end: NightEndReason | "fault_stop"): Promise<void> => {
+      // A fault stop at its limit stops the workers before it ends the night: once is enough.
+      if (workersStopped) return;
+      workersStopped = true;
       const aborting =
         end === "budget_stop" || end === "window_end" || end === "fault" || end === "fault_stop";
       if (aborting) {
@@ -1050,7 +1054,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
      * Machine faults in a row reached the limit (task 067). The stop is counted against earlier stops of
      * the epoch with the same first line: below `MAX_FAULT_STOPS` the process stops with the row put
      * back (its outcomes are never written, so the modules run again after the restart); at it the
-     * night ends with `fault`.
+     * night ends with `fault`. The record is built from the row once the workers have stopped: a
+     * module of the same cause that faults while the running ones finish is held and put back too.
      */
     const stopForFault = async (
       found: Omit<FaultStop, "stop">,
@@ -1058,7 +1063,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       const earlier = readEvents(dir).filter(
         (e) => e.kind === "controller.fault_stop" && e.data?.cause === found.cause,
       ).length;
-      const fault: FaultStop = { ...found, stop: earlier + 1 };
+      const stop = earlier + 1;
+      await stopWorkers(stop >= MAX_FAULT_STOPS ? "fault" : "fault_stop");
+      const held = [...row.values()];
+      const first = held[0]?.outcome.reason;
+      const fault: FaultStop = {
+        count: Math.max(held.length, found.count),
+        modules: held.length > 0 ? held.map((h) => `${h.m.repo}/${h.m.module}`) : found.modules,
+        message: first === undefined ? found.message : firstLine(first),
+        cause: found.cause,
+        stop,
+      };
       log("controller.fault_stop", {
         count: fault.count,
         modules: fault.modules,
@@ -1076,7 +1091,6 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
         });
         return finalize("fault");
       }
-      await stopWorkers("fault_stop");
       // The row goes back: not ended, not written. Modules that ended otherwise keep their outcomes.
       for (const key of row.keys()) ended.delete(key);
       return fault;
