@@ -252,7 +252,9 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     agent: "controller",
     message: "the hold of the model account was not said in the chat: no chat is configured",
   }),
-  "tirion.account_refused": (event) =>
+  // `tirion.account_refused`, met by its base like the worker's other `tirion.*` events;
+  // `controller.account_refused` keeps its own formatter above.
+  account_refused: (event) =>
     say(
       "migrator",
       event,

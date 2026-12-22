@@ -51,6 +51,28 @@ describe("the network in plain words", () => {
     );
   });
 
+  it("says when Tirion's provider refused the account, by the worker's and the Migrator's kinds", () => {
+    const at = { agent: "migrator", repo: "o/a", module: "core" } as const;
+    const worker = plainLines(
+      ev("tirion.account_refused", { cause: "credit", sessionKept: false }, at),
+      "UTC",
+    );
+    expect(worker).toHaveLength(1);
+    expect(worker[0]).toContain("o/a core: Tirion's provider refused the account (credit)");
+    expect(plainLines(ev("tirion.account_refused", {}, at), "UTC")[0]).toContain(
+      "refused the account (unknown cause)",
+    );
+    const migrator = plainLines(
+      ev("tirion_account_refused", { attempt: 1, cause: "credit" }, at),
+      "UTC",
+    );
+    expect(migrator[0]).toContain(
+      "o/a core: the attempt waits: the provider refused the account (credit); not counted",
+    );
+    const controller = plainLines(ev("controller.account_refused", { cause: "credit" }), "UTC");
+    expect(controller[0]).toContain("the model provider refuses the account (credit)");
+  });
+
   it("says a duration in plain words", () => {
     expect(goneText(10_000)).toBe("less than a minute");
     expect(goneText(60_000)).toBe("1 minute");
