@@ -124,7 +124,7 @@ describe("runNight", () => {
     expect(result.counts.merged).toBe(2);
   }, 60_000);
 
-  it("parks modules of a dependency cycle instead of waiting for ever", async () => {
+  it("runs the modules of a dependency cycle in order instead of parking them", async () => {
     const home = scratchDir("night cycle");
     const { options, deps } = nightFixture({
       home,
@@ -137,8 +137,8 @@ describe("runNight", () => {
       },
     });
     const result = finished(await runNight(options, deps));
-    expect(result.counts.parked).toBe(2);
-    expect(result.outcomes[0]?.reason).toMatch(/^dependency [ab] waiting$/);
+    expect(result.counts.parked).toBe(0);
+    expect(result.counts.merged).toBe(2);
   }, 60_000);
 
   it("keeps one repository's failure from stopping another", async () => {

@@ -60,6 +60,16 @@ function prefixed(event: CrewEvent, rest: string): string {
   return place === "" ? rest : `${place}: ${rest}`;
 }
 
+/**
+ * The pull request of an event as a person reads it: a bare number becomes `#1`, a full reference
+ * such as `acme/shop#12` stays as it is.
+ */
+function pullRequestRef(data: JsonObject | undefined): string | undefined {
+  const value = str(data, "pullRequest") ?? num(data, "pullRequest")?.toString();
+  if (value === undefined) return undefined;
+  return /^\d+$/.test(value) ? `#${value}` : value;
+}
+
 /** The reason of an event, from the first of `reason`, `reasons`, `evidence`, `message`, `error`. */
 function reasonOf(data: JsonObject | undefined): string | undefined {
   const reasons = data?.reasons;
@@ -79,7 +89,7 @@ const mergedLines: PlainFormatter = (event) => {
     `Gitar ${str(data, "gitar") ?? "not known"}`,
     ...(release === undefined ? [] : [`release gate ${release.replaceAll("_", " ")}`]),
   ];
-  const pr = str(data, "pullRequest");
+  const pr = pullRequestRef(data);
   if (str(data, "mergedBy") === "person") {
     return say(
       "clerk",
@@ -466,6 +476,56 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "controller",
       event,
       `starts from the beginning: the saved place was not used, ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  worktree_started_clean: (event) => {
+    const removed = num(event.data, "removed") ?? 0;
+    return say(
+      "controller",
+      event,
+      `starts again from the base commit; ${plural(removed, "changed file")} of the interrupted run ${removed === 1 ? "was" : "were"} removed`,
+    );
+  },
+  patch_source_unproven: (event) =>
+    say(
+      "controller",
+      event,
+      "the automatic rewrite's patch counts as Tirion's: the worktree could not be shown to be the base commit's, so the release gate applies",
+    ),
+  restored_tests_sent: (event) =>
+    say(
+      "controller",
+      event,
+      `the recipes also changed tests (${str(event.data, "files") ?? "files not recorded"}); they stay as they were, and the Migrator is asked to make main code and build files fit them`,
+    ),
+  "dispatcher.cycle_link_dropped": (event) =>
+    say(
+      "dispatcher",
+      event,
+      `does not wait for ${str(event.data, "dependency") ?? "a module"}: they wait for each other, and that one comes later`,
+    ),
+  "controller.cycle_link_dropped": (event) =>
+    say(
+      "controller",
+      event,
+      `does not wait for ${str(event.data, "dependency") ?? "a module"}: they wait for each other, and that one comes later`,
+    ),
+  worktree_lock_removed: (event) =>
+    say(
+      "controller",
+      event,
+      "removed a git lock a killed run had left in the worktree, so it can be reset",
+    ),
+  worktree_lock_kept: (event) =>
+    say(
+      "controller",
+      event,
+      `left a git lock in the worktree as it is (${reasonOf(event.data) ?? "no reason recorded"})`,
+    ),
+  worktree_reset_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `could not bring the worktree back to the base commit (${reasonOf(event.data) ?? "no reason recorded"}); the module waits for the next run`,
     ),
   checkpoint_failed: (event) =>
     say(
@@ -1150,6 +1210,7 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_refused",
   "worktree_remove_failed",
   "worktree_removed",
+  "worktree_reset",
   "worktree_reused",
   "worktree_set_aside",
   // Like `test_file_restored`: the pull request body names the workflow files for a person.

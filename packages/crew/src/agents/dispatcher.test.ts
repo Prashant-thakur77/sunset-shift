@@ -1,5 +1,11 @@
 import { join } from "node:path";
-import { appendEvent, type BudgetStatus, type CrewEvent, parseRoster } from "@sunset-shift/core";
+import {
+  appendEvent,
+  type BudgetStatus,
+  type CrewEvent,
+  compareCodeUnits,
+  parseRoster,
+} from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { collectFacts } from "@sunset-shift/report";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +20,7 @@ import {
   refusedReport,
 } from "../test-support/pipeline.js";
 import {
+  breakCycles,
   type DispatcherDeps,
   type DispatchInput,
   dependencyGate,
@@ -211,6 +218,21 @@ describe("plan", () => {
     ]);
   });
 
+  it("plans the modules of a cycle that is left, the later link not waited for", async () => {
+    const r = roster("repos:\n  - repo: o/merged\n    packs: [java17]\n");
+    const reports = {
+      "o/merged": fakeReport("o/merged", [
+        { id: "a", dependsOn: ["b"] },
+        { id: "b", dependsOn: ["a"] },
+      ]),
+    };
+    const { deps, events } = setup();
+    const result = await plan(input({ roster: r, reports }), deps);
+    expect(result.modules.map((m) => m.module).sort(compareCodeUnits)).toEqual(["a", "b"]);
+    expect(result.modules.flatMap((m) => m.dependsOn)).toHaveLength(1);
+    expect(events.filter((e) => e.kind === "dispatcher.cycle_link_dropped")).toHaveLength(1);
+  });
+
   it("reads the last epoch's carry-over file by default", async () => {
     vi.stubEnv("SUNSET_HOME", scratchDir("dispatcher-carry"));
     saveCarryOver("2026-09-21", [outcome("o/parked", "c")]);
@@ -335,6 +357,27 @@ describe("carry-over files", () => {
     expect(loadCarryOver("2026-09-19")).toHaveLength(1);
     writeFileSync(join(dir, "state", "carry-over", "2026-09-18.json"), JSON.stringify({}));
     expect(loadCarryOver("2026-09-18")).toEqual([]);
+  });
+});
+
+describe("breakCycles", () => {
+  it("drops only links to a later module of the same cycle", () => {
+    const modules = [
+      { repo: "o/a", module: "x", dependsOn: ["z"] },
+      { repo: "o/a", module: "y", dependsOn: ["x"] },
+      { repo: "o/a", module: "z", dependsOn: ["y", "x"] },
+      { repo: "o/a", module: "w", dependsOn: ["z", "gone"] },
+      { repo: "o/b", module: "x", dependsOn: ["y"] },
+    ];
+    const { modules: out, dropped } = breakCycles(modules);
+    expect(dropped).toEqual([{ repo: "o/a", module: "x", dependency: "z" }]);
+    expect(out.map((m) => m.dependsOn)).toEqual([[], ["x"], ["y", "x"], ["z", "gone"], ["y"]]);
+    // Unchanged modules are passed on as they are.
+    expect(out[1]).toBe(modules[1]);
+    // A module that really failed still parks a dependant through the links that stay.
+    const ended = new Map([["x", "refused" as const]]);
+    const y = { repo: "o/a", module: "y", dependsOn: out[1]?.dependsOn ?? [] };
+    expect(dependencyGate(y, ended)).toMatchObject({ run: false });
   });
 });
 

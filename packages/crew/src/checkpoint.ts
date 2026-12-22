@@ -10,8 +10,8 @@ import { rmSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Manifest, manifestHash } from "@sunset-shift/challenger";
-import type { Refusal, Verdict } from "@sunset-shift/core";
-import { createGitRunner } from "@sunset-shift/tools";
+import type { CrewEvent, EnvSource, Refusal, Verdict } from "@sunset-shift/core";
+import { createGitRunner, resetWorktreeToBase } from "@sunset-shift/tools";
 import {
   changedFromBase,
   patchHashOf,
@@ -168,6 +168,38 @@ const patchRunner = createGitRunner({
   maxBuffer: PATCH_GIT_MAX_BUFFER,
 });
 const patchGit: TreeGit = async (cwd, args) => (await patchRunner({ cwd, args })).stdout;
+
+/**
+ * `reset --hard` and `clean -ffdx` of one worktree rewrite its files locally: two minutes cover a
+ * large repository with its build output. Their output is quiet; `status` lists the changed files,
+ * which fit in the buffer of `worktreePatchHash`.
+ */
+const RESET_GIT_TIMEOUT_MS = 120_000;
+const resetRunner = createGitRunner({
+  timeoutMs: RESET_GIT_TIMEOUT_MS,
+  maxBuffer: PATCH_GIT_MAX_BUFFER,
+});
+
+/**
+ * Brings the module's worktree back to `baseCommit` before a run that starts from the beginning
+ * (task 101) and answers how many changed files were thrown away. Local, repeatable and inside
+ * `SUNSET_HOME` only (`resetWorktreeToBase`); the steps arrive at `emit`.
+ */
+export async function resetWorktreeForStart(
+  dir: string,
+  baseCommit: string,
+  place: { repo: string; module: string },
+  emit: (event: Omit<CrewEvent, "ts" | "epoch" | "agent">) => void,
+  env?: EnvSource,
+): Promise<number> {
+  const { removed } = await resetWorktreeToBase(
+    dir,
+    baseCommit,
+    { run: resetRunner, emit, ...(env === undefined ? {} : { env }) },
+    place,
+  );
+  return removed;
+}
 
 /**
  * The patch hash of the worktree as it is now, by the codemod's and the Migrator's rule: every file

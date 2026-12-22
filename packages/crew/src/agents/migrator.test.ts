@@ -14,7 +14,7 @@ import {
 } from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
-import { EMPTY_PATCH_HASH } from "./codemod.js";
+import { EMPTY_PATCH_HASH, RESTORED_TESTS_REASON } from "./codemod.js";
 import {
   agentBody,
   attemptCap,
@@ -30,7 +30,9 @@ import {
   moduleSlug,
   noSessionRetry,
   pickLessons,
+  RESTORED_TESTS_SHOWN,
   readModuleJournal,
+  restoredTestsEvidence,
 } from "./migrator.js";
 
 /** A finished Maven run with the given exit code and console tail. */
@@ -1472,6 +1474,35 @@ describe("buildTask", () => {
       { attempt: 1, kind: "refused" as const, reason: "assertion_removed", evidence: "a gone" },
     ],
   };
+
+  it("names restored test files, their compile errors and the rule in the task (task 102)", () => {
+    const residue = {
+      ...input().residue,
+      compileErrors: [
+        {
+          file: "src/test/java/a/ATest.java",
+          line: 3,
+          message: untrusted("cannot find symbol\nmore"),
+        },
+      ],
+    };
+    const many = Array.from({ length: RESTORED_TESTS_SHOWN + 2 }, (_, i) => ({
+      file: `src/test/java/T${String(i).padStart(2, "0")}.java`,
+      change: "modified" as const,
+    }));
+    const evidence = restoredTestsEvidence([...many].reverse(), residue);
+    expect(evidence).toMatchObject({ attempt: 0, kind: "refused", reason: RESTORED_TESTS_REASON });
+    expect(evidence.evidence).toContain("- src/test/java/T00.java (modified by the recipes)");
+    expect(evidence.evidence).not.toContain("T21.java");
+    expect(evidence.evidence).toContain("2 more files");
+    expect(evidence.evidence).toContain("- src/test/java/a/ATest.java:3: cannot find symbol");
+    expect(evidence.evidence).not.toContain("more\n");
+    const task = buildTask({ ...input(), residue }, { ...attempt, evidence: [evidence] });
+    expect(task).toContain("restored as in the base commit and frozen");
+    expect(task).toContain("changing only main code and build files");
+    expect(task).toContain("src/test/java/T05.java");
+    expect(Buffer.byteLength(task, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+  });
 
   it("gives the same bytes for the same input, in a fixed order, ending in one newline", () => {
     const a = buildTask(input(), attempt);

@@ -70,6 +70,7 @@ import { migrate } from "./agents/migrator.js";
 import { type ScoutReport, scout } from "./agents/scout.js";
 import { MODEL_TIMEOUT_MS } from "./agents/triage.js";
 import { chatApprovalNotifier, chatOptionsFor, postChatReport } from "./chat-wiring.js";
+import { resetWorktreeForStart } from "./checkpoint.js";
 import { LessonMemory } from "./learning/memory.js";
 import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
@@ -828,6 +829,14 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       const baseCommit = await impl.resolveCommit(clone, `origin/${base}`, git);
       return readOverridesText(git, clone, baseCommit);
     },
+    resetWorktree: (input, emitStep) =>
+      resetWorktreeForStart(
+        input.dir,
+        input.baseCommit,
+        { repo: input.repo, module: input.module },
+        emitStep,
+        env,
+      ),
     moduleInput: async (m, start) => {
       const [owner, name] = m.repo.split("/");
       if (owner === undefined || name === undefined) throw new Error("repo must be owner/name");

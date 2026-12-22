@@ -338,18 +338,38 @@ export async function readReactor(repoRoot: string): Promise<Reactor> {
     valid.push(pom);
   }
 
+  // Maven allows no cycle: when a module uses one of its descendants (by `<parent>`, directly or
+  // further up), the parent link is the one of the build order and the other link is dropped.
+  const parentOf = new Map<string, string>();
+  for (const pom of valid) {
+    const parentNode = child(pom.node, "parent");
+    if (!isNode(parentNode)) continue;
+    const g = resolveProperties(textOf(child(parentNode, "groupId")), pom.props);
+    const a = resolveProperties(textOf(child(parentNode, "artifactId")), pom.props);
+    const id = `${pom.groupId}:${pom.artifactId}`;
+    const parentId = `${g}:${a}`;
+    if (parentId !== id && ids.has(parentId)) parentOf.set(id, parentId);
+  }
+  const isAncestor = (ancestor: string, of: string): boolean => {
+    const seen = new Set<string>();
+    for (let at = parentOf.get(of); at !== undefined && !seen.has(at); at = parentOf.get(at)) {
+      if (at === ancestor) return true;
+      seen.add(at);
+    }
+    return false;
+  };
+
   const modules: ReactorModule[] = valid.map((pom) => {
     const id = `${pom.groupId}:${pom.artifactId}`;
+    const parentId = parentOf.get(id);
     const uses = new Set<string>();
+    if (parentId !== undefined) uses.add(parentId);
     const add = (groupId: string, artifactId: string): void => {
       const g = resolveProperties(groupId, pom.props);
       const a = resolveProperties(artifactId, pom.props);
       const dep = `${g}:${a}`;
-      if (dep !== id && ids.has(dep)) uses.add(dep);
+      if (dep !== id && ids.has(dep) && !isAncestor(id, dep)) uses.add(dep);
     };
-    const parentNode = child(pom.node, "parent");
-    if (isNode(parentNode))
-      add(textOf(child(parentNode, "groupId")), textOf(child(parentNode, "artifactId")));
     for (const scope of [pom.node, ...pom.active]) {
       const lists: XmlNode[] = [];
       for (const block of asArray(scope.dependencies)) if (isNode(block)) lists.push(block);

@@ -91,6 +91,9 @@ export interface RestoredTestFile {
 /** `retry`: the machine failed (disk, memory), not the module; the caller may run it again later. */
 export type CodemodState = "codemod-only" | "awaiting_approval" | "migrator" | "parked" | "retry";
 
+/** Reason prefix of a module handed to the Migrator because its restored test files do not compile. */
+export const RESTORED_TESTS_REASON = "restored_tests_do_not_compile";
+
 export interface CodemodResult {
   /** SHA-256 of the sorted list of changed paths and their new content hashes. */
   patchHash: string;
@@ -965,9 +968,10 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       environmentRetries: retriedBefore,
     };
     if (restored.length > 0 && residue.compileErrors.length > 0) {
-      const reason = `the codemod changed ${restored.length} test file(s); with them restored the module does not compile`;
-      emit("module_parked", { reason, restored: restored.map((r) => r.file) });
-      return { ...base, state: "parked", reason };
+      // The frozen tests stay as they are; main code or the POM may still keep what they need.
+      const reason = `${RESTORED_TESTS_REASON}: the codemod changed ${restored.length} test file(s); with them restored the module does not compile`;
+      emit("handed_to_migrator", { reason, ...counts, restored: restored.map((r) => r.file) });
+      return { ...base, state: "migrator", reason };
     }
     if (!residueIsEmpty(residue)) {
       const reason = "the codemod left a residue";

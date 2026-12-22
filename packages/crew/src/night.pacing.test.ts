@@ -279,7 +279,7 @@ describe("runNight with paceBudget", () => {
     expect(count(events, "budget_paced")).toBe(0);
   }, 60_000);
 
-  it("parks a dependency cycle while pacing holds a ready module, then starts the module", async () => {
+  it("does not park a dependency cycle while pacing holds a ready module", async () => {
     const events: CrewEvent[] = [];
     const result = await night({
       spent: 20,
@@ -297,15 +297,12 @@ describe("runNight with paceBudget", () => {
     const parked = events.filter(
       (e) => e.kind === "module_parked" && (e.module === "a" || e.module === "b"),
     );
-    expect(parked).toHaveLength(2);
-    expect(parked.every((e) => String(e.data?.reason).startsWith("dependency "))).toBe(true);
-    const lastParked = events.findLastIndex(
-      (e) => e.kind === "module_parked" && (e.module === "a" || e.module === "b"),
-    );
-    const submitted = events.findIndex(
-      (e) => e.kind === "controller.submitted" && e.module === "c",
-    );
-    expect(lastParked).toBeLessThan(submitted);
+    // The cycle's later link is not waited for: no module of it is parked by a dependency.
+    expect(parked.some((e) => String(e.data?.reason).startsWith("dependency "))).toBe(false);
+    expect(
+      count(events, "dispatcher.cycle_link_dropped") +
+        count(events, "controller.cycle_link_dropped"),
+    ).toBe(1);
     expect(count(events, "budget_paced")).toBe(1);
     expect(count(events, "budget_unpaced")).toBe(1);
   }, 60_000);

@@ -309,6 +309,54 @@ export function previousCarryEpoch(
 // ---------------------------------------------------------------------------------------------
 // Dependencies
 
+/** A dependency link inside a cycle that is not waited for. */
+export interface CycleLink {
+  repo: string;
+  module: string;
+  dependency: string;
+}
+
+/**
+ * Breaks the cycles left in planned modules, which are in the order of `orderModules`: a link from
+ * a module to a later module of the same repository that leads back to it is not waited for. Links
+ * to earlier modules stay, so a module that really failed still parks its dependants. Returns the
+ * modules (unchanged ones as they are) and the dropped links.
+ */
+export function breakCycles<T extends Pick<PlannedModule, "repo" | "module" | "dependsOn">>(
+  modules: readonly T[],
+): { modules: T[]; dropped: CycleLink[] } {
+  const position = new Map<string, number>();
+  const byKey = new Map<string, T>();
+  modules.forEach((m, at) => {
+    const key = JSON.stringify([m.repo, m.module]);
+    if (!position.has(key)) position.set(key, at);
+    if (!byKey.has(key)) byKey.set(key, m);
+  });
+  // Whether `from` reaches `to` through the dependencies of the planned modules of `repo`.
+  const reaches = (repo: string, from: string, to: string): boolean => {
+    const seen = new Set<string>();
+    const stack = [from];
+    for (let at = stack.pop(); at !== undefined; at = stack.pop()) {
+      if (at === to) return true;
+      if (seen.has(at)) continue;
+      seen.add(at);
+      stack.push(...(byKey.get(JSON.stringify([repo, at]))?.dependsOn ?? []));
+    }
+    return false;
+  };
+  const dropped: CycleLink[] = [];
+  const out = modules.map((m, at) => {
+    const kept = m.dependsOn.filter((dep) => {
+      const later = (position.get(JSON.stringify([m.repo, dep])) ?? -1) > at;
+      if (!later || !reaches(m.repo, dep, m.module)) return true;
+      dropped.push({ repo: m.repo, module: m.module, dependency: dep });
+      return false;
+    });
+    return kept.length === m.dependsOn.length ? m : { ...m, dependsOn: kept };
+  });
+  return { modules: out, dropped };
+}
+
 export type DependencyGate = { run: true } | { run: false; outcome: ModuleOutcome };
 
 /**
@@ -557,6 +605,17 @@ export async function plan(input: DispatchInput, deps: DispatcherDeps): Promise<
         packs: [...packs],
         ...(prior === undefined ? {} : { carried: prior }),
       });
+    }
+    // A cycle left in the reactor does not hold the night: its later links are not waited for.
+    const broken = breakCycles(modules);
+    modules.splice(0, modules.length, ...broken.modules);
+    for (const link of broken.dropped) {
+      emit(
+        "dispatcher.cycle_link_dropped",
+        { dependency: link.dependency, reason: "dependency cycle: later module not waited for" },
+        link.repo,
+        link.module,
+      );
     }
     const mine = carried.filter((o) => o.repo === entry.repo);
     const refusedBefore = mine.filter((o) => o.state === "refused").length;
