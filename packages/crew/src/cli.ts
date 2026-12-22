@@ -20,6 +20,12 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
+  buildSandbox,
+  missingSandboxMessage,
+  type SandboxStatus,
+  sandboxRequired,
+} from "@sunset-shift/challenger";
+import {
   appendEvent,
   budgetDir,
   budgetFile,
@@ -309,6 +315,33 @@ function runsRootOf(
   return dir;
 }
 
+/**
+ * With `SUNSET_REQUIRE_SANDBOX=1`, a missing build sandbox stops the night before the Scout or any
+ * other work: the events say so, then the error ends the command.
+ */
+export async function requireSandbox(
+  epoch: string,
+  runDir: string,
+  env: EnvSource,
+  find: () => Promise<SandboxStatus> = buildSandbox,
+): Promise<void> {
+  if (!sandboxRequired(env)) return;
+  const sandbox = await find();
+  if (sandbox.active) return;
+  const message = missingSandboxMessage(sandbox.reason);
+  for (const [kind, data] of [
+    ["build_sandbox", { active: false, reason: sandbox.reason }],
+    ["controller.failed", { step: "sandbox", message }],
+  ] as const) {
+    appendEvent(
+      runDir,
+      { ts: new Date().toISOString(), epoch, agent: "controller", kind, data: { ...data } },
+      env,
+    );
+  }
+  throw new Error(message);
+}
+
 async function startReal(
   command: Extract<Command, { name: "night" | "resume" }>,
   config: CrewConfig,
@@ -318,6 +351,7 @@ async function startReal(
 ): Promise<NightResult> {
   const wiring: WiringOptions = { epoch: command.epoch, runsDir: runsRoot, repoRoot };
   const runDir = join(runsRoot, command.epoch);
+  await requireSandbox(command.epoch, runDir, env);
   const reports = await realReports(env, config, wiring, command.repos);
   // The Scout's packaging of each module, so a `pom` parent is known to the pipeline.
   const moduleTypes = new Map<string, string>();
@@ -328,6 +362,7 @@ async function startReal(
   try {
     const deps: NightDeps = {
       ...real.deps,
+      sandbox: buildSandbox,
       // The controller's own log stays under SUNSET_HOME; this copy is the one in the runs folder.
       onEvent: (event: CrewEvent) => appendEvent(runDir, event, env),
     };

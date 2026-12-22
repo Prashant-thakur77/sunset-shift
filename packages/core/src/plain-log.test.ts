@@ -78,6 +78,19 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says whether builds run in the file sandbox", () => {
+    const pad = "controller".padEnd(AGENT_COLUMN);
+    expect(plainLines(ev("build_sandbox", { active: true }), "UTC")).toEqual([
+      `22:04  ${pad}  builds run in a file sandbox`,
+    ]);
+    expect(plainLines(ev("build_sandbox", { active: false, reason: "no bwrap" }), "UTC")).toEqual([
+      `22:04  ${pad}  builds run without a file sandbox: no bwrap`,
+    ]);
+    expect(plainLines(ev("build_sandbox", { active: false }), "UTC")).toEqual([
+      `22:04  ${pad}  builds run without a file sandbox: no reason recorded`,
+    ]);
+  });
+
   it("applies the time zone, and falls back to UTC for an unknown one", () => {
     expect(clockTime("2026-12-18T22:04:00.000Z", "Asia/Tokyo")).toBe("07:04");
     expect(clockTime("2026-12-18T22:04:00.000Z", "Nowhere/Land")).toBe("22:04");

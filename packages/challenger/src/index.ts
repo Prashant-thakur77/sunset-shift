@@ -13,6 +13,7 @@ export * from "./manifest.js";
 export * from "./maven.js";
 export * from "./pit.js";
 export * from "./reactor.js";
+export * from "./sandbox.js";
 export * from "./surefire.js";
 export * from "./test-migration.js";
 export * from "./values.js";

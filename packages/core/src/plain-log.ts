@@ -241,6 +241,13 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     };
   },
   process_killed: () => ({ agent: "system", message: "process stopped" }),
+  build_sandbox: (event) =>
+    event.data?.active === true
+      ? { agent: "controller", message: "builds run in a file sandbox" }
+      : {
+          agent: "controller",
+          message: `builds run without a file sandbox: ${reasonOf(event.data) ?? "no reason recorded"}`,
+        },
   night_restarted: (event) => {
     const data = event.data;
     const step = num(data, "step");

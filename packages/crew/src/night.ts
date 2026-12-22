@@ -17,6 +17,11 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  missingSandboxMessage,
+  type SandboxStatus,
+  sandboxRequired,
+} from "@sunset-shift/challenger";
+import {
   type AgentSpec,
   acquireEpochLease,
   appendEvent,
@@ -198,6 +203,11 @@ export interface NightDeps {
   testPullRequestLookMs?: number;
   /** Also receives every event, after it is written. */
   onEvent?: (event: CrewEvent) => void;
+  /**
+   * The file sandbox of the builds (`buildSandbox`). Said once per night as `build_sandbox`; with
+   * `SUNSET_REQUIRE_SANDBOX=1` a missing one ends the night before any work. Without it, no event.
+   */
+  sandbox?: () => Promise<SandboxStatus>;
 }
 
 export interface NightCounts {
@@ -508,6 +518,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
 
   try {
     try {
+      if (deps.sandbox !== undefined) {
+        const sandbox = await deps
+          .sandbox()
+          .catch((error: unknown): SandboxStatus => ({ active: false, reason: describe(error) }));
+        log(
+          "build_sandbox",
+          sandbox.active ? { active: true } : { active: false, reason: sandbox.reason },
+        );
+        // Before any work: the catch below says `controller.failed` and the night ends as an error.
+        if (!sandbox.active && sandboxRequired(env))
+          throw new Error(missingSandboxMessage(sandbox.reason));
+      }
       // Wait for the start of the night; `compressed` skips only this wait.
       if (options.compressed !== true) {
         const start = nightStart(epoch, options.nightly);

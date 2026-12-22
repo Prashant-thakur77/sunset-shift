@@ -1,12 +1,13 @@
 /**
  * Runs Maven with an argument array (no shell), a chosen JAVA_HOME, a time limit and a local
  * repository under SUNSET_HOME. Test counts come only from Surefire XML written by this run; old
- * reports are deleted first and reports older than the start are ignored.
+ * reports are deleted first and reports older than the start are ignored. Every run goes through the
+ * file sandbox of `sandbox.ts` when this machine has one.
  */
 import { spawn } from "node:child_process";
 import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { delimiter, join, relative } from "node:path";
-import { compareCodeUnits, sunsetPath } from "@sunset-shift/core";
+import { compareCodeUnits, redact, sunsetPath } from "@sunset-shift/core";
 import { toPosix } from "./inventory.js";
 import {
   confirmEnvironmentCause,
@@ -16,6 +17,7 @@ import {
   type MachineProbe,
   withRunDir,
 } from "./run-dir.js";
+import { buildSandbox, planSandbox, type SandboxStatus, sandboxArgs } from "./sandbox.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 
 export interface MavenOptions {
@@ -33,6 +35,10 @@ export interface MavenOptions {
   tailChars?: number;
   /** Confirms a machine failure the console names; default the real disk and memory. */
   probe?: MachineProbe;
+  /** The build sandbox; default the one `buildSandbox` finds once per process. */
+  sandbox?: SandboxStatus;
+  /** Folders besides `SUNSET_HOME` the worktree may be in (a caller's temporary test folder). */
+  sandboxRoots?: readonly string[];
 }
 
 export interface MavenResult {
@@ -126,21 +132,65 @@ export const runMaven: MavenRunner = async (options) => {
     ...options.args,
   ];
   // The run directory goes away after the run, also after a failure or a timeout.
+  const sandbox = options.sandbox ?? (await buildSandbox());
   return withRunDir("maven-runs", async (runDir) => {
     const env = await buildEnv(runDir, options.javaHome);
+    const program = options.command ?? "mvn";
+    // Every run, online and offline, goes through the file sandbox when this machine has one;
+    // without it the build runs as before and the night says so once (`build_sandbox`).
+    const launch: Launch = sandbox.active
+      ? {
+          command: sandbox.command,
+          args: sandboxArgs({
+            ...(await planSandbox({
+              bwrap: sandbox.command,
+              program,
+              args,
+              cwd: options.cwd,
+              javaHome: options.javaHome,
+              localRepo,
+              runDir,
+              path: env.PATH ?? "",
+              ...(options.sandboxRoots === undefined ? {} : { allowedRoots: options.sandboxRoots }),
+            })),
+            statusFd: STATUS_FD,
+          }),
+          sandboxed: true,
+        }
+      : { command: program, args, sandboxed: false };
     // Maven, the JVMs Surefire forks and everything else Maven starts inherit this variable. The
     // JVM prints a `Picked up` line on stderr; only the console tail sees it, no parser does.
-    return spawnMaven(options, args, {
+    return spawnMaven(options, launch, {
       ...env,
       JAVA_TOOL_OPTIONS: javaToolOptions(env.TMPDIR ?? runDir),
     });
   });
 };
 
+/** What is started: Maven itself, or `bwrap` around it. */
+interface Launch {
+  command: string;
+  args: string[];
+  sandboxed: boolean;
+}
+
+/** The descriptor bwrap writes `{"child-pid": n}` to once the build started inside it. */
+const STATUS_FD = 3;
+
+/**
+ * The machine fault of a sandboxed run whose program never started: bwrap failed to set up its
+ * mounts or namespaces. Never a finding about the module.
+ */
+export function sandboxStartFault(output: string): string {
+  const line = output.split("\n").find((l) => l.startsWith("bwrap: "));
+  return `the build sandbox could not start${line === undefined ? "" : `: ${redact(line.trim())}`}`;
+}
+
 /**
  * The whole environment of a build of untrusted code: an allow list, never `process.env`, so no
  * token of the crew reaches it. HOME and TMPDIR are fresh empty directories of this run, so the
  * user's `~/.m2/settings.xml` is out of reach too.
+ * In the sandbox, `bwrap --chdir` adds PWD (the working folder, nothing secret); it cannot be off.
  */
 export async function buildEnv(runDir: string, javaHome: string): Promise<Record<string, string>> {
   const home = join(runDir, "home");
@@ -160,7 +210,7 @@ export async function buildEnv(runDir: string, javaHome: string): Promise<Record
 
 async function spawnMaven(
   options: MavenOptions,
-  args: string[],
+  launch: Launch,
   env: Record<string, string>,
 ): Promise<MavenResult> {
   const started = Date.now();
@@ -168,16 +218,24 @@ async function spawnMaven(
   let timedOut = false;
   let machine: (typeof ENVIRONMENT_TEXTS)[number] | undefined;
   let scan = "";
+  let status = "";
+  let startLines = "";
   const keepChars = options.tailChars ?? TAIL;
   const exitCode = await new Promise<number | null>((resolve, reject) => {
-    const child = spawn(options.command ?? "mvn", args, {
+    const child = spawn(launch.command, launch.args, {
       cwd: options.cwd,
       env,
       detached: true,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: launch.sandboxed ? ["ignore", "pipe", "pipe", "pipe"] : ["ignore", "pipe", "pipe"],
+    });
+    // bwrap's status lines are a few hundred bytes; only the first 4 KiB are kept.
+    child.stdio[STATUS_FD]?.on("data", (chunk: Buffer) => {
+      status = (status + chunk.toString("utf8")).slice(0, 4096);
     });
     const keep = (chunk: Buffer) => {
       const text = chunk.toString("utf8");
+      // bwrap's own start failure is its first lines; 4 KiB hold them.
+      if (startLines.length < 4096) startLines = (startLines + text).slice(0, 4096);
       tail = (tail + text).slice(-keepChars);
       // The detection has its own window, independent of `tailChars`: the end of the previous
       // text, one character short of the longest phrase, plus the new text. Any phrase lies whole
@@ -186,8 +244,8 @@ async function spawnMaven(
       machine ??= environmentCause(seen);
       scan = seen.slice(-(MAX_PHRASE - 1));
     };
-    child.stdout.on("data", keep);
-    child.stderr.on("data", keep);
+    child.stdout?.on("data", keep);
+    child.stderr?.on("data", keep);
     const timer = setTimeout(() => {
       timedOut = true;
       try {
@@ -206,11 +264,17 @@ async function spawnMaven(
     });
   });
   const reports = await collectReports(options.cwd, started);
+  // Without `child-pid` bwrap never started the build: a machine fault, whatever the output says.
+  const sandboxFault =
+    launch.sandboxed && exitCode !== 0 && !timedOut && !status.includes('"child-pid"')
+      ? sandboxStartFault(startLines)
+      : undefined;
   // The phrase may be a test's own output: only the machine itself can confirm it.
   const confirmed =
-    machine !== undefined && exitCode !== 0
+    sandboxFault ??
+    (machine !== undefined && exitCode !== 0
       ? await confirmEnvironmentCause(machine, env.TMPDIR ?? options.cwd, options.probe)
-      : undefined;
+      : undefined);
   return {
     exitCode,
     timedOut,
