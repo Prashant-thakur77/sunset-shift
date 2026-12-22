@@ -32,6 +32,7 @@ import {
   sunsetHome,
   systemProgram,
 } from "@sunset-shift/core";
+import { isMissingProgram, MISSING_PROGRAM_TEXT } from "./run-dir.js";
 
 const run = promisify(execFile);
 
@@ -247,6 +248,8 @@ export interface SandboxPlanInput {
 /** Thrown when the build cannot be sandboxed; no build ran. */
 export class SandboxRefusal extends Error {}
 
+export { isMissingProgram, MISSING_PROGRAM_TEXT };
+
 /**
  * Resolves every path of a sandboxed Maven run and returns its spec. Symbolic links are resolved
  * first. Refuses a worktree that resolves outside `SUNSET_HOME` and `allowedRoots`, and a program
@@ -284,7 +287,7 @@ export async function planSandbox(input: SandboxPlanInput): Promise<SandboxSpec>
     );
   const program = await resolveProgram(input.program, cwd, input.path);
   if (program === undefined) {
-    const error = new SandboxRefusal(`build sandbox: program not found: ${input.program}`);
+    const error = new SandboxRefusal(`${MISSING_PROGRAM_TEXT}: ${input.program}`);
     Object.assign(error, { code: "ENOENT" });
     throw error;
   }

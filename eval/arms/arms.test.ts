@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 import { SYSTEM_PROGRAM_PATH, sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { armArgs, FIXTURE, git, makeRepo, scratch } from "../test-support/repo.js";
@@ -9,9 +9,12 @@ import {
   approvalNote,
   childPath,
   fakeCrew,
+  findOnPath,
   fleetRepoFor,
   forkDiff,
+  missingNightProgram,
   nightCommand,
+  nightMachineFault,
   readOutcomes,
   runCrewArm,
   summarize,
@@ -267,10 +270,159 @@ describe("arm D: the crew", () => {
     expect(readOutcomes(join(dir, "none"))).toEqual([]);
   });
 
+  /** Writes the outcome file of `module` as the night of `cellDir` would. */
+  function writeOutcome(cellDir: string, runDate: string, module: string, outcome: object): void {
+    const dir = join(cellDir, "runs", runDate, "outcomes");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${module}.json`), JSON.stringify(outcome));
+  }
+
+  /** A folder with an executable `bin/<name>` for each name. */
+  function programs(...names: string[]): string {
+    const home = scratch("programs");
+    mkdirSync(join(home, "bin"), { recursive: true });
+    for (const name of names) {
+      writeFileSync(join(home, "bin", name), "#!/bin/sh\nexit 0\n");
+      chmodSync(join(home, "bin", name), 0o755);
+    }
+    return home;
+  }
+
+  it("adds MAVEN_HOME/bin after the system folders, and refuses one without bin/mvn", () => {
+    const maven = programs("mvn");
+    expect(childPath({ MAVEN_HOME: maven })).toBe(
+      `${SYSTEM_PROGRAM_PATH}${delimiter}${join(maven, "bin")}`,
+    );
+    expect(childPath({})).toBe(SYSTEM_PROGRAM_PATH);
+    const empty = programs();
+    const notExecutable = programs();
+    writeFileSync(join(notExecutable, "bin", "mvn"), "x");
+    for (const bad of [empty, notExecutable, "relative/maven", join(empty, "gone")]) {
+      expect(() => childPath({ MAVEN_HOME: bad })).toThrow("MAVEN_HOME must be");
+      // The error names the variable, never its value.
+      expect(() => childPath({ MAVEN_HOME: bad })).not.toThrow(bad);
+    }
+  });
+
+  it("says which program the night is missing before it starts", () => {
+    const maven = programs("mvn");
+    const tools = programs("tirion");
+    const tirion = join(tools, "bin", "tirion");
+    const ok = missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: tirion });
+    expect(ok).toBeUndefined();
+    expect(findOnPath("mvn", childPath({ MAVEN_HOME: maven }))).toBe(join(maven, "bin", "mvn"));
+    expect(findOnPath("mvn", `relative${delimiter}${delimiter}${join(maven, "bin")}`)).toBe(
+      join(maven, "bin", "mvn"),
+    );
+    // Maven and Tirion both in one MAVEN_HOME/bin: tirion is found on the night's PATH.
+    const both = programs("mvn", "tirion");
+    expect(missingNightProgram({ MAVEN_HOME: both })).toBeUndefined();
+    expect(missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: "tirion" })).toContain(
+      "program not found: tirion",
+    );
+    expect(
+      missingNightProgram({ MAVEN_HOME: maven, TIRION_BIN: join(tools, "bin", "gone") }),
+    ).toContain("program not found: tirion");
+    if (findOnPath("tirion", SYSTEM_PROGRAM_PATH) === undefined) {
+      expect(missingNightProgram({ MAVEN_HOME: maven })).toContain("program not found: tirion");
+    }
+    if (findOnPath("mvn", SYSTEM_PROGRAM_PATH) === undefined) {
+      expect(missingNightProgram({ TIRION_BIN: tirion })).toContain("program not found: mvn");
+    }
+    expect(() => missingNightProgram({ MAVEN_HOME: "relative" })).toThrow("MAVEN_HOME");
+  });
+
+  it("ends the cell as an infrastructure failure, with no night, when a program is missing", async () => {
+    const r = remote();
+    let started = false;
+    const result = await runCrewArm(
+      armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
+      {
+        rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n",
+        preflight: () => "program not found: mvn (not in the system folders; set MAVEN_HOME)",
+        night: async () => {
+          started = true;
+          return 0;
+        },
+      },
+    );
+    expect(started).toBe(false);
+    expect(result.infra_failure).toContain("program not found: mvn");
+    const events = readFileSync(join(r.cellDir, "events.jsonl"), "utf8");
+    expect(events).toContain("night_not_started");
+    expect(events).toContain("eval.arm_failed");
+  });
+
+  it("calls a night without outcomes or with machine faults only an infrastructure failure", () => {
+    const ev = (kind: string, data: Record<string, unknown>, repo = "f/n") =>
+      ({ ts: "t", epoch: "e", agent: "controller", kind, repo, data }) as never;
+    const sandbox = "capture_failed: build sandbox: program not found: mvn";
+    const parked = [
+      ev("module_parked", { reason: "error: first", machineFault: true }),
+      ev("module_parked", { reason: sandbox, machineFault: true }),
+      ev("module_parked", { reason: "other repo" }, "o/x"),
+    ];
+    // A row of faults held back: no outcome was written.
+    expect(nightMachineFault(parked, [], "f/n")).toBe(`machine fault: ${sandbox}`);
+    expect(nightMachineFault([], [], "f/n")).toBe("the night left no outcome for f/n");
+    const faults = [
+      { repo: "f/n", state: "parked", reason: "error: a", machineFault: true },
+      { repo: "f/n", state: "parked", reason: "error: b", machineFault: true },
+    ];
+    expect(nightMachineFault(parked, faults, "f/n")).toBe(`machine fault: ${sandbox}`);
+    expect(nightMachineFault([], faults, "f/n")).toBe("machine fault: error: b");
+    // A module refused or parked because of its code is a result.
+    const code = { repo: "f/n", state: "parked", reason: "tests_failed: red" };
+    expect(nightMachineFault(parked, [...faults, code], "f/n")).toBeUndefined();
+    expect(nightMachineFault([], [{ repo: "f/n", state: "refused" }], "f/n")).toBeUndefined();
+    // Another repository's outcome is no result of this one.
+    expect(nightMachineFault(parked, [{ repo: "o/x", state: "merged" }], "f/n")).toBe(
+      `machine fault: ${sandbox}`,
+    );
+    expect(nightMachineFault([ev("merged", {})], [], "f/n")).toBeUndefined();
+  });
+
+  it("scores a night whose modules all faulted as infrastructure, with the last parked reason", async () => {
+    const r = remote();
+    const reason = "capture_failed: build sandbox: program not found: mvn";
+    const result = await runCrewArm(
+      armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
+      {
+        rosterText: "repos:\n  - repo: fleet/name\n    packs: [java17]\n",
+        night: async (a, fleet) => {
+          const day = join(a.cellDir, "runs", a.runDate);
+          mkdirSync(day, { recursive: true });
+          const event = {
+            ts: "t",
+            epoch: a.runDate,
+            agent: "controller",
+            kind: "module_parked",
+            repo: fleet,
+            module: "m",
+            data: { reason, machineFault: true },
+          };
+          writeFileSync(join(day, "events.jsonl"), `${JSON.stringify(event)}\n`);
+          writeOutcome(a.cellDir, a.runDate, "m", {
+            repo: fleet,
+            state: "parked",
+            reason,
+            machineFault: true,
+          });
+          return 0;
+        },
+      },
+    ); // fmt: skip
+    expect(result.infra_failure).toBe(`machine fault: ${reason}`);
+    expect(readFileSync(join(r.cellDir, "patch.diff"), "utf8")).toBe("");
+    expect(readFileSync(join(r.cellDir, "events.jsonl"), "utf8")).toContain("night_machine_fault");
+  });
+
   it("builds the night child's PATH from fixed folders, never the inherited PATH", () => {
     const saved = process.env.PATH;
+    const savedMaven = process.env.MAVEN_HOME;
     const sentinel = join(sunsetHome(), "evil-bin");
     process.env.PATH = sentinel;
+    delete process.env.MAVEN_HOME;
     try {
       const path = childPath();
       expect(path).not.toContain(sentinel);
@@ -284,6 +436,7 @@ describe("arm D: the crew", () => {
     } finally {
       if (saved === undefined) delete process.env.PATH;
       else process.env.PATH = saved;
+      if (savedMaven !== undefined) process.env.MAVEN_HOME = savedMaven;
     }
   });
 
@@ -649,8 +802,9 @@ describe("arm D: the crew", () => {
       armArgs({ fake: false, baseCommit: r.commit, remoteBase: r.remoteBase, cellDir: r.cellDir }),
       {
         rosterText,
-        night: async (_a, fleet) => {
+        night: async (a, fleet) => {
           seen.push(fleet);
+          writeOutcome(a.cellDir, a.runDate, "m", { repo: fleet, state: "refused" });
           return 0;
         },
       },

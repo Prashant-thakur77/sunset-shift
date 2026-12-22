@@ -11,12 +11,14 @@ import { promisify } from "node:util";
 import { sunsetPath, systemProgram } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { buildEnv, programNeverStarted, runMaven, sandboxStartFault } from "./maven.js";
-import { withRunDir } from "./run-dir.js";
+import { errorEnvironmentCause, withRunDir } from "./run-dir.js";
 import {
   findBuildSandbox,
   installationOf,
   interpreterOf,
+  isMissingProgram,
   isWithin,
+  MISSING_PROGRAM_TEXT,
   PROBE_ARGS,
   planSandbox,
   resolveProgram,
@@ -266,6 +268,37 @@ describe("planSandbox", () => {
     await expect(
       planSandbox({ ...input, cwd: worktree, program: "./no-mvn" }),
     ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("calls a program the sandbox cannot find a fault of the machine, not of the module", async () => {
+    const { home, worktree } = await fakeHome();
+    const missing = await planSandbox({
+      bwrap: "/usr/bin/bwrap",
+      program: "mvn-not-here",
+      args: [],
+      cwd: worktree,
+      javaHome: "/j",
+      localRepo: join(home, "m2"),
+      runDir: join(home, "m2"),
+      path: "",
+      env: { SUNSET_HOME: home },
+      homes: [],
+    }).catch((error: unknown) => error);
+    expect(missing).toBeInstanceOf(SandboxRefusal);
+    expect(isMissingProgram(missing)).toBe(true);
+    expect(errorEnvironmentCause(missing)).toBe(`${MISSING_PROGRAM_TEXT}: mvn-not-here`);
+    const spawn = Object.assign(new Error("spawn mvn ENOENT"), {
+      code: "ENOENT",
+      syscall: "spawn mvn",
+    });
+    expect(isMissingProgram(spawn)).toBe(true);
+    // A missing file of the module is not a missing program.
+    const file = Object.assign(new Error("open pom.xml"), { code: "ENOENT", syscall: "open" });
+    expect(isMissingProgram(file)).toBe(false);
+    expect(isMissingProgram(new SandboxRefusal("build sandbox: no working directory x"))).toBe(
+      false,
+    );
+    expect(isMissingProgram(undefined)).toBe(false);
   });
 
   it("returns the real path of a program found on PATH through a linked folder below the home folder", async () => {
