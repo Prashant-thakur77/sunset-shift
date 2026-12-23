@@ -75,9 +75,7 @@ SonarQube and real Tirion, and its process ended twice before the work was done.
 | 07:43:49 | 4 | `SansOrm`, `kafka-connect-jdbc-sink`, `poli` |
 | 08:33:50 | 7 | `kafka-connect-jdbc-sink`, `traveler` |
 
-Three processes made 142 writes between them, each recorded once under its own key. GitHub shows 13 pull requests opened in
-that run. Two of them have the same title, in `simulator-google-sheets`: each adds a different test file, the second one on
-top of the first after it was merged.
+Three processes made 142 writes between them, each recorded once under its own key.
 
 To see it in the log:
 
