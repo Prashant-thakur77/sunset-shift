@@ -61,6 +61,8 @@ export interface ModuleCheckpoint {
   environmentRetries: number;
   flakyReruns: number;
   restoredWorkflowFiles: string[];
+  /** One-line notes for the pull request's text; absent in a file written before them. */
+  bodyNotes?: string[];
   /**
    * Every restored test file the outcome names (task 103b), sorted. Absent in a file written before
    * it: then they are read from the codemod's evidence, which names at most `RESTORED_TESTS_SHOWN`.
@@ -142,6 +144,11 @@ function damage(value: unknown): string | undefined {
     )
   )
     return "the restored test files are damaged";
+  if (
+    value.bodyNotes !== undefined &&
+    !(Array.isArray(value.bodyNotes) && value.bodyNotes.every((note) => typeof note === "string"))
+  )
+    return "the body notes are damaged";
   if (!isObject(value.residue)) return "the file has no residue";
   if (!isObject(value.manifest)) return "the file has no manifest";
   if (value.verdict !== undefined && !isObject(value.verdict)) return "the verdict is damaged";

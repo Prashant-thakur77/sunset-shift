@@ -483,6 +483,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     );
   },
   codemod_failed: (event) => say("codemod", event, `failed: ${reasonOf(event.data) ?? "?"}`),
+  codemod_reset_failed: (event) =>
+    say("codemod", event, `could not put the worktree back: ${reasonOf(event.data) ?? "?"}`),
+  codemod_skipped: (event) => {
+    const step = str(event.data, "step") ?? "?";
+    return say(
+      "codemod",
+      event,
+      `the codemods failed in step ${step}, so the worker starts from the original code`,
+    );
+  },
   codemod_refusals_sent: (event) =>
     say(
       "controller",
@@ -1496,6 +1506,8 @@ export const QUIET_KINDS: readonly string[] = [
   "worktree_set_aside",
   // Like `test_file_restored`: the pull request body names the workflow files for a person.
   "workflow_files_restored",
+  // Like `workflow_files_restored`: the pull request body names what a person should know.
+  "recipe_files_restored",
   "workflow_restore_failed",
   "chat.error",
   "chat.refused",
