@@ -59,7 +59,7 @@ describe("releaseChecks", () => {
     expect(rest).toEqual([]);
     expect(check?.cwd).toBe("/w/m/sub/app");
     expect(check?.timeoutMs).toBe(RELEASE_CHECK_TIMEOUT_MS);
-    const command = check?.command ?? [];
+    const command: readonly string[] = check?.command ?? [];
     expect(command[0]).toMatch(/env$/);
     expect(command).toContain("JAVA_HOME=/jdk17");
     expect(command).toContain("PATH=/jdk17/bin:/opt/mvn/bin:/usr/bin");
