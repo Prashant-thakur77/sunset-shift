@@ -257,6 +257,8 @@ export interface StartOptions {
   limitMs?: number;
   /** Time between TERM and KILL; default {@link KILL_AFTER_MS}. */
   killAfterMs?: number;
+  /** A module folder larger than this is not copied; default {@link MAX_COPY_BYTES}. */
+  maxCopyBytes?: number;
   /** The build sandbox; default the one `buildSandbox` finds. */
   sandbox?: SandboxStatus;
   /** Folders besides `SUNSET_HOME` a worktree may be in (a caller's temporary test folder). */
@@ -266,7 +268,11 @@ export interface StartOptions {
 }
 
 /** Copies the module folder without `target`, `.git`, `node_modules`; false when too large or a link leaves it. */
-async function copyModule(moduleDir: string, to: string): Promise<boolean> {
+async function copyModule(
+  moduleDir: string,
+  to: string,
+  maxBytes: number = MAX_COPY_BYTES,
+): Promise<boolean> {
   const root = await realpath(moduleDir);
   const files: { from: string; rel: string }[] = [];
   const dirs: string[] = [];
@@ -286,7 +292,7 @@ async function copyModule(moduleDir: string, to: string): Promise<boolean> {
         if (!(await walk(full))) return false;
       } else if (entry.isFile()) {
         bytes += (await lstat(full)).size;
-        if (bytes > MAX_COPY_BYTES) return false;
+        if (bytes > maxBytes) return false;
         files.push({ from: full, rel });
       }
     }
@@ -345,7 +351,7 @@ export async function startProgram(options: StartOptions): Promise<ProgramStart>
       const runEnv = await buildEnv(runDir, options.javaHome, { realJdk: true });
       const work = join(runDir, "work");
       await mkdir(work, { recursive: true });
-      if (!(await copyModule(options.moduleDir, work).catch(() => false))) {
+      if (!(await copyModule(options.moduleDir, work, options.maxCopyBytes).catch(() => false))) {
         // Too large, or a link that leaves the folder: an empty folder (remove partial copies).
         await rm(work, { recursive: true, force: true });
         await mkdir(work, { recursive: true });
