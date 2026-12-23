@@ -127,6 +127,18 @@ describe("kinds", () => {
       expect(text).not.toContain("1a2b");
     });
 
+    it("golden_asked_alone names the call", () => {
+      const text = line("golden_asked_alone", { call: "p.A#f() with []", answer: "throws X" });
+      expect(text).toContain("asked again alone it gave the same answer on both");
+      expect(text).toContain("p.A#f() with []");
+    });
+
+    it("golden_ask_alone_failed", () => {
+      expect(line("golden_ask_alone_failed", { reason: "boom" })).toContain(
+        "its difference stands: boom",
+      );
+    });
+
     it("golden_parts_failed", () => {
       expect(line("golden_parts_failed", { reason: "boom" })).toContain(
         "could not compare library objects by content, so their differences stand: boom",

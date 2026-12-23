@@ -10,6 +10,7 @@
 import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
 import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
 import {
+  askAlone,
   type ControlDiff,
   contentNote,
   controlRun,
@@ -188,19 +189,34 @@ export async function fuzz(
   }
   const first = await both(runner, options, calls);
   const confirmed = await confirm(runner, options, first.differing);
+  // A refusal on one build only is asked again alone, as golden does; fuzz keeps the second answers.
+  const alone = await askAlone(
+    runner,
+    options.old,
+    options.now,
+    first.differing
+      .filter((d) => confirmed.holding.has(d.call.key))
+      .map((d) => ({ call: d.call, old: d.old, now: d.now })),
+    options.emit,
+  );
+  for (const key of alone.dropped) confirmed.holding.delete(key);
+  const differing = first.differing.map((d) => {
+    const second = alone.answers.get(d.call.key);
+    return second === undefined ? d : { ...d, old: second.old, now: second.now };
+  });
   // A difference the content explains (golden's rule) is no counterexample either.
   const explained = await explainDiffs(
     runner,
     options,
-    first.differing.filter((d) => confirmed.holding.has(d.call.key)),
+    differing.filter((d) => confirmed.holding.has(d.call.key)),
   );
   for (const d of explained.explained) confirmed.holding.delete(d.call.key);
   const explainedNotes = [...explained.matches];
-  let isolated = first.isolated && confirmed.isolated;
+  let isolated = first.isolated && confirmed.isolated && alone.isolated;
   const control = await controlRun(
     runner,
     options.control,
-    first.differing.filter((d) => confirmed.holding.has(d.call.key)),
+    differing.filter((d) => confirmed.holding.has(d.call.key)),
     { run: "fuzz_control_run", failed: "fuzz_control_failed" },
     options.emit,
   );
@@ -208,7 +224,7 @@ export async function fuzz(
   const letThrough: ControlDiff[] = [];
   const seen = new Set<string>();
   const refusals: Refusal[] = [];
-  for (const d of first.differing) {
+  for (const d of differing) {
     if (seen.has(d.call.id) || !confirmed.holding.has(d.call.key)) continue;
     if (control.jdk.has(d.call.key)) {
       letThrough.push(d);

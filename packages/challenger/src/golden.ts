@@ -321,6 +321,67 @@ async function confirmOnOld(
   }
 }
 
+/** At most this many refused calls of a module are asked again alone; the rest stand. */
+export const MAX_ASKED_ALONE = 40;
+
+const isRefusedText = (text: string): boolean => text.startsWith("refused ");
+
+export interface AskedAlone {
+  /** Keys of the calls both builds answer alike when asked alone: no difference. */
+  dropped: Set<string>;
+  /** The second try's answers of the calls that still differ. */
+  answers: Map<string, { old: string; now: string }>;
+  isolated: boolean;
+}
+
+/**
+ * Asks each difference where exactly one side is `refused …` again, alone in a fresh JVM (one harness
+ * call per call, as `jvmHarness` reruns `refused_ambiguous` calls), on the old build and on the new
+ * one. The first {@link MAX_ASKED_ALONE} such calls are asked; the rest stand. A call whose second
+ * try fails stands. Answers are compared after `normalizeGeneratedNames`. Nothing is recorded: the
+ * answers only decide this comparison.
+ */
+export async function askAlone(
+  runner: HarnessRunner,
+  oldSide: JvmSide | undefined,
+  newSide: JvmSide,
+  items: readonly { call: Call; old: string; now: string }[],
+  emit?: ConfirmEmit,
+): Promise<AskedAlone> {
+  const result: AskedAlone = { dropped: new Set(), answers: new Map(), isolated: true };
+  if (oldSide === undefined) return result;
+  const candidates = items
+    .filter((i) => isRefusedText(i.old) !== isRefusedText(i.now))
+    .slice(0, MAX_ASKED_ALONE);
+  for (const item of candidates) {
+    const label = `${item.call.id} with ${JSON.stringify(item.call.args)}`;
+    try {
+      const call: Call = { key: item.call.key, id: item.call.id, args: item.call.args };
+      const before = await runner.call(oldSide, [call]);
+      const after = await runner.call(newSide, [call]);
+      result.isolated &&= before.isolated && after.isolated;
+      const a = before.rows.find((o) => o.k === call.key);
+      const b = after.rows.find((o) => o.k === call.key);
+      if (a === undefined || b === undefined) throw new Error("the call gave no row");
+      const old = outcomeText(a);
+      const now = outcomeText(b);
+      if (normalizeGeneratedNames(old) === normalizeGeneratedNames(now)) {
+        result.dropped.add(call.key);
+        emit?.("golden_asked_alone", { call: label, answer: old });
+      } else result.answers.set(call.key, { old, now });
+    } catch (error) {
+      emit?.("golden_ask_alone_failed", { call: label, reason: errorText(error) });
+    }
+  }
+  return result;
+}
+
+/** The note for calls asked again alone. */
+export function askedAloneNote(ids: readonly string[]): string {
+  const unique = [...new Set(ids)].sort(compareCodeUnits);
+  return `${ids.length} calls asked again alone, same answer on both builds (${unique.join(", ")})`;
+}
+
 /** Prefixes of the JDK's own classes. */
 const JDK_PREFIXES = ["java.", "javax.", "sun.", "com.sun.", "jdk."] as const;
 const isJdkClass = (name: string): boolean => JDK_PREFIXES.some((p) => name.startsWith(p));
@@ -518,6 +579,22 @@ export async function compareGolden(
     found.push({ call: { ...c, out: recorded }, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
+  const alone = await askAlone(
+    runner,
+    options.old,
+    side,
+    confirmed.kept.map((d) => ({ call: d.call, old: d.call.out, now: d.out })),
+    options.emit,
+  );
+  const askedIds = confirmed.kept
+    .filter((d) => alone.dropped.has(d.call.key))
+    .map((d) => d.call.id);
+  confirmed.kept = confirmed.kept
+    .filter((d) => !alone.dropped.has(d.call.key))
+    .map((d) => {
+      const second = alone.answers.get(d.call.key);
+      return second === undefined ? d : { call: { ...d.call, out: second.old }, out: second.now };
+    });
   const byContent = await explainOnContent(runner, side, confirmed.kept, options);
   confirmed.kept = byContent.kept;
   const control = await controlRun(
@@ -567,6 +644,7 @@ export async function compareGolden(
     );
   if (confirmed.failure !== undefined)
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
+  if (askedIds.length > 0) notes.push(askedAloneNote(askedIds));
   if (byJdk !== undefined) notes.push(byJdk);
   if (byContent.explained.length > 0) {
     notes.push(contentNote(byContent.explained));
@@ -579,7 +657,7 @@ export async function compareGolden(
     check: {
       name: "golden",
       status: nothingCalled ? "not_run" : refusals.length === 0 ? "passed" : "failed",
-      detail: `${nothingCalled && baseline.calls.length === 0 ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
+      detail: `${nothingCalled && baseline.calls.length === 0 ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && alone.isolated && control.isolated)}`,
     },
     refusals,
     changed,
