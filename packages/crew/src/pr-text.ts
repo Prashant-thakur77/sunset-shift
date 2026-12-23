@@ -5,6 +5,7 @@
  */
 
 import { redact } from "@sunset-shift/core";
+import type { VersionMove } from "./version-moves.js";
 
 /** What the text is made from; every number is optional and a missing one leaves its sentence out. */
 export interface PullRequestTextInput {
@@ -28,7 +29,12 @@ export interface PullRequestTextInput {
   curedRefusals?: readonly string[] | undefined;
   /** What people wrote when they refused earlier patches of this module in the approval inbox. */
   personRefusals?: readonly string[] | undefined;
+  /** Version changes against the base branch; given and empty says no version is changed, missing leaves the paragraph out. */
+  versionMoves?: readonly VersionMove[] | undefined;
 }
+
+/** At most this many version moves are named. */
+const MOVES_SHOWN = 12;
 
 /** Each person's refusal is cut to this many characters in the text. */
 const PERSON_CHARS = 400;
@@ -117,6 +123,22 @@ export function pullRequestText(input: PullRequestTextInput): string {
           `Asked for by the crew's own checks: an earlier attempt was refused with ${cured.map((r) => `"${r}"`).join("; ")}. This patch passes the same checks.`,
         ];
 
+  const movesNote: string[] = [];
+  if (input.versionMoves !== undefined) {
+    const all = input.versionMoves;
+    const named = all
+      .slice(0, MOVES_SHOWN)
+      .map((m) => `${plainName(m.name)} ${plainName(m.from)} to ${plainName(m.to)}`);
+    const rest = all.length - named.length;
+    const list =
+      named.length === 0
+        ? "no version is changed."
+        : `${named.join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. Every other version is the one the base branch has.`;
+    movesNote.push(
+      `Against the base branch: ${list} Commits before the last one on this pull request are earlier attempts of the crew that it dropped; please judge the whole change against the base branch, not against them.`,
+    );
+  }
+
   // Outside text: redacted, then made plain like every other outside name; line breaks become spaces.
   const personNote = (input.personRefusals ?? [])
     .filter((r) => r.trim() !== "")
@@ -133,6 +155,7 @@ export function pullRequestText(input: PullRequestTextInput): string {
     `Sunset Shift migrates ${module} ${move} with the ${pack} pack.`,
     onPurpose,
     `Checked: ${checked.join("; ")}.`,
+    ...movesNote,
     ...curedNote,
     ...personNote,
     `Not checked: the application was not started in its real surroundings.${openedNote}`,

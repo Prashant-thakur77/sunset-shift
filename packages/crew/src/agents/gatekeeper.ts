@@ -192,6 +192,11 @@ export interface GatekeeperInput {
   base: string;
   title: string;
   body: string;
+  /**
+   * Makes the body from the unified diff of the pom.xml files of the worktree against the base commit,
+   * read when the patch is pushed. Used only when the Gatekeeper pushes the patch itself.
+   */
+  bodyFor?: (pomPatch: string) => string;
   /** The recipe pack's name, for the commit message `Migrate <module> with <pack>`. */
   pack?: string;
   /**
@@ -343,6 +348,12 @@ async function run(
   const pushed =
     deps.worktree === undefined ? undefined : await pushPatch(deps, input, deps.worktree, emit);
   const marker = prMarker(input);
+  const pomPatch =
+    deps.worktree === undefined || input.bodyFor === undefined
+      ? undefined
+      : await readPomPatch(deps.worktree, emit);
+  const bodyText =
+    pomPatch === undefined || input.bodyFor === undefined ? input.body : input.bodyFor(pomPatch);
   const pr = await deps.github.openPullRequest(ctx, {
     key: effectKey({ ...pick(input), action: "open_pull_request" }),
     branch: input.branch,
@@ -350,8 +361,8 @@ async function run(
     title: input.title,
     body:
       input.challengeMode === "test-migration"
-        ? `${input.body}\n\n<!-- ${TEST_MIGRATION_MARKER} -->`
-        : input.body,
+        ? `${bodyText}\n\n<!-- ${TEST_MIGRATION_MARKER} -->`
+        : bodyText,
     marker,
   });
   emit("pull_request", { prNumber: pr.number });
@@ -681,6 +692,29 @@ export async function readWorktreePatch(
     files.push({ path, content: await readFile(full), executable: (stat.mode & 0o111) !== 0 });
   }
   return files;
+}
+
+/**
+ * The unified diff of the pom.xml files of a worktree over its base commit. The git runner owns the
+ * timeout and the output limit of the call. A failed read gives `undefined` and a crew event; the
+ * body is then the one without the version paragraph.
+ */
+async function readPomPatch(
+  worktree: NonNullable<GatekeeperDeps["worktree"]>,
+  emit: (kind: string, data?: JsonObject) => void,
+): Promise<string | undefined> {
+  try {
+    const out = await worktree.git({
+      args: ["diff", "--no-renames", "--unified=3", worktree.baseCommit, "--", ":(glob)**/pom.xml"],
+      cwd: worktree.dir,
+    });
+    return out.stdout;
+  } catch (error) {
+    emit("pom_patch_unread", {
+      reason: (error instanceof Error ? error.message : String(error)).slice(0, 200),
+    });
+    return undefined;
+  }
 }
 
 async function pushPatch(

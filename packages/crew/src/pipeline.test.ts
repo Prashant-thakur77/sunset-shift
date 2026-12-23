@@ -1614,10 +1614,16 @@ describe("runModule: standing refusals of the Challenger", () => {
     const reports = [refusedReport([finding]), mergedReport()];
     const seen: { standing: readonly string[] | undefined; round: number | undefined }[] = [];
     const bodies: string[] = [];
+    const withMoves: string[] = [];
     const { deps } = fakeDeps({
       codemod: async () => needsMigrator(),
       gatekeep: async (input) => {
         bodies.push(input.body);
+        withMoves.push(
+          input.bodyFor?.(
+            "diff --git a/pom.xml b/pom.xml\n--- a/pom.xml\n+++ b/pom.xml\n@@ -1,3 +1,3 @@\n <artifactId>jacoco-maven-plugin</artifactId>\n-<version>0.8.3</version>\n+<version>0.8.16</version>\n",
+          ) ?? "",
+        );
         return reports.shift() ?? mergedReport();
       },
       migrate: async (i) => {
@@ -1641,6 +1647,11 @@ describe("runModule: standing refusals of the Challenger", () => {
     );
     expect(bodies[0]).not.toContain("timeout");
     expect(bodies[1]).toContain("Asked for by the crew's own checks");
+    expect(bodies[0]).not.toContain("Against the base branch");
+    expect(withMoves[0]).toContain(
+      "Against the base branch: jacoco-maven-plugin 0.8.3 to 0.8.16. Every other version",
+    );
+    expect(withMoves[0]).toContain("Asked for by the crew's own checks");
   });
 
   it("keeps the newest five", async () => {
