@@ -45,6 +45,8 @@ export const REFUSAL_REASONS = [
   "production_file_changed",
   "test_migration_mismatch",
   "package_failed",
+  "framework_too_old",
+  "class_reader_too_old",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 

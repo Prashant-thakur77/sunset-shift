@@ -311,6 +311,14 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   class_version_wrong: { heading: "Classes were built for the wrong Java version", meaning: null },
   fuzz_counterexample: { heading: "Fuzzing found a difference in behaviour", meaning: null },
   package_failed: { heading: "The module can no longer be packaged", meaning: null },
+  class_reader_too_old: {
+    heading: "A library of the module is too old to read the new classes",
+    meaning: null,
+  },
+  framework_too_old: {
+    heading: "The module's Spring is too old to read the new classes",
+    meaning: null,
+  },
   scan_failed: { heading: "The SonarQube scan job failed", meaning: null },
   scan_download_failed: {
     heading: "The scan job could not download what it needs",

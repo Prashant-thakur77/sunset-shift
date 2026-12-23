@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import {
   assertNoPackOnlyKeys,
   expandPackPlaceholders,
-  packRecipeDigest,
   jdkForClassMajor,
   jdkHome,
   loadPack,
   loadPackDir,
   PackError,
   packApplies,
+  packRecipeDigest,
   RECIPES_DIR,
 } from "./pack.js";
 
