@@ -1,6 +1,6 @@
 # For judges
 
-Sunset Shift is a crew of agents that moves Java 8 code to Java 17 overnight, one module at a time, and merges a change only when SonarQube's gate, Gitar's review, a frozen copy of the old tests and a behaviour check all accept it. This page is the short way through it.
+Sunset Shift is a crew of agents that moves Java 8 code to Java 17 overnight, one module at a time, and merges a change only when SonarQube's gate, Gitar's review, a frozen copy of the old tests, a behaviour check and a last run of the tests on the exact commit all accept it. This page is the short way through it.
 
 ## Pull the plug yourself (about two minutes, no keys)
 
