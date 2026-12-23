@@ -664,6 +664,23 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says when the person refusals could not be read or a refusal is not returned", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(text(ev("person_refusals_failed", { reason: "bad file" }, at))).toEqual([
+      "acme/shop core: the reasons people wrote for this module could not be read: bad file",
+    ]);
+    expect(text(ev("approval_denied_not_returned", { reason: "rounds_used" }, at))).toEqual([
+      "acme/shop core: a person refused core and no further round is left tonight",
+    ]);
+    expect(text(ev("approval_denied_not_returned", { reason: "attempts_used" }, at))).toEqual([
+      "acme/shop core: a person refused core and no further attempt is left tonight",
+    ]);
+    expect(text(ev("approval_denied_not_returned", { reason: "no_checkpoint" }, at))).toEqual([
+      "acme/shop core: a person refused core and no saved state is left to go on from",
+    ]);
+  });
+
   it("says when a Gitar finding was answered, and whether Gitar closed or kept it", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;

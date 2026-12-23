@@ -577,6 +577,24 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `a person refused the patch and wrote why${quoted(str(event.data, "reason"))}; the Migrator gets it back${round === undefined ? "" : ` (round ${round})`}`,
     );
   },
+  person_refusals_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `the reasons people wrote for this module could not be read: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  approval_denied_not_returned: (event) => {
+    const why = str(event.data, "reason");
+    const left =
+      why === "rounds_used"
+        ? "no further round is left tonight"
+        : why === "attempts_used"
+          ? "no further attempt is left tonight"
+          : why === "no_checkpoint"
+            ? "no saved state is left to go on from"
+            : (why ?? "no reason recorded");
+    return say("controller", event, `a person refused ${event.module ?? "the module"} and ${left}`);
+  },
   finding_answered: (event) => {
     const head = str(event.data, "head");
     return say(
