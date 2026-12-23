@@ -307,6 +307,7 @@ function settingsRefusals(
     }
   }
   refusals.push(...loaderRefusals(manifest, now));
+  refusals.push(...runGoalRefusals(manifest, now));
   return { refusals, hidden };
 }
 
@@ -336,6 +337,29 @@ function loaderRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
       ].join("\n"),
       file: f.file,
       line: f.line,
+    });
+  }
+  return refusals;
+}
+
+/** Refusals for `<Add-Opens>` entries that `mvn spring-boot:run` cannot see, which the manifest did not have. */
+function runGoalRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
+  const before = manifest.settings.runGoalOpens;
+  // A manifest from an earlier version has no such field: nothing to compare with.
+  if (before === undefined) return [];
+  const known = new Set(before.map((e) => `${e.file}\u0000${e.value}`));
+  const refusals: Refusal[] = [];
+  for (const e of now.runGoalOpens ?? []) {
+    if (e.missing.length === 0 || known.has(`${e.file}\u0000${e.value}`)) continue;
+    const example = e.missing.map((p) => `--add-opens ${p}=ALL-UNNAMED`).join(" ");
+    refusals.push({
+      reason: "run_goal_without_opens",
+      evidence: [
+        `${e.file} line ${e.line}: <Add-Opens> opens ${e.packages.join(" ")}, but spring-boot-maven-plugin does not open ${e.missing.join(" ")} for mvn spring-boot:run`,
+        `Next attempt: give spring-boot-maven-plugin <jvmArguments>${example}</jvmArguments> for each of these packages, because mvn spring-boot:run does not read the manifest.`,
+      ].join("\n"),
+      file: e.file,
+      line: e.line,
     });
   }
   return refusals;

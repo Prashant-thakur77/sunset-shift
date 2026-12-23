@@ -164,6 +164,50 @@ describe("readBuildSettings", () => {
   });
 });
 
+describe("run goal openings", () => {
+  const boot = (config: string): string =>
+    `<plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>${config}</plugin>`;
+  const pom = (plugin: string, extra = ""): string =>
+    `<project>${extra}<build><plugins><plugin><artifactId>maven-jar-plugin</artifactId><configuration><archive><manifestEntries>\n<Add-Opens>java.base/java.lang java.base/java.util</Add-Opens></manifestEntries></archive></configuration></plugin>${plugin}</plugins></build></project>`;
+  const read = async (text: string) => {
+    const dir = await scratch("runopens");
+    await writeFile(join(dir, "pom.xml"), text);
+    return readBuildSettings(dir);
+  };
+
+  it("records the packages, the line and what the run goal lacks", async () => {
+    const s = await read(pom(boot("")));
+    expect(s.runGoalOpens).toEqual([
+      {
+        file: "pom.xml",
+        line: 2,
+        value: "java.base/java.lang java.base/java.util",
+        packages: ["java.base/java.lang", "java.base/java.util"],
+        missing: ["java.base/java.lang", "java.base/java.util"],
+      },
+    ]);
+  });
+
+  it("reads jvmArguments with resolved properties and does not refuse them elsewhere", async () => {
+    const args =
+      "--add-opens java.base/java.lang=ALL-UNNAMED --add-exports=java.base/x=ALL-UNNAMED";
+    const s = await read(
+      pom(
+        boot(`<configuration><jvmArguments>${args}</jvmArguments></configuration>`),
+        `<properties><spring-boot.run.jvmArguments>--add-opens=\${pkg}=ALL-UNNAMED</spring-boot.run.jvmArguments><pkg>java.base/java.util</pkg></properties>`,
+      ),
+    );
+    expect(s.runGoalOpens?.[0]?.missing).toEqual([]);
+    expect(s.flags).toEqual([]);
+    expect(s.lists).toEqual({});
+  });
+
+  it("records nothing missing without the Boot plugin", async () => {
+    const s = await read(pom(""));
+    expect(s.runGoalOpens?.[0]?.missing).toEqual([]);
+  });
+});
+
 describe("test loader settings", () => {
   const pom = (config: string, extra = ""): string =>
     `<project>${extra}<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>${config}</plugin></plugins></build></project>`;

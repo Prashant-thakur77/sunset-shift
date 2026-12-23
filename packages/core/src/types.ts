@@ -49,6 +49,7 @@ export const REFUSAL_REASONS = [
   "class_reader_too_old",
   "test_loader_changed",
   "program_does_not_start",
+  "run_goal_without_opens",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 

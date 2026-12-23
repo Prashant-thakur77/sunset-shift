@@ -22,6 +22,17 @@ export interface SettingHit {
   profile?: string;
 }
 
+export interface RunGoalOpening {
+  file: string;
+  line: number;
+  /** Resolved text of the `<Add-Opens>` entry. */
+  value: string;
+  /** `<module>/<package>` items of the entry. */
+  packages: string[];
+  /** Items that no `jvmArguments` of the Spring Boot plugin, nor the run property, opens. */
+  missing: string[];
+}
+
 export interface BuildSettings {
   /** Hiding flags found, such as `skipTests=true`, with resolved values. */
   flags: SettingHit[];
@@ -33,6 +44,12 @@ export interface BuildSettings {
    * manifests captured by an earlier version.
    */
   testLoader?: SettingHit[];
+  /**
+   * `<Add-Opens>` manifest entries with the packages that the Spring Boot plugin's run goal does not
+   * open (`missing`; empty when the plugin is absent or opens all). Absent in manifests captured by an
+   * earlier version.
+   */
+  runGoalOpens?: RunGoalOpening[];
   /** Module directories, relative to the module root. */
   modules: string[];
   /** SHA-256 of build files that change how tests run, keyed by path relative to the module. */
@@ -177,6 +194,34 @@ function argTokens(values: readonly string[]): string[] {
   return out;
 }
 
+const BOOT_GROUP = "org.springframework.boot";
+const BOOT_ARTIFACT = "spring-boot-maven-plugin";
+const RUN_PROPERTIES = new Set(["spring-boot.run.jvmArguments", "run.jvmArguments"]);
+
+function isBootPlugin(node: XmlValue): boolean {
+  return (
+    isNode(node) &&
+    textOf(node.artifactId ?? "").trim() === BOOT_ARTIFACT &&
+    textOf(node.groupId ?? "").trim() === BOOT_GROUP
+  );
+}
+
+/** Boot plugins declared under `build/plugins` (not `pluginManagement`) of `scope`. */
+function bootPluginsOf(scope: XmlNode): XmlValue[] {
+  if (!isNode(scope.build)) return [];
+  return asArray(scope.build.plugins)
+    .filter(isNode)
+    .flatMap((plugins) => asArray(plugins.plugin))
+    .filter(isBootPlugin);
+}
+
+/** `<module>/<package>` items that `--add-opens` options of `values` open. */
+function openedPackages(values: readonly string[]): string[] {
+  return argTokens(values)
+    .filter((t) => t.startsWith("--add-opens="))
+    .map((t) => t.slice("--add-opens=".length).split("=")[0] as string);
+}
+
 const ARG_PLACEHOLDER = /^[@$]\{argLine\}$/;
 
 export interface ArgLineContext {
@@ -268,7 +313,11 @@ export async function readBuildSettings(
     modules: [],
     files: {},
     testLoader: [],
+    runGoalOpens: [],
   };
+  const manifestOpens: Omit<RunGoalOpening, "missing">[] = [];
+  const runOpened = new Set<string>();
+  let hasBootPlugin = false;
   const seen = new Set<string>();
   const moduleDirs: string[] = [moduleDir];
   const relPath = (path: string) => toPosix(relative(moduleDir, path));
@@ -309,11 +358,20 @@ export async function readBuildSettings(
     for (const [name, value] of Object.entries(propertiesOf(scope))) {
       const v = resolveProperties(value, props);
       if (LOADER_PROPERTIES.has(name) && isLoaderValue(name, v)) addLoader(name, v, `<${name}>`);
+      if (RUN_PROPERTIES.has(name)) for (const p of openedPackages([v])) runOpened.add(p);
     }
     const surefireNodes: XmlValue[] = [];
     const visit = (name: string, item: XmlValue) => {
       if (name === "plugin" && isSurefirePlugin(item)) surefireNodes.push(item);
       const v = resolveProperties(textOf(item).trim(), props);
+      if (name === "Add-Opens") {
+        manifestOpens.push({
+          file: rel,
+          line: lineOf(fileText, "<Add-Opens>", from),
+          value: v,
+          packages: v.split(/\s+/).filter((p) => p !== ""),
+        });
+      }
       if (FLAGS.has(name) && v !== "false") addFlag(name, v, `<${name}`);
       if (isModule && name === "module" && typeof item === "string") {
         settings.modules.push(relPath(join(dir, item.trim())));
@@ -333,6 +391,19 @@ export async function readBuildSettings(
         if (LISTED.has(name)) addList(name, v);
         if (LOADER_PLUGIN_SETTINGS.has(name) && isLoaderValue(name, v))
           addLoader(name, v, `<${name}>`);
+      });
+    }
+    for (const plugin of bootPluginsOf(scope)) {
+      hasBootPlugin = true;
+      walk(plugin, [], (name, value) => {
+        if (name !== "jvmArguments") return;
+        const text = resolveProperties(
+          asArray(value)
+            .map((x) => textOf(x))
+            .join(" "),
+          props,
+        );
+        for (const p of openedPackages([text])) runOpened.add(p);
       });
     }
     const argLine = propertiesOf(scope).argLine;
@@ -431,6 +502,12 @@ export async function readBuildSettings(
     const path = join(dir, JUNIT_PROPERTIES);
     const content = await readOptional(path);
     if (content !== undefined) settings.files[relPath(path)] = sha256(content);
+  }
+  for (const entry of manifestOpens) {
+    settings.runGoalOpens?.push({
+      ...entry,
+      missing: hasBootPlugin ? entry.packages.filter((p) => !runOpened.has(p)) : [],
+    });
   }
   settings.files = Object.fromEntries(
     Object.entries(settings.files).sort(([a], [b]) => compareCodeUnits(a, b)),
