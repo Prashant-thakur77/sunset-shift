@@ -1564,6 +1564,40 @@ SonarQube gate passed at 100.0% coverage on new code.
 
 Tirion: 2 runs, $0.29 (Sonnet, on the plan, so an estimate).
 
+## [#140](https://github.com/Prashant-thakur77/sunset-shift/pull/140) Keep approvals and own refusals over nights and rounds
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Crew run on [ph-xpath2#1](https://github.com/sunset-shift-fleet/ph-xpath2/pull/1) | The approval came six minutes after the night had closed. The next run took it over and every check passed again, but the release gate looked for the worker's session only in the store of the current run, and parked the module with "Unknown subagent session" | The gate also looks in the stores of earlier nights, newest first, and only reads them. The log names the night the session came from |
+| Crew run on [lsql#1](https://github.com/sunset-shift-fleet/lsql/pull/1) | The crew's check refused Guice 3.0 on Java 17 and Tirion raised it. Gitar called the upgrade unrelated, Tirion took it back, the check refused it again, and so on until all five attempts were used. The worker knew the reviewer's finding and not the older refusal | A refusal about the program itself stays with the module over all rounds and over a restart. The worker is told to keep the change and to answer the reviewer with the reason, and the pull request says which check asked for it |
+| Gitar | The search also looked in later nights, and Omega takes a lock beside the file it reads, so an old night's folder was written to | Fixed: only earlier nights, and the session is read from a private copy |
+
+SonarQube gate passed at 92.7% coverage on new code.
+
+Tirion: 4 runs, $1.59 (Sonnet, on the plan, so an estimate).
+
+## [#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141) Turn what a person found in the crew's patches into checks
+
+Each fault below was in a patch that SonarQube, Gitar and the Challenger had all passed, and was found by running
+the program before the approval.
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Crew run on [microservice_arch_springcloud#1](https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1) | Seven services that need each other. On Java 17 the payment service does not start, because Feign 10.12 reaches into `java.lang.invoke` for a client interface with a default method | The library check makes such a client on the new JDK and refuses when that fails |
+| Same | The start check had passed. Each service alone stops at once on both versions, because the configuration service is missing | When both programs stop at the same place, the check counts as not run, and the person who approves reads that |
+| Crew run on [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) | The Dockerfile builds on `maven:3-jdk-8` and names `eclipse-temurin:17-slim`, which Docker Hub does not have. The recipe guide warned about both in words | The Challenger reads every `FROM` line and refuses an image with an older Java or a tag nobody publishes, and names one that exists |
+| Scan of all merged migrations with that check | `fleetman-webapp` and `para` had been merged with images on Java 8 and 11 | Repaired in [fleetman-webapp#3](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/3) and [para#3](https://github.com/sunset-shift-fleet/para/pull/3) |
+| Crew run on [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) | A library with Spring components of its own. The check looked only for programs that start a scan | Libraries that others scan are asked too |
+| Crew run on [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) | The same patch came back a third time, although the refusal had named the two missing libraries. The reason a person writes was stored and never read | The worker gets the reason, in the same night (at most twice) and in later ones, and a patch a person refused is not put before them again |
+
+After the Feign find, the runnable programs of all merged migrations were built before and after their patch and
+started on 8 and 17. Every one that starts on Java 8 starts on Java 17. The old build of `spring-boot-helloWorld` needs
+files that are no longer at hand; its new one starts.
+
+SonarQube gate passed at 92.1% coverage on new code.
+
+Tirion: 6 runs, $3.77 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

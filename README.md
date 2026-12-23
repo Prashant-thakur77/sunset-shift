@@ -268,6 +268,20 @@ Java tests (`pnpm test:java`) apply it and check the Challenger gives exactly th
 When the old and the new build behave differently, a control run calls the old classes on Java 17.
 That tells a change made by the patch from one made by the JDK.
 
+### Honest patches that still break
+
+Most patches that had to be refused by hand did not cheat. Every test passed, and the program was broken
+on Java 17 all the same. These refusals came out of those patches, and each names the cure:
+
+| What the tests did not show | Refusal | First found in |
+| --- | --- | --- |
+| The project's Spring cannot read Java 17 classes | `framework_too_old` | [fleetman-webapp#2](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/2) |
+| ByteBuddy, ASM, Guice or Feign does nothing or fails on Java 17 | `class_reader_too_old` | [jot#1](https://github.com/sunset-shift-fleet/jot/pull/1) |
+| The program starts on Java 8 and stops on 17 | `program_does_not_start` | [BootNettyRpc#1](https://github.com/sunset-shift-fleet/BootNettyRpc/pull/1) |
+| `java -jar` works, and `mvn spring-boot:run` fails | `run_goal_without_opens` | [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3) |
+| The tests pass only in a class loader the patch chose | `test_loader_changed` | [fror-common#2](https://github.com/sunset-shift-fleet/fror-common/pull/2) |
+| The Docker image still has the old Java, or a tag nobody publishes | `container_image_wrong` | [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) |
+
 ## How a night works
 
 ```mermaid
@@ -312,7 +326,9 @@ A module merges only when all of these accept the same commit:
 The first merge into a repository, and any change the crew has not yet earned the right to merge
 alone, also waits for a yes from a person in chat. The person gets a link to the reviewed pull
 request with its SonarQube and Gitar results, not an unseen patch. A yes during the night is seen
-within 30 seconds and the module goes on that same night. Who decided on the fleet's requests, and
+within 30 seconds and the module goes on that same night. A no with a written reason goes back to Tirion as
+the next thing to fix, at most twice a night, and a patch somebody refused is not put before them again
+([#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141)). Who decided on the fleet's requests, and
 why, is in the [journal](docs/build-journal.md#who-approves).
 
 Vortex (SonarQube checks inside Tirion) is wired in but not available for this organization, so
@@ -594,16 +610,17 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   older than 4.12. Its tests then do not run on JDK 8, and the crew skips it.
 - On the last night 11 patches passed every check and then failed, or lost a function, when they were run
   for real on Java 17. They were refused by hand. New checks came out of that. The crew asks the project's
-  own Spring, ByteBuddy, ASM and Guice whether they work on Java 17, and it starts the finished archive on
-  both Java versions and compares how far each comes
+  own Spring, ByteBuddy, ASM, Guice and Feign whether they work on Java 17, reads the Dockerfiles, and starts
+  the finished archive on both Java versions and compares how far each comes
   ([#135](https://github.com/Prashant-thakur77/sunset-shift/pull/135),
-  [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136)). A program that needs a database
-  stops at the same place on both, so what comes after that point still needs somebody to run it. So does a
-  library that has no program.
+  [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136),
+  [#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141)). A program that needs a database or
+  another service stops at the same place on both. The approval request then says that its start was not
+  checked, and somebody still has to run it. So does a library that has no program.
 - A patch may open a closed JDK package for the tests only. The tests then pass, and a program that uses the
   library fails unless it opens the package too.
-  [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1) was refused by hand for this. The
-  pull request and the approval request now name such packages
+  [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1) was refused by hand for this, and merged once
+  its next patch needed no open package. The pull request and the approval request now name such packages
   ([#137](https://github.com/Prashant-thakur77/sunset-shift/pull/137)), and a person decides.
 - The behaviour check calls the methods it can reach with arguments it can make up, in a sandbox without
   network. It skips the others and says how many. In `para` it called 86 and skipped 763.
