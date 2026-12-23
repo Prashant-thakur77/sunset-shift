@@ -77,7 +77,26 @@ public class ${READER_CLASS} {
   static boolean readFailure(Throwable t) {
     String m = t.getMessage() == null ? "" : t.getMessage();
     return t instanceof IllegalArgumentException || t instanceof ClassFormatError
-        || t instanceof IOException || m.contains("class file version") || m.contains("major version");
+        || t instanceof IOException || m.contains("class file version") || m.contains("major version")
+        || initFailure(t);
+  }
+
+  static boolean initFailure(Throwable t) {
+    return t instanceof ExceptionInInitializerError || t instanceof NoClassDefFoundError;
+  }
+
+  static Throwable root(Throwable t) {
+    Throwable r = t;
+    while (r.getCause() != null && r.getCause() != r) r = r.getCause();
+    return r;
+  }
+
+  static String described(Throwable t) {
+    if (initFailure(t)) {
+      Throwable r = root(t);
+      return r.getClass().getSimpleName() + ": " + one(r.getMessage());
+    }
+    return one(t.getMessage() == null ? t.toString() : t.getMessage());
   }
 
   static String ask(String kind, byte[] bytes) {
@@ -96,8 +115,11 @@ public class ${READER_CLASS} {
       return "ok";
     } catch (InvocationTargetException e) {
       Throwable t = e.getCause() == null ? e : e.getCause();
-      return (readFailure(t) ? "fail " : "error ") + one(t.getMessage() == null ? t.toString() : t.getMessage());
+      return (readFailure(t) ? "fail " : "error ") + described(t);
+    } catch (ClassNotFoundException | NoSuchMethodException e) {
+      return "error " + one(String.valueOf(e));
     } catch (Throwable t) {
+      if (initFailure(t)) return "fail " + described(t);
       return "error " + one(String.valueOf(t));
     }
   }
@@ -137,6 +159,9 @@ export function parseReader(stdout: string): ReaderLine | undefined {
     if (!line.startsWith("result ")) continue;
     const rest = line.slice("result ".length).trim();
     if (rest === "ok") return { state: "ok", message: "" };
+    // A state without a text is trimmed to the bare word: it has an empty message.
+    if (rest === "fail") return { state: "fail", message: "" };
+    if (rest === "error") return { state: "error", message: "" };
     if (rest.startsWith("fail ")) return { state: "fail", message: rest.slice(5) };
     if (rest.startsWith("error ")) return { state: "error", message: rest.slice(6) };
   }
@@ -163,6 +188,7 @@ export function libraryEvidence(args: {
 }): string {
   const java = args.major - 44;
   const where = args.module === "" ? "" : ` (module ${args.module})`;
+  const message = args.message === "" ? "without a message" : args.message;
   const raise =
     args.library.raise === ""
       ? ""
@@ -170,7 +196,7 @@ export function libraryEvidence(args: {
         ? ` ${args.library.raise}`
         : ` Raise it to a version that supports Java ${java}.`;
   return redact(
-    `${args.library.id} ${args.version} cannot read Java ${java} class files (${args.message}). A library or agent that works on class files then does nothing or fails, and no test has to show it.${raise}${where}`,
+    `${args.library.id} ${args.version} cannot read Java ${java} class files (${message}). A library or agent that works on class files then does nothing or fails, and no test has to show it.${raise}${where}`,
   );
 }
 
@@ -295,7 +321,9 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
       continue;
     }
     if (line.state === "error") {
-      notRun.push(`${what}: the library could not be asked: ${redact(line.message)}`);
+      notRun.push(
+        `${what}: the library could not be asked: ${redact(line.message === "" ? "without a message" : line.message)}`,
+      );
       continue;
     }
     if (line.state === "ok") {

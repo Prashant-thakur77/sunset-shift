@@ -56,6 +56,8 @@ describe("checkLibraries", () => {
     expect(parseReader("result ok\n")).toEqual({ state: "ok", message: "" });
     expect(parseReader("result fail x y")).toEqual({ state: "fail", message: "x y" });
     expect(parseReader("result error z")?.state).toBe("error");
+    expect(parseReader("result fail ")).toEqual({ state: "fail", message: "" });
+    expect(parseReader("result error")).toEqual({ state: "error", message: "" });
     expect(parseReader("nothing")).toBeUndefined();
     expect(jarVersion("/m/byte-buddy-1.10.18.jar")).toBe("1.10.18");
     expect(jarVersion("/m/shaded.jar")).toBe("unknown version");

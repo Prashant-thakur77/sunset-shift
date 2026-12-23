@@ -3,15 +3,28 @@
  * a major version above 58, as Spring 5.2's does. Needs JAVA17_HOME.
  */
 import { execFile } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { parseReader, runReaderProbe } from "./class-reader.js";
-import { parseProbe, runProbe } from "./framework-reader.js";
+import { frameworkEvidence, parseProbe, runProbe } from "./framework-reader.js";
 import { scratch } from "./test-support/fixture.js";
 
 const run = promisify(execFile);
+
+/** A jar of the local Maven repository that `scripts/prime-maven.sh` fills; a missing one is an error. */
+async function primedJar(group: string, name: string, version: string): Promise<string> {
+  const home = process.env.SUNSET_HOME ?? join(homedir(), ".cache", "sunset-shift");
+  const jar = join(home, "m2", ...group.split("."), name, version, `${name}-${version}.jar`);
+  try {
+    await access(jar);
+  } catch {
+    throw new Error(`${jar} is missing: run scripts/prime-maven.sh`);
+  }
+  return jar;
+}
 
 const READER = `package org.springframework.asm;
 public class ClassReader {
@@ -84,5 +97,66 @@ describe("the probe on a real JDK", () => {
       state: "fail",
       message: "Unsupported class file major version 61",
     });
+  });
+
+  it("judges the real spring-core jars as the table says", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await scratch("real-spring");
+    const classFile = join(dir, "App.class");
+    await writeFile(classFile, Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    const probe = async (version: string, opens: boolean) => {
+      const springJar = await primedJar("org.springframework", "spring-core", version);
+      const result = await runProbe({
+        javaHome: java17,
+        springJar,
+        classFile,
+        ...(opens ? { opens: true } : {}),
+      });
+      expect(result.timedOut).toBe(false);
+      const parsed = parseProbe(result.stdout);
+      if (parsed === undefined) throw new Error(`no result: ${result.stdout} ${result.stderr}`);
+      return parsed;
+    };
+    const states = (p: Awaited<ReturnType<typeof probe>>) => [p.read.state, p.generate.state];
+    // 3.2.5: cannot read, cannot generate, with or without the option.
+    expect(states(await probe("3.2.5.RELEASE", false))).toEqual(["fail", "fail"]);
+    // 5.0.9: reads; generates only with the option.
+    const closed = await probe("5.0.9.RELEASE", false);
+    expect(states(closed)).toEqual(["ok", "fail"]);
+    expect(closed.generate.message).toContain("InaccessibleObjectException");
+    expect(states(await probe("5.0.9.RELEASE", true))).toEqual(["ok", "ok"]);
+    expect((await probe("5.2.6.RELEASE", false)).read.state).toBe("fail");
+    expect(states(await probe("5.3.39", false))).toEqual(["ok", "ok"]);
+    expect(
+      frameworkEvidence({
+        version: "5.0.9.RELEASE",
+        major: 61,
+        module: "",
+        failed: "generate",
+        message: closed.generate.message,
+        argLines: [],
+      }),
+    ).toContain("Add-Opens: java.base/java.lang");
+  });
+
+  it("judges the real ByteBuddy jars: 1.10.18 cannot read major 61, 1.11.22 can", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await scratch("real-bytebuddy");
+    const classFile = join(dir, "App.class");
+    await writeFile(classFile, Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    const ask = async (version: string) => {
+      const jar = await primedJar("net.bytebuddy", "byte-buddy", version);
+      const result = await runReaderProbe({
+        javaHome: java17,
+        library: "byte-buddy",
+        jar,
+        classFile,
+      });
+      return parseReader(result.stdout);
+    };
+    expect((await ask("1.10.18"))?.state).toBe("fail");
+    expect((await ask("1.11.22"))?.state).toBe("ok");
   });
 });

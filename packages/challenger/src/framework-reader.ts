@@ -50,17 +50,29 @@ public class ${PROBE_CLASS} {
     return r;
   }
 
+  static boolean initFailure(Throwable t) {
+    return t instanceof ExceptionInInitializerError || t instanceof NoClassDefFoundError;
+  }
+
+  static String failure(Throwable t) {
+    Throwable r = root(t);
+    return "fail " + r.getClass().getSimpleName() + ": " + one(r.getMessage());
+  }
+
   static String read(byte[] bytes) {
     try {
       Class<?> reader = Class.forName("org.springframework.asm.ClassReader");
       reader.getConstructor(byte[].class).newInstance((Object) bytes);
       return "ok";
     } catch (InvocationTargetException e) {
-      Throwable t = e.getCause();
+      Throwable t = e.getCause() == null ? e : e.getCause();
       if (t instanceof IllegalArgumentException) return "fail " + one(t.getMessage());
+      if (initFailure(t)) return failure(t);
       return "error " + t;
+    } catch (ClassNotFoundException | NoSuchMethodException e) {
+      return "error " + e;
     } catch (Throwable t) {
-      return "error " + t;
+      return initFailure(t) ? failure(t) : "error " + t;
     }
   }
 
@@ -75,15 +87,17 @@ public class ${PROBE_CLASS} {
       en.getMethod("setSuperclass", Class.class).invoke(enhancer, Base.class);
       en.getMethod("setCallback", callback).invoke(enhancer, noop.getField("INSTANCE").get(null));
       create = en.getMethod("create");
+    } catch (ClassNotFoundException | NoSuchMethodException | NoSuchFieldException e) {
+      return "error " + e;
     } catch (Throwable t) {
-      return "error " + t;
+      // The static initializer of a CGLIB class failed (Spring 4.3 and 5.0 on Java 17): not an error of the probe.
+      return failure(t);
     }
     try {
       Object made = create.invoke(enhancer);
       return made instanceof Base ? "ok" : "error not a subclass";
     } catch (Throwable t) {
-      Throwable r = root(t);
-      return "fail " + r.getClass().getSimpleName() + ": " + one(r.getMessage());
+      return failure(t);
     }
   }
 }
@@ -217,6 +231,9 @@ export function parseProbe(stdout: string): { read: ProbeLine; generate: ProbeLi
       if (!line.startsWith(`${key} `)) continue;
       const rest = line.slice(key.length + 1).trim();
       if (rest === "ok") return { state: "ok", message: "" };
+      // A state without a text is trimmed to the bare word: it has an empty message.
+      if (rest === "fail") return { state: "fail", message: "" };
+      if (rest === "error") return { state: "error", message: "" };
       if (rest.startsWith("fail ")) return { state: "fail", message: rest.slice(5) };
       if (rest.startsWith("error ")) return { state: "error", message: rest.slice(6) };
     }
@@ -367,10 +384,11 @@ export function frameworkEvidence(args: {
 }): string {
   const java = args.major - 44;
   const where = args.module === "" ? "" : ` (module ${args.module})`;
+  const message = args.message === "" ? "without a message" : args.message;
   const head =
     args.failed === "read"
-      ? `Spring ${args.version} cannot read Java ${java} class files (${args.message}), so the application fails while it scans for components.`
-      : `Spring ${args.version} cannot generate subclasses of @Configuration classes on Java ${java} (${args.message}), so the application fails when it starts.`;
+      ? `Spring ${args.version} cannot read Java ${java} class files (${message}), so the application fails while it scans for components.`
+      : `Spring ${args.version} cannot generate subclasses of @Configuration classes on Java ${java} (${message}), so the application fails when it starts. Spring 4.3 and 5.0 need java.base/java.lang opened (--add-opens java.base/java.lang=ALL-UNNAMED): put the manifest entry \`Add-Opens: java.base/java.lang\` in the executable JAR, or use a newer Spring.`;
   const opens = args.argLines.some((l) => l.includes("--add-opens") && l.includes("java.lang"))
     ? " The JVM option in the test configuration does not reach the application."
     : "";
@@ -523,7 +541,9 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
     }
     if (parsed.read.state === "error" || parsed.generate.state === "error") {
       const line = parsed.read.state === "error" ? parsed.read : parsed.generate;
-      notRun.push(`${where}: the probe could not ask Spring: ${redact(line.message)}`);
+      notRun.push(
+        `${where}: the probe could not ask Spring: ${redact(line.message === "" ? "without a message" : line.message)}`,
+      );
       environment = true;
       continue;
     }

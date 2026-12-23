@@ -68,6 +68,24 @@ for jdk in "$JAVA8_HOME" "$JAVA17_HOME"; do
 done
 rm -f "$home/prime/classpath.txt"
 
+# The probes of framework-reader.java.test.ts run against the real jars: old and new Spring and
+# ByteBuddy. Only the jar is needed, so no transitive dependencies. A jar that is there is skipped.
+real_jars=(
+  "org.springframework:spring-core:3.2.5.RELEASE"
+  "org.springframework:spring-core:5.0.9.RELEASE"
+  "org.springframework:spring-core:5.2.6.RELEASE"
+  "org.springframework:spring-core:5.3.39"
+  "net.bytebuddy:byte-buddy:1.10.18"
+  "net.bytebuddy:byte-buddy:1.11.22"
+)
+for coordinate in "${real_jars[@]}"; do
+  IFS=: read -r group name version <<<"$coordinate"
+  if [[ -s "$repo/${group//.//}/$name/$version/$name-$version.jar" ]]; then
+    continue
+  fi
+  (cd "$home/prime" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:get" "-Dartifact=$coordinate" -Dtransitive=false)
+done
+
 # The java17 recipe pack: the OpenRewrite plugin and recipe artifact, and what the recipe adds to
 # the fixtures (JAXB API and runtime). The recipe runs on JDK 8: the plugin compiles the project
 # first, and javax.xml.bind does not exist on JDK 17. `test` then runs on JDK 17 on the result.

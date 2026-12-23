@@ -89,6 +89,10 @@ describe("helpers", () => {
       read: { state: "ok", message: "" },
       generate: { state: "fail", message: "X: y" },
     });
+    expect(parseProbe("read fail \ngenerate error\n")).toEqual({
+      read: { state: "fail", message: "" },
+      generate: { state: "error", message: "" },
+    });
     expect(parseProbe("read ok\n")).toBeUndefined();
     expect(parseProbe("read error E\ngenerate ok")?.read.state).toBe("error");
   });
