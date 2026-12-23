@@ -1138,7 +1138,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     return pullRequestText({
       module: input.module,
       pack: input.pack.name,
-      ...(observed.length === 0 ? {} : { fromClassMajor: Math.max(...observed) }),
+      ...(observed.length === 0 ? {} : { fromClassMajor: Math.min(...observed) }),
       toClassMajor: input.pack.checks.classMajor,
       packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,

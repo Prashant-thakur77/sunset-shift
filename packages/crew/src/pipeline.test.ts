@@ -20,6 +20,7 @@ import {
 } from "./pipeline.js";
 import { fakeManifest, fakeMemory } from "./test-support/characterizer.js";
 import {
+  captured,
   codemodResult,
   EPOCH,
   fakeDeps,
@@ -140,6 +141,22 @@ describe("runModule: codemod", () => {
     expect(calls).toEqual(["characterize", "codemod", "gatekeep"]);
     expect(kinds(events)).toContain("check_not_run");
     for (const e of events) expect(e.agent).toBe("pipeline");
+  });
+
+  it("names the lowest observed class version as the old Java in the pull request body", async () => {
+    const bodies: string[] = [];
+    const { deps } = fakeDeps({
+      characterize: async () => ({
+        ...captured,
+        manifest: { classVersion: { observed: [52, 53] } } as never,
+      }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(bodies[0]).toContain("from Java 8 to");
   });
 
   it("names the workflow files a person should update in the pull request body, only when there are some", async () => {

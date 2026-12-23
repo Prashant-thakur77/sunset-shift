@@ -269,7 +269,13 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
       notRun.push(`${where}: no class path was resolved`);
       continue;
     }
-    const top = u.classes.reduce((a, b) => (b.major > a.major ? b : a));
+    // A module enters `used` only through a group built from at least one class, so the list is never
+    // empty; the initial value keeps an empty list as "nothing found" instead of a crash.
+    const top = u.classes.reduce<ClassVersion | undefined>(
+      (a, b) => (a === undefined || b.major > a.major ? b : a),
+      undefined,
+    );
+    if (top === undefined) continue;
     for (const library of u.libraries) {
       for (const jar of classpath) {
         if (!jar.endsWith(".jar")) continue;
