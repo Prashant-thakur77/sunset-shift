@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { compareGolden, recordGolden } from "./golden.js";
-import { jvmHarness } from "./jvm.js";
+import { jvmHarness, outcomeText } from "./jvm.js";
 import { scratch } from "./test-support/fixture.js";
 
 const run = promisify(execFile);
@@ -88,5 +88,32 @@ describe("library object on JDK 8", () => {
     );
     expect(changed.check.status).toBe("failed");
     expect(changed.refusals[0]?.reason).toBe("golden_output_changed");
+  });
+
+  it("gives the same text for a returned lambda in two runs", async () => {
+    const javaHome = process.env.JAVA8_HOME;
+    if (!javaHome) throw new Error("JAVA8_HOME is not set");
+    const root = join(await scratch("lambda"), "fixture dir");
+    const src = join(root, "src", "demo");
+    const classes = join(root, "classes");
+    await mkdir(src, { recursive: true });
+    await mkdir(classes, { recursive: true });
+    await writeFile(
+      join(src, "Maker.java"),
+      `package demo;
+public class Maker {
+  public static Runnable make() { return () -> { }; }
+}
+`,
+    );
+    await run(join(javaHome, "bin", "javac"), ["-d", classes, join(src, "Maker.java")], TOOL);
+    const runner = jvmHarness(javaHome, 2_000);
+    const side = { javaHome, classpath: [classes] };
+    const calls = [{ key: "demo.Maker#make()|0", id: "demo.Maker#make()", args: [] }];
+    const first = await runner.call(side, calls);
+    const second = await runner.call(side, calls);
+    expect(outcomeText(first.rows[0])).toContain("Maker$$Lambda");
+    expect(outcomeText(first.rows[0])).not.toMatch(/Lambda\$|Lambda\/|Lambda[0-9]/);
+    expect(outcomeText(second.rows[0])).toBe(outcomeText(first.rows[0]));
   });
 });

@@ -251,9 +251,9 @@ public final class SunsetHarness {
           }
           v = canonical(e.getValue().invoke(r));
         } catch (InvocationTargetException x) {
-          v = "throws " + x.getCause().getClass().getName();
+          v = "throws " + generated(x.getCause().getClass().getName());
         } catch (Throwable x) {
-          v = "throws " + x.getClass().getName();
+          v = "throws " + generated(x.getClass().getName());
         }
         b.append(count == 0 ? "" : ",").append(quote(e.getKey())).append(':').append(quote(v));
         count++;
@@ -286,7 +286,7 @@ public final class SunsetHarness {
   }
 
   static String thrown(String key, Throwable e) {
-    String name = e.getClass().getName();
+    String name = generated(e.getClass().getName());
     boolean jdk = IMPLICIT.contains(name) || e instanceof Error || jdkFrame(e);
     String out = "{\"k\":" + quote(key) + ",\"x\":" + quote(name);
     if (!jdk) {
@@ -294,7 +294,7 @@ public final class SunsetHarness {
       try {
         msg = e.getMessage();
       } catch (Throwable t) {
-        msg = "<message threw " + t.getClass().getName() + ">";
+        msg = "<message threw " + generated(t.getClass().getName()) + ">";
       }
       out += ",\"msg\":" + (msg == null ? "null" : quote(stripHashes(msg)));
     }
@@ -358,7 +358,14 @@ public final class SunsetHarness {
 
   // ---- canonical text of a result ----
   static String stripHashes(String s) {
-    return s.replaceAll("@[0-9a-f]{1,8}\\b", "@");
+    return generated(s.replaceAll("@[0-9a-f]{1,8}\\b", "@"));
+  }
+
+  /** Class names the JVM numbers anew in each run: lambdas, JDK proxies, reflection accessors. */
+  static String generated(String s) {
+    String r = s.replaceAll("\\$\\$Lambda(?:\\$[0-9]+)?(?:/(?:0x[0-9a-f]+|[0-9]+))?", "\\$\\$Lambda");
+    r = r.replaceAll("(?:com\\.sun\\.proxy|jdk\\.proxy[0-9]+)\\.\\$Proxy[0-9]+", "\\$Proxy");
+    return r.replaceAll("Generated(Method|Constructor)Accessor[0-9]+", "Generated$1Accessor");
   }
 
   static String canonical(Object o) {
@@ -397,7 +404,7 @@ public final class SunsetHarness {
       for (Object x : (Iterable<?>) o) items.add(canonical(x));
       return "[" + join(items) + "]";
     }
-    String name = o.getClass().getName();
+    String name = generated(o.getClass().getName());
     try {
       if (o.getClass().getMethod("toString").getDeclaringClass() != Object.class)
         return name + ":" + quote(stripHashes(o.toString()));
@@ -464,7 +471,7 @@ public final class SunsetHarness {
         System.setSecurityManager(g);
         return System.getSecurityManager() == g ? null : "the security manager did not stay installed";
       } catch (Throwable t) {
-        return t.getClass().getName() + ": " + t.getMessage();
+        return generated(t.getClass().getName()) + ": " + t.getMessage();
       }
     }
 

@@ -130,6 +130,20 @@ export async function repeatOutcomes(
 export const errorText = (error: unknown): string =>
   redact(error instanceof Error ? error.message : String(error));
 
+/**
+ * The form of the class names the JVM numbers anew in each run, the same rules as `generated` in
+ * the harness: `X$$Lambda$17/0x…` and `X$$Lambda/0x…` become `X$$Lambda`, `com.sun.proxy.$Proxy12`
+ * and `jdk.proxy2.$Proxy12` become `$Proxy`, `GeneratedMethodAccessor12` loses its number. A name
+ * that merely ends in digits (`Vector3`, `Outer$1`) stays. Used on recorded texts, so that a
+ * manifest recorded before the harness did this stays usable.
+ */
+export function normalizeGeneratedNames(text: string): string {
+  return text
+    .replace(/\$\$Lambda(?:\$[0-9]+)?(?:\/(?:0x[0-9a-f]+|[0-9]+))?/g, "$$$$Lambda")
+    .replace(/(?:com\.sun\.proxy|jdk\.proxy[0-9]+)\.\$Proxy[0-9]+/g, "$$Proxy")
+    .replace(/Generated(Method|Constructor)Accessor[0-9]+/g, "Generated$1Accessor");
+}
+
 export interface GoldenCall {
   key: string;
   id: string;
@@ -462,9 +476,10 @@ export async function compareGolden(
     const o = now.get(c.key);
     const out = outcomeText(o);
     if (o?.timeout) timeouts.push(c.id);
-    if (out === c.out) continue;
+    const recorded = normalizeGeneratedNames(c.out);
+    if (normalizeGeneratedNames(out) === recorded) continue;
     // An unstable entry point: only the kind of outcome is compared.
-    if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(c.out)) continue;
+    if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(recorded)) continue;
     found.push({ call: c, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
