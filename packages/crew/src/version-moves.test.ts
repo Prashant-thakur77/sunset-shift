@@ -33,9 +33,9 @@ describe("versionMoves", () => {
     ]);
   });
 
-  it("finds a plugin version, taking the artifact from the added lines of the run", () => {
+  it("finds a plugin version whose artifact is removed and added again", () => {
     const body = `@@ -1,3 +1,4 @@
--      <artifactId>old</artifactId>
+-      <artifactId>jacoco-maven-plugin</artifactId>
 -      <version>0.8.3</version>
 +      <artifactId>jacoco-maven-plugin</artifactId>
 +      <version>0.8.16</version>
@@ -43,6 +43,52 @@ describe("versionMoves", () => {
     expect(versionMoves(file("pom.xml", body))).toEqual([
       { name: "jacoco-maven-plugin", from: "0.8.3", to: "0.8.16" },
     ]);
+  });
+
+  it("gives no move when one dependency is swapped for another", () => {
+    const body = `@@ -1,3 +1,3 @@
+-      <artifactId>old</artifactId>
+-      <version>1.0</version>
++      <artifactId>new</artifactId>
++      <version>2.0</version>
+`;
+    expect(versionMoves(file("pom.xml", body))).toEqual([]);
+  });
+
+  it("pairs two dependencies removed and added again in the other order", () => {
+    const body = `@@ -1,6 +1,6 @@
+-<artifactId>a</artifactId>
+-<version>1</version>
+-<artifactId>b</artifactId>
+-<version>3</version>
++<artifactId>b</artifactId>
++<version>4</version>
++<artifactId>a</artifactId>
++<version>2</version>
+`;
+    expect(versionMoves(file("pom.xml", body))).toEqual([
+      { name: "a", from: "1", to: "2" },
+      { name: "b", from: "3", to: "4" },
+    ]);
+  });
+
+  it("gives no name to a version whose artifactId above is in a closed element", () => {
+    const body = `@@ -1,5 +1,5 @@
+ <artifactId>a</artifactId>
+ </dependency>
+-<version>1</version>
++<version>2</version>
+`;
+    expect(versionMoves(file("pom.xml", body))).toEqual([]);
+  });
+
+  it("finds a move whose artifactId is an unchanged line", () => {
+    const body = `@@ -1,3 +1,3 @@
+ <artifactId>a</artifactId>
+-<version>1</version>
++<version>2</version>
+`;
+    expect(versionMoves(file("pom.xml", body))).toEqual([{ name: "a", from: "1", to: "2" }]);
   });
 
   it("counts the same move in two poms once", () => {

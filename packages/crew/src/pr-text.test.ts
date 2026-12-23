@@ -140,7 +140,7 @@ describe("pullRequestText: person refusals", () => {
 
 describe("pullRequestText: version moves", () => {
   const tail =
-    "Commits before the last one on this pull request are earlier attempts of the crew that it dropped; please judge the whole change against the base branch, not against them.";
+    "Please judge the whole change against the base branch, not against an earlier commit of this pull request.";
   const paragraphs = (versionMoves?: { name: string; from: string; to: string }[]) =>
     pullRequestText({ ...base, versionMoves }).split("\n\n");
 
