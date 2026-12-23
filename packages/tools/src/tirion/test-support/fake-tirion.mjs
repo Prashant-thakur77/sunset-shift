@@ -85,12 +85,15 @@ const outcome = (status) => line("run_outcome", { outcome: { status } });
 const edit = () => writeFileSync(join(worktree, "a.txt"), `hello\nworld ${calls}\n`);
 const hang = (ms) => setTimeout(() => process.exit(9), ms);
 
-function completed({ change = true, cost = 40217 } = {}) {
+const BROKEN =
+  "provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 20s";
+
+function completed({ change = true, cost = 40217, text = "Done." } = {}) {
   header();
   line("tool_call_started", { call_id: "toolu_fake", name: "apply_patch", arguments: {} });
   if (change) edit();
   line("mystery_event", { anything: true });
-  line("text_delta", "Done.");
+  line("text_delta", text);
   if (cost !== null) usage(cost);
   outcome("completed");
 }
@@ -179,6 +182,25 @@ switch (scenario) {
     header();
     process.stderr.write("error: non-interactive prompt requested permission\n");
     process.exit(1);
+    break;
+  case "streambroken":
+    // Tirion's own end of a run whose provider stream broke, after some work and a cost.
+    header();
+    usage(30000);
+    process.stderr.write(`error: ${BROKEN}\n`);
+    process.exit(1);
+    break;
+  case "migrate-streambroken":
+    // As `streambroken`, with the work of `migrate` already in the worktree.
+    writeFileSync(join(worktree, "src/main/java/Foo.java"), `class Foo { /* sb ${calls} */ }\n`);
+    header();
+    usage(30000);
+    process.stderr.write(`error: ${BROKEN}\n`);
+    process.exit(1);
+    break;
+  case "streamtext":
+    // The same words in the model's answer of a run that ended well: nothing changes.
+    completed({ text: `The log said: ${BROKEN}` });
     break;
   case "migrate-pom":
     // A build file change, as when the fix needs another dependency.

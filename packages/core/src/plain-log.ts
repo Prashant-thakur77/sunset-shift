@@ -971,6 +971,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `a command of Tirion's was refused; continuing the same session with the crew's build result (${resume} of ${max})`,
     );
   },
+  tirion_stream_broken: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke (run ${num(event.data, "broken") ?? 1}); this is not the module's failure and no attempt is counted, so the crew builds and the work goes on in ${(num(event.data, "broken") ?? 1) === 1 ? "the same session" : "a new session"}`,
+    ),
+  tirion_stream_machine_fault: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke for good in ${num(event.data, "modules") ?? 3} different modules in a row, so this is a fault of the machine or the provider and the night counts it as one`,
+    ),
   crew_build_started: (event) =>
     say(
       event.agent,
@@ -1018,6 +1030,30 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
+  coverage_agent_conflict: (event) =>
+    say(
+      "characterizer",
+      event,
+      "the project brings its own coverage agent, so coverage is measured with that one",
+    ),
+  coverage_agent_attached: (event) =>
+    say(
+      "characterizer",
+      event,
+      "the project sets the test JVM's options itself, so the coverage agent is attached directly",
+    ),
+  coverage_generated_left_out: (event) =>
+    say(
+      "characterizer",
+      event,
+      `${num(event.data, "files") ?? "some"} generated files (${num(event.data, "lines") ?? "?"} lines) are left out of the coverage figure`,
+    ),
+  coverage_unmoved: (event) =>
+    say(
+      "characterizer",
+      event,
+      `the merged tests did not change the measured coverage, so the measurement is in doubt: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
   module_error: (event) => say("controller", event, `error: ${reasonOf(event.data) ?? "?"}`),
   module_awaiting_approval: (event) => say("controller", event, "waiting for your approval"),

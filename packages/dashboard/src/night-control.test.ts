@@ -177,6 +177,14 @@ describe("the night's own numbers", () => {
     writeEvents(t.runDir, night().slice(0, 2));
     const e = await serve(t, 25);
     expect(JSON.parse(await get(e, `/api/night/${EPOCH}`)).budget).toMatchObject({
+      capUsd: 40,
+      capFrom: "night",
+    });
+
+    const w = makeScratch();
+    writeEvents(w.runDir, night().slice(0, 1));
+    const g = await serve(w, 25);
+    expect(JSON.parse(await get(g, `/api/night/${EPOCH}`)).budget).toMatchObject({
       capUsd: 25,
       capFrom: "config",
     });

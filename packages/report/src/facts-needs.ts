@@ -347,6 +347,7 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   no_test_keeper: { heading: "No Test-keeper was available", meaning: null },
   pull_request_closed: { heading: "The pull request was closed", meaning: null },
   coverage_unavailable: { heading: "Coverage could not be measured", meaning: null },
+  coverage_unmoved: { heading: "Merged tests did not move the coverage", meaning: null },
   account: { heading: "The Tirion account stopped the work", meaning: null },
   gitar_deferred: {
     heading: "Gitar has no review left",

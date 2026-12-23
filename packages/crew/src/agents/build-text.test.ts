@@ -10,6 +10,7 @@ import {
   refusedCommandNote,
   runCrewBuild,
   shellPipelines,
+  streamBrokenNote,
   testCounts,
 } from "./build-text.js";
 
@@ -44,6 +45,51 @@ describe("buildInstructions", () => {
     expect(buildInstructions(build)).toContain(
       "If the build command is refused, do not try another way to run it. The crew then runs it itself and sends you the result.",
     );
+  });
+});
+
+describe("buildInstructions of a long build", () => {
+  it("says the crew runs the build after each turn when the capture took 100 seconds", () => {
+    const text = buildInstructions({ ...build, measuredBuildSeconds: 100 });
+    expect(text).toContain("The crew runs the build after each turn");
+    expect(text).toContain("Do not run the whole build yourself");
+  });
+
+  it("adds nothing for a build of 20 seconds, 90 seconds or an unmeasured one", () => {
+    for (const seconds of [20, 90, undefined]) {
+      const text = buildInstructions(
+        seconds === undefined ? build : { ...build, measuredBuildSeconds: seconds },
+      );
+      expect(text).not.toContain("The crew runs the build after each turn");
+    }
+  });
+});
+
+describe("streamBrokenNote", () => {
+  it("carries the build result and the sentence that the crew runs the builds", () => {
+    const note = streamBrokenNote({
+      started: true,
+      exitCode: 1,
+      timedOut: false,
+      durationMs: 1,
+      output: "[ERROR] boom\n",
+    });
+    expect(note).toContain("The crew runs the builds from here on");
+    expect(note).toContain("Exit code: 1.");
+    expect(note).toContain("[ERROR] boom");
+  });
+
+  it("says so when the build could not start", () => {
+    const note = streamBrokenNote({
+      started: false,
+      exitCode: null,
+      timedOut: false,
+      durationMs: 0,
+      output: "",
+      reason: "no JDK is configured",
+    });
+    expect(note).toContain("could not start: no JDK is configured");
+    expect(note).toContain("The crew runs the builds from here on");
   });
 });
 
