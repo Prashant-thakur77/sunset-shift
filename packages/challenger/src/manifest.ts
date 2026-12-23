@@ -12,6 +12,7 @@ import { scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import { type MavenRunner, runMaven } from "./maven.js";
+import { mavenCause } from "./maven-cause.js";
 import { errorLines } from "./packaging.js";
 import type { TestOutcome, TestResults } from "./surefire.js";
 
@@ -157,6 +158,9 @@ async function capture(
   }
   if (totals.executed === 0) {
     // A missing offline dependency looks like a missing test; Maven's own words tell them apart.
+    const cause = mavenCause(run.outputTail);
+    if (cause !== undefined)
+      throw new Error(`cannot capture: Maven failed on the old JDK: ${cause}`);
     const tail = redact(run.outputTail.slice(-1500)).trim();
     throw new Error(
       `cannot capture: no test ran on the old JDK${tail === "" ? "" : `; end of Maven output:\n${tail}`}`,

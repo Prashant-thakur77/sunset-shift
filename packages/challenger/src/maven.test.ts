@@ -77,7 +77,14 @@ describe("runMaven", () => {
       javaHome: string;
     };
     expect(seen).toEqual({
-      args: ["-B", "--no-transfer-progress", "-o", "-Dmaven.repo.local=/m2 repo", "test"],
+      args: [
+        "-B",
+        "--no-transfer-progress",
+        "-o",
+        "-Dmaven.repo.local=/m2 repo",
+        "-Drat.skip=true",
+        "test",
+      ],
       javaHome: "/jdk 8",
     });
   });

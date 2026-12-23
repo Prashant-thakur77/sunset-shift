@@ -234,6 +234,8 @@ export const runMaven: MavenRunner = async (options) => {
     ...(options.offline ? ["-o"] : []),
     ...(settings === undefined ? [] : ["-s", settings, "-gs", settings]),
     `-Dmaven.repo.local=${localRepo}`,
+    // A file the crew's setup put into the repository is not a fault of the module: no licence check.
+    "-Drat.skip=true",
     ...options.args,
   ];
   // The run directory goes away after the run, also after a failure or a timeout.
