@@ -135,7 +135,7 @@ describe("findImageFaults", () => {
 });
 
 describe("readImageFiles", () => {
-  it("reads the module's files, not tests, nested modules, links or big files", async () => {
+  it("reads the module's files, not tests, links or big files", async () => {
     const root = await scratch("images");
     const put = async (path: string, text = "FROM x:1\n") => {
       await mkdir(join(root, path, ".."), { recursive: true });
@@ -152,12 +152,48 @@ describe("readImageFiles", () => {
     await put("big/Dockerfile", "#".repeat(256 * 1024 + 1));
     await put("notes.txt");
     await symlink(join(root, "Dockerfile"), join(root, "link.Dockerfile"));
-    const files = await readImageFiles(root, ["child"]);
+    const files = await readImageFiles(root, { modules: ["child"] });
     expect(files.map((f) => f.path)).toEqual([
       "Dockerfile",
+      "child/Dockerfile",
       "ci/CONTAINERFILE",
       "docker/Dockerfile.dev",
       "docker/app.Dockerfile",
     ]);
+  });
+
+  it("reads listed modules at any depth, not a separate project", async () => {
+    const root = await scratch("images-reactor");
+    const put = async (path: string) => {
+      await mkdir(join(root, path, ".."), { recursive: true });
+      await writeFile(join(root, path), "FROM x:1\n");
+    };
+    await put("a/pom.xml");
+    await put("a/Dockerfile");
+    await put("a/b/pom.xml");
+    await put("a/b/Dockerfile");
+    await put("other/pom.xml");
+    await put("other/Dockerfile");
+    const paths = async (modules: readonly string[] | Error) =>
+      (await readImageFiles(root, { modules })).map((f) => f.path);
+    expect(await paths(["a", "a/b"])).toEqual(["a/Dockerfile", "a/b/Dockerfile"]);
+    expect(await paths(new Error("unreadable"))).toEqual([
+      "a/Dockerfile",
+      "a/b/Dockerfile",
+      "other/Dockerfile",
+    ]);
+  });
+
+  it("reads the folders of a separate parent relative to the repository root", async () => {
+    const repo = await scratch("images-through");
+    await mkdir(join(repo, "parent"), { recursive: true });
+    await mkdir(join(repo, "kid"), { recursive: true });
+    await writeFile(join(repo, "kid", "Dockerfile"), "FROM x:1\n");
+    const files = await readImageFiles(join(repo, "parent"), {
+      modules: [],
+      through: ["kid"],
+      repoRoot: repo,
+    });
+    expect(files.map((f) => f.path)).toEqual(["kid/Dockerfile"]);
   });
 });

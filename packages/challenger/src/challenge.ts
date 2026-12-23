@@ -372,7 +372,9 @@ const MAX_IMAGE_LINES = 10;
 
 /**
  * Refusal for container images that stay on an older Java than the patch's class version. Runs only
- * when the pack raises the Java version; costs a folder walk, no build. A fault with an image older
+ * when the pack raises the Java version; costs a folder walk, no build. Reads the module and the
+ * reactor modules below it (and a separate parent's `through` folders); a folder with its own build
+ * file that is not a listed module is a separate project and is left out. A fault with an image older
  * than the module's Java before the change was broken before and is not refused.
  */
 export async function containerImageRefusals(
@@ -380,6 +382,10 @@ export async function containerImageRefusals(
   worktree: string,
   settings: BuildSettings | Error,
   emit: EventSink,
+  through: { folders: readonly string[]; repoRoot: string | undefined } = {
+    folders: [],
+    repoRoot: undefined,
+  },
 ): Promise<Refusal[]> {
   const observed = manifest.classVersion.observed;
   const oldMajor = observed.length === 0 ? undefined : Math.min(...observed);
@@ -387,10 +393,12 @@ export async function containerImageRefusals(
   if (oldMajor !== undefined && target <= oldMajor) return [];
   const targetJava = target - 44;
   const oldJava = oldMajor === undefined ? undefined : oldMajor - 44;
-  const nested =
-    settings instanceof Error ? [] : settings.modules.filter((m) => m !== "" && m !== ".");
   try {
-    const files = await readImageFiles(worktree, nested);
+    const files = await readImageFiles(worktree, {
+      modules: settings instanceof Error ? settings : settings.modules,
+      through: through.folders,
+      ...(through.repoRoot === undefined ? {} : { repoRoot: through.repoRoot }),
+    });
     const faults = findImageFaults(files, targetJava).filter(
       (f) =>
         !(
@@ -689,7 +697,10 @@ export async function challenge(
   );
   const foreign = [
     ...foreignTests,
-    ...(await containerImageRefusals(manifest, worktree, settings, emit)),
+    ...(await containerImageRefusals(manifest, worktree, settings, emit, {
+      folders: plan.through,
+      repoRoot: repo?.root,
+    })),
   ];
   const build = await Promise.resolve()
     .then(() =>

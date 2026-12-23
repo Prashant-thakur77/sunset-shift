@@ -214,18 +214,47 @@ export function isImageFileName(name: string): boolean {
   );
 }
 
+const BUILD_FILES: ReadonlySet<string> = new Set(["pom.xml", "build.gradle", "build.gradle.kts"]);
+
+/** Where to read image files besides the module's own folder. */
+export interface ReactorFolders {
+  /**
+   * Reactor modules below the module, relative to it (`BuildSettings.modules`), or an `Error` when the
+   * settings could not be read. A folder below the module with its own build file that is not listed is
+   * a separate project and is left out; with an `Error` nothing is left out for this reason.
+   */
+  modules?: readonly string[] | Error;
+  /** Folders of a separate parent's modules (`plan.through`), relative to `repoRoot`. */
+  through?: readonly string[];
+  /** Repository root that `through` is relative to. */
+  repoRoot?: string;
+}
+
 /**
- * The image files of a module: below `moduleDir`, not below `nested` (folders of other modules of the
- * reactor), `src/test`, `target`, `node_modules` or `.git`; no symbolic links; at most
- * {@link MAX_IMAGE_FILE_BYTES} each and {@link MAX_IMAGE_WALK_DEPTH} folders deep. Sorted by path.
+ * The image files of a module and of the reactor modules below it: below `moduleDir`, not below a
+ * folder that is a separate project (see {@link ReactorFolders}), `src/test`, `target`,
+ * `node_modules` or `.git`; no symbolic links; at most {@link MAX_IMAGE_FILE_BYTES} each and
+ * {@link MAX_IMAGE_WALK_DEPTH} folders deep. The folders of `through` are read too, with paths
+ * relative to the repository root. Sorted by path.
  */
 export async function readImageFiles(
   moduleDir: string,
-  nested: readonly string[] = [],
+  reactor: ReactorFolders = {},
 ): Promise<{ path: string; text: string }[]> {
-  const skipped = new Set(nested.map((n) => toPosix(join(moduleDir, n))));
+  const listed =
+    reactor.modules === undefined || reactor.modules instanceof Error
+      ? undefined
+      : new Set(reactor.modules.map((m) => toPosix(join(moduleDir, m))));
   const out: { path: string; text: string }[] = [];
-  const walk = async (dir: string, depth: number): Promise<void> => {
+  const seenFiles = new Set<string>();
+  /** Walks `base`; paths are relative to `pathBase`. `separate` leaves out unlisted projects. */
+  const walk = async (
+    base: string,
+    pathBase: string,
+    separate: boolean,
+    dir: string,
+    depth: number,
+  ): Promise<void> => {
     if (depth > MAX_IMAGE_WALK_DEPTH) return;
     let entries: import("node:fs").Dirent[];
     try {
@@ -234,21 +263,41 @@ export async function readImageFiles(
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
       throw error;
     }
+    if (
+      separate &&
+      listed !== undefined &&
+      depth > 0 &&
+      !listed.has(toPosix(dir)) &&
+      entries.some((e) => BUILD_FILES.has(e.name))
+    )
+      return;
     for (const entry of entries) {
       const full = join(dir, entry.name);
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        if (SKIPPED_DIRS.has(entry.name) || skipped.has(toPosix(full))) continue;
-        const rel = toPosix(relative(moduleDir, full));
+        if (SKIPPED_DIRS.has(entry.name)) continue;
+        const rel = toPosix(relative(base, full));
         if (rel === "src/test" || rel.endsWith("/src/test")) continue;
-        await walk(full, depth + 1);
+        await walk(base, pathBase, separate, full, depth + 1);
       } else if (entry.isFile() && isImageFileName(entry.name)) {
+        const key = toPosix(full);
+        if (seenFiles.has(key)) continue;
         const info = await lstat(full);
         if (info.size > MAX_IMAGE_FILE_BYTES) continue;
-        out.push({ path: toPosix(relative(moduleDir, full)), text: await readFile(full, "utf8") });
+        seenFiles.add(key);
+        out.push({
+          path: toPosix(relative(pathBase, full)),
+          text: await readFile(full, "utf8"),
+        });
       }
     }
   };
-  await walk(moduleDir, 0);
+  await walk(moduleDir, moduleDir, true, moduleDir, 0);
+  if (reactor.repoRoot !== undefined) {
+    for (const child of reactor.through ?? []) {
+      const dir = join(reactor.repoRoot, child);
+      await walk(dir, reactor.repoRoot, false, dir, 0);
+    }
+  }
   return out.sort((a, b) => compareCodeUnits(a.path, b.path));
 }
