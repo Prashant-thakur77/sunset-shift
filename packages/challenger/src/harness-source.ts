@@ -505,6 +505,12 @@ public final class SunsetHarness {
         // Load what a decision needs before the guard is in place.
         g.refusal(new FilePermission("/", "read"));
         g.refusal(new java.net.SocketPermission("localhost", "connect"));
+        // JDK 11+ reads /proc/cgroups once, when the first operating system bean is made; do it before the guard.
+        try {
+          java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        } catch (Throwable ignored) {
+          // a failure here only means the first call by the target may be refused
+        }
         System.setSecurityManager(g);
         return System.getSecurityManager() == g ? null : "the security manager did not stay installed";
       } catch (Throwable t) {
