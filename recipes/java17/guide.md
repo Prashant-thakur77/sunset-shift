@@ -127,6 +127,10 @@ not write one to raise the number.
   edit of the module breaks it. Do not set `spring.main.allow-circular-references`: the reviewer refuses it.
   Spring Boot 2.5.15 also runs on 17 and still allows the cycle; use it when 2.7.18 stops there. A program that
   stopped with 2.7.18 for this reason started on 17 with 2.5.15 and nothing else changed.
+- `xml-apis` and other JARs with `javax.xml` or `org.w3c.dom` packages: Java 17 has these packages in its own
+  module and no longer loads them from the class path. A program that loads every class it finds, as Hutool's
+  `ClassScanner` does, stops there with `ClassNotFoundException: javax.xml.datatype.DatatypeConstants$1`, often
+  in a background thread that says nothing. Exclude `xml-apis` where it comes in (usually `xercesImpl`).
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 
 - `findbugs-maven-plugin` does not run on 17. Replace it with
