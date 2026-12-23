@@ -1569,6 +1569,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
             carried.workerSessionId === undefined &&
             carried.patchSource !== "worker"));
     }
+    // The limits are those of one night: a start from the beginning begins at its first attempt.
+    // `baseShown` above has read the carried outcome's own numbers. A module that goes on from an
+    // approval keeps them; a resume from a checkpoint returned above with the checkpoint's numbers.
+    if (!fromApproval) {
+      attempts = 0;
+      environmentRetries = 0;
+    }
 
     // 1. characterize
     const stopBefore = budgetStop("characterize");
