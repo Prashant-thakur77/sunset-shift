@@ -3,8 +3,9 @@
  * old build's side for the manifest; `challengeBehaviour` checks the new build against it. Every
  * step and every failure emits an event; a check that cannot run is `not_run` with its reason.
  */
-import { cp, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { randomUUID } from "node:crypto";
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } from "node:fs/promises";
+import { dirname, join, relative } from "node:path";
 import {
   appendEvent,
   type Check,
@@ -281,17 +282,47 @@ const isDirectory = (path: string): Promise<boolean> =>
  * Keeps a copy of the classes in `dir` below SUNSET_HOME, named by their hash. A copy that is there
  * with the same hash is left alone, so runs side by side do not delete each other's files.
  */
-async function keepClasses(dir: string): Promise<KeptClasses> {
+export async function keepClasses(dir: string): Promise<KeptClasses> {
   const hash = treeHash(await fileHashes(dir));
   const keep = sunsetPath(["baselines", hash.slice(0, 32), "classes"]);
-  if (treeHash(await fileHashes(keep)) === hash && (await isDirectory(keep)))
-    return { path: keep, sha256: hash };
-  // Local scratch below SUNSET_HOME, not an external write.
-  await rm(keep, { recursive: true, force: true });
-  await mkdir(keep, { recursive: true });
-  await cp(dir, keep, { recursive: true });
-  return { path: keep, sha256: hash };
+  const parent = dirname(keep);
+  const isRight = async (): Promise<boolean> =>
+    (await isDirectory(keep)) && treeHash(await fileHashes(keep)) === hash;
+  // Local scratch below SUNSET_HOME, not an external write; every step is safe to repeat.
+  await mkdir(parent, { recursive: true });
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (await isRight()) return { path: keep, sha256: hash };
+    // Another content (damaged, half written): move it aside with a rename, then remove it.
+    if ((await stat(keep).catch(() => undefined)) !== undefined) {
+      const aside = `${keep}-old-${randomUUID()}`;
+      try {
+        await rename(keep, aside);
+        await rm(aside, { recursive: true, force: true });
+      } catch (error) {
+        if (!isErrno(error, ["ENOENT"])) throw error;
+      }
+    }
+    const tmp = await mkdtemp(join(parent, "classes-tmp-"));
+    try {
+      await cp(dir, tmp, { recursive: true });
+      await rename(tmp, keep);
+      return { path: keep, sha256: hash };
+    } catch (error) {
+      await rm(tmp, { recursive: true, force: true });
+      // Somebody else was faster: use their folder when it has the hash, else try again.
+      if (!isErrno(error, ["EEXIST", "ENOTEMPTY", "ENOTDIR"])) throw error;
+      if (await isRight()) return { path: keep, sha256: hash };
+    }
+  }
+  throw new Error(`the kept classes at ${keep} could not be written with their hash`);
 }
+
+const isErrno = (error: unknown, codes: readonly string[]): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  typeof error.code === "string" &&
+  codes.includes(error.code);
 
 /**
  * Records the golden outputs and the kept old classes into `baseline`; a failure is recorded.
