@@ -555,7 +555,26 @@ export const TIMEOUT_TEXT = "timeout";
  * (a random search takes another time each run). The one place that decides it, for the night and
  * for `sunset recheck`, which both compare through {@link compareGolden}.
  */
-export const hasRecordedAnswer = (call: { out: string }): boolean => call.out !== TIMEOUT_TEXT;
+export const hasRecordedAnswer = (call: { out: string }): boolean =>
+  call.out !== TIMEOUT_TEXT && !isExhaustion(call.out);
+
+/** Outcome texts of a call that ran out of memory or stack; the harness leaves out their message. */
+const EXHAUSTION_TEXTS: ReadonlySet<string> = new Set([
+  "throws java.lang.OutOfMemoryError",
+  "throws java.lang.StackOverflowError",
+]);
+
+/**
+ * Whether an outcome text says the JVM ran out of memory or stack. How far a call gets before that
+ * depends on the JVM (Java 17 stores text in half the memory of Java 8), so a recorded one of the old
+ * build has nothing to compare with, like a recorded timeout. The other direction, an old answer and
+ * a new exhaustion, stays a difference.
+ */
+export const isExhaustion = (text: string): boolean => EXHAUSTION_TEXTS.has(text);
+
+/** The note for calls whose old answer was running out of memory or stack. */
+export const exhaustionNote = (count: number): string =>
+  `${count} calls not compared: the old build ran out of memory or stack, which depends on the JVM`;
 
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
@@ -573,9 +592,11 @@ export async function compareGolden(
   const found: Difference[] = [];
   const timeouts: string[] = [];
   const unanswered: string[] = [];
+  let exhausted = 0;
   for (const c of baseline.calls) {
     if (!hasRecordedAnswer(c)) {
       unanswered.push(c.id);
+      if (isExhaustion(c.out)) exhausted++;
       continue;
     }
     const o = now.get(c.key);
@@ -649,6 +670,7 @@ export async function compareGolden(
     notes.push(
       `no recorded answer, not compared: ${unanswered.length} calls (${[...new Set(unanswered)].sort(compareCodeUnits).join(", ")})`,
     );
+  if (exhausted > 0) notes.push(exhaustionNote(exhausted));
   if (confirmed.unstable.length > 0)
     notes.push(
       `not compared: the old build gives different values (${confirmed.unstable.join(", ")})`,
