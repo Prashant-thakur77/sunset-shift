@@ -72,8 +72,8 @@ journal, and so is [what the crew's own checks missed](docs/build-journal.md#wha
 
 Three loops from that night, each on a public pull request:
 
-- [para#1](https://github.com/sunset-shift-fleet/para/pull/1): SonarQube refused the first patch, 35
-  files with 27.0% of the new code covered. Tirion took its optional rewrites back and left six build
+- [para#1](https://github.com/sunset-shift-fleet/para/pull/1): SonarQube refused the first two patches, 35
+  files with 28.5% and then 27.0% of the new code covered. Tirion took its optional rewrites back and left six build
   files. The old server and the new one gave the same answers to 299 requests.
 - [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1): a recipe turned a cast inside a loop
   into a variable that never changes, so a nested value looped for ever. All 86 tests passed. Gitar named
@@ -527,9 +527,10 @@ How it was run:
 ## Tirion inside Omega
 
 Omega runs the night; Tirion does the one job that needs a coding agent. Each module's path through
-the crew is one Omega durable run, and each role is an Omega agent of its own. The role agents
-follow a fixed script: each calls its one tool. Tirion is the only part that writes code; the Clerk
-and Triage are the only roles that call a language model (see "How each service is used").
+the crew is one Omega durable run, and each role is an Omega agent of its own. Tirion is the
+only part that writes code. The roles around it are deterministic on purpose: each calls its one tool, so
+the same evidence gives the same decision, and a step can be repeated after a crash. Only the Clerk and
+Triage may ask a language model (see "How each service is used").
 
 ```mermaid
 flowchart LR
@@ -546,6 +547,22 @@ flowchart LR
   PR --> SQ[SonarQube gate]
   PR --> GT[Gitar review]
 ```
+
+One module on its way through the crew, from the `handoff` events of 22 December
+([`events.jsonl`](runs/2026-12-22/events.jsonl), module `com.erudika:para-parent`,
+[pull request](https://github.com/sunset-shift-fleet/para/pull/1)). Nobody was asked before 04:31:
+
+| UTC | From → to | What was handed over |
+| --- | --- | --- |
+| 04:08 | Characterizer → Codemod | How the old code behaves, recorded |
+| 04:08 | Codemod → Migrator | What the recipes could not do |
+| 04:11 | Migrator → Gatekeeper | Tirion's first patch, 35 files |
+| 04:15 | Gatekeeper → Triage | Refused: SonarQube's gate (28.5% of the new code covered) and a security finding by Gitar |
+| 04:15 | Triage → Migrator | Both findings, as the next thing to fix |
+| 04:17 | Migrator → Gatekeeper | Second patch. Gitar approves |
+| 04:21 | Gatekeeper → Triage → Migrator | Refused by SonarQube again: 27.0% covered |
+| 04:26 | Migrator → Gatekeeper | Third patch, 6 files. Gitar approves at 04:27, SonarQube's gate passes at 04:30 |
+| 04:34 | Gatekeeper | Approved from outside the crew, checked again on the same commit, merged |
 
 - **Roles as agents.** `packages/crew/src/roles.ts` runs the Characterizer, Codemod, Migrator,
   Gatekeeper and Triage as Omega agents, and each handoff between them is a typed record and a
