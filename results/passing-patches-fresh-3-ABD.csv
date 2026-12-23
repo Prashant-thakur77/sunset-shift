@@ -1,0 +1,12 @@
+repo,arm,modules,accepted,refused,not_judged,reasons
+artipie/npm-proxy-adapter,A,1,1,0,0,
+christophd/simulator-google-sheets,A,1,0,1,0,framework_too_old
+christophd/simulator-google-sheets,B,1,0,1,0,framework_too_old
+codelibs/elasticsearch-langfield,A,,,,,not judged: timed out after 45 minutes
+codelibs/elasticsearch-langfield,B,,,,,not judged: timed out after 45 minutes
+pdtyreus/conversation-kit,A,1,1,0,0,
+phax/ph-css,A,1,0,1,0,golden_output_changed
+phax/ph-css,B,1,0,1,0,golden_output_changed
+phax/ph-xpath2,B,1,1,0,0,
+rcsb/ciftools-java,B,,,,,not judged: timed out after 45 minutes
+rht-labs/sonar-auth-openshift,B,1,0,0,1,

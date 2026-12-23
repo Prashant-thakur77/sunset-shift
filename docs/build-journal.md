@@ -1421,6 +1421,149 @@ SonarQube gate passed at 88.4% coverage on new code.
 
 Tirion: 3 runs, $2.13 (Sonnet, on the plan, so an estimate).
 
+## [#131](https://github.com/Prashant-thakur77/sunset-shift/pull/131) What the night of 22 December got wrong
+
+Every row starts from something that happened in [`runs/2026-12-22/`](../runs/2026-12-22/).
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Refused at approval: `fleetman-webapp`, `TLVCodec`, `jaxxy`, `BootNettyRpc`, `pizzeria`, `jot` | Every check passed, but on Java 17 the program failed or lost a function: its Spring or ByteBuddy cannot read or make Java 17 classes | Two new checks. One lets the project's own Spring read a class compiled for Java 17. The other does the same for ByteBuddy and ASM when the program ships them |
+| Gate refusals for new-code coverage | The Java 17 recipe also rewrote working Java code in a newer style. SonarQube counts those lines as new, and no test covered them | The crew has its own recipe list, `UpgradeToJava17` without 16 steps that Java 17 does not need. Tried on ten repositories of the night, it changes one Java line in all: a call to `sun.misc.BASE64Encoder`, which Java 17 no longer has |
+| The first run of that recipe with real JDKs | `Recipe(s) not found`. The build sandbox hides the home folder, and the recipe file lies below it. Every migration would have stopped at its first step | The pack's folder, and only that, is mounted read-only. CI has no such sandbox, so the test would have passed there; a new test checks the mount itself |
+| `traveler`, `copybook4java` | Refused for 24 tests that were still there: the baseline was measured in the module's folder, the check ran in the repository's | Both run in the module's folder. A patch that changes a test of another module is refused by a check of its own |
+| `common-kafka`, `kafka-connect-jdbc-sink` | A build of more than two minutes broke the connection to the model, and each break used up an attempt | The crew runs the build itself, resumes the session once and then starts one new session. No attempt is counted. Three modules in a row count as a fault of the machine |
+| `poli` | Coverage read 0% because the project starts a coverage agent of its own | The check looks whether its agent worked. When it did not, it tries another way, and never reports a zero it did not measure |
+| Gitar's note about the monthly limit | A review that was put off could have been read as one without findings | It is no verdict. The module waits, and three in a row stop new modules |
+| Gate evidence lost between attempts | The first patch of a module comes from the recipe. Its refusals never reached the next attempt | They do now |
+| Gitar's questions about removed lines and a new Java version | Several reviews asked whether the change was meant | The pull request says what it changes on purpose, what was checked and what was not |
+| Night Control | It showed `$64.76 of $20.00` while the night's limit was $250 | It reads the limit from the night's own log |
+| Night Control and the report | They said "refused by a person" and "merged by a person". The crew cannot know who pressed the button | "Refused at approval" and "merged on GitHub, outside the crew" |
+| Reading the repairs before the merge | The measured build time was part of the manifest's hash, so a repeated measurement would have been refused as a conflict | A time never changes the hash |
+| SonarQube on this pull request | The gate failed: two `reduce()` calls without a starting value, one in each new check, crash on an empty list | Fixed, with a test for the empty list |
+| Gitar on that fix | It asked for changes: skipping an empty list let the check end as `passed` with nothing measured | A check passes only when it measured at least one module |
+
+SonarQube gate passed at 87.8% coverage on new code.
+
+Tirion: 27 runs, $15.53 (mostly Sonnet, on the plan, so an estimate).
+
+## [#132](https://github.com/Prashant-thakur77/sunset-shift/pull/132) Compare every module, also after the merge
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| The night of 22 December: 15 of its 23 merged repositories | The behaviour check looked at the parent module, which has no classes. It made 0 calls and still read as passed | The check runs in every module below a parent. A check that compared nothing is `not_run`, never `passed` |
+| Those 23 merges | Nothing could compare them again after the fact | `pnpm sunset recheck <owner/name> --base <sha> --head <sha>` builds both commits, calls the old code on Java 8 and the new code on Java 17, and lists the differences |
+| The first run of that with real JDKs | Building the second module deleted the classes of the first, and the old class path pointed into a folder that was gone | One Maven run per side, and the class path of each module is written down in that run |
+| `cryptid-java` | A random prime search ran past the time limit on Java 8 and answered on Java 17. The check called it a difference | A call without a recorded answer has nothing to compare with. It is left out and counted |
+| `boku-http-auth`, `fan-forge-backend` | A library or the JDK prints one of its own objects in another way, or renamed an internal class | Such an object is compared by its getters, and only when its JAR differs between the two builds and an equal getter gives a real value. A project's own class is still compared by its text |
+| `logstash-logback-encoder`, `babbler`, `SansOrm` | A `skipTests` flag in the POM was enough to give the module up | The build decides. When tests ran anyway, the crew goes on and says so |
+| `hashicorp-vault-plugin`, `springmock`, `lsql`, `adaptive-alerting` | One recipe step crashed and the module ended | The step is undone, and Tirion starts from the original code with the reason |
+| `ciftools-java` | New tests were thrown away because old ones need the network, which the build does not have | The new test classes are kept when the crew's own build passes with them |
+| `catalyst` and others | "No test ran on the old JDK" was the reason, and Maven's real reason was cut off | The first cause Maven names is the reason |
+| Reading that repair before the pull request | It skipped every line that ends in `[Help 1]`, and Maven ends its cause lines like that. The test data had left the ending out | The ending is cut off first, and the test data now has it |
+| Gitar on #131 | The pull request text took the highest class version as the starting Java. A `module-info.class` makes that Java 9 for a Java 8 module | It takes the lowest |
+| `mesos-rxjava` | Java numbers its lambda classes anew in every run, and the number counted as a difference | The numbers of generated classes are cut off |
+| A review of the whole change before the pull request | Twelve faults. The worst: `Optional.of(5)` that became `Optional.of(6)` read as the same, because only `isPresent()` was compared; a crash in one module threw away the refusal of another; modules with a Java level of their own were left out without a word | All twelve fixed. A module that was not compared is named in the result |
+
+SonarQube gate passed at 92.7% coverage on new code.
+
+Tirion: 18 runs, $11.19 (Sonnet, on the plan, so an estimate).
+
+## [#133](https://github.com/Prashant-thakur77/sunset-shift/pull/133) Ask a refused call again alone, and name restored files
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| `sunset recheck` on `para` | The first call that loads one of its classes is refused a socket by the check's sandbox. Which call is first differs between the two builds, so it read as a difference | When exactly one side is refused, the call is asked again alone on both builds. 781 calls to `para` now compare the same |
+| Gitar on #132 | Binary and Gradle wrapper files a recipe changed were put back without a word in the pull request | The pull request names them |
+
+SonarQube gate passed at 97.8% coverage on new code.
+
+Tirion: 2 runs, $0.49 (Sonnet, on the plan, so an estimate).
+
+## [#134](https://github.com/Prashant-thakur77/sunset-shift/pull/134) Container detection before the guard, and attempts per night
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| `sunset recheck` on `tomcat_exporter` | Java 11 and later read `/proc/cgroups` once, when something first asks about the operating system. The check's sandbox refused that read, and it looked like a difference | The JDK makes that lookup before the sandbox starts. A program that opens the file itself is still refused. Both builds give the same 40 answers |
+| The day run of 23 December | A module that ended a night with 5 of 5 attempts began the next one at 5. The first refusal of a patch the recipes wrote then ended it, before Tirion saw it | A start from the beginning counts from 0 |
+| Gitar on #133 | The limit of 40 calls asked alone held for each of two checks, not for the module | One allowance per module, shared by both |
+| Gitar on #133 | The fuzz check's part had no test | Tests added |
+
+SonarQube gate passed at 100% coverage on new code.
+
+Tirion: 3 runs, $0.74 (Sonnet, on the plan, so an estimate).
+
+## [#135](https://github.com/Prashant-thakur77/sunset-shift/pull/135) Start the program on both versions, and refuse tests moved into another class loader
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| The 11 patches refused by hand on 22 December | They passed every check, and most were applications that no longer came up on Java 17. Nothing in the crew started one | After the packaging check the Challenger starts the finished archive of the old code on Java 8 and of the new code on 17, in the sandbox and without network, and compares how far each comes. A program that started before and fails now is tried once more, then refused with the cause from its own output. One that needs a database stops at the same place on both, and that is accepted. `BootNettyRpc`, one of the eleven, ends after 0.7 s with its own `InaccessibleObjectException` |
+| Review by hand of [fror-common#2](https://github.com/sunset-shift-fleet/fror-common/pull/2) | One test needs a `URLClassLoader`, which the application class loader is on Java 8 and is not on 17. The patch ran the tests inside Maven in an isolated class loader instead. Tests, gate and review passed, and in a normal program the library found 0 of 11 resources | The Challenger refuses a patch that adds `useSystemClassLoader` false, `forkCount` 0 or `forkMode` never. A project that already had the setting keeps it. On that patch the check names both lines |
+| Review of Tirion's change | It listed `surefire.forkCount`, a property Surefire does not have | Removed after reading the plugin's own `plugin.xml` |
+| Coverage run before the push | The program starter was covered only by tests that need a real JDK, so new code stood at 73% | Tests with a stand-in sandbox and JDK that run everywhere |
+| Gitar on this pull request | The limit of two programs was applied before old and new programs were matched, so a repository with many programs could compare the wrong ones | Programs are matched first, then the limit applies |
+| `simulator-google-sheets` in the day run | All tests pass on Java 17. The application starts on Java 8 in 6.9 s and ends on 17 after 1.5 s: `ClassNotFoundException: org.elasticsearch.client.Client`, because the patch put Spring 5.3.39 under Spring Boot 1.5.18 | The new check refuses it. Tried on the real builds before the merge |
+| `poli` in the day run, parked after five attempts | 77 calls were reported as different. The texts quoted a `NullPointerException` message that the JVM writes, and Java 17 words it differently | A text the JVM wrote is left out when another message quotes it |
+| `SansOrm` in the day run, parked | One recorded call asked for 32,471,033 placeholders and ran out of memory on Java 8. That was kept as the expected answer | A call that exhausts memory or the stack on the old build counts as having no recorded answer |
+| `copybook4java` in the day run, refused | The release gate ran the whole repository. The test of a sibling module fails on Java 17, and the module itself passes its 284 tests | The gate runs in the module's folder, and the Migrator is told the folder as well as the Maven id. The scan on the pull request still compiles every module |
+| CI on #134 | A test of the network wait assumed that three modules start within 30 ms. On a slow machine the third came late | The three wait for each other, no timer |
+
+SonarQube gate passed at 91.1% coverage on new code.
+
+Tirion: 9 runs, $3.57 (Sonnet, on the plan, so an estimate).
+
+## [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136) Check the run goal, and keep a module's place over a restart
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Review by hand of [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3) | The patch opens two JDK packages in the jar's manifest. `java -jar` works on Java 17 and answers 32 requests like the old build. `mvn spring-boot:run`, the first way the README names, does not read the manifest and ends with `InaccessibleObjectException` | The Challenger refuses such a patch (`run_goal_without_opens`) unless `spring-boot-maven-plugin` gets the same packages as `jvmArguments`, and names the missing line. The Java 17 guide says so too |
+| Review by hand of [TLVCodec#1](https://github.com/sunset-shift-fleet/TLVCodec/pull/1) | Its Spring 5.2.3 cannot read Java 17 classes, and every check had passed. The check for this did not run: it copied one part of the project without the parent above it. The request for approval did not say so | The check uses the class path from the build of the whole tree. On the same patch it now refuses with `framework_too_old`. A request names the checks that did not run |
+| Review by hand of [lsql#1](https://github.com/sunset-shift-fleet/lsql/pull/1) | Its part `lsql-guice` keeps Guice 3.0, which cannot create an injected object on Java 17. Every check had passed, because no test of the project uses the injector | The library check lets Guice create one object on the new Java. It refuses this patch and names Guice 5.0.1 |
+| Day run, `ph-xpath2` | A module approved on an earlier day stopped at the merge checks: the step that brings back its recorded behaviour was tested, but never connected in a real run | It is connected, and a run without it writes an event |
+| Day run, `spring-security-fundamentals` | After its test pull request was merged, the module started from the beginning at every restart and lost five attempts. Then its older recorded behaviour blocked the new one | The start is marked with the number of the test pull request, so it happens once. The behaviour of the new base commit replaces the older one, which is kept beside it |
+| Day run, `traveler` and others | Gitar asked for changes on Spring Framework 5.3 under Spring Boot 2.3, a pair the recipe chooses on purpose | The review rules for Java 17 now explain this pair and `--add-opens` in the manifest. They ask Gitar to report both as suggestions, and to ask for changes when it can name a missing class or method or a part that fails. This makes the review milder on these two points; the build, the tests, the recorded behaviour and the start of the program are still checked |
+| Gitar on #135 | A call that ran out of memory was counted in two notes | It is counted in the note about memory only |
+
+SonarQube gate passed at 87.2% coverage on new code.
+
+Tirion: 13 runs, $4.46 (Sonnet, on the plan, so an estimate).
+
+## [#137](https://github.com/Prashant-thakur77/sunset-shift/pull/137) Keep the session after an accepted answer, and allow known test failures
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Review by hand of [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1) | Every check had passed, because the patch opens `java.base/java.lang` for the tests. A program that uses the library does not get that option, and its expressions fail on Java 17 | The pull request and the request for approval name each package that only the tests open. A person decides, because the Challenger cannot know who needs it |
+| Day run, `process-control` | After the merge its part `process-extension` was parked because it "failed on the old JDK". It was on Java 17 already | It is skipped with that reason, like the parts with classes |
+| Study, `conversation-kit` and `ph-css` | The study copied each module without its parent, so the behaviour check did not run | It judges such a project through its root, as the crew does |
+| Day run, `qute` | SonarQube, Gitar and the Challenger had passed. The release gate's own `mvn test` refused it with 13 dependants, for two tests that fail on Java 8 in the same way | The gate reads the recorded list of tests that failed before. On the real branch it allows those two and refuses when one of them is taken off the list. A failed check keeps the end of its output |
+| Day run, `microservice_arch_springcloud` and `kafka-connect-jdbc-sink` | Gitar asked for a change, the crew answered with reasons and Gitar accepted. The crew then no longer knew which session wrote the unchanged patch, so its last gate refused it. The same had happened to two projects in the night | The session stays with the same patch, also over a restart |
+| Gitar on #136 | The Guava version of a test had three advisories | Raised to 33.7.2 |
+
+SonarQube gate passed at 92.6% coverage on new code.
+
+Tirion: 4 runs, $2.02 (Sonnet, on the plan, so an estimate).
+
+## [#138](https://github.com/Prashant-thakur77/sunset-shift/pull/138) Check a project whose web part runs npm
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Review by hand of [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) | Its web part calls npm before `compile`. The sandbox has no network, so the run that reads the class path failed, and the behaviour and Spring checks did not run | The run that only reads the class path skips the front-end steps. The tests and the package check still run the whole build |
+
+SonarQube gate passed at 100.0% coverage on new code.
+
+Tirion: 1 runs, $0.19 (Sonnet, on the plan, so an estimate).
+
+## [#139](https://github.com/Prashant-thakur77/sunset-shift/pull/139) Say that the tests passed after the change
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| Gitar on [simulator-google-sheets#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) | "Tests were run before the change, not after the Java 17 migration". They had run after it too, and passed. The text of the pull request did not say so, and the crew's reply did not change the verdict | The text names the tests that ran again on the new version, and how many had already failed before |
+| Review by hand of [poli#8](https://github.com/sunset-shift-fleet/poli/pull/8) | Spring Boot leaves the `message` field out of its default error answers from 2.3 on. poli's pages print that field, so its users would have read "undefined" | The recipe guide and the review rule ask for `server.error.include-message=always` when a project crosses that version |
+| Gitar | The number of tests that failed before counted a parameterised test once, and the total counted each of its calls | Fixed: both count calls |
+
+SonarQube gate passed at 100.0% coverage on new code.
+
+Tirion: 2 runs, $0.29 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

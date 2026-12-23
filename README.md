@@ -34,6 +34,8 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | Tirion runs that wrote the crew itself (the night's own runs are not in it) | 396, $258.19 estimated, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
 | Java 8 to 17 migrations merged after every check passed | 34, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
 | SonarQube on those merged migrations | Gate passed on 34 of 34. 0 new issues and 0 new security hotspots in 452 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
+| The 23 migrations of the last night, called again after the merge | 12,046 calls to the old build on Java 8 and to the merged one on Java 17. 19 repositories answer the same, 2 differ ([why](#called-again-after-the-merge)), 2 have nothing the check can call | [`results/recheck.csv`](results/recheck.csv), from `pnpm sunset recheck` |
+| Patches MigrationBench accepts, put through the crew's checks | 11 patches, 7 of them could be judged. 2 of the 7 have a green build and an application that no longer starts ([details](#measuring-it)) | [`results/passing-patches-fresh-3-ABD.csv`](results/passing-patches-fresh-3-ABD.csv) |
 | MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. Both that the crew was ready to merge pass; [why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -102,6 +104,28 @@ Three loops from that night, each on a public pull request:
 | [para#1](https://github.com/sunset-shift-fleet/para/pull/1) | Backend server with an API, users, permissions and search (5 modules). The worker dropped its own style changes after SonarQube refused them | 6 (+27 −17) | 23 December, 04:34 |
 | [enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1) | State machine examples on Spring Boot 2.2, moved to 2.5; every state with every event gives the same result | 1 (+8 −4) | 23 December, 04:37 |
 <!-- merged:end -->
+
+## Called again after the merge
+
+That night the behaviour check had a hole: in a repository with more than one module it compared the
+parent, which has no classes. The hole is closed since
+[#132](https://github.com/Prashant-thakur77/sunset-shift/pull/132), and the same check can now be run on a
+migration that is already merged:
+
+```sh
+pnpm sunset recheck <owner/name> --base <sha before> --head <merged sha>
+```
+
+It builds both commits, calls the old code on Java 8 and the merged code on Java 17 with the same
+arguments, and lists every answer that differs. Run on the 23 repositories merged on 22 December, it made
+12,046 calls ([`results/recheck.csv`](results/recheck.csv)). 19 repositories give the same answers. Two have
+no method the check can call. Two differ:
+
+- `iyzico-kafka-demo`: two methods that build Kafka objects throw when no broker address is set, where the
+  old library made an object without one. In the running services Spring sets the address. Both services were
+  run against a real broker before the merge.
+- `ph-css`: a length that is not a number is written as `NaNch`, where Java 8 wrote `\ufffdch`. The old
+  classes do the same on Java 17, so the change comes from Java and not from the patch.
 
 ## Who it is for
 
@@ -335,6 +359,7 @@ NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch 2026-12-20
 pnpm sunset status --epoch 2026-12-20
 pnpm sunset resume --epoch 2026-12-20   # after a crash or a kill
 pnpm sunset report --epoch 2026-12-20 --post-issue   # post a finished night's report issue (once)
+pnpm sunset recheck <owner/name> --base <sha> --head <sha>   # compare a merged migration again
 pnpm dashboard                           # Night Control on http://127.0.0.1:4180
 ```
 
@@ -422,8 +447,23 @@ person:
 
 The evaluator asks for a green build on Java 17 with no test lost. The crew also compares what the old
 and the new program answer, plants bugs to see if the tests still catch them, and builds the archive.
-Whether that finds real problems in patches the evaluator accepts is measured next, by a
-[plan](docs/plans/passing-patches.md) written before the first result.
+
+Does that find real problems in patches the evaluator accepts? All 11 accepted patches of arms A and B went
+through the crew's checks, by a [plan](docs/plans/passing-patches.md) written before the first result
+([`results/passing-patches-fresh-3-ABD.csv`](results/passing-patches-fresh-3-ABD.csv)):
+
+| Result | Patches | Read by hand |
+| --- | --- | --- |
+| Refused | 2, both of `simulator-google-sheets` | Right. The build is green and no test is lost, and the application stops at its start on Java 17: its Spring 4.3 may not define classes there any more |
+| Refused | 2, both of `ph-css` | False alarm. Java 17 itself writes a number that is not a number differently, and the refusal says so |
+| Accepted | 3: `npm-proxy-adapter`, `conversation-kit`, `ph-xpath2` | |
+| Not judged | 4 | Three ran past the limit of 45 minutes. In one the tests do not run on JDK 8 |
+
+So 2 of the 7 patches that could be judged pass the benchmark and do not work. The crew's own patch for
+`simulator-google-sheets` was refused for the same reason at first. The evidence went back to Tirion, and
+the [next patch](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) starts on Java 17 and
+gives the same answers to 18 requests. The study ran more than once: the first runs showed faults in the
+checks (#132, #135, #136), and the table is from the repaired ones.
 
 How it was run:
 
@@ -552,13 +592,21 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   19 (see [Measuring it](#measuring-it)).
 - A project whose POM names no Surefire version gets the one Maven brings, and new ones refuse JUnit
   older than 4.12. Its tests then do not run on JDK 8, and the crew skips it.
-- Nothing in the crew starts a migrated application. On the last night 11 patches passed every check and
-  then failed, or lost a function, when they were run for real on Java 17. They were refused by hand. Since then
-  the crew asks the project's own Spring, ByteBuddy and ASM whether they can read Java 17 classes, which was the
-  cause in six of the eleven. The other five still need somebody to run the program.
-- For a repository with more than one module the behaviour check compares the parent, which has no
-  classes. It made 0 calls for 15 of the 23 repositories merged that night and still read as passed.
-  Their own tests ran in every module.
+- On the last night 11 patches passed every check and then failed, or lost a function, when they were run
+  for real on Java 17. They were refused by hand. New checks came out of that. The crew asks the project's
+  own Spring, ByteBuddy, ASM and Guice whether they work on Java 17, and it starts the finished archive on
+  both Java versions and compares how far each comes
+  ([#135](https://github.com/Prashant-thakur77/sunset-shift/pull/135),
+  [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136)). A program that needs a database
+  stops at the same place on both, so what comes after that point still needs somebody to run it. So does a
+  library that has no program.
+- A patch may open a closed JDK package for the tests only. The tests then pass, and a program that uses the
+  library fails unless it opens the package too.
+  [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1) was refused by hand for this. The
+  pull request and the approval request now name such packages
+  ([#137](https://github.com/Prashant-thakur77/sunset-shift/pull/137)), and a person decides.
+- The behaviour check calls the methods it can reach with arguments it can make up, in a sandbox without
+  network. It skips the others and says how many. In `para` it called 86 and skipped 763.
 - 20 modules were refused and 409 waited for a person at the end of that night. A good part of it was
   the crew's own fault, not the code's; the [journal](docs/build-journal.md) names each fault and what it
   cost.
