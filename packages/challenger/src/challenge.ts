@@ -367,6 +367,12 @@ function runGoalRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
   return refusals;
 }
 
+/** No `through` folders and no repository root: the default of {@link containerImageRefusals}. */
+const NO_THROUGH: { folders: readonly string[]; repoRoot: string | undefined } = {
+  folders: [],
+  repoRoot: undefined,
+};
+
 /** Most fault lines one `container_image_wrong` refusal carries. */
 const MAX_IMAGE_LINES = 10;
 
@@ -382,10 +388,7 @@ export async function containerImageRefusals(
   worktree: string,
   settings: BuildSettings | Error,
   emit: EventSink,
-  through: { folders: readonly string[]; repoRoot: string | undefined } = {
-    folders: [],
-    repoRoot: undefined,
-  },
+  through: { folders: readonly string[]; repoRoot: string | undefined } = NO_THROUGH,
 ): Promise<Refusal[]> {
   const observed = manifest.classVersion.observed;
   const oldMajor = observed.length === 0 ? undefined : Math.min(...observed);
