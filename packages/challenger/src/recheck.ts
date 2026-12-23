@@ -6,11 +6,11 @@
  */
 import { compareCodeUnits, type JsonObject, redact } from "@sunset-shift/core";
 import { DEFAULT_SEED } from "./behaviour.js";
-import { childCopy } from "./children.js";
-import { compareGolden, readModuleClasses, recordGolden } from "./golden.js";
+import { childCopy, countClasses } from "./children.js";
+import { compareGolden, recordGolden } from "./golden.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
-import { readReactor } from "./reactor.js";
+import { type Reactor, readReactor } from "./reactor.js";
 import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
 export interface RecheckOptions {
@@ -44,7 +44,41 @@ export const recheckText = (line: RecheckLine): string =>
   `${line.path}: ${line.status === "not_run" ? "not run" : line.status}: ${line.detail}`;
 
 /**
- * Golden of every module of `head`'s reactor, old JDK at `base`, new JDK at `head`. Never throws
+ * The modules in both trees (to compare) and the lines of the others: a module only in the old tree
+ * is `error`, one only in the new tree `not_run`, and each reactor problem is an `error` line.
+ */
+function planModules(
+  oldReactor: Reactor,
+  newReactor: Reactor,
+): { both: string[]; lines: RecheckLine[] } {
+  const oldPaths = new Set(oldReactor.modules.map((m) => m.path));
+  const newPaths = new Set(newReactor.modules.map((m) => m.path));
+  const both = ["."];
+  const lines: RecheckLine[] = [];
+  for (const path of [...new Set([...oldPaths, ...newPaths])].sort(compareCodeUnits)) {
+    if (path === ".") continue;
+    if (oldPaths.has(path) && newPaths.has(path)) both.push(path);
+    else if (oldPaths.has(path))
+      lines.push({ path, status: "error", detail: "the module is gone in the new version" });
+    else lines.push({ path, status: "not_run", detail: "the module is new" });
+  }
+  for (const [tree, reactor] of [
+    ["old", oldReactor],
+    ["new", newReactor],
+  ] as const)
+    for (const p of reactor.problems)
+      lines.push({
+        path: p.file,
+        status: "error",
+        detail: redact(
+          `reactor problem in the ${tree} tree: ${p.message}${p.detail === undefined ? "" : ` (${p.detail})`}`,
+        ),
+      });
+  return { both, lines };
+}
+
+/**
+ * Golden of every module of both reactors, old JDK at `base`, new JDK at `head`. Never throws
  * for a module: its line says `error`. A build that fails is thrown.
  */
 export async function recheckTrees(
@@ -60,10 +94,9 @@ export async function recheckTrees(
     ...(options.runner === undefined ? {} : { runner: options.runner }),
   };
   const harness = options.harness ?? jvmHarness(options.oldJavaHome);
-  const paths = [...new Set([".", ...(await readReactor(head)).modules.map((m) => m.path)])].sort(
-    compareCodeUnits,
-  );
-  emit("recheck_started", { modules: paths.length });
+  const plan = planModules(await readReactor(base), await readReactor(head));
+  const paths = plan.both;
+  emit("recheck_started", { modules: paths.length + plan.lines.length });
   const oldRoot = await prepareWorkCopy(base, "recheck-old", {
     javaHome: options.oldJavaHome,
     emit,
@@ -74,7 +107,9 @@ export async function recheckTrees(
     emit,
     ...mavenOptions,
   });
-  const lines: RecheckLine[] = [];
+  const lines: RecheckLine[] = [...plan.lines];
+  for (const line of plan.lines)
+    emit("recheck_module", { path: line.path, status: line.status, detail: line.detail });
   // Each side was built once, as a whole tree: a module's copy is read from it, nothing runs again.
   const at = (root: WorkCopy, path: string): Promise<WorkCopy> =>
     path === "." ? Promise.resolve(root) : childCopy(root, path);
@@ -85,7 +120,7 @@ export async function recheckTrees(
   for (const path of paths) {
     try {
       const before = await at(oldRoot, path);
-      if ((await readModuleClasses(before.classesDir).catch(() => [])).length === 0) {
+      if ((await countClasses(before.classesDir)) === 0) {
         lines.push({ path, status: "not_run", detail: "the module has no classes" });
         continue;
       }
@@ -98,7 +133,11 @@ export async function recheckTrees(
         control: { javaHome: options.newJavaHome, classpath: oldSide.classpath },
       });
       const status =
-        result.refusals.length > 0 ? "different" : golden.calls.length === 0 ? "not_run" : "same";
+        result.refusals.length > 0
+          ? "different"
+          : result.check.status === "not_run"
+            ? "not_run"
+            : "same";
       const first = result.refusals[0]?.evidence;
       lines.push({
         path,
@@ -110,5 +149,5 @@ export async function recheckTrees(
     }
     emit("recheck_module", { path, status: lines.at(-1)?.status ?? "error" });
   }
-  return lines;
+  return lines.sort((a, b) => compareCodeUnits(a.path, b.path));
 }

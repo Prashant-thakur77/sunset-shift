@@ -22,18 +22,13 @@ import {
   childEvidence,
   childModules,
   childrenLimitMs,
+  countClasses,
   type KeptClasses,
   NO_CLASSES_REASON,
   PARENT_PIT_DETAIL,
 } from "./children.js";
 import { fuzz, NO_FUZZ_TARGET, type ProposeInputs } from "./fuzz.js";
-import {
-  compareGolden,
-  type GoldenBaseline,
-  NO_ENTRY_POINT,
-  readModuleClasses,
-  recordGolden,
-} from "./golden.js";
+import { compareGolden, type GoldenBaseline, NO_ENTRY_POINT, recordGolden } from "./golden.js";
 import { sha256, toPosix } from "./inventory.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
@@ -64,6 +59,8 @@ export interface BehaviourBaseline {
    * that has classes and whose Java level comes from it or is changed by it, by module path.
    */
   children?: Record<string, ChildBaseline>;
+  /** Problems the reactor reported when the children were recorded; named as not checked. */
+  childProblems?: string[];
   /** The old build's classes, kept below SUNSET_HOME for the fuzz check. */
   oldClasses?: { path: string; sha256: string };
   /** Dependency JARs of the old build's test class path. */
@@ -175,100 +172,169 @@ export async function captureBehaviour(
   return baseline;
 }
 
-/** Whether the work copy holds no class of its own: a parent POM. */
+/** Whether the work copy holds no class of its own: a parent POM. Throws when a class cannot be read. */
 async function hasNoClasses(copy: WorkCopy): Promise<boolean> {
-  return (await readModuleClasses(copy.classesDir).catch(() => [])).length === 0;
+  return (await countClasses(copy.classesDir)) === 0;
+}
+
+/** A child that was not recorded, with its reason; `cause` when the machine failed. */
+const lostChild = (reason: string, cause?: CheckCause): ChildBaseline => ({
+  goldenNotRun: reason,
+  ...(cause === undefined ? {} : { goldenNotRunCause: cause }),
+  oldClasspath: [],
+  sources: {},
+});
+
+/** SHA-256 of the `pom.xml` in `dir`, or undefined when it cannot be read. */
+const pomHash = (dir: string): Promise<string | undefined> =>
+  readFile(join(dir, "pom.xml")).then(sha256, () => undefined);
+
+interface ChildRecording {
+  moduleDir: string;
+  copy: WorkCopy;
+  options: BehaviourOptions & { javaHome: string };
+  baseline: BehaviourBaseline;
+  children: Record<string, ChildBaseline>;
+  /** Classes of sibling modules, kept once each, by their folder in the work copy. */
+  kept: Map<string, KeptClasses>;
+}
+
+/**
+ * A folder of the work copy on the class path (a sibling's classes) is kept below SUNSET_HOME: the
+ * work copy is gone, or another run's, when the new build is compared.
+ */
+async function keepSiblings(
+  rec: ChildRecording,
+  now: WorkCopy,
+): Promise<{ classpath: string[]; libraries: KeptClasses[] }> {
+  const libraries: KeptClasses[] = [];
+  const classpath: string[] = [];
+  for (const dep of now.dependencies) {
+    if (!isWithin(rec.copy.dir, dep) || !(await isDirectory(dep))) {
+      classpath.push(dep);
+      continue;
+    }
+    let kept = rec.kept.get(dep);
+    if (kept === undefined) {
+      kept = await keepClasses(dep);
+      rec.kept.set(dep, kept);
+    }
+    libraries.push(kept);
+    classpath.push(kept.path);
+  }
+  return { classpath, libraries };
+}
+
+/** Records one child into `rec.children`; a child that cannot be recorded is kept with its reason. */
+async function recordChild(path: string, ownLevel: boolean, rec: ChildRecording): Promise<void> {
+  const { options, children } = rec;
+  const fail = (step: string, error: unknown, cause?: CheckCause): void => {
+    const reason = message(error);
+    options.emit("behaviour_capture_failed", { step, path, reason });
+    children[path] = lostChild(reason, cause);
+  };
+  let now: WorkCopy;
+  try {
+    now = await childCopy(rec.copy, path);
+  } catch (error) {
+    // Maven wrote no class path file for the module: the machine's state at that moment.
+    fail("child_class_path", error, "environment");
+    return;
+  }
+  try {
+    // A module without production classes is not part of the baseline.
+    if (await hasNoClasses(now)) {
+      delete children[path];
+      return;
+    }
+  } catch (error) {
+    fail("child_classes", error);
+    return;
+  }
+  let libs: { classpath: string[]; libraries: KeptClasses[] };
+  try {
+    libs = await keepSiblings(rec, now);
+  } catch (error) {
+    fail("child_libraries", error, causeOf(error));
+    return;
+  }
+  const dir = join(rec.moduleDir, path);
+  const fresh: BehaviourBaseline = {
+    seed: rec.baseline.seed,
+    pit: rec.baseline.pit,
+    oldClasspath: libs.classpath,
+    sources: await fileHashes(join(dir, "src", "main", "java")),
+  };
+  await recordGoldenInto(fresh, now, options, libs.classpath);
+  const pom = ownLevel ? await pomHash(dir) : undefined;
+  children[path] = {
+    oldClasspath: libs.classpath,
+    ...(libs.libraries.length === 0 ? {} : { oldLibraries: libs.libraries }),
+    sources: fresh.sources,
+    ...(ownLevel ? { ownLevel } : {}),
+    ...(pom === undefined ? {} : { pom }),
+    ...(fresh.golden === undefined ? {} : { golden: fresh.golden }),
+    ...(fresh.goldenNotRun === undefined ? {} : { goldenNotRun: fresh.goldenNotRun }),
+    ...(fresh.goldenNotRunCause === undefined
+      ? {}
+      : { goldenNotRunCause: fresh.goldenNotRunCause }),
+    ...(fresh.oldClasses === undefined ? {} : { oldClasses: fresh.oldClasses }),
+  };
+  options.emit("child_recorded", { path, calls: fresh.golden?.calls.length ?? 0 });
 }
 
 /**
  * For a module without classes, records the golden part of every module below it. Never throws: a
  * child that cannot be recorded is kept with its reason, so the new build lists it as not checked.
+ * With `only`, just those children are measured again and the others stay as they are.
  */
 async function recordChildrenInto(
   baseline: BehaviourBaseline,
   moduleDir: string,
   copy: WorkCopy,
   options: BehaviourOptions & { javaHome: string },
+  only?: ReadonlySet<string>,
 ): Promise<void> {
-  if (!(await hasNoClasses(copy))) return;
   const { emit } = options;
-  const children: Record<string, ChildBaseline> = {};
+  try {
+    if (!(await hasNoClasses(copy))) return;
+  } catch (error) {
+    // An unreadable class file is not "no classes": the module is never taken for a parent.
+    const reason = message(error);
+    emit("behaviour_capture_failed", { step: "classes", reason });
+    delete baseline.golden;
+    baseline.goldenNotRun = reason;
+    return;
+  }
+  const children: Record<string, ChildBaseline> =
+    only === undefined ? {} : (baseline.children ?? {});
   baseline.children = children;
   // PIT never covers the modules below a parent in this version; whatever it said, this is why.
   baseline.pit = { status: "not_run", reason: PARENT_PIT_DETAIL };
-  let paths: string[];
+  let listed: Awaited<ReturnType<typeof childModules>>;
   try {
-    paths = await childModules(moduleDir);
+    listed = await childModules(moduleDir);
   } catch (error) {
     emit("behaviour_capture_failed", { step: "children", reason: message(error) });
     return;
   }
+  if (listed.problems.length > 0) baseline.childProblems = listed.problems;
+  else delete baseline.childProblems;
+  const modules = listed.modules.filter((m) => only === undefined || only.has(m.path));
   const clock = options.clock ?? Date.now;
-  const limit = childrenLimitMs(paths.length, options.goldenLimitMs);
+  const limit = childrenLimitMs(modules.length, options.goldenLimitMs);
   const started = clock();
-  // Classes of sibling modules, kept once each, by their folder in the work copy.
-  const keptSiblings = new Map<string, KeptClasses>();
-  for (const path of paths) {
+  const rec: ChildRecording = { moduleDir, copy, options, baseline, children, kept: new Map() };
+  for (const { path, ownLevel } of modules) {
     if (clock() - started > limit) {
-      children[path] = {
-        goldenNotRun: `not recorded: the time limit of ${Math.round(limit / 1000)} s for the children was reached`,
-        oldClasspath: [],
-        sources: {},
-      };
+      children[path] = lostChild(
+        `not recorded: the time limit of ${Math.round(limit / 1000)} s for the children was reached`,
+        "environment",
+      );
       emit("behaviour_capture_failed", { step: "children", path, reason: "time limit" });
       continue;
     }
-    let now: WorkCopy;
-    try {
-      now = await childCopy(copy, path);
-    } catch (error) {
-      const reason = message(error);
-      emit("behaviour_capture_failed", { step: "child_class_path", path, reason });
-      children[path] = { goldenNotRun: reason, oldClasspath: [], sources: {} };
-      continue;
-    }
-    // A module without production classes is not part of the baseline.
-    if (await hasNoClasses(now)) continue;
-    // A folder of the work copy on the class path (a sibling's classes) is kept below SUNSET_HOME:
-    // the work copy is gone, or another run's, when the new build is compared.
-    const libraries: KeptClasses[] = [];
-    const classpath: string[] = [];
-    try {
-      for (const dep of now.dependencies) {
-        if (!isWithin(copy.dir, dep) || !(await isDirectory(dep))) {
-          classpath.push(dep);
-          continue;
-        }
-        let kept = keptSiblings.get(dep);
-        if (kept === undefined) {
-          kept = await keepClasses(dep);
-          keptSiblings.set(dep, kept);
-        }
-        libraries.push(kept);
-        classpath.push(kept.path);
-      }
-    } catch (error) {
-      const reason = message(error);
-      emit("behaviour_capture_failed", { step: "child_libraries", path, reason });
-      children[path] = { goldenNotRun: reason, oldClasspath: [], sources: {} };
-      continue;
-    }
-    const fresh: BehaviourBaseline = {
-      seed: baseline.seed,
-      pit: baseline.pit,
-      oldClasspath: classpath,
-      sources: await fileHashes(join(moduleDir, path, "src", "main", "java")),
-    };
-    await recordGoldenInto(fresh, now, options, classpath);
-    children[path] = {
-      oldClasspath: classpath,
-      ...(libraries.length === 0 ? {} : { oldLibraries: libraries }),
-      sources: fresh.sources,
-      ...(fresh.golden === undefined ? {} : { golden: fresh.golden }),
-      ...(fresh.goldenNotRun === undefined ? {} : { goldenNotRun: fresh.goldenNotRun }),
-      ...(fresh.oldClasses === undefined ? {} : { oldClasses: fresh.oldClasses }),
-    };
-    emit("child_recorded", { path, calls: fresh.golden?.calls.length ?? 0 });
+    await recordChild(path, ownLevel, rec);
   }
 }
 
@@ -356,7 +422,13 @@ async function recordGoldenInto(
     });
   } catch (error) {
     baseline.goldenNotRun = message(error);
-    emit("behaviour_capture_failed", { step: "golden", reason: baseline.goldenNotRun });
+    const cause = causeOf(error);
+    if (cause !== undefined) baseline.goldenNotRunCause = cause;
+    emit("behaviour_capture_failed", {
+      step: "golden",
+      reason: baseline.goldenNotRun,
+      ...(cause === undefined ? {} : { cause }),
+    });
   }
 }
 
@@ -451,6 +523,18 @@ export const isOldParentBaseline = (baseline: BehaviourBaseline): boolean =>
   baseline.golden !== undefined &&
   baseline.golden.calls.length === 0;
 
+/** The children that were not recorded because of the machine: a fault or the time limit. */
+export const lostChildren = (baseline: BehaviourBaseline): string[] =>
+  Object.entries(baseline.children ?? {})
+    .filter(
+      ([, c]) =>
+        c.golden === undefined &&
+        c.goldenNotRun !== undefined &&
+        fromMachine(c.goldenNotRun, c.goldenNotRunCause),
+    )
+    .map(([path]) => path)
+    .sort(compareCodeUnits);
+
 /**
  * The parts of a stored baseline to measure again: `golden` (with the old classes), `pit`, and
  * `children` for a parent's baseline that has none.
@@ -458,7 +542,7 @@ export const isOldParentBaseline = (baseline: BehaviourBaseline): boolean =>
 export function remeasureParts(baseline: BehaviourBaseline | undefined): RemeasurePart[] {
   if (baseline === undefined) return [];
   const parts: RemeasurePart[] = [];
-  if (isOldParentBaseline(baseline)) parts.push("children");
+  if (isOldParentBaseline(baseline) || lostChildren(baseline).length > 0) parts.push("children");
   if (
     baseline.golden === undefined &&
     baseline.goldenNotRun !== undefined &&
@@ -498,8 +582,14 @@ export async function remeasureBehaviour(
   const next: BehaviourBaseline = structuredClone(baseline);
   const filled: RemeasurePart[] = [];
   if (parts.includes("children")) {
-    await recordChildrenInto(next, moduleDir, copy, options);
-    if (next.children !== undefined) filled.push("children");
+    // An old parent's baseline is measured whole; otherwise only the children the machine lost.
+    const only = isOldParentBaseline(baseline) ? undefined : new Set(lostChildren(baseline));
+    await recordChildrenInto(next, moduleDir, copy, options, only);
+    const done =
+      only === undefined
+        ? next.children !== undefined
+        : [...only].some((p) => next.children?.[p]?.golden !== undefined);
+    if (done) filled.push("children");
   }
   if (parts.includes("golden")) {
     const fresh: BehaviourBaseline = {
@@ -653,6 +743,8 @@ export async function challengeBehaviour(
         keptOldOf,
         childCopies,
         childChanged,
+        worktree,
+        problems: baseline.childProblems ?? [],
       });
       return merged;
     }
@@ -698,6 +790,8 @@ export async function challengeBehaviour(
         keptOldOf,
         childCopies,
         childChanged,
+        worktree,
+        problems: baseline.childProblems ?? [],
       });
     const golden = baseline.golden;
     const old = await keptOld();
@@ -736,6 +830,9 @@ interface ChildContext {
   keptOldOf: (key: string, part: ChildBaseline) => Promise<{ side: JvmSide } | { detail: string }>;
   childCopies: Map<string, WorkCopy>;
   childChanged: Map<string, Set<string>>;
+  worktree: string;
+  /** Problems the reactor reported when the children were recorded. */
+  problems: string[];
 }
 
 const controlSide = (options: ChallengeBehaviourOptions, old: JvmSide): JvmSide => ({
@@ -760,12 +857,18 @@ async function compareChildren(
   const started = clock();
   const refusals: Refusal[] = [];
   const notChecked: string[] = [];
+  const unchanged: string[] = [];
   const details: string[] = [];
   let calls = 0;
   let points = 0;
+  let recorded = 0;
   let compared = 0;
   for (const path of paths) {
     const part = children[path] as ChildBaseline;
+    if (await unchangedOwnLevel(part, ctx.worktree, path)) {
+      unchanged.push(path);
+      continue;
+    }
     if (clock() - started > limit) {
       notChecked.push(`${path} (time limit of ${Math.round(limit / 1000)} s reached)`);
       options.emit("children_time_limit", { path });
@@ -775,48 +878,94 @@ async function compareChildren(
       notChecked.push(`${path} (no golden outputs: ${part.goldenNotRun ?? "not recorded"})`);
       continue;
     }
-    let now: WorkCopy;
-    try {
-      now = await childCopy(copy, path);
-    } catch (error) {
-      const reason = message(error);
-      options.emit("child_not_run", { path, reason });
-      notChecked.push(`${path} (${reason})`);
-      continue;
-    }
-    ctx.childCopies.set(path, now);
+    const one = await compareOne(path, part.golden, part, copy, options, ctx);
+    refusals.push(...one.refusals);
+    recorded += part.golden.calls.length;
+    if (one.notChecked !== undefined) notChecked.push(one.notChecked);
+    if (one.detail === undefined) continue;
+    // Only a module whose check ran counts: calls that all timed out compared nothing.
+    calls += part.golden.calls.length;
+    points += part.golden.entryPoints.length;
+    compared++;
+    details.push(one.detail);
+  }
+  const parts = [
+    `${compared} of ${paths.length - unchanged.length} modules below the parent compared: ${calls} calls of ${points} entry points`,
+    ...details,
+  ];
+  if (unchanged.length > 0)
+    parts.push(`not compared, unchanged and with a Java level of its own: ${unchanged.join(", ")}`);
+  for (const problem of ctx.problems) notChecked.push(`reactor problem ${problem}`);
+  if (notChecked.length > 0) parts.push(`not checked: ${notChecked.join(", ")}`);
+  const nothing = compared === 0 && refusals.length === 0;
+  return {
+    check: {
+      name: "golden",
+      status: refusals.length > 0 ? "failed" : nothing ? "not_run" : "passed",
+      detail: `${nothing && recorded === 0 ? `${NO_ENTRY_POINT}: ` : ""}${parts.join("; ")}`,
+    },
+    refusals,
+  };
+}
+
+/** A child with a Java level of its own whose POM and sources are the base's: it is not compared. */
+async function unchangedOwnLevel(
+  part: ChildBaseline,
+  worktree: string,
+  path: string,
+): Promise<boolean> {
+  if (part.ownLevel !== true || part.pom === undefined) return false;
+  const dir = join(worktree, path);
+  if ((await pomHash(dir)) !== part.pom) return false;
+  const after = await fileHashes(join(dir, "src", "main", "java"));
+  return treeHash(after) === treeHash(part.sources);
+}
+
+/**
+ * Golden of one child. A crash of the harness for this child is not thrown: it is listed as not
+ * checked with a `child_not_run` event, so the next child is still compared.
+ */
+async function compareOne(
+  path: string,
+  golden: GoldenBaseline,
+  part: ChildBaseline,
+  copy: WorkCopy,
+  options: ChallengeBehaviourOptions,
+  ctx: ChildContext,
+): Promise<{ refusals: Refusal[]; notChecked?: string; detail?: string }> {
+  const lost = (error: unknown) => {
+    const reason = message(error);
+    ctx.childCopies.delete(path);
+    options.emit("child_not_run", { path, reason });
+    return { refusals: [], notChecked: `${path} (${reason})` };
+  };
+  let now: WorkCopy;
+  try {
+    now = await childCopy(copy, path);
+  } catch (error) {
+    return lost(error);
+  }
+  ctx.childCopies.set(path, now);
+  try {
     const old = await ctx.keptOldOf(path, part);
     if ("detail" in old) options.emit("golden_confirm_unavailable", { path, reason: old.detail });
     const r = await compareGolden(
       ctx.harness,
       sideOf(options.javaHome, now.classesDir, now.dependencies),
-      part.golden,
+      golden,
       {
         emit: options.emit,
         ...("side" in old ? { old: old.side, control: controlSide(options, old.side) } : {}),
       },
     );
     ctx.childChanged.set(path, r.changed);
-    refusals.push(...r.refusals.map((x) => ({ ...x, evidence: childEvidence(path, x.evidence) })));
-    calls += part.golden.calls.length;
-    points += part.golden.entryPoints.length;
-    compared++;
-    details.push(childEvidence(path, r.check.detail));
+    const refusals = r.refusals.map((x) => ({ ...x, evidence: childEvidence(path, x.evidence) }));
+    if (r.check.status === "not_run")
+      return { refusals, notChecked: `${path} (${r.check.detail})` };
+    return { refusals, detail: childEvidence(path, r.check.detail) };
+  } catch (error) {
+    return lost(error);
   }
-  const parts = [
-    `${compared} of ${paths.length} modules below the parent compared: ${calls} calls of ${points} entry points`,
-    ...details,
-  ];
-  if (notChecked.length > 0) parts.push(`not checked: ${notChecked.join(", ")}`);
-  const nothing = calls === 0 && refusals.length === 0;
-  return {
-    check: {
-      name: "golden",
-      status: refusals.length > 0 ? "failed" : nothing ? "not_run" : "passed",
-      detail: `${nothing ? `${NO_ENTRY_POINT}: ` : ""}${parts.join("; ")}`,
-    },
-    refusals,
-  };
 }
 
 /** Fuzzes the changed public entry points of the children golden compared. */
@@ -828,32 +977,43 @@ async function fuzzChildren(
 ): Promise<{ check: Check; refusals: Refusal[] }> {
   const refusals: Refusal[] = [];
   const details: string[] = [];
+  const notChecked: string[] = [];
   let ran = false;
   for (const path of Object.keys(children).sort(compareCodeUnits)) {
     const part = children[path] as ChildBaseline;
     const now = ctx.childCopies.get(path);
     if (part.golden === undefined || now === undefined) continue;
-    const old = await ctx.keptOldOf(path, part);
-    if ("detail" in old) {
-      details.push(childEvidence(path, old.detail));
-      continue;
+    try {
+      const old = await ctx.keptOldOf(path, part);
+      if ("detail" in old) {
+        details.push(childEvidence(path, old.detail));
+        continue;
+      }
+      const after = await fileHashes(join(worktree, path, "src", "main", "java"));
+      const r = await fuzz(ctx.harness, {
+        old: old.side,
+        control: controlSide(options, old.side),
+        now: sideOf(options.javaHome, now.classesDir, now.dependencies),
+        emit: options.emit,
+        baseline: part.golden,
+        changedClasses: changedClasses(part.sources, after),
+        alreadyChanged: ctx.childChanged.get(path) ?? new Set<string>(),
+        ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
+      });
+      ran ||= r.check.status !== "not_run";
+      refusals.push(
+        ...r.refusals.map((x) => ({ ...x, evidence: childEvidence(path, x.evidence) })),
+      );
+      details.push(childEvidence(path, r.check.detail));
+    } catch (error) {
+      // One module's crash does not hide the next module's result.
+      const reason = message(error);
+      options.emit("child_not_run", { path, reason });
+      notChecked.push(`${path} (${reason})`);
     }
-    const after = await fileHashes(join(worktree, path, "src", "main", "java"));
-    const r = await fuzz(ctx.harness, {
-      old: old.side,
-      control: controlSide(options, old.side),
-      now: sideOf(options.javaHome, now.classesDir, now.dependencies),
-      emit: options.emit,
-      baseline: part.golden,
-      changedClasses: changedClasses(part.sources, after),
-      alreadyChanged: ctx.childChanged.get(path) ?? new Set<string>(),
-      ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
-    });
-    ran ||= r.check.status !== "not_run";
-    refusals.push(...r.refusals.map((x) => ({ ...x, evidence: childEvidence(path, x.evidence) })));
-    details.push(childEvidence(path, r.check.detail));
   }
   const status = refusals.length > 0 ? "failed" : ran ? "passed" : "not_run";
+  if (notChecked.length > 0) details.push(`not checked: ${notChecked.join(", ")}`);
   const text = details.length === 0 ? "no module below the parent to fuzz" : details.join("; ");
   return {
     check: {

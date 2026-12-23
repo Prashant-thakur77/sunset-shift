@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EntryPoint, HarnessRunner } from "./jvm.js";
@@ -33,6 +33,31 @@ async function tree(name: string): Promise<string> {
   return dir;
 }
 
+/** A tree with the modules `names`; `ghost` modules are listed but have no folder. */
+async function treeOf(name: string, names: string[], ghost: string[] = []): Promise<string> {
+  const dir = join(await scratch(name), "tree dir");
+  await mkdir(dir, { recursive: true });
+  const listed = [...names, ...ghost].map((n) => `<module>${n}</module>`).join("");
+  await writeFile(
+    join(dir, "pom.xml"),
+    pom("parent", `<packaging>pom</packaging><modules>${listed}</modules>`),
+  );
+  for (const n of names) {
+    await mkdir(join(dir, n), { recursive: true });
+    await writeFile(
+      join(dir, n, "pom.xml"),
+      pom(
+        n,
+        "",
+        "<parent><groupId>g</groupId><artifactId>parent</artifactId><version>1</version></parent>",
+      ),
+    );
+  }
+  return dir;
+}
+
+const CLS = "com/example/calc/Calculator";
+
 const harness = (newImpls: Record<string, Impl>): HarnessRunner =>
   fakeHarness(POINTS, (jdk) => (jdk === "/jdk8" ? good : newImpls));
 
@@ -63,6 +88,69 @@ describe("recheckTrees", () => {
     const a = lines.find((l) => l.path === "a");
     expect(a?.status).toBe("different");
     expect(a?.detail).toContain(ADD);
+    expect(recheckExit(lines)).toBe(1);
+  });
+
+  it("says not_run, not same, when every call timed out", async () => {
+    const lines = await run("recheck-loop", { [ADD]: () => "loop" });
+    const loop = fakeHarness(POINTS, () => ({ [ADD]: () => "loop" }));
+    const result = await recheckTrees(
+      await tree("recheck-loop2-base"),
+      await tree("recheck-loop2-head"),
+      {
+        oldJavaHome: "/jdk8",
+        newJavaHome: "/jdk17",
+        runner: treeRunner({ ".": [], a: [CLS] }),
+        harness: loop,
+        emit: () => {},
+      },
+    );
+    expect(result.find((l) => l.path === "a")?.status).toBe("not_run");
+    expect(lines.length).toBe(2);
+  });
+
+  it("gives an error line, not no classes, for an unreadable class folder", async () => {
+    const inner = treeRunner({ ".": [], a: [CLS] });
+    const lines = await recheckTrees(
+      await tree("recheck-bad-base"),
+      await tree("recheck-bad-head"),
+      {
+        oldJavaHome: "/jdk8",
+        newJavaHome: "/jdk17",
+        runner: async (o) => {
+          const r = await inner(o);
+          await rm(join(o.cwd, "a", "target", "classes"), { recursive: true, force: true });
+          await writeFile(join(o.cwd, "a", "target", "classes"), "x");
+          return r;
+        },
+        harness: harness(good),
+        emit: () => {},
+      },
+    );
+    expect(lines.find((l) => l.path === "a")?.status).toBe("error");
+    expect(recheckExit(lines)).toBe(1);
+  });
+
+  it("takes the union of both trees and names every reactor problem", async () => {
+    const lines = await recheckTrees(
+      await treeOf("recheck-union-base", ["a", "gone"]),
+      await treeOf("recheck-union-head", ["a", "fresh"], ["ghost"]),
+      {
+        oldJavaHome: "/jdk8",
+        newJavaHome: "/jdk17",
+        runner: treeRunner({ ".": [], a: [CLS], gone: [CLS], fresh: [CLS] }),
+        harness: harness(good),
+        emit: () => {},
+      },
+    );
+    const by = (p: string) => lines.find((l) => l.path === p);
+    expect(by("gone")).toMatchObject({
+      status: "error",
+      detail: "the module is gone in the new version",
+    });
+    expect(by("fresh")).toMatchObject({ status: "not_run", detail: "the module is new" });
+    expect(by("a")?.status).toBe("same");
+    expect(lines.filter((l) => l.detail.startsWith("reactor problem")).length).toBeGreaterThan(0);
     expect(recheckExit(lines)).toBe(1);
   });
 });

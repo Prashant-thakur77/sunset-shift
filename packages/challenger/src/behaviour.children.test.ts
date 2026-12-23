@@ -100,10 +100,11 @@ const challenge = (baseline: BehaviourBaseline, dir: string, harness: HarnessRun
   });
 
 describe("behaviour of a parent", () => {
-  it("records both children, leaves out one with its own level, and refuses a change naming it", async () => {
+  it("records every child, also one with its own level, and refuses a change naming it", async () => {
     const dir = await parentTree("parent-two");
     const baseline = await capture(dir, splitHarness(POINTS));
-    expect(Object.keys(baseline.children ?? {})).toEqual(["a", "b"]);
+    expect(Object.keys(baseline.children ?? {})).toEqual(["a", "b", "c"]);
+    expect(baseline.children?.c?.ownLevel).toBe(true);
     expect(baseline.children?.a?.golden?.calls.length).toBeGreaterThan(0);
     expect(baseline.pit).toEqual({ status: "not_run", reason: PARENT_PIT_DETAIL });
 
@@ -154,7 +155,7 @@ describe("behaviour of a parent", () => {
       await parentTree("parent-limit-new"),
       splitHarness(POINTS),
       {
-        goldenLimitMs: 1000,
+        goldenLimitMs: 500,
         clock: () => (t += 1500),
       },
     );
@@ -166,7 +167,7 @@ describe("behaviour of a parent", () => {
   it("lists children that were not recorded for want of the time limit", async () => {
     let t = 0;
     const baseline = await capture(await parentTree("parent-capture-limit"), splitHarness(POINTS), {
-      goldenLimitMs: 1000,
+      goldenLimitMs: 500,
       clock: () => (t += 1500),
     });
     expect(baseline.children?.b?.goldenNotRun).toContain("time limit");
@@ -199,6 +200,132 @@ describe("behaviour of a parent", () => {
       runner: runnerFor(["a", "b", "c"], false),
     });
     expect(baseline.children).toEqual({});
+  });
+});
+
+/** The new build gives `bad` for `breaks`, throws for `crashes` (from its `after`-th call on). */
+const crashing = (breaks: string, crashes: string, after = 0): HarnessRunner => {
+  const fine = fakeHarness(POINTS, () => good);
+  const broken = fakeHarness(POINTS, () => bad);
+  let seen = 0;
+  const at = (side: { javaHome: string; classpath: string[] }, name: string) =>
+    side.javaHome === "/jdk17" && side.classpath[0]?.includes(`${sep}${name}${sep}target`);
+  return strict({
+    list: (side, classes) => fine.list(side, classes),
+    call: async (side, calls) => {
+      if (at(side, crashes) && seen++ >= after) throw new Error("harness crashed");
+      return at(side, breaks) ? broken.call(side, calls) : fine.call(side, calls);
+    },
+  });
+};
+
+/** Replaces the class folder of module `a` by a file, as an unreadable class file would be. */
+const damaged = (inner: ReturnType<typeof runnerFor>) => async (o: Parameters<typeof inner>[0]) => {
+  const r = await inner(o);
+  const fs = await import("node:fs/promises");
+  await fs.rm(join(o.cwd, "a", "target", "classes"), { recursive: true, force: true });
+  await fs.writeFile(join(o.cwd, "a", "target", "classes"), "x");
+  return r;
+};
+
+describe("no module below a parent is left out in silence", () => {
+  it("keeps the refusals of a when b crashes the harness, and says b was not checked", async () => {
+    const baseline = await capture(await parentTree("silent-crash"), splitHarness(POINTS));
+    const events: string[] = [];
+    const result = await challenge(
+      baseline,
+      await parentTree("silent-crash-new"),
+      crashing("a", "b"),
+      { emit: (kind: string) => events.push(kind) },
+    );
+    const golden = result.checks.find((c) => c.name === "golden");
+    expect(golden?.status).toBe("failed");
+    expect(result.refusals.some((r) => r.evidence.startsWith("a: "))).toBe(true);
+    expect(golden?.detail).toContain("not checked: b (harness crashed)");
+    expect(events).toContain("child_not_run");
+  });
+
+  it("lists a fuzz crash of one module and still fuzzes the others", async () => {
+    const baseline = await capture(await parentTree("silent-fuzz"), splitHarness(POINTS));
+    const after = await parentTree("silent-fuzz-new");
+    for (const child of ["a", "b"])
+      await writeFile(join(after, child, SRC, "Calculator.java"), `class ${child} { int x; }`);
+    const result = await challenge(baseline, after, crashing("none", "a", 1));
+    const fuzz = result.checks.find((c) => c.name === "fuzz");
+    expect(fuzz?.detail).toContain("not checked: a (harness crashed)");
+    expect(fuzz?.detail).toContain("b: ");
+  });
+
+  it("records a module with its own level, names it when unchanged, compares it when changed", async () => {
+    const dir = await parentTree("silent-level");
+    const pomFile = join(dir, "pom.xml");
+    const { readFile } = await import("node:fs/promises");
+    await writeFile(
+      pomFile,
+      (await readFile(pomFile, "utf8")).replace("</modules>", "<module>ghost</module></modules>"),
+    );
+    const baseline = await capture(dir, splitHarness(POINTS));
+    expect(baseline.children?.c?.pom).toBeDefined();
+    expect(baseline.childProblems?.length).toBeGreaterThan(0);
+    const same = await challenge(
+      baseline,
+      await parentTree("silent-level-new"),
+      splitHarness(POINTS),
+    );
+    const detail = same.checks.find((c) => c.name === "golden")?.detail ?? "";
+    expect(detail).toContain("not compared, unchanged and with a Java level of its own: c");
+    expect(detail).toContain("not checked:");
+    expect(detail).toContain("ghost");
+    const changed = await parentTree("silent-level-new2");
+    await writeFile(join(changed, "c", SRC, "Calculator.java"), "class c { int y; }");
+    const result = await challenge(baseline, changed, splitHarness(POINTS, "c"));
+    expect(result.refusals.some((r) => r.evidence.startsWith("c: "))).toBe(true);
+  });
+
+  it("is not_run when every recorded call timed out", async () => {
+    const loop = fakeHarness(POINTS, () => ({ [ADD]: () => "loop" }));
+    const baseline = await capture(await parentTree("silent-loop"), strict(loop));
+    const result = await challenge(baseline, await parentTree("silent-loop-new"), strict(loop));
+    expect(result.checks.find((c) => c.name === "golden")?.status).toBe("not_run");
+  });
+
+  it("does not take an unreadable class file for no classes", async () => {
+    const inner = runnerFor();
+    const baseline = await capture(await parentTree("silent-unreadable"), splitHarness(POINTS), {
+      runner: damaged(inner),
+    });
+    expect(baseline.children?.a?.goldenNotRun).toBeDefined();
+    expect(baseline.children?.b?.golden).toBeDefined();
+  });
+
+  it("marks a child lost to the machine and measures only it again", async () => {
+    const inner = runnerFor();
+    const dir = await parentTree("silent-machine");
+    const baseline = await capture(dir, splitHarness(POINTS), {
+      runner: async (o: Parameters<typeof inner>[0]) => {
+        const r = await inner(o);
+        await import("node:fs/promises").then((fs) =>
+          fs.rm(join(o.cwd, "a", "target", "sunset-classpath.txt"), { force: true }),
+        );
+        return r;
+      },
+    });
+    expect(baseline.children?.a?.goldenNotRunCause).toBe("environment");
+    expect(remeasureParts(baseline)).toEqual(["children"]);
+    const recorded: string[] = [];
+    const result = await remeasureBehaviour(dir, baseline, {
+      javaHome: "/jdk8",
+      suiteGreen: true,
+      runner: runnerFor(),
+      harness: splitHarness(POINTS),
+      emit: (kind: string, data: { path?: unknown }) => {
+        if (kind === "child_recorded") recorded.push(String(data.path));
+      },
+    });
+    expect(result.filled).toEqual(["children"]);
+    expect(recorded).toEqual(["a"]);
+    expect(result.baseline.children?.a?.golden).toBeDefined();
+    expect(result.baseline.children?.b).toEqual(baseline.children?.b);
   });
 });
 
@@ -312,7 +439,7 @@ describe("measuring a parent's baseline again", () => {
       emit: () => {},
     });
     expect(result.filled).toEqual(["children"]);
-    expect(Object.keys(result.baseline.children ?? {})).toEqual(["a", "b"]);
+    expect(Object.keys(result.baseline.children ?? {})).toEqual(["a", "b", "c"]);
     expect(remeasureParts(result.baseline)).toEqual([]);
   });
 });

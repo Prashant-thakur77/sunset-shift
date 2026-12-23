@@ -6,8 +6,8 @@
  */
 import { readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { compareCodeUnits } from "@sunset-shift/core";
-import type { GoldenBaseline } from "./golden.js";
+import { compareCodeUnits, redact } from "@sunset-shift/core";
+import { type GoldenBaseline, readModuleClasses } from "./golden.js";
 import { readReactor } from "./reactor.js";
 import type { CheckCause } from "./run-dir.js";
 import { CLASSPATH_OUTPUT, type WorkCopy } from "./workcopy.js";
@@ -41,6 +41,10 @@ export interface ChildBaseline {
   oldClasspath: string[];
   /** SHA-256 of every file below the child's `src/main/java`, by path relative to the child. */
   sources: Record<string, string>;
+  /** The child sets its Java level in its own POM; it is compared only when it changed. */
+  ownLevel?: boolean;
+  /** SHA-256 of the child's `pom.xml`, kept for a child with a level of its own. */
+  pom?: string;
 }
 
 /** The time allowed for `count` children together. */
@@ -50,17 +54,45 @@ export const childrenLimitMs = (count: number, perChildMs = GOLDEN_TIME_LIMIT_MS
 /** `<path>: <evidence>`: a child's difference begins with its path. */
 export const childEvidence = (path: string, evidence: string): string => `${path}: ${evidence}`;
 
+/** A reactor module below the parent; `ownLevel` when its own POM sets its Java level. */
+export interface ChildModule {
+  path: string;
+  ownLevel: boolean;
+}
+
+/** Every module below the parent, and the problems the reactor reported, as text. */
+export interface ChildModuleList {
+  modules: ChildModule[];
+  problems: string[];
+}
+
 /**
- * The reactor modules below `moduleDir` whose Java level comes from the parent or may be set by
- * its patch: a module with a level of its own in its own POM is left out. Sorted by path. A module
- * without classes is dropped later, when its build output is read.
+ * Every reactor module below `moduleDir`, sorted by path; a module with a level of its own is marked,
+ * not left out. A module without classes is dropped later, when its build output is read.
  */
-export async function childModules(moduleDir: string): Promise<string[]> {
+export async function childModules(moduleDir: string): Promise<ChildModuleList> {
   const reactor = await readReactor(moduleDir);
-  return reactor.modules
-    .filter((m) => m.path !== "." && (m.java === undefined || m.java.file !== m.pom))
-    .map((m) => m.path)
-    .sort(compareCodeUnits);
+  const modules = reactor.modules
+    .filter((m) => m.path !== ".")
+    .map((m) => ({ path: m.path, ownLevel: m.java !== undefined && m.java.file === m.pom }))
+    .sort((a, b) => compareCodeUnits(a.path, b.path));
+  const problems = reactor.problems.map((p) =>
+    redact(`${p.file}: ${p.message}${p.detail === undefined ? "" : ` (${p.detail})`}`),
+  );
+  return { modules, problems };
+}
+
+/**
+ * The number of classes below `dir`. A folder that is not there holds none; any other error (a file
+ * that cannot be read) is thrown, so that it is never taken for "no classes".
+ */
+export async function countClasses(dir: string): Promise<number> {
+  try {
+    return (await readModuleClasses(dir)).length;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0;
+    throw error;
+  }
 }
 
 /**
