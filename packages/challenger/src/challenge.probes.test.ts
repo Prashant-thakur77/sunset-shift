@@ -21,6 +21,7 @@ import {
   recordedXml,
   scratch,
 } from "./test-support/fixture.js";
+import { outputFileOf } from "./test-support/harness.js";
 
 let baseline: TestResults;
 let manifest: Manifest;
@@ -58,9 +59,11 @@ async function runnerWithJars(): Promise<MavenRunner> {
         ),
       ]),
     );
-    const out = options.args.find((a) => a.startsWith("-Dmdep.outputFile="));
-    if (out !== undefined)
-      await writeFile(out.slice("-Dmdep.outputFile=".length), [spring, buddy].join(delimiter));
+    const out = outputFileOf(options);
+    if (out !== undefined) {
+      await mkdir(dirname(out), { recursive: true });
+      await writeFile(out, [spring, buddy].join(delimiter));
+    }
     return result;
   };
 }

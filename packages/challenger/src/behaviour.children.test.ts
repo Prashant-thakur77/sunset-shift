@@ -1,6 +1,6 @@
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import type { JsonObject } from "@sunset-shift/core";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   type BehaviourBaseline,
@@ -12,16 +12,10 @@ import {
 import { NO_CLASSES_REASON, PARENT_PIT_DETAIL } from "./children.js";
 import type { EntryPoint, HarnessRunner } from "./jvm.js";
 import { scratch } from "./test-support/fixture.js";
-import {
-  classFile,
-  classpathRunner,
-  fakeHarness,
-  type Impl,
-  writeClass,
-} from "./test-support/harness.js";
+import { fakeHarness, type Impl, treeRunner } from "./test-support/harness.js";
 
-const CALC = "com.example.calc.Calculator";
-const ADD = `${CALC}#add(int,int)`;
+const CLS = "com/example/calc/Calculator";
+const ADD = "com.example.calc.Calculator#add(int,int)";
 const POINTS: EntryPoint[] = [{ id: ADD, params: ["int", "int"] }];
 const good: Record<string, Impl> = { [ADD]: (a) => Number(a[0] ?? "0") + Number(a[1] ?? "0") };
 const bad: Record<string, Impl> = { [ADD]: (a) => Number(a[0] ?? "0") - Number(a[1] ?? "0") };
@@ -29,20 +23,22 @@ const bad: Record<string, Impl> = { [ADD]: (a) => Number(a[0] ?? "0") - Number(a
 const pom = (artifact: string, extra: string, parent = ""): string =>
   `<project><modelVersion>4.0.0</modelVersion>${parent}<groupId>g</groupId><artifactId>${artifact}</artifactId><version>1</version>${extra}</project>`;
 const SRC = join("src", "main", "java", "com", "example", "calc");
-const parentRef = `<parent><groupId>g</groupId><artifactId>parent</artifactId><version>1</version></parent>`;
+const parentRef =
+  "<parent><groupId>g</groupId><artifactId>parent</artifactId><version>1</version></parent>";
 
-/** A parent with the children `a`, `b` (level from the parent) and `c` (its own level). */
-async function parentTree(name: string, withClasses = true): Promise<string> {
+/** A parent with the children `names`; the child `c` has a Java level of its own. */
+async function parentTree(name: string, names = ["a", "b", "c"]): Promise<string> {
   const dir = join(await scratch(name), "parent dir");
   await mkdir(dir, { recursive: true });
+  const modules = names.map((n) => `<module>${n}</module>`).join("");
   await writeFile(
     join(dir, "pom.xml"),
     pom(
       "parent",
-      "<packaging>pom</packaging><properties><maven.compiler.release>17</maven.compiler.release></properties><modules><module>a</module><module>b</module><module>c</module></modules>",
+      `<packaging>pom</packaging><properties><maven.compiler.release>17</maven.compiler.release></properties><modules>${modules}</modules>`,
     ),
   );
-  for (const child of ["a", "b", "c"]) {
+  for (const child of names) {
     const own =
       child === "c"
         ? "<properties><maven.compiler.release>11</maven.compiler.release></properties>"
@@ -50,34 +46,54 @@ async function parentTree(name: string, withClasses = true): Promise<string> {
     await mkdir(join(dir, child, SRC), { recursive: true });
     await writeFile(join(dir, child, "pom.xml"), pom(child, own, parentRef));
     await writeFile(join(dir, child, SRC, "Calculator.java"), `class ${child} {}`);
-    if (withClasses)
-      await writeClass(
-        join(dir, child, "target", "classes"),
-        "com/example/calc/Calculator",
-        classFile("com/example/calc/Calculator"),
-      );
   }
   return dir;
 }
 
-/** Runs the old impls on the old JDK; the new build of module `b` gives a changed value. */
-const splitHarness = (points: EntryPoint[], breakB: boolean): HarnessRunner => {
-  const fine = fakeHarness(points, (jdk) => (jdk === "/jdk8" ? good : good));
-  const broken = fakeHarness(points, (jdk) => (jdk === "/jdk8" ? good : bad));
-  return {
+/** A Maven runner that builds the children `names` (with classes unless `classes` is false). */
+const runnerFor = (names = ["a", "b", "c"], classes = true, deps: Record<string, string[]> = {}) =>
+  treeRunner(Object.fromEntries([[".", []], ...names.map((n) => [n, classes ? [CLS] : []])]), deps);
+
+/** Fails a call whose class path names a folder that is not there, as a JVM would. */
+const strict = (inner: HarnessRunner): HarnessRunner => ({
+  list: (side, classes) => inner.list(side, classes),
+  call: async (side, calls) => {
+    for (const entry of side.classpath)
+      if (!existsSync(entry)) throw new Error(`class path entry is missing: ${entry}`);
+    return inner.call(side, calls);
+  },
+});
+
+/** The old build gives `good`; the new one gives `breaks` for the module whose folder is named. */
+const splitHarness = (points: EntryPoint[], breaks?: string): HarnessRunner => {
+  const fine = fakeHarness(points, () => good);
+  const broken = fakeHarness(points, () => bad);
+  return strict({
     list: (side, classes) => fine.list(side, classes),
     call: (side, calls) =>
-      breakB && side.javaHome === "/jdk17" && side.classpath[0]?.includes(`${join("b", "target")}`)
+      breaks !== undefined &&
+      side.javaHome === "/jdk17" &&
+      side.classpath[0]?.includes(`${sep}${breaks}${sep}target`)
         ? broken.call(side, calls)
         : fine.call(side, calls),
-  };
+  });
 };
 
 const capture = (dir: string, harness: HarnessRunner, extra: object = {}) =>
   captureBehaviour(dir, {
     javaHome: "/jdk8",
     suiteGreen: true,
-    runner: classpathRunner,
+    runner: runnerFor(),
+    harness,
+    emit: () => {},
+    ...extra,
+  });
+
+const challenge = (baseline: BehaviourBaseline, dir: string, harness: HarnessRunner, extra = {}) =>
+  challengeBehaviour(baseline, dir, {
+    javaHome: "/jdk17",
+    oldJavaHome: "/jdk8",
+    runner: runnerFor(),
     harness,
     emit: () => {},
     ...extra,
@@ -86,22 +102,17 @@ const capture = (dir: string, harness: HarnessRunner, extra: object = {}) =>
 describe("behaviour of a parent", () => {
   it("records both children, leaves out one with its own level, and refuses a change naming it", async () => {
     const dir = await parentTree("parent-two");
-    const baseline = await capture(dir, splitHarness(POINTS, false));
+    const baseline = await capture(dir, splitHarness(POINTS));
     expect(Object.keys(baseline.children ?? {})).toEqual(["a", "b"]);
     expect(baseline.children?.a?.golden?.calls.length).toBeGreaterThan(0);
     expect(baseline.pit).toEqual({ status: "not_run", reason: PARENT_PIT_DETAIL });
 
-    const after = await parentTree("parent-two-new");
-    const events: string[] = [];
-    const result = await challengeBehaviour(baseline, after, {
-      javaHome: "/jdk17",
-      oldJavaHome: "/jdk8",
-      runner: classpathRunner,
-      harness: splitHarness(POINTS, true),
-      emit: (kind) => events.push(kind),
-    });
-    const golden = result.checks.find((c) => c.name === "golden");
-    expect(golden?.status).toBe("failed");
+    const result = await challenge(
+      baseline,
+      await parentTree("parent-two-new"),
+      splitHarness(POINTS, "b"),
+    );
+    expect(result.checks.find((c) => c.name === "golden")?.status).toBe("failed");
     expect(result.refusals.length).toBeGreaterThan(0);
     for (const r of result.refusals) expect(r.evidence.startsWith("b: ")).toBe(true);
     const pit = result.checks.find((c) => c.name === "pit");
@@ -109,36 +120,25 @@ describe("behaviour of a parent", () => {
     expect(pit?.detail).toBe(PARENT_PIT_DETAIL);
   });
 
-  it("passes when no child changed, and fuzzes a changed child", async () => {
+  it("passes when no child changed, and fuzzes both children with their classes in place", async () => {
     const dir = await parentTree("parent-same");
-    const baseline = await capture(dir, splitHarness(POINTS, false));
+    const baseline = await capture(dir, splitHarness(POINTS));
     const after = await parentTree("parent-same-new");
-    await writeFile(join(after, "a", SRC, "Calculator.java"), "class a { int changed; }");
-    const result = await challengeBehaviour(baseline, after, {
-      javaHome: "/jdk17",
-      oldJavaHome: "/jdk8",
-      runner: classpathRunner,
-      harness: splitHarness(POINTS, false),
-      emit: () => {},
-    });
+    for (const child of ["a", "b"])
+      await writeFile(join(after, child, SRC, "Calculator.java"), `class ${child} { int x; }`);
+    const result = await challenge(baseline, after, splitHarness(POINTS));
     expect(result.refusals).toEqual([]);
     expect(result.checks.find((c) => c.name === "golden")?.status).toBe("passed");
     const fuzz = result.checks.find((c) => c.name === "fuzz");
     expect(fuzz?.status).toBe("passed");
     expect(fuzz?.detail).toContain("a: ");
+    expect(fuzz?.detail).toContain("b: ");
   });
 
   it("is not_run, with its reason, when no child has an entry point", async () => {
     const dir = await parentTree("parent-none");
-    const baseline = await capture(dir, splitHarness([], false));
-    const after = await parentTree("parent-none-new");
-    const result = await challengeBehaviour(baseline, after, {
-      javaHome: "/jdk17",
-      oldJavaHome: "/jdk8",
-      runner: classpathRunner,
-      harness: splitHarness([], false),
-      emit: () => {},
-    });
+    const baseline = await capture(dir, splitHarness([]));
+    const result = await challenge(baseline, await parentTree("parent-none-new"), splitHarness([]));
     const golden = result.checks.find((c) => c.name === "golden");
     expect(result.refusals).toEqual([]);
     expect(golden?.status).toBe("not_run");
@@ -147,28 +147,25 @@ describe("behaviour of a parent", () => {
   });
 
   it("lists the children not reached within the time limit", async () => {
-    const dir = await parentTree("parent-limit");
-    const baseline = await capture(dir, splitHarness(POINTS, false));
+    const baseline = await capture(await parentTree("parent-limit"), splitHarness(POINTS));
     let t = 0;
-    const after = await parentTree("parent-limit-new");
-    const result = await challengeBehaviour(baseline, after, {
-      javaHome: "/jdk17",
-      oldJavaHome: "/jdk8",
-      runner: classpathRunner,
-      harness: splitHarness(POINTS, false),
-      emit: () => {},
-      goldenLimitMs: 1000,
-      clock: () => (t += 1500),
-    });
+    const result = await challenge(
+      baseline,
+      await parentTree("parent-limit-new"),
+      splitHarness(POINTS),
+      {
+        goldenLimitMs: 1000,
+        clock: () => (t += 1500),
+      },
+    );
     const golden = result.checks.find((c) => c.name === "golden");
     expect(golden?.detail).toContain("not checked: b (time limit");
     expect(golden?.detail).toContain("1 of 2 modules");
   });
 
   it("lists children that were not recorded for want of the time limit", async () => {
-    const dir = await parentTree("parent-capture-limit");
     let t = 0;
-    const baseline = await capture(dir, splitHarness(POINTS, false), {
+    const baseline = await capture(await parentTree("parent-capture-limit"), splitHarness(POINTS), {
       goldenLimitMs: 1000,
       clock: () => (t += 1500),
     });
@@ -176,23 +173,104 @@ describe("behaviour of a parent", () => {
     expect(baseline.children?.b?.golden).toBeUndefined();
   });
 
-  it("records a child whose class path cannot be read as not run", async () => {
+  it("checks only the module whose class path cannot be read", async () => {
     const dir = await parentTree("parent-bad-classpath");
-    const events: JsonObject[] = [];
-    const baseline = await capture(dir, splitHarness(POINTS, false), {
-      runner: async (o: Parameters<typeof classpathRunner>[0]) =>
-        o.args.includes("-pl")
-          ? { ...(await classpathRunner(o)), exitCode: 1, outputTail: "boom" }
-          : classpathRunner(o),
-      emit: (_kind: string, data: JsonObject) => events.push(data),
+    const events: string[] = [];
+    const inner = runnerFor();
+    const baseline = await capture(dir, splitHarness(POINTS), {
+      emit: (kind: string) => events.push(kind),
+      // Maven wrote no class path file for `a`.
+      runner: async (o: Parameters<typeof inner>[0]) => {
+        const r = await inner(o);
+        await import("node:fs/promises").then((fs) =>
+          fs.rm(join(o.cwd, "a", "target", "sunset-classpath.txt"), { force: true }),
+        );
+        return r;
+      },
     });
     expect(baseline.children?.a?.goldenNotRun).toContain("could not be read");
+    expect(baseline.children?.b?.golden).toBeDefined();
+    expect(events).toContain("behaviour_capture_failed");
   });
 
   it("keeps a parent with no module below it, and records no module without classes", async () => {
-    const dir = await parentTree("parent-no-classes", false);
-    const baseline = await capture(dir, splitHarness(POINTS, false));
+    const dir = await parentTree("parent-no-classes");
+    const baseline = await capture(dir, splitHarness(POINTS), {
+      runner: runnerFor(["a", "b", "c"], false),
+    });
     expect(baseline.children).toEqual({});
+  });
+});
+
+describe("modules that depend on each other", () => {
+  const names = ["lib", "app"];
+  const deps = { app: ["lib"] };
+
+  it("compares and fuzzes both, with the sibling's classes kept for the old side", async () => {
+    const run = () => runnerFor(names, true, deps);
+    const baseline = await capture(await parentTree("dep-old", names), splitHarness(POINTS), {
+      runner: run(),
+    });
+    const app = baseline.children?.app;
+    const lib = baseline.children?.lib;
+    expect(app?.golden?.calls.length).toBeGreaterThan(0);
+    // The class path names the kept folder of `lib`, never the work copy; `lib` is kept once.
+    expect(app?.oldClasspath).toEqual([lib?.oldClasses?.path]);
+    expect(app?.oldLibraries).toEqual([lib?.oldClasses]);
+    for (const p of app?.oldClasspath ?? []) expect(p.includes(`${sep}pit${sep}`)).toBe(false);
+
+    const after = await parentTree("dep-new", names);
+    for (const n of names)
+      await writeFile(join(after, n, SRC, "Calculator.java"), `class ${n} { int x; }`);
+    const result = await challenge(baseline, after, splitHarness(POINTS), { runner: run() });
+    expect(result.refusals).toEqual([]);
+    expect(result.checks.find((c) => c.name === "golden")?.status).toBe("passed");
+    const fuzz = result.checks.find((c) => c.name === "fuzz");
+    expect(fuzz?.status).toBe("passed");
+    expect(fuzz?.detail).toContain("lib: ");
+    expect(fuzz?.detail).toContain("app: ");
+  });
+
+  it("refuses a change in the library, naming it", async () => {
+    const run = () => runnerFor(names, true, deps);
+    const baseline = await capture(await parentTree("dep-old2", names), splitHarness(POINTS), {
+      runner: run(),
+    });
+    const result = await challenge(
+      baseline,
+      await parentTree("dep-new2", names),
+      splitHarness(POINTS, "lib"),
+      {
+        runner: run(),
+      },
+    );
+    expect(result.refusals.some((r) => r.evidence.startsWith("lib: "))).toBe(true);
+  });
+
+  it("runs Maven as often for 5 children as for 2", async () => {
+    const count = async (n: number): Promise<number> => {
+      const kids = Array.from({ length: n }, (_, i) => `k${i}`);
+      const runner = runnerFor(kids);
+      const dir = await parentTree(`count-${n}`, kids);
+      await capture(dir, splitHarness(POINTS), { runner });
+      return runner.calls.length;
+    };
+    expect(await count(5)).toBe(await count(2));
+  });
+
+  it("refuses a kept sibling whose files changed", async () => {
+    const run = () => runnerFor(names, true, deps);
+    const baseline = await capture(await parentTree("dep-old3", names), splitHarness(POINTS), {
+      runner: run(),
+    });
+    const kept = baseline.children?.lib?.oldClasses?.path ?? "";
+    await writeFile(join(kept, "extra.class"), "x");
+    const events: string[] = [];
+    await challenge(baseline, await parentTree("dep-new3", names), splitHarness(POINTS), {
+      runner: run(),
+      emit: (kind: string) => events.push(kind),
+    });
+    expect(events).toContain("golden_confirm_unavailable");
   });
 });
 
@@ -229,8 +307,8 @@ describe("measuring a parent's baseline again", () => {
     const result = await remeasureBehaviour(dir, old(), {
       javaHome: "/jdk8",
       suiteGreen: true,
-      runner: classpathRunner,
-      harness: splitHarness(POINTS, false),
+      runner: runnerFor(),
+      harness: splitHarness(POINTS),
       emit: () => {},
     });
     expect(result.filled).toEqual(["children"]);

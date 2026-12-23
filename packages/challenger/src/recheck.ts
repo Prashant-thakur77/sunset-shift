@@ -75,22 +75,21 @@ export async function recheckTrees(
     ...mavenOptions,
   });
   const lines: RecheckLine[] = [];
-  const at = (root: WorkCopy, path: string, index: number, javaHome: string): Promise<WorkCopy> =>
-    path === "."
-      ? Promise.resolve(root)
-      : childCopy(root, path, index, { javaHome, ...mavenOptions });
+  // Each side was built once, as a whole tree: a module's copy is read from it, nothing runs again.
+  const at = (root: WorkCopy, path: string): Promise<WorkCopy> =>
+    path === "." ? Promise.resolve(root) : childCopy(root, path);
   const side = (javaHome: string, copy: WorkCopy): JvmSide => ({
     javaHome,
     classpath: [copy.classesDir, ...copy.dependencies],
   });
-  for (const [index, path] of paths.entries()) {
+  for (const path of paths) {
     try {
-      const before = await at(oldRoot, path, index, options.oldJavaHome);
+      const before = await at(oldRoot, path);
       if ((await readModuleClasses(before.classesDir).catch(() => [])).length === 0) {
         lines.push({ path, status: "not_run", detail: "the module has no classes" });
         continue;
       }
-      const after = await at(newRoot, path, index, options.newJavaHome);
+      const after = await at(newRoot, path);
       const oldSide = side(options.oldJavaHome, before);
       const golden = await recordGolden(harness, oldSide, before.classesDir, seed);
       const result = await compareGolden(harness, side(options.newJavaHome, after), golden, {

@@ -3,7 +3,7 @@
  * old build's side for the manifest; `challengeBehaviour` checks the new build against it. Every
  * step and every failure emits an event; a check that cannot run is `not_run` with its reason.
  */
-import { cp, mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import {
   appendEvent,
@@ -21,6 +21,7 @@ import {
   childEvidence,
   childModules,
   childrenLimitMs,
+  type KeptClasses,
   NO_CLASSES_REASON,
   PARENT_PIT_DETAIL,
 } from "./children.js";
@@ -44,6 +45,7 @@ import {
   runPit,
 } from "./pit.js";
 import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
+import { isWithin } from "./sandbox.js";
 import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
 /** The default seed; recorded in the manifest so every run uses the same inputs. */
@@ -203,7 +205,9 @@ async function recordChildrenInto(
   const clock = options.clock ?? Date.now;
   const limit = childrenLimitMs(paths.length, options.goldenLimitMs);
   const started = clock();
-  for (const [index, path] of paths.entries()) {
+  // Classes of sibling modules, kept once each, by their folder in the work copy.
+  const keptSiblings = new Map<string, KeptClasses>();
+  for (const path of paths) {
     if (clock() - started > limit) {
       children[path] = {
         goldenNotRun: `not recorded: the time limit of ${Math.round(limit / 1000)} s for the children was reached`,
@@ -215,7 +219,7 @@ async function recordChildrenInto(
     }
     let now: WorkCopy;
     try {
-      now = await childCopy(copy, path, index, copyOptions(options.javaHome, options));
+      now = await childCopy(copy, path);
     } catch (error) {
       const reason = message(error);
       emit("behaviour_capture_failed", { step: "child_class_path", path, reason });
@@ -224,15 +228,40 @@ async function recordChildrenInto(
     }
     // A module without production classes is not part of the baseline.
     if (await hasNoClasses(now)) continue;
+    // A folder of the work copy on the class path (a sibling's classes) is kept below SUNSET_HOME:
+    // the work copy is gone, or another run's, when the new build is compared.
+    const libraries: KeptClasses[] = [];
+    const classpath: string[] = [];
+    try {
+      for (const dep of now.dependencies) {
+        if (!isWithin(copy.dir, dep) || !(await isDirectory(dep))) {
+          classpath.push(dep);
+          continue;
+        }
+        let kept = keptSiblings.get(dep);
+        if (kept === undefined) {
+          kept = await keepClasses(dep);
+          keptSiblings.set(dep, kept);
+        }
+        libraries.push(kept);
+        classpath.push(kept.path);
+      }
+    } catch (error) {
+      const reason = message(error);
+      emit("behaviour_capture_failed", { step: "child_libraries", path, reason });
+      children[path] = { goldenNotRun: reason, oldClasspath: [], sources: {} };
+      continue;
+    }
     const fresh: BehaviourBaseline = {
       seed: baseline.seed,
       pit: baseline.pit,
-      oldClasspath: now.dependencies,
+      oldClasspath: classpath,
       sources: await fileHashes(join(moduleDir, path, "src", "main", "java")),
     };
-    await recordGoldenInto(fresh, now, options);
+    await recordGoldenInto(fresh, now, options, classpath);
     children[path] = {
-      oldClasspath: now.dependencies,
+      oldClasspath: classpath,
+      ...(libraries.length === 0 ? {} : { oldLibraries: libraries }),
       sources: fresh.sources,
       ...(fresh.golden === undefined ? {} : { golden: fresh.golden }),
       ...(fresh.goldenNotRun === undefined ? {} : { goldenNotRun: fresh.goldenNotRun }),
@@ -242,26 +271,46 @@ async function recordChildrenInto(
   }
 }
 
-/** Records the golden outputs and the kept old classes into `baseline`; a failure is recorded. */
+const isDirectory = (path: string): Promise<boolean> =>
+  stat(path).then(
+    (s) => s.isDirectory(),
+    () => false,
+  );
+
+/**
+ * Keeps a copy of the classes in `dir` below SUNSET_HOME, named by their hash. A copy that is there
+ * with the same hash is left alone, so runs side by side do not delete each other's files.
+ */
+async function keepClasses(dir: string): Promise<KeptClasses> {
+  const hash = treeHash(await fileHashes(dir));
+  const keep = sunsetPath(["baselines", hash.slice(0, 32), "classes"]);
+  if (treeHash(await fileHashes(keep)) === hash && (await isDirectory(keep)))
+    return { path: keep, sha256: hash };
+  // Local scratch below SUNSET_HOME, not an external write.
+  await rm(keep, { recursive: true, force: true });
+  await mkdir(keep, { recursive: true });
+  await cp(dir, keep, { recursive: true });
+  return { path: keep, sha256: hash };
+}
+
+/**
+ * Records the golden outputs and the kept old classes into `baseline`; a failure is recorded.
+ * `dependencies` replaces the work copy's class path (siblings kept below SUNSET_HOME).
+ */
 async function recordGoldenInto(
   baseline: BehaviourBaseline,
   copy: WorkCopy,
   options: BehaviourOptions & { javaHome: string },
+  dependencies: readonly string[] = copy.dependencies,
 ): Promise<void> {
   const { emit } = options;
   const seed = baseline.seed;
   try {
-    const hash = treeHash(await fileHashes(copy.classesDir));
-    const keep = sunsetPath(["baselines", hash.slice(0, 32), "classes"]);
-    // Local scratch below SUNSET_HOME, not an external write.
-    await rm(keep, { recursive: true, force: true });
-    await mkdir(keep, { recursive: true });
-    await cp(copy.classesDir, keep, { recursive: true });
-    baseline.oldClasses = { path: keep, sha256: hash };
+    baseline.oldClasses = await keepClasses(copy.classesDir);
     const harness = options.harness ?? jvmHarness(options.javaHome);
     baseline.golden = await recordGolden(
       harness,
-      sideOf(options.javaHome, copy.classesDir, copy.dependencies),
+      sideOf(options.javaHome, copy.classesDir, dependencies),
       copy.classesDir,
       seed,
     );
@@ -518,10 +567,12 @@ export async function challengeBehaviour(
           return {
             detail: `no old build to fuzz against: ${part.goldenNotRun ?? "not recorded"}`,
           };
-        if (treeHash(await fileHashes(kept.path)) !== kept.sha256)
-          return {
-            detail: `the old build's classes at ${kept.path} do not match their hash in the manifest`,
-          };
+        const libraries = "oldLibraries" in part ? (part.oldLibraries ?? []) : [];
+        for (const k of [kept, ...libraries])
+          if (treeHash(await fileHashes(k.path)) !== k.sha256)
+            return {
+              detail: `the old build's classes at ${k.path} do not match their hash in the manifest`,
+            };
         return { side: sideOf(options.oldJavaHome, kept.path, part.oldClasspath) };
       })();
       oldBuilds.set(key, found);
@@ -661,13 +712,6 @@ const controlSide = (options: ChallengeBehaviourOptions, old: JvmSide): JvmSide 
   classpath: old.classpath,
 });
 
-const copyOptionsOf = (options: ChallengeBehaviourOptions) => ({
-  javaHome: options.javaHome,
-  ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-  ...(options.offline === undefined ? {} : { offline: options.offline }),
-  ...(options.runner === undefined ? {} : { runner: options.runner }),
-});
-
 /**
  * Golden of every child of a parent, one after the other, inside one time limit. A difference of a
  * child is a refusal that begins with its path. Children not reached, without a recorded baseline
@@ -689,7 +733,7 @@ async function compareChildren(
   let calls = 0;
   let points = 0;
   let compared = 0;
-  for (const [index, path] of paths.entries()) {
+  for (const path of paths) {
     const part = children[path] as ChildBaseline;
     if (clock() - started > limit) {
       notChecked.push(`${path} (time limit of ${Math.round(limit / 1000)} s reached)`);
@@ -702,7 +746,7 @@ async function compareChildren(
     }
     let now: WorkCopy;
     try {
-      now = await childCopy(copy, path, index, copyOptionsOf(options));
+      now = await childCopy(copy, path);
     } catch (error) {
       const reason = message(error);
       options.emit("child_not_run", { path, reason });

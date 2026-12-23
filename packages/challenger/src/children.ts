@@ -1,23 +1,21 @@
 /**
  * The modules below a parent POM. A parent has no classes of its own, so its patch is judged by the
  * golden outputs and fuzzing of the modules that inherit from it. This file picks those modules,
- * builds their class paths inside the parent's work copy and keeps the time limit they share.
+ * reads their class paths from the parent's work copy (one Maven run built the whole tree) and keeps
+ * the time limit they share.
  */
 import { readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { compareCodeUnits, redact } from "@sunset-shift/core";
+import { compareCodeUnits } from "@sunset-shift/core";
 import type { GoldenBaseline } from "./golden.js";
-import { type MavenRunner, runMaven } from "./maven.js";
 import { readReactor } from "./reactor.js";
 import type { CheckCause } from "./run-dir.js";
-import { DEPENDENCY_PLUGIN, type WorkCopy } from "./workcopy.js";
+import { CLASSPATH_OUTPUT, type WorkCopy } from "./workcopy.js";
 
 /** Golden time allowed for each child; the limit of all children together is this times their number. */
 export const GOLDEN_TIME_LIMIT_MS = 5 * 60_000;
 /** The limit of all children together never exceeds this. */
 export const CHILDREN_TIME_CAP_MS = 20 * 60_000;
-/** Maven reads one child's class path in the parent's work copy: it only resolves, so 10 minutes is ample. */
-export const CHILD_CLASSPATH_TIMEOUT_MS = 10 * 60_000;
 
 /** The pit detail of a parent: its modules are not mutated in this task. */
 export const PARENT_PIT_DETAIL =
@@ -25,13 +23,21 @@ export const PARENT_PIT_DETAIL =
 /** The reason PIT gives for a module without classes; a parent's old baseline carries it. */
 export const NO_CLASSES_REASON = "the module has no classes to mutate";
 
+/** A folder of classes kept below SUNSET_HOME, with the hash it had when it was kept. */
+export interface KeptClasses {
+  path: string;
+  sha256: string;
+}
+
 /** One child's part of a parent's baseline: what a module records for golden and fuzz. */
 export interface ChildBaseline {
   golden?: GoldenBaseline;
   goldenNotRun?: string;
   goldenNotRunCause?: CheckCause;
   /** The child's old classes, kept below SUNSET_HOME for the fuzz check. */
-  oldClasses?: { path: string; sha256: string };
+  oldClasses?: KeptClasses;
+  /** Classes of sibling modules on the child's class path, kept like its own; `oldClasspath` names them. */
+  oldLibraries?: KeptClasses[];
   oldClasspath: string[];
   /** SHA-256 of every file below the child's `src/main/java`, by path relative to the child. */
   sources: Record<string, string>;
@@ -79,46 +85,21 @@ export async function separateParentChildren(
     .sort(compareCodeUnits);
 }
 
-export interface ChildCopyOptions {
-  javaHome: string;
-  localRepo?: string;
-  offline?: boolean;
-  runner?: MavenRunner;
-}
-
 /**
- * The work copy of the child at `path`: the parent's copy already holds its build output, and
- * Maven reads the child's test class path from there, with the modules it needs in the reactor.
+ * The work copy of the module at `path`, inside the parent's copy. The parent's one Maven run built
+ * the whole tree and wrote each module's class path to its own file, so nothing runs here and no
+ * build can delete another module's classes. Throws when the module's file is missing.
  */
-export async function childCopy(
-  parent: WorkCopy,
-  path: string,
-  index: number,
-  options: ChildCopyOptions,
-): Promise<WorkCopy> {
-  const output = join(parent.dir, `sunset-classpath-${index}.txt`);
-  const run = await (options.runner ?? runMaven)({
-    cwd: parent.dir,
-    args: [
-      "-pl",
-      path,
-      "-am",
-      "test-compile",
-      `${DEPENDENCY_PLUGIN}:build-classpath`,
-      `-Dmdep.outputFile=${output}`,
-      "-Dmdep.includeScope=test",
-    ],
-    javaHome: options.javaHome,
-    timeoutMs: CHILD_CLASSPATH_TIMEOUT_MS,
-    ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-    ...(options.offline === undefined ? {} : { offline: options.offline }),
-  });
-  if (run.exitCode !== 0 || run.timedOut)
-    throw new Error(
-      `the test class path of ${path} could not be read: ${redact(run.outputTail.slice(-600))}`,
-    );
-  const text = await readFile(output, "utf8").catch(() => "");
+export async function childCopy(parent: WorkCopy, path: string): Promise<WorkCopy> {
   const dir = join(parent.dir, path);
+  let text: string;
+  try {
+    text = await readFile(join(dir, ...CLASSPATH_OUTPUT.split("/")), "utf8");
+  } catch {
+    throw new Error(
+      `the test class path of ${path} could not be read: Maven wrote no ${CLASSPATH_OUTPUT}`,
+    );
+  }
   return {
     dir,
     classesDir: join(dir, "target", "classes"),

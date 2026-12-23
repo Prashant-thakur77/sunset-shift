@@ -4,13 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { EntryPoint, HarnessRunner } from "./jvm.js";
 import { recheckExit, recheckText, recheckTrees } from "./recheck.js";
 import { scratch } from "./test-support/fixture.js";
-import {
-  classFile,
-  classpathRunner,
-  fakeHarness,
-  type Impl,
-  writeClass,
-} from "./test-support/harness.js";
+import { fakeHarness, type Impl, treeRunner } from "./test-support/harness.js";
 
 const ADD = "com.example.calc.Calculator#add(int,int)";
 const POINTS: EntryPoint[] = [{ id: ADD, params: ["int", "int"] }];
@@ -36,11 +30,6 @@ async function tree(name: string): Promise<string> {
       "<parent><groupId>g</groupId><artifactId>parent</artifactId><version>1</version></parent>",
     ),
   );
-  await writeClass(
-    join(dir, "a", "target", "classes"),
-    "com/example/calc/Calculator",
-    classFile("com/example/calc/Calculator"),
-  );
   return dir;
 }
 
@@ -51,7 +40,7 @@ const run = async (name: string, newImpls: Record<string, Impl>) =>
   recheckTrees(await tree(`${name}-base`), await tree(`${name}-head`), {
     oldJavaHome: "/jdk8",
     newJavaHome: "/jdk17",
-    runner: classpathRunner,
+    runner: treeRunner({ ".": [], a: ["com/example/calc/Calculator"] }),
     harness: harness(newImpls),
     emit: () => {},
   });

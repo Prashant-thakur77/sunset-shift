@@ -8,8 +8,15 @@ import { delimiter, join } from "node:path";
 import { type JsonObject, redact, sunsetPath } from "@sunset-shift/core";
 import { sha256 } from "./inventory.js";
 import { type MavenRunner, runMaven } from "./maven.js";
+import { readReactor } from "./reactor.js";
 
 export const DEPENDENCY_PLUGIN = "org.apache.maven.plugins:maven-dependency-plugin:3.8.1";
+
+/**
+ * Where the dependency plugin writes a module's test class path. Relative: Maven resolves it against
+ * each module's own folder, so one run over a whole tree gives every module its own file.
+ */
+export const CLASSPATH_OUTPUT = "target/sunset-classpath.txt";
 
 export interface WorkCopy {
   dir: string;
@@ -69,14 +76,20 @@ async function prepare(
     recursive: true,
     filter: (src) => !SKIP.has(src.slice(moduleDir.length + 1).split(/[\\/]/)[0] ?? ""),
   });
-  const output = join(dir, "sunset-classpath.txt");
-  const built = !retried && (await present(join(moduleDir, "target")));
+  const output = join(dir, ...CLASSPATH_OUTPUT.split("/"));
+  // A tree of modules is always built in the copy, in one run: `runMaven` deletes every `target`
+  // below its folder, and only the root's output is copied back below.
+  const multi = await readReactor(moduleDir).then(
+    (r) => r.modules.some((m) => m.path !== "."),
+    () => false,
+  );
+  const built = !retried && !multi && (await present(join(moduleDir, "target")));
   const run = await (options.runner ?? runMaven)({
     cwd: dir,
     args: [
       ...(built ? [] : ["test-compile"]),
       `${DEPENDENCY_PLUGIN}:build-classpath`,
-      `-Dmdep.outputFile=${output}`,
+      `-Dmdep.outputFile=${CLASSPATH_OUTPUT}`,
       "-Dmdep.includeScope=test",
     ],
     javaHome: options.javaHome,
