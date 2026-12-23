@@ -39,6 +39,8 @@ export interface ProgramFile {
   mainClass: string;
   /** `Main-Class` starts with `org.springframework.boot.loader`. */
   springBoot: boolean;
+  /** `Start-Class` of the manifest (Spring Boot archives), when it has one. */
+  startClass?: string;
 }
 
 const SPRING_LOADER = "org.springframework.boot.loader";
@@ -149,13 +151,16 @@ export async function findPrograms(moduleDir: string, limit = 2): Promise<Progra
     for (const entry of entries) {
       if (!entry.isFile() || !isProgramName(entry.name)) continue;
       const path = join(target, entry.name);
-      const mainClass = parseManifest((await readManifest(path)) ?? "").get("main-class");
+      const manifest = parseManifest((await readManifest(path)) ?? "");
+      const mainClass = manifest.get("main-class");
       if (mainClass === undefined || mainClass === "") continue;
+      const startClass = manifest.get("start-class");
       found.push({
         path,
         relative: toPosix(relative(moduleDir, path)),
         mainClass,
         springBoot: mainClass.startsWith(SPRING_LOADER),
+        ...(startClass === undefined || startClass === "" ? {} : { startClass }),
       });
     }
   }

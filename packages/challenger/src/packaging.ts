@@ -15,6 +15,7 @@ import {
 } from "@sunset-shift/core";
 import type { MavenOptions, MavenResult, MavenRunner } from "./maven.js";
 import { buildErrorText, runMaven } from "./maven.js";
+import type { ProgramStart } from "./program-start.js";
 import { readReactor } from "./reactor.js";
 import { type CheckCause, errorEnvironmentCause } from "./run-dir.js";
 
@@ -72,7 +73,23 @@ export type PackageOutcome =
  * `verify`, and is measured again. `verifyEvidence`: why the old code failed at `verify` when it
  * fell back to `package`.
  */
-export type PackageBaseline = PackageOutcome & { goal?: PackageGoal; verifyEvidence?: string };
+export type PackageBaseline = PackageOutcome & {
+  goal?: PackageGoal;
+  verifyEvidence?: string;
+  /**
+   * The programs of the old build, started on the old JDK (an empty list: none). A passed baseline
+   * stored without it was measured before programs were started and is measured again.
+   */
+  programs?: BaselineProgram[];
+};
+
+/** One program of the old build and how its start ended; `startClass` is the manifest's `Start-Class`. */
+export interface BaselineProgram {
+  relative: string;
+  mainClass: string;
+  startClass?: string;
+  start: ProgramStart;
+}
 
 export interface PackageOptions {
   javaHome: string;

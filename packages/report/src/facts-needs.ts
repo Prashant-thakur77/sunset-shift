@@ -320,6 +320,11 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     meaning:
       "The tests would run in a class loader that a real program does not have; a test that needs it shows that the code itself depends on the class loader of Java 8. Remove the setting; if a test then fails because the application class loader is not a URLClassLoader, the production code needs the change, or the module needs a person.",
   },
+  program_does_not_start: {
+    heading: "A program that started before no longer starts",
+    meaning:
+      "The program of the module started on the old Java and ends on the new one. Raise the library the message names to a version that supports Java 17; if the program needs `--add-opens`, put `Add-Opens` into the archive's manifest, because a flag in Surefire's `argLine` does not reach the program.",
+  },
   framework_too_old: {
     heading: "The module's Spring is too old to read the new classes",
     meaning: null,
