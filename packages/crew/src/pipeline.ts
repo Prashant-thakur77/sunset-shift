@@ -1188,7 +1188,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       toClassMajor: input.pack.checks.classMajor,
       packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,
-      failedBefore: manifest?.failingBefore?.length,
+      // `totals.failed` counts failed and errored calls, the same unit as `totals.executed`; skipped calls are in neither.
+      failedBefore: manifest?.totals?.failed,
       testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
     });

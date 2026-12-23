@@ -159,6 +159,27 @@ describe("runModule: codemod", () => {
     expect(bodies[0]).toContain("from Java 8 to");
   });
 
+  it("counts the failed calls of a parameterised test, not its id, in the pull request body", async () => {
+    const bodies: string[] = [];
+    // One method, 3 calls, 2 of them fail: 1 call passed, 2 more failed (one id in failingBefore).
+    const id = "com.example.CalcTest#adds";
+    const manifest = {
+      totals: { executed: 3, passed: 1, failed: 2, skipped: 0 },
+      results: { [id]: { executed: 3, passed: 1, failed: 2, skipped: 0 } },
+      failingBefore: [id],
+    };
+    const { deps } = fakeDeps({
+      characterize: async () => ({ ...captured, manifest: manifest as never }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(bodies[0]).toContain("the 1 test that passed before");
+    expect(bodies[0]).toContain("(2 more already failed before it)");
+  });
+
   it("names the workflow files a person should update in the pull request body, only when there are some", async () => {
     const bodies: string[] = [];
     const withFiles = fakeDeps({

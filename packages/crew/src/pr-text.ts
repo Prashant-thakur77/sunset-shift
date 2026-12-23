@@ -16,7 +16,7 @@ export interface PullRequestTextInput {
   packaging: string;
   /** Tests that ran before the change, failing ones included (the manifest's `totals.executed`). */
   testsRun?: number | undefined;
-  /** Tests that already failed before the change (the size of the manifest's `failingBefore`). */
+  /** Calls of tests that already failed before the change (the manifest's `totals.failed`, same unit as `testsRun`; not the number of ids in `failingBefore`). */
   failedBefore?: number | undefined;
   /** Recorded calls compared with the old behaviour. */
   callsCompared?: number | undefined;
