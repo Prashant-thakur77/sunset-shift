@@ -246,6 +246,7 @@ describe("files a recipe changes that the crew does not deliver", () => {
     ]);
     expect(result.bodyNotes).toEqual([
       "build.gradle in agency still names the old Java version; the crew builds with Maven and did not change it.",
+      "The recipe also changed agency/gradle/wrapper/gradle-wrapper.jar, agency/gradle/wrapper/gradle-wrapper.properties, agency/gradlew, agency/gradlew.bat; the crew cannot push such files, so they are as before.",
     ]);
     expect(await readFile(join(dir, JAR))).toEqual(BINARY);
     expect(await readFile(join(dir, "agency/gradlew"), "utf8")).toBe("old\n");
@@ -269,8 +270,25 @@ describe("files a recipe changes that the crew does not deliver", () => {
     expect(result.changedFiles).toEqual(["src/main/java/a/A.java"]);
     expect(await gone(join(dir, "lib/new.bin"))).toBe(true);
     expect(await readFile(join(dir, "data.bin"))).toEqual(BINARY);
-    expect(result.bodyNotes).toBeUndefined();
+    expect(result.bodyNotes).toEqual([
+      "The recipe also changed data.bin, lib/new.bin; the crew cannot push such files, so they are as before.",
+    ]);
     expect(kinds(events)).toContain("recipe_files_restored");
+  });
+
+  it("names at most 10 restored files and counts the rest", async () => {
+    const { dir, base } = await committedModule();
+    const names = Array.from({ length: 12 }, (_, i) => `lib/f${String(i).padStart(2, "0")}.bin`);
+    const { result } = await runIn(dir, base, [
+      async (d) => {
+        for (const name of names) await put(d, name, BINARY_NEW);
+        return {};
+      },
+    ]);
+    expect(result.restoredRecipeFiles).toEqual(names);
+    expect(result.bodyNotes).toEqual([
+      `The recipe also changed ${names.slice(0, 10).join(", ")} and 2 more; the crew cannot push such files, so they are as before.`,
+    ]);
   });
 
   it("emits no event when there is nothing to put back", async () => {
