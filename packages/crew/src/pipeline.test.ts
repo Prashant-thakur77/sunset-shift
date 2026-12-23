@@ -20,6 +20,7 @@ import {
 } from "./pipeline.js";
 import { fakeManifest, fakeMemory } from "./test-support/characterizer.js";
 import {
+  captured,
   codemodResult,
   EPOCH,
   fakeDeps,
@@ -178,6 +179,24 @@ describe("runModule: codemod", () => {
     expect(workflowNote([".github/workflows/ci.yml"])).toBe(
       "\nPlease update this workflow file to the new JDK by hand: `.github/workflows/ci.yml`.\n",
     );
+  });
+
+  it("starts the pull request from the lowest observed class version", async () => {
+    const bodies: string[] = [];
+    const manifest = {
+      ...fakeManifest(),
+      classVersion: { observed: [52, 53], target: 61, sourceClasses: [] },
+    };
+    const { deps } = fakeDeps({
+      characterize: async () => ({ ...captured, manifest }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(bodies[0]).toContain("from Java 8 to Java 17");
   });
 
   it("sends a refusal of the codemod's output to the Migrator with its error lines", async () => {
