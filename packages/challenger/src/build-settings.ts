@@ -74,13 +74,8 @@ const CONFIG_FLAGS =
 const MVN_FILES = ["extensions.xml", "jvm.config"];
 const JUNIT_PROPERTIES = "src/main/resources/junit-platform.properties";
 const LOADER_PLUGIN_SETTINGS = new Set(["useSystemClassLoader", "forkCount", "forkMode"]);
-/** User properties of Surefire (`plugin.xml`: `surefire.useSystemClassLoader`, `forkCount`, `surefire.forkCount`, `forkMode`). */
-const LOADER_PROPERTIES = new Set([
-  "surefire.useSystemClassLoader",
-  "forkCount",
-  "surefire.forkCount",
-  "forkMode",
-]);
+/** User properties of Surefire (`plugin.xml`: `surefire.useSystemClassLoader`, `forkCount`, `forkMode`). */
+const LOADER_PROPERTIES = new Set(["surefire.useSystemClassLoader", "forkCount", "forkMode"]);
 const FORK_ZERO = /^0(\.0)?C?$/;
 
 /** Whether `value` of `setting` runs the tests in another class loader. */
@@ -91,8 +86,7 @@ function isLoaderValue(setting: string, value: string): boolean {
   return FORK_ZERO.test(v);
 }
 
-const CONFIG_LOADER =
-  /-D(surefire\.useSystemClassLoader|forkCount|surefire\.forkCount|forkMode)=(\S+)/g;
+const CONFIG_LOADER = /-D(surefire\.useSystemClassLoader|forkCount|forkMode)=(\S+)/g;
 
 /** Settings that hide every test of the module when set outside a profile. */
 const HARD_SKIPS =

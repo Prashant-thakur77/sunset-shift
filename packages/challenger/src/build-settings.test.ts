@@ -212,13 +212,12 @@ describe("test loader settings", () => {
       "prop",
       pom(
         `<configuration><forkCount>\${fc}</forkCount></configuration>`,
-        "<properties><fc>0</fc><surefire.useSystemClassLoader>false</surefire.useSystemClassLoader><forkMode>never</forkMode><surefire.forkCount>0C</surefire.forkCount></properties>",
+        "<properties><fc>0</fc><surefire.useSystemClassLoader>false</surefire.useSystemClassLoader><forkMode>never</forkMode></properties>",
       ),
     );
     expect(names(viaProperty).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
       "forkCount=0",
       "forkMode=never",
-      "surefire.forkCount=0C",
       "surefire.useSystemClassLoader=false",
     ]);
     const viaProfile = await read(
@@ -238,6 +237,17 @@ describe("test loader settings", () => {
       `<project><build><pluginManagement><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><configuration><forkMode>never</forkMode></configuration></plugin></plugins></pluginManagement></build></project>`,
     );
     expect(names(viaManagement)).toEqual(["forkMode=never"]);
+  });
+
+  it("records a project property named surefire.forkCount through the resolved plugin value", async () => {
+    const s = await read(
+      "own-prop",
+      pom(
+        `<configuration><forkCount>\${surefire.forkCount}</forkCount></configuration>`,
+        "<properties><surefire.forkCount>0</surefire.forkCount></properties>",
+      ),
+    );
+    expect(names(s)).toEqual(["forkCount=0"]);
   });
 
   it("records the user properties of .mvn/maven.config", async () => {
