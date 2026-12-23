@@ -144,6 +144,43 @@ export async function resolveApproval(
   });
 }
 
+/** A refusal a person wrote down for a patch of one module. */
+export interface PersonRefusal {
+  patchHash: string;
+  /** The reason as the person wrote it, trimmed; never blank. */
+  reason: string;
+  /** When the person decided (ISO time). */
+  at: string;
+}
+
+/** At most this many refusals of a module are given back. */
+export const PERSON_REFUSALS_MAX = 3;
+
+/**
+ * The denied requests of `repo` and `module` over all nights, newest first, at most 3. The reason is
+ * the reviewer's `decisionReason`; a denial without one, or with a blank one, is left out. The patch
+ * hash is the one in the request's arguments, or else the request's key.
+ */
+export async function personRefusals(
+  storePath: string,
+  scope: { repo: string; module: string },
+): Promise<PersonRefusal[]> {
+  const rejected = await listApprovals(storePath, { status: "rejected" });
+  const found: PersonRefusal[] = [];
+  for (const record of rejected) {
+    if (record.metadata?.repo !== scope.repo || record.metadata?.module !== scope.module) continue;
+    const reason = record.decisionReason?.trim() ?? "";
+    if (reason === "") continue;
+    const hash = record.arguments?.patchHash;
+    found.push({
+      patchHash: typeof hash === "string" && hash !== "" ? hash : record.callId,
+      reason,
+      at: record.decidedAt ?? record.updatedAt,
+    });
+  }
+  return found.sort((a, b) => compareCodeUnits(b.at, a.at)).slice(0, PERSON_REFUSALS_MAX);
+}
+
 /**
  * Waits until a person decides a request, from this process or another (`omega permissions approve`).
  * Throws when `timeoutMs` passes first or the request is gone.

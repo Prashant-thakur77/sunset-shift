@@ -653,6 +653,17 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says that a person's written refusal goes back to the Migrator", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;
+    expect(text(ev("approval_denied_returned", { round: 2, reason: "keep the API" }, at))).toEqual([
+      'acme/shop core: a person refused the patch and wrote why "keep the API"; the Migrator gets it back (round 2)',
+    ]);
+    expect(text(ev("approval_denied_returned", undefined, at))).toEqual([
+      "acme/shop core: a person refused the patch and wrote why; the Migrator gets it back",
+    ]);
+  });
+
   it("says when a Gitar finding was answered, and whether Gitar closed or kept it", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const at = { repo: "acme/shop", module: "core", agent: "pipeline" } as const;

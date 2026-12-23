@@ -114,6 +114,30 @@ describe("pullRequestText", () => {
   });
 });
 
+describe("pullRequestText: person refusals", () => {
+  it("leaves the text as it is without any", () => {
+    expect(pullRequestText({ ...base, personRefusals: [] })).toBe(pullRequestText(base));
+  });
+
+  it("adds one redacted, escaped paragraph each, cut to 400 characters", () => {
+    const text = pullRequestText({
+      ...base,
+      personRefusals: [
+        "ping @owner\nuse `new API` <b>now</b> ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+        "y".repeat(500),
+      ],
+    });
+    const paragraphs = text.split("\n\n").filter((p) => p.startsWith("A person refused"));
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[0]).toBe(
+      "A person refused an earlier patch of this module: ping (at)owner use 'new API' _b_now_/b_ [redacted]",
+    );
+    expect(paragraphs[1]).toBe(
+      `A person refused an earlier patch of this module: ${"y".repeat(400)}`,
+    );
+  });
+});
+
 describe("pullRequestText: cured refusals", () => {
   const withCured = (curedRefusals: string[]) =>
     pullRequestText({ ...base, curedRefusals }).split("\n\n");

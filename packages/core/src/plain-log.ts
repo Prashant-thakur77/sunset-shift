@@ -569,6 +569,14 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  approval_denied_returned: (event) => {
+    const round = num(event.data, "round");
+    return say(
+      "controller",
+      event,
+      `a person refused the patch and wrote why${quoted(str(event.data, "reason"))}; the Migrator gets it back${round === undefined ? "" : ` (round ${round})`}`,
+    );
+  },
   finding_answered: (event) => {
     const head = str(event.data, "head");
     return say(
