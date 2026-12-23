@@ -119,6 +119,23 @@ describe("a recorded answer of running out of memory or stack", () => {
     }
   });
 
+  it("is counted once each beside a call without an answer", async () => {
+    const runner = scripted(() => ({ r: "Integer:-37" }));
+    const base = baselineOf("throws java.lang.OutOfMemoryError");
+    base.calls.push({ key: `${RANDOM}|1`, id: RANDOM, args: ["1", "2"], out: "timeout" });
+    const r = await compareGolden(runner, NOW, base);
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.detail).toContain(`no recorded answer, not compared: 1 calls (${RANDOM})`);
+    expect(r.check.detail).toContain("1 calls not compared: the old build ran out of memory");
+  });
+
+  it("is named by the memory note alone when it is the only such call", async () => {
+    const runner = scripted(() => ({ r: "Integer:-37" }));
+    const r = await compareGolden(runner, NOW, baselineOf("throws java.lang.StackOverflowError"));
+    expect(r.check.detail).not.toContain("no recorded answer");
+    expect(r.check.detail).toContain("1 calls not compared: the old build ran out of memory");
+  });
+
   it("stays a difference when the old build answered and the new one runs out of memory", async () => {
     const runner = scripted(() => ({ x: "java.lang.OutOfMemoryError" }));
     const r = await compareGolden(runner, NOW, baselineOf("returns Integer:-31"));

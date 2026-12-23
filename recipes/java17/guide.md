@@ -107,7 +107,9 @@ not write one to raise the number.
   `spring-boot-maven-plugin` 2.5.15. Five services of a bookstore ran on 17 that way, gateway included.
   When the project cannot leave Spring 5.0 or older, and only then: an executable JAR can open the package
   itself, with `Add-Opens: java.base/java.lang` in its own manifest (`maven-jar-plugin`, `archive`,
-  `manifestEntries`). A WAR cannot; its server has to be started with
+  `manifestEntries`). `mvn spring-boot:run` does not read that manifest: give `spring-boot-maven-plugin` the
+  same packages as `<jvmArguments>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArguments>`, or the
+  application no longer starts the way its README says. A WAR cannot; its server has to be started with
   `--add-opens java.base/java.lang=ALL-UNNAMED`, so say that in the README and in the result.
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 

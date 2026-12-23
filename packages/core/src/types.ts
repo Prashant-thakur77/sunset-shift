@@ -49,6 +49,7 @@ export const REFUSAL_REASONS = [
   "class_reader_too_old",
   "test_loader_changed",
   "program_does_not_start",
+  "run_goal_without_opens",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 
@@ -76,6 +77,11 @@ export interface Check {
    * not because of the module: the crew retries it later and does not reject the module.
    */
   cause?: "environment";
+  /**
+   * `false` on a `not_run` check that had nothing to look at (a module without a program): that is
+   * no gap in the checking. Absent means the check applied, so a `not_run` is a real gap.
+   */
+  applies?: false;
 }
 
 /**

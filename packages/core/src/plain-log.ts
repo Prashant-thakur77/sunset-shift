@@ -343,6 +343,28 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   manifest_missing: (event) =>
     say("gatekeeper", event, `the recorded behaviour is missing: ${reasonOf(event.data) ?? "?"}`),
+  manifest_superseded: (event) => {
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 9);
+    return say(
+      "gatekeeper",
+      event,
+      `the recorded behaviour of base commit ${short("toBaseCommit")} takes the place of the one for ${short("fromBaseCommit")}; the older one is kept at ${str(event.data, "kept") ?? "?"}`,
+    );
+  },
+  manifest_store_missing: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      "the store of recorded behaviour is not connected, so an earlier record cannot be brought back",
+    ),
+  manifest_base_differs: (event) => {
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 9);
+    return say(
+      "gatekeeper",
+      event,
+      `the base branch moved on from ${short("stored")} to ${short("expected")} after the behaviour was recorded; the record is used as it is`,
+    );
+  },
   pull_request_look_failed: (event) =>
     say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
   "controller.test_pull_request_seen": (event) => {
@@ -450,6 +472,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "challenger",
       event,
       `ran the ${str(event.data, "check") ?? "framework"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  libraries_probe_opened: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran the ${str(event.data, "check") ?? "libraries"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
     ),
   removed_lines_answered: (event) =>
     say(

@@ -1,5 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import {
   type CrewConfig,
   type EnvSource,
@@ -8,6 +8,8 @@ import {
   sunsetPath,
 } from "@sunset-shift/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { restoreManifest, storeManifest } from "./agents/characterizer.js";
+import { fakeManifest } from "./test-support/characterizer.js";
 import { frozenTestFiles, realNight, realNightDeps, sonarProjectKey } from "./wiring.js";
 
 let home: string;
@@ -75,6 +77,24 @@ describe("realNightDeps", () => {
       expect(typeof pipeline.migrate).toBe("function");
       expect(typeof pipeline.gatekeep).toBe("function");
       expect(night.runDir).toBe(join(home, "runs", "2026-09-22"));
+    } finally {
+      night.budget.close();
+    }
+  });
+
+  it("restores the manifest of an earlier epoch through the pipeline's manifest store", async () => {
+    const night = realNight(env(), CONFIG, options());
+    try {
+      const store = night.deps.pipeline({} as never).manifestStore;
+      if (store === undefined) throw new Error("the wiring sets no manifest store");
+      expect(store.runDir).toBe(join(home, "runs", "2026-09-22"));
+      const module = { id: "com.acme:core", path: "." };
+      const key = { repo: "o/a", module: module.id, baseCommit: "b".repeat(40) };
+      const earlier = { memory: store.memory, runDir: join(home, "runs", "2026-09-21") };
+      const first = await storeManifest(earlier, module, key, fakeManifest("a"));
+      const restored = await restoreManifest(store, module, key, () => undefined);
+      expect(restored).toEqual({ state: "copied", fromEpoch: "2026-09-21" });
+      expect(existsSync(join(store.runDir, "manifests", basename(first.path)))).toBe(true);
     } finally {
       night.budget.close();
     }

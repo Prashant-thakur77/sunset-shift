@@ -361,6 +361,11 @@ export interface PipelineDeps {
    */
   openModules?: (repo: string) => number;
   contexts?: Partial<AgentContexts>;
+  /**
+   * What a module approved on an earlier night needs to find its manifest again: the manifest memory
+   * and tonight's folder. Not a characterizer context, which also decides which characterizer runs.
+   */
+  manifestStore?: Pick<CharacterizerContext, "memory" | "runDir">;
   gatekeeper?: GatekeeperDeps;
   /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
@@ -859,8 +864,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
    * hash differs, which the Characterizer refuses too.
    */
   const manifestForGate = async (): Promise<ModuleOutcome | "characterize" | undefined> => {
-    const ctx = deps.contexts?.characterizer;
-    if (ctx === undefined) return undefined;
+    const ctx = deps.manifestStore ?? deps.contexts?.characterizer;
+    if (ctx === undefined) {
+      emit("manifest_store_missing", {});
+      return undefined;
+    }
     const restored = await restoreManifest(
       ctx,
       { id: input.module, path: input.modulePath, packaging: input.moduleType },
@@ -1343,7 +1351,12 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       closedFindings.length === 0
         ? ""
         : `; the crew answered Gitar's finding "${redact(closedFindings.join("; ")).slice(0, REASON_LIMIT)}" and Gitar closed it`;
-    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${answeredNote}`;
+    // The Challenger's checks that did not run are named, so the person sees what nobody looked at.
+    const gaps = result.ready.notRun
+      .filter((n) => n.name.startsWith("challenger."))
+      .map((n) => n.name.slice("challenger.".length));
+    const gapNote = gaps.length === 0 ? "" : `, not checked: ${gaps.join(", ")}`;
+    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${gapNote}${answeredNote}`;
     return parkForApproval(reason, verdict, { prNumber, headSha }, cause);
   };
 

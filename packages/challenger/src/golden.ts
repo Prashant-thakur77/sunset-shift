@@ -595,8 +595,9 @@ export async function compareGolden(
   let exhausted = 0;
   for (const c of baseline.calls) {
     if (!hasRecordedAnswer(c)) {
-      unanswered.push(c.id);
+      // A call that ran out of memory or stack is named by its own note only.
       if (isExhaustion(c.out)) exhausted++;
+      else unanswered.push(c.id);
       continue;
     }
     const o = now.get(c.key);
@@ -684,7 +685,7 @@ export async function compareGolden(
   }
   // A check that compared nothing is never `passed`.
   const nothingCalled =
-    (baseline.calls.length === 0 || unanswered.length === baseline.calls.length) &&
+    (baseline.calls.length === 0 || unanswered.length + exhausted === baseline.calls.length) &&
     refusals.length === 0;
   return {
     check: {

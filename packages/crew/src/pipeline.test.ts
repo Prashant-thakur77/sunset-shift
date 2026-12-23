@@ -971,6 +971,30 @@ describe("runModule: approval", () => {
     expect(next.calls).toEqual(["gatekeep"]);
   });
 
+  it("names the Challenger checks that did not run in the reason of the request", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const held = fakeDeps({
+      ...needsApproval,
+      approvals,
+      gatekeep: async () => ({
+        ...mergedReport(),
+        state: "ready" as const,
+        notRun: [
+          { name: "vortex", reason: "not available" },
+          { name: "challenger.framework_reads_classes", reason: "no class path" },
+        ],
+      }),
+    });
+    await runModule(moduleInput("o/a", "m"), held.deps);
+    const { listApprovals } = await import("@sunset-shift/core");
+    const filed = await listApprovals(store, {});
+    expect(filed[0]?.reason).toBe(
+      "merge needs a person (first_merge): review https://github.com/o/a/pull/7, SonarQube gate passed, Gitar approved, not checked: framework_reads_classes",
+    );
+  });
+
   const requested = (events: CrewEvent[]): CrewEvent | undefined =>
     events.find((e) => e.kind === "approval_requested");
 
@@ -1181,6 +1205,15 @@ describe("runModule: approval", () => {
       fromEpoch: "2026-09-21",
     });
     expect(existsSync(join(tonight, "manifests", basename(first.path)))).toBe(true);
+  });
+
+  it("says so when neither a manifest store nor a characterizer context is set", async () => {
+    const { store, approvals, parked } = await parkedForApproval();
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const input = moduleInput("o/a", "m", { carried: parked });
+    const bare = fakeDeps({ ...needsApproval, approvals });
+    await runModule(input, bare.deps);
+    expect(kinds(bare.events)).toContain("manifest_store_missing");
   });
 
   it("does not ask again while the approval for the moved head is pending", async () => {

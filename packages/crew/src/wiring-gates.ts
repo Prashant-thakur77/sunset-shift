@@ -540,7 +540,23 @@ export function gatekeeperChallenge(
 ): (headSha: string) => Promise<Verdict> {
   return async (headSha) => {
     const file = join(options.runDir, "manifests", `${moduleSlug(options.module)}.json`);
-    const stored = JSON.parse(readFileSync(file, "utf8")) as { manifest: Manifest };
+    const stored = JSON.parse(readFileSync(file, "utf8")) as {
+      key?: { baseCommit?: unknown };
+      manifest: Manifest;
+    };
+    // The Characterizer keys the manifest to the merge commit of the module's test pull request,
+    // while `options.baseCommit` is the tip of the base branch. The tip is later when another module
+    // was merged or a review file was added in between. The Characterizer already replaces a file
+    // that is not for this run, so the stored file is the right one: report the difference, go on.
+    if (
+      options.baseCommit !== undefined &&
+      typeof stored.key?.baseCommit === "string" &&
+      stored.key.baseCommit !== options.baseCommit
+    )
+      options.emit("manifest_base_differs", {
+        expected: options.baseCommit,
+        stored: stored.key.baseCommit,
+      });
     const emit = (kind: string, data?: JsonObject): void =>
       options.emit(`challenger.${kind}`, data);
     const moduleDir = resolveModuleDir(options.dir, options.modulePath);

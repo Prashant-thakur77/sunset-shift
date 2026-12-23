@@ -230,6 +230,7 @@ export async function checkPrograms(
               sorted.length === 0 && notStarted === 0
                 ? detail
                 : `nothing could be judged: ${detail}`,
+            ...(sorted.length === 0 && notStarted === 0 ? { applies: false as const } : {}),
             ...(sorted.some((j) => j.environment) ? { cause: "environment" as const } : {}),
           };
   options.emit("program_start_check", {
@@ -242,6 +243,11 @@ export async function checkPrograms(
 }
 
 /** The check when it cannot run: no program, or the `package` check did not pass. */
-export function notRunCheck(detail: string): Check {
-  return { name: PROGRAM_START_CHECK, status: "not_run", detail };
+export function notRunCheck(detail: string, applies?: false): Check {
+  return {
+    name: PROGRAM_START_CHECK,
+    status: "not_run",
+    detail,
+    ...(applies === undefined ? {} : { applies }),
+  };
 }
