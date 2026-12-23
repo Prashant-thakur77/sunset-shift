@@ -168,6 +168,10 @@ Every stage counts. A build stage on `maven:3-jdk-8` cannot compile for Java 17:
 The Challenger refuses a patch that leaves an image on an older Java or names a tag Docker Hub does not
 have (`container_image_wrong`).
 
+Docker Hub no longer has `openjdk:8`, `8-jdk`, `8-jre`, `8-slim`, `8-jdk-alpine`, `8-jre-alpine` or `12-alpine`,
+so a `Dockerfile` that starts from one of them does not build at all until it moves. A new base image brings a
+newer distribution: read what the file installs. Alpine has no package `nodejs-npm` any more; it is `npm` now.
+
 ## Feign clients
 
 `feign-core` before 11.2 cannot make a client on Java 17 when its interface has a default method: "Unable to
