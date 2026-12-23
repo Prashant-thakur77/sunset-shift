@@ -253,6 +253,7 @@ async function run(
       repo: "o/r",
       module: "m",
       dir: target,
+      modulePath: ".",
       baseCommit: await baseOf(target),
       pack,
       manifest,
@@ -440,7 +441,15 @@ describe("codemod", () => {
     };
     const pack = await loadPack("junit5");
     const result = await codemod(
-      { repo: "o/r", module: "m", dir, baseCommit: await baseOf(dir), pack, manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        modulePath: ".",
+        baseCommit: await baseOf(dir),
+        pack,
+        manifest,
+      },
       ctx,
     );
     expect(result.restoredTestFiles).toEqual([]);
@@ -469,7 +478,15 @@ describe("codemod", () => {
     };
     const pack = await loadPack("junit5");
     const result = await codemod(
-      { repo: "o/r", module: "m", dir, baseCommit: await baseOf(dir), pack, manifest },
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        modulePath: ".",
+        baseCommit: await baseOf(dir),
+        pack,
+        manifest,
+      },
       ctx,
     );
     expect(legacyCalled).toBe(false);
@@ -675,6 +692,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir: outside,
+        modulePath: ".",
         baseCommit: NO_COMMIT,
         pack: await loadPack("java17"),
         manifest,
@@ -758,6 +776,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -806,6 +825,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -904,6 +924,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -945,6 +966,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("junit5"),
         manifest,
@@ -966,6 +988,37 @@ describe("codemod", () => {
     expect(asked).toBe(0);
   });
 
+  it.each([
+    ["child", "child"],
+    [".", ""],
+  ])("calls the Challenger in the folder of module path %s", async (modulePath, sub) => {
+    const dir = await moduleDir();
+    const dirs: string[] = [];
+    await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir,
+        modulePath,
+        baseCommit: await baseOf(dir),
+        pack: await loadPack("java17"),
+        manifest,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: () => undefined,
+        env: ENV,
+        runner: fakeRunner({}, []),
+        challenge: async (_m, d) => {
+          dirs.push(d);
+          return { ok: true, checks: [] };
+        },
+      },
+    );
+    expect(dirs).toEqual([sub === "" ? dir : join(dir, sub)]);
+  });
+
   it("gives the Challenger an event sink that reaches the crew's events", async () => {
     const dir = await moduleDir();
     const events: CrewEvent[] = [];
@@ -974,6 +1027,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -1001,6 +1055,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -1033,6 +1088,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir,
+        modulePath: ".",
         baseCommit: await baseOf(dir),
         pack: await loadPack("java17"),
         manifest,
@@ -1064,6 +1120,7 @@ describe("codemod", () => {
           repo: "o/r",
           module: "m",
           dir: join(dir, "plain-file"),
+          modulePath: ".",
           baseCommit: NO_COMMIT,
           pack: await loadPack("java17"),
           manifest,
@@ -1087,6 +1144,7 @@ describe("codemod", () => {
         repo: "o/r",
         module: "m",
         dir: await moduleDir(),
+        modulePath: ".",
         baseCommit: NO_COMMIT,
         pack: await loadPack("java17"),
         manifest,
@@ -1274,6 +1332,7 @@ describe("residue parsers", () => {
           repo: "o/r",
           module: "m",
           dir,
+          modulePath: ".",
           baseCommit: base,
           pack: await loadPack("java17"),
           manifest,

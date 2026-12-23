@@ -43,6 +43,7 @@ import {
   type PackageOutcome,
   runPackage,
 } from "./packaging.js";
+import { foreignTestRefusals, type RepoGuard } from "./repo-guard.js";
 import { errorEnvironmentCause } from "./run-dir.js";
 import { scratchTracked } from "./scratch.js";
 import { methodName } from "./surefire.js";
@@ -80,6 +81,11 @@ export interface ChallengeOptions {
    * caller). Given, the check `package` runs after the frozen oracle passed; left out, it does not.
    */
   packageBefore?: () => Promise<PackageBaseline>;
+  /**
+   * The whole repository, when `worktree` is the folder of one module inside it: test files of
+   * other modules must equal the base commit. Left out, nothing outside the folder is compared.
+   */
+  repoGuard?: RepoGuard;
   /** Runs the probe of the check `framework_reads_classes`; default: the real JDK. */
   probe?: ProbeRunner;
   /** Runs the probe of the check `libraries_read_classes`; default: the real JDK. */
@@ -516,6 +522,21 @@ export function evaluate(
   return refusals.length === 0 ? { ok: true, checks } : { ok: false, refusals, checks };
 }
 
+/** Adds the refusals of files outside the module to a verdict. */
+function withForeign(verdict: Verdict, foreign: Refusal[]): Verdict {
+  if (foreign.length === 0) return verdict;
+  const refusals = verdict.ok ? foreign : [...verdict.refusals, ...foreign];
+  const oracle: Check = {
+    name: "frozen_oracle",
+    status: "failed",
+    detail: `${refusals.length} refusals`,
+  };
+  const rest = verdict.ok
+    ? notRun("not run because the frozen oracle refused the patch")
+    : verdict.checks.filter((c) => c.name !== "frozen_oracle");
+  return { ok: false, refusals, checks: [oracle, ...rest] };
+}
+
 /** Runs every check on the migrated `worktree` with the new JDK. */
 export async function challenge(
   manifest: Manifest,
@@ -530,6 +551,8 @@ export async function challenge(
   );
   const scan = () => scanClasses(worktree, { scanScratch });
   const inventory = await buildInventory(worktree);
+  const foreign =
+    options.repoGuard === undefined ? [] : await foreignTestRefusals(options.repoGuard);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
   );
@@ -554,7 +577,10 @@ export async function challenge(
     // `cause: "environment"`, so that the crew retries later. Never `ok: true`.
     const detail = `the build could not run on this machine: ${machine}`;
     const { sourceClasses } = await scan();
-    const refusals = refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses });
+    const refusals = [
+      ...refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses }),
+      ...foreign,
+    ];
     if (refusals.length > 0) {
       emit("check_failed", {
         check: "frozen_oracle",
@@ -598,7 +624,7 @@ export async function challenge(
     sourceClasses,
     dir: worktree,
   };
-  const cheap = evaluate(manifest, observed);
+  const cheap = withForeign(evaluate(manifest, observed), foreign);
   if (!cheap.ok) {
     emit("check_failed", { check: "frozen_oracle", refusals: cheap.refusals.length });
     return cheap;

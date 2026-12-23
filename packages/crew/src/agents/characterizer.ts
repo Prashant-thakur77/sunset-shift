@@ -39,6 +39,7 @@ import {
   parseXml,
   remeasureBehaviour,
   remeasureParts,
+  resolveModuleDir,
   runMaven,
   type XmlValue,
 } from "@sunset-shift/challenger";
@@ -965,7 +966,7 @@ class Run {
   }
 
   private moduleDir(root: string): string {
-    return join(root, this.module.path);
+    return resolveModuleDir(root, this.module.path);
   }
 
   async run(): Promise<CharacterizeResult> {

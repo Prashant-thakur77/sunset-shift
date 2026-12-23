@@ -1338,6 +1338,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         goal:
           input.goal ??
@@ -1548,6 +1549,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         pack: input.pack,
         manifest,
