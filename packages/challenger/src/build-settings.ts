@@ -27,6 +27,12 @@ export interface BuildSettings {
   flags: SettingHit[];
   /** Compared settings keyed `<pom>:<setting>[ (profile <id>)]`, sorted values. */
   lists: Record<string, string[]>;
+  /**
+   * Settings that run the tests in another process or class loader (`useSystemClassLoader=false`,
+   * `forkCount=0`, `forkMode=never`). They hide no test, so they are not in `flags`. Absent in
+   * manifests captured by an earlier version.
+   */
+  testLoader?: SettingHit[];
   /** Module directories, relative to the module root. */
   modules: string[];
   /** SHA-256 of build files that change how tests run, keyed by path relative to the module. */
@@ -67,6 +73,27 @@ const CONFIG_FLAGS =
   /(-D(skipTests|maven\.test\.skip|maven\.test\.failure\.ignore|test|surefire\.excludesFile|groups|excludedGroups)\b\S*|(^|\s)(-fn|--fail-never|-fae|--fail-at-end)(\s|$))/g;
 const MVN_FILES = ["extensions.xml", "jvm.config"];
 const JUNIT_PROPERTIES = "src/main/resources/junit-platform.properties";
+const LOADER_PLUGIN_SETTINGS = new Set(["useSystemClassLoader", "forkCount", "forkMode"]);
+/** User properties of Surefire (`plugin.xml`: `surefire.useSystemClassLoader`, `forkCount`, `surefire.forkCount`, `forkMode`). */
+const LOADER_PROPERTIES = new Set([
+  "surefire.useSystemClassLoader",
+  "forkCount",
+  "surefire.forkCount",
+  "forkMode",
+]);
+const FORK_ZERO = /^0(\.0)?C?$/;
+
+/** Whether `value` of `setting` runs the tests in another class loader. */
+function isLoaderValue(setting: string, value: string): boolean {
+  const v = value.trim();
+  if (setting.endsWith("useSystemClassLoader")) return v === "false";
+  if (setting.endsWith("forkMode")) return v === "never";
+  return FORK_ZERO.test(v);
+}
+
+const CONFIG_LOADER =
+  /-D(surefire\.useSystemClassLoader|forkCount|surefire\.forkCount|forkMode)=(\S+)/g;
+
 /** Settings that hide every test of the module when set outside a profile. */
 const HARD_SKIPS =
   /^(skipTests|maven\.test\.skip|skipExec|surefire skip|-DskipTests\b.*|-Dmaven\.test\.skip\b.*)$/;
@@ -241,7 +268,13 @@ export async function readBuildSettings(
   options: ReadSettingsOptions = {},
 ): Promise<BuildSettings> {
   const repoRoot = resolve(options.repoRoot ?? (await findRepoRoot(moduleDir)));
-  const settings: BuildSettings = { flags: [], lists: {}, modules: [], files: {} };
+  const settings: BuildSettings = {
+    flags: [],
+    lists: {},
+    modules: [],
+    files: {},
+    testLoader: [],
+  };
   const seen = new Set<string>();
   const moduleDirs: string[] = [moduleDir];
   const relPath = (path: string) => toPosix(relative(moduleDir, path));
@@ -270,6 +303,19 @@ export async function readBuildSettings(
         ...(profile === undefined ? {} : { profile }),
       });
     };
+    const addLoader = (setting: string, value: string, needle: string) => {
+      settings.testLoader?.push({
+        file: rel,
+        line: lineOf(fileText, needle, from),
+        setting,
+        value,
+        ...(profile === undefined ? {} : { profile }),
+      });
+    };
+    for (const [name, value] of Object.entries(propertiesOf(scope))) {
+      const v = resolveProperties(value, props);
+      if (LOADER_PROPERTIES.has(name) && isLoaderValue(name, v)) addLoader(name, v, `<${name}>`);
+    }
     const surefireNodes: XmlValue[] = [];
     const visit = (name: string, item: XmlValue) => {
       if (name === "plugin" && isSurefirePlugin(item)) surefireNodes.push(item);
@@ -291,6 +337,8 @@ export async function readBuildSettings(
         const v = resolveProperties(textOf(value).trim(), props);
         if (SUREFIRE_FLAGS.has(name) && v !== "false") addFlag(`surefire ${name}`, v, `<${name}>`);
         if (LISTED.has(name)) addList(name, v);
+        if (LOADER_PLUGIN_SETTINGS.has(name) && isLoaderValue(name, v))
+          addLoader(name, v, `<${name}>`);
       });
     }
     const argLine = propertiesOf(scope).argLine;
@@ -367,6 +415,16 @@ export async function readBuildSettings(
         line: lineOf(config ?? "", setting),
         setting,
         value: "set",
+      });
+    }
+    for (const hit of config?.matchAll(CONFIG_LOADER) ?? []) {
+      const [text = "", name = "", value = ""] = hit;
+      if (!isLoaderValue(name, value)) continue;
+      settings.testLoader?.push({
+        file: relPath(configPath),
+        line: lineOf(config ?? "", text),
+        setting: name,
+        value,
       });
     }
     for (const name of MVN_FILES) {

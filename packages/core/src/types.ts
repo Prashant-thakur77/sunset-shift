@@ -47,6 +47,7 @@ export const REFUSAL_REASONS = [
   "package_failed",
   "framework_too_old",
   "class_reader_too_old",
+  "test_loader_changed",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 

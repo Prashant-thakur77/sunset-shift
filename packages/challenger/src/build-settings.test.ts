@@ -1,7 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { argLineChange, readBuildSettings, resolveProperties } from "./build-settings.js";
+import {
+  argLineChange,
+  hidesAllTests,
+  readBuildSettings,
+  resolveProperties,
+} from "./build-settings.js";
 import { scratch } from "./test-support/fixture.js";
 
 describe("argLineChange", () => {
@@ -156,5 +161,102 @@ describe("readBuildSettings", () => {
       ".mvn/jvm.config",
       "src/main/resources/junit-platform.properties",
     ]);
+  });
+});
+
+describe("test loader settings", () => {
+  const pom = (config: string, extra = ""): string =>
+    `<project>${extra}<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>${config}</plugin></plugins></build></project>`;
+  const read = async (name: string, text: string) => {
+    const dir = await scratch(name);
+    await writeFile(join(dir, "pom.xml"), text);
+    return readBuildSettings(dir);
+  };
+  const names = (s: { testLoader?: { setting: string; value: string }[] }) =>
+    (s.testLoader ?? []).map((h) => `${h.setting}=${h.value}`);
+
+  it("records each setting on its own, outside flags", async () => {
+    for (const [name, value, expected] of [
+      ["useSystemClassLoader", "false", "useSystemClassLoader=false"],
+      ["forkCount", "0", "forkCount=0"],
+      ["forkCount", "0C", "forkCount=0C"],
+      ["forkCount", "0.0C", "forkCount=0.0C"],
+      ["forkMode", "never", "forkMode=never"],
+    ] as const) {
+      const s = await read(
+        "one",
+        pom(`<configuration><${name}>${value}</${name}></configuration>`),
+      );
+      expect(names(s)).toEqual([expected]);
+      expect(s.flags).toEqual([]);
+    }
+  });
+
+  it("ignores values that keep the application class loader", async () => {
+    for (const [name, value] of [
+      ["useSystemClassLoader", "true"],
+      ["forkCount", "1"],
+      ["forkCount", "1C"],
+      ["forkMode", "once"],
+    ] as const) {
+      const s = await read(
+        "other",
+        pom(`<configuration><${name}>${value}</${name}></configuration>`),
+      );
+      expect(names(s)).toEqual([]);
+    }
+  });
+
+  it("records a setting from a property, a profile, an execution and pluginManagement", async () => {
+    const viaProperty = await read(
+      "prop",
+      pom(
+        `<configuration><forkCount>\${fc}</forkCount></configuration>`,
+        "<properties><fc>0</fc><surefire.useSystemClassLoader>false</surefire.useSystemClassLoader><forkMode>never</forkMode><surefire.forkCount>0C</surefire.forkCount></properties>",
+      ),
+    );
+    expect(names(viaProperty).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
+      "forkCount=0",
+      "forkMode=never",
+      "surefire.forkCount=0C",
+      "surefire.useSystemClassLoader=false",
+    ]);
+    const viaProfile = await read(
+      "profile",
+      `<project><profiles><profile><id>fast</id><build><plugins><plugin><artifactId>maven-failsafe-plugin</artifactId><configuration><forkCount>0</forkCount></configuration></plugin></plugins></build></profile></profiles></project>`,
+    );
+    expect(viaProfile.testLoader).toMatchObject([{ setting: "forkCount", profile: "fast" }]);
+    const viaExecution = await read(
+      "exec",
+      pom(
+        "<executions><execution><configuration><useSystemClassLoader>false</useSystemClassLoader></configuration></execution></executions>",
+      ),
+    );
+    expect(names(viaExecution)).toEqual(["useSystemClassLoader=false"]);
+    const viaManagement = await read(
+      "mgmt",
+      `<project><build><pluginManagement><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><configuration><forkMode>never</forkMode></configuration></plugin></plugins></pluginManagement></build></project>`,
+    );
+    expect(names(viaManagement)).toEqual(["forkMode=never"]);
+  });
+
+  it("records the user properties of .mvn/maven.config", async () => {
+    const dir = await scratch("config");
+    await writeFile(join(dir, "pom.xml"), "<project/>");
+    await mkdir(join(dir, ".mvn"));
+    await writeFile(
+      join(dir, ".mvn/maven.config"),
+      "-DforkCount=0\n-Dsurefire.useSystemClassLoader=false\n-DforkMode=once\n",
+    );
+    const s = await readBuildSettings(dir);
+    expect(names(s)).toEqual(["forkCount=0", "surefire.useSystemClassLoader=false"]);
+    expect(s.flags).toEqual([]);
+  });
+
+  it("does not treat forkCount 0 as hiding all tests", async () => {
+    const s = await read("hide", pom("<configuration><forkCount>0</forkCount></configuration>"));
+    expect(s.testLoader).toHaveLength(1);
+    expect(s.flags.some(hidesAllTests)).toBe(false);
+    expect((s.testLoader ?? []).some(hidesAllTests)).toBe(false);
   });
 });

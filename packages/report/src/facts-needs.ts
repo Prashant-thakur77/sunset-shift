@@ -315,6 +315,11 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     heading: "A library of the module is too old to read the new classes",
     meaning: null,
   },
+  test_loader_changed: {
+    heading: "The change moved the tests into another class loader",
+    meaning:
+      "The tests would run in a class loader that a real program does not have; a test that needs it shows that the code itself depends on the class loader of Java 8. Remove the setting; if a test then fails because the application class loader is not a URLClassLoader, the production code needs the change, or the module needs a person.",
+  },
   framework_too_old: {
     heading: "The module's Spring is too old to read the new classes",
     meaning: null,

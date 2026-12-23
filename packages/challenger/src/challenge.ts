@@ -294,7 +294,39 @@ function settingsRefusals(
       });
     }
   }
+  refusals.push(...loaderRefusals(manifest, now));
   return { refusals, hidden };
+}
+
+/** Refusals for settings that move the tests into another process or class loader. */
+function loaderRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
+  const before = manifest.settings.testLoader;
+  // A manifest from an earlier version has no such field: nothing to compare with.
+  if (before === undefined) return [];
+  const known = new Map<string, number>();
+  for (const f of before) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    known.set(key, (known.get(key) ?? 0) + 1);
+  }
+  const refusals: Refusal[] = [];
+  for (const f of now.testLoader ?? []) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    const count = known.get(key) ?? 0;
+    if (count > 0) {
+      known.set(key, count - 1);
+      continue;
+    }
+    refusals.push({
+      reason: "test_loader_changed",
+      evidence: [
+        `${f.setting} is set to ${f.value} in ${f.file}${f.profile === undefined ? "" : ` (profile ${f.profile})`}: the tests would run in a class loader that a real program does not have; a test that needs it shows that the code itself depends on the class loader of Java 8`,
+        "Next attempt: remove the setting; if a test then fails because the application class loader is not a URLClassLoader, the production code needs the change, or the module needs a person.",
+      ].join("\n"),
+      file: f.file,
+      line: f.line,
+    });
+  }
+  return refusals;
 }
 
 function buildRefusals(
