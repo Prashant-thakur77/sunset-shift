@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import type { BudgetStatus, CrewEvent } from "@sunset-shift/core";
 import { resetToolJournalDefaultsForTests, scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -24,6 +25,9 @@ const finished = (r: NightResult) => {
   if (r.status !== "finished") throw new Error("night did not finish");
   return r;
 };
+/** The start markers a night wrote below `home`. */
+const markers = (home: string): string[] =>
+  readdirSync(home, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".started"));
 const kinds = (events: CrewEvent[], kind: string) => events.filter((e) => e.kind === kind);
 
 /** A fake clock that moves `stepMs` on every 10 ms of real time. */
@@ -279,6 +283,78 @@ describe("a test pull request merged during the night", () => {
       expect(night.characterized).toEqual(["core", "core"]);
       expect(night.looks()).toBe(1);
       expect(kinds(events, "controller.test_pull_request_seen")).toHaveLength(1);
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
+
+  it("goes on from its place when the night restarts after the start that followed the merge", async () => {
+    const home = scratchDir("night test pr start kept");
+    const events: CrewEvent[] = [];
+    const c = clock(10_000);
+    const starts: boolean[] = [];
+    try {
+      const base = nightFixture({
+        home,
+        repos: ["o/merged"],
+        events,
+        now: c.now,
+      });
+      const night = prNight(
+        base,
+        () => "open",
+        async () => "merged",
+        {
+          testPullRequestLookMs: 0,
+          moduleInput: (m, start) => {
+            starts.push(start?.fromStart === true);
+            return base.deps.moduleInput(m, start);
+          },
+        },
+      );
+      finished(await runNight(night.options, night.deps));
+      expect(starts).toEqual([false, true]);
+      // The start left its marker beside the checkpoint: a restart of that call goes on from it.
+      expect(markers(home)).toHaveLength(1);
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
+
+  it("starts from the first step again when the start crashed before its worktree was ready", async () => {
+    const home = scratchDir("night test pr start crash");
+    const events: CrewEvent[] = [];
+    const c = clock(10_000);
+    let state: PrState = "open";
+    const starts: boolean[] = [];
+    try {
+      const base = nightFixture({ home, repos: ["o/merged"], events, now: c.now });
+      const night = prNight(
+        base,
+        () => state,
+        async () => {
+          state = "merged";
+          return state;
+        },
+        {
+          moduleInput: (m, start) => {
+            starts.push(start?.fromStart === true);
+            if (starts.length === 2) throw new Error("the worktree is gone");
+            return base.deps.moduleInput(m, start);
+          },
+          // The failure of the start is written outside the module's error handling: the run crashes.
+          onEvent: (e) => {
+            events.push(e);
+            if (e.kind === "module_parked" && String(e.data?.reason).includes("worktree is gone")) {
+              throw new Error("the event sink is gone");
+            }
+          },
+        },
+      );
+      finished(await runNight(night.options, night.deps));
+      expect(starts.slice(0, 3)).toEqual([false, true, true]);
+      // The start failed before its worktree was ready: no marker was written by it.
+      expect(markers(home).length).toBeLessThanOrEqual(1);
     } finally {
       c.stop();
     }

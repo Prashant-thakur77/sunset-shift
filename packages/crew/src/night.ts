@@ -435,6 +435,28 @@ function writeOutcome(dir: string, key: string, outcome: ModuleOutcome, env: Env
   renameSync(tmp, file);
 }
 
+/** The marker beside a module's checkpoint: the `call` whose start after a test pull request began. */
+function startMarkerFile(checkpointPath: string): string {
+  return `${checkpointPath}.started`;
+}
+
+function startBegun(checkpointPath: string, call: string): boolean {
+  try {
+    return readFileSync(startMarkerFile(checkpointPath), "utf8") === call;
+  } catch {
+    return false;
+  }
+}
+
+/** Written once the start's worktree is ready; a crash before this starts from the first step again. */
+function markStartBegun(checkpointPath: string, call: string): void {
+  const file = startMarkerFile(checkpointPath);
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, call);
+  renameSync(tmp, file);
+}
+
 function readOutcome(dir: string, key: string): ModuleOutcome | undefined {
   const file = outcomeFile(dir, key);
   if (!existsSync(file)) return undefined;
@@ -1081,7 +1103,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             // the commit the merge made, which holds the new tests.
             const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
             if (seen === undefined) return { state: stored.state };
-            fromStart = true;
+            // A start of this very call that was already begun (a restart) goes on like any module.
+            fromStart = !startBegun(checkpointFile(dir, key), call);
           } else if (stored !== undefined) {
             if (!awaitsApproval(stored)) return { state: stored.state };
             const state = await deps.approvals.state(
@@ -1108,6 +1131,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             let lastBase: string | undefined;
             try {
               const input = await deps.moduleInput(planned, { fromStart });
+              if (fromStart) {
+                try {
+                  markStartBegun(checkpointPath, call);
+                } catch (error) {
+                  log(
+                    "controller.checkpoint_failed",
+                    { step: "start_marker", reason: firstLine(describe(error)) },
+                    planned.repo,
+                    planned.module,
+                  );
+                }
+              }
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
               const reset = deps.resetWorktree;
