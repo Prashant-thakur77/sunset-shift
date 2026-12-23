@@ -148,6 +148,25 @@ Name only an image tag that exists. `openjdk:8-slim` has no counterpart `eclipse
 use `eclipse-temurin:17-jre` for running and `eclipse-temurin:17-jdk` or `17-jdk-alpine` for
 building. A rewrite step may have put a tag in that nobody publishes, so read those lines again.
 
+Every stage counts. A build stage on `maven:3-jdk-8` cannot compile for Java 17: use
+`maven:3-eclipse-temurin-17`. A server image moves too: `tomcat:8.5.16-jre8` becomes `tomcat:8.5-jdk17`.
+The Challenger refuses a patch that leaves an image on an older Java or names a tag Docker Hub does not
+have (`container_image_wrong`).
+
+## Feign clients
+
+`feign-core` before 11.2 cannot make a client on Java 17 when its interface has a default method: "Unable to
+make field static final java.lang.invoke.MethodHandles$Lookup ... IMPL_LOOKUP accessible". The program stops
+at start, and tests that replace the client do not show it. Spring Cloud Hoxton brings Feign 10.12. Either
+raise Feign, or give the program's jar the manifest entry `Add-Opens: java.base/java.lang.invoke`
+(`maven-jar-plugin`, `archive`, `manifestEntries`) and the `jvmArguments` of `spring-boot-maven-plugin` the
+same `--add-opens java.base/java.lang.invoke=ALL-UNNAMED`. An `argLine` for the tests is not enough.
+
+## Dates in JSON
+
+Spring Boot 2.3 brings Jackson 2.11, which writes the time zone of a `java.util.Date` as `+00:00` where
+earlier versions wrote `+0000`. When the module returns such dates and crosses 2.3, say so in the result.
+
 Do not turn a string that holds binary data (octal escapes such as `\036`, a protobuf descriptor)
 into a text block, and undo it when a rewrite step did. Leave generated sources as they are.
 

@@ -35,6 +35,8 @@ import {
   migrate,
   moduleSlug,
   noSessionRetry,
+  PERSON_REFUSAL_CHARS,
+  PERSON_REFUSALS_NOTE,
   pickLessons,
   RESTORED_TESTS_SHOWN,
   readModuleJournal,
@@ -1909,6 +1911,34 @@ describe("buildTask", () => {
     expect(buildTask(input(), attempt)).not.toContain(STANDING_HEADING);
     expect(buildTask({ ...input(), standingRefusals: [] }, attempt)).not.toContain(
       STANDING_HEADING,
+    );
+  });
+
+  it("names a person's refusals above the standing refusals, flat, redacted and cut", () => {
+    const long = `${"x".repeat(1600)}`;
+    const text = buildTask(
+      {
+        ...input(),
+        standingRefusals: ["Refused: x"],
+        personRefusals: [
+          "use the new API\nand keep tests\r\nghp_abcdefghijklmnopqrstuvwxyz0123456789",
+          long,
+        ],
+      },
+      { ...attempt, evidence: [] },
+    );
+    expect(text).toContain(
+      `${PERSON_REFUSALS_NOTE}\n- use the new API and keep tests [redacted]\n- ${"x".repeat(PERSON_REFUSAL_CHARS)}\n`,
+    );
+    expect(text).not.toContain("x".repeat(PERSON_REFUSAL_CHARS + 1));
+    expect(text).not.toContain("ghp_");
+    expect(text.indexOf(PERSON_REFUSALS_NOTE)).toBeLessThan(text.indexOf(STANDING_NOTE));
+  });
+
+  it("has no person section without person refusals", () => {
+    expect(buildTask(input(), attempt)).not.toContain(PERSON_REFUSALS_NOTE);
+    expect(buildTask({ ...input(), personRefusals: [" "] }, attempt)).not.toContain(
+      PERSON_REFUSALS_NOTE,
     );
   });
 

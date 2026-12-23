@@ -569,6 +569,32 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion left the patch${hash === undefined ? "" : ` ${hash.slice(0, 12)}`} unchanged, so it was not pushed again and ${gate} was not asked again`,
     );
   },
+  approval_denied_returned: (event) => {
+    const round = num(event.data, "round");
+    return say(
+      "controller",
+      event,
+      `a person refused the patch and wrote why${quoted(str(event.data, "reason"))}; the Migrator gets it back${round === undefined ? "" : ` (round ${round})`}`,
+    );
+  },
+  person_refusals_failed: (event) =>
+    say(
+      "controller",
+      event,
+      `the reasons people wrote for this module could not be read: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  approval_denied_not_returned: (event) => {
+    const why = str(event.data, "reason");
+    const left =
+      why === "rounds_used"
+        ? "no further round is left tonight"
+        : why === "attempts_used"
+          ? "no further attempt is left tonight"
+          : why === "no_checkpoint"
+            ? "no saved state is left to go on from"
+            : (why ?? "no reason recorded");
+    return say("controller", event, `a person refused ${event.module ?? "the module"} and ${left}`);
+  },
   finding_answered: (event) => {
     const head = str(event.data, "head");
     return say(
@@ -725,7 +751,7 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     const status = str(event.data, "status");
     const detail = str(event.data, "detail") ?? "no detail recorded";
     if (status === "passed")
-      return say("challenger", event, `the programs of the module start: ${detail}`);
+      return say("challenger", event, `the programs that were judged start: ${detail}`);
     if (status === "failed")
       return say("challenger", event, `a program that started before no longer starts: ${detail}`);
     return say("challenger", event, `the program start check did not run: ${detail}`);

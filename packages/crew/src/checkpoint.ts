@@ -92,6 +92,11 @@ export interface ModuleCheckpoint {
   round: number;
   /** The Gatekeeper loop the module stood in. */
   loop: number;
+  /**
+   * Rounds sent back to the Migrator tonight because a person refused with a reason; absent when none.
+   * It is written before a round starts, so a restart neither loses the count nor runs the round twice.
+   */
+  personRounds?: number;
 }
 
 export type CheckpointRead =
@@ -170,6 +175,8 @@ function damage(value: unknown): string | undefined {
     )
   )
     return "the standing refusals are damaged";
+  if (value.personRounds !== undefined && !isCount(value.personRounds))
+    return "the person rounds are damaged";
   if (!isObject(value.residue)) return "the file has no residue";
   if (!isObject(value.manifest)) return "the file has no manifest";
   if (value.verdict !== undefined && !isObject(value.verdict)) return "the verdict is damaged";

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   checkLibraries,
+  feignClientInterface,
   jarVersion,
   LIBRARIES,
   type LibrariesInput,
@@ -222,6 +223,150 @@ describe("checkLibraries", () => {
       },
     });
     expect(lost.check?.detail).toContain("maven failed");
+  });
+});
+
+/** A small class file: one method `hello` with the given flags, optionally a `feign/Marker` reference. */
+function classFile(options: {
+  access?: number;
+  methodAccess?: number;
+  code?: boolean;
+  feign?: boolean;
+}): Buffer {
+  const utf8 = (s: string): Buffer => {
+    const b = Buffer.from(s);
+    const head = Buffer.alloc(3);
+    head.writeUInt8(1, 0);
+    head.writeUInt16BE(b.length, 1);
+    return Buffer.concat([head, b]);
+  };
+  const cls = (index: number): Buffer => Buffer.from([7, 0, index]);
+  const pool = [
+    utf8("demo/Client"),
+    cls(1),
+    utf8("java/lang/Object"),
+    cls(3),
+    utf8("hello"),
+    utf8("()V"),
+    utf8("Code"),
+    utf8(options.feign === false ? "other/Marker" : "feign/Marker"),
+    cls(8),
+  ];
+  const u2 = (n: number): Buffer => {
+    const b = Buffer.alloc(2);
+    b.writeUInt16BE(n, 0);
+    return b;
+  };
+  const codeAttribute = Buffer.concat([
+    u2(7),
+    Buffer.from([0, 0, 0, 13]),
+    u2(1),
+    u2(1),
+    Buffer.from([0, 0, 0, 1, 0xb1]),
+    u2(0),
+    u2(0),
+  ]);
+  const method = Buffer.concat([
+    u2(options.methodAccess ?? 1),
+    u2(5),
+    u2(6),
+    options.code === false ? u2(0) : Buffer.concat([u2(1), codeAttribute]),
+  ]);
+  return Buffer.concat([
+    Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]),
+    u2(pool.length + 1),
+    ...pool,
+    u2(options.access ?? 0x0601),
+    u2(2),
+    u2(4),
+    u2(0),
+    u2(0),
+    u2(1),
+    method,
+    u2(0),
+  ]);
+}
+
+describe("feignClientInterface", () => {
+  it("counts an interface with a default method", () => {
+    expect(feignClientInterface(classFile({}))).toBe(true);
+  });
+  it("does not count an interface with an abstract method only", () => {
+    expect(feignClientInterface(classFile({ methodAccess: 0x0401, code: false }))).toBe(false);
+  });
+  it("does not count a static method only", () => {
+    expect(feignClientInterface(classFile({ methodAccess: 0x0009 }))).toBe(false);
+  });
+  it("does not count a class, or an interface that does not refer to Feign", () => {
+    expect(feignClientInterface(classFile({ access: 0x0021 }))).toBe(false);
+    expect(feignClientInterface(classFile({ feign: false }))).toBe(false);
+    expect(feignClientInterface(Buffer.from("feign/ but no class"))).toBe(false);
+  });
+  it("counts a reference to FeignClient in an annotation", () => {
+    const bytes = Buffer.concat([
+      classFile({ feign: false }),
+      Buffer.from("Lorg/springframework/cloud/openfeign/FeignClient;"),
+    ]);
+    expect(feignClientInterface(bytes)).toBe(true);
+  });
+});
+
+describe("checkLibraries for Feign", () => {
+  const feignInput = async (pom?: string) => {
+    const s = await setup(
+      "x",
+      says("result ok"),
+      "feign-core-10.12.jar",
+      "feign/DefaultMethodHandler.class",
+    );
+    await writeFile(join(s.input.worktree, "target", "classes", "App.class"), classFile({}));
+    if (pom !== undefined) await writeFile(join(s.input.worktree, "pom.xml"), pom);
+    return s.input;
+  };
+  it("refuses with the evidence when the probe fails", async () => {
+    const input = await feignInput();
+    const message =
+      'Unable to make field accessible: module java.base does not "opens java.lang.invoke" to unnamed module';
+    const r = await checkLibraries({ ...input, runner: says(`result fail ${message}`) });
+    expect(r.refusals).toHaveLength(1);
+    expect(r.refusals[0]?.reason).toBe("class_reader_too_old");
+    expect(r.refusals[0]?.evidence).toBe(
+      `feign 10.12 cannot make a client whose interface has a default method on Java 17 (${message}). A program with such a client then does not start, and no test has to show it. Raise it to 11.2 or later, or open java.base/java.lang.invoke in the jar's manifest.`,
+    );
+  });
+  it("opens java.lang.invoke when the POM does, and says so", async () => {
+    const input = await feignInput("<Add-Opens>java.base/java.lang.invoke</Add-Opens>");
+    const asked: Parameters<ReaderRunner>[0][] = [];
+    const r = await checkLibraries({
+      ...input,
+      runner: async (request) => {
+        asked.push(request);
+        return { stdout: "result ok\n", stderr: "", code: 0, timedOut: false };
+      },
+    });
+    expect(asked[0]?.opens).toBe(true);
+    expect(asked[0]?.opensPackage).toBe("java.lang.invoke");
+    expect(r.check?.detail).toContain("--add-opens java.base/java.lang.invoke=ALL-UNNAMED");
+  });
+  it("does not open it for java.lang only", async () => {
+    const input = await feignInput("<Add-Opens>java.base/java.lang</Add-Opens>");
+    const asked: Parameters<ReaderRunner>[0][] = [];
+    await checkLibraries({
+      ...input,
+      runner: async (request) => {
+        asked.push(request);
+        return { stdout: "result ok\n", stderr: "", code: 0, timedOut: false };
+      },
+    });
+    expect(asked[0]?.opens).toBeUndefined();
+  });
+  it("adds no check when no client interface has a default method", async () => {
+    const input = await feignInput();
+    await writeFile(
+      join(input.worktree, "target", "classes", "App.class"),
+      classFile({ methodAccess: 0x0009 }),
+    );
+    expect((await checkLibraries(input)).check).toBeUndefined();
   });
 });
 

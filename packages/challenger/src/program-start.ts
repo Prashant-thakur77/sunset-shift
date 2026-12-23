@@ -577,8 +577,8 @@ export function compareStarts(
   if (samePlace(before, after)) {
     const place = causeText(after);
     return {
-      verdict: "same",
-      detail: `${both}. Both stop at the same place${place === "" ? ` (exit code ${after.exitCode})` : `: ${place}`}.`,
+      verdict: "not_judged",
+      detail: `${both}. Both stop at the same place: ${place === "" ? `exit code ${after.exitCode}` : place}. Whether the new program starts beyond it was not seen.`,
     };
   }
   if (belongsToNewJava(after))

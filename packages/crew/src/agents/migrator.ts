@@ -152,6 +152,11 @@ export interface MigratorModule {
    * every task file of a round sent back, apart from the reviewer's findings.
    */
   standingRefusals?: readonly string[];
+  /**
+   * What people wrote when they refused earlier patches of this module in the approval inbox (never
+   * GitHub comments), newest first. Every task file names them; they loosen no rule of the task.
+   */
+  personRefusals?: readonly string[];
   /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
   maxAttempts?: number;
   /**
@@ -615,6 +620,20 @@ export const REVIEWER_ANSWER_HEADING = "Answer to the reviewer";
 export const STANDING_HEADING = "Refusals of the crew's own checks on earlier attempts";
 /** What a task file tells Tirion about {@link STANDING_HEADING}. */
 export const STANDING_NOTE = `${STANDING_HEADING}. They still hold: a patch that goes back to that state is refused again. When a reviewer asks for the opposite, keep the change and answer the reviewer with the reason.`;
+/** What a task file tells Tirion about the refusals people wrote in the approval inbox. */
+export const PERSON_REFUSALS_NOTE =
+  "People who review this project refused earlier patches for this module and wrote why. Follow each point. When one cannot be met, say which and why in your result.";
+/** Each person's refusal is cut to this many characters in a task file. */
+export const PERSON_REFUSAL_CHARS = 1500;
+
+/** One person's refusal as a list item: redacted, line breaks as spaces, cut to the limit. */
+export function personRefusalItem(text: string): string {
+  const flat = redact(text)
+    .replace(/\s*[\r\n]+\s*/g, " ")
+    .trim();
+  return `- ${Array.from(flat).slice(0, PERSON_REFUSAL_CHARS).join("")}`;
+}
+
 /** What a task file with a Gitar finding tells Tirion; the crew posts only that section. */
 export const GITAR_ANSWER_NOTE = `A Gitar finding is in the evidence. If it does not hold at this commit, leave the code as it is for that finding and end your answer with a section headed exactly \`${REVIEWER_ANSWER_HEADING}\`: the file, the line and what it says now, in at most five sentences, with no promise of later work.`;
 
@@ -664,6 +683,14 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
   const render = (evidenceMax: number, keptTexts: number): string => {
     const tail: string[] = [];
     const add = (title: string, body: string) => tail.push(`## ${title}`, "", body.trimEnd(), "");
+    // People's refusals come first, above the standing refusals, in every attempt of every round.
+    const people = (module.personRefusals ?? []).filter((t) => t.trim() !== "");
+    if (people.length > 0) {
+      add(
+        "person_refusals",
+        `${PERSON_REFUSALS_NOTE}\n${people.map(personRefusalItem).join("\n")}`,
+      );
+    }
     let evidenceBody = "None.";
     // The standing refusals are part of the evidence limit: the earlier attempts get what is left.
     const standing = (module.standingRefusals ?? []).map((l) => `- ${clipLine(l)}`);

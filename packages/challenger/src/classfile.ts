@@ -22,10 +22,14 @@ export interface ClassRefs {
    * constant pool; the class is then judged as a whole.
    */
   methods: MethodRefs[];
+  /** The class's `ACC_INTERFACE` flag. */
+  isInterface: boolean;
 }
 
 export interface MethodRefs {
   name: string;
+  /** The method's access flags. */
+  access: number;
   /** Dotted names of the classes the method's instructions name, member owners included. */
   classes: string[];
   /** `owner#member` of the references its instructions make. */
@@ -146,6 +150,7 @@ export function readClassRefs(bytes: Uint8Array): ClassRefs {
     supers,
     handles: [...handles].sort(compareCodeUnits),
     methods,
+    isInterface: at + 2 <= bytes.length && (view.getUint16(at) & 0x0200) !== 0,
   };
 }
 
@@ -203,6 +208,7 @@ function readMethods(view: DataView, start: number, pool: PoolView): MethodRefs[
     const name = pool.utf8.get(view.getUint16(at + 2)) ?? "";
     const refs: MethodRefs = {
       name,
+      access: view.getUint16(at),
       classes: [],
       members: [],
       virtual: [],

@@ -197,4 +197,73 @@ describe("the probe on a real JDK", () => {
     expect((await ask("3.0"))?.state).toBe("fail");
     expect((await ask("5.0.1"))?.state).toBe("ok");
   });
+
+  /** Compiles a `feign.DefaultMethodHandler` with the given constructor body; returns the class folder. */
+  async function feignStandIn(java17: string, name: string, body: string): Promise<string> {
+    const dir = await scratch(name);
+    const src = join(dir, "src", "feign");
+    const out = join(dir, "feign");
+    await mkdir(src, { recursive: true });
+    await mkdir(out, { recursive: true });
+    await writeFile(
+      join(src, "DefaultMethodHandler.java"),
+      `package feign;\npublic class DefaultMethodHandler {\n  public DefaultMethodHandler(java.lang.reflect.Method m) throws Exception {\n${body}\n  }\n}\n`,
+    );
+    await run(join(java17, "bin", "javac"), ["-d", out, join(src, "DefaultMethodHandler.java")], {
+      timeout: 120_000,
+      maxBuffer: 1024 * 1024,
+    });
+    await writeFile(join(dir, "App.class"), Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    return dir;
+  }
+
+  const IMPL_LOOKUP =
+    '    java.lang.reflect.Field f = java.lang.invoke.MethodHandles.Lookup.class.getDeclaredField("IMPL_LOOKUP");\n    f.setAccessible(true);';
+
+  it("fails a Feign stand-in that opens IMPL_LOOKUP on Java 17, and passes with the package opened", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await feignStandIn(java17, "feign-closed", IMPL_LOOKUP);
+    const ask = async (opens: boolean) => {
+      const result = await runReaderProbe({
+        javaHome: java17,
+        library: "feign",
+        jar: join(dir, "feign"),
+        classFile: join(dir, "App.class"),
+        ...(opens ? { opens: true, opensPackage: "java.lang.invoke" } : {}),
+      });
+      return parseReader(result.stdout);
+    };
+    const closed = await ask(false);
+    expect(closed?.state).toBe("fail");
+    expect(closed?.message).toContain("java.lang.invoke");
+    expect((await ask(true))?.state).toBe("ok");
+  });
+
+  it("passes a Feign stand-in that does not touch IMPL_LOOKUP", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await feignStandIn(java17, "feign-open", "");
+    const result = await runReaderProbe({
+      javaHome: java17,
+      library: "feign",
+      jar: join(dir, "feign"),
+      classFile: join(dir, "App.class"),
+    });
+    expect(parseReader(result.stdout)).toEqual({ state: "ok", message: "" });
+  });
+
+  it("says error for a class path without feign.DefaultMethodHandler", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await scratch("feign-none");
+    await writeFile(join(dir, "App.class"), Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    const result = await runReaderProbe({
+      javaHome: java17,
+      library: "feign",
+      jar: dir,
+      classFile: join(dir, "App.class"),
+    });
+    expect(parseReader(result.stdout)?.state).toBe("error");
+  });
 });

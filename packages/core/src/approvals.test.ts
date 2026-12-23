@@ -7,6 +7,7 @@ import {
   approvalStorePath,
   ensureStoreKey,
   listApprovals,
+  personRefusals,
   requestApproval,
   resolveApproval,
   storeKeyFile,
@@ -87,6 +88,60 @@ describe("approvals in one process", () => {
     await expect(waitForApproval(store, third.id, { pollMs: 5, timeoutMs: 20 })).rejects.toThrow(
       "still pending",
     );
+  });
+});
+
+describe("personRefusals", () => {
+  const refuse = async (
+    store: string,
+    key: string,
+    over: { epoch?: string; module?: string; hash: string; reason?: string },
+  ): Promise<void> => {
+    const record = await requestApproval(store, {
+      ...input(key),
+      epoch: over.epoch ?? "2026-09-22",
+      module: over.module ?? "billing",
+      arguments: { patchHash: over.hash },
+    });
+    await resolveApproval(store, record.id, {
+      approved: false,
+      reviewerId: "owner",
+      ...(over.reason === undefined ? {} : { reason: over.reason }),
+    });
+  };
+
+  it("gives the written reasons of two nights, newest first, and skips blank ones and other modules", async () => {
+    const store = join(scratchDir("refusals"), "permissions.json");
+    await refuse(store, "k1", { epoch: "2026-09-22", hash: "h1", reason: "use the new API" });
+    await new Promise((done) => setTimeout(done, 5));
+    await refuse(store, "k2", { epoch: "2026-09-23", hash: "h2", reason: "  keep the tests  " });
+    await refuse(store, "k3", { hash: "h3", reason: "   " });
+    await refuse(store, "k4", { hash: "h4" });
+    await refuse(store, "k5", { module: "other", hash: "h5", reason: "not yours" });
+    const approved = await requestApproval(store, input("k6"));
+    await resolveApproval(store, approved.id, { approved: true, reviewerId: "o", reason: "fine" });
+    const found = await personRefusals(store, { repo: "acme/app", module: "billing" });
+    expect(found.map((r) => [r.patchHash, r.reason])).toEqual([
+      ["h2", "keep the tests"],
+      ["h1", "use the new API"],
+    ]);
+    expect(found[0]?.at).toMatch(/^\d{4}-/);
+  });
+
+  it("keeps at most three and falls back to the key for the patch hash", async () => {
+    const store = join(scratchDir("refusals"), "permissions.json");
+    for (const n of [1, 2, 3, 4]) {
+      await refuse(store, `key-${n}`, { hash: `h${n}`, reason: `reason ${n}` });
+      await new Promise((done) => setTimeout(done, 5));
+    }
+    const found = await personRefusals(store, { repo: "acme/app", module: "billing" });
+    expect(found.map((r) => r.patchHash)).toEqual(["h4", "h3", "h2"]);
+    const bare = join(scratchDir("refusals"), "permissions.json");
+    const record = await requestApproval(bare, { ...input("only-key"), arguments: {} });
+    await resolveApproval(bare, record.id, { approved: false, reviewerId: "o", reason: "why" });
+    expect(
+      (await personRefusals(bare, { repo: "acme/app", module: "billing" }))[0]?.patchHash,
+    ).toBe("only-key");
   });
 });
 
