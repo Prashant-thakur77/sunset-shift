@@ -273,6 +273,8 @@ export interface CompareGoldenOptions {
   old?: JvmSide;
   /** The old class path on the new JDK; tells a change of the JDK from a change of the patch. */
   control?: JvmSide;
+  /** The calls of the module that may still be asked alone; shared with `fuzz`. Own 40 when absent. */
+  askedAlone?: AloneBudget;
   emit?: ConfirmEmit;
 }
 
@@ -324,6 +326,11 @@ async function confirmOnOld(
 /** At most this many refused calls of a module are asked again alone; the rest stand. */
 export const MAX_ASKED_ALONE = 40;
 
+/** How many more calls may be asked alone; {@link askAlone} lowers it. */
+export interface AloneBudget {
+  left: number;
+}
+
 const isRefusedText = (text: string): boolean => text.startsWith("refused ");
 
 export interface AskedAlone {
@@ -337,7 +344,8 @@ export interface AskedAlone {
 /**
  * Asks each difference where exactly one side is `refused …` again, alone in a fresh JVM (one harness
  * call per call, as `jvmHarness` reruns `refused_ambiguous` calls), on the old build and on the new
- * one. The first {@link MAX_ASKED_ALONE} such calls are asked; the rest stand. A call whose second
+ * one. The first `budget.left` such calls are asked, and the budget is lowered by the number asked;
+ * the rest stand. A call whose second
  * try fails stands. Answers are compared after `normalizeGeneratedNames`. Nothing is recorded: the
  * answers only decide this comparison.
  */
@@ -346,13 +354,15 @@ export async function askAlone(
   oldSide: JvmSide | undefined,
   newSide: JvmSide,
   items: readonly { call: Call; old: string; now: string }[],
+  budget: AloneBudget,
   emit?: ConfirmEmit,
 ): Promise<AskedAlone> {
   const result: AskedAlone = { dropped: new Set(), answers: new Map(), isolated: true };
   if (oldSide === undefined) return result;
   const candidates = items
     .filter((i) => isRefusedText(i.old) !== isRefusedText(i.now))
-    .slice(0, MAX_ASKED_ALONE);
+    .slice(0, Math.max(0, budget.left));
+  budget.left -= candidates.length;
   for (const item of candidates) {
     const label = `${item.call.id} with ${JSON.stringify(item.call.args)}`;
     try {
@@ -584,6 +594,7 @@ export async function compareGolden(
     options.old,
     side,
     confirmed.kept.map((d) => ({ call: d.call, old: d.call.out, now: d.out })),
+    options.askedAlone ?? { left: MAX_ASKED_ALONE },
     options.emit,
   );
   const askedIds = confirmed.kept

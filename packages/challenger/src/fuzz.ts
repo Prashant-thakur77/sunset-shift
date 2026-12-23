@@ -8,7 +8,7 @@
  * method that was stable on the old build and varies on the new one changed.
  */
 import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
-import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
+import type { AloneBudget, ConfirmEmit, GoldenBaseline } from "./golden.js";
 import {
   askAlone,
   type ControlDiff,
@@ -19,6 +19,7 @@ import {
   explainOnContent,
   type Difference as GoldenDifference,
   jdkDetail,
+  MAX_ASKED_ALONE,
   networkNote,
   repeatOutcomes,
   SAME_VALUE_NOTE,
@@ -54,6 +55,8 @@ export interface FuzzOptions {
   changedClasses: ReadonlySet<string>;
   /** Methods the golden check already refused; not fuzzed again. */
   alreadyChanged?: ReadonlySet<string>;
+  /** The calls of the module that may still be asked alone; shared with golden. Own 40 when absent. */
+  askedAlone?: AloneBudget;
   proposeInputs?: ProposeInputs;
   emit?: ConfirmEmit;
 }
@@ -197,6 +200,7 @@ export async function fuzz(
     first.differing
       .filter((d) => confirmed.holding.has(d.call.key))
       .map((d) => ({ call: d.call, old: d.old, now: d.now })),
+    options.askedAlone ?? { left: MAX_ASKED_ALONE },
     options.emit,
   );
   for (const key of alone.dropped) confirmed.holding.delete(key);

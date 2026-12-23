@@ -28,7 +28,14 @@ import {
   PARENT_PIT_DETAIL,
 } from "./children.js";
 import { fuzz, NO_FUZZ_TARGET, type ProposeInputs } from "./fuzz.js";
-import { compareGolden, type GoldenBaseline, NO_ENTRY_POINT, recordGolden } from "./golden.js";
+import {
+  type AloneBudget,
+  compareGolden,
+  type GoldenBaseline,
+  MAX_ASKED_ALONE,
+  NO_ENTRY_POINT,
+  recordGolden,
+} from "./golden.js";
 import { sha256, toPosix } from "./inventory.js";
 import { type HarnessRunner, type JvmSide, jvmHarness } from "./jvm.js";
 import type { MavenRunner } from "./maven.js";
@@ -704,6 +711,7 @@ export async function challengeBehaviour(
   // The children of a parent: their new work copies and the entry points golden refused.
   const childCopies = new Map<string, WorkCopy>();
   const childChanged = new Map<string, Set<string>>();
+  const askedAlone = new Map<string, AloneBudget>();
   // The control side: the old class path on the new JDK.
   const controlOf = (old: JvmSide): JvmSide => ({
     javaHome: options.javaHome,
@@ -743,6 +751,7 @@ export async function challengeBehaviour(
         keptOldOf,
         childCopies,
         childChanged,
+        askedAlone,
         worktree,
         problems: baseline.childProblems ?? [],
       });
@@ -752,6 +761,7 @@ export async function challengeBehaviour(
     if ("detail" in old) emit("golden_confirm_unavailable", { reason: old.detail });
     const r = await compareGolden(harness, now, baseline.golden, {
       emit,
+      askedAlone: aloneBudget(askedAlone, "."),
       ...("side" in old ? { old: old.side, control: controlOf(old.side) } : {}),
     });
     changed = r.changed;
@@ -790,6 +800,7 @@ export async function challengeBehaviour(
         keptOldOf,
         childCopies,
         childChanged,
+        askedAlone,
         worktree,
         problems: baseline.childProblems ?? [],
       });
@@ -813,6 +824,7 @@ export async function challengeBehaviour(
       baseline: golden,
       changedClasses: changedClasses(baseline.sources, after),
       alreadyChanged: changed,
+      askedAlone: aloneBudget(askedAlone, "."),
       ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
     });
   });
@@ -830,9 +842,21 @@ interface ChildContext {
   keptOldOf: (key: string, part: ChildBaseline) => Promise<{ side: JvmSide } | { detail: string }>;
   childCopies: Map<string, WorkCopy>;
   childChanged: Map<string, Set<string>>;
+  /** Per module (`.` for a single one): the calls still allowed to be asked alone, golden and fuzz together. */
+  askedAlone: Map<string, AloneBudget>;
   worktree: string;
   /** Problems the reactor reported when the children were recorded. */
   problems: string[];
+}
+
+/** The one allowance of a module for calls asked alone; made on first use. */
+function aloneBudget(budgets: Map<string, AloneBudget>, key: string): AloneBudget {
+  let budget = budgets.get(key);
+  if (budget === undefined) {
+    budget = { left: MAX_ASKED_ALONE };
+    budgets.set(key, budget);
+  }
+  return budget;
 }
 
 const controlSide = (options: ChallengeBehaviourOptions, old: JvmSide): JvmSide => ({
@@ -955,6 +979,7 @@ async function compareOne(
       golden,
       {
         emit: options.emit,
+        askedAlone: aloneBudget(ctx.askedAlone, path),
         ...("side" in old ? { old: old.side, control: controlSide(options, old.side) } : {}),
       },
     );
@@ -998,6 +1023,7 @@ async function fuzzChildren(
         baseline: part.golden,
         changedClasses: changedClasses(part.sources, after),
         alreadyChanged: ctx.childChanged.get(path) ?? new Set<string>(),
+        askedAlone: aloneBudget(ctx.askedAlone, path),
         ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
       });
       ran ||= r.check.status !== "not_run";
