@@ -252,6 +252,36 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says a newer recorded behaviour replaces an older one", () => {
+    const [line] = plainLines(
+      ev("manifest_superseded", {
+        fromBaseCommit: "aaaaaaaaaabbbbbbbb",
+        toBaseCommit: "ccccccccccdddddddd",
+        kept: "m/old.json",
+      }),
+      "UTC",
+    );
+    expect(line).toContain("base commit ccccccccc takes the place of the one for aaaaaaaaa");
+    expect(line).toContain("kept at m/old.json");
+  });
+
+  it("says the store of recorded behaviour is not connected", () => {
+    const [line] = plainLines(ev("manifest_store_missing", {}), "UTC");
+    expect(line).toContain("not connected, so an earlier record cannot be brought back");
+  });
+
+  it("says the base branch moved after the behaviour was recorded", () => {
+    const [line] = plainLines(
+      ev("manifest_base_differs", {
+        expected: "ccccccccccdddddddd",
+        stored: "aaaaaaaaaabbbbbbbb",
+      }),
+      "UTC",
+    );
+    expect(line).toContain("moved on from aaaaaaaaa to ccccccccc");
+    expect(line).toContain("used as it is");
+  });
+
   it("says whether builds run in the file sandbox", () => {
     const pad = "controller".padEnd(AGENT_COLUMN);
     expect(plainLines(ev("build_sandbox", { active: true }), "UTC")).toEqual([
