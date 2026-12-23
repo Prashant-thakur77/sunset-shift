@@ -75,6 +75,16 @@ export interface Outcome {
    * running the call again alone, so callers of `HarnessRunner.call` never see it.
    */
   refused_ambiguous?: string;
+  /** Parts mode only: the public getters of a library object with the canonical text of each. */
+  parts?: Record<string, string>;
+  /** Parts mode only: what a returned JDK object is, to tell a renamed internal class. */
+  jdk?: { pub: boolean; sup: string; ifs: string[] };
+}
+
+/** Options of one harness call run. */
+export interface CallOptions {
+  /** Every result of a library object also carries its getters (`parts`). */
+  parts?: boolean;
 }
 
 export interface JvmSide {
@@ -92,7 +102,11 @@ export interface HarnessResult<T> {
 /** Runs the harness. Injected in tests, which need no JDK. */
 export interface HarnessRunner {
   list(side: JvmSide, classes: readonly string[]): Promise<HarnessResult<EntryPoint>>;
-  call(side: JvmSide, calls: readonly Call[]): Promise<HarnessResult<Outcome>>;
+  call(
+    side: JvmSide,
+    calls: readonly Call[],
+    options?: CallOptions,
+  ): Promise<HarnessResult<Outcome>>;
 }
 
 /** Canonical text of an outcome, the unit of comparison. */
@@ -369,8 +383,8 @@ export function jvmHarness(
         throw new Error(`harness list exited ${out.code}: ${stderrTail(out.stderr)}`);
       return { rows: parseLines<EntryPoint>(out.stdout), isolated: out.isolated };
     },
-    async call(side, calls) {
-      const first = await runCalls(side, calls);
+    async call(side, calls, options) {
+      const first = await runCalls(side, calls, options?.parts === true);
       const rows: Outcome[] = [];
       let isolated = first.isolated;
       let reruns = 0;
@@ -388,7 +402,7 @@ export function jvmHarness(
             `more than ${MAX_ALONE_RERUNS} calls had to run again alone: calls kept seeing refusals of other threads`,
           );
         reruns++;
-        const alone = await runCalls(side, [call]);
+        const alone = await runCalls(side, [call], options?.parts === true);
         isolated &&= alone.isolated;
         const decided = alone.rows[0];
         const refusal = decided?.refused ?? decided?.refused_ambiguous;
@@ -399,7 +413,11 @@ export function jvmHarness(
     },
   };
 
-  async function runCalls(side: JvmSide, calls: readonly Call[]): Promise<HarnessResult<Outcome>> {
+  async function runCalls(
+    side: JvmSide,
+    calls: readonly Call[],
+    parts: boolean,
+  ): Promise<HarnessResult<Outcome>> {
     const dir = await compileHarness(harnessJavaHome);
     const text = calls.map((c) => `${c.key}\t${c.id}\t${JSON.stringify(c.args)}`).join("\n");
     const rows: Outcome[] = [];
@@ -412,7 +430,11 @@ export function jvmHarness(
         side,
         dir,
         // Each run, a restart included, writes the input again into its own run directory.
-        { mode: "call", text, rest: [String(rows.length), String(callLimitMs)] },
+        {
+          mode: "call",
+          text,
+          rest: [String(rows.length), String(callLimitMs), ...(parts ? ["parts"] : [])],
+        },
         60_000 + left * 200 + callLimitMs * 2,
       );
       isolated &&= out.isolated;

@@ -1,0 +1,92 @@
+/**
+ * A library object compared by its content, on a real JDK 8: two small JARs of one class `Answer`
+ * with the same getters and another `toString()`. Needs JAVA8_HOME; no Maven.
+ */
+import { execFile } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { describe, expect, it } from "vitest";
+import { compareGolden, recordGolden } from "./golden.js";
+import { jvmHarness } from "./jvm.js";
+import { scratch } from "./test-support/fixture.js";
+
+const run = promisify(execFile);
+/** Small compiles and jar runs: 2 minutes and 1 MiB of output are ample. */
+const TOOL = { timeout: 120_000, maxBuffer: 1024 * 1024 } as const;
+
+const answer = (print: string, body: string): string => `package lib;
+public class Answer {
+  public int getStatus() { return 200; }
+  public String getBody() { return "${body}"; }
+  public String toString() { return "${print}"; }
+}
+`;
+
+const MAKER = `package demo;
+public class Maker {
+  public static lib.Answer make() { return new lib.Answer(); }
+}
+`;
+
+describe("library object on JDK 8", () => {
+  it("accepts the same content under another toString and refuses a changed body", async () => {
+    const javaHome = process.env.JAVA8_HOME;
+    if (!javaHome) throw new Error("JAVA8_HOME is not set");
+    const root = join(await scratch("content"), "fixture dir");
+    const javac = join(javaHome, "bin", "javac");
+    const jar = join(javaHome, "bin", "jar");
+
+    const buildJar = async (name: string, source: string): Promise<string> => {
+      const src = join(root, name, "src", "lib");
+      const out = join(root, name, "classes");
+      await mkdir(src, { recursive: true });
+      await mkdir(out, { recursive: true });
+      await writeFile(join(src, "Answer.java"), source);
+      await run(javac, ["-d", out, join(src, "Answer.java")], TOOL);
+      const file = join(root, name, `${name}.jar`);
+      await run(jar, ["cf", file, "-C", out, "."], TOOL);
+      return file;
+    };
+    const oldJar = await buildJar("old", answer("<200 OK OK>", "DB OK"));
+    const sameJar = await buildJar("same", answer("<200 OK>", "DB OK"));
+    const changedJar = await buildJar("changed", answer("<200 OK>", "other"));
+
+    const mine = join(root, "module classes");
+    const src = join(mine, "src", "demo");
+    await mkdir(src, { recursive: true });
+    await writeFile(join(src, "Maker.java"), MAKER);
+    const classes = join(mine, "classes");
+    await mkdir(classes, { recursive: true });
+    await run(javac, ["-cp", oldJar, "-d", classes, join(src, "Maker.java")], TOOL);
+
+    const runner = jvmHarness(javaHome, 2_000);
+    const old = { javaHome, classpath: [classes, oldJar] };
+    const baseline = await recordGolden(runner, old, classes, 3);
+    expect(baseline.calls[0]?.out).toContain('returns lib.Answer:"<200 OK OK>"');
+
+    const events: string[] = [];
+    const emit = (kind: string): void => {
+      events.push(kind);
+    };
+    const same = await compareGolden(
+      runner,
+      { javaHome, classpath: [classes, sameJar] },
+      baseline,
+      { old, emit },
+    );
+    expect(same.check.status).toBe("passed");
+    expect(same.check.detail).toContain("compared by content");
+    expect(same.check.detail).toContain("lib.Answer");
+    expect(events).toContain("golden_explained_by_content");
+
+    const changed = await compareGolden(
+      runner,
+      { javaHome, classpath: [classes, changedJar] },
+      baseline,
+      { old, emit },
+    );
+    expect(changed.check.status).toBe("failed");
+    expect(changed.refusals[0]?.reason).toBe("golden_output_changed");
+  });
+});

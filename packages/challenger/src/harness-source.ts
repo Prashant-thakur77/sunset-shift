@@ -33,6 +33,8 @@ public final class SunsetHarness {
   private static final PrintStream OUT;
   /** The group of the call that is running, or null between calls. Read by pooled threads. */
   static volatile CallGroup running;
+  /** Set by a fifth argument, parts: results of library objects also carry their getters. */
+  static boolean partsMode;
   static {
     try {
       OUT = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
@@ -43,6 +45,7 @@ public final class SunsetHarness {
 
   public static void main(String[] args) throws Exception {
     System.setOut(new PrintStream(new ByteArrayOutputStream()));
+    partsMode = args.length > 4 && args[4].equals("parts");
     if (args[0].equals("list")) list(args[1]);
     else call(args[1], Integer.parseInt(args[2]), Long.parseLong(args[3]));
     OUT.flush();
@@ -189,12 +192,90 @@ public final class SunsetHarness {
       Object target = Modifier.isStatic(m.getModifiers()) ? null : m.getDeclaringClass().getConstructor().newInstance();
       Object r = m.invoke(target, args);
       String text = m.getReturnType() == void.class ? "void" : canonical(r);
-      return "{\"k\":" + quote(key) + ",\"r\":" + quote(text) + "}";
+      String extra = partsMode && r != null && m.getReturnType() != void.class && plain(r) ? describe(r) : "";
+      return "{\"k\":" + quote(key) + ",\"r\":" + quote(text) + extra + "}";
     } catch (InvocationTargetException e) {
       return thrown(key, e.getCause());
     } catch (Throwable e) {
       return thrown(key, e);
     }
+  }
+
+  // ---- parts of a library object (parts mode only) ----
+  static boolean jdkName(String n) {
+    return n.startsWith("java.") || n.startsWith("javax.") || n.startsWith("sun.")
+        || n.startsWith("com.sun.") || n.startsWith("jdk.");
+  }
+
+  /** An object whose canonical text comes from its toString: no number, string, enum, array or collection. */
+  static boolean plain(Object o) {
+    return !(o instanceof Number || o instanceof Boolean || o instanceof Character || o instanceof String
+        || o instanceof Enum || o.getClass().isArray() || o instanceof Map || o instanceof Iterable);
+  }
+
+  /** Whether the class was loaded from a JAR: its code source is a file, not a folder. */
+  static boolean fromJar(Class<?> c) {
+    try {
+      java.security.CodeSource s = c.getProtectionDomain().getCodeSource();
+      if (s == null || s.getLocation() == null || !"file".equals(s.getLocation().getProtocol())) return false;
+      return new File(s.getLocation().toURI()).isFile();
+    } catch (Throwable t) {
+      return false;
+    }
+  }
+
+  static String describe(Object r) {
+    try {
+      Class<?> c = r.getClass();
+      if (jdkName(c.getName())) return ",\"jdk\":" + shape(c);
+      if (!fromJar(c)) return "";
+      TreeMap<String, Method> getters = new TreeMap<String, Method>();
+      for (Method g : c.getMethods()) {
+        String n = g.getName();
+        boolean named = (n.startsWith("get") && n.length() > 3 && !n.equals("getClass"))
+            || (n.startsWith("is") && n.length() > 2);
+        if (!named || g.getParameterTypes().length != 0 || g.getReturnType() == void.class
+            || Modifier.isStatic(g.getModifiers()) || g.isBridge() || g.isSynthetic()) continue;
+        if (!getters.containsKey(n)) getters.put(n, g);
+      }
+      StringBuilder b = new StringBuilder(",\"parts\":{");
+      int count = 0;
+      for (Map.Entry<String, Method> e : getters.entrySet()) {
+        if (count == 40) break;
+        String v;
+        try {
+          try {
+            e.getValue().setAccessible(true);
+          } catch (Throwable ignored) {
+            // Called as it is.
+          }
+          v = canonical(e.getValue().invoke(r));
+        } catch (InvocationTargetException x) {
+          v = "throws " + x.getCause().getClass().getName();
+        } catch (Throwable x) {
+          v = "throws " + x.getClass().getName();
+        }
+        b.append(count == 0 ? "" : ",").append(quote(e.getKey())).append(':').append(quote(v));
+        count++;
+      }
+      return b.append('}').toString();
+    } catch (Throwable t) {
+      return "";
+    }
+  }
+
+  /** Whether a JDK class is public, its nearest public superclass and its public interfaces. */
+  static String shape(Class<?> c) {
+    Class<?> sup = c.getSuperclass();
+    while (sup != null && !Modifier.isPublic(sup.getModifiers())) sup = sup.getSuperclass();
+    TreeSet<String> ifs = new TreeSet<String>();
+    for (Class<?> k = c; k != null; k = k.getSuperclass())
+      for (Class<?> i : k.getInterfaces()) if (Modifier.isPublic(i.getModifiers())) ifs.add(i.getName());
+    StringBuilder b = new StringBuilder("{\"pub\":").append(Modifier.isPublic(c.getModifiers()));
+    b.append(",\"sup\":").append(quote(sup == null ? "" : sup.getName())).append(",\"ifs\":[");
+    int n = 0;
+    for (String i : ifs) b.append(n++ == 0 ? "" : ",").append(quote(i));
+    return b.append("]}").toString();
   }
 
   static boolean jdkFrame(Throwable e) {

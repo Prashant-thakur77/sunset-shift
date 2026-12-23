@@ -20,6 +20,7 @@ import {
   type EntryPoint,
   type HarnessRunner,
   type JvmSide,
+  type Outcome,
   outcomeText,
 } from "./jvm.js";
 import { generateInputs, methodSeed, type Value } from "./values.js";
@@ -306,6 +307,127 @@ async function confirmOnOld(
   }
 }
 
+/** Prefixes of the JDK's own classes. */
+const JDK_PREFIXES = ["java.", "javax.", "sun.", "com.sun.", "jdk."] as const;
+const isJdkClass = (name: string): boolean => JDK_PREFIXES.some((p) => name.startsWith(p));
+
+/** The class and the text of an outcome `returns <class>:"…"`, or undefined for any other. */
+export function returnedObject(text: string): { cls: string; value: string } | undefined {
+  const head = "returns ";
+  if (!text.startsWith(head)) return undefined;
+  const rest = text.slice(head.length);
+  const at = rest.indexOf(':"');
+  if (at <= 0) return undefined;
+  const cls = rest.slice(0, at);
+  // A plain character class: a string literal or another value never passes.
+  if (!cls.includes(".") || !/^[\w$.]+$/.test(cls)) return undefined;
+  return { cls, value: rest.slice(at + 1) };
+}
+
+/** What a call was compared by: the type and the getters whose values were equal. */
+export interface ContentMatch {
+  type: string;
+  getters: string[];
+}
+
+export interface SideOutcome {
+  text: string;
+  row: Outcome | undefined;
+}
+
+/** The public type a non-public JDK class stands for, or undefined. */
+function publicType(o: Outcome["jdk"]): { sup: string; ifs: string[] } | undefined {
+  return o === undefined || o.pub ? undefined : { sup: o.sup, ifs: o.ifs };
+}
+
+/**
+ * Whether a difference is the library's printing and not its content. Same class: both sides gave
+ * getters, at least one is shared, every shared getter has the same value and no old getter is
+ * missing now. Different classes: both are non-public classes of the JDK with the same nearest public
+ * superclass or the same public interfaces, and the same text. Everything else is not explained.
+ */
+export function explainByContent(old: SideOutcome, now: SideOutcome): ContentMatch | undefined {
+  const a = returnedObject(old.text);
+  const b = returnedObject(now.text);
+  if (a === undefined || b === undefined) return undefined;
+  if (a.cls === b.cls) {
+    const before = old.row?.parts;
+    const after = now.row?.parts;
+    if (before === undefined || after === undefined) return undefined;
+    const common: string[] = [];
+    for (const name of Object.keys(before).sort(compareCodeUnits)) {
+      const value = after[name];
+      if (value === undefined) return undefined;
+      if (value !== before[name]) return undefined;
+      common.push(name);
+    }
+    return common.length === 0 ? undefined : { type: a.cls, getters: common };
+  }
+  if (!isJdkClass(a.cls) || !isJdkClass(b.cls) || a.value !== b.value) return undefined;
+  const x = publicType(old.row?.jdk);
+  const y = publicType(now.row?.jdk);
+  if (x === undefined || y === undefined) return undefined;
+  const sameIfs = x.ifs.length > 0 && x.ifs.join(",") === y.ifs.join(",");
+  const sameSuper = x.sup !== "" && x.sup !== "java.lang.Object" && x.sup === y.sup;
+  if (!sameIfs && !sameSuper) return undefined;
+  return { type: sameSuper ? x.sup : (x.ifs[0] ?? a.cls), getters: [] };
+}
+
+interface Explained {
+  difference: Difference;
+  match: ContentMatch;
+}
+
+/**
+ * Asks both sides once more, with getters, for the differing calls that returned an object of a
+ * class. A difference the content explains is taken out of `kept`. Without the old build, or when
+ * either extra call fails, every difference stands.
+ */
+async function explainOnContent(
+  runner: HarnessRunner,
+  side: JvmSide,
+  kept: readonly Difference[],
+  options: CompareGoldenOptions,
+): Promise<{ kept: Difference[]; explained: Explained[] }> {
+  const candidates = kept.filter(
+    (d) => returnedObject(d.call.out) !== undefined && returnedObject(d.out) !== undefined,
+  );
+  if (options.old === undefined || candidates.length === 0)
+    return { kept: [...kept], explained: [] };
+  try {
+    const calls = candidates.map((d) => ({ key: d.call.key, id: d.call.id, args: d.call.args }));
+    const before = await runner.call(options.old, calls, { parts: true });
+    const after = await runner.call(side, calls, { parts: true });
+    const oldRows = new Map(before.rows.map((o) => [o.k, o]));
+    const newRows = new Map(after.rows.map((o) => [o.k, o]));
+    const explained: Explained[] = [];
+    for (const d of candidates) {
+      const oldRow = oldRows.get(d.call.key);
+      const newRow = newRows.get(d.call.key);
+      // A call that gives another outcome now than in the first runs is not compared.
+      if (outcomeText(oldRow) !== d.call.out || outcomeText(newRow) !== d.out) continue;
+      const match = explainByContent(
+        { text: d.call.out, row: oldRow },
+        { text: d.out, row: newRow },
+      );
+      if (match === undefined) continue;
+      explained.push({ difference: d, match });
+      options.emit?.("golden_explained_by_content", {
+        call: `${d.call.id} with ${JSON.stringify(d.call.args)}`,
+        type: match.type,
+        old: d.call.out,
+        now: d.out,
+        getters: match.getters,
+      });
+    }
+    const done = new Set(explained.map((e) => e.difference));
+    return { kept: kept.filter((d) => !done.has(d)), explained };
+  } catch (error) {
+    options.emit?.("golden_parts_failed", { reason: errorText(error) });
+    return { kept: [...kept], explained: [] };
+  }
+}
+
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
   runner: HarnessRunner,
@@ -331,6 +453,8 @@ export async function compareGolden(
     found.push({ call: c, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
+  const byContent = await explainOnContent(runner, side, confirmed.kept, options);
+  confirmed.kept = byContent.kept;
   const control = await controlRun(
     runner,
     options.control,
@@ -375,6 +499,12 @@ export async function compareGolden(
   if (confirmed.failure !== undefined)
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
   if (byJdk !== undefined) notes.push(byJdk);
+  if (byContent.explained.length > 0) {
+    const types = [...new Set(byContent.explained.map((e) => e.match.type))].sort(compareCodeUnits);
+    notes.push(
+      `${byContent.explained.length} calls compared by content, not by the library's text (${types.join(", ")})`,
+    );
+  }
   // A check that compared nothing is never `passed`.
   const nothingCalled = baseline.calls.length === 0 && refusals.length === 0;
   return {
