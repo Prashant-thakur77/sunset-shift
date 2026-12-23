@@ -80,6 +80,7 @@ import {
   recordDone,
   saveCarryOver,
 } from "./agents/dispatcher.js";
+import { isGitarDeferred } from "./agents/gatekeeper.js";
 import type { ScoutReport } from "./agents/scout.js";
 import { checkpointFile, removeCheckpoint, worktreePatchHash } from "./checkpoint.js";
 import { faultCause } from "./fault-cause.js";
@@ -163,6 +164,13 @@ const putBackable = (outcome: ModuleOutcome): boolean =>
  */
 export const isOutsideServiceFault = (reason: string): boolean =>
   reason.startsWith("scan_download_failed:");
+
+/** Modules in a row ended with `gitar_deferred` after which no new module starts in the night. */
+export const MAX_GITAR_DEFERRALS = 3;
+
+/** The row of deferred reviews after a module ended: one more for a deferral, else it starts again. */
+export const deferralRow = (count: number, reason: string): number =>
+  isGitarDeferred(reason) ? count + 1 : 0;
 
 /** Tirion outcomes that say nothing about the model account: the run never reached the provider. */
 const UNDECIDED_TIRION: ReadonlySet<string> = new Set(["retry", "budget_refused", "cancelled"]);
@@ -898,6 +906,10 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
     const row = new Map<string, { m: PlannedModule; outcome: ModuleOutcome }>();
     let rowCause: string | undefined;
     let faultRow: Omit<FaultStop, "stop"> | undefined;
+    // Modules in a row that ended with a deferred Gitar review (none could merge), and whether that
+    // stopped new modules from starting in this night.
+    let deferredRow = 0;
+    let deferredStop = false;
     const flushRow = (): void => {
       for (const [key, held] of row) writeOutcome(dir, key, held.outcome, env);
       row.clear();
@@ -1240,6 +1252,14 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
                   planned.module,
                 );
               }
+            }
+            deferredRow = deferralRow(deferredRow, outcome.reason);
+            if (deferredRow >= MAX_GITAR_DEFERRALS && !deferredStop) {
+              deferredStop = true;
+              log("controller.gitar_deferred_stop", {
+                count: deferredRow,
+                reason: firstLine(outcome.reason),
+              });
             }
             // A scan job that kept failing on a download (task 107) is the outside service's fault,
             // not this machine's: it neither counts towards the faults in a row nor breaks the row.
@@ -2038,7 +2058,7 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           acted = true;
           continue;
         }
-        if (soft || inflight >= parallel || faultRow !== undefined) continue;
+        if (soft || inflight >= parallel || faultRow !== undefined || deferredStop) continue;
         if (pace?.blocked === true) {
           held = true;
           continue;
@@ -2094,6 +2114,8 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           resumeClock: clockTime(resumeAt.toISOString(), options.nightly.timezone),
         });
       }
+      // Modules in progress have finished and no new one starts: nothing is left to do tonight.
+      if (deferredStop && inflight === 0 && !acted) return finalize("no_work");
       if (inflight === 0 && !acted) {
         if (soft) return finalize("soft_stop");
         // A cycle parks through the gate next round, whatever pacing holds.

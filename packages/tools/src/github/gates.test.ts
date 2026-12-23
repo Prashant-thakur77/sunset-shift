@@ -15,6 +15,7 @@ import {
   parseGitarComment,
   readDetails,
   readGitar,
+  readNotes,
   stripHtml,
 } from "./gates/gitar.js";
 import { pollWithBackoff } from "./gates/poll.js";
@@ -452,6 +453,69 @@ describe("gitarGate", () => {
     );
     expect(waiting.status).toBe("parked");
     expect(events).toContain("gitar.no_verdict");
+  });
+});
+
+describe("Gitar notes above the review", () => {
+  const source = (s: GitarSnapshot) => ({
+    checkRuns: async () => s.checkRuns,
+    issueComments: async () => s.comments,
+    reviewThreads: async () => s.threads,
+  });
+  const withNote = (note: string): GitarSnapshot => {
+    const s = snapshot();
+    return {
+      ...s,
+      comments: s.comments.map((c, i) => (i === 0 ? { ...c, body: `${note}\n\n${c.body}` } : c)),
+    };
+  };
+  const NEAR =
+    "> [!NOTE]\n> This author is close to the monthly PR review limit, which resets on **January 1**.";
+  const DEFERRED =
+    "> [!WARNING]\n> Gitar deferred this review: the monthly quota is used up. Capacity returns on **January 1**.";
+  const run = async (s: GitarSnapshot) => {
+    const events: string[] = [];
+    const result = await gitarGate(
+      source(s),
+      12,
+      HEAD,
+      cfg,
+      { ...noSleep, timeoutMs: 10 },
+      (kind) => events.push(kind),
+    );
+    return { result, events };
+  };
+
+  it("passes with the known near-limit note and records gitar.limit_near once", async () => {
+    const { result, events } = await run(withNote(NEAR));
+    expect(result.status).toBe("passed");
+    expect(events.filter((e) => e === "gitar.limit_near")).toHaveLength(1);
+  });
+
+  it("parks as gitar_deferred on another limit note, whatever verdict is below it", async () => {
+    const s = withNote(DEFERRED);
+    expect(readGitar(s)).toMatchObject({ state: "no_verdict", why: "Gitar deferred its review" });
+    const { result, events } = await run(s);
+    expect(result).toEqual({
+      status: "parked",
+      reason: "gitar_deferred",
+      detail: "Gitar has no review left for this account until January 1",
+    });
+    expect(events).toContain("gitar.deferred");
+    expect(events).not.toContain("gitar.passed");
+  });
+
+  it("keeps the first 200 characters of the note", () => {
+    const long = `> [!CAUTION]\n> Review limit reached ${"x".repeat(400)}`;
+    const r = readGitar(withNote(long));
+    expect(r.state === "no_verdict" && r.deferred?.note.length).toBe(200);
+  });
+
+  it("leaves an unrelated note and a quoted finding alone", () => {
+    const r = readGitar(withNote("> [!NOTE]\n> Gitar reviewed the pull request."));
+    expect(r.state).toBe("verdict");
+    expect(r.state === "verdict" && r.limitNear).toBeUndefined();
+    expect(readNotes(gitarBody())).toEqual([]);
   });
 });
 

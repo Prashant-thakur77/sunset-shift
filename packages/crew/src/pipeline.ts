@@ -52,6 +52,7 @@ import {
   type GatekeeperInput,
   type GatekeeperReport,
   gatekeep,
+  isGitarDeferred,
   type PatchSource,
 } from "./agents/gatekeeper.js";
 import {
@@ -1140,6 +1141,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           pullRequest: report.prNumber,
           awaiting: "merge",
           carryOver: true,
+          // Gitar's deferral is no try of the module: its night is not used up.
+          ...(isGitarDeferred(report.reason) ? { keepNight: true } : {}),
         });
       }
 

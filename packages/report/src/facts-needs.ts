@@ -348,6 +348,11 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   pull_request_closed: { heading: "The pull request was closed", meaning: null },
   coverage_unavailable: { heading: "Coverage could not be measured", meaning: null },
   account: { heading: "The Tirion account stopped the work", meaning: null },
+  gitar_deferred: {
+    heading: "Gitar has no review left",
+    meaning:
+      "Gitar deferred its review because this account reached its limit. Nothing is wrong with the patch; it is not merged without Gitar, and the module is tried again once the limit resets.",
+  },
   gitar_timeout: { heading: "Gitar did not answer in time", meaning: null },
   sonar_timeout: { heading: "SonarQube did not answer in time", meaning: null },
   head_moved: { heading: "The pull request changed before the merge", meaning: null },

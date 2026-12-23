@@ -699,6 +699,26 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   "scan_restart.no_new_scan": (event) =>
     say("gatekeeper", event, "no new scan job showed after reopening the pull request"),
+  "gitar.limit_near": (event) =>
+    say("gatekeeper", event, "Gitar says this account is close to its monthly review limit"),
+  "gitar.deferred": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `Gitar deferred its review: ${str(event.data, "note") ?? "no note recorded"}`,
+    ),
+  gitar_deferred_parked: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `${reasonOf(event.data) ?? "gitar_deferred"}; the module is parked and not merged`,
+    ),
+  "controller.gitar_deferred_stop": (event) =>
+    say(
+      "controller",
+      event,
+      `${plural(num(event.data, "count") ?? 3, "module")} in a row ended with a deferred Gitar review, none could merge; no new module starts tonight`,
+    ),
   "controller.fault_not_counted": (event) =>
     say(
       "controller",
