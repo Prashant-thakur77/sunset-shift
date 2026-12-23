@@ -46,11 +46,19 @@ function propertyName(tag: string): string {
 
 const isPom = (path: string): boolean => path === "pom.xml" || path.endsWith("/pom.xml");
 
-/** The artifactId nearest above `index` that is not a removed line. */
-function artifactAbove(lines: readonly Line[], index: number): string | undefined {
+const CLOSING = new Set(["</dependency>", "</plugin>", "</parent>", "</extension>", "</path>"]);
+
+/**
+ * The artifactId nearest above `index` on one side of the diff: the removed side sees removed and
+ * unchanged lines, the added side added and unchanged lines. The search stops at a line that closes
+ * an element, because an artifactId above it belongs to another element.
+ */
+function artifactAbove(lines: readonly Line[], index: number, side: "+" | "-"): string | undefined {
+  const skipped = side === "+" ? "-" : "+";
   for (let i = index - 1; i >= 0; i--) {
     const line = lines[i];
-    if (line === undefined || line.kind === "-") continue;
+    if (line === undefined || line.kind === skipped) continue;
+    if (CLOSING.has(line.text.trim())) return undefined;
     const el = elementOf(line.text);
     if (el !== undefined && el.tag === "artifactId") return el.value;
   }
@@ -73,18 +81,20 @@ function movesOfHunk(lines: readonly Line[]): VersionMove[] {
     for (const r of removed) {
       const before = elementOf(lines[r]?.text ?? "");
       if (before === undefined || !isVersionTag(before.tag)) continue;
+      const isPlainVersion = before.tag === "version";
+      const oldName = isPlainVersion ? artifactAbove(lines, r, "-") : propertyName(before.tag);
+      if (oldName === undefined || oldName === "") continue;
       const match = added.find((a) => {
         if (used.has(a)) return false;
-        return elementOf(lines[a]?.text ?? "")?.tag === before.tag;
+        if (elementOf(lines[a]?.text ?? "")?.tag !== before.tag) return false;
+        return !isPlainVersion || artifactAbove(lines, a, "+") === oldName;
       });
       if (match === undefined) continue;
       used.add(match);
       const after = elementOf(lines[match]?.text ?? "");
       if (after === undefined || after.value === before.value) continue;
       if (before.tag === "java.version" || before.tag.startsWith("maven.compiler.")) continue;
-      const name =
-        before.tag === "version" ? artifactAbove(lines, match) : propertyName(before.tag);
-      if (name === undefined || name === "") continue;
+      const name = oldName;
       if (before.value.includes("${") || after.value.includes("${")) continue;
       if (before.value === "" || after.value === "") continue;
       if ([name, before.value, after.value].some((s) => s.length > MAX_LENGTH)) continue;

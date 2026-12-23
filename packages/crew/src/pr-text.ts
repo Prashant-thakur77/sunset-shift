@@ -135,7 +135,7 @@ export function pullRequestText(input: PullRequestTextInput): string {
         ? ""
         : `Against the base branch, the POM files move these versions: ${named.join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. `;
     movesNote.push(
-      `${lead}Commits before the last one on this pull request are earlier attempts of the crew that it dropped; please judge the whole change against the base branch, not against them.`,
+      `${lead}Please judge the whole change against the base branch, not against an earlier commit of this pull request.`,
     );
   }
 
