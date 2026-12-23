@@ -116,6 +116,11 @@ not write one to raise the number.
   to 2.3 or later, set `server.error.include-message=always` in its application settings, which keeps the
   answers as they were (seen: `poli`, 19 of 19 answers the same with it, 17 without). It shows nothing the old
   version did not show; whether to hide the field is the owner's decision, so name it in the summary.
+- Spring Boot 2.6 and later refuse beans that need each other: "The dependencies of some of the beans in the
+  application context form a cycle", and the program stops at start. A library can bring such a cycle, so no
+  edit of the module breaks it. Do not set `spring.main.allow-circular-references`: the reviewer refuses it.
+  Spring Boot 2.5.15 also runs on 17 and still allows the cycle; use it when 2.7.18 stops there. A program that
+  stopped with 2.7.18 for this reason started on 17 with 2.5.15 and nothing else changed.
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 
 - `findbugs-maven-plugin` does not run on 17. Replace it with
