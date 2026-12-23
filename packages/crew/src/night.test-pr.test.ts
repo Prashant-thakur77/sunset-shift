@@ -1,10 +1,17 @@
-import { readdirSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { BudgetStatus, CrewEvent } from "@sunset-shift/core";
 import { resetToolJournalDefaultsForTests, scratchDir } from "@sunset-shift/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CharacterizeResult } from "./agents/characterizer.js";
 import { loadCarryOver } from "./agents/dispatcher.js";
-import { type NightDeps, type NightOptions, type NightResult, runNight } from "./night.js";
+import {
+  moduleRunKey,
+  type NightDeps,
+  type NightOptions,
+  type NightResult,
+  runNight,
+} from "./night.js";
 import {
   approvalNight,
   decideApprovals,
@@ -355,6 +362,91 @@ describe("a test pull request merged during the night", () => {
       expect(starts.slice(0, 3)).toEqual([false, true, true]);
       // The start failed before its worktree was ready: no marker was written by it.
       expect(markers(home).length).toBeLessThanOrEqual(1);
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
+
+  it("goes on from its worktree when the run is cut off after the start and submitted again", async () => {
+    const home = scratchDir("night test pr start cut off");
+    const events: CrewEvent[] = [];
+    const c = clock(10_000);
+    let state: PrState = "open";
+    const starts: boolean[] = [];
+    try {
+      const base = nightFixture({ home, repos: ["o/merged"], events, now: c.now });
+      const night = prNight(
+        base,
+        () => state,
+        async () => {
+          state = "merged";
+          return state;
+        },
+        {
+          moduleInput: async (m, start) => {
+            starts.push(start?.fromStart === true);
+            const input = await base.deps.moduleInput(m, start);
+            if (starts.length !== 2) return input;
+            // The worktree of the start is ready and its marker is written when this input is read:
+            // reading it fails, which the controller writes as an event of the module.
+            const unreadable = { ...input };
+            Object.defineProperty(unreadable, "carried", {
+              enumerable: true,
+              get: () => {
+                throw new Error("the input is cut off");
+              },
+            });
+            return unreadable;
+          },
+          // The failure of the module is written outside its error handling: the run crashes.
+          onEvent: (e) => {
+            events.push(e);
+            if (e.kind === "module_parked" && String(e.data?.reason).includes("input is cut off")) {
+              throw new Error("the event sink is gone");
+            }
+          },
+        },
+      );
+      finished(await runNight(night.options, night.deps));
+      expect(starts).toEqual([false, true, false]);
+    } finally {
+      c.stop();
+    }
+  }, 60_000);
+
+  it("starts from the first step when the marker follows another test pull request", async () => {
+    const home = scratchDir("night test pr other marker");
+    const events: CrewEvent[] = [];
+    const c = clock(10_000);
+    let state: PrState = "open";
+    const starts: boolean[] = [];
+    try {
+      const base = nightFixture({ home, repos: ["o/merged"], events, now: c.now });
+      const night = prNight(
+        base,
+        () => state,
+        async () => {
+          state = "merged";
+          return state;
+        },
+        {
+          moduleInput: (m, start) => {
+            starts.push(start?.fromStart === true);
+            if (starts.length === 2) {
+              // Written before the start: it names another pull request than "7".
+              const key = moduleRunKey(EPOCH, m.repo, m.module);
+              const marker = join(home, "runs", EPOCH, "checkpoints", `${key}.json.started`);
+              mkdirSync(dirname(marker), { recursive: true });
+              writeFileSync(marker, "8");
+            }
+            return base.deps.moduleInput(m, start);
+          },
+        },
+      );
+      finished(await runNight(night.options, night.deps));
+      expect(starts.slice(0, 2)).toEqual([false, true]);
+      // The start followed pull request "7" and replaced the marker of "8".
+      expect(readFileSync(join(home, markers(home)[0] ?? ""), "utf8")).toBe("7");
     } finally {
       c.stop();
     }
