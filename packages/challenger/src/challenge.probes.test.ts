@@ -6,7 +6,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { delimiter, dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { challenge } from "./challenge.js";
+import { challenge, classpathOfModule } from "./challenge.js";
 import type { ReaderRunner } from "./class-reader.js";
 import type { ProbeRunner } from "./framework-reader.js";
 import { captureManifest, type Manifest } from "./manifest.js";
@@ -22,6 +22,7 @@ import {
   scratch,
 } from "./test-support/fixture.js";
 import { outputFileOf } from "./test-support/harness.js";
+import { CLASSPATH_OUTPUT, type WorkCopy } from "./workcopy.js";
 
 let baseline: TestResults;
 let manifest: Manifest;
@@ -100,6 +101,62 @@ async function run(probe: ProbeRunner, readerProbe: ReaderRunner, behaviour?: fa
 
 const find = (v: Awaited<ReturnType<typeof run>>["verdict"], name: string) =>
   v.checks.find((c) => c.name === name);
+
+describe("classpathOfModule", () => {
+  /** A root copy whose one Maven run wrote the class path file of `sub` only. */
+  async function rootCopy(): Promise<WorkCopy> {
+    const dir = await scratch("root-copy");
+    const file = join(dir, "sub", ...CLASSPATH_OUTPUT.split("/"));
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, ["/m2/a.jar", "/m2/b.jar"].join(delimiter));
+    return {
+      dir,
+      classesDir: join(dir, "target", "classes"),
+      testClassesDir: "",
+      dependencies: [],
+    };
+  }
+
+  async function calls(copy: WorkCopy | undefined, moduleDir: string) {
+    const worktree = await copyFixture("probes");
+    let mavenRuns = 0;
+    const base = await runnerWithJars();
+    const classpathOf = classpathOfModule(
+      copy,
+      worktree,
+      {
+        emit: recordingSink().emit,
+        javaHome: "/jdk17",
+        oldJavaHome: "/jdk8",
+        runner: async (options) => {
+          mavenRuns++;
+          return base(options);
+        },
+      },
+      "/jdk17",
+      "new-framework",
+    );
+    return { classpath: await classpathOf(moduleDir), mavenRuns: () => mavenRuns };
+  }
+
+  it("reads the class path of a part from the root's copy and does not call Maven", async () => {
+    const r = await calls(await rootCopy(), "sub");
+    expect(r.classpath).toEqual(["/m2/a.jar", "/m2/b.jar"]);
+    expect(r.mavenRuns()).toBe(0);
+  });
+
+  it("falls back to a copy of the part when the root's copy has no such file", async () => {
+    const r = await calls(await rootCopy(), ".");
+    expect(r.classpath).toHaveLength(2);
+    expect(r.mavenRuns()).toBeGreaterThan(0);
+  });
+
+  it("falls back to a copy of the part when there is no root copy", async () => {
+    const r = await calls(undefined, ".");
+    expect(r.classpath).toHaveLength(2);
+    expect(r.mavenRuns()).toBeGreaterThan(0);
+  });
+});
 
 describe("challenge with the probe checks", () => {
   it("adds both checks as passed", async () => {

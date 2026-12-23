@@ -8,7 +8,12 @@
 
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PACKAGE_CHECK } from "@sunset-shift/challenger";
+import {
+  FRAMEWORK_CHECK,
+  LIBRARIES_CHECK,
+  PACKAGE_CHECK,
+  PROGRAM_START_CHECK,
+} from "@sunset-shift/challenger";
 import {
   appendEvent,
   type ChallengeMode,
@@ -491,8 +496,15 @@ async function run(
         // A check the Challenger could not run (packaging on a machine fault) is said, not hidden.
         const notChecked = verdict.checks.filter(
           (c) =>
-            (c.name === PACKAGE_CHECK || c.name === "golden" || c.name === "fuzz") &&
-            c.status === "not_run",
+            (c.name === PACKAGE_CHECK ||
+              c.name === "golden" ||
+              c.name === "fuzz" ||
+              c.name === FRAMEWORK_CHECK ||
+              c.name === LIBRARIES_CHECK ||
+              c.name === PROGRAM_START_CHECK) &&
+            c.status === "not_run" &&
+            // `applies: false` marks a check with nothing to look at: no gap.
+            c.applies !== false,
         );
         challengeNotRun = notChecked.map((c) => ({
           name: `challenger.${c.name}`,

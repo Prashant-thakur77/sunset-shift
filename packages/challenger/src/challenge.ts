@@ -18,6 +18,7 @@ import {
   readBuildSettings,
   type SettingHit,
 } from "./build-settings.js";
+import { childCopy } from "./children.js";
 import { checkLibraries, LIBRARIES_CHECK, type ReaderRunner } from "./class-reader.js";
 import type { ClassVersion } from "./class-version.js";
 import { buildStop, MAX_ERROR_LINES, oneLine } from "./failure-text.js";
@@ -750,6 +751,39 @@ export async function challenge(
 }
 
 /**
+ * The class path of one part of a multi-module project. The root's work copy (one Maven run) wrote
+ * a class path file for every module, so it is read from there and Maven does not run again: a
+ * copy of the part's folder alone would not find the parent POM above it. Without a root copy, or
+ * without the part's file, the part is copied and resolved on its own.
+ */
+export function classpathOfModule(
+  rootCopy: WorkCopy | undefined,
+  worktree: string,
+  options: ChallengeOptions,
+  javaHome: string,
+  label: string,
+): (moduleDir: string) => Promise<readonly string[]> {
+  return async (moduleDir) => {
+    if (rootCopy !== undefined) {
+      try {
+        return (await childCopy(rootCopy, moduleDir)).dependencies;
+      } catch {
+        // No class path file for this part: the fallback below says why if it fails too.
+      }
+    }
+    return (
+      await prepareWorkCopy(join(worktree, moduleDir), `${label}:${moduleDir}`, {
+        javaHome,
+        emit: options.emit,
+        ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+        ...(options.offline === undefined ? {} : { offline: options.offline }),
+        ...(options.runner === undefined ? {} : { runner: options.runner }),
+      })
+    ).dependencies;
+  };
+}
+
+/**
  * Adds the check `framework_reads_classes` to a verdict whose frozen oracle passed and whose
  * behaviour checks ran: the module's Spring must read its new classes. Not added when the module
  * does not let Spring scan classes.
@@ -784,16 +818,7 @@ async function withFramework(
     javaHome,
     classes: seen.classes,
     classpath: seen.copy?.dependencies,
-    classpathOf: async (moduleDir) =>
-      (
-        await prepareWorkCopy(join(worktree, moduleDir), `new-framework:${moduleDir}`, {
-          javaHome,
-          emit,
-          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-          ...(options.offline === undefined ? {} : { offline: options.offline }),
-          ...(options.runner === undefined ? {} : { runner: options.runner }),
-        })
-      ).dependencies,
+    classpathOf: classpathOfModule(seen.copy, worktree, options, javaHome, "new-framework"),
     oldMajor: Math.min(...manifest.classVersion.observed),
     argLines,
     emit,
@@ -858,16 +883,7 @@ async function withLibraries(
     javaHome,
     classes: seen.classes,
     classpath: seen.copy?.dependencies,
-    classpathOf: async (moduleDir) =>
-      (
-        await prepareWorkCopy(join(worktree, moduleDir), `new-libraries:${moduleDir}`, {
-          javaHome,
-          emit,
-          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-          ...(options.offline === undefined ? {} : { offline: options.offline }),
-          ...(options.runner === undefined ? {} : { runner: options.runner }),
-        })
-      ).dependencies,
+    classpathOf: classpathOfModule(seen.copy, worktree, options, javaHome, "new-libraries"),
     oldMajor: Math.min(...manifest.classVersion.observed),
     emit,
     ...(options.readerProbe === undefined ? {} : { runner: options.readerProbe }),
@@ -975,14 +991,14 @@ async function withProgramStart(
   options: ChallengeOptions,
 ): Promise<{ check: Check; refusals: Refusal[] }> {
   const { emit } = options;
-  const skipped = (detail: string): { check: Check; refusals: Refusal[] } => {
-    const check = notRunCheck(detail);
+  const skipped = (detail: string, applies?: false): { check: Check; refusals: Refusal[] } => {
+    const check = notRunCheck(detail, applies);
     emit("program_start_check", { check: PROGRAM_START_CHECK, status: check.status, detail });
     return { check, refusals: [] };
   };
   if (packageCheck.status !== "passed")
     return skipped("the package check did not pass, so no program was started");
-  if (programs.length === 0) return skipped("the module has no program");
+  if (programs.length === 0) return skipped("the module has no program", false);
   const env = options.env ?? process.env;
   try {
     return await checkPrograms({

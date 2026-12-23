@@ -291,6 +291,32 @@ describe("gatekeep", () => {
     expect(report.notRun).toContainEqual({ name: "challenger.package", reason: "no network" });
   });
 
+  it("names a framework check that did not run and not one that had nothing to check", async () => {
+    const w = world();
+    const report = await gatekeep(
+      w.build({
+        challenge: async () => ({
+          ok: true,
+          checks: [
+            { name: "framework_reads_classes", status: "not_run", detail: "no class path" },
+            { name: "libraries_read_classes", status: "not_run", detail: "probe silent" },
+            {
+              name: "program_start",
+              status: "not_run",
+              detail: "the module has no program",
+              applies: false,
+            },
+          ],
+        }),
+      }),
+      codemodOnly,
+    );
+    const names = report.notRun.map((n) => n.name);
+    expect(names).toContain("challenger.framework_reads_classes");
+    expect(names).toContain("challenger.libraries_read_classes");
+    expect(names).not.toContain("challenger.program_start");
+  });
+
   it("passes the worker session to the release gate of a Migrator patch", async () => {
     const w = world();
     const sessions: string[] = [];

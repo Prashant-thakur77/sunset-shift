@@ -77,6 +77,11 @@ export interface Check {
    * not because of the module: the crew retries it later and does not reject the module.
    */
   cause?: "environment";
+  /**
+   * `false` on a `not_run` check that had nothing to look at (a module without a program): that is
+   * no gap in the checking. Absent means the check applied, so a `not_run` is a real gap.
+   */
+  applies?: false;
 }
 
 /**
