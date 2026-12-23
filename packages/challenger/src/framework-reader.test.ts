@@ -8,6 +8,7 @@ import {
   frameworkVerdict,
   jarHas,
   moduleOf,
+  openedBy,
   type ProbeRun,
   type ProbeRunner,
   parseProbe,
@@ -149,6 +150,35 @@ describe("helpers", () => {
     expect(generate).toContain(
       "The JVM option in the test configuration does not reach the application.",
     );
+  });
+});
+
+describe("openedBy matches the exact package", () => {
+  const pomWith = async (text: string): Promise<string> => {
+    const dir = await scratch("opened-by");
+    await writeFile(join(dir, "pom.xml"), `<project>${text}</project>`);
+    return dir;
+  };
+  it("does not take java.lang.invoke or java.lang.reflect for java.lang", async () => {
+    const dir = await pomWith(
+      "<Add-Opens>java.base/java.lang.invoke java.base/java.lang.reflect</Add-Opens>",
+    );
+    expect(await openedBy(dir)).toBeUndefined();
+    expect(await openedBy(dir, "java.lang.invoke")).toContain("java.base/java.lang.invoke");
+    expect(await openedBy(dir, "java.lang.reflect")).toBeDefined();
+  });
+  it("finds the package among several entries", async () => {
+    const dir = await pomWith(
+      "<Add-Opens>java.base/java.util\n    java.base/java.lang java.base/java.lang.invoke</Add-Opens>",
+    );
+    expect(await openedBy(dir)).toBeDefined();
+    expect(await openedBy(dir, "java.lang.invoke")).toBeDefined();
+    expect(await openedBy(dir, "java.io")).toBeUndefined();
+  });
+  it("does not take a war for opening java.lang.invoke", async () => {
+    const dir = await pomWith("<packaging>war</packaging>");
+    expect(await openedBy(dir)).toBeDefined();
+    expect(await openedBy(dir, "java.lang.invoke")).toBeUndefined();
   });
 });
 

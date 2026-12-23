@@ -400,12 +400,20 @@ export function frameworkEvidence(args: {
  * `Add-Opens` manifest entry (`java -jar` reads it), or the module is a `war` without the
  * `spring-boot-maven-plugin` (the server that runs it opens the package).
  */
-export async function openedBy(moduleDir: string): Promise<string | undefined> {
+export async function openedBy(moduleDir: string, pkg = "java.lang"): Promise<string | undefined> {
   const pom = await readFile(join(moduleDir, "pom.xml"), "utf8").catch(() => "");
-  if (/<Add-Opens>[^<]*java\.base\/java\.lang/.test(pom))
-    return "the POM gives the jar an Add-Opens manifest entry for java.base/java.lang";
-  if (pom.includes("<packaging>war</packaging>") && !pom.includes("spring-boot-maven-plugin"))
-    return "the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang";
+  const entry = `java.base/${pkg}`;
+  // Each <Add-Opens> value is a list separated by white space; the entry must equal one item.
+  const listed = [...pom.matchAll(/<Add-Opens>([^<]*)<\/Add-Opens>/g)].some((m) =>
+    (m[1] ?? "").split(/\s+/).includes(entry),
+  );
+  if (listed) return `the POM gives the jar an Add-Opens manifest entry for ${entry}`;
+  if (
+    pkg === "java.lang" &&
+    pom.includes("<packaging>war</packaging>") &&
+    !pom.includes("spring-boot-maven-plugin")
+  )
+    return `the module is a war without the spring-boot-maven-plugin, so the server that runs it opens ${pkg}`;
   return undefined;
 }
 

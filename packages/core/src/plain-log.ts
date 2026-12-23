@@ -725,7 +725,7 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     const status = str(event.data, "status");
     const detail = str(event.data, "detail") ?? "no detail recorded";
     if (status === "passed")
-      return say("challenger", event, `the programs of the module start: ${detail}`);
+      return say("challenger", event, `the programs that were judged start: ${detail}`);
     if (status === "failed")
       return say("challenger", event, `a program that started before no longer starts: ${detail}`);
     return say("challenger", event, `the program start check did not run: ${detail}`);

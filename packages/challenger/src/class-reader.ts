@@ -11,6 +11,7 @@ import { basename, join } from "node:path";
 import { type Check, compareCodeUnits, type Refusal, redact } from "@sunset-shift/core";
 import type { EventSink } from "./behaviour.js";
 import { type ClassVersion, highestClass } from "./class-version.js";
+import { readClassRefs } from "./classfile.js";
 import {
   compileJava,
   type FrameworkResult,
@@ -26,7 +27,7 @@ export const LIBRARIES_CHECK = "libraries_read_classes";
 const READER_CLASS = "ReaderProbe";
 
 interface Library {
-  id: "byte-buddy" | "asm" | "javassist" | "guice";
+  id: "byte-buddy" | "asm" | "javassist" | "guice" | "feign";
   /** A jar holding one of these entries carries the library (also when shaded). */
   entries: readonly string[];
   /** What a production class of the module refers to when it uses the library. */
@@ -63,7 +64,37 @@ export const LIBRARIES: readonly Library[] = [
     token: "com/google/inject/",
     raise: "Raise it to 5.0.1 or later.",
   },
+  {
+    id: "feign",
+    entries: ["feign/DefaultMethodHandler.class"],
+    token: "feign/",
+    raise: "Raise it to 11.2 or later, or open java.base/java.lang.invoke in the jar's manifest.",
+  },
 ];
+
+const FEIGN_CLIENT = "org/springframework/cloud/openfeign/FeignClient";
+const ACC_PUBLIC = 0x0001;
+const ACC_STATIC = 0x0008;
+
+/**
+ * Whether a class file is a Feign client interface: an interface with a default method (public, not
+ * static, with code) that refers to `feign/` or to `FeignClient`. Pure; false for bytes that are no class.
+ */
+export function feignClientInterface(bytes: Uint8Array): boolean {
+  const text = Buffer.from(bytes).toString("latin1");
+  if (!text.includes("feign/") && !text.includes(FEIGN_CLIENT)) return false;
+  try {
+    const refs = readClassRefs(bytes);
+    return (
+      refs.isInterface &&
+      refs.methods.some(
+        (m) => m.code && (m.access & ACC_PUBLIC) !== 0 && (m.access & ACC_STATIC) === 0,
+      )
+    );
+  } catch {
+    return false;
+  }
+}
 
 export const READER_SOURCE = `import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -156,8 +187,46 @@ public class ${READER_CLASS} {
     }
   }
 
+  public interface Client {
+    default String hello() { return "hello"; }
+  }
+
+  /** Whether a cause of the chain is an InaccessibleObjectException (by class name: Java 8 has none). */
+  static Throwable inaccessible(Throwable t) {
+    Throwable c = t;
+    for (int n = 0; c != null && n < 30; n++) {
+      if (c.getClass().getName().equals("java.lang.reflect.InaccessibleObjectException")) return c;
+      c = c.getCause();
+    }
+    return null;
+  }
+
+  static String feignVerdict(Throwable t) {
+    Throwable found = inaccessible(t);
+    if (found != null) return "fail " + one(found.getMessage());
+    return "error " + one(String.valueOf(t));
+  }
+
+  /** Reflection only: DefaultMethodHandler(Method) with setAccessible(true), as Feign does for a client. */
+  static String feign() {
+    try {
+      Class<?> handler = Class.forName("feign.DefaultMethodHandler");
+      java.lang.reflect.Constructor<?> make = handler.getDeclaredConstructor(java.lang.reflect.Method.class);
+      make.setAccessible(true);
+      make.newInstance(Client.class.getMethod("hello"));
+      return "ok";
+    } catch (InvocationTargetException e) {
+      return feignVerdict(e.getCause() == null ? e : e.getCause());
+    } catch (ClassNotFoundException | NoSuchMethodException e) {
+      return "error " + one(String.valueOf(e));
+    } catch (Throwable t) {
+      return feignVerdict(t);
+    }
+  }
+
   static String ask(String kind, byte[] bytes) {
     if (kind.equals("guice")) return guice();
+    if (kind.equals("feign")) return feign();
     try {
       if (kind.equals("byte-buddy")) {
         Class<?> opened = null;
@@ -191,8 +260,10 @@ export interface ReaderRequest {
   jar: string;
   /** Guice: all jars of the module's class path, `jar` first. */
   classpath?: readonly string[];
-  /** Run with `--add-opens java.base/java.lang=ALL-UNNAMED`, as the module's packaging does. */
+  /** Run with `--add-opens java.base/<opensPackage>=ALL-UNNAMED`, as the module's packaging does. */
   opens?: boolean;
+  /** The package `opens` opens; default `java.lang` (Feign: `java.lang.invoke`). */
+  opensPackage?: string;
   classFile: string;
 }
 
@@ -206,6 +277,7 @@ export const runReaderProbe: ReaderRunner = async ({
   jar,
   classpath,
   opens,
+  opensPackage,
   classFile,
 }) =>
   runJavaProgram({
@@ -213,7 +285,10 @@ export const runReaderProbe: ReaderRunner = async ({
     probeDir: await compileJava(javaHome, READER_CLASS, READER_SOURCE),
     className: READER_CLASS,
     classpath: classpath ?? [jar],
-    jvmArgs: opens === undefined ? [] : ["--add-opens", "java.base/java.lang=ALL-UNNAMED"],
+    jvmArgs:
+      opens === undefined
+        ? []
+        : ["--add-opens", `java.base/${opensPackage ?? "java.lang"}=ALL-UNNAMED`],
     args: [library, classFile],
   });
 
@@ -266,6 +341,10 @@ export function libraryEvidence(args: {
       : java <= 17
         ? ` ${args.library.raise}`
         : ` Raise it to a version that supports Java ${java}.`;
+  if (args.library.id === "feign")
+    return redact(
+      `${args.library.id} ${args.version} cannot make a client whose interface has a default method on Java ${java} (${message}). A program with such a client then does not start, and no test has to show it.${raise}${where}`,
+    );
   if (args.library.id === "guice")
     return redact(
       `${args.library.id} ${args.version} cannot create an object on Java ${java} (${message}). A program that injects a class then fails, and no test has to show it.${raise}${where}`,
@@ -307,20 +386,25 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
   const used: { module: string; classes: ClassVersion[]; libraries: Library[] }[] = [];
   for (const module of [...groups.keys()].sort(compareCodeUnits)) {
     const classes = groups.get(module) ?? [];
-    const texts = await Promise.all(
+    const buffers = await Promise.all(
       classes.map((c) =>
         readFile(join(input.worktree, c.file)).then(
-          (b) => b.toString("latin1"),
-          () => "",
+          (b) => b,
+          () => Buffer.alloc(0),
         ),
       ),
     );
-    const libraries = LIBRARIES.filter((l) => texts.some((t) => t.includes(l.token)));
+    const texts = buffers.map((b) => b.toString("latin1"));
+    const libraries = LIBRARIES.filter((l) =>
+      l.id === "feign"
+        ? buffers.some((b) => feignClientInterface(b))
+        : texts.some((t) => t.includes(l.token)),
+    );
     if (libraries.length > 0) used.push({ module, classes, libraries });
   }
   if (used.length === 0)
     return skip(
-      "no production class refers to ByteBuddy, ASM, Javassist or Guice (scopes are not known)",
+      "no production class refers to ByteBuddy, ASM, Javassist, Guice or a Feign client (scopes are not known)",
     );
   const probes: {
     where: string;
@@ -329,6 +413,7 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
     jar: string;
     classpath: readonly string[];
     opens: string | undefined;
+    opensPackage: string;
     top: ClassVersion;
   }[] = [];
   const notRun: string[] = [];
@@ -358,6 +443,9 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
     const opens = u.libraries.some((l) => l.id === "guice")
       ? await openedBy(join(input.worktree, u.module))
       : undefined;
+    const feignOpens = u.libraries.some((l) => l.id === "feign")
+      ? await openedBy(join(input.worktree, u.module), "java.lang.invoke")
+      : undefined;
     for (const library of u.libraries) {
       for (const jar of classpath) {
         if (!jar.endsWith(".jar")) continue;
@@ -366,7 +454,7 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
         if (!holds) continue;
         // Guice needs javax.inject, aopalliance and Guava: every jar, the Guice jar first.
         const all =
-          library.id === "guice"
+          library.id === "guice" || library.id === "feign"
             ? [jar, ...classpath.filter((j) => j !== jar && j.endsWith(".jar"))]
             : [jar];
         probes.push({
@@ -375,7 +463,8 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
           library,
           jar,
           classpath: all,
-          opens: library.id === "guice" ? opens : undefined,
+          opens: library.id === "guice" ? opens : library.id === "feign" ? feignOpens : undefined,
+          opensPackage: library.id === "feign" ? "java.lang.invoke" : "java.lang",
           top,
         });
       }
@@ -401,13 +490,13 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
         javaHome: input.javaHome,
         library: p.library.id,
         jar: p.jar,
-        ...(p.library.id === "guice" ? { classpath: p.classpath } : {}),
-        ...(p.opens === undefined ? {} : { opens: true }),
+        ...(p.library.id === "guice" || p.library.id === "feign" ? { classpath: p.classpath } : {}),
+        ...(p.opens === undefined ? {} : { opens: true, opensPackage: p.opensPackage }),
         classFile: join(input.worktree, p.top.file),
       });
       if (p.opens !== undefined) {
         notes.push(
-          `${what}: probe run with --add-opens java.base/java.lang=ALL-UNNAMED because ${p.opens}`,
+          `${what}: probe run with --add-opens java.base/${p.opensPackage}=ALL-UNNAMED because ${p.opens}`,
         );
         emit("libraries_probe_opened", { check: LIBRARIES_CHECK, reason: p.opens });
       }
