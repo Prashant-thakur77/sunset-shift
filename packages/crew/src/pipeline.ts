@@ -438,6 +438,7 @@ const STANDING_REASONS: ReadonlySet<string> = new Set([
   "framework_too_old",
   "program_does_not_start",
   "run_goal_without_opens",
+  "container_image_wrong",
   "golden_output_changed",
   "fuzz_counterexample",
 ]);

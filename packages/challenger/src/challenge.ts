@@ -21,6 +21,7 @@ import {
 import { childCopy } from "./children.js";
 import { checkLibraries, LIBRARIES_CHECK, type ReaderRunner } from "./class-reader.js";
 import type { ClassVersion } from "./class-version.js";
+import { findImageFaults, readImageFiles } from "./container-image.js";
 import { buildStop, MAX_ERROR_LINES, oneLine } from "./failure-text.js";
 import { checkFramework, FRAMEWORK_CHECK, type ProbeRunner } from "./framework-reader.js";
 import type { ProposeInputs } from "./fuzz.js";
@@ -366,6 +367,61 @@ function runGoalRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
   return refusals;
 }
 
+/** Most fault lines one `container_image_wrong` refusal carries. */
+const MAX_IMAGE_LINES = 10;
+
+/**
+ * Refusal for container images that stay on an older Java than the patch's class version. Runs only
+ * when the pack raises the Java version; costs a folder walk, no build. A fault with an image older
+ * than the module's Java before the change was broken before and is not refused.
+ */
+export async function containerImageRefusals(
+  manifest: Manifest,
+  worktree: string,
+  settings: BuildSettings | Error,
+  emit: EventSink,
+): Promise<Refusal[]> {
+  const observed = manifest.classVersion.observed;
+  const oldMajor = observed.length === 0 ? undefined : Math.min(...observed);
+  const target = manifest.classVersion.target;
+  if (oldMajor !== undefined && target <= oldMajor) return [];
+  const targetJava = target - 44;
+  const oldJava = oldMajor === undefined ? undefined : oldMajor - 44;
+  const nested =
+    settings instanceof Error ? [] : settings.modules.filter((m) => m !== "" && m !== ".");
+  try {
+    const files = await readImageFiles(worktree, nested);
+    const faults = findImageFaults(files, targetJava).filter(
+      (f) =>
+        !(
+          f.kind === "old_java" &&
+          oldJava !== undefined &&
+          f.java !== undefined &&
+          f.java < oldJava
+        ),
+    );
+    const first = faults[0];
+    if (first === undefined) return [];
+    return [
+      {
+        reason: "container_image_wrong",
+        evidence: faults
+          .slice(0, MAX_IMAGE_LINES)
+          .map((f) => f.evidence)
+          .join("\n"),
+        file: first.path,
+        line: first.line,
+      },
+    ];
+  } catch (error) {
+    emit("check_failed", {
+      check: "container_image",
+      detail: redact(error instanceof Error ? error.message : String(error)),
+    });
+    return [];
+  }
+}
+
 function buildRefusals(
   manifest: Manifest,
   build: MavenResult | Error,
@@ -626,11 +682,15 @@ export async function challenge(
   const plan = await planMaven(worktree, repo, options.mavenArgs);
   const scan = () => scanPlanned(worktree, plan, repo?.root, { scanScratch });
   const inventory = await buildInventory(worktree);
-  const foreign =
+  const foreignTests =
     options.repoGuard === undefined ? [] : await foreignTestRefusals(options.repoGuard);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
   );
+  const foreign = [
+    ...foreignTests,
+    ...(await containerImageRefusals(manifest, worktree, settings, emit)),
+  ];
   const build = await Promise.resolve()
     .then(() =>
       (options.runner ?? runMaven)({
