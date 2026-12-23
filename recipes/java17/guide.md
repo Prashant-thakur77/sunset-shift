@@ -111,6 +111,12 @@ not write one to raise the number.
   same packages as `<jvmArguments>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArguments>`, or the
   application no longer starts the way its README says. A WAR cannot; its server has to be started with
   `--add-opens java.base/java.lang=ALL-UNNAMED`, so say that in the README and in the result.
+  A library built for the old Spring Boot line is such a case, above all from 1.5 to 2: it calls constructors
+  that Spring Data 2 removed, the address of the actuator moves, and Spring Security 5 refuses a client secret
+  stored as plain text ("There is no PasswordEncoder mapped for the id null"). Seen with the Citrus simulator:
+  on Boot 2.5.15 every test passed and the program started, but the client login and the activity list
+  answered 500. With Boot 1.5.18 kept and `java.base/java.lang` opened in the manifest, all 46 requests got
+  the answers of the old program. Try the small change first when Spring is 4.3.14 or later.
   Spring Boot 2.3 and later leave the `message` field out of the default error answer. No test shows it, and a web
   page or client that prints `error + ": " + message` then says "undefined". When the project moves from before 2.3
   to 2.3 or later, set `server.error.include-message=always` in its application settings, which keeps the
