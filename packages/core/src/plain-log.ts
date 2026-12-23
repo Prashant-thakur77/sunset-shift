@@ -1291,6 +1291,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `the text of a library object changed but its content did not (${str(event.data, "type") ?? "unknown type"}), so the difference is not held against the migration`,
     ),
+  golden_asked_alone: (event) =>
+    say(
+      "challenger",
+      event,
+      `a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (${str(event.data, "call") ?? "a call"})`,
+    ),
+  golden_ask_alone_failed: (event) =>
+    say(
+      "challenger",
+      event,
+      `could not ask a refused call again alone, so its difference stands: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   golden_parts_failed: (event) =>
     say(
       "challenger",

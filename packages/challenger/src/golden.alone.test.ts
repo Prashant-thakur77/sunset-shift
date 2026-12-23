@@ -1,0 +1,110 @@
+import type { JsonObject } from "@sunset-shift/core";
+import { describe, expect, it } from "vitest";
+import { compareGolden, type GoldenBaseline, MAX_ASKED_ALONE } from "./golden.js";
+import type { Call, HarnessRunner, JvmSide, Outcome } from "./jvm.js";
+
+const ID = "p.A#f()";
+const OLD: JvmSide = { javaHome: "/jdk8", classpath: ["/old"] };
+const NOW: JvmSide = { javaHome: "/jdk17", classpath: ["/new"] };
+const REFUSED = "java.net.SocketPermission localhost:0 listen,resolve";
+
+type Answer = (calls: readonly Call[], alone: boolean) => Outcome[] | "fail";
+
+/** A runner whose answers come from `old` and `now`; a call with one call in it is "alone". */
+function runner(old: Answer, now: Answer): HarnessRunner {
+  return {
+    list: async () => ({ rows: [], isolated: true }),
+    async call(side, calls) {
+      const isOld = side.classpath[0] === "/old";
+      const rows = (isOld ? old : now)(calls, calls.length === 1);
+      if (rows === "fail") throw new Error("cannot start");
+      return { rows, isolated: true };
+    },
+  };
+}
+
+const baseline = (n: number, out: string): GoldenBaseline => ({
+  seed: 1,
+  entryPoints: [{ id: ID, params: [] }],
+  calls: Array.from({ length: n }, (_, i) => ({ key: `${ID}|${i}`, id: ID, args: [], out })),
+  unstable: [],
+  unstableEntryPoints: [],
+  skipped: [],
+  timedOut: [],
+  isolated: true,
+});
+
+const all = (calls: readonly Call[], make: () => Partial<Outcome>): Outcome[] =>
+  calls.map((c) => ({ k: c.key, ...make() }));
+const threw = { x: "java.lang.IllegalArgumentException" };
+const refused = { refused: REFUSED };
+
+async function golden(
+  n: number,
+  old: Answer,
+  now: Answer,
+  recorded = "throws java.lang.IllegalArgumentException",
+) {
+  const events: { kind: string; data: JsonObject }[] = [];
+  const r = await compareGolden(runner(old, now), NOW, baseline(n, recorded), {
+    old: OLD,
+    emit: (kind, data) => events.push({ kind, data }),
+  });
+  return { r, events };
+}
+
+describe("a refusal asked again alone", () => {
+  it("drops the difference when the old build refuses alone too", async () => {
+    const { r, events } = await golden(
+      1,
+      (c, alone) => all(c, () => (alone ? refused : threw)),
+      (c) => all(c, () => refused),
+    );
+    expect(r.check.status).toBe("passed");
+    expect(r.check.detail).toContain(
+      `1 calls asked again alone, same answer on both builds (${ID})`,
+    );
+    expect(events.filter((e) => e.kind === "golden_asked_alone")).toHaveLength(1);
+    expect(events[0]?.data.answer).toBe(`refused ${REFUSED}`);
+  });
+
+  it("keeps the difference when old answers alone and new refuses", async () => {
+    const { r, events } = await golden(
+      1,
+      (c) => all(c, () => threw),
+      (c) => all(c, () => refused),
+    );
+    expect(r.check.status).toBe("failed");
+    expect(r.refusals[0]?.evidence).toContain(`refused ${REFUSED}, was throws`);
+    expect(events.some((e) => e.kind === "golden_asked_alone")).toBe(false);
+  });
+
+  it("puts the second try in the evidence", async () => {
+    const { r } = await golden(
+      2,
+      (c, alone) => all(c, () => (alone ? { r: "Integer:7" } : threw)),
+      (c, alone) => all(c, () => (alone ? { r: "Integer:8" } : refused)),
+    );
+    expect(r.refusals[0]?.evidence).toContain("returns Integer:8, was returns Integer:7");
+  });
+
+  it("keeps the difference when the second try fails", async () => {
+    const { r, events } = await golden(
+      1,
+      (c, alone) => (alone ? "fail" : all(c, () => threw)),
+      (c) => all(c, () => refused),
+    );
+    expect(r.check.status).toBe("failed");
+    expect(events.some((e) => e.kind === "golden_ask_alone_failed")).toBe(true);
+  });
+
+  it("asks at most 40 calls; the 41st stands", async () => {
+    const { r } = await golden(
+      MAX_ASKED_ALONE + 1,
+      (c, alone) => all(c, () => (alone ? refused : threw)),
+      (c) => all(c, () => refused),
+    );
+    expect(r.refusals).toHaveLength(1);
+    expect(r.check.detail).toContain(`${MAX_ASKED_ALONE} calls asked again alone`);
+  });
+});

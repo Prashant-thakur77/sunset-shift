@@ -559,6 +559,9 @@ async function looksBinary(path: string): Promise<boolean> {
   }
 }
 
+/** Most paths named in the note about restored files. */
+const RESTORED_NOTE_FILES = 10;
+
 /** The `gradle-wrapper.jar` path suffix of a Gradle wrapper. */
 const WRAPPER_JAR = "gradle/wrapper/gradle-wrapper.jar";
 
@@ -625,6 +628,15 @@ export async function restoreRecipeFiles(
   const notes = files
     .map((file) => gradleNotes.get(file))
     .filter((note): note is string => note !== undefined);
+  const others = files.filter((file) => !gradleNotes.has(file)).sort(compareCodeUnits);
+  if (others.length > 0) {
+    const shown = others.slice(0, RESTORED_NOTE_FILES).join(", ");
+    const more =
+      others.length > RESTORED_NOTE_FILES ? ` and ${others.length - RESTORED_NOTE_FILES} more` : "";
+    notes.push(
+      `The recipe also changed ${shown}${more}; the crew cannot push such files, so they are as before.`,
+    );
+  }
   return { files, notes };
 }
 
