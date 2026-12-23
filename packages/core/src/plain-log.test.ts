@@ -749,6 +749,9 @@ describe("plain lines", () => {
       "1 changed file of the interrupted run was removed",
     );
     expect(text(ev("patch_source_unproven", undefined, at))[0]).toContain("release gate applies");
+    expect(text(ev("pom_patch_unread", { reason: "git timed out" }, at))).toEqual([
+      "acme/shop core: could not read the change of the POM files (git timed out), so the pull request text leaves the version moves out",
+    ]);
     expect(text(ev("worktree_reset_failed", { reason: "locked" }, at))[0]).toContain(
       "could not bring the worktree back to the base commit (locked)",
     );
