@@ -498,7 +498,13 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
   const optionNotes: string[] = [];
   for (const { candidate, jar } of probes) {
     const where = candidate.module === "" ? "the module" : `module ${candidate.module}`;
-    const top = candidate.classes.reduce((a, b) => (b.major > a.major ? b : a));
+    // A candidate comes from a group built from at least one class, so the list is never empty; the
+    // initial value keeps an empty list as "nothing found" instead of a crash.
+    const top = candidate.classes.reduce<ClassVersion | undefined>(
+      (a, b) => (a === undefined || b.major > a.major ? b : a),
+      undefined,
+    );
+    if (top === undefined) continue;
     if (input.oldMajor > 52) {
       notRun.push(
         `${where}: the base commit's classes were above Java 8, so its Spring was not measured`,
