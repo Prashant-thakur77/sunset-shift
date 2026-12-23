@@ -253,7 +253,7 @@ describe("words", () => {
 
   it("says what a person answered", () => {
     expect(answeredCause("approved")).toBe("Approved, merges on the next run");
-    expect(answeredCause("rejected")).toBe("Refused by a person");
+    expect(answeredCause("rejected")).toBe("Refused at approval");
     expect(answeredCause("pending")).toBeNull();
   });
 

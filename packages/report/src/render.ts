@@ -699,7 +699,7 @@ function mergedBlocks(facts: NightFacts): Block[] {
             type: "merged",
             title: clean(place(m)),
             pullRequest: clean(
-              `${m.pullRequest.value ?? "pull request not recorded"}${m.mergedBy?.value === "person" ? ", merged by a person on GitHub" : ""}`,
+              `${m.pullRequest.value ?? "pull request not recorded"}${m.mergedBy?.value === "person" ? ", merged on GitHub, outside the crew" : ""}`,
             ),
             changed: clean(changedLine(m)),
             receipt: m.receipt.value === null ? null : clean(m.receipt.value),

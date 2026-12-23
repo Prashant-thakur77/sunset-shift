@@ -95,7 +95,7 @@ describe("collectFacts", () => {
     expect(facts.counts.merged.value).toBe(1);
     expect(facts.merged[0]?.mergedBy?.value).toBe("person");
     const blocks = JSON.stringify(buildReport(facts, "summary"));
-    expect(blocks).toContain("merged by a person on GitHub");
+    expect(blocks).toContain("merged on GitHub, outside the crew");
   });
 
   it("gives days past and left against the end-of-life file", () => {

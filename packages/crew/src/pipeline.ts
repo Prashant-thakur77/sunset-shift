@@ -802,7 +802,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         mergeCommit: pr.mergeCommit,
         head: headSha,
       });
-      return finish("merged", `merged by a person on GitHub: pull request ${prNumber}`, {
+      return finish("merged", `merged on GitHub, outside the crew: pull request ${prNumber}`, {
         pullRequest: prNumber,
         mergeCommit: pr.mergeCommit,
         mergedBy: "person",
@@ -810,14 +810,17 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       });
     }
     if (decision === "merged") {
-      return park(`merged by a person: pull request ${prNumber} has no merge commit on GitHub`, {
-        pullRequest: prNumber,
-        carryOver: false,
-      });
+      return park(
+        `merged outside the crew: pull request ${prNumber} has no merge commit on GitHub`,
+        {
+          pullRequest: prNumber,
+          carryOver: false,
+        },
+      );
     }
     if (decision === "merged_with_other_head") {
       return park(
-        `merged by a person at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
+        `merged outside the crew at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
         { pullRequest: prNumber, carryOver: false },
       );
     }

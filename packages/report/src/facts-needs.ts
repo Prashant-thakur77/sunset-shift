@@ -329,7 +329,7 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   challenge_mode_mismatch: { heading: "The Challenger checked in the wrong mode", meaning: null },
   head_kept_moving: { heading: "The pull request kept changing under the checks", meaning: null },
   flaky_rerun_spent: { heading: "A flaky test failed again after its rerun", meaning: null },
-  approval_denied: { heading: "Refused by a person", meaning: null },
+  approval_denied: { heading: "Refused at approval", meaning: null },
   environment: { heading: "The machine failed, not the module", meaning: null },
   budget_refused: { heading: "The budget refused the work", meaning: null },
   permission_refused: { heading: "A command was refused by the permission rules", meaning: null },

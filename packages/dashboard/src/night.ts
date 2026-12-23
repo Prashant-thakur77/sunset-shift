@@ -635,7 +635,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
 /** The sentence of an approval a person already answered; null while it waits or when it expired. */
 export function answeredCause(status: string | undefined): string | null {
   if (status === "approved") return "Approved, merges on the next run";
-  if (status === "rejected") return "Refused by a person";
+  if (status === "rejected") return "Refused at approval";
   return null;
 }
 

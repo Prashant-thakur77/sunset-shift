@@ -36,6 +36,7 @@ import {
   type MavenResult,
   type MavenRunner,
   manifestHash,
+  manifestHashMatches,
   parseXml,
   remeasureBehaviour,
   remeasureParts,
@@ -472,7 +473,7 @@ async function readStoredFile(path: string): Promise<StoredFile | undefined> {
     parsed.manifest.formatVersion !== 1
   )
     throw new ManifestTamperedError(`manifest file ${path} has no key, hash or manifest`);
-  if (manifestHash(parsed.manifest) !== parsed.hash)
+  if (!manifestHashMatches(parsed.manifest, parsed.hash))
     throw new ManifestTamperedError(`manifest file ${path} does not hash to its recorded hash`);
   const from = (parsed.remeasured as { from?: unknown } | undefined)?.from;
   return {
