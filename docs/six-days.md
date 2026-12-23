@@ -13,7 +13,7 @@ All dates and times are UTC. The details of every pull request are in the [build
 | --- | --- | --- |
 | Pull requests merged | 144 | [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr+is%3Amerged) |
 | Tirion runs that wrote the code | 493 in 390 sessions, $303.19 by Tirion's own estimate, failed runs included | [tirion-runs.md](tirion-runs.md) |
-| Commits | 798 | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
+| Commits | 799 | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
 | Task files Tirion worked from | 241 | [`tasks/`](../tasks/) |
 | Tests in the suite | 3,081 | [tests.md](tests.md) |
 | Full-fleet nights | 3: 20, 21 and 22 December | [`runs/`](../runs/README.md) |
@@ -122,9 +122,9 @@ Spring](https://github.com/Prashant-thakur77/sunset-shift/pull/131), [starts the
 versions](https://github.com/Prashant-thakur77/sunset-shift/pull/135) and [reads the Docker
 images](https://github.com/Prashant-thakur77/sunset-shift/pull/141).
 
-Then the crew was asked for the same repositories again. Eight of the eleven came back with a patch that works
-and were merged. The [day runs](build-journal.md#day-runs-23-december-2026-utc) are counted apart from the
-nights, because a person was at hand.
+Then the crew was asked for the same repositories again, in four runs by day. Ten of the eleven came back with a
+patch that works and were merged. The [day runs](build-journal.md#day-runs-23-december-2026-utc) are counted
+apart from the nights, because checks were repaired between them.
 
 ## What we threw away or got wrong
 
