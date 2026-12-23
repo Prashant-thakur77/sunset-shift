@@ -83,6 +83,7 @@ import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
 import { approvalKey, approvalReview, type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
+import { removedAnswerer } from "./removed-lines.js";
 import {
   CLERK_MODEL_TIMEOUT_MS,
   createRoleModel,
@@ -1056,6 +1057,19 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           github: github(input.repo),
           gates,
           env,
+        })(input),
+      // A finding on removed lines the base commit never had: answered once, nothing resolved.
+      answerRemoved: (input) =>
+        removedAnswerer({
+          ctx: {
+            epoch,
+            agent: "gatekeeper",
+            runDir,
+            ledger: durable.ledger,
+            claims: durable.claims,
+          },
+          github: github(input.repo),
+          gates,
         })(input),
     }),
   };

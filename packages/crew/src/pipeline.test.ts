@@ -159,9 +159,13 @@ describe("runModule: codemod", () => {
       },
     });
     await runModule(moduleInput("o/a", "m"), withFiles.deps);
-    expect(bodies[0]).toBe(
-      "Sunset Shift migrates m with the java17 pack.\n\nPlease update these workflow files to the new JDK by hand: `.github/workflows/ci.yml`, `.github/workflows/release.yml`.\n",
-    );
+    expect(bodies[0]).toContain("Sunset Shift migrates m ");
+    expect(bodies[0]).toContain("On purpose:");
+    expect(
+      bodies[0]?.endsWith(
+        "\n\nPlease update these workflow files to the new JDK by hand: `.github/workflows/ci.yml`, `.github/workflows/release.yml`.\n",
+      ),
+    ).toBe(true);
     const plain = fakeDeps({
       gatekeep: async (input) => {
         bodies.push(input.body);
@@ -169,7 +173,8 @@ describe("runModule: codemod", () => {
       },
     });
     await runModule(moduleInput("o/a", "m"), plain.deps);
-    expect(bodies[1]).toBe("Sunset Shift migrates m with the java17 pack.\n");
+    expect(bodies[1]).toContain("Not checked: the application was not started");
+    expect(bodies[1]).not.toContain("Please update");
     expect(workflowNote([".github/workflows/ci.yml"])).toBe(
       "\nPlease update this workflow file to the new JDK by hand: `.github/workflows/ci.yml`.\n",
     );
