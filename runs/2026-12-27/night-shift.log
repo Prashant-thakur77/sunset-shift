@@ -1,0 +1,398 @@
+14:09  controller     sunset-shift-fleet__ratel sunset:scout: the branch moved from 0051361 to c6096ad; the module starts at the new commit
+14:09  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+14:09  controller     sunset-shift-fleet__tool sunset:scout: the branch moved from 7a0b2cf to b58fb7e; the module starts at the new commit
+14:09  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+14:09  controller     sunset-shift-fleet__as2-peppol sunset:scout: the branch moved from 06f5b33 to 5dde3f1; the module starts at the new commit
+14:09  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+14:09  controller     sunset-shift-fleet__kafka-sink-connector sunset:scout: the branch moved from 1d9a229 to 40b01b7; the module starts at the new commit
+14:10  scout          sunset-shift-fleet/kafka-sink-connector: 1 module, 25 tests
+14:10  controller     sunset-shift-fleet__get-kanban-simulation sunset:scout: the branch moved from 6644e28 to 80e225e; the module starts at the new commit
+14:10  scout          sunset-shift-fleet/get-kanban-simulation: 1 module, 139 tests
+14:10  controller     sunset-shift-fleet__carbon-crypto-service sunset:scout: the branch moved from ec60470 to ed14e8f; the module starts at the new commit
+14:10  scout          sunset-shift-fleet/carbon-crypto-service: 5 modules, 3 tests
+14:10  controller     sunset-shift-fleet__chemicaltagger sunset:scout: the branch moved from 8181677 to a4c3643; the module starts at the new commit
+14:10  scout          sunset-shift-fleet/chemicaltagger: 1 module, 196 tests
+14:10  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+14:10  controller     sunset-shift-fleet__simulator-google-sheets sunset:scout: the branch moved from 38d8915 to ea7231d; the module starts at the new commit
+14:11  scout          sunset-shift-fleet/simulator-google-sheets: 1 module, 56 tests
+14:11  controller     builds run in a file sandbox
+14:11  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-common: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.smallnico.ratel:landlords parked
+14:11  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-client: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.smallnico.ratel:landlords parked
+14:11  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-server: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.smallnico.ratel:landlords parked
+14:11  controller     sunset-shift-fleet/tool cn.novelweb:tool-core: waiting for a person: retired after 3 nights carried over (last state parked): dependency cn.novelweb:tool refused
+14:11  controller     sunset-shift-fleet/tool cn.novelweb:tool-ip: waiting for a person: retired after 3 nights carried over (last state parked): dependency cn.novelweb:tool refused
+14:11  controller     sunset-shift-fleet/tool cn.novelweb:tool-annotation: waiting for a person: retired after 3 nights carried over (last state parked): dependency cn.novelweb:tool refused
+14:11  controller     sunset-shift-fleet/tool cn.novelweb:tool-video: waiting for a person: retired after 3 nights carried over (last state parked): dependency cn.novelweb:tool refused
+14:11  controller     sunset-shift-fleet/tool cn.novelweb:tool-all: waiting for a person: retired after 3 nights carried over (last state parked): dependency cn.novelweb:tool refused
+14:11  controller     night 2026-12-27 started: 9 repositories, 24 modules queued, cap $100.00
+14:11  controller     io.syndesis.simulator:simulator-google-sheets: the branch moved from 38d8915 to ea7231d; the module starts at the new commit
+14:11  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: repository overrides apply: 5 attempts at most
+14:11  controller     sunset-shift-fleet_simulator-google-sheets-b4f722da5c io.syndesis.simulator:simulator-google-sheets:manifest: the branch moved from 38d8915 to ea7231d; the module starts at the new commit
+14:11  controller     com.smallnico.ratel:landlords: the branch moved from 0051361 to c6096ad; the module starts at the new commit
+14:11  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: repository overrides apply: 5 attempts at most
+14:11  controller     sunset-shift-fleet_ratel-e38b3dde85 com.smallnico.ratel:landlords:manifest: the branch moved from 0051361 to c6096ad; the module starts at the new commit
+14:11  controller     com.helger.peppol:as2-peppol-parent-pom: the branch moved from 06f5b33 to 5dde3f1; the module starts at the new commit
+14:11  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: repository overrides apply: 5 attempts at most
+14:11  controller     sunset-shift-fleet_as2-peppol-40aa965e8d com.helger.peppol:as2-peppol-parent-pom:manifest: the branch moved from 06f5b33 to 5dde3f1; the module starts at the new commit
+14:11  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: surefire skip in pom.xml is set, but 32 tests ran anyway
+14:11  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-client below it, 0 calls
+14:11  characterizer  handed the patch for io.syndesis.simulator:simulator-google-sheets to the codemod (attempt 0)
+14:11  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-client below it, 20 calls
+14:11  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-server below it, 6 calls
+14:11  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-servlet below it, 82 calls
+14:11  characterizer  handed the patch for com.helger.peppol:as2-peppol-parent-pom to the codemod (attempt 0)
+14:11  codemod        sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: codemod changed some files
+14:11  codemod        sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: codemod changed some files
+14:12  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: refused, container_image_wrong
+14:12  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the checks refused the automatic rewrite (container_image_wrong), so the Migrator gets the evidence and fixes it
+14:12  codemod        handed the patch for com.helger.peppol:as2-peppol-parent-pom to the migrator (attempt 0)
+14:12  codemod        started the programs of the old code on the old Java: target/simulator-google-sheets-0.1-SNAPSHOT.jar: started
+14:12  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+14:12  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: java.lang.reflect.InaccessibleObjectException: Unable to make protected final java.lang.Class java.lang.ClassLoader.defineClass(java.lang.String,byte[],int,int,java.security.ProtectionDomain) throws java.lang.ClassFormatError accessible: module java.base does not "opens java.lang" to unn….
+14:12  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring is too old to read the new classes
+14:12  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, framework_too_old, program_does_not_start
+14:12  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the checks refused the automatic rewrite (framework_too_old, program_does_not_start), so the Migrator gets the evidence and fixes it
+14:12  codemod        handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 0)
+14:12  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:13  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:13  migrator       sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:13  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-common below it, 0 calls
+14:13  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+14:13  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-server below it, 106 calls
+14:13  characterizer  handed the patch for com.smallnico.ratel:landlords to the codemod (attempt 0)
+14:13  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+14:13  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the programs that were judged start: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+14:13  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:13  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+14:13  migrator       handed the patch for io.syndesis.simulator:simulator-google-sheets to the gatekeeper (attempt 1)
+14:13  migrator       started the programs of the old code on the old Java: the module has no program
+14:13  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: pushed 2 files to sunset/io.syndesis.simulator_simulator-google-sheets-140092af19
+14:13  codemod        sunset-shift-fleet/ratel com.smallnico.ratel:landlords: codemod changed some files
+14:13  gatekeeper     sunset-shift-fleet/simulator-google-sheets: updated the open pull request #5 with the new patch instead of opening one
+14:13  codemod        handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 0)
+14:13  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:13  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the module still packages
+14:13  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the program start check did not run: the module has no program
+14:13  migrator       handed the patch for com.helger.peppol:as2-peppol-parent-pom to the gatekeeper (attempt 1)
+14:13  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: pushed 6 files to sunset/com.helger.peppol_as2-peppol-parent-pom-498e81b7d5
+14:13  gatekeeper     sunset-shift-fleet/as2-peppol: updated the open pull request #1 with the new patch instead of opening one
+14:14  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:15  migrator       started the programs of the old code on the old Java: landlords-client/target/landlords-client-1.4.0.jar: ended with exit code 1 (java.lang.RuntimeException); landlords-server/target/landlords-server-1.4.0.jar: still running at the end of the watch
+14:15  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the module still packages
+14:15  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: refused
+14:15  gatekeeper     handed the patch for com.helger.peppol:as2-peppol-parent-pom to the triage (attempt 1)
+14:15  triage         handed the patch for com.helger.peppol:as2-peppol-parent-pom to the migrator (attempt 1)
+14:16  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the programs that were judged start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. Whether the new program starts beyond it was not seen. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch. judged: landlords-server/target/landlords-server-1.4.0.jar; not judged: landlords-client/target/landlords-client-1.4.0.jar
+14:16  migrator       handed the patch for com.smallnico.ratel:landlords to the gatekeeper (attempt 1)
+14:16  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+14:16  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub still shows 715ccf9e83af89e1364d96dc19c9ac38b32ffa4a after the push, waiting for the pushed commit
+14:16  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub showed the pushed commit on the pull request after 7 seconds; the checks run on it
+14:16  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+14:16  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the module still packages
+14:16  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the program start check did not run: the module has no program
+14:16  migrator       handed the patch for com.helger.peppol:as2-peppol-parent-pom to the gatekeeper (attempt 2)
+14:16  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: pushed 6 files to sunset/com.helger.peppol_as2-peppol-parent-pom-498e81b7d5
+14:16  gatekeeper     sunset-shift-fleet/as2-peppol: updated the open pull request #1 with the new patch instead of opening one
+14:17  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused
+14:17  gatekeeper     handed the patch for io.syndesis.simulator:simulator-google-sheets to the triage (attempt 1)
+14:17  triage         handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 1)
+14:17  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 2 may spend $1.57, more than the fixed $0.80: $7.87 of the budget is left
+14:17  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion left the patch efff24d73140 unchanged, so it was not pushed again and Gitar was not asked again
+14:18  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: answered Gitar's finding "Bug: Tests were run before the change, not after the Java 17 migration" on 9520572f5891 with Tirion's answer; Gitar decides
+14:18  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: refused
+14:18  gatekeeper     handed the patch for com.smallnico.ratel:landlords to the triage (attempt 1)
+14:18  triage         handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 1)
+14:18  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: attempt 2 may spend $1.58, more than the fixed $0.80: $7.90 of the budget is left
+14:18  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: refused
+14:18  gatekeeper     handed the patch for com.helger.peppol:as2-peppol-parent-pom to the triage (attempt 2)
+14:18  triage         handed the patch for com.helger.peppol:as2-peppol-parent-pom to the migrator (attempt 2)
+14:18  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's run failed but left a new patch; the Challenger judges it
+14:19  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the module still packages
+14:19  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion left the patch b61d9f8f2f54 unchanged, so it was not pushed again and Gitar was not asked again
+14:19  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Gitar says this account is close to its monthly review limit
+14:19  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Gitar kept the answered finding "Bug: Tests were run before the change, not after the Java 17 migration"; Tirion gets its reply
+14:19  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 3 may spend $1.94, more than the fixed $0.80: $7.75 of the budget is left
+14:19  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the programs that were judged start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. Whether the new program starts beyond it was not seen. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch. judged: landlords-server/target/landlords-server-1.4.0.jar; not judged: landlords-client/target/landlords-client-1.4.0.jar
+14:19  migrator       handed the patch for com.smallnico.ratel:landlords to the gatekeeper (attempt 2)
+14:20  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+14:20  gatekeeper     sunset-shift-fleet/ratel: updated the open pull request #1 with the new patch instead of opening one
+14:20  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion left the patch efff24d73140 unchanged, so it was not pushed again and Gitar was not asked again
+14:20  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: waiting for a person: Gitar still blocks the merge with the finding "Bug: Tests were run before the change, not after the Java 17 migration; verdict: Changes requested", and Tirion left the patch unchanged twice.
+14:20  controller     cn.novelweb:tool: the branch moved from 7a0b2cf to b58fb7e; the module starts at the new commit
+14:20  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+14:20  controller     sunset-shift-fleet_tool-1f58799f13 cn.novelweb:tool:manifest: the branch moved from 7a0b2cf to b58fb7e; the module starts at the new commit
+14:20  migrator       sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion's run failed but left a new patch; the Challenger judges it
+14:20  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-all below it, 0 calls
+14:20  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-annotation below it, 398 calls
+14:20  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+14:20  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the module still packages
+14:20  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the program start check did not run: the module has no program
+14:20  migrator       handed the patch for com.helger.peppol:as2-peppol-parent-pom to the gatekeeper (attempt 4)
+14:20  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: pushed 6 files to sunset/com.helger.peppol_as2-peppol-parent-pom-498e81b7d5
+14:20  gatekeeper     sunset-shift-fleet/as2-peppol: updated the open pull request #1 with the new patch instead of opening one
+14:21  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-core below it, 2224 calls
+14:21  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-ip below it, 75 calls
+14:21  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-video below it, 629 calls
+14:21  characterizer  handed the patch for cn.novelweb:tool to the codemod (attempt 0)
+14:21  codemod        sunset-shift-fleet/tool cn.novelweb:tool: codemod changed some files
+14:21  codemod        handed the patch for cn.novelweb:tool to the migrator (attempt 0)
+14:21  migrator       sunset-shift-fleet/tool cn.novelweb:tool: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:22  challenger     the module still packages
+14:22  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:22  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's run failed but left a new patch; the Challenger judges it
+14:22  challenger     the programs that were judged start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. Whether the new program starts beyond it was not seen. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch. judged: landlords-server/target/landlords-server-1.4.0.jar; not judged: landlords-client/target/landlords-client-1.4.0.jar
+14:22  challenger     a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+14:23  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:23  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:23  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: challenger.fuzz did not run: nothing to fuzz: landlords-client: nothing to fuzz: no changed public entry point to fuzz; landlords-server: nothing to fuzz: no changed public entry point to fuzz
+14:23  challenger     the module still packages
+14:23  challenger     the program start check did not run: the module has no program
+14:23  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: approval request posted to chat
+14:23  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/ratel/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:23  controller     uk.org.grant:get-kanban-simulation: the branch moved from 6644e28 to 80e225e; the module starts at the new commit
+14:23  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: repository overrides apply: 5 attempts at most
+14:23  controller     sunset-shift-fleet_get-kanban-simulation-0a4a151847 uk.org.grant:get-kanban-simulation:manifest: the branch moved from 6644e28 to 80e225e; the module starts at the new commit
+14:23  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:23  characterizer  sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: the project brings its own coverage agent, so coverage is measured with that one
+14:23  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:23  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: challenger.fuzz did not run: nothing to fuzz: as2-peppol-client: nothing to fuzz: no changed public entry point to fuzz; as2-peppol-server: nothing to fuzz: no changed public entry point to fuzz; as2-peppol-servlet: nothing to fuzz: no changed public entry point to fuzz
+14:23  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: approval request posted to chat
+14:23  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/as2-peppol/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:23  controller     uk.ac.cam.ch.wwmm:chemicalTagger: the branch moved from f83ff94 to a4c3643; the module starts at the new commit
+14:23  controller     sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: repository overrides apply: 5 attempts at most
+14:23  controller     sunset-shift-fleet_chemicaltagger-174774946c uk.ac.cam.ch.wwmm:chemicalTagger:manifest: the branch moved from f83ff94 to a4c3643; the module starts at the new commit
+14:23  migrator       started the programs of the old code on the old Java: the module has no program
+14:23  characterizer  sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: the project sets the test JVM's options itself, so the coverage agent is attached directly
+14:23  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module still packages
+14:23  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the program start check did not run: the module has no program
+14:23  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module's Spring reads the new classes
+14:23  migrator       handed the patch for cn.novelweb:tool to the gatekeeper (attempt 1)
+14:23  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: pushed 7 files to sunset/cn.novelweb_tool-19f6e5930c
+14:23  gatekeeper     sunset-shift-fleet/tool: updated the open pull request #1 with the new patch instead of opening one
+14:23  characterizer  handed the work for uk.org.grant:get-kanban-simulation to the codemod (attempt 0)
+14:24  codemod        sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: codemod changed some files
+14:24  codemod        handed the patch for uk.org.grant:get-kanban-simulation to the migrator (attempt 0)
+14:24  migrator       sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:24  migrator       sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:24  migrator       sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: Tirion's run failed but left a new patch; the Challenger judges it
+14:25  migrator       started the programs of the old code on the old Java: target/get-kanban-simulation-0.1.0-SNAPSHOT-jar-with-dependencies.jar: ended with exit code 0
+14:25  challenger     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: the module still packages
+14:25  challenger     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: the programs that were judged start: target/get-kanban-simulation-0.1.0-SNAPSHOT-jar-with-dependencies.jar: the old program ended with exit code 0 on Java 8: Gross Profit To Date 200 710 250 2575 7225; the new program ended with exit code 0 on Java 17: Gross Profit To Date 200 620 1360 2960 7940.
+14:25  migrator       handed the patch for uk.org.grant:get-kanban-simulation to the gatekeeper (attempt 1)
+14:25  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: pushed 1 file to sunset/uk.org.grant_get-kanban-simulation-7c8b8383d9
+14:26  challenger     the module still packages
+14:26  challenger     the program start check did not run: the module has no program
+14:26  challenger     the module's Spring reads the new classes
+14:26  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:26  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:26  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: challenger.fuzz did not run: nothing to fuzz: tool-all: nothing to fuzz: no changed public entry point to fuzz; tool-annotation: nothing to fuzz: no changed public entry point to fuzz; tool-core: nothing to fuzz: no changed public entry point to fuzz; tool-ip: nothing to fuzz: no changed public entry point to fuzz; tool-video: nothing to fuzz: no changed public entry point to fuzz
+14:26  controller     sunset-shift-fleet/tool cn.novelweb:tool: approval request posted to chat
+14:26  controller     sunset-shift-fleet/tool cn.novelweb:tool: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/tool/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:26  controller     sh.batch.kafka:sink-connector: the branch moved from 1d9a229 to 40b01b7; the module starts at the new commit
+14:26  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: repository overrides apply: 5 attempts at most
+14:26  controller     sunset-shift-fleet_kafka-sink-connector-e6432bd2c2 sh.batch.kafka:sink-connector:manifest: the branch moved from 1d9a229 to 40b01b7; the module starts at the new commit
+14:26  characterizer  sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the project brings its own coverage agent, so coverage is measured with that one
+14:26  characterizer  sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: 17 generated files (5577 lines) are left out of the coverage figure
+14:28  characterizer  handed the work for sh.batch.kafka:sink-connector to the codemod (attempt 0)
+14:28  challenger     the module still packages
+14:28  challenger     the programs that were judged start: target/get-kanban-simulation-0.1.0-SNAPSHOT-jar-with-dependencies.jar: the old program ended with exit code 0 on Java 8: Gross Profit To Date 200 710 250 2575 7225; the new program ended with exit code 0 on Java 17: Gross Profit To Date 200 710 1490 3540 7740.
+14:28  codemod        sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: codemod changed some files
+14:28  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:29  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:29  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: challenger.golden did not run: no golden outputs: stderr maxBuffer length exceeded
+14:29  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: challenger.fuzz did not run: no old build to fuzz against: stderr maxBuffer length exceeded
+14:29  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: approval request posted to chat
+14:29  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/get-kanban-simulation/pull/2, SonarQube gate passed, Gitar approved, not checked: golden, fuzz
+14:29  controller     a person approved com.smallnico.ratel:landlords, going on with the merge
+14:29  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: repository overrides apply: 5 attempts at most
+14:29  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+14:29  challenger     the module still packages
+14:29  codemod        started the programs of the old code on the old Java: the module has no program
+14:29  challenger     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the module still packages
+14:29  challenger     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the program start check did not run: the module has no program
+14:29  codemod        handed the patch for sh.batch.kafka:sink-connector to the gatekeeper (attempt 0)
+14:30  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: pushed 1 file to sunset/sh.batch.kafka_sink-connector-0b0f3b932e
+14:30  challenger     the programs that were judged start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. Whether the new program starts beyond it was not seen. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch. judged: landlords-server/target/landlords-server-1.4.0.jar; not judged: landlords-client/target/landlords-client-1.4.0.jar
+14:30  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:30  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: SonarQube gate not known, Gitar not known
+14:30  clerk          sunset-shift-fleet/ratel com.smallnico.ratel:landlords: merged
+14:30  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:30  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: challenger.fuzz did not run: nothing to fuzz: landlords-client: nothing to fuzz: no changed public entry point to fuzz; landlords-server: nothing to fuzz: no changed public entry point to fuzz
+14:30  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: SonarQube gate passed, Gitar passed, release gate passed
+14:30  clerk          sunset-shift-fleet/ratel com.smallnico.ratel:landlords: merged as #1
+14:30  controller     a person approved com.helger.peppol:as2-peppol-parent-pom, going on with the merge
+14:30  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: repository overrides apply: 5 attempts at most
+14:30  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: pushed 6 files to sunset/com.helger.peppol_as2-peppol-parent-pom-498e81b7d5
+14:30  challenger     a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+14:30  challenger     the module still packages
+14:30  challenger     the program start check did not run: the module has no program
+14:30  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:31  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: SonarQube gate not known, Gitar not known
+14:31  clerk          sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: merged
+14:31  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:31  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: challenger.fuzz did not run: nothing to fuzz: as2-peppol-client: nothing to fuzz: no changed public entry point to fuzz; as2-peppol-server: nothing to fuzz: no changed public entry point to fuzz; as2-peppol-servlet: nothing to fuzz: no changed public entry point to fuzz
+14:31  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: SonarQube gate passed, Gitar passed, release gate passed
+14:31  clerk          sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: merged as #1
+14:31  controller     a person approved cn.novelweb:tool, going on with the merge
+14:31  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+14:31  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: pushed 7 files to sunset/cn.novelweb_tool-19f6e5930c
+14:31  challenger     the module still packages
+14:31  challenger     the program start check did not run: the module has no program
+14:31  challenger     the module's Spring reads the new classes
+14:32  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:32  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: SonarQube gate not known, Gitar not known
+14:32  clerk          sunset-shift-fleet/tool cn.novelweb:tool: merged
+14:32  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:32  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: challenger.fuzz did not run: nothing to fuzz: tool-all: nothing to fuzz: no changed public entry point to fuzz; tool-annotation: nothing to fuzz: no changed public entry point to fuzz; tool-core: nothing to fuzz: no changed public entry point to fuzz; tool-ip: nothing to fuzz: no changed public entry point to fuzz; tool-video: nothing to fuzz: no changed public entry point to fuzz
+14:32  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: SonarQube gate passed, Gitar passed, release gate passed
+14:32  clerk          sunset-shift-fleet/tool cn.novelweb:tool: merged as #1
+14:32  controller     a person approved uk.org.grant:get-kanban-simulation, going on with the merge
+14:32  controller     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: repository overrides apply: 5 attempts at most
+14:32  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: pushed 1 file to sunset/uk.org.grant_get-kanban-simulation-7c8b8383d9
+14:32  challenger     the module still packages
+14:32  challenger     the programs that were judged start: target/get-kanban-simulation-0.1.0-SNAPSHOT-jar-with-dependencies.jar: the old program ended with exit code 0 on Java 8: Gross Profit To Date 200 710 250 2575 7225; the new program ended with exit code 0 on Java 17: Gross Profit To Date 200 710 450 2625 6945.
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: SonarQube gate not known, Gitar not known
+14:33  clerk          sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: merged
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: challenger.golden did not run: no golden outputs: stderr maxBuffer length exceeded
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: challenger.fuzz did not run: no old build to fuzz against: stderr maxBuffer length exceeded
+14:33  gatekeeper     sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: SonarQube gate passed, Gitar passed, release gate passed
+14:33  clerk          sunset-shift-fleet/get-kanban-simulation uk.org.grant:get-kanban-simulation: merged as #2
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-client: repository overrides apply: 5 attempts at most
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-client: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-client: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-servlet: repository overrides apply: 5 attempts at most
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-servlet: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-servlet: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-server: repository overrides apply: 5 attempts at most
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-server: skipped: Failed to execute goal on project as2-peppol-server: Could not resolve dependencies for project com.helger.peppol:as2-peppol-server:war:5.4.4-SNAPSHOT: The following artifacts could not be resolved: com.helger.peppol:as2-peppol-servlet:jar:5.4.4-SNAPSHOT (absent), com.helger.peppol:as2-peppol-client:jar:5.4.4-SNAPSHOT (absent): Could not find artifact com.helger.peppol:as2-peppol-servlet:jar:5.4.4-SNAPSHOT in central.snapshots (https://oss.sonatype.org/content/repositories/snapshots/) -> [Help 1
+14:33  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-server: skipped: Failed to execute goal on project as2-peppol-server: Could not resolve dependencies for project com.helger.peppol:as2-peppol-server:war:5.4.4-SNAPSHOT: The following artifacts could not be resolved: com.helger.peppol:as2-peppol-servlet:jar:5.4.4-SNAPSHOT (absent), com.helger.peppol:as2-peppol-client:jar:5.4.4-SNAPSHOT (absent): Could not find artifact com.helger.peppol:as2-peppol-servlet:jar:5.4.4-SNAPSHOT in central.snapshots (https://oss.sonatype.org/content/repositories/snapshots/) -> [Help 1
+14:33  controller     org.wso2.carbon.crypto:crypto-service-parent: the branch moved from ec60470 to ed14e8f; the module starts at the new commit
+14:33  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: repository overrides apply: 5 attempts at most
+14:33  controller     sunset-shift-fleet_carbon-crypto-service-5035c58fb5 org.wso2.carbon.crypto:crypto-service-parent:manifest: the branch moved from ec60470 to ed14e8f; the module starts at the new commit
+14:33  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: recorded the behaviour of the part components/org.wso2.carbon.crypto.api below it, 169 calls
+14:33  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: recorded the behaviour of the part components/org.wso2.carbon.crypto.impl below it, 142 calls
+14:33  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: recorded the behaviour of the part components/org.wso2.carbon.crypto.provider below it, 0 calls
+14:33  characterizer  handed the work for org.wso2.carbon.crypto:crypto-service-parent to the codemod (attempt 0)
+14:33  codemod        sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: codemod changed some files
+14:34  codemod        started the programs of the old code on the old Java: the module has no program
+14:34  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the module can no longer be packaged
+14:34  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the program start check did not run: the package check did not pass, so no program was started
+14:34  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: refused, package_failed
+14:34  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the checks refused the automatic rewrite (package_failed), so the Migrator gets the evidence and fixes it
+14:34  codemod        handed the patch for org.wso2.carbon.crypto:crypto-service-parent to the migrator (attempt 0)
+14:36  challenger     the module still packages
+14:36  challenger     the program start check did not run: the module has no program
+14:36  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:36  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+14:36  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: approval request posted to chat
+14:36  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:36  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:36  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+14:36  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: repository overrides apply: 5 attempts at most
+14:36  characterizer  handed the work for io.github.forezp:boot-netty-rpc to the codemod (attempt 0)
+14:36  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+14:36  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the crew's own build ended with exit code 0 after 6 seconds, 3 tests run, 0 failed, 0 errors; the result goes to the session
+14:36  codemod        sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: codemod changed some files
+14:37  codemod        handed the patch for io.github.forezp:boot-netty-rpc to the migrator (attempt 0)
+14:37  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: a command of Tirion's was refused; continuing the same session with the crew's build result (2 of 3)
+14:37  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+14:37  migrator       sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the crew's own build ended with exit code 0 after 5 seconds, 3 tests run, 0 failed, 0 errors; the result goes to the session
+14:38  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:38  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the module still packages
+14:38  challenger     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: the program start check did not run: the module has no program
+14:38  migrator       handed the patch for org.wso2.carbon.crypto:crypto-service-parent to the gatekeeper (attempt 1)
+14:38  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: pushed 5 files to sunset/org.wso2.carbon.crypto_crypto-service-parent-2de8d64bae
+14:38  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (io.github.forezp.netty.rpc.core.common.thread.ThreadPoolFactory#createThreadPoolDefaultExecutor() with [])
+14:38  gatekeeper     sunset-shift-fleet/carbon-crypto-service: updated the open pull request #1 with the new patch instead of opening one
+14:39  migrator       started the programs of the old code on the old Java: examples/example-rpc-client/target/example-rpc-client-1.0.6.jar: started; examples/example-rpc-server/target/example-rpc-server-1.0.6.jar: started; 2 more not started, the limit is 2
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module still packages
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the programs that were judged start: examples/example-rpc-client/target/example-rpc-client-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. examples/example-rpc-server/target/example-rpc-server-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. 2 program(s) of the old build were not started because of the limit, so they are not judged
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module's Spring is too old to read the new classes
+14:39  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: refused, framework_too_old
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:examples: waiting for a person: dependency io.github.forezp:boot-netty-rpc parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc com.forezp:example-eureka-server: waiting for a person: dependency io.github.forezp:examples parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: repository overrides apply: 5 attempts at most
+14:40  characterizer  sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: line coverage 0: no test ran in the module
+14:40  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: waiting for a person: patch_refused: refused: boot-netty-rpc-core/pom.xml is outside boot-netty-rpc-core/src/test/
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp.lib:example-rpc-lib: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:example-rpc-client: waiting for a person: dependency io.github.forezp.lib:example-rpc-lib parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:example-rpc-server: waiting for a person: dependency io.github.forezp.lib:example-rpc-lib parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:local-rpc-lient: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+14:40  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:local-rpc-server: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+14:42  characterizer  handed the work for uk.ac.cam.ch.wwmm:chemicalTagger to the codemod (attempt 0)
+14:43  challenger     the module still packages
+14:43  challenger     the program start check did not run: the module has no program
+14:43  codemod        sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: put back the line endings of 1 file as in the base commit, so unchanged lines do not count as new code
+14:43  codemod        sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: codemod changed some files
+14:43  codemod        handed the patch for uk.ac.cam.ch.wwmm:chemicalTagger to the migrator (attempt 0)
+14:43  migrator       sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:43  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:43  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: challenger.fuzz did not run: nothing to fuzz: components/org.wso2.carbon.crypto.api: nothing to fuzz: no changed public entry point to fuzz; components/org.wso2.carbon.crypto.impl: nothing to fuzz: no changed public entry point to fuzz; components/org.wso2.carbon.crypto.provider: nothing to fuzz: no changed public entry point to fuzz
+14:43  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: approval request posted to chat
+14:43  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/carbon-crypto-service/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:43  migrator       sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:43  migrator       sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+14:43  migrator       sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+14:43  migrator       sunset-shift-fleet/chemicaltagger uk.ac.cam.ch.wwmm:chemicalTagger: the crew's own build ended with exit code 0 after 10 seconds, 196 tests run, 0 failed, 0 errors; the result goes to the session
+14:46  controller     a person refused sh.batch.kafka:sink-connector, it is not merged
+14:46  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: repository overrides apply: 5 attempts at most
+14:46  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: a person refused the patch and wrote why "The build files are right, but the Dockerfile still says FROM debezium/connect-base:1.1, and that image runs Java 11. The jar is now Java 17 bytecode, so Kafka Connect in the published sandbox image cannot load the plugin. Change that one line to FROM debezium/connect-base:2.6 (Java 21, Kafka 3.7.0;"; the Migrator gets it back (round 1)
+14:46  migrator       sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+14:46  migrator       sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+14:46  migrator       sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+14:46  controller     a person approved org.wso2.carbon.crypto:crypto-service-parent, going on with the merge
+14:46  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: repository overrides apply: 5 attempts at most
+14:46  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: pushed 5 files to sunset/org.wso2.carbon.crypto_crypto-service-parent-2de8d64bae
+14:46  migrator       sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+14:47  migrator       sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the crew's own build ended with exit code 0 after 8 seconds, 25 tests run, 0 failed, 0 errors; the result goes to the session
+14:47  challenger     the module still packages
+14:47  challenger     the program start check did not run: the module has no program
+14:47  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: SonarQube gate not known, Gitar not known
+14:47  clerk          sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: merged
+14:47  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:47  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: challenger.fuzz did not run: nothing to fuzz: components/org.wso2.carbon.crypto.api: nothing to fuzz: no changed public entry point to fuzz; components/org.wso2.carbon.crypto.impl: nothing to fuzz: no changed public entry point to fuzz; components/org.wso2.carbon.crypto.provider: nothing to fuzz: no changed public entry point to fuzz
+14:47  gatekeeper     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: SonarQube gate passed, Gitar passed, release gate passed
+14:47  clerk          sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:crypto-service-parent: merged as #1
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.api: repository overrides apply: 5 attempts at most
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.api: skipped: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.7.0:compile (default-compile) on project org.wso2.carbon.crypto.api: Fatal error compiling: invalid flag: --release -> [Help 1]
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.api: skipped: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.7.0:compile (default-compile) on project org.wso2.carbon.crypto.api: Fatal error compiling: invalid flag: --release -> [Help 1]
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl: repository overrides apply: 5 attempts at most
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl: skipped: Failed to execute goal on project org.wso2.carbon.crypto.impl: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl:bundle:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT was not found in https://maven.wso2.org/nexus/content/repositories/releases/ during a previous attempt. This failure was c
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl: skipped: Failed to execute goal on project org.wso2.carbon.crypto.impl: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl:bundle:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT was not found in https://maven.wso2.org/nexus/content/repositories/releases/ during a previous attempt. This failure was c
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider: repository overrides apply: 5 attempts at most
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider: skipped: Failed to execute goal on project org.wso2.carbon.crypto.provider: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider:bundle:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT was not found in https://maven.wso2.org/nexus/content/repositories/releases/ during a previous attempt. This failu
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider: skipped: Failed to execute goal on project org.wso2.carbon.crypto.provider: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider:bundle:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT was not found in https://maven.wso2.org/nexus/content/repositories/releases/ during a previous attempt. This failu
+14:47  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.feature: repository overrides apply: 5 attempts at most
+14:48  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.feature: skipped: Failed to execute goal on project org.wso2.carbon.crypto.feature: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.feature:jar:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent), org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl:jar:1.1.15-SNAPSHOT (absent), org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:
+14:48  controller     sunset-shift-fleet/carbon-crypto-service org.wso2.carbon.crypto:org.wso2.carbon.crypto.feature: skipped: Failed to execute goal on project org.wso2.carbon.crypto.feature: Could not resolve dependencies for project org.wso2.carbon.crypto:org.wso2.carbon.crypto.feature:jar:1.1.15-SNAPSHOT: The following artifacts could not be resolved: org.wso2.carbon.crypto:org.wso2.carbon.crypto.api:jar:1.1.15-SNAPSHOT (absent), org.wso2.carbon.crypto:org.wso2.carbon.crypto.impl:jar:1.1.15-SNAPSHOT (absent), org.wso2.carbon.crypto:org.wso2.carbon.crypto.provider:jar:1.1.15-SNAPSHOT (absent): org.wso2.carbon.crypto:
+14:48  challenger     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the module still packages
+14:48  challenger     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: the program start check did not run: the module has no program
+14:48  migrator       handed the patch for sh.batch.kafka:sink-connector to the gatekeeper (attempt 1)
+14:48  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: pushed 2 files to sunset/sh.batch.kafka_sink-connector-0b0f3b932e
+14:48  gatekeeper     sunset-shift-fleet/kafka-sink-connector: updated the open pull request #2 with the new patch instead of opening one
+14:53  challenger     the module still packages
+14:53  challenger     the program start check did not run: the module has no program
+14:53  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:53  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+14:53  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: approval request not posted to chat: a channel did not take it
+14:53  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: waiting for a person: approval: merge needs a person (a person refused an earlier patch): review https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2, SonarQube gate passed, Gitar approved, not checked: fuzz
+14:56  controller     a person approved sh.batch.kafka:sink-connector, going on with the merge
+14:56  controller     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: repository overrides apply: 5 attempts at most
+14:56  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: pushed 2 files to sunset/sh.batch.kafka_sink-connector-0b0f3b932e
+14:59  challenger     the module still packages
+14:59  challenger     the program start check did not run: the module has no program
+14:59  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: SonarQube gate not known, Gitar not known
+14:59  clerk          sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: merged
+14:59  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:59  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+14:59  gatekeeper     sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: SonarQube gate passed, Gitar passed, release gate passed
+14:59  clerk          sunset-shift-fleet/kafka-sink-connector sh.batch.kafka:sink-connector: merged as #2

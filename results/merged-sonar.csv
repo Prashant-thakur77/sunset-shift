@@ -6,8 +6,10 @@ sunset-shift-fleet/SansOrm,1,OK,5,0,0,
 sunset-shift-fleet/TLVCodec,1,OK,5,0,0,
 sunset-shift-fleet/a-vaadin-helper,2,OK,5,0,0,
 sunset-shift-fleet/armor,1,OK,2,0,0,
+sunset-shift-fleet/as2-peppol,1,OK,84,0,0,
 sunset-shift-fleet/blog-2014-12-06-mock-spring-bean,1,OK,10,0,0,
 sunset-shift-fleet/boku-http-auth,1,OK,31,0,0,
+sunset-shift-fleet/carbon-crypto-service,1,OK,6,0,0,
 sunset-shift-fleet/config-server,1,OK,10,0,0,
 sunset-shift-fleet/contargo-types,1,OK,4,0,0,
 sunset-shift-fleet/cryptid-java,1,OK,15,0,0,75.0
@@ -19,6 +21,7 @@ sunset-shift-fleet/excel-streaming-reader,1,OK,6,0,0,0.0
 sunset-shift-fleet/fhnw-verneauth,1,OK,7,0,0,
 sunset-shift-fleet/fleetman-webapp,2,OK,19,0,0,
 sunset-shift-fleet/fluentxml4j,1,OK,18,0,0,
+sunset-shift-fleet/get-kanban-simulation,2,OK,5,0,0,
 sunset-shift-fleet/grizzly-spring-boot-starter,1,OK,9,0,0,0.0
 sunset-shift-fleet/iyzico-kafka-demo,1,OK,17,0,0,0.0
 sunset-shift-fleet/javasist-demo,1,OK,4,0,0,66.66666666666667
@@ -26,6 +29,7 @@ sunset-shift-fleet/jaxxy,1,OK,28,0,0,
 sunset-shift-fleet/jcommander-spring-boot-starter,1,OK,3,0,0,
 sunset-shift-fleet/jot,1,OK,5,0,0,
 sunset-shift-fleet/kafka-connect-jdbc-sink,1,OK,9,0,0,100.0
+sunset-shift-fleet/kafka-sink-connector,2,OK,7,0,0,
 sunset-shift-fleet/kotlin-aspectj-maven-example,1,OK,10,0,0,
 sunset-shift-fleet/liquibase-linter,1,OK,14,0,0,90.47619047619048
 sunset-shift-fleet/logsight,1,OK,7,0,0,
@@ -44,6 +48,7 @@ sunset-shift-fleet/pizzeria,1,OK,22,0,0,
 sunset-shift-fleet/poli,8,OK,19,0,0,
 sunset-shift-fleet/process-control,1,OK,6,0,0,
 sunset-shift-fleet/qute,1,OK,36,0,0,
+sunset-shift-fleet/ratel,1,OK,10,0,0,
 sunset-shift-fleet/rockpaperscissors,2,OK,6,0,0,
 sunset-shift-fleet/signer,2,OK,2,0,0,
 sunset-shift-fleet/simple-json-rpc,1,OK,4,0,0,75.0
@@ -54,4 +59,5 @@ sunset-shift-fleet/spring-security-fundamentals,3,OK,79,0,0,100.0
 sunset-shift-fleet/springmock,1,OK,34,0,0,100.0
 sunset-shift-fleet/sqlMask,1,OK,19,0,0,
 sunset-shift-fleet/tomcat_exporter,1,OK,3,0,0,
+sunset-shift-fleet/tool,1,OK,32,0,0,100.0
 sunset-shift-fleet/traveler,3,OK,11,0,0,

@@ -2,7 +2,8 @@
 
 `2026-12-20`, `2026-12-21` and `2026-12-22` are the three nights. `2026-12-23` to `2026-12-27` are day runs, all of 23 December
 2026: the date in such a name is only a label, so that a day run never shares a folder with a night. For those only the logs, the
-effects and the report are stored. The label `2026-12-26` belongs to a rehearsal on 22 December and is not stored here.
+effects and the report are stored. The run
+`2026-12-27` was stopped by hand while its last module was still in mutation testing, so it has no report. The label `2026-12-26` belongs to a rehearsal on 22 December and is not stored here.
 
 Each night writes `runs/<epoch>/`. What is in it:
 
