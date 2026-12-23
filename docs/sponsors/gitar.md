@@ -9,9 +9,9 @@ A green build does not outvote it. While Gitar has a blocking finding, nothing m
 
 | What | Figure | Source |
 | --- | --- | --- |
-| Pull requests in this repository with Gitar findings | 91 of the 143 read on 23 December 2026 | [EVIDENCE.md](../EVIDENCE.md) |
+| Pull requests in this repository with Gitar findings | 92 of the 144 read on 23 December 2026 | [EVIDENCE.md](../EVIDENCE.md) |
 | Findings on them | 208, the sum of the table's column | same table |
-| Last verdict on those 91 | 72 "Approved", 19 "Approved with suggestions", none blocked | same table |
+| Last verdict on those 92 | 72 "Approved", 20 "Approved with suggestions", none blocked | same table |
 | Verdicts the crew read on fleet pull requests | 256 in five stored runs: 163 passed, 93 blocked | `gatekeeper.check.gitar` events in [`runs/`](../../runs/README.md) |
 | Of these in the last night, 22 December | 141: 85 passed, 56 blocked | [`events.jsonl`](../../runs/2026-12-22/events.jsonl) |
 | Attempts that night which only Gitar refused | 22 | [journal](../build-journal.md#fleet-night-22-december-2026-utc) |

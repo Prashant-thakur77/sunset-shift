@@ -1,7 +1,7 @@
 # Tests and proofs
 
 Sunset Shift is tested in three places: its own code, the way it survives a crash, and the migrations it merged.
-200 forced kills caused 0 repeated writes. The 56 merged migrations read back from SonarQube Cloud all
+200 forced kills caused 0 repeated writes. The 62 merged migrations read back from SonarQube Cloud all
 passed its gate. For the 23 merged in the long night, the old and the new code were called again after the merge,
 12,046 times. The last part of this page says what all of that missed.
 
@@ -75,7 +75,7 @@ The evaluator needs Docker, and arms B and D cost money.
 | --- | --- | --- | --- | --- |
 | Recheck | The merged code on Java 17 answers like the old code on Java 8 | 23 repositories, 12,046 calls | [`recheck.csv`](../results/recheck.csv) | `pnpm sunset recheck <owner/name> --base <sha> --head <sha>` |
 | Program start | Programs that start on Java 8 start on Java 17 | The runnable programs of every migration merged by [#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141): each that starts on 8 starts on 17. The old build of `spring-boot-helloWorld` could not be made again | [journal, #141](build-journal.md) | No single command. The Challenger does it for each new patch |
-| SonarQube on the pull requests | The new lines are clean | 56 pull requests, gate passed on 56. 902 new lines, 0 new issues, 0 new security hotspots | [`merged-sonar.csv`](../results/merged-sonar.csv) | No command. Read from SonarQube Cloud, one row per pull request |
+| SonarQube on the pull requests | The new lines are clean | 62 pull requests, gate passed on 62. 1,046 new lines, 0 new issues, 0 new security hotspots | [`merged-sonar.csv`](../results/merged-sonar.csv) | No command. Read from SonarQube Cloud, one row per pull request |
 | Old and new side by side | The program does its real job as before | Most merge requests since the night of 22 December, see below | [Who approves](build-journal.md#who-approves) | By hand |
 
 ### Recheck after the merge

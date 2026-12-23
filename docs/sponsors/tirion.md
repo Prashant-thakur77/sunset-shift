@@ -14,7 +14,7 @@ Tirion by itself, on other people's code.
 | --- | --- | --- |
 | Tirion runs that built this repository | 493 runs in 390 sessions | [tirion-runs.md](../tirion-runs.md), one row per run, failed runs included |
 | Their cost, by Tirion's own estimate | $303.19 | [tirion-runs.md](../tirion-runs.md) |
-| Task files those runs worked from | {{TASKS}} | [tasks/](../../tasks/) |
+| Task files those runs worked from | 241 | [tasks/](../../tasks/) |
 | Runs the crew started in its three nights | 48, 73 and 379. 39 of the 73 never got a session, through a fault of ours | `tirion.started` in the events of [20](../../runs/2026-12-20/events.jsonl), [21](../../runs/2026-12-21/events.jsonl) and [22 December](../../runs/2026-12-22/events.jsonl) |
 | Runs in the first three day runs of 23 December | 93, 57 and 30 | the same event in the folders [2026-12-23](../../runs/2026-12-23/events.jsonl), [-24](../../runs/2026-12-24/events.jsonl) and [-25](../../runs/2026-12-25/events.jsonl) |
 | Cost of the 379 runs of the last night | $65.35, Tirion's estimate | [build journal](../build-journal.md#fleet-night-22-december-2026-utc) |

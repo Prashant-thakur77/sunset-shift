@@ -38,7 +38,7 @@ Omega's handoffs, somebody would have had to carry the finding back at four in t
 | Built with Tirion, runs on Omega (Good) | 493 Tirion runs built it, and each module is one durable Omega run | [tirion-runs.md](../tirion-runs.md), [omega-map.md](../omega-map.md) |
 | Agents read SonarQube results and act on them (Better) | The Scout reads the gate and open issues before the work, the Gatekeeper reads the gate on the exact commit | [scout.ts](../../packages/crew/src/agents/scout.ts), [gatekeeper.ts](../../packages/crew/src/agents/gatekeeper.ts) |
 | Agents hand code changes to Tirion (Best) | 379 Tirion runs in one night, started by the Migrator through Omega's `SubagentSupervisor` | [journal](../build-journal.md#fleet-night-22-december-2026-utc), [worker.ts](../../packages/tools/src/tirion/worker.ts#L625-L640) |
-| Nothing merges until SonarQube passes (Best) | That night SonarQube refused 57 attempts, 34 of them together with Gitar. The gate passed on 56 of the 56 merged migrations read | [journal](../build-journal.md#fleet-night-22-december-2026-utc), [merged-sonar.csv](../../results/merged-sonar.csv) |
+| Nothing merges until SonarQube passes (Best) | That night SonarQube refused 57 attempts, 34 of them together with Gitar. The gate passed on 62 of the 62 merged migrations read | [journal](../build-journal.md#fleet-night-22-december-2026-utc), [merged-sonar.csv](../../results/merged-sonar.csv) |
 | A failed gate goes back to Tirion | Triage answers a failed gate with `reprompt`, and the findings become the next task | [triage.ts](../../packages/crew/src/agents/triage.ts#L176-L185) |
 
 ## Check it yourself

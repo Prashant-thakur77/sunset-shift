@@ -13,11 +13,11 @@ SonarQube Cloud scanned the pull requests, refused some of them, and the fixes a
 
 | What it asks | What we did | Proof you can open |
 | --- | --- | --- |
-| Tirion is central to the build | 493 runs in 390 sessions, $303.19 by Tirion's own estimate, failed runs included. They worked from {{TASKS}} task files | [tirion-runs.md](../tirion-runs.md), [tasks/](../../tasks/) |
+| Tirion is central to the build | 493 runs in 390 sessions, $303.19 by Tirion's own estimate, failed runs included. They worked from 241 task files | [tirion-runs.md](../tirion-runs.md), [tasks/](../../tasks/) |
 | Issues found | SonarQube's gate failed 15 of our pull requests before they merged | [EVIDENCE.md](../EVIDENCE.md), read from GitHub's check runs |
 | Issues fixed where you can see it | Each row of that table links the pull request, the Tirion fix runs where there were any, and the commits after the stop | [EVIDENCE.md](../EVIDENCE.md) |
 | The gate passes on real code | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, about 56,700 lines on 23 December | [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
-| The same gate on the migrated code | Passed on 56 of the 56 migrations read, with 0 new issues in 902 new lines | [merged-sonar.csv](../../results/merged-sonar.csv) |
+| The same gate on the migrated code | Passed on 62 of the 62 migrations read, with 0 new issues in 1,046 new lines | [merged-sonar.csv](../../results/merged-sonar.csv) |
 
 ## Three refusals worth opening
 

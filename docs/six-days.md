@@ -13,15 +13,15 @@ All dates and times are UTC. The details of every pull request are in the [build
 | --- | --- | --- |
 | Pull requests merged | 144 | [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr+is%3Amerged) |
 | Tirion runs that wrote the code | 493 in 390 sessions, $303.19 by Tirion's own estimate, failed runs included | [tirion-runs.md](tirion-runs.md) |
-| Commits | {{COMMITS}} | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
-| Task files Tirion worked from | {{TASKS}} | [`tasks/`](../tasks/) |
+| Commits | 798 | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
+| Task files Tirion worked from | 241 | [`tasks/`](../tasks/) |
 | Tests in the suite | 3,081 | [tests.md](tests.md) |
 | Full-fleet nights | 3: 20, 21 and 22 December | [`runs/`](../runs/README.md) |
 | Modules started in those nights | 265: 47, 60 and 158 | [journal](build-journal.md#fleet-night-22-december-2026-utc), one entry per night |
 | Patches refused in the third night | 155 attempts: 72 before a pull request, 83 on one | [journal](build-journal.md#fleet-night-22-december-2026-utc) |
 | Migrations merged | 62, in 61 repositories | [list in the README](../README.md#what-it-has-merged) |
-| Pull requests stopped while building the crew | 15 by SonarQube's gate and 15 by CI, of the first 141. Gitar raised findings on 89 | [EVIDENCE.md](EVIDENCE.md) |
-| Review findings fixed | 143 journal rows with Gitar as the source end in "Fixed", "Replaced" or "Removed". One row can hold several findings | [build-journal.md](build-journal.md) |
+| Pull requests stopped while building the crew | 15 by SonarQube's gate and 15 by CI, of the 144 read. Gitar raised findings on 92 | [EVIDENCE.md](EVIDENCE.md) |
+| Review findings fixed | 144 journal rows with Gitar as the source have the result "Fixed", "Replaced" or "Removed". One row can hold several findings | [build-journal.md](build-journal.md) |
 | Forced kills in the chaos test | 200, with 0 repeated writes and 0 lost modules | [`chaos.csv`](../results/chaos.csv) |
 | Benchmark repositories drawn | 50 in two samples, 48 of them scored | [heldout](../results/eval-heldout-1-ABD.csv), [fresh](../results/eval-fresh-3-ABD.csv) |
 | Problems in the tools themselves, written up for their teams | Omega's memory gate, which rewrites about 1 in 580 random ids, and a dozen smaller ones | [tool-notes.md](tool-notes.md) |
