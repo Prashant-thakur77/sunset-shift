@@ -282,6 +282,15 @@ on Java 17 all the same. These refusals came out of those patches, and each name
 | The tests pass only in a class loader the patch chose | `test_loader_changed` | [fror-common#2](https://github.com/sunset-shift-fleet/fror-common/pull/2) |
 | The Docker image still has the old Java, or a tag nobody publishes | `container_image_wrong` | [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) |
 
+The last one is common. Docker Hub no longer has `openjdk:8`, `openjdk:8-jre` or `openjdk:8-jdk-alpine` (asked on
+23 December 2026), and nine projects of the fleet started a `Dockerfile` from an `openjdk` tag that is gone. Such an image cannot be
+built on a new machine at all until somebody changes that line. The crew has done it in two of them so far, `poli` and
+`microservice_arch_springcloud`.
+
+A refusal by a person is not the end either. The worker gets the written reason in the same run, and the next patch is
+marked as an answer to it. On [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) the refusal named one line
+that was missing in the `Procfile`. The crew came back two minutes later with that line, and it is merged.
+
 ## How a night works
 
 ```mermaid
