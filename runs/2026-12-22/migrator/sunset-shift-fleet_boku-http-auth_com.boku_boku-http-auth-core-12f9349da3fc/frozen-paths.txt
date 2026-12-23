@@ -1,0 +1,3 @@
+core/src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java
+core/src/test/java/com/boku/auth/http/AuthorizationHeaderValidatorTest.java
+core/src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java

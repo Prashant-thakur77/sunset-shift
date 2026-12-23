@@ -1,0 +1,1803 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/copybook4java",
+    "module": "dk.nversion:copybook4java-parent",
+    "baseCommit": "fdd6aa0c1d74c8b0dd97bfd4400c1a2a874f6677"
+  },
+  "hash": "755dab9dd0bc6554b14f6ab06a4e14d95867172923a118d2ca2aeaf170a3fde7",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "copybook4java",
+        "copybook4java-codegen-maven-plugin",
+        "copybook4java-codegen-maven-test"
+      ],
+      "files": {}
+    },
+    "results": {
+      "dk.nversion.copybook.codegen.CodeGenMojoTest#testExecute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.codegen.CopyBookConverterTest#testMultiFileConversion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.codegen.CopyBookConverterTest#testBasicConversionWithError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.codegen.CopyBookConverterTest#testBasicConversionAndVerifyWithCompilation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "HospitalTestTest#testNewGeneratedClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimLeftMinLength0OnlyPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength1OnlyPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength1Empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength0Empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimLeftMinLength0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testIndexOf": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimLeftMinLength0Empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testAllEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength0OnlyPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimRightMinLength0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimLeftMinLength1OnlyPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.ByteUtilsTest#testTrimLeftMinLength1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testValidateTyopeFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.DecimalToBigDecimalTest#testToSubOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBigIntegerTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToBooleanTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToIntegerTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToLongTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.IntegerToTypeConverterIntEnumTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPostfixTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedDecimalToBigDecimalPrefixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPostfixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToBigIntegerPrefixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testFromPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testToPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteBit8Test#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testToPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testFromPadding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerLastByteEBCDICBit5Test#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPostfixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToIntegerPrefixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPostfixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testToFailWrongEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testToFailMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.SignedIntegerToLongPrefixTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToBooleanTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToLocalDateTimeTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testToZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testFromNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testFromZeroValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToStringTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testValidateSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testValidateFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testToNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testToNullDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testFromOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.converters.StringToTypeConverterStringEnumTest#testTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookFullLastArrayShortSerializerTest#testDecimalFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookFullLastArrayShortSerializerTest#testSignedIntFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookFullLastArrayShortSerializerTest#testStringFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookFullLastArrayShortSerializerTest#testSignedDecimalFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookFullLastArrayShortSerializerTest#testIntFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullCharsetTest#testFieldTypeStringCp037": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullOccursPicSingleLineTest#testDecimalFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullOccursPicSingleLineTest#testIntFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullOccursPicSingleLineTest#testSignedIntFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullOccursPicSingleLineTest#testStringFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullOccursPicSingleLineTest#testSignedDecimalFieldOccursTwoTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTest#twoStringArrayToStringArrayDependingOnTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTest#testSerializeDeserializeNullValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTest#testSerializeDeserializeEmptyList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTest#testSerializeDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTest#testStringArrayToStringArrayDependingOnIn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeExceptionsTest#testRightFieldTypeString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeExceptionsTest#testRightFieldTypeDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeExceptionsTest#testRightFieldTypeInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeUnsignedIntegerToLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testfieldTypeIntegerToIntegerToTypeConverterIntEnum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeUnsignedIntegerToInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeIntegerToIntegerToTypeConverterStringEnum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeUnsignedDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToIntWithEmbeddedSigningLastByteBit8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToIntWithEmbeddedSigningLastByteEbcdicBit5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeUnsignedIntegerToBigInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeStringToLocalDateTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeIntegerToBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testfieldTypeSignedIntegerToBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeStringToBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToBigInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerPostfix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedDecimalPostfix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperFullTypeTest#testFieldTypeSignedIntegerToTypeConverterIntEnum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeNestedNullPacked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeNestedArrayNullPacked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeNestedIntNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeNestedIntNullStrict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeStringSetToNullPacked": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldTypeStringSetToNullFull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperNullValuesTest#testFieldBigIntegerNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperPackedFirstLevelTest#testSerializeDeserializeEmptyList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperPackedFirstLevelTest#testSerializeDeserializeSeparatorByteException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperPackedFirstLevelTest#testSerializeDeserializeNullValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookMapperPackedFirstLevelTest#testSerializeDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testDecimalArrayToDecimalArrayMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testObjectWithStringToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testIntegerArrayToIntegerArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedIntegerToInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedIntegerArrayToIntegerArrayMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedIntegerArrayToIntegerArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArrayDependingOnMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArrayDependingOnIn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestSignedInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestComplex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArrayMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#redefinedFieldTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedDecimalArrayToDecimalArrayMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testDecimalToBigDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testIntegerArrayToIntegerArrayMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArrayDependingOnInMultiLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#redefinedSubFieldTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testStringArrayToStringArrayDependingOn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testDecimalArrayToBigDecimalArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testDecimalArrayToDecimalArrayMultiLineWithOutTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedDecimalArrayToDecimalArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testSignedDecimalToBigDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#nestedRedefinedSubFieldTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testFormatTestSignedDecimal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testIntegerToInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserFormatTest#testObjectArrayWithStringToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testStringArrayToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testIntegerToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testArrayOfObjectToStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testStringToInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testStringArrayToIntegerArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testSignedDecimalToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testObjectToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testIntegerArrayToInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testArrayOfObjectToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dk.nversion.copybook.serializers.CopyBookParserMappingExceptionTest#testIntegerArrayToStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 289,
+      "passed": 289,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

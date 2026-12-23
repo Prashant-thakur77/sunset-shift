@@ -1,0 +1,916 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/jexpr",
+    "module": "io.github.whilein:jexpr",
+    "baseCommit": "71a5750494cea4010a214267453a9645b9fd39fb"
+  },
+  "hash": "81e06fcc8ef49aac98ffd54c73f6c48f57999ff430bd6b7994e05295a2d61124",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/dom4j/dom4j/2.1.3/dom4j-2.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/pit/7bfefdcf4c7abc32/jexpr-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/7bfefdcf4c7abc32/jexpr-api/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.18.24/lombok-1.18.24.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.9.0/junit-jupiter-api-5.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.9.0/junit-platform-commons-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.9.0/junit-jupiter-engine-5.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.9.0/junit-platform-engine-1.9.0.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "jexpr-api",
+        "jexpr-compiler",
+        "jexpr-core",
+        "jexpr-tools"
+      ],
+      "files": {}
+    },
+    "results": {
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testOneOperand": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testBitwiseShiftLongInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictLessDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testTwoOperand": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testLessLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictGreaterDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testDifficultLogicalExpression": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testOr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testBitwiseShiftLongLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictLessFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testBitwise": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictGreaterFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictLessLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictGreaterLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testGreaterFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testLessInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testReference": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testBitwiseShiftIntLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testGreaterInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testVariableNullCheck": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testGreaterLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testLessFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConstantInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictGreaterInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testLessDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testDifficultArithmeticalExpression": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testGreaterDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testStrictLessInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testVariableCompare": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConcatenation0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConcatenation1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandCompilerTests#testConcatenation2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandInterfaceImplementorTests#testPrimitives": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.compiler.OperandInterfaceImplementorTests#testBridge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testSimpleUnary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testBinaryPrecedence": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testUnaryPrecedence": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testSimpleBinary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testSimpleMixed0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testSimpleMixed1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testSimpleMixed2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.AstTests#testUnaryOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseXor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testMinus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testLess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testPlus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseRightShift": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testOr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testGreater": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseUnsignedRightShift": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testDivide": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseOr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testMultiply": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testRemainder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testNotEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testStrictLess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testStrictGreater": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.BinaryOperatorTokenParserTests#testBitwiseLeftShift": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testLogicalConstantExpression": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testNestedParentheses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testNestedParenthesesBothOperands": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testVariableEvaluation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testNestedParenthesesOneLeftOperand": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testInapplicableOperators": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testStringNotEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testResetAfterFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testConstantEvaluation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testStringEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testAccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.JexprTests#testNestedParenthesesOneRightOperand": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseFloatOctal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingPointDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingZeroExponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseInt2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseInt8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseNegativeExponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingPointFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseInt16": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLong2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLong8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLong16": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseZeroLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingZeroFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingZeroDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseZeroFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseLeadingPointExponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseZeroDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseDoubleWithSuffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseExponent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.NumberTokenParserTests#parseZeroInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseEscapedSingleQuoteString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testIllegalEscape": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseCarriageReturnString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal_1to3OctalOctal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeEmoji": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseTabString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseNewLineString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeHex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseDoubleQuotedString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseEscapedDoubleQuoteString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal_1to3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeHexError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#parseSingleQuotedString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal_OctalOctal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal_Octal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.StringTokenParserTests#testUnicodeOctal_1to3Octal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operand.OperandTests#testToStringUnary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operand.OperandTests#testToStringRedundantParentheses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operand.OperandTests#testToStringEscape": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testBitwiseAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testBitwiseXor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testMinus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testPlus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testUnaryMinus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testDivide": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testBitwiseOr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testMultiply": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testRemainder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testNotEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.whilein.jexpr.operator.OperatorTests#testNegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 139,
+      "passed": 139,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

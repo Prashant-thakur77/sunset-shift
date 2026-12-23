@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|apply_patch|shell|Write|Edit|Bash",
+        "hooks": [
+          {
+            "id": "sunset-frozen-paths",
+            "command": "/home/prashant/.volta/tools/image/node/22.23.4/bin/node",
+            "args": [
+              "/home/prashant/.cache/sunset-shift/wt/night/packages/tools/src/guard/frozen-paths.ts",
+              "/home/prashant/.cache/sunset-shift/wt/night/runs/2026-12-22/migrator/sunset-shift-fleet_fluentxml4j_com.github.fluentxml4j_fluentxml4j-parent-ad401ba21dc5/frozen-paths.txt",
+              "/home/prashant/.cache/sunset-shift/worktrees/sunset-shift-fleet__fluentxml4j/com.github.fluentxml4j_fluentxml4j-parent-e8b67d5913-1"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

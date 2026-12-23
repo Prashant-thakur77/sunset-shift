@@ -1,0 +1,4 @@
+src/test/java/me/uzxmx/javasistdemo/DemoApplicationTests.java
+src/test/java/me/uzxmx/javasistdemo/model/BookTests.java
+src/test/java/me/uzxmx/javasistdemo/test/DirtiesContextBeforeAndAfterClassTestExecutionListener.java
+src/test/java/me/uzxmx/javasistdemo/util/JavasistUtilsTests.java

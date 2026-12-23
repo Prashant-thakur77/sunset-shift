@@ -1,0 +1,4 @@
+src/test/java/name/buycycle/BuycycleApplicationTests.java
+src/test/java/name/buycycle/vendor/ebest/ValueObjectCharacterizationTest.java
+src/test/java/name/buycycle/vendor/ebest/manage/command/CommandCharacterizationTest.java
+src/test/java/name/buycycle/vendor/ebest/message/ResMessageCharacterizationTest.java

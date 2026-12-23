@@ -1,0 +1,4 @@
+src/test/java/com/helger/xp2/SPITest.java
+src/test/java/com/helger/xp2/model/types/TypeHierarchyTest.java
+src/test/java/com/helger/xp2/reader/XP2ReaderTest.java
+src/test/resources/.gitignore

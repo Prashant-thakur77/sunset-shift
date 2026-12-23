@@ -1,0 +1,2359 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/elasticsearch-langfield",
+    "module": "org.codelibs:elasticsearch-langfield",
+    "baseCommit": "208bdbb19d5492650d8a4b74ff4c2f4e9bac4ded"
+  },
+  "hash": "4ee825350943c904910d40caeda6b589eab9e3bbe2b71e59f4ec5f5a358293e6",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "PIT ran past 1800000 ms"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch/6.8.1/elasticsearch-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-core/6.8.1/elasticsearch-core-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-secure-sm/6.8.1/elasticsearch-secure-sm-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-x-content/6.8.1/elasticsearch-x-content-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.17/snakeyaml-1.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-smile/2.8.11/jackson-dataformat-smile-2.8.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.8.11/jackson-dataformat-yaml-2.8.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-cbor/2.8.11/jackson-dataformat-cbor-2.8.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-core/7.7.0/lucene-core-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-analyzers-common/7.7.0/lucene-analyzers-common-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-backward-codecs/7.7.0/lucene-backward-codecs-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-grouping/7.7.0/lucene-grouping-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-highlighter/7.7.0/lucene-highlighter-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-join/7.7.0/lucene-join-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-memory/7.7.0/lucene-memory-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-misc/7.7.0/lucene-misc-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queries/7.7.0/lucene-queries-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queryparser/7.7.0/lucene-queryparser-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-sandbox/7.7.0/lucene-sandbox-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial/7.7.0/lucene-spatial-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial-extras/7.7.0/lucene-spatial-extras-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial3d/7.7.0/lucene-spatial3d-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-suggest/7.7.0/lucene-suggest-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-cli/6.8.1/elasticsearch-cli-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/sf/jopt-simple/jopt-simple/5.0.2/jopt-simple-5.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/carrotsearch/hppc/0.7.1/hppc-0.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.10.1/joda-time-2.10.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/tdunning/t-digest/3.2/t-digest-3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.9/HdrHistogram-2.1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/jna/4.5.1/jna-4.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.11.1/log4j-api-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.8.11.3/jackson-databind-2.8.11.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.8.0/jackson-annotations-2.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.8.10/jackson-core-2.8.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch-cluster-runner/6.8.1.0/elasticsearch-cluster-runner-6.8.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/lib/plugin-classloader/6.8.1/plugin-classloader-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/aggs-matrix-stats/6.8.1/aggs-matrix-stats-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/analysis-common/6.8.1/analysis-common-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/ingest-common/6.8.1/ingest-common-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/lib/dissect/6.8.1/dissect-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/lib/grok/6.8.1/grok-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jruby/jcodings/jcodings/1.0.12/jcodings-1.0.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jruby/joni/joni/2.1.6/joni-2.1.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/ingest-user-agent/6.8.1/ingest-user-agent-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/lang-expression/6.8.1/lang-expression-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/antlr4-runtime/4.5.1-1/antlr4-runtime-4.5.1-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-expressions/7.7.0/lucene-expressions-7.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/lang-mustache/6.8.1/lang-mustache-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/spullara/mustache/java/compiler/0.9.3/compiler-0.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/lang-painless/6.8.1/lang-painless-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm-debug-all/5.1/asm-debug-all-5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/scripting-painless-spi/6.8.1/scripting-painless-spi-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/mapper-extras/6.8.1/mapper-extras-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/parent-join/6.8.1/parent-join-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/percolator/6.8.1/percolator-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/rank-eval/6.8.1/rank-eval-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/reindex/6.8.1/reindex-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.10/commons-codec-1.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/client/elasticsearch-rest-client/6.8.1/elasticsearch-rest-client-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-ssl-config/6.8.1/elasticsearch-ssl-config-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpasyncclient/4.1.2/httpasyncclient-4.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.2/httpclient-4.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.5/httpcore-4.4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore-nio/4.4.5/httpcore-nio-4.4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/repository-url/6.8.1/repository-url-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/transport-netty4/6.8.1/transport-netty4-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.1.32.Final/netty-buffer-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.1.32.Final/netty-codec-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.1.32.Final/netty-codec-http-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.1.32.Final/netty-common-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.1.32.Final/netty-handler-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver/4.1.32.Final/netty-resolver-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.1.32.Final/netty-transport-4.1.32.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/elasticsearch/module/tribe/6.8.1/tribe-6.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/args4j/args4j/2.33/args4j-2.33.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-core/2.11.1/log4j-core-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codelibs/curl4j/1.2.1/curl4j-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.6/commons-io-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/locationtech/jts/jts-core/1.15.0/jts-core-1.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/locationtech/spatial4j/spatial4j/0.7/spatial4j-0.7.jar"
+      ],
+      "sources": {
+        "org/codelibs/elasticsearch/langfield/LangFieldPlugin.java": "476c76fd07a4e5c9d4c45e9013322391def8313dde6107469d27f515248a33b7",
+        "org/codelibs/elasticsearch/langfield/detect/LangDetector.java": "60ed315267542d8f4b3d480a8b65275332cd7cf7f848780ad5b8d1df873a8a04",
+        "org/codelibs/elasticsearch/langfield/detect/LangDetectorFactory.java": "4063ed57fb51990780ddd0d68341a2b65064d2239c1da3fe2a5fb478a487b602",
+        "org/codelibs/elasticsearch/langfield/detect/Language.java": "60fd9855e176e58048a524452dc9a672aef69b74f6edb6bacf9b5e562cb7ee9d",
+        "org/codelibs/elasticsearch/langfield/detect/util/LangProfile.java": "0b0c056a9e7561121900f5e03223d7e15795680553228862ee16ee78deae18be",
+        "org/codelibs/elasticsearch/langfield/detect/util/Messages.java": "74bacdc482ba80a02b2b8fc49999861202f1ee7c9a8c17874c641925edc9d4e5",
+        "org/codelibs/elasticsearch/langfield/detect/util/NGram.java": "b564d2d42d246983349e4a91c4b096acda1db4c576226a70eba4cf3a8e56758d",
+        "org/codelibs/elasticsearch/langfield/index/mapper/LangStringFieldMapper.java": "6bcefb4cf20c07143f194ec8fecc7ea0b41f51e295ed39013efa439e858ef787"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/a34355c53a70355999eedaafd4f4cbca/classes",
+        "sha256": "a34355c53a70355999eedaafd4f4cbcae98ae20979335eb40ef9e5d37076d8b8"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#omitLessFreq()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "params": [
+              "char"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "params": [
+              "int"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "params": [
+              "char"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#clone()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddata()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMaxFrequency()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinFrequency()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinSegmentSize()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#hashCode()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#nullValueQuery()",
+            "params": []
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "params": [
+              "double"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "params": [
+              "double"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "params": [
+              "int"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#typeName()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "c@Del3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "Ysx/_7:8x*^"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "GIVu\\F9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "^##]1LfEc2c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "LH;"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              ",YZqFu9Dk"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "VIW"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|15",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "qd'%ok9v"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)|16",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#add(java.lang.String)",
+            "args": [
+              "#0g)vf(!"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#omitLessFreq()|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#omitLessFreq()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "f{e"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "{P)"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "\\^ovqj"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "m6G[rw~"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "~"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "Xz"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "nD"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|15",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "kXG( E"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)|16",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfile#update(java.lang.String)",
+            "args": [
+              "#\"^e01"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns \"!!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns \"!a!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns \"! !\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns \"!\\u00fcml\\u00e4ut!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns \"!\\u0000!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns \"!a,b;c!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "LM58'"
+            ],
+            "out": "returns \"!LM58'!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              ")>/^r7"
+            ],
+            "out": "returns \"!)>/^r7!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "2Y1L)P"
+            ],
+            "out": "returns \"!2Y1L)P!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "_3#US"
+            ],
+            "out": "returns \"!_3#US!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "I^~dHI=1nW+"
+            ],
+            "out": "returns \"!I^~dHI=1nW+!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "S,"
+            ],
+            "out": "returns \"!S,!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "E+lA~p"
+            ],
+            "out": "returns \"!E+lA~p!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              ",B4"
+            ],
+            "out": "returns \"!,B4!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|15",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              ",&7E"
+            ],
+            "out": "returns \"!,&7E!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)|16",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.Messages#getString(java.lang.String)",
+            "args": [
+              "ZNZ"
+            ],
+            "out": "returns \"!ZNZ!\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "￿"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "ü"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "襏"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              ">"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "y"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "手"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "f"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "i"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "Z"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#addChar(char)",
+            "args": [
+              "G"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "0"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "1"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-1354922863"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-1306804785"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "28"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "1383904061"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "119598934"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-40"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-41"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "26"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "-500871440"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#get(int)",
+            "args": [
+              "921550037"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "a"
+            ],
+            "out": "returns Character:a"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns Character: "
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "￿"
+            ],
+            "out": "returns Character:￿"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              " "
+            ],
+            "out": "returns Character: "
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "ü"
+            ],
+            "out": "returns Character:ü"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "䙎"
+            ],
+            "out": "returns Character:䙎"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "歠"
+            ],
+            "out": "returns Character:歠"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "("
+            ],
+            "out": "returns Character: "
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "척"
+            ],
+            "out": "returns Character:가"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "q"
+            ],
+            "out": "returns Character:q"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "렝"
+            ],
+            "out": "returns Character:가"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "T"
+            ],
+            "out": "returns Character:T"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "L"
+            ],
+            "out": "returns Character:L"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "N"
+            ],
+            "out": "returns Character:N"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize(char)",
+            "args": [
+              "a"
+            ],
+            "out": "returns Character:a"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|0",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns \"\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|1",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns \"a\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|2",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns \" \""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|3",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns \"\\u00fcml\\u00e4ut\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|4",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns \"\\u0000\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|5",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns \"a,b;c\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|6",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|7",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "4ifSELhU"
+            ],
+            "out": "returns \"4ifSELhU\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|8",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "^V*"
+            ],
+            "out": "returns \"^V*\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|9",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "o|L.uy"
+            ],
+            "out": "returns \"o|L.uy\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|10",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "].x!B"
+            ],
+            "out": "returns \"].x!B\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|11",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "9mWJMCpVI"
+            ],
+            "out": "returns \"9mWJMCpVI\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|12",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "NB+>X+"
+            ],
+            "out": "returns \"NB+>X+\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|13",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "zT&>E"
+            ],
+            "out": "returns \"zT&>E\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|14",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "%J{"
+            ],
+            "out": "returns \"%J{\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|15",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns \"\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)|16",
+            "id": "org.codelibs.elasticsearch.langfield.detect.util.NGram#normalize_vi(java.lang.String)",
+            "args": [
+              "j.pbf[w"
+            ],
+            "out": "returns \"j.pbf[w\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#clone()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#clone()",
+            "args": [],
+            "out": "returns org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType:\"indexed,tokenized\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddata()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddata()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|1",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|2",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|3",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|4",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|5",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|6",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|7",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              ",D@6TFxq"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|8",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "\""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|9",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "\\Mmxvm"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|10",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "YvN<}b["
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|11",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|12",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "RX|-t}{"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|13",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "{e<HZ"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|14",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "xj%,mWp\\(i"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|15",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "=ySO]AdS"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)|16",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataBuilder(java.lang.String)",
+            "args": [
+              "L'|lpg8p"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Fielddata is disabled on text fields by default. Set fielddata=true on [null] in order to load fielddata in memory by uninverting the inverted index. Note that this can however use significant memory. Alternatively use a keyword field instead.\""
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMaxFrequency()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMaxFrequency()",
+            "args": [],
+            "out": "returns D:41dfffffffc00000"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinFrequency()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinFrequency()",
+            "args": [],
+            "out": "returns D:0"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinSegmentSize()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#fielddataMinSegmentSize()",
+            "args": [],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#nullValueQuery()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#nullValueQuery()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|1",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|2",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|3",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|4",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|5",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|6",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|7",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|8",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|9",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|10",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)|11",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddata(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "0.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|1",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-0.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|2",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "1.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|3",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-1.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|4",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "NaN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|5",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "Infinity"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|6",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-Infinity"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|7",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "4.9E-324"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|8",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "1.7976931348623157E308"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|9",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "57"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|10",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-674384933888"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|11",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "57"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|12",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "533031139672064"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|13",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "1735.6685209274292"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|14",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "1781.9869918823242"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|15",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-1605253689507840"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|16",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-0.5015908852219582"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|17",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "-19"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)|18",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMaxFrequency(double)",
+            "args": [
+              "1.8018396524712443"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "0.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|1",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-0.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|2",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "1.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|3",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-1.0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|4",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "NaN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|5",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "Infinity"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|6",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-Infinity"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|7",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "4.9E-324"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|8",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "1.7976931348623157E308"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|9",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-195.6558485031128"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|10",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-77"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|11",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-49"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|12",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "20"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|13",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "-123242463363072"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|14",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "40047132.125"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|15",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "111948127149228030"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|16",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "98"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|17",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "4840151465984"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)|18",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinFrequency(double)",
+            "args": [
+              "85"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|1",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|2",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|3",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|4",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|5",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "20"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|6",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "23"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|7",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "-56"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|8",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "17"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|9",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "31"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|10",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "1717907996"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|11",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "471568378"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|12",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "-31"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|13",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "17918109"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)|14",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#setFielddataMinSegmentSize(int)",
+            "args": [
+              "-441163981"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#typeName()|0",
+            "id": "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#typeName()",
+            "args": [],
+            "out": "returns \"langstring\""
+          }
+        ],
+        "unstable": [
+          "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#hashCode()|0"
+        ],
+        "unstableEntryPoints": [
+          "org.codelibs.elasticsearch.langfield.index.mapper.LangStringFieldMapper$LangStringFieldType#hashCode()"
+        ],
+        "skipped": [
+          {
+            "id": "org.codelibs.elasticsearch.langfield.LangFieldPlugin#getMappers()",
+            "reasons": [
+              "java.io.File (via org.codelibs.elasticsearch.langfield.detect.LangDetectorFactory)",
+              "java.io.FileInputStream (via org.codelibs.elasticsearch.langfield.detect.LangDetectorFactory)"
+            ]
+          },
+          {
+            "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorFactory#create(java.lang.String[])",
+            "reasons": [
+              "java.io.File",
+              "java.io.FileInputStream"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/org/codelibs/elasticsearch/langfield/LangFieldPluginTest.java",
+          "sha256": "5de577c57a5456a42568645d8c6d877c7d15fe09ccf5fd90af5cbb05bb7af02a"
+        },
+        {
+          "path": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "sha256": "482e6c7e397627df8b544b055736518db3860481430ba27853a0ac939ddf4757"
+        },
+        {
+          "path": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LanguageTest.java",
+          "sha256": "433324c41b2dfe94baa9a5ed1f9f3a4e9d53008137a5e8476317b9806f656746"
+        },
+        {
+          "path": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "sha256": "faa1e3d1bbb61cee0766347f874ab99f8d103a21a146603372b2d6f61af778df"
+        },
+        {
+          "path": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "sha256": "dab04bbc392f33bb0d200b5bf6cbdc076b75fdfdb8ce720a8d240e5fff04a46a"
+        }
+      ],
+      "methods": [
+        {
+          "id": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_basic/0",
+          "testId": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_basic",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/LangFieldPluginTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest",
+          "name": "test_basic",
+          "line": 53,
+          "kind": "TestCase",
+          "assertions": 14,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLang/0",
+          "testId": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLang",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/LangFieldPluginTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest",
+          "name": "test_withLang",
+          "line": 193,
+          "kind": "TestCase",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLangBaseName/0",
+          "testId": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLangBaseName",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/LangFieldPluginTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.LangFieldPluginTest",
+          "name": "test_withLangBaseName",
+          "line": 279,
+          "kind": "TestCase",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector1/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector1",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testDetector1",
+          "line": 54,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector2/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector2",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testDetector2",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector3/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector3",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testDetector3",
+          "line": 68,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector4/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector4",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testDetector4",
+          "line": 75,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangList/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangList",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testLangList",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangListException/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangListException",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LangDetectorTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest",
+          "name": "testLangListException",
+          "line": 91,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.LanguageTest#testLanguage/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.LanguageTest#testLanguage",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/LanguageTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.LanguageTest",
+          "name": "testLanguage",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfile/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfile",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testLangProfile",
+          "line": 52,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfileStringInt/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfileStringInt",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testLangProfileStringInt",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAdd/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAdd",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testAdd",
+          "line": 70,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally1/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally1",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testAddIllegally1",
+          "line": 84,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally2/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally2",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testAddIllegally2",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreq/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreq",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testOmitLessFreq",
+          "line": 109,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreqIllegally/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreqIllegally",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/LangProfileTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest",
+          "name": "testOmitLessFreqIllegally",
+          "line": 130,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testConstants/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testConstants",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testConstants",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithLatin/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithLatin",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNormalizeWithLatin",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 16,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithCJKKanji/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithCJKKanji",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNormalizeWithCJKKanji",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 25,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeForRomanian/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeForRomanian",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNormalizeForRomanian",
+          "line": 101,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNGram",
+          "line": 112,
+          "kind": "Test",
+          "assertions": 35,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram3/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram3",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNGram3",
+          "line": 168,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeVietnamese/0",
+          "testId": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeVietnamese",
+          "file": "src/test/java/org/codelibs/elasticsearch/langfield/detect/util/NGramTest.java",
+          "className": "org.codelibs.elasticsearch.langfield.detect.util.NGramTest",
+          "name": "testNormalizeVietnamese",
+          "line": 192,
+          "kind": "Test",
+          "assertions": 124,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "pom.xml:include": [
+          "**/*Test.java"
+        ]
+      },
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLangBaseName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_basic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.LangFieldPluginTest#test_withLang": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testDetector4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LangDetectorTest#testLangListException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.LanguageTest#testLanguage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAddIllegally2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreqIllegally": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testAdd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testOmitLessFreq": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.LangProfileTest#testLangProfileStringInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeForRomanian": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testConstants": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithCJKKanji": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeWithLatin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNormalizeVietnamese": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.codelibs.elasticsearch.langfield.detect.util.NGramTest#testNGram3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 557,
+      "missed": 212,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,3627 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/adaptive-alerting",
+    "module": "com.expedia.adaptivealerting:adaptive-alerting",
+    "baseCommit": "456bc3410a8b2edc362f7a4b4863aee150580c78"
+  },
+  "hash": "1036ad441a39fde4bf76224cda7c61c313a1e39fa0218f05dfa6e91af1fd6c49",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/09c18833475ee08b/anomdetect/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/codahale/metrics/metrics-core/3.0.2/metrics-core-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/metrics-java-jackson/0.11.0/metrics-java-jackson-0.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/metrics-java-metrictank/0.11.0/metrics-java-metrictank-0.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/msgpack/msgpack-core/0.8.13/msgpack-core-0.8.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.10.0.pr1/jackson-core-2.10.0.pr1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/28.0-jre/guava-28.0-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/2.8.1/checker-qual-2.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.3.2/error_prone_annotations-2.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/mojo/animal-sniffer-annotations/1.17/animal-sniffer-annotations-1.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/opencsv/opencsv/4.1/opencsv-4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-text/1.1/commons-text-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/config/1.3.3/config-1.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/fluent-hc/4.5.6/fluent-hc-4.5.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.12/httpclient-4.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/pit/09c18833475ee08b/kafka/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/kafka-streams/2.3.1/kafka-streams-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/connect-json/2.3.1/connect-json-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/connect-api/2.3.1/connect-api-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.10.3/jackson-datatype-jdk8-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/rocksdb/rocksdbjni/5.18.3/rocksdbjni-5.18.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.2.6.RELEASE/spring-boot-starter-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.2.6.RELEASE/spring-boot-autoconfigure-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.5.RELEASE/spring-core-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.5.RELEASE/spring-jcl-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.25/snakeyaml-1.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.2.6.RELEASE/spring-boot-starter-web-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.2.6.RELEASE/spring-boot-starter-json-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.10.3/jackson-datatype-jsr310-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.10.3/jackson-module-parameter-names-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.2.6.RELEASE/spring-boot-starter-tomcat-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.33/tomcat-embed-core-9.0.33.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.33/tomcat-embed-el-9.0.33.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.33/tomcat-embed-websocket-9.0.33.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-validation/2.2.6.RELEASE/spring-boot-starter-validation-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.18.Final/hibernate-validator-6.0.18.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.5.RELEASE/spring-web-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.5.RELEASE/spring-beans-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.5.RELEASE/spring-webmvc-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.5.RELEASE/spring-aop-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.5.RELEASE/spring-expression-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch/6.8.7/elasticsearch-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-core/6.8.7/elasticsearch-core-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-secure-sm/6.8.7/elasticsearch-secure-sm-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-x-content/6.8.7/elasticsearch-x-content-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-smile/2.10.3/jackson-dataformat-smile-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.10.3/jackson-dataformat-yaml-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-core/7.7.2/lucene-core-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-analyzers-common/7.7.2/lucene-analyzers-common-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-backward-codecs/7.7.2/lucene-backward-codecs-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-grouping/7.7.2/lucene-grouping-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-highlighter/7.7.2/lucene-highlighter-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-join/7.7.2/lucene-join-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-memory/7.7.2/lucene-memory-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-misc/7.7.2/lucene-misc-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queries/7.7.2/lucene-queries-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queryparser/7.7.2/lucene-queryparser-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-sandbox/7.7.2/lucene-sandbox-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial/7.7.2/lucene-spatial-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial-extras/7.7.2/lucene-spatial-extras-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial3d/7.7.2/lucene-spatial3d-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-suggest/7.7.2/lucene-suggest-7.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-cli/6.8.7/elasticsearch-cli-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/carrotsearch/hppc/0.7.1/hppc-0.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.10.5/joda-time-2.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/tdunning/t-digest/3.2/t-digest-3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.9/HdrHistogram-2.1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.12.1/log4j-api-2.12.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/jna/4.5.1/jna-4.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/client/elasticsearch-rest-high-level-client/6.8.7/elasticsearch-rest-high-level-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/client/elasticsearch-rest-client/6.8.7/elasticsearch-rest-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpasyncclient/4.1.4/httpasyncclient-4.1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore-nio/4.4.13/httpcore-nio-4.4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/parent-join-client/6.8.7/parent-join-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/aggs-matrix-stats-client/6.8.7/aggs-matrix-stats-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/rank-eval-client/6.8.7/rank-eval-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/lang-mustache-client/6.8.7/lang-mustache-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/spullara/mustache/java/compiler/0.9.3/compiler-0.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-util/0.32.0/opentracing-util-0.32.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-api/0.32.0/opentracing-api-0.32.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/opentracing-noop/0.32.0/opentracing-noop-0.32.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-kafka-client/0.1.13/opentracing-kafka-client-0.1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/www/haystack-client-core/0.3.0/haystack-client-core-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/www/haystack-client-metrics-api/0.3.0/haystack-client-metrics-api-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/www/haystack-remote-clients/0.3.0/haystack-remote-clients-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/www/haystack-idl-java/1.0.64/haystack-idl-java-1.0.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/protobuf/protobuf-java/3.3.1/protobuf-java-3.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-netty-shaded/1.9.0/grpc-netty-shaded-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-core/1.9.0/grpc-core-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-context/1.9.0/grpc-context-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/instrumentation/instrumentation-api/0.4.3/instrumentation-api-0.4.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opencensus/opencensus-api/0.10.0/opencensus-api-0.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opencensus/opencensus-contrib-grpc-metrics/0.10.0/opencensus-contrib-grpc-metrics-0.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-protobuf/1.9.0/grpc-protobuf-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/protobuf/protobuf-java-util/3.5.1/protobuf-java-util-3.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/api/grpc/proto-google-common-protos/1.0.0/proto-google-common-protos-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-protobuf-lite/1.9.0/grpc-protobuf-lite-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/grpc/grpc-stub/1.9.0/grpc-stub-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/uuid/java-uuid-generator/3.1.4/java-uuid-generator-3.1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/opentracing/contrib/opentracing-kafka-streams/0.1.13/opentracing-kafka-streams-0.1.13.jar",
+        "/home/prashant/.cache/sunset-shift/pit/09c18833475ee08b/metrics/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.10.0.pr1/jackson-databind-2.10.0.pr1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/json/json/20180813/json-20180813.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/kafka-clients/2.3.1/kafka-clients-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/luben/zstd-jni/1.4.0-1/zstd-jni-1.4.0-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/lz4/lz4-java/1.6.0/lz4-java-1.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xerial/snappy/snappy-java/1.1.7.3/snappy-java-1.1.7.3.jar",
+        "/home/prashant/.cache/sunset-shift/pit/09c18833475ee08b/modelservice/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.10.0.pr1/jackson-annotations-2.10.0.pr1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-swagger-ui/2.9.2/springfox-swagger-ui-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-spring-web/2.9.2/springfox-spring-web-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-swagger2/2.9.2/springfox-swagger2-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/swagger-annotations/1.5.20/swagger-annotations-1.5.20.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/swagger-models/1.5.20/swagger-models-1.5.20.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-spi/2.9.2/springfox-spi-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-core/2.9.2/springfox-core-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-schema/2.9.2/springfox-schema-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/springfox/springfox-swagger-common/2.9.2/springfox-swagger-common-2.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/plugin/spring-plugin-core/1.2.0.RELEASE/spring-plugin-core-1.2.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/plugin/spring-plugin-metadata/1.2.0.RELEASE/spring-plugin-metadata-1.2.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mapstruct/mapstruct/1.2.0.Final/mapstruct-1.2.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.7/commons-lang3-3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-jdbc/9.0.8/tomcat-jdbc-9.0.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-juli/9.0.8/tomcat-juli-9.0.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.2.6.RELEASE/spring-boot-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.5.RELEASE/spring-context-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-actuator/2.2.6.RELEASE/spring-boot-starter-actuator-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator-autoconfigure/2.2.6.RELEASE/spring-boot-actuator-autoconfigure-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator/2.2.6.RELEASE/spring-boot-actuator-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/gson/gson/2.8.6/gson-2.8.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/amazonaws/aws-java-sdk-core/1.11.126/aws-java-sdk-core-1.11.126.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/ion/ion-java/1.0.2/ion-java-1.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-cbor/2.10.3/jackson-dataformat-cbor-2.10.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/vc/inreach/aws/aws-signing-request-interceptor/0.0.22/aws-signing-request-interceptor-0.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-elasticsearch/3.2.6.RELEASE/spring-data-elasticsearch-3.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.2.5.RELEASE/spring-tx-5.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.2.6.RELEASE/spring-data-commons-2.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/client/transport/6.8.7/transport-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/reindex-client/6.8.7/reindex-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/elasticsearch-ssl-config/6.8.7/elasticsearch-ssl-config-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/transport-netty4-client/6.8.7/transport-netty4-client-6.8.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.1.48.Final/netty-buffer-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.1.48.Final/netty-codec-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.1.48.Final/netty-codec-http-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.1.48.Final/netty-common-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.1.48.Final/netty-handler-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver/4.1.48.Final/netty-resolver-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.1.48.Final/netty-transport-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/elasticsearch/plugin/percolator-client/6.7.1/percolator-client-6.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/expedia/metrics-java/0.11.0/metrics-java-0.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.18.10/lombok-1.18.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/micrometer/micrometer-registry-jmx/1.1.3/micrometer-registry-jmx-1.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/micrometer/micrometer-core/1.1.3/micrometer-core-1.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/dropwizard/metrics/metrics-jmx/4.1.5/metrics-jmx-4.1.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/dropwizard/metrics/metrics-core/4.1.5/metrics-core-4.1.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-log4j12/1.7.25/slf4j-log4j12-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/log4j/log4j/1.2.17/log4j-1.2.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/2.1/hamcrest-core-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.0/mockito-core-2.23.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.8/byte-buddy-1.10.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.8/byte-buddy-agent-1.10.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "anomdetect",
+        "kafka",
+        "metrics",
+        "modelservice",
+        "reporting"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.expedia.adaptivealerting.anomdetect.AnomalyToMetricMapperTest#testToMetricData_aaAnomalyLevelToNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.AnomalyToMetricMapperTest#testToMetricData_aaDetectorUuidToNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.AnomalyToMetricMapperTest#testToMetricData_stringMetricKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.AnomalyToMetricMapperTest#testToMetricDataMapsNullToNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.ConstantThresholdDetectorWithTimeFilterTest#testDetectionWithFilterClosed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.ConstantThresholdDetectorWithTimeFilterTest#testDetectionWithFilterOpen": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorExecutorImplTest#nullMetricDataNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorExecutorImplTest#doDetectionWithFiltering": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorExecutorImplTest#doDetectionWithNoFiltering": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassify_skipsWhenDataInitThrottled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorLastUsedTimeSync_invalid_time": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassify_returnsNullWhenDetectorErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorRefresh": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testGetDetectorSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorLastUsedTimeSync_unique_detectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorRefresh_invalid_time": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassify_getCached": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testMetricDataCantBeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorLastUsedTimeSync_duplicate_detectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassify_proceedsWhenDataInitFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassifyMetricThatCantBeFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorLastUsedTimeSync_invalid_detectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testDetectorLastUsedTimeSync_emptyQueue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testClassify": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.DetectorManagerTest#testBadConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_lowerStrongOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperStrongVsLowerStrongConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_lowerWeakVsLowerStrongConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_allThresholdsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperStrongVsLowerWeakConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_lowerWeakOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperStrongVsUpperWeakConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperStrongOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperWeakVsLowerWeakConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperWeakVsLowerStrongConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_happyPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.AnomalyThresholdsTest#testConstructor_upperWeakOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorFactoryProviderTest#testBuild_invalidHyperparams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorFactoryProviderTest#testBuild_invalidUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorTest#testName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorTest#testDetect_whiteNoiseWithBreakout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxDetectorTest#testDetect_noBreakout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_shortSeries_largeBreakout_noPerms": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_longSeries_smallBreakout_noPerms": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_shortSeries_smallBreakout_noPerms": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_range0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_noBreakout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.breakout.algo.edmx.EdmxEstimatorTest#testEdmx_whiteNoise_breakout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.OutlierDetectorResultTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.AnomalyClassifierTest#testClassify_nullThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.AnomalyClassifierTest#testUpperThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.AnomalyClassifierTest#testLowerThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorFactoryProviderTest#testBuildDetector_invalidUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorFactoryProviderTest#testBuildDetector_invalidParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorFactoryProviderTest#testBuildDetectorWithFilters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testEvaluateTwoTailed_zeroThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testEvaluateLeftTailed_negativeThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testEvaluateLeftTailed_positiveThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testMetricCantBeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testEvaluateRightTailed_negativeThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testEvaluateRightTailed_positiveThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.constant.ConstantThresholdDetectorTest#testDetectionWithHourFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.cusum.CusumDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.cusum.CusumDetectorTest#testName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.cusum.CusumDetectorTest#testClassify_twoTailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.cusum.CusumDetectorTest#testClassify_rightTailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.cusum.CusumDetectorTest#testClassify_leftTailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.ForecastingDetectorTest#testDetect_warmingUpForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.ForecastingDetectorTest#testAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.ForecastingDetectorTest#testDetect_nullForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.ForecastingDetectorTest#testDetect_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.ForecastingDetectorTest#testDetect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.LegacyEwmaDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.LegacyHoltWintersDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.LegacyPewmaFactoryTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.forecasting.LegacySeasonalNaiveDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.individuals.IndividualsDetectorFactoryProviderTest#testBuildDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.individuals.IndividualsDetectorTest#testName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.detect.outlier.algo.individuals.IndividualsDetectorTest#testEvaluate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testValidate_endHourLessThan0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testValidate_endHourGreaterThan23": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testInsideFilteredPeriod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testValidate_startHourGreaterThan23": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testValidate_sameStartAndEndHour": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testValidate_startHourLessThan0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.HourOfDayDetectionFilterTest#testOutsideFilteredPeriod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_nWarmupsThenMixedLevels": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testValidate_mZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_nullFilterChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_mConsecutiveWeaks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_nullResponseArgument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testValidate_nGreaterThanM": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_ignoresNonOutlierResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_nullDetectorRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_mNonConsecutiveWeaks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_nullDetectorResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_singleNormal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_singleWeak": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testFilter_mConsecutiveMixedAnomalies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.MOfNAggregationFilterTest#testConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.PassThroughDetectionFilterTest#testAggregate_nullResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.PassThroughDetectionFilterTest#testFilteredWithChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.PassThroughDetectionFilterTest#testAggregate_nullRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.algo.PassThroughDetectionFilterTest#testAggregate_nullChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.chain.DetectionFilterChainTest#nullDetectorResponseNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.chain.DetectionFilterChainTest#doFilterWithEmptyChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.chain.DetectionFilterChainTest#nullDetectorRequestNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.filter.chain.DetectionFilterChainTest#doFilterWithChain_ensureChainKeepsResultFromFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.eval.algo.RmsePointForecastEvaluatorTest#testScore": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.IntervalForecastTest#testConstructor_upperWeakBelowLowerWeak": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.IntervalForecastTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.IntervalForecastTest#testConstrutor_lowerWeakBelowLowerStrong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.IntervalForecastTest#testConstructor_upperStrongBelowUpperWeak": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.IntervalForecastTest#testConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.additive.AdditiveIntervalForecasterTest#testValidate_invalidWeakValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.additive.AdditiveIntervalForecasterTest#testValidate_invalidStrongValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.additive.AdditiveIntervalForecasterTest#testValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.additive.AdditiveIntervalForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#testValidate_invalidStrongSigmas": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#testValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#testValidate_invalidWeakSigmas": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.expwelford.ExponentialWelfordIntervalForecasterTest#testValidate_invalidInitVarianceEstimate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.multiplicative.MultiplicativeIntervalForecasterTest#testValidate_invalidWeakMultiplier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.multiplicative.MultiplicativeIntervalForecasterTest#testValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.multiplicative.MultiplicativeIntervalForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.multiplicative.MultiplicativeIntervalForecasterTest#testValidate_invalidStrongMultiplier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testValidate_invalidWeakMultiplier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testValidate_invalidBeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testValidate_invalidAlpha": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.interval.algo.powerlaw.PowerLawIntervalForecasterTest#testValidate_invalidStrongMultiplier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.ewma.EwmaPointForecasterTest#testForecast_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.ewma.EwmaPointForecasterTest#classify": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersOnlineComponentsTest#testConstructorNoInitSeasonalsMultiplicative": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersOnlineComponentsTest#testConstructorWithInvalidSeasonals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersOnlineComponentsTest#testConstructorNoInitSeasonalsAdditive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersOnlineComponentsTest#testInitialValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testValidateParams_betaLT0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testInit_alphaGT1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testAdditiveWithTraining": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testInit_frequency0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testInit_gammaGT1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testAdditiveProvidingInitialEstimates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testMultiplicativeWithTraining": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testValidateParams_alphaLT0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testInit_betaGT1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testValidateParams_gammeLT0": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersPointForecasterTest#testMultiplicativeProvidingInitialEstimates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testInvalidSeasonalEstimatesLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testValidMultiplicativeSeasonalEstimatesIsValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testValidAdditiveSeasonalEstimatesIsValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testEmptySeasonalEstimatesIsValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testInvalidInitSeasonalEstimateAdditive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSeasonalEstimatesValidatorTest#testInvalidInitSeasonalEstimateMultiplicative": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSimpleTrainingModelTest#testObserveAndTrain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSimpleTrainingModelTest#testNullComponentsFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSimpleTrainingModelTest#testExcessTrainingFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSimpleTrainingModelTest#testInvalidTrainingMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.holtwinters.HoltWintersSimpleTrainingModelTest#testNullParamFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.naive.NaivePointForecasterTest#testForecast_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.naive.NaivePointForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testValidate_invalidBeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testValidate_valid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testForecast_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testForecast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testValidate_invalidWarmUpPeriod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.pewma.PewmaPointForecasterTest#testValidate_invalidAlpha": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_missingTwoDatapoints": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testConstructor_nonPositiveInterval": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_futureTimestamp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_missingTwoDatapointsWithWrap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_duplicateTimestamp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_allDatapointsPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testConstructor_nonPositiveCycleLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testConstructor_nullPlaceholder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalBufferTest#testUpdate_missingOneDatapoint": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalNaivePointForecasterTest#testForecast_missingTwoDatapointsWithWrap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalNaivePointForecasterTest#testForecast_warmupPeriodPassedExpectAnomalyResultAfter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalNaivePointForecasterTest#testConstructor_notNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.seasonalnaive.SeasonalNaivePointForecasterTest#testForecast_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForcasterTest#testNoInitialValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForcasterTest#testWithInitialValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForcasterTest#testAgainstSampleData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForecasterParamsTest#validParamsTotallyEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForecasterParamsTest#validParamsLookbackOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForecasterParamsTest#invalidLookbackPeriod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForecasterParamsTest#validParamsFullyPopulated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.forecast.point.algo.sma.SmaPointForecasterParamsTest#invalidInitialPeriodOfValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.CacheUtilTest#getKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.CacheUtilTest#getDetectorIds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.CacheUtilTest#buildDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.CacheUtilTest#getTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperCacheRefreshTest#updateTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperCacheRefreshTest#removeTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperCacheTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperCacheTest#put": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#testMap_metricDataWithoutDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#testGetDetectorsFromCache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#testMap_metricDataWithDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#detectorCacheUpdateTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#testConstructorInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#isSuccessfulDetectorMappingLookup_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.mapper.DetectorMapperTest#testModelServiceConnectorNotNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindUpdatedDetectorMappingsFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetectorMappingByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testUpdatedDetectorLastUsed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindUpdatedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindUpdatedDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetectorMappings_nullTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetector_missingDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetectorMappingByUuidFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetector_nullDetectorBuilt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetector_nullMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#tesUpdatedDetectorLastUsed_nullUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindDetector_exception": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testFindUpdatedDetectors_invalidTimePeriod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DefaultDetectorSourceTest#testBuildDetectorContainer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorMappingByUuid_cantPost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorMappingByUuid_cantRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorMappingByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testUpdatedDetectorLastUsed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorDocuments_cantRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorMappings_noMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorDocument_cantGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorMappings_cantRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorDocuments_timePeriodInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorDocuments_cantGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindMatchingDetectorMappings_cantGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorDocument_cantRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testUpdatedDetectorLastUsed_detector_exception": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindMatchingDetectorMappings_cantRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindMatchingDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorMappingByUuid_noMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindUpdatedDetectorMappings_cantGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorClientTest#testFindDetectorDocument_noDocs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_edmx": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_cusum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_illegalType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_individuals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testGetDetectorFactory_legacyPewma": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_nullDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_constantThreshold": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testBuildDetector_legacyEwma": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.DetectorFactoryTest#testGetDetectorFactory_legacyHoltWinters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteClientTest#testGetMetricData_cant_read": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteClientTest#testGetMetricData_cant_get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteClientTest#testGetMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteSourceTest#testGetMetricData_time_window_less_than_day": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteSourceTest#testGetMetricData_null_value": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteSourceTest#testGetMetricData_partial_null_value": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteSourceTest#testGetMetricData_seven_days": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.graphite.GraphiteSourceTest#testGetMetricData_empty_list": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.DataInitializerTest#testInitializeDetectorThrottleGateClosed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.DataInitializerTest#testInitializeDetectorWithDuplicateMetric": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.DataInitializerTest#testInitializeDetectorWithTimeException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.DataInitializerTest#testInitializeDetectorThrottleGateOpen": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.DataInitializerTest#testInitializeDetector_illegal_point_forecaster": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.source.data.initializer.throttlegate.RandomThrottleGateTest#testNeverFullyOpenOrFullyClosed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ArrayUtilTest#testShuffle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testNotNull_trueValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testNotNull_falseValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsBetween_trueValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsTrue_falseValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsBetween_falseValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsStrictlyPositive_falseValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsTrue_trueValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.AssertUtilTest#testIsStrictlyPositive_trueValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DataUtilTest#testUnitScale_binary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DataUtilTest#testUnitScale_constant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DataUtilTest#testUnitScale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testIsBetweenHours_SameAsStartHour": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testCrossesMidnight": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testIsBetweenHours_FalseWhenSameAsEndHour": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testSnapToSeconds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testInstantToUTCDateTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testEpochSecondToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testEpochSecondToInstant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testIsBetweenHours_FalseWhenOutsideHours": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testIsBetweenHours_AfterMidnight": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testTruncatedToDay": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testTruncatedToWeek": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testTruncatedToSeconds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DateUtilTest#testIsBetweenHours_AllDay": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.DetectorDocumentParserUtilTest#parseFilters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ErrorUtilTest#testSingleLineExceptionTrace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ErrorUtilTest#testFullExceptionDetails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ErrorUtilTest#testStackTraceString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricFrameLoaderTest#testLoadCsv_files": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricFrameLoaderTest#testLoadCsv": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testDefaultKvTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testGetDataRetrievalValueOrMetricKey_getValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testDefaultVTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testMetricDefinition_nullTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testMetricData_value_and_epochSecond": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.MetricUtilTest#testMetricData_value": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ObjectMapperTest#testWriteValueAsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ReflectionUtilTest#testNewInstance_instantiationException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ReflectionUtilTest#testNewInstance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.RunningMedianTest#testAddAndGet1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.RunningMedianTest#testAddAndGet2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.RunningMedianTest#testAddAndGet3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.RunningMedianTest#testGetMedian_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.anomdetect.util.ThreadUtilTest#testSleep": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#nullOnDeserExceptionWithLogAndFailDriver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#shouldPutInStoreForFirstInput": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#nullOnDeserExceptionWithLogAndContinueDriver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#testMetricDataToExternalDetectorMappedMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#shouldPutInStoreDifferentEntriesForSameKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#shouldOutputResultWhenReceivedMoreEntriesThanOptimumBatchSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyDetectorMapperTest#testMetricDataToMappedMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaAnomalyToAlertMapperTest#testTransform": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaDetectorManagerTest#testRun": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaDetectorManagerTest#testBuildManager": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaDetectorManagerTest#testRun_unmappedAnomalies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.KafkaNotifierTest#message_invokesWebhook": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.StreamsAppConfigTest#testConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.TypesafeConfigLoaderTest#testLoadBaseConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.alert.AlertJsonSerdeTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.alert.AlertJsonSerdeTest#testSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.alert.AlertJsonSerdeTest#testDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.notifier.NotifierTest#applicationReadyEvent_startsNotifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.notifier.NotifierTest#context_close_stopsNotifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.notifier.NotifierTest#message_invokesWebhook": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.processor.MappedMetricDataTimestampExtractorTest#testExtract": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.processor.MappedMetricDataTimestampExtractorTest#testExtract_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.processor.MetricDataTimestampExtractorTest#testExtract": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.processor.MetricDataTimestampExtractorTest#testExtract_nullMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MappedMetricDataJsonSerdeTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MappedMetricDataJsonSerdeTest#testSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MappedMetricDataJsonSerdeTest#testDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataJsonSerdeTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataJsonSerdeTest#testSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataJsonSerdeTest#testDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataMessagePackSerdeTest#testSerializeAndDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataMessagePackSerdeTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataMessagePackSerdeTest#testSerialize_invalidMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricDataMessagePackSerdeTest#testDeserialize_invalidMetricDataBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricTankMetricDataMessagePackSerdeTest#testSerializeAndDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricTankMetricDataMessagePackSerdeTest#coverageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricTankMetricDataMessagePackSerdeTest#testSerialize_invalidMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.serde.MetricTankMetricDataMessagePackSerdeTest#testDeserialize_invalidMetricDataBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.util.ConfigUtilTest#testToProducerConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.util.ConfigUtilTest#testToConsumerConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.util.DetectorUtilTest#testBuildDetectorSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.util.TracingUtilTest#testTracingConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.util.TracingUtilTest#testGetTracer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomaliesProcessorTest#testProcessMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomaliesProcessorTest#testProcessZeroMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomaliesProcessorTest#testProcessZeroMetricsForNormalAnomalies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomalyConsumerTest#testProcess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomalyConsumerTest#testProcessException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomalyConsumerTest#testProcessZeroMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.AnomalyConsumerTest#testProcessWakeException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchBulkServiceTest#testRun": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchBulkServiceTest#testRunError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchClientTest#testRestClientBuilderWrongConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchClientTest#testRestClientBuilder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchDataCleanerTest#testDeleteIOException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchDataCleanerTest#testDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.ElasticSearchDataCleanerTest#testDeleteException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.VisualizerUtilityTest#testConvertJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.VisualizerUtilityTest#testLoadConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.VisualizerUtilityTest#testConvertToDate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.VisualizerUtilityTest#testMetricConsumerProps": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.kafka.visualizer.VisualizerUtilityTest#testLoadWrongConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testValidMetrictankMetricQueryResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testValidGraphiteMetricQueryResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testMetricQueryService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testEmptyGraphiteMetricQueryResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testValidGraphiteMetricQueryResultMergeTagsFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testInvalidMetricQuerySource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testValidGraphiteMetricQueryResultWithNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.service.MetricQueryServiceTest#testInvalidGraphiteMetricQueryResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.MetricFunctionsReaderTest#testReadFromInputFileMergeTagsFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.MetricFunctionsReaderTest#testReadFromInputFileException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.MetricFunctionsReaderTest#testReadFromInputFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.graphite.GraphiteResultTest#testGetGraphiteQueryResultFromJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.graphite.GraphiteResultTest#testGetGraphiteQueryWithOnlyNullResultFromJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.metrics.functions.source.graphite.GraphiteResultTest#testGetGraphiteQueryWithOneNullResultFromJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.acutator.CustomActuatorMetricServiceImplTest#testIncreaseCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.acutator.MetricFilterTest#testMetricFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.elasticsearch.ElasticsearchConfigTest#testRestTemplate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.elasticsearch.LegacyElasticsearchConfigTest#testBuildRestClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.metricsource.MetricSourceConfigTest#testGetBean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.metricsource.graphite.GraphiteMetricSourceTest#testGetMetricData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.AnomalyRepositoryImplTest#testGetAnomalies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteDetectorMapping_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteDetectorMapping_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteMappingsByDetectorUUID_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#search_conditional_branches": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#testCreateDetectorMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findDetectorMapping_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findMatchingDetectorMappings_tagsListforloopcheck": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#search_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteDetectorMapping_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findDetectorMapping_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteMappingsByDetectorUUID_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#deleteMappingsByDetectorUUID_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findLastUpdated_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findMatchingDetectorMappings_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#search_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findMatchingDetectorMappings_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#findLastUpdated_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.DetectorMappingRepositoryImplTest#disableDetectorMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#deleteDetectorFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testGetLastUpdatedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#searchDetectorFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testFindByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#toggleDetector_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector_illegalThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#updateDetector_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetector_populatedMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector_nullValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetectorIllegalThresholds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetector_populatedMeta_noUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#deleteDetector_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetectorNullValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector_emptyMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testTrustDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#trustDetector_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#toggleDetectorFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector_populatedMeta_noUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testToggleDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetector_uuidAlreadySet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testFindByUuid_emptyResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testUpdateDetector_populatedMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testFindByCreatedBy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testDeleteDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#testCreateDetector_emptyMeta": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.LegacyDetectorRepositoryImplTest#trustDetectorFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.MetricProfileRepositoryTest#testFindMatchingMetricProfiles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.MetricProfileRepositoryTest#testUpdateMetricProfile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.MetricProfileRepositoryTest#updateMetricProfileFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.MetricProfileRepositoryTest#findMatchingMetricProfilesFail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.MetricProfileRepositoryTest#testCreateMetricProfile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.elasticsearch.ElasticsearchUtilTest#testGetSourceBuilder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.elasticsearch.ElasticsearchUtilTest#testGetIndexResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.elasticsearch.ElasticsearchUtilTest#testCheckNullResponse_null_result": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.elasticsearch.ElasticsearchUtilTest#testGetSearchRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.repo.impl.elasticsearch.ElasticsearchUtilTest#testCheckNullResponse_empty_result": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testFindByCreatedBy_invalid_user": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetectorTrainingTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testGetLastUpdatedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetectorWithConfigData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testCreateDetector_set_uuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testFindByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testGetDetectorsToBeTrained": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testCreateDetector_null_detector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetectorWithNoConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testGetLastUsedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetectorTrainingTime_withPreviousTrainingInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testFindByUuid_invalid_uuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testCreateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testTrustDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testUpdateDetectorLastUsed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testToggleDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testFindByCreatedBy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.service.DetectorServiceImplTest#testDeleteDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.tracing.HaystackConfigTest#testHaystackConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.tracing.TraceTest#testNonNullSpanContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.tracing.TraceTest#testExtractSpanContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.tracing.TraceTest#testNullSpanContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.BeanUtilTest#testGetBean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testNow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToUtcDateString_nullInstant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToUtcDate_nullDateStr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToUtcDate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToDateString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testConstructorIsPrivate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToUtcDate_invalidDateString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToDateString_nullInstant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DateUtilTest#testToUtcDateString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.DetectorIndexCreatorIfNotPresentTest#testOnApplicationEvent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.IndexCreatorIfNotPresentTest#testOnApplicationEvent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.ObjectMapperUtilTest#testConvertToObject_invalidJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.ObjectMapperUtilTest#testConvertToObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.ObjectMapperUtilTest#testConvertToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.ObjectMapperUtilTest#testConvertToString_invalidObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateUser_idContainsWhitespaces": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateUser_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateExpression_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateUser_id_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateOperand_keystartswithDetectorMappingEntityAAPREFIX": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateOperand_keyempty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateInvalidDetector_illegal_params": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateDetector_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateOperand_valueempty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.util.RequestValidatorTest#testValidateMappingDetector_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.AnomalyControllerTest#testGetAnomalies_illegal_args1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.AnomalyControllerTest#testGetAnomalies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.AnomalyControllerTest#testGetAnomalies_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.CustomExceptionHandlerTest#testFindByUuid_NOT_FOUND_for_missing_uuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.CustomExceptionHandlerTest#testFindByCreatedBy_BAD_REQUEST_for_invalid_user": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testUpdatedDetectorLastUsed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testUpdateDetectorTrainingTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testGetLastUpdatedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testFindByUuid_record_not_found_null_response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testUrlsWithoutFullPath_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testFindByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testGetLastUsedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testFindByCreatedBy_illegal_args1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testUpdateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testCreateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testTrustDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#test_FindByCreatedBy_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testToggleDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testFindByCreatedBy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testGetDetectorsToTrain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorControllerTest#testDeleteDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDeleteDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDisableDetectorMappings_notNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDeleteByDetector_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testFindMatchingByTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDeleteDetectorMappings_notNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testGetDetectorMappings_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testGetLastUpdated_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDetectorMappingSearch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDetectorCreateMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testGetDetectorMappings_record_not_found": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testGetDetectorMappings_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testGetLastUpdated_successful": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDisableDetectorMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.DetectorMappingControllerTest#testDeleteByDetector_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.HealthControllerTest#testIsActive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testGetLastUpdatedDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testFindByUuid_record_not_found_null_response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testUrlsWithoutFullPath_fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testFindByUuid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testFindByCreatedBy_illegal_args1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testUpdateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testCreateDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testTrustDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#test_FindByCreatedBy_illegal_args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testToggleDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testFindByCreatedBy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.LegacyDetectorControllerTest#testDeleteDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.MetricProfileControllerTest#testCreateMetricProfile_notNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.MetricProfileControllerTest#testUpdateMetricProfile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.MetricProfileControllerTest#testCreateMetricProfile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.MetricProfileControllerTest#testSearchMetricProfiles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateDetectorMappingRequestTest#testValidate_nullDetector": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateDetectorMappingRequestTest#testValidate_nullUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateDetectorMappingRequestTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateDetectorMappingRequestTest#testValidate_nullExpression": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateMetricProfilingRequestTest#testNull_isStationary_request": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateMetricProfilingRequestTest#testNull_expression_request": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.expedia.adaptivealerting.modelservice.web.request.CreateMetricProfilingRequestTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 562,
+      "passed": 562,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

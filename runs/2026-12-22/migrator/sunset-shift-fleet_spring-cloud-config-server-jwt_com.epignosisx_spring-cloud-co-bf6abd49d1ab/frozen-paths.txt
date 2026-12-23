@@ -1,0 +1,5 @@
+src/test/java/com/epignosisx/configserver/JwtConfigServerApplicationTests.java
+src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java
+src/test/java/com/epignosisx/configserver/security/ConfigUserPrincipalTest.java
+src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java
+src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java

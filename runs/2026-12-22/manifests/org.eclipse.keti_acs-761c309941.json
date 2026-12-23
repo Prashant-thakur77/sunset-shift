@@ -1,0 +1,548 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/keti",
+    "module": "org.eclipse.keti:acs",
+    "baseCommit": "8cd4afec91798b07f7bcd43e72c3a05d7ad7e8d9"
+  },
+  "hash": "3fdd32afd81a1c1343ea048696089e6ff947252340da55efc6d88df6f7bf5b58",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: :5.0.6-SNAPSHOT in staging (https://oss.sonatype.org/content/repositories/snapshots) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :acs-commons\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: :5.0.6-SNAPSHOT in staging (https://oss.sonatype.org/content/repositories/snapshots) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :acs-commons\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "service/pom.xml:reportsDirectory (profile public)": [
+          "${basedir}/surefire-reports",
+          "${basedir}/surefire-reports/controller-tests"
+        ],
+        "service/pom.xml:exclude (profile public)": [
+          "**/Hierarchical*IT.java",
+          "**/PolicyEvalWithGraphDbControllerIT.java"
+        ],
+        "service/pom.xml:reportsDirectory (profile public-graph)": [
+          "${basedir}/surefire-reports-graph",
+          "${basedir}/surefire-reports-graph/controller-tests"
+        ],
+        "service/pom.xml:exclude (profile public-graph)": [
+          "**/NonHierarchical*IT.java"
+        ]
+      },
+      "modules": [
+        "commons",
+        "model",
+        "service"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testDeserialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testDeserializeCollectionOfTypedItems": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testDeserializeFromFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testDeserializeFromNotFoundFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testDoNotSerializaNullProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testReadJsonNodeFromFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testReadJsonNodeFromObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.utils.JsonUtilsTest#testSerialize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceHttpMediaTypeNotAcceptableException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceHttpMediaTypeNotSupportedException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceHttpMessageNotReadableException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceHttpRequestMethodNotSupportedException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceIllegalArgumentException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceSecurityException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.BaseRestApiControllerAdviceTest#testBaseRestApiControllerAdviceUntrustedIssuerException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testCreated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testCreatedWithLocation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testDeleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testOk": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testOkWithContent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.ResponseEntityBuilderTest#testUpdatedWithLocation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionDefaultConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithMessageException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithMessageExceptionBooleans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithStatusCause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithStatusCodeMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithStatusMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.web.RestApiExceptionTest#testRestApiExceptionWithStatusMessageCause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.SubjectHandlerTest#testEmptyAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.SubjectHandlerTest#testNullAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.SubjectHandlerTest#testValidAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionCacheTest#testPutGetAndRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionCacheTest#testPutGetAndRemoveIfDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testExecuteBlackListedScript": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testExecuteBlankScript": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testExecuteInvalidScript": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testExecuteValidScript": {
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testParseBlackListedScript": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testParseBlankScript": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionShellTest#testParseValidScript": {
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionNotEqualsNoBinding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionPositiveEqualsMultipleBindings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionPositiveEqualsMultipleBindingsWithMatcher": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionPositiveEqualsNoBinding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionPositiveEqualsSingleBinding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionUsingAssignment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionUsingReflection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.groovy.GroovyConditionScriptTest#testScriptExecutionWithNonBooleanReturnNoBinding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.ResourceHandlerTest#testNullAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.ResourceHandlerTest#testPartialNullAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.ResourceHandlerTest#testUriVariableNegative": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.commons.policy.condition.ResourceHandlerTest#testUriVariablePositive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsDifferentAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsDifferentOrderPolicySetPriorities": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsSameAttributesAndPolicySetsPriority": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsSizeAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsThatHasNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testEqualsThisHasNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeDifferentAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeDifferentOrderPolicySetsPriority": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeSameAttributesAndPolicySetsPriority": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeSizeAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeThatHasNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.rest.PolicyEvaluationRequestV1Test#testHashCodeThisHasNoAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.ParentTest#testMultipleScopesNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadConditionName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadConditions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadEffect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadPolicySet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadTargetAction": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadTargetName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadTargetResourceName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadTargetSubjectName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.eclipse.keti.acs.model.PolicySetTest#testLoadUnsupportedEffect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 111,
+      "passed": 111,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

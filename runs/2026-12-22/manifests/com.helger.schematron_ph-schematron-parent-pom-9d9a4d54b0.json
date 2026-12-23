@@ -1,0 +1,880 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/ph-schematron",
+    "module": "com.helger.schematron:ph-schematron-parent-pom",
+    "baseCommit": "f8fa0db42400ed9d875e6993dd5815c79746f79e"
+  },
+  "hash": "01167d69d7d49283ba6bdc8a016dfd3193ee50fa1b6f4d614c62bf36b37579ba",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/com/helger/commons/ph-commons/10.2.2/ph-commons-10.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/pit/300a149650983783/ph-schematron-xslt/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/300a149650983783/ph-schematron-api/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/helger/commons/ph-xml/10.2.2/ph-xml-10.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/helger/commons/ph-jaxb/10.2.2/ph-jaxb-10.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/helger/xsd/ph-xsds-xml/2.6.0/ph-xsds-xml-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/sf/saxon/Saxon-HE/11.4/Saxon-HE-11.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlresolver/xmlresolver/4.4.3/xmlresolver-4.4.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/client5/httpclient5/5.1.3/httpclient5-5.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/core5/httpcore5-h2/5.1.3/httpcore5-h2-5.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/core5/httpcore5/5.1.3/httpcore5-5.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlresolver/xmlresolver/4.4.3/xmlresolver-4.4.3-data.jar",
+        "/home/prashant/.cache/sunset-shift/pit/300a149650983783/ph-schematron-schxslt/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/name/dmaus/schxslt/schxslt/1.9.4/schxslt-1.9.4.jar",
+        "/home/prashant/.cache/sunset-shift/pit/300a149650983783/ph-schematron-pure/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/ant/ant/1.10.12/ant-1.10.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/ant/ant-launcher/1.10.12/ant-launcher-1.10.12.jar",
+        "/home/prashant/.sdkman/candidates/java/8.0.514.0+1-tem/jre/../lib/tools.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/ant/ant-apache-resolver/1.10.12/ant-apache-resolver-1.10.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-impl/2.3.5/jaxb-impl-2.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/ant/ant-testutil/1.10.12/ant-testutil-1.10.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.2/junit-4.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "ph-schematron-ant-task",
+        "ph-schematron-api",
+        "ph-schematron-maven-plugin",
+        "ph-schematron-pure",
+        "ph-schematron-schxslt",
+        "ph-schematron-testfiles",
+        "ph-schematron-validator",
+        "ph-schematron-xslt"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.helger.schematron.ant.Issue40Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue40v2Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue40v3Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue40v4Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue48Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue50Test#testFailureError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue50Test#testFailureFatal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue50Test#testFailureInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue50Test#testFailureWarn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue50Test#testSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue57Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue62Test#testCustomParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue66Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.ant.Issue66v2Test#testWithExternalDTD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SPITest#testBasic": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.Schematron2XSLTMojoFuncTest#testMavenPlugin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.Schematron2XSLTMojoTest#testCustomParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.SchematronValidationMojoFuncTest#testMavenPluginInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.SchematronValidationMojoFuncTest#testMavenPluginValidTestGood": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.SchematronValidationMojoFuncTest#testMavenPluginValidTestBad": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.SchematronValidationMojoTest#testCustomParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.SchematronValidationMojoTest#testFailFastDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.schematron.XlstSchematronFuncTest#testXsltSchematron": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.pure.SPITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronHelperTest#testReadValidSchematronValidXMLFromFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testParseWithXPathError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testResolveFunctXAreDistinctValuesQueryFunctions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testResolveXQueryFunctions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testResolveFunctions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testResolveVariables": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testFunctXAreDistinctValuesWithXSD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.SchematronResourcePureTest#testFromByteArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.bound.xpath.PSXPathBoundSchemaTest#testBindAllValidSchematrons": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.bound.xpath.PSXPathBoundSchemaTest#testBindAllInvalidSchematrons": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.bound.xpath.PSXPathBoundSchemaTest#testSchematronValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.exchange.PSReaderTest#testReadAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.exchange.PSWriterTest#testReadAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.exchange.PSWriterTest#testWriteWithNamespacePrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.model.PSPatternTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.preprocess.PSPreprocessorTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.preprocess.PSPreprocessorTest#testIssue138": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.preprocess.PSPreprocessorTest#testWithTitle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.preprocess.PSPreprocessorTest#testIssue51": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue004Test#testReadFromUNCWithInclude": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue006Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue011Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue016Test#testIssue16": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue025Test#testIssue25Invalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue025Test#testIssue25Valid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue029Test#testGood": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.pure.supplementary.Issue030Test#testOfSchematronPH": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue036Test#testNestedExtends": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue036Test#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue044Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue047Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue047Test#testIssue2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue048Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue048Test#testIssue2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue054Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue064Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue083Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue088Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue099Test#testIssue": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.pure.supplementary.Issue126Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue134Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue137PureTest#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue20140523Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.Issue20150128Test#testEq": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueDita1Test#testIssueXsltKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueGC4Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueGC5Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueGC6Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueGC7Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.supplementary.IssueGC9Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.pure.validation.IPSValidationHandlerTest#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.schxslt.SPITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2CacheTest#testXSLTPreprocessor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2CacheTest#testInvalidSchematron": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2CacheTest#testValidSynchronous": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2CacheTest#testValidAsynchronous": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue083Test#testIssue": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue137SchXsltTest#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.IssueCellarBookTest#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.testfiles.SPITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.testfiles.SchematronTestHelperTest#testInit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.relaxng.RelaxNGCompactSchemaCacheTest#testRNCtoRNG2006": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.relaxng.RelaxNGCompactSchemaCacheTest#testRNCtoRNG2016": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.relaxng.RelaxNGCompactSchemaCacheTest#testSVRL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.relaxng.RelaxNGCompactSchemaCacheTest#testRNCtoXSD2006": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.relaxng.RelaxNGCompactSchemaCacheTest#testRNCtoXSD2016": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.validator.SchematronValidatorTest#testSchematron": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SchematronHelperFuncTest#testReadInvalidSchematronValidXML": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SchematronHelperFuncTest#testReadValidSchematronInvalidXML": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SchematronHelperFuncTest#testReadInvalidSchematronInvalidXML": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SchematronHelperFuncTest#testReadNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.SchematronHelperFuncTest#testReadValidSchematronValidXML": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.sch.SchematronResourceSCHCacheTest#testXSLTPreprocessor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.sch.SchematronResourceSCHCacheTest#testInvalidSchematron": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.sch.SchematronResourceSCHCacheTest#testValidSynchronous": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.sch.SchematronResourceSCHCacheTest#testValidAsynchronous": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue008Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue077Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue085Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue101Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue108Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue110Test#testIncludedFilesNotDeleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue119Test#testRunAndCancel": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue123Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue126Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue129Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue130Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue137XsltTest#testWithManualXslt": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.supplementary.Issue137XsltTest#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.Issue137XsltTest#testWithManualXsltMinimum": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.schematron.supplementary.Issue20180214Test#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.IssueAgidT16Test#testIncludedFilesNotDeleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.IssueGlobalLetTest#testIssueXsltKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.IssueSO32784781Test#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.supplementary.IssueXsltKeyTest#testIssueXsltKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.svrl.SVRLMarshallerFuncTest#testWriteValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.svrl.SVRLMarshallerFuncTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.svrl.SVRLMarshallerFuncTest#testReadInvalidSchematron": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.svrl.SVRLMarshallerFuncTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.xslt.SchematronResourceXSLTTest#testFromUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.xslt.SchematronResourceXSLTTest#testFromStringUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.xslt.SchematronResourceXSLTTest#testFromString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.xslt.SchematronResourceXSLTTest#testFromInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.schematron.xslt.SchematronResourceXSLTTest#testFromByteArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 126,
+      "passed": 126,
+      "failed": 0,
+      "skipped": 6
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

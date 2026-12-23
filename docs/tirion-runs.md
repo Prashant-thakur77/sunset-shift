@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-391 runs in 302 sessions. Total estimated cost: $256.85. The total adds, for each session, the
+405 runs in 309 sessions. Total estimated cost: $265.99. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -407,3 +407,17 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-22 19:52 | `t117` run 1 | task `tasks/117` | `sess_36c6bc1b21bc9f68` | claude-sonnet-5-5 | success | $0.95 |
 | 2026-12-22 19:55 | `t117b` run 1 | task `tasks/117` | `sess_36c6bc1b21bc9f68` | claude-sonnet-5-5 | success | $1.53 |
 | 2026-12-22 20:08 | `t117c` run 1 | task `tasks/117` | `sess_36c6bc1b21bc9f68` | claude-sonnet-5-5 | success | $2.13 |
+| 2026-12-23 05:11 | `t131` run 1 | task `tasks/131` | `sess_5fafc81b134a66b4` | not reported | permission_fail | $0.08 |
+| 2026-12-23 05:11 | `t131` run 2 | task `tasks/131` | `sess_5fafc81b134a66b4` | not reported | permission_fail | $0.16 |
+| 2026-12-23 05:12 | `t131` run 3 | task `tasks/131` | `sess_5fafc81b134a66b4` | claude-sonnet-5-5 | success | $0.55 |
+| 2026-12-23 05:13 | `t118` run 1 | task `tasks/118` | `sess_df5ba29c1074ff27` | not reported | permission_fail | $0.15 |
+| 2026-12-23 05:13 | `t138` run 1 | task `tasks/138` | `sess_7fae24580a373556` | claude-sonnet-5-5 | success | $0.64 |
+| 2026-12-23 05:18 | `t119` run 1 | task `tasks/119` | `sess_713092ee85001f20` | not reported | failure | $1.22 |
+| 2026-12-23 05:19 | `t132` run 1 | task `tasks/132` | `sess_61c4bb8b6e2c0c1c` | not reported | failure | $1.15 |
+| 2026-12-23 05:19 | `t118` run 2 | task `tasks/118` | `sess_df5ba29c1074ff27` | not reported | failure | $1.04 |
+| 2026-12-23 05:20 | `t119r` run 1 | task `tasks/119` | `sess_713092ee85001f20` | claude-sonnet-5-5 | success | $1.59 |
+| 2026-12-23 05:20 | `t132r` run 1 | task `tasks/132` | `sess_61c4bb8b6e2c0c1c` | claude-sonnet-5-5 | success | $1.57 |
+| 2026-12-23 05:20 | `t118r` run 1 | task `tasks/118` | `sess_df5ba29c1074ff27` | not reported | incomplete | $1.48 |
+| 2026-12-23 05:22 | `t131b` run 1 | task `tasks/131` | `sess_e4d9f523706b0c12` | claude-opus-5-5 | success | $2.10 |
+| 2026-12-23 05:23 | `t125` run 1 | task `tasks/125` | `sess_adc8645a492f21e9` | claude-sonnet-5-5 | success | $0.79 |
+| 2026-12-23 05:24 | `t132s` run 1 | task `tasks/132` | `sess_61c4bb8b6e2c0c1c` | claude-sonnet-5-5 | success | $1.99 |

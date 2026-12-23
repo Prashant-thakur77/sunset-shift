@@ -1,0 +1,778 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/blazingcache",
+    "module": "org.blazingcache:blazingcache",
+    "baseCommit": "811392a7e640e25e23bf141fdc7ef760ab2fed20"
+  },
+  "hash": "ccd5cceb84bfe7491dc59ad58626b6fba5661d4270845aae08f953094348da23",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/net/jcip/jcip-annotations/1.0/jcip-annotations-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/spotbugs/spotbugs-annotations/3.1.0/spotbugs-annotations-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "pom.xml:argLine (profile default)": [
+          "@{argLine} -Xmx1024m -Djava.net.preferIpv4Stack=true"
+        ],
+        "pom.xml:argLine (profile ossrh)": [
+          "-Xmx1024m -Djava.net.preferIpv4Stack=true"
+        ]
+      },
+      "modules": [
+        "blazingcache-core",
+        "blazingcache-jcache",
+        "blazingcache-services",
+        "blazingcache-site-skin",
+        "blazingcache-website"
+      ],
+      "files": {}
+    },
+    "results": {
+      "blazingcache.ClientBuilderTest#basicJvmTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.DisconnectedClientTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.DisconnectedServerTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.ExpireTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.FetchTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.InvalidateByPrefixTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.JVMClientTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.LockBasicTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.LockLostTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.MaxLocalEntryAgeTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.OtherClientDieTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.PropagatePutTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.SimpleEvictMaxMemoryTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.SimpleEvictMaxMemoryTest#basicEvictionBatchSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.SimpleEvictMaxMemoryTest#basicTestWithFetch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.SimpleSSLTest#basicTestSsl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.SimpleTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testOffHeap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testServerLocator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testSharedSecret": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testUsePooledByteBuffers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testDefaultLegacyConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.CacheClientBuilderTest#testClientId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ConcurrentFetchAndInvalidationTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ErrorOnFetchTest#errorFromClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ErrorOnFetchTest#networkError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.FetchPriorityTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.HammerTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.JAASKerberosTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.JAASMD5Test#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LoadEntryTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LoadEntryTest#basicTestWithLoadObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LockOnLostFetchMessageAndSlowClientTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LockOnLostFetchMessageTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LostFetchMessageAutoCloseClientTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.LostFetchMessageTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ManagementStatisticsMXBeanTest#statusMBeanDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ManagementStatisticsMXBeanTest#statusMBeanEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ManagementStatusMXBeanTest#statusMBeanDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ManagementStatusMXBeanTest#statusMBeanEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.ReferencesTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.client.impl.PendingFetchesManagerTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.ManagementStatusMXBeanTest#statusMBeanDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.ManagementStatusMXBeanTest#statusMBeanEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKSecureTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKSecureTest#sessionExpirationTest_BackupServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKSecureTest#sessionExpirationTest_SingleCacheServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKTest#basicTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKTest#sessionExpirationTest_BackupServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.server.SimpleZKTest#sessionExpirationTest_SingleCacheServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheListenersTest#testUpdateListenerSynch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheListenersTest#testFilteredListener": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheListenersTest#testCreateListenerSynch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#testLoadallNoReplaceExisting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#testReadThroughGetAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#shouldNotLoadWithNullKeyUsingLoadAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#testNoReadThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#shouldLoadUsingGetAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#testReadThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheLoaderTest#testLoadallReplaceExisting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#testNoWriteThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#testWriteThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughUsingInvokeAll_setValue_RemoveEntry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughRemoveAllSpecific_partialSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughRemoveAll_partialSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughRemoveAll_partialSuccessAndListener": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughUsingInvoke_setValue_CreateEntryThenRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThoughUsingPutAll_partialSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.CacheWriterTest#shouldWriteThroughUsingInvoke_remove_nonExistingEntry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.EmbeddedServerTest#testEmbeddedServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.IteratorTest#testIterateAndRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.IteratorTest#testConditionalReplace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.IteratorTest#iterator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.IteratorTest#testIterator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.JSRExamplesTest#testJSRExample1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.LoadFromClasspathTest#testLoadCustomConfigFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#testCacheStatisticsInvokeEntryProcessorRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#testStatistics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#testCacheStatistics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#testGetAndReplace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#testPutIfAbsent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ManagementTest#loadAllWithReadThroughEnabledShouldCallGetExpiryForCreatedEntry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.ParametersInURITest#testParametersInURI": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.StoreByReferenceSimpleTest#testStoreByReference": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getCaches_MutateCacheManager": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#testReuseCacheManagerGetCache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeCache_CacheStopped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#createCache_StatusOK": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#jmxExampleTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#containsKeyShouldNotCallExpiryPolicyMethods": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeCache_There": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#invokeSetValueShouldCallGetExpiry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#expire_whenModified": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#replaceSpecificShouldCallGetExpiry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#createCache_Different": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getIncorrectCacheValueType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#shouldNotLoadWithNullKeyUsingLoadAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeCache_Stopped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getIncorrectCacheType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#invokeAllReadThroughEnabledGetOnNonExistentEntry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#invokeGetValueShouldCallGetExpiry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getCacheManager_nonNullProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeCache_NotThere": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getOrCreateCache_Different": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeSpecifiedEntryShouldNotCallExpiryPolicyMethods": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#close_cachesClosed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#removeCache_Null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#createCacheSameName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getNullTypeCacheRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#invokeAllSetValueShouldCallGetExpiry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getAndReplace_Missing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#expire_whenAccessed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#createCache_Same": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.jcache.TCKCacheManagerTest#getCacheNullValueClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blazingcache.services.SimpleServerTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 116,
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

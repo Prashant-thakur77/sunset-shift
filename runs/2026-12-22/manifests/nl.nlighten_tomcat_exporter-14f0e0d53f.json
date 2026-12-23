@@ -1,0 +1,148 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/tomcat_exporter",
+    "module": "nl.nlighten:tomcat_exporter",
+    "baseCommit": "249b808c4ac5bf4271fae421ba00690afea13e7b"
+  },
+  "hash": "4fe0e1b55b2a6a424cb467b1cf0d025ba2384cf4abfaf11c19eed8d37450a4e5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient/0.15.0/simpleclient-0.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_tracer_otel/0.15.0/simpleclient_tracer_otel-0.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_tracer_common/0.15.0/simpleclient_tracer_common-0.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_tracer_otel_agent/0.15.0/simpleclient_tracer_otel_agent-0.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_common/0.15.0/simpleclient_common-0.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/nl/nlighten/tomcat_exporter_client/0.0.9/tomcat_exporter_client-0.0.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_servlet/0.6.0/simpleclient_servlet-0.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/prometheus/simpleclient_hotspot/0.6.0/simpleclient_hotspot-0.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-catalina/9.0.14/tomcat-catalina-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-servlet-api/9.0.14/tomcat-servlet-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-jsp-api/9.0.14/tomcat-jsp-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-el-api/9.0.14/tomcat-el-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-juli/9.0.14/tomcat-juli-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-annotations-api/9.0.14/tomcat-annotations-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-api/9.0.14/tomcat-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-jni/9.0.14/tomcat-jni-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-coyote/9.0.14/tomcat-coyote-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-util/9.0.14/tomcat-util-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-util-scan/9.0.14/tomcat-util-scan-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-jaspic-api/9.0.14/tomcat-jaspic-api-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-jdbc/9.0.14/tomcat-jdbc-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-dbcp/9.0.14/tomcat-dbcp-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/javax.servlet-api/3.0.1/javax.servlet-api-3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.1/junit-4.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "client",
+        "exporter"
+      ],
+      "files": {}
+    },
+    "results": {
+      "nl.nlighten.prometheus.tomcat.TomcatGenericExportsTest#testRequestProcessorMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatGenericExportsTest#testTomcatInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatGenericExportsTest#testContextStateMetric": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatGenericExportsTest#testThreadPoolMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatGenericExportsTest#testSessionMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatJDbcp2PoolExportsTest#testJDbcp2PoolMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatJdbcInterceptorTest#testServletRequestMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatJdbcPoolExportsTest#testJdbcPoolMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nl.nlighten.prometheus.tomcat.TomcatServletMetricsFilterTest#testServletRequestMetrics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

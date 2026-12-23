@@ -1,0 +1,1801 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/kafka-connect-jdbc-sink",
+    "module": "com.ibm.eventstreams.connect:kafka-connect-jdbc-sink",
+    "baseCommit": "bd8fd10f6cc9a71b5b3ef9dbf3ce9eefafe0fbbf"
+  },
+  "hash": "8a7bb5e41a865117024d9fe52f3f9d14e77b7a3d577584b16c90f6cb4550096e",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "PIT ran past 1800000 ms"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/postgresql/postgresql/42.6.0/postgresql-42.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/3.31.0/checker-qual-3.31.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/ibm/db2/jcc/11.5.8.0/jcc-11.5.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/mysql/mysql-connector-java/8.0.30/mysql-connector-java-8.0.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/protobuf/protobuf-java/3.19.4/protobuf-java-3.19.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/connect-api/3.4.0/connect-api-3.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/ws/rs/javax.ws.rs-api/2.1.1/javax.ws.rs-api-2.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/kafka-clients/3.4.0/kafka-clients-3.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/luben/zstd-jni/1.5.2-1/zstd-jni-1.5.2-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xerial/snappy/snappy-java/1.1.8.4/snappy-java-1.1.8.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/c3p0/c3p0/0.9.1.2/c3p0-0.9.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.9.3/junit-jupiter-engine-5.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.9.3/junit-jupiter-api-5.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.12.19/byte-buddy-1.12.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/3.3/objenesis-3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-reload4j/2.0.7/slf4j-reload4j-2.0.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/reload4j/reload4j/1.2.22/reload4j-1.2.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar"
+      ],
+      "sources": {
+        "com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConfig.java": "458e70c3f883a1fd5b64c8323d8ea88ba371f34c33600b06be2658657c172d67",
+        "com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnector.java": "46fdb4ca214fe7f3d1d649c138c59e31a607b46aedc95b532ee02e1662944433",
+        "com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTask.java": "4ae2125728b5a1d16c67e963c6e4dd3e2fa9bf67017558188e27946fbdf0b3dd",
+        "com/ibm/eventstreams/connect/jdbcsink/database/DatabaseFactory.java": "862e644bcf58d63063c3860abbc54cbd46c9b5b81128e3cb91e4a61802c2be67",
+        "com/ibm/eventstreams/connect/jdbcsink/database/DatabaseType.java": "c386791edcf7a29dc143d76b071f6bb71380f06e66d3448b81cb0146ec82619a",
+        "com/ibm/eventstreams/connect/jdbcsink/database/IDatabase.java": "aae47565b4e968110c051688e02b1b28d67d1a59be3a39a9a87adb213b15b618",
+        "com/ibm/eventstreams/connect/jdbcsink/database/RelationalDatabase.java": "f6ca907fb45c58e2edc8ded2012e2d2590f8ff5d286d2fd8b91b4cecb8d4a7c8",
+        "com/ibm/eventstreams/connect/jdbcsink/database/builder/CommandBuilder.java": "18cf996623ba1ba13021c8a043c4428fe0f8d8e16e747fc083dc523900fe0121",
+        "com/ibm/eventstreams/connect/jdbcsink/database/datasource/IDataSource.java": "6222d310687c3e67c92c900142e567c6cfeb0303be538f3b66f930824d2cb8da",
+        "com/ibm/eventstreams/connect/jdbcsink/database/datasource/PooledDataSource.java": "d69b3e2e1e0ebd9944a731033b0cf4d389d531d7dbb98a3d09614b276a62a9b7",
+        "com/ibm/eventstreams/connect/jdbcsink/database/exception/DatabaseNotSupportedException.java": "27c5bacefb7f765d9e3fa9815677b6dadfe5f7d7aef9389a054003687694d09e",
+        "com/ibm/eventstreams/connect/jdbcsink/database/exception/JdbcDriverClassNotFoundException.java": "aa26b8ab5be173991ef0a59ff4ef1fd7871919d3cb39a1b0cbd146ef4fbe2e0d",
+        "com/ibm/eventstreams/connect/jdbcsink/database/utils/DataSourceFactor.java": "1a34b9502c22334d36ce550dd07dd26f861d4eed904bbeb6c2a71e3e1a6e1cb8",
+        "com/ibm/eventstreams/connect/jdbcsink/database/writer/IDatabaseWriter.java": "67281bf5dacb893f6ebdb566f04edeb86542094ce7a599e04765584859915ed6",
+        "com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriter.java": "347061b379893e66172d63e74261208a8832c7c0d30d401a1536bfcce8476b6a"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/41c69f7c2d124b852349cb97773f38bc/classes",
+        "sha256": "41c69f7c2d124b852349cb97773f38bc2b3f00dbb7244f1e7208aa6393e91cc8"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfig#config()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#config()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#stop()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskClass()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "params": [
+              "int"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#version()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#stop()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#version()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#values()",
+            "params": []
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "params": [
+              "java.lang.String",
+              "list:java.lang.String"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "params": [
+              "enum:org.apache.kafka.connect.data.Schema$Type:INT8|INT16|INT32|INT64|FLOAT32|FLOAT64|BOOLEAN|STRING|BYTES|ARRAY|MAP|STRUCT"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "params": [
+              "enum:org.apache.kafka.connect.data.Schema$Type:INT8|INT16|INT32|INT64|FLOAT32|FLOAT64|BOOLEAN|STRING|BYTES|ARRAY|MAP|STRUCT"
+            ]
+          },
+          {
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "params": [
+              "enum:org.apache.kafka.connect.data.Schema$Type:INT8|INT16|INT32|INT64|FLOAT32|FLOAT64|BOOLEAN|STRING|BYTES|ARRAY|MAP|STRUCT"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfig#config()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfig#config()",
+            "args": [],
+            "out": "returns org.apache.kafka.common.config.ConfigDef"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#config()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#config()",
+            "args": [],
+            "out": "returns org.apache.kafka.common.config.ConfigDef"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#stop()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#stop()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskClass()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskClass()",
+            "args": [],
+            "out": "returns java.lang.Class:\"class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "0"
+            ],
+            "out": "returns []"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "1"
+            ],
+            "out": "returns [null]"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-1"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "throws java.lang.OutOfMemoryError"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-35"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "1511141289"
+            ],
+            "out": "throws java.lang.OutOfMemoryError"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-21"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-1981690116"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "45"
+            ],
+            "out": "returns [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "1259594146"
+            ],
+            "out": "throws java.lang.OutOfMemoryError"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-2118794621"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "709696768"
+            ],
+            "out": "throws java.lang.OutOfMemoryError"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-11"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#taskConfigs(int)",
+            "args": [
+              "-1452628777"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#version()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector#version()",
+            "args": [],
+            "out": "returns \"1.0.0-SNAPSHOT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#stop()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#stop()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#version()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTask#version()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "PSdvH"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "As!i"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "\"#%C7VG}44"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "+ SofD"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "))&"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "f}s"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "_UdGYzrK,="
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#fromJdbcUrl(java.lang.String)",
+            "args": [
+              "K`e2."
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "^}`|1"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "W\\C#"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "F&"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              " ll"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "RK0\\^\\v"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "vq%oI"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "i^QRM&["
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "\\-kG/=^"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#valueOf(java.lang.String)",
+            "args": [
+              "5kwqdLE+"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#values()|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType#values()",
+            "args": [],
+            "out": "returns [com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType.db2,com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType.postgresql,com.ibm.eventstreams.connect.jdbcsink.database.DatabaseType.mysql]"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "",
+              []
+            ],
+            "out": "returns \"INSERT INTO () VALUES ()\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "a",
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              " ",
+              [
+                ""
+              ]
+            ],
+            "out": "returns \"INSERT INTO  () VALUES (?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "ümläut",
+              [
+                "",
+                "a",
+                " ",
+                "ümläut",
+                "\u0000",
+                "a,b;c",
+                null
+              ]
+            ],
+            "out": "returns \"INSERT INTO \\u00fcml\\u00e4ut(, a,  , \\u00fcml\\u00e4ut, \\u0000, a,b;c, null) VALUES (?, ?, ?, ?, ?, ?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "\u0000",
+              []
+            ],
+            "out": "returns \"INSERT INTO \\u0000() VALUES ()\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "a,b;c",
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              null,
+              [
+                ""
+              ]
+            ],
+            "out": "returns \"INSERT INTO null() VALUES (?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "kS,",
+              [
+                "]\"",
+                "i>kf^"
+              ]
+            ],
+            "out": "returns \"INSERT INTO kS,(]\\\", i>kf^) VALUES (?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "Y",
+              [
+                "xY\"D:KV>Bvr",
+                "d",
+                "ra"
+              ]
+            ],
+            "out": "returns \"INSERT INTO Y(xY\\\"D:KV>Bvr, d, ra) VALUES (?, ?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "V?E",
+              []
+            ],
+            "out": "returns \"INSERT INTO V?E() VALUES ()\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "",
+              []
+            ],
+            "out": "returns \"INSERT INTO () VALUES ()\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "[{d@ =",
+              [
+                "",
+                " "
+              ]
+            ],
+            "out": "returns \"INSERT INTO [{d@ =(,  ) VALUES (?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "Z]\\@w;P",
+              []
+            ],
+            "out": "returns \"INSERT INTO Z]\\\\@w;P() VALUES ()\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "V5+sLQ)C#'1",
+              [
+                ""
+              ]
+            ],
+            "out": "returns \"INSERT INTO V5+sLQ)C#'1() VALUES (?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "vm[+jLW=fE!",
+              [
+                "M\"$<4",
+                "",
+                "1e",
+                "/A]zV[A4n"
+              ]
+            ],
+            "out": "returns \"INSERT INTO vm[+jLW=fE!(M\\\"$<4, , 1e, /A]zV[A4n) VALUES (?, ?, ?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "kK*TZo",
+              [
+                "tT8CH|vP]_",
+                "(TT`:O@",
+                "g",
+                "auKab"
+              ]
+            ],
+            "out": "returns \"INSERT INTO kK*TZo(tT8CH|vP]_, (TT`:O@, g, auKab) VALUES (?, ?, ?, ?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#buildInsertStatement(java.lang.String,java.util.List<java.lang.String>)",
+            "args": [
+              "sp",
+              [
+                "U"
+              ]
+            ],
+            "out": "returns \"INSERT INTO sp(U) VALUES (?)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT16"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT64"
+            ],
+            "out": "returns \"BIGINT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT32"
+            ],
+            "out": "returns \"REAL\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRING"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "ARRAY"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT16"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|17",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|18",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT64"
+            ],
+            "out": "returns \"BIGINT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|19",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|20",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|21",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)|22",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getDB2FieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT16"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT64"
+            ],
+            "out": "returns \"BIGINT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT32"
+            ],
+            "out": "returns \"FLOAT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRING"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "ARRAY"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT32"
+            ],
+            "out": "returns \"FLOAT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|17",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|18",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT64"
+            ],
+            "out": "returns \"BIGINT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|19",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|20",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|21",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)|22",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getMySQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|0",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|1",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT16"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|2",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|3",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT64"
+            ],
+            "out": "returns \"BIGINT\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|4",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT32"
+            ],
+            "out": "returns \"REAL\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|5",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE PRECISION\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|6",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BOOLEAN"
+            ],
+            "out": "returns \"BOOLEAN\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|7",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRING"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|8",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "BYTES"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|9",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "ARRAY"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|10",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|11",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|12",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|13",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|14",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|15",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "STRUCT"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|16",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT8"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|17",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT16"
+            ],
+            "out": "returns \"INTEGER\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|18",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "MAP"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|19",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "ARRAY"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|20",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "FLOAT64"
+            ],
+            "out": "returns \"DOUBLE PRECISION\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|21",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "ARRAY"
+            ],
+            "out": "returns \"VARCHAR(255)\""
+          },
+          {
+            "key": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)|22",
+            "id": "com.ibm.eventstreams.connect.jdbcsink.database.builder.CommandBuilder#getPostgreSQLFieldType(org.apache.kafka.connect.data.Schema$Type)",
+            "args": [
+              "INT32"
+            ],
+            "out": "returns \"INTEGER\""
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConfigTest.java",
+          "sha256": "ac2adef30ebfd810a9e334d6cc41bf1d340cd59e626d60236cfdad0608fb32c7"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java",
+          "sha256": "7a45084def4958f369aec0ac38be7dd5d7f765340b8b1a9d0a19a34f6d34a0bc"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java",
+          "sha256": "15e012d4264e08863428963a925a42b0eda555d82f3d6c162a8ff3aef58ddd92"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseFactoryTest.java",
+          "sha256": "9bbafc43cad3c2719a153abc75351ea0f55db0da0195e65beb2bed204a676f12"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java",
+          "sha256": "3a6d84896d26d8eafbfc58493316ddf2c50c7156dd75a4d6b9285c9badd14bc1"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/datasource/DatabaseTypeTest.java",
+          "sha256": "281f5f55a03200296c9f249711c2edf79061a4b945723a7fb4f4527587ba037a"
+        },
+        {
+          "path": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriterTest.java",
+          "sha256": "93080e3f000d466d60621198a66576874febd57a2287b7ce40e64a74211e29ad"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testValidConfig/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testValidConfig",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConfigTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest",
+          "name": "testValidConfig",
+          "line": 34,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testMissingRequiredConfig/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testMissingRequiredConfig",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConfigTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest",
+          "name": "testMissingRequiredConfig",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskClass/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskClass",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest",
+          "name": "testTaskClass",
+          "line": 47,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskConfigs/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskConfigs",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest",
+          "name": "testTaskConfigs",
+          "line": 52,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testConfig/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testConfig",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest",
+          "name": "testConfig",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testValidate/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testValidate",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkConnectorTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest",
+          "name": "testValidate",
+          "line": 78,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPut/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPut",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest",
+          "name": "testPut",
+          "line": 71,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPutEmptyRecords/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPutEmptyRecords",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest",
+          "name": "testPutEmptyRecords",
+          "line": 96,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testStop/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testStop",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest",
+          "name": "testStop",
+          "line": 108,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testFlush/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testFlush",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/JDBCSinkTaskTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest",
+          "name": "testFlush",
+          "line": 117,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabaseType/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabaseType",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseFactoryTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest",
+          "name": "testMakeDatabaseType",
+          "line": 45,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabase/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabase",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseFactoryTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest",
+          "name": "testMakeDatabase",
+          "line": 83,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_ValidUrl_ReturnsCorrectDatabaseType/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_ValidUrl_ReturnsCorrectDatabaseType",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest",
+          "name": "testFromJdbcUrl_ValidUrl_ReturnsCorrectDatabaseType",
+          "line": 34,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_InvalidUrl_ReturnsNull/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_InvalidUrl_ReturnsNull",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest",
+          "name": "testFromJdbcUrl_InvalidUrl_ReturnsNull",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testCreate_ValidDataSource_ReturnsRelationalDatabase/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testCreate_ValidDataSource_ReturnsRelationalDatabase",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest",
+          "name": "testCreate_ValidDataSource_ReturnsRelationalDatabase",
+          "line": 58,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testGetDriver_ReturnsCorrectDriver/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testGetDriver_ReturnsCorrectDriver",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest",
+          "name": "testGetDriver_ReturnsCorrectDriver",
+          "line": 74,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnDatabaseTypeForValidJdbcUrl/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnDatabaseTypeForValidJdbcUrl",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/datasource/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl",
+          "name": "shouldReturnDatabaseTypeForValidJdbcUrl",
+          "line": 33,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForInValidJdbcUrl/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForInValidJdbcUrl",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/datasource/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl",
+          "name": "shouldReturnNullForInValidJdbcUrl",
+          "line": 43,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForANotSupportedDatabaseType/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForANotSupportedDatabaseType",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/datasource/DatabaseTypeTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl",
+          "name": "shouldReturnNullForANotSupportedDatabaseType",
+          "line": 53,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testCreateTable_TableDoesNotExist_CreatesTable/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testCreateTable_TableDoesNotExist_CreatesTable",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriterTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest",
+          "name": "testCreateTable_TableDoesNotExist_CreatesTable",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_InsertsRecords/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_InsertsRecords",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriterTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest",
+          "name": "testInsert_RecordsExist_InsertsRecords",
+          "line": 87,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_CreateAndInsertsRecords/0",
+          "testId": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_CreateAndInsertsRecords",
+          "file": "src/test/java/com/ibm/eventstreams/connect/jdbcsink/database/writer/JDBCWriterTest.java",
+          "className": "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest",
+          "name": "testInsert_RecordsExist_CreateAndInsertsRecords",
+          "line": 134,
+          "kind": "Test",
+          "assertions": 26,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testValidConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConfigTest#testMissingRequiredConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskConfigs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testTaskClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnectorTest#testConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testFlush": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testStop": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.JDBCSinkTaskTest#testPutEmptyRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseFactoryTest#testMakeDatabaseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_ValidUrl_ReturnsCorrectDatabaseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testGetDriver_ReturnsCorrectDriver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testFromJdbcUrl_InvalidUrl_ReturnsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.DatabaseTypeTest#testCreate_ValidDataSource_ReturnsRelationalDatabase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnDatabaseTypeForValidJdbcUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForInValidJdbcUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.datasource.DatabaseTypeTest$FromJDBCUrl#shouldReturnNullForANotSupportedDatabaseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_CreateAndInsertsRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testCreateTable_TableDoesNotExist_CreatesTable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ibm.eventstreams.connect.jdbcsink.database.writer.JDBCWriterTest#testInsert_RecordsExist_InsertsRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 226,
+      "missed": 58,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOXCw_sHYeWLqgu4Ai",
+        "AaKOXCydsHYeWLqgu4Aj",
+        "AaKOXCydsHYeWLqgu4Ak",
+        "AaKOXCyhsHYeWLqgu4Al"
+      ]
+    }
+  }
+}

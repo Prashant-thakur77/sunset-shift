@@ -1,0 +1,14 @@
+src/test/java/org/openolly/AllTests.java
+src/test/java/org/openolly/ConfigReaderTest.java
+src/test/java/org/openolly/ExpressionTest.java
+src/test/java/org/openolly/GraphSerializerTest.java
+src/test/java/org/openolly/SafeStringTest.java
+src/test/java/org/openolly/ScopeTest.java
+src/test/java/org/openolly/SensorTest.java
+src/test/java/org/openolly/TableTest.java
+src/test/java/org/openolly/TraceTest.java
+src/test/resources/junit.jot
+src/test/resources/rules/core.jot
+src/test/resources/rules/jee.jot
+src/test/resources/rules/reports.jot
+src/test/resources/testrule.jot

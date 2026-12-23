@@ -1,0 +1,3308 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/spring-graphql-sample",
+    "module": "com.adeliosys:spring-graphql-sample",
+    "baseCommit": "60850f75355a72a7a0da7069d3624a10f6f88d66"
+  },
+  "hash": "154b0e84dd1ca85f90409d8f9d4f11743a1a89083b248b5b613c5a17da22fdd5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "PIT failed: Generator.calculateCoverage(DefaultCoverageGenerator.java:53)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runAnalysis(MutationCoverage.java:158)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runReport(MutationCoverage.java:145)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:138)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:64)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.runReport(MutationCoverageReport.java:98)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.main(MutationCoverageReport.java:45)\n"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.3.1.RELEASE/spring-boot-starter-web-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.3.1.RELEASE/spring-boot-starter-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.3.1.RELEASE/spring-boot-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.3.1.RELEASE/spring-boot-autoconfigure-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.3.1.RELEASE/spring-boot-starter-logging-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.3/log4j-to-slf4j-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.3.1.RELEASE/spring-boot-starter-json-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.11.0/jackson-databind-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.11.0/jackson-annotations-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.11.0/jackson-core-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.11.0/jackson-datatype-jdk8-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.11.0/jackson-datatype-jsr310-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.11.0/jackson-module-parameter-names-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.3.1.RELEASE/spring-boot-starter-tomcat-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.36/tomcat-embed-core-9.0.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.36/tomcat-embed-websocket-9.0.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.7.RELEASE/spring-web-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.7.RELEASE/spring-beans-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.7.RELEASE/spring-webmvc-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.7.RELEASE/spring-aop-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.7.RELEASE/spring-context-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.7.RELEASE/spring-expression-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-spring-boot-starter/7.0.1/graphql-spring-boot-starter-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-spring-boot-autoconfigure/7.0.1/graphql-spring-boot-autoconfigure-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-kickstart-spring-boot-starter-tools/7.0.1/graphql-kickstart-spring-boot-starter-tools-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-kickstart-spring-boot-autoconfigure-tools/7.0.1/graphql-kickstart-spring-boot-autoconfigure-tools-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-java-tools/6.0.2/graphql-java-tools-6.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib/1.3.72/kotlin-stdlib-1.3.72.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-stdlib-common/1.3.72/kotlin-stdlib-common-1.3.72.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlin/kotlin-reflect/1.3.72/kotlin-reflect-1.3.72.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlinx/kotlinx-coroutines-jdk8/1.3.7/kotlinx-coroutines-jdk8-1.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.3.7/kotlinx-coroutines-core-1.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/kotlinx/kotlinx-coroutines-reactive/1.3.7/kotlinx-coroutines-reactive-1.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-kotlin/2.11.0/jackson-module-kotlin-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/esotericsoftware/reflectasm/1.11.9/reflectasm-1.11.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-kickstart-spring-support/7.0.1/graphql-kickstart-spring-support-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-java-kickstart/9.1.0/graphql-java-kickstart-9.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphql-java-servlet/9.1.0/graphql-java-servlet-9.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/javax.servlet-api/4.0.1/javax.servlet-api-4.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/websocket/javax.websocket-api/1.1/javax.websocket-api-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java/graphql-java/14.0/graphql-java-14.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/antlr4-runtime/4.7.2/antlr4-runtime-4.7.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java/java-dataloader/2.2.3/java-dataloader-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-websocket/2.3.1.RELEASE/spring-boot-starter-websocket-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-messaging/5.2.7.RELEASE/spring-messaging-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-websocket/5.2.7.RELEASE/spring-websocket-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-actuator/2.3.1.RELEASE/spring-boot-starter-actuator-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator-autoconfigure/2.3.1.RELEASE/spring-boot-actuator-autoconfigure-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator/2.3.1.RELEASE/spring-boot-actuator-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/micrometer/micrometer-core/1.5.1/micrometer-core-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.12/HdrHistogram-2.1.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphiql-spring-boot-starter/7.0.1/graphiql-spring-boot-starter-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/graphiql-spring-boot-autoconfigure/7.0.1/graphiql-spring-boot-autoconfigure-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-text/1.8/commons-text-1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/voyager-spring-boot-starter/7.0.1/voyager-spring-boot-starter-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/graphql-java-kickstart/voyager-spring-boot-autoconfigure/7.0.1/voyager-spring-boot-autoconfigure-7.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zhokhov/graphql/graphql-datetime-spring-boot-starter/1.9.0/graphql-datetime-spring-boot-starter-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zhokhov/graphql/graphql-datetime-autoconfigure/1.9.0/graphql-datetime-autoconfigure-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zhokhov/graphql/graphql-datetime-autoconfigure-common/1.9.0/graphql-datetime-autoconfigure-common-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zhokhov/graphql/graphql-java-datetime/1.9.0/graphql-java-datetime-1.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-data-jpa/2.3.1.RELEASE/spring-boot-starter-data-jpa-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-aop/2.3.1.RELEASE/spring-boot-starter-aop-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.5/aspectjweaver-1.9.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jdbc/2.3.1.RELEASE/spring-boot-starter-jdbc-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/3.4.5/HikariCP-3.4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.2.7.RELEASE/spring-jdbc-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/transaction/jakarta.transaction-api/1.3.3/jakarta.transaction-api-1.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/persistence/jakarta.persistence-api/2.2.3/jakarta.persistence-api-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/hibernate-core/5.4.17.Final/hibernate-core-5.4.17.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.24.0-GA/javassist-3.24.0-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.11/byte-buddy-1.10.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/antlr/antlr/2.7.7/antlr-2.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/jandex/2.1.3.Final/jandex-2.1.3.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/dom4j/dom4j/2.1.3/dom4j-2.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/common/hibernate-commons-annotations/5.1.0.Final/hibernate-commons-annotations-5.1.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/jaxb-runtime/2.3.3/jaxb-runtime-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/txw2/2.3.3/txw2-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/istack/istack-commons-runtime/3.0.11/istack-commons-runtime-3.0.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-jpa/2.3.1.RELEASE/spring-data-jpa-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.3.1.RELEASE/spring-data-commons-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-orm/5.2.7.RELEASE/spring-orm-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.2.7.RELEASE/spring-tx-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.2.7.RELEASE/spring-aspects-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.200/h2-1.4.200.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.3.1.RELEASE/spring-boot-starter-test-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.3.1.RELEASE/spring-boot-test-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.3.1.RELEASE/spring-boot-test-autoconfigure-2.3.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.16.1/assertj-core-3.16.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.6.2/junit-jupiter-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.6.2/junit-jupiter-params-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.2/junit-jupiter-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/vintage/junit-vintage-engine/5.6.2/junit-vintage-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.2/junit-platform-engine-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13/junit-4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.11/byte-buddy-agent-1.10.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.7.RELEASE/spring-core-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.7.RELEASE/spring-jcl-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.7.RELEASE/spring-test-5.2.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/rest-assured/rest-assured/3.3.0/rest-assured-3.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/groovy/groovy/2.5.12/groovy-2.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/groovy/groovy-xml/2.5.12/groovy-xml-2.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.12/httpclient-4.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpmime/4.5.12/httpmime-4.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/2.2/hamcrest-core-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/2.2/hamcrest-library-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ccil/cowan/tagsoup/tagsoup/1.2.1/tagsoup-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/rest-assured/json-path/3.3.0/json-path-3.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/groovy/groovy-json/2.5.12/groovy-json-2.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/rest-assured/rest-assured-common/3.3.0/rest-assured-common-3.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/rest-assured/xml-path/3.3.0/xml-path-3.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-osgi/2.2.10/jaxb-osgi-2.2.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/sling/org.apache.sling.javax.activation/0.1.0/org.apache.sling.javax.activation-0.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/activation/1.1.1/activation-1.1.1.jar"
+      ],
+      "sources": {
+        "com/adeliosys/sample/GraphQLApplication.java": "ccf3038d4f1a5f07b493919cd24b61c8c591e421806cec4ed4ebc4fd205eef84",
+        "com/adeliosys/sample/graphql/Mutation.java": "fbf63cf816a9dfcdae74be74a513caf8003a88c1ccb655ff1ed68619fd1ee5b1",
+        "com/adeliosys/sample/graphql/Query.java": "bf81af32fefa2ef097f0c6a65db01155f1a8bfa0adf00af901b683e0fd128e2d",
+        "com/adeliosys/sample/model/Address.java": "1f8a550008bace528f1db22551cabdd80ba840b986aeae43cb6dc3ab1cb90d0b",
+        "com/adeliosys/sample/model/Author.java": "405254106ff23df110b29b46a5413f50d93d498eda55938e5310d9d62d22d090",
+        "com/adeliosys/sample/model/Book.java": "f79fea7533a45545bcea6e00e072abf027842453c8265661f33016680d8ce38f",
+        "com/adeliosys/sample/model/Editor.java": "1c5f5e75ce831ded63c24a5eb112eaea331ed97414285ddee35e836ad7e474da",
+        "com/adeliosys/sample/model/Language.java": "343251322b1d2aff6e458a009f7f31ce05d41dc97e98d7f6cec9c55bcbd25131",
+        "com/adeliosys/sample/repository/AddressRepository.java": "717796c115d7574ef4509980e7a7aa2e6ceb3260c95c8df6d343d4c9b5ea23fa",
+        "com/adeliosys/sample/repository/AuthorRepository.java": "1e009d3cc79550a74d3f805bc360836907298e961925b2b793de37e379ea7a73",
+        "com/adeliosys/sample/repository/BookRepository.java": "dcea613401f3b4b9c791a89493d146087b49cacff9417b3417bb21a579632ba0",
+        "com/adeliosys/sample/repository/EditorRepository.java": "a2bc380cacfec695cce729f50e6f0e6dc3a1ba561188fa84f8849db7533b85df"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/bc6df03a60c0230e19f48092d88fd061/classes",
+        "sha256": "bc6df03a60c0230e19f48092d88fd061031215cffc3419c883d26309fc8f9e09"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.adeliosys.sample.GraphQLApplication#OpenFilter()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "params": [
+              "java.lang.String",
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "params": [
+              "java.lang.Long",
+              "java.lang.String",
+              "enum:com.adeliosys.sample.model.Language:EN|FR"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Query#getAuthors()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "params": [
+              "int",
+              "int"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "params": [
+              "enum:com.adeliosys.sample.model.Language:EN|FR"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.graphql.Query#getEditors()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#getCity()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#getCountry()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#getId()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#getStreet()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#getAddress()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#getBooks()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#getFirstName()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#getId()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#getLastName()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getAuthors()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getDate()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getEditor()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getId()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getIsbn()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getLanguage()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#getTitle()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "params": [
+              "enum:com.adeliosys.sample.model.Language:EN|FR"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#getAddress()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#getBooks()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#getId()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#getName()",
+            "params": []
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.adeliosys.sample.model.Language#values()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.adeliosys.sample.GraphQLApplication#OpenFilter()|0",
+            "id": "com.adeliosys.sample.GraphQLApplication#OpenFilter()",
+            "args": [],
+            "out": "returns org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|0",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|1",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "a",
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|2",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              " ",
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|3",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "ümläut",
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|4",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "\u0000",
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|5",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "a,b;c",
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|6",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|7",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              ".Z@,id2l",
+              "A?4[:z"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|8",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "!.=*",
+              "2}''sSmS_X"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|9",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "g! /m#p?a8",
+              "*:"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|10",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "rWtu6"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|11",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "<Bk%"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|12",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "i&S^#s{",
+              "yKUo=\""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|13",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "RIG",
+              "*e"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|14",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              "41sMAG6VZ}"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|15",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "@jR:r)7k",
+              "@b5<x88#9'E"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)|16",
+            "id": "com.adeliosys.sample.graphql.Mutation#createAuthor(java.lang.String,java.lang.String)",
+            "args": [
+              "%WtWb",
+              "!!X-h@D"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|0",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "0",
+              "",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|1",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "1",
+              "a",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|2",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-1",
+              " ",
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|3",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-9223372036854775808",
+              "ümläut",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|4",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "9223372036854775807",
+              "\u0000",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|5",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              null,
+              "a,b;c",
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|6",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "0",
+              null,
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|7",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-8877334225787312422",
+              "qyE]K/%0Ani",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|8",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "3738733422611716784",
+              "_}\\s~5PAZ!",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|9",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-6686055361523763907",
+              "+T'3",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|10",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "820792141190154378",
+              "w",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|11",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "2501136542390630483",
+              "]r=Zn: ",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|12",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-35",
+              "1TzKeo/L",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|13",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "40",
+              "isO",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|14",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "-5199855965151391372",
+              "N24P",
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|15",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "63",
+              "F,",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)|16",
+            "id": "com.adeliosys.sample.graphql.Mutation#updateBook(java.lang.Long,java.lang.String,com.adeliosys.sample.model.Language)",
+            "args": [
+              "48",
+              "z,h9fo\\Y/x",
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getAuthors()|0",
+            "id": "com.adeliosys.sample.graphql.Query#getAuthors()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|0",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "0",
+              "0"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page size must not be less than one!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|1",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "1",
+              "1"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|2",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-1",
+              "-1"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|3",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-2147483648",
+              "-2147483648"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|4",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "2147483647",
+              "2147483647"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|5",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-5",
+              "-814594120"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|6",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "1029363160",
+              "-777287020"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page size must not be less than one!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|7",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "2130213315",
+              "-1756841064"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page size must not be less than one!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|8",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-784581401",
+              "-93715040"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|9",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "708968358",
+              "4"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|10",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "1616796105",
+              "-8"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page size must not be less than one!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|11",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-587854800",
+              "-530656187"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|12",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-1739844792",
+              "-2090652458"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|13",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "-1789374147",
+              "-1228956809"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"Page index must not be less than zero!\""
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooks(int,int)|14",
+            "id": "com.adeliosys.sample.graphql.Query#getBooks(int,int)",
+            "args": [
+              "1530788844",
+              "36"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|0",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|1",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|2",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|3",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|4",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|5",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|6",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|7",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|8",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|9",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|10",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|11",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)|12",
+            "id": "com.adeliosys.sample.graphql.Query#getBooksByLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.graphql.Query#getEditors()|0",
+            "id": "com.adeliosys.sample.graphql.Query#getEditors()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#getCity()|0",
+            "id": "com.adeliosys.sample.model.Address#getCity()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#getCountry()|0",
+            "id": "com.adeliosys.sample.model.Address#getCountry()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#getId()|0",
+            "id": "com.adeliosys.sample.model.Address#getId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#getStreet()|0",
+            "id": "com.adeliosys.sample.model.Address#getStreet()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "GXS'"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "/+R"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "4SWe"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "da#iX|~7\"8"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "K9']G("
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "Z`)uHWY"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "tY"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCity(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Address#setCity(java.lang.String)",
+            "args": [
+              "rbz12E"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "^phUm"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "?mkHe}2G."
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "FN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "zK -*T+h)m "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "IP9C]"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "}~7M%!7"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "*_t?"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "z!"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Address#setCountry(java.lang.String)",
+            "args": [
+              "04C%{"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|0",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|1",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|2",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|3",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|4",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|5",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|6",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|7",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-48"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|8",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "4511336136275027918"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|9",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "46"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|10",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-391376007253377950"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|11",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-53"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|12",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "6868364027603122168"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|13",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "-10"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|14",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "2858086524797340757"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setId(java.lang.Long)|15",
+            "id": "com.adeliosys.sample.model.Address#setId(java.lang.Long)",
+            "args": [
+              "3470783282030028932"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "s["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "l1HVwS"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "H!G p"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "%oL${^-2xS'"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "w,"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "g)%z+bI,"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              ":,mJ,657e"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "M"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "ih\\eUYl"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Address#setStreet(java.lang.String)",
+            "args": [
+              "3i\""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#getAddress()|0",
+            "id": "com.adeliosys.sample.model.Author#getAddress()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#getBooks()|0",
+            "id": "com.adeliosys.sample.model.Author#getBooks()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#getFirstName()|0",
+            "id": "com.adeliosys.sample.model.Author#getFirstName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#getId()|0",
+            "id": "com.adeliosys.sample.model.Author#getId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#getLastName()|0",
+            "id": "com.adeliosys.sample.model.Author#getLastName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "d4Gn} )"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "I9a&=ns"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "$0VS>"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "I1["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "8iE"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "/?7P]"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "ZJWtN1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Author#setFirstName(java.lang.String)",
+            "args": [
+              "_9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|0",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|1",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|2",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|3",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|4",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|5",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|6",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "8119353998499203560"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|7",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "52"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|8",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "3152571477584933765"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|9",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "-2038503254007274975"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|10",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "6640716916239767939"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|11",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "6593284047066112533"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|12",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "37"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|13",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "56"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|14",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "-3444022704912043803"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setId(java.lang.Long)|15",
+            "id": "com.adeliosys.sample.model.Author#setId(java.lang.Long)",
+            "args": [
+              "7433869117540281447"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "9f+L1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "iA"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "]Dz$)gPiX.J"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "[i"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Author#setLastName(java.lang.String)",
+            "args": [
+              "C>75/gEu1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getAuthors()|0",
+            "id": "com.adeliosys.sample.model.Book#getAuthors()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getDate()|0",
+            "id": "com.adeliosys.sample.model.Book#getDate()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getEditor()|0",
+            "id": "com.adeliosys.sample.model.Book#getEditor()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getId()|0",
+            "id": "com.adeliosys.sample.model.Book#getId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getIsbn()|0",
+            "id": "com.adeliosys.sample.model.Book#getIsbn()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getLanguage()|0",
+            "id": "com.adeliosys.sample.model.Book#getLanguage()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#getTitle()|0",
+            "id": "com.adeliosys.sample.model.Book#getTitle()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|0",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|1",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|2",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|3",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|4",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|5",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|6",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|7",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "57"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|8",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-2"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|9",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "2911991054666318142"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|10",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-28"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|11",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-30"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|12",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-42"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|13",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "3232802275515556012"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|14",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "21"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setId(java.lang.Long)|15",
+            "id": "com.adeliosys.sample.model.Book#setId(java.lang.Long)",
+            "args": [
+              "-8167834458273222323"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "C;'16rm"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "=YSb&TL"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "0-QWQr"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "M"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "Y]!7_F"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "q'y\\Sv"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "#WPEE_"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Book#setIsbn(java.lang.String)",
+            "args": [
+              "K\"z<;bp>["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|0",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|1",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|2",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|3",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|4",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|5",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|6",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|7",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|8",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|9",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|10",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|11",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "FR"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)|12",
+            "id": "com.adeliosys.sample.model.Book#setLanguage(com.adeliosys.sample.model.Language)",
+            "args": [
+              "EN"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "zd!+Y{aY"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "v/JA"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "uO1*-[(3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "j=L["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "qD"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "Mt)).+j"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "7&?Ip-T"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              "Yn9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Book#setTitle(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#getAddress()|0",
+            "id": "com.adeliosys.sample.model.Editor#getAddress()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#getBooks()|0",
+            "id": "com.adeliosys.sample.model.Editor#getBooks()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#getId()|0",
+            "id": "com.adeliosys.sample.model.Editor#getId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#getName()|0",
+            "id": "com.adeliosys.sample.model.Editor#getName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|0",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|1",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|2",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|3",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|4",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|5",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|6",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "349766652471307764"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|7",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "6232955450401142937"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|8",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "-8018349978893134203"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|9",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "4161028098429283385"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|10",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "-7991440047048136903"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|11",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "63"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|12",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "-7178848400327619333"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|13",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "8005777213665005595"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|14",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "6223891921299684502"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)|15",
+            "id": "com.adeliosys.sample.model.Editor#setId(java.lang.Long)",
+            "args": [
+              "11"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "tD_QRBrk"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "A~$}6'"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "2B(,'q"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "9p.Yn"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "s4lUfWde}h9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "2k%ByAG["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "^E~vj_f"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Editor#setName(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Editor#setName(java.lang.String)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|0",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|1",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|2",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|3",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|4",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|5",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|6",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|7",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "[^[sr"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|8",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "#:;C"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|9",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "D2|e<Jbqwry"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|10",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|11",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "5b'ae:g"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|12",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|13",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|14",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "D'"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|15",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "j( 4+'Pfk0p"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)|16",
+            "id": "com.adeliosys.sample.model.Language#valueOf(java.lang.String)",
+            "args": [
+              "$<F\\"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.adeliosys.sample.model.Language#values()|0",
+            "id": "com.adeliosys.sample.model.Language#values()",
+            "args": [],
+            "out": "returns [com.adeliosys.sample.model.Language.EN,com.adeliosys.sample.model.Language.FR]"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.adeliosys.sample.GraphQLApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/adeliosys/sample/GraphQLApplicationConfigTest.java",
+          "sha256": "707290999477b2b74aec43265c44cb57770c69ba65532d7e78c32d37565a7deb"
+        },
+        {
+          "path": "src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java",
+          "sha256": "c7578560344fff4bdffebfa6bea41d51130e7555dca37aef63323118231a4d87"
+        },
+        {
+          "path": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "sha256": "5438894d708f04d588a9d14692d7ed3016fc8cfe9f8214910899c59bbc39c863"
+        },
+        {
+          "path": "src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java",
+          "sha256": "fc7798f6bb8978df9e4f4de0218c3261ca6c79bd2c8838d998a8b2c189d3caca"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.adeliosys.sample.GraphQLApplicationConfigTest#openFilterBeanIsOpenEntityManagerInViewFilter/0",
+          "testId": "com.adeliosys.sample.GraphQLApplicationConfigTest#openFilterBeanIsOpenEntityManagerInViewFilter",
+          "file": "src/test/java/com/adeliosys/sample/GraphQLApplicationConfigTest.java",
+          "className": "com.adeliosys.sample.GraphQLApplicationConfigTest",
+          "name": "openFilterBeanIsOpenEntityManagerInViewFilter",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.GraphQLApplicationTest#getSchema/0",
+          "testId": "com.adeliosys.sample.GraphQLApplicationTest#getSchema",
+          "file": "src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java",
+          "className": "com.adeliosys.sample.GraphQLApplicationTest",
+          "name": "getSchema",
+          "line": 44,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.GraphQLApplicationTest#getBooksByGet/0",
+          "testId": "com.adeliosys.sample.GraphQLApplicationTest#getBooksByGet",
+          "file": "src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java",
+          "className": "com.adeliosys.sample.GraphQLApplicationTest",
+          "name": "getBooksByGet",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.GraphQLApplicationTest#getBooksByPost/0",
+          "testId": "com.adeliosys.sample.GraphQLApplicationTest#getBooksByPost",
+          "file": "src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java",
+          "className": "com.adeliosys.sample.GraphQLApplicationTest",
+          "name": "getBooksByPost",
+          "line": 75,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.GraphQLApplicationTest#createAuthor/0",
+          "testId": "com.adeliosys.sample.GraphQLApplicationTest#createAuthor",
+          "file": "src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java",
+          "className": "com.adeliosys.sample.GraphQLApplicationTest",
+          "name": "createAuthor",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getAuthorsDelegatesToFindAll/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getAuthorsDelegatesToFindAll",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "getAuthorsDelegatesToFindAll",
+          "line": 50,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksUsesPageRequest/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksUsesPageRequest",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "getBooksUsesPageRequest",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksByLanguageDelegates/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksByLanguageDelegates",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "getBooksByLanguageDelegates",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getEditorsDelegatesToFindAll/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getEditorsDelegatesToFindAll",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "getEditorsDelegatesToFindAll",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#createAuthorUsesMaxIdPlusOne/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#createAuthorUsesMaxIdPlusOne",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "createAuthorUsesMaxIdPlusOne",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsTrueAndSavesWhenFound/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsTrueAndSavesWhenFound",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "updateBookReturnsTrueAndSavesWhenFound",
+          "line": 92,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsFalseWhenMissing/0",
+          "testId": "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsFalseWhenMissing",
+          "file": "src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java",
+          "className": "com.adeliosys.sample.graphql.ResolverCharacterizationTest",
+          "name": "updateBookReturnsFalseWhenMissing",
+          "line": 102,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.model.ModelCharacterizationTest#addressAccessors/0",
+          "testId": "com.adeliosys.sample.model.ModelCharacterizationTest#addressAccessors",
+          "file": "src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java",
+          "className": "com.adeliosys.sample.model.ModelCharacterizationTest",
+          "name": "addressAccessors",
+          "line": 15,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.model.ModelCharacterizationTest#bookAccessors/0",
+          "testId": "com.adeliosys.sample.model.ModelCharacterizationTest#bookAccessors",
+          "file": "src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java",
+          "className": "com.adeliosys.sample.model.ModelCharacterizationTest",
+          "name": "bookAccessors",
+          "line": 32,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.model.ModelCharacterizationTest#authorAccessorsAndConstructor/0",
+          "testId": "com.adeliosys.sample.model.ModelCharacterizationTest#authorAccessorsAndConstructor",
+          "file": "src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java",
+          "className": "com.adeliosys.sample.model.ModelCharacterizationTest",
+          "name": "authorAccessorsAndConstructor",
+          "line": 56,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.adeliosys.sample.model.ModelCharacterizationTest#editorAccessors/0",
+          "testId": "com.adeliosys.sample.model.ModelCharacterizationTest#editorAccessors",
+          "file": "src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java",
+          "className": "com.adeliosys.sample.model.ModelCharacterizationTest",
+          "name": "editorAccessors",
+          "line": 81,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.adeliosys.sample.GraphQLApplicationConfigTest#openFilterBeanIsOpenEntityManagerInViewFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.GraphQLApplicationTest#getBooksByGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.GraphQLApplicationTest#getBooksByPost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.GraphQLApplicationTest#getSchema": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.GraphQLApplicationTest#createAuthor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getEditorsDelegatesToFindAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksByLanguageDelegates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsFalseWhenMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getBooksUsesPageRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#getAuthorsDelegatesToFindAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#updateBookReturnsTrueAndSavesWhenFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.graphql.ResolverCharacterizationTest#createAuthorUsesMaxIdPlusOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.model.ModelCharacterizationTest#addressAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.model.ModelCharacterizationTest#bookAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.model.ModelCharacterizationTest#editorAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.adeliosys.sample.model.ModelCharacterizationTest#authorAccessorsAndConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 98,
+      "missed": 2,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWu5oPz3OZibHWaBY",
+        "AaKOWu5oPz3OZibHWaBZ",
+        "AaKOWu62Pz3OZibHWaBa",
+        "AaKOWu62Pz3OZibHWaBb",
+        "AaKOWu62Pz3OZibHWaBc"
+      ]
+    }
+  }
+}

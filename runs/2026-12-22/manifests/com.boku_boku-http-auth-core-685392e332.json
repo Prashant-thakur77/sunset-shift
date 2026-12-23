@@ -1,0 +1,3122 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/boku-http-auth",
+    "module": "com.boku:boku-http-auth-core",
+    "baseCommit": "9e3978b2bc513720cee2f22ad848463ae8d3be00"
+  },
+  "hash": "e62c12579749991d003f1a1c75aa057fd2ebb01302d76a260ca71e66580b0fe8",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.boku.auth.http.AuthorizationHeader",
+          "com.boku.auth.http.AuthorizationHeaderValidator",
+          "com.boku.auth.http.exception.AuthorizationException",
+          "com.boku.auth.http.exception.AuthorizationFailedException",
+          "com.boku.auth.http.exception.InvalidApplicationSuppliedAuthorizationHeaderException",
+          "com.boku.auth.http.exception.InvalidAuthorizationHeaderException",
+          "com.boku.auth.http.httpmessage.CanonicalHttpHeader",
+          "com.boku.auth.http.httpmessage.CanonicalHttpMessage",
+          "com.boku.auth.http.httpmessage.CanonicalHttpRequest",
+          "com.boku.auth.http.httpmessage.CanonicalHttpResponse",
+          "com.boku.auth.http.httpsigner.HttpMessageSigner",
+          "com.boku.auth.http.keyprovider.KeyProvider",
+          "com.boku.auth.http.keyprovider.KeystoreKeyProvider",
+          "com.boku.auth.http.keyprovider.PropertiesKeyProvider",
+          "com.boku.auth.http.stringsigner.BasicStringSignerImpl",
+          "com.boku.auth.http.stringsigner.SignatureAlgorithm",
+          "com.boku.auth.http.stringsigner.StringSigner",
+          "com.boku.util.DigestFactory",
+          "com.boku.util.HexCodec",
+          "com.boku.util.IO",
+          "com.boku.util.Joiner"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.boku.auth.http.AuthorizationHeader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 4,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 11,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "com.boku.auth.http.keyprovider.PropertiesKeyProvider": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.httpmessage.CanonicalHttpHeader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.boku.util.HexCodec": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.httpsigner.HttpMessageSigner": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "com.boku.auth.http.httpmessage.CanonicalHttpMessage": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.stringsigner.BasicStringSignerImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.boku.auth.http.AuthorizationHeader$ToStringer": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.keyprovider.KeystoreKeyProvider": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "com.boku.util.Joiner": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.AuthorizationHeaderValidator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.boku.util.IO": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.boku.auth.http.httpmessage.CanonicalHttpRequest": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "com.boku.util.DigestFactory": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.28/slf4j-api-1.7.28.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/1.10.19/mockito-core-1.10.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.1/objenesis-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.28/slf4j-simple-1.7.28.jar"
+      ],
+      "sources": {
+        "com/boku/auth/http/AuthorizationHeader.java": "0f227d96cbdf3003eb3a3e10d16eac4cd940afde8a2a33ed82c83f9a2c9000ea",
+        "com/boku/auth/http/AuthorizationHeaderValidator.java": "512d9e48dfba8144db41dd951b401030d592b574830db15ce9479a795c19d863",
+        "com/boku/auth/http/exception/AuthorizationException.java": "004c1fc71ec478f10b591810c366b63823a519f3d6afbce5ccc315d248e311e5",
+        "com/boku/auth/http/exception/AuthorizationFailedException.java": "577f5d7ca1438124cd42b6b9788a44bbc364a4f45f9c0162224e6c6bd9fd1461",
+        "com/boku/auth/http/exception/InvalidApplicationSuppliedAuthorizationHeaderException.java": "6a5f69f8c7ef3331e0a97c67bd5edd03fd4406453adc3aef2c989bcdd7af84d5",
+        "com/boku/auth/http/exception/InvalidAuthorizationHeaderException.java": "7c7f1c62611f6c415ab449a14d2b090bc096f550d91dea1e5c407cb7aee1dd5a",
+        "com/boku/auth/http/httpmessage/CanonicalHttpHeader.java": "139f77eddd0164cca754be39f14c09ff5bfcf5b491331e945b783fb60f40385b",
+        "com/boku/auth/http/httpmessage/CanonicalHttpMessage.java": "5e6a1d167b05c9445ab1f4fe53ce46a9fc30771afe4fb7919697159c1572685e",
+        "com/boku/auth/http/httpmessage/CanonicalHttpRequest.java": "10634d4b290cfa0d164dcd6222d7aa215a302b25780fe9a2a0275fc773b4b014",
+        "com/boku/auth/http/httpmessage/CanonicalHttpResponse.java": "78f6af601e4b7d2192a2aea59e0f9b29dd2a808fc4fd7f9058d783234fb0ea7e",
+        "com/boku/auth/http/httpsigner/HttpMessageSigner.java": "da131531f827b4edec5408b44d5a5872a69c30ac49b486181346c6f6d2445884",
+        "com/boku/auth/http/keyprovider/KeyProvider.java": "95b475803f2e2804120c4306eb13bc42061dc702e81062ffd9c09a19a6a5401a",
+        "com/boku/auth/http/keyprovider/KeystoreKeyProvider.java": "b8ee5e6db2b2ab48f83f5137f8eb78853bb60151909466434cac3b397a1eee7d",
+        "com/boku/auth/http/keyprovider/PropertiesKeyProvider.java": "92ab6d20c080ba8b88f7d3970219847d1e3e147b6fcfd162f18f7e72bd41ac62",
+        "com/boku/auth/http/stringsigner/BasicStringSignerImpl.java": "bcbb1c244f306f98b42c0813a3ae14c3cc9acecab03c7c0e549938305b0c8f42",
+        "com/boku/auth/http/stringsigner/SignatureAlgorithm.java": "e916520678dc056a58499236e57bd98e8fdc4129f0d01be916789052d0fb8785",
+        "com/boku/auth/http/stringsigner/StringSigner.java": "4647c013b9aa9ca4bc6b91ef9f7273e0c678b30b548434cf3b777c93af825f7b",
+        "com/boku/util/DigestFactory.java": "e4766ca8b4660a19dcf1eda32dcc0d5e71003af5497c5d2f4b5e6c6a2f87bf0b",
+        "com/boku/util/HexCodec.java": "13f11991e6ceb9263bb4aa3cc46c1fcf20e550221c78b74f0eb736802054bc55",
+        "com/boku/util/IO.java": "d33487ba74c0053d00f005fd812d18a8d5ebded2cc708fe30d6ca37eadb4a3c2",
+        "com/boku/util/Joiner.java": "18d0e95c3e33a3ee46b0fe80b788482ad5212aa55367cd21b14e73ce4a2f3080"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/3d32fe82d56b76dbae24c6a20803869f/classes",
+        "sha256": "3d32fe82d56b76dbae24c6a20803869f5a23b27a6a8e0388843649bc28eac4ad"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getKeyId()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getPartnerId()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getRequiresCanonicalize()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getScheme()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getSignature()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getSignedHeaders()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#getTimestamp()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "params": [
+              "java.lang.Boolean"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "params": [
+              "list:java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#toString()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getName()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getValue()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#hashCode()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getMethod()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getPath()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getQueryString()",
+            "params": []
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#values()",
+            "params": []
+          },
+          {
+            "id": "com.boku.util.DigestFactory#getSHA256()",
+            "params": []
+          },
+          {
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "params": [
+              "byte[]"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getKeyId()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getKeyId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getPartnerId()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getPartnerId()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getRequiresCanonicalize()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getRequiresCanonicalize()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getScheme()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getScheme()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getSignature()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getSignature()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getSignedHeaders()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getSignedHeaders()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#getTimestamp()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#getTimestamp()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "Ue2"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "<'2Tg"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "$v_"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "z:Ph"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "DRvxNh"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "|P$Q-X "
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "{JzYt"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              ")_:(8]`xa"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "eB8#-"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#parse(java.lang.String)",
+            "args": [
+              "w%t;g"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              ",qP$*ThED@N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "4TDZyJS76"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "|.qI] *C"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              ".cgt"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "4`h@:%gBu"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "NP^FG*"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "z^"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "ryVLd.FV:#("
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "*j[*T"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#setKeyId(java.lang.String)",
+            "args": [
+              "kG_"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "\\0{F1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "TZc85-y"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              ".DQd"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "8eWjGj!iS"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "'`}YX"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#setPartnerId(java.lang.String)",
+            "args": [
+              "IiV"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setRequiresCanonicalize(java.lang.Boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "_O^zT{"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              ">qkD)X<"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "1f/k"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "]N?id68,J"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "Pkh`!)J"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "Ce)s.\\"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "(lC7^\"n<%"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "apc.f6"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#setScheme(java.lang.String)",
+            "args": [
+              "C;y"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "lc"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "UW"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "F _5OQ&Ly"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "a*.vI,s1GG"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              ")ij="
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "a_="
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              "]=O\\@Vi~M_"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignature(java.lang.String)",
+            "args": [
+              ">G:;ZD"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              []
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                ""
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "",
+                "a",
+                " ",
+                "ümläut",
+                "\u0000",
+                "a,b;c",
+                null
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "B,[%a",
+                "q.dQ",
+                "~?0d&"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "Iq-aJ!"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "",
+                "y4",
+                "E>5hCT"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "T"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "8zSRpo",
+                null,
+                "h!OWLs2obl<"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "a<bb?~?l",
+                "2BMEcz|",
+                "m$",
+                "*7oO"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "[}EK",
+                "5te"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              []
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "R",
+                "v=yA`L "
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setSignedHeaders(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                ")6",
+                "jd3[",
+                "0^pRI",
+                "Ze@zk"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-5"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "36"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-17"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-29"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-2066499514945348181"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "54"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "2393241750824477858"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-6290775502674493513"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "22"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#setTimestamp(java.lang.Long)",
+            "args": [
+              "-985086840704854475"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#toString()|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#toString()",
+            "args": [],
+            "out": "returns \"null partner-id=null, key-id=null, timestamp=null, signature=null\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|0",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|1",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|2",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|3",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|4",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|5",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|6",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|7",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "U\"^BuG27["
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|8",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "t3R8"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|9",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              ">&z`c@',"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|10",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "N`jk>sZJxjT"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|11",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "yRuw]"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|12",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "Sp7VWm"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|13",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|14",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"cannot be empty\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|15",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "t,0"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)|16",
+            "id": "com.boku.auth.http.AuthorizationHeader#valueOf(java.lang.String)",
+            "args": [
+              "%0==BZ^#"
+            ],
+            "out": "throws java.lang.IllegalArgumentException: \"format invalid\""
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getName()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getValue()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#getValue()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#hashCode()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#hashCode()",
+            "args": [],
+            "out": "returns Integer:961"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|1",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|2",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|3",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|4",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|5",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|6",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|7",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "\":[Hzh"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|8",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "OvX))Ym0\\da"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|9",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "xkK-e?"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|10",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "Fwe"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|11",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "u(1d4D{e"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|12",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "e^[ntFBC,"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|13",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "xQ1C\\]=<{"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|14",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "@|KVu4bT4"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|15",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "\\K*8[n-y-r)"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)|16",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setName(java.lang.String)",
+            "args": [
+              "tKExS"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|1",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|2",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|3",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|4",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|5",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|6",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|7",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              ":"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|8",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "U']DO\"\\tnUh"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|9",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "i)R0EN>)iM3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|10",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "v b>2/L%yig"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|11",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "a8cwXQw-i"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|12",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              ",ms*0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|13",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "HWS$S0Z~."
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|14",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|15",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              "f^+%-P"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)|16",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpHeader#setValue(java.lang.String)",
+            "args": [
+              ";roP6)w "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getMethod()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getMethod()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getPath()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getPath()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getQueryString()|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#getQueryString()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|1",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|2",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|3",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|4",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|5",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|6",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|7",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              ";"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|8",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "}&2d"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|9",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "xdK<?Dx"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|10",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|11",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              ",$WP3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|12",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "b"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|13",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "2*"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|14",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "Z'6NG0\\"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|15",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "gTKf3iGT"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)|16",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setMethod(java.lang.String)",
+            "args": [
+              "ro|F"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|1",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|2",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|3",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|4",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|5",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|6",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|7",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "Aj"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|8",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "799N#rp,\"|r"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|9",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|10",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "kX8VN\"5=&"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|11",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|12",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "?xq"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|13",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "T~mI,1=<X"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|14",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "ojW1\""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|15",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "CS4'{ZG"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)|16",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setPath(java.lang.String)",
+            "args": [
+              "$+*hF"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|0",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|1",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|2",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|3",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|4",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|5",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|6",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|7",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "QH_{:"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|8",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "gjdD36[2i"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|9",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "XV"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|10",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "St1IbWi6&"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|11",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "k|G2Lh?"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|12",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|13",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|14",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|15",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)|16",
+            "id": "com.boku.auth.http.httpmessage.CanonicalHttpRequest#setQueryString(java.lang.String)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|0",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|1",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|2",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|3",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|4",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|5",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|6",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|7",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "dq2Q"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|8",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "DSjnluG\\"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|9",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "NF3. 9"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|10",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "7D @"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|11",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "<*"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|12",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              ")n/}6I"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|13",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "5"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|14",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "J;LvO"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|15",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "4gpaG_0Bte"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)|16",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#valueOf(java.lang.String)",
+            "args": [
+              "j_ AqMtm"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.boku.auth.http.stringsigner.SignatureAlgorithm#values()|0",
+            "id": "com.boku.auth.http.stringsigner.SignatureAlgorithm#values()",
+            "args": [],
+            "out": "returns [com.boku.auth.http.stringsigner.SignatureAlgorithm.HMAC_SHA256]"
+          },
+          {
+            "key": "com.boku.util.DigestFactory#getSHA256()|0",
+            "id": "com.boku.util.DigestFactory#getSHA256()",
+            "args": [],
+            "out": "returns java.security.MessageDigest$Delegate:\"SHA-256 Message Digest from SUN, <initialized>\\u000a\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|0",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              []
+            ],
+            "out": "returns \"\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|1",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|2",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "0"
+              ]
+            ],
+            "out": "returns \"00\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|3",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "0",
+                "1",
+                "-1",
+                "-128",
+                "127"
+              ]
+            ],
+            "out": "returns \"0001ff807f\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|4",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "7",
+                "-22"
+              ]
+            ],
+            "out": "returns \"07ea\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|5",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-69",
+                "11",
+                "92"
+              ]
+            ],
+            "out": "returns \"bb0b5c\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|6",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-103"
+              ]
+            ],
+            "out": "returns \"99\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|7",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "55"
+              ]
+            ],
+            "out": "returns \"37\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|8",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-61"
+              ]
+            ],
+            "out": "returns \"c3\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|9",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-50",
+                "36",
+                "-57",
+                "70"
+              ]
+            ],
+            "out": "returns \"ce24c746\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|10",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-59",
+                "49",
+                "20",
+                "-35"
+              ]
+            ],
+            "out": "returns \"c53114dd\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|11",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "121"
+              ]
+            ],
+            "out": "returns \"79\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|12",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "34",
+                "7"
+              ]
+            ],
+            "out": "returns \"2207\""
+          },
+          {
+            "key": "com.boku.util.HexCodec#encodeString(byte[])|13",
+            "id": "com.boku.util.HexCodec#encodeString(byte[])",
+            "args": [
+              [
+                "-49",
+                "73",
+                "49",
+                "-62"
+              ]
+            ],
+            "out": "returns \"cf4931c2\""
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.boku.auth.http.keyprovider.KeystoreKeyProvider#fromPKCS12(java.lang.String,java.lang.String)",
+            "reasons": [
+              "java.io.FileInputStream",
+              "java.io.FileInputStream (via com.boku.auth.http.keyprovider.PropertiesKeyProvider)",
+              "java.io.FileNotFoundException (via com.boku.auth.http.keyprovider.PropertiesKeyProvider)"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.keyprovider.PropertiesKeyProvider#fromClasspath(java.lang.String)",
+            "reasons": [
+              "java.io.FileInputStream",
+              "java.io.FileInputStream (via com.boku.auth.http.keyprovider.KeystoreKeyProvider)",
+              "java.io.FileNotFoundException"
+            ]
+          },
+          {
+            "id": "com.boku.auth.http.keyprovider.PropertiesKeyProvider#fromFile(java.lang.String)",
+            "reasons": [
+              "java.io.FileInputStream",
+              "java.io.FileInputStream (via com.boku.auth.http.keyprovider.KeystoreKeyProvider)",
+              "java.io.FileNotFoundException"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "sha256": "6e60e1021ac2d077a2556af11b9d79dd44f2a66be19a42d9adac677a1322a27b"
+        },
+        {
+          "path": "src/test/java/com/boku/auth/http/AuthorizationHeaderValidatorTest.java",
+          "sha256": "67b264f59dc244d019e98689e664507601f0964f471f6314987adba3c95754d5"
+        },
+        {
+          "path": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "sha256": "c5523f5cc8f43986847a5fdfb7709db606b119bbde5b10cbad08d49b3d33df47"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testRoundTrip/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testRoundTrip",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testRoundTrip",
+          "line": 9,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testNonNullableNullFieldSerialization/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testNonNullableNullFieldSerialization",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testNonNullableNullFieldSerialization",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testSpuriousCommas/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testSpuriousCommas",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testSpuriousCommas",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testEmptySignedHeaders/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testEmptySignedHeaders",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testEmptySignedHeaders",
+          "line": 47,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testParseErrors/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testParseErrors",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testParseErrors",
+          "line": 54,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderTest#testEmptyToString/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderTest#testEmptyToString",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderTest",
+          "name": "testEmptyToString",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderValidatorTest#testValid/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderValidatorTest#testValid",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderValidatorTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderValidatorTest",
+          "name": "testValid",
+          "line": 12,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.AuthorizationHeaderValidatorTest#testInvalid/0",
+          "testId": "com.boku.auth.http.AuthorizationHeaderValidatorTest#testInvalid",
+          "file": "src/test/java/com/boku/auth/http/AuthorizationHeaderValidatorTest.java",
+          "className": "com.boku.auth.http.AuthorizationHeaderValidatorTest",
+          "name": "testInvalid",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequest/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequest",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testHappyRequest",
+          "line": 41,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoQstr/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoQstr",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testHappyRequestNoQstr",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoEntity/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoEntity",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testHappyRequestNoEntity",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyResponse/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyResponse",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testHappyResponse",
+          "line": 103,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnknownScheme/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnknownScheme",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testUnknownScheme",
+          "line": 120,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnrecognizedKey/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnrecognizedKey",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testUnrecognizedKey",
+          "line": 135,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifySuccess/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifySuccess",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testVerifySuccess",
+          "line": 153,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifyFailed/0",
+          "testId": "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifyFailed",
+          "file": "src/test/java/com/boku/auth/http/httpsigner/HttpMessageSignerTest.java",
+          "className": "com.boku.auth.http.httpsigner.HttpMessageSignerTest",
+          "name": "testVerifyFailed",
+          "line": 160,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.boku.auth.http.AuthorizationHeaderTest#testSpuriousCommas": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testParseErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testEmptySignedHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testRoundTrip": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testEmptyToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testNonNullableNullFieldSerialization": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderValidatorTest#testValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderValidatorTest#testInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnrecognizedKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnknownScheme": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifyFailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifySuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoQstr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 177,
+      "missed": 142,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

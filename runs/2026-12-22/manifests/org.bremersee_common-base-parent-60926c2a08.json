@@ -1,0 +1,893 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/common-base",
+    "module": "org.bremersee:common-base-parent",
+    "baseCommit": "b763b5ae1beb5a79fb0616743b78eaea476b379e"
+  },
+  "hash": "a7733ef5ea07d99f0a68c153a0bc3adea077b2b14ecae4756826b848c94b4a7e",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/4296b852f861289d/common-base/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/bremersee/common-model/1.1.7/common-model-1.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.1.12.RELEASE/spring-context-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.1.12.RELEASE/spring-aop-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.1.12.RELEASE/spring-expression-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/swagger-annotations/1.5.22/swagger-annotations-1.5.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.9.10/jackson-annotations-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.9.10.1/jackson-databind-2.9.10.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.10/jackson-core-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-xml/2.9.10/jackson-dataformat-xml-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/woodstox/stax2-api/4.2/stax2-api-4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/woodstox/woodstox-core/5.0.3/woodstox-core-5.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.9.10/jackson-datatype-jdk8-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.9.10/jackson-datatype-jsr310-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-jaxb-annotations/2.9.10/jackson-module-jaxb-annotations-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.9.10/jackson-module-parameter-names-2.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.1.11.RELEASE/spring-boot-autoconfigure-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.1.12.RELEASE/spring-web-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.1.12.RELEASE/spring-beans-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ldaptive/ldaptive/1.2.4/ldaptive-1.2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-cli/commons-cli/1.4/commons-cli-1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ldaptive/ldaptive-beans/1.2.4/ldaptive-beans-1.2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.29/slf4j-api-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-devtools/2.1.11.RELEASE/spring-boot-devtools-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.1.11.RELEASE/spring-boot-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-configuration-processor/2.1.11.RELEASE/spring-boot-configuration-processor-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.18.10/lombok-1.18.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.1.11.RELEASE/spring-boot-starter-test-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.1.11.RELEASE/spring-boot-test-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.1.11.RELEASE/spring-boot-test-autoconfigure-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.11.1/assertj-core-3.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.4/mockito-core-2.23.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.9.16/byte-buddy-1.9.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.9.16/byte-buddy-agent-1.9.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.1.12.RELEASE/spring-core-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.1.12.RELEASE/spring-jcl-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.1.12.RELEASE/spring-test-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.3/xmlunit-core-2.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.1.11.RELEASE/spring-boot-starter-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.1.11.RELEASE/spring-boot-starter-logging-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.11.2/log4j-to-slf4j-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.11.2/log4j-api-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.29/jul-to-slf4j-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.23/snakeyaml-1.23.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-data-ldap/2.1.11.RELEASE/spring-boot-starter-data-ldap-2.1.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-ldap/2.1.14.RELEASE/spring-data-ldap-2.1.14.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/ldap/spring-ldap-core/2.3.2.RELEASE/spring-ldap-core-2.3.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.1.12.RELEASE/spring-tx-5.1.12.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.1.14.RELEASE/spring-data-commons-2.1.14.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/unboundid/unboundid-ldapsdk/4.0.13/unboundid-ldapsdk-4.0.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ldaptive/ldaptive-unboundid/1.2.4/ldaptive-unboundid-1.2.4.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "common-base",
+        "common-base-ldaptive",
+        "common-base-reactive",
+        "common-base-servlet",
+        "common-base-test"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#mapAndComputeModifyRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#getAttributeValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#getRdn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#addAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#map": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#mapDn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#addAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#getAttributeValuesAsSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#setAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#removeAttributes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#setAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#createDn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#getAttributeValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#getAttributeValuesAsList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveEntryMapperTest#removeAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#saveAndDeletePersons": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#findExistingGroups": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#findExistingPersons": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#findExistingPerson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#saveAndDeleteGroup": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#addAndModifyAndDeletePerson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.data.ldaptive.LdaptiveTemplateTest#existsGroup": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuildWithCause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.http.codec.xml.ReactiveJaxbDecoderTest#testCanDecode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.http.codec.xml.ReactiveJaxbEncoderTest#testCanEncode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowReactiveAuthenticationManagerTest#authenticateFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowReactiveAuthenticationManagerTest#authenticate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.ApiExceptionHandlerTest#testRenderErrorResponseAsXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.ApiExceptionHandlerTest#testRenderErrorResponseAsJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.ApiExceptionHandlerTest#testResponsibleExceptionHandler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.ApiExceptionHandlerTest#testRenderErrorResponseAsSomethingElse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.DefaultWebClientErrorDecoderTest#testDecodeJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.DefaultWebClientErrorDecoderTest#testDecodeSomethingElse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.DefaultWebClientErrorDecoderTest#testDecodeEmptyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.DefaultWebClientErrorDecoderTest#testDecodeXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.JwtAuthenticationTokenAppenderTest#filter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.JwtAuthenticationTokenAppenderTest#filterFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.MessageAwareWebClientErrorDecoderTest#buildException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.MessageAwareWebClientErrorDecoderTest#create": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.PasswordFlowTokenAppenderTest#create": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.PasswordFlowTokenAppenderTest#filter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.PasswordFlowTokenAppenderTest#filterFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#simpleGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#callWithWebTestClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#sayHelloTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#doPost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#upload": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#callWithWebClient": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#doDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#doGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#doPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#sayHelloWithoutName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#setNoName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#sayHelloWithName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#doPatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.reactive.function.client.proxy.WebClientProxyBuilderTest#setName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.KeycloakJwtConverterTest#testConvertRoles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowAccessTokenRetrieverTest#retrieveAccessTokenFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowAccessTokenRetrieverTest#retrieveAccessToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowAuthenticationManagerTest#authenticateFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowAuthenticationManagerTest#supports": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.PasswordFlowAuthenticationManagerTest#authenticate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.servlet.ApiExceptionResolverTest#testResolveExceptionWithJsonContent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.test.security.authentication.DefaultJwtConverterFactoryTest#createJwtConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.test.security.authentication.JwtAuthenticationTokenSecurityContextFactoryTest#createSecurityContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.test.security.authentication.KeycloakJwtConverterFactoryTest#createJwtConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.HttpClientExceptionTest#create": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuildWithConfiguredExceptionMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testGetApiPaths": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuildWithDefaultExceptionMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuildWithDefaultExceptionMappingAndIllegalArgumentException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuild409": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperImplTest#testBuild500": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#findExceptionMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#getApiPaths": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#getDefaultExceptionMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#getDefaultExceptionMappingConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#findExceptionMappingConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#getExceptionMappingConfigs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionMapperPropertiesTest#getExceptionMappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsEmptyButHeadersArePresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.RestApiExceptionParserImplTest#testResponseIsSomethingElse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#alreadyExists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#status": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#getHttpStatusCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#badRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#getErrorCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#internalServerError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#forbidden": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.ServiceExceptionTest#notFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionErrorDecoderTest#testDecodeJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionErrorDecoderTest#testDecodeSomethingElse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionErrorDecoderTest#testDecodeEmptyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionErrorDecoderTest#testDecodeXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionTest#testWithSomeUsefulValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.exception.feign.FeignClientExceptionTest#testWithNoUsefulValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.http.MediaTypeHelperTest#testMediaTypeHelper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.CorsPropertiesTest#toStringAndEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.CorsPropertiesTest#allowAllConfiguration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.CorsPropertiesTest#configs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.CorsPropertiesTest#allowAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AccessControllerTest#hasAnyPermission": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AccessControllerTest#hasAllPermissions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#addAndRemoveRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#addAndRemoveUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#adminAccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#fromAcl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#addAndRemoveGroup": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#guest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#owner": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#reset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#defaults": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclBuilderTest#fromAccessControlList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperImplTest#mapWithDefaultsAndAdminSwitch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperImplTest#map": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperTest#defaultAccessControlList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperTest#map": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperTest#defaultAcl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.access.AclMapperTest#mapWithFactory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.security.authentication.KeycloakJwtConverterTest#convert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.bremersee.web.ErrorDetectorsTest#defaultErrorDetectors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 126,
+      "passed": 126,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

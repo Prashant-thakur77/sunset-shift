@@ -16,7 +16,7 @@ Nothing is staged and no made-up night is shown: the test fixture
 | 8 | Under the hood | Omega's layers, cued as the narration names them. |
 | 9 | Pull the plug | `scripts/judge-kill.sh --seed 4`: the kill, the restart from the journal, `repeated side effects 0`; then the control run with reconcile off, which does repeat a write. |
 | 10 | Three ways on MigrationBench | The held-out results for the codemod alone, Tirion alone and the full crew, from `results/`. |
-| 11 | The night | The 21 December night's unattended hours, from `pnpm night:stats`. |
+| 11 | The night | The 22 December night: 7 h 07 min unattended, 23 repositories merged, from `pnpm night:stats`. Then a migration that passed every check, crashed when it was started, and was refused. |
 | 12 | The morning report | The report of that night: what merged, what was refused and why, what needs a person. |
 | 13 | Close | What makes it different, then the repository and SonarQube links. |
 

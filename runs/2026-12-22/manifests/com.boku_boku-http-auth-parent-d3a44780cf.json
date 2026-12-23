@@ -1,0 +1,478 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/boku-http-auth",
+    "module": "com.boku:boku-http-auth-parent",
+    "baseCommit": "21994554b36ae1c956925afebb1bb108c886db9d"
+  },
+  "hash": "3d386c10c4595126fa79f01bff617f79651c69951c37b8f4bf045c389faf4aab",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/d4294cd3be4e7178/client/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/d4294cd3be4e7178/core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5/httpclient-4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.1/httpcore-4.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.9/commons-codec-1.9.jar",
+        "/home/prashant/.cache/sunset-shift/pit/d4294cd3be4e7178/server/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-server/9.4.24.v20191120/jetty-server-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-http/9.4.24.v20191120/jetty-http-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-util/9.4.24.v20191120/jetty-util-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-io/9.4.24.v20191120/jetty-io-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-servlet/9.4.24.v20191120/jetty-servlet-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-security/9.4.24.v20191120/jetty-security-9.4.24.v20191120.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/1.10.19/mockito-core-1.10.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.1/objenesis-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.28/slf4j-simple-1.7.28.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.28/slf4j-api-1.7.28.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "client",
+        "core",
+        "integration-tests",
+        "server",
+        "tools",
+        "tools-zip"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.boku.auth.http.AuthorizationHeaderTest#testSpuriousCommas": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testParseErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testEmptySignedHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testRoundTrip": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testEmptyToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderTest#testNonNullableNullFieldSerialization": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderValidatorTest#testValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.AuthorizationHeaderValidatorTest#testInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnrecognizedKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testUnknownScheme": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifyFailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testVerifySuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequestNoQstr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.httpsigner.HttpMessageSignerTest#testHappyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testHTTPErrorAPIResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testNoResponseSignatureRequired": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testUnmarshalling": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testNoCharsetAuthSucceeds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testRoundTripPOSTNoAuth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testMarshalling": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testGET": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testPUT": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testServerReturnsMojibake": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testInvalidSignatureReturned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testHTTP301": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testHTTP500": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testNoCharsetDefaultsUTF8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testAlternateCharsetWorks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testRoundTripPOSTWithAuth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testNoSignatureReturned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testDELETE": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testRawResponseEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testNoResponseEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testUnmarshalFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ClientTest#testSignatureNotRequiredButInvalidSignatureReturned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testNoAuthHeaderSuppliedRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testCorrectSignatureAcceptedGET": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testCorrectSignatureAcceptedPOST": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testIncorrectSignatureRejectedPOST": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testIncorrectSignatureRejectedGET": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.it.ServerTest#testNoFilterError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testTimestampFuture": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testTimestampOld": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testInvalidRequestInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testHappy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testSigVerifyFailed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextProviderTest#testInvalidAuthorizationHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextTest#testValid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.AuthorizationContextTest#testInvalid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testHappy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testNoRequestEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testMissingSignedHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testMultipleAuthHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testNoAuthThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testResponseSignerThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testNoAccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testInvalidAuthHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testHappy_getCurrentRequestInfoCalledMoreThanOnce": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testNoResponseEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testAuthedThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.boku.auth.http.server.servletfilter.BokuHttpAuthFilterTest#testNoAuth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 64,
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

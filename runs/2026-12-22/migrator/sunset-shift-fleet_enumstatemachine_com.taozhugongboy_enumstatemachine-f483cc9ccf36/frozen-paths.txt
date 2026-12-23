@@ -1,0 +1,3 @@
+src/test/java/com/taozhugongboy/enumstatemachine/cola/LeaveRequestTest.java
+src/test/java/com/taozhugongboy/enumstatemachine/enums/EnumStateMachineDemo.java
+src/test/java/com/taozhugongboy/enumstatemachine/statePattern/StatePatternDemo.java

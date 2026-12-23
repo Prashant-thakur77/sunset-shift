@@ -1,0 +1,3496 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/fleetman-webapp",
+    "module": "com.virtualpairprogrammers:fleetman",
+    "baseCommit": "59dfe62a68c9c8ec0ab9fdeabc351c74e861b6cc"
+  },
+  "hash": "d90690c1b62fc1c0b9acac3188372eb62180bea494e0582d1b3d88f2805eb247",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.virtualpairprogrammers.CloudConfiguration",
+          "com.virtualpairprogrammers.FleetmanApplication",
+          "com.virtualpairprogrammers.Startup",
+          "com.virtualpairprogrammers.TomcatWARApplication",
+          "com.virtualpairprogrammers.WebSocketConfig",
+          "com.virtualpairprogrammers.controllers.Position",
+          "com.virtualpairprogrammers.controllers.VehicleController",
+          "com.virtualpairprogrammers.data.VehicleRepository",
+          "com.virtualpairprogrammers.domain.Vehicle",
+          "com.virtualpairprogrammers.services.PositionTrackingExternalService",
+          "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl",
+          "com.virtualpairprogrammers.services.RemotePositionMicroserviceCalls"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.virtualpairprogrammers.controllers.VehicleController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 7,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.virtualpairprogrammers.domain.Vehicle": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 5,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "com.virtualpairprogrammers.controllers.Position": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.virtualpairprogrammers.services.PositionTrackingExternalService": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 5,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "com.virtualpairprogrammers.Startup$LocalDevelopmentVersion": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.virtualpairprogrammers.Startup$ProductionVersion": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.virtualpairprogrammers.TomcatWARApplication": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.virtualpairprogrammers.Startup": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.3.0.RELEASE/spring-boot-starter-web-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.3.0.RELEASE/spring-boot-starter-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.3.0.RELEASE/spring-boot-starter-logging-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.2/log4j-to-slf4j-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.2/log4j-api-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.3.0.RELEASE/spring-boot-starter-json-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.11.0/jackson-datatype-jdk8-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.11.0/jackson-datatype-jsr310-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.11.0/jackson-module-parameter-names-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.6.RELEASE/spring-web-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.6.RELEASE/spring-beans-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.6.RELEASE/spring-webmvc-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.6.RELEASE/spring-context-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.6.RELEASE/spring-expression-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-data-jpa/2.3.0.RELEASE/spring-boot-starter-data-jpa-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jdbc/2.3.0.RELEASE/spring-boot-starter-jdbc-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/3.4.5/HikariCP-3.4.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.2.6.RELEASE/spring-jdbc-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/transaction/jakarta.transaction-api/1.3.3/jakarta.transaction-api-1.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/persistence/jakarta.persistence-api/2.2.3/jakarta.persistence-api-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/hibernate-core/5.4.15.Final/hibernate-core-5.4.15.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.24.0-GA/javassist-3.24.0-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.10/byte-buddy-1.10.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/antlr/antlr/2.7.7/antlr-2.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/jandex/2.1.3.Final/jandex-2.1.3.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/dom4j/dom4j/2.1.3/dom4j-2.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/common/hibernate-commons-annotations/5.1.0.Final/hibernate-commons-annotations-5.1.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/jaxb-runtime/2.3.3/jaxb-runtime-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/txw2/2.3.3/txw2-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/istack/istack-commons-runtime/3.0.11/istack-commons-runtime-3.0.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-jpa/2.3.0.RELEASE/spring-data-jpa-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.3.0.RELEASE/spring-data-commons-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-orm/5.2.6.RELEASE/spring-orm-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.2.6.RELEASE/spring-tx-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.2.6.RELEASE/spring-aspects-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-websocket/2.3.0.RELEASE/spring-boot-starter-websocket-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-messaging/5.2.6.RELEASE/spring-messaging-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-websocket/5.2.6.RELEASE/spring-websocket-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-thymeleaf/2.3.0.RELEASE/spring-boot-starter-thymeleaf-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf-spring5/3.0.11.RELEASE/thymeleaf-spring5-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf/3.0.11.RELEASE/thymeleaf-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/attoparser/attoparser/2.0.5.RELEASE/attoparser-2.0.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/unbescape/unbescape/1.1.6.RELEASE/unbescape-1.1.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/extras/thymeleaf-extras-java8time/3.0.4.RELEASE/thymeleaf-extras-java8time-3.0.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.200/h2-1.4.200.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.3.0.RELEASE/spring-boot-starter-test-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.3.0.RELEASE/spring-boot-test-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.3.0.RELEASE/spring-boot-test-autoconfigure-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.16.1/assertj-core-3.16.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.6.2/junit-jupiter-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.6.2/junit-jupiter-params-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.2/junit-jupiter-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/vintage/junit-vintage-engine/5.6.2/junit-vintage-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.2/junit-platform-engine-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13/junit-4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.10/byte-buddy-agent-1.10.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.6.RELEASE/spring-core-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.6.RELEASE/spring-jcl-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.6.RELEASE/spring-test-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-jasper/9.0.35/tomcat-embed-jasper-9.0.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.35/tomcat-embed-core-9.0.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/tomcat-annotations-api/9.0.35/tomcat-annotations-api-9.0.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.35/tomcat-embed-el-9.0.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jdt/ecj/3.18.0/ecj-3.18.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/jstl/1.2/jstl-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-devtools/2.3.0.RELEASE/spring-boot-devtools-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.3.0.RELEASE/spring-boot-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.3.0.RELEASE/spring-boot-autoconfigure-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.3.0.RELEASE/spring-boot-starter-tomcat-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.35/tomcat-embed-websocket-9.0.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-security/2.3.0.RELEASE/spring-boot-starter-security-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.6.RELEASE/spring-aop-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.3.2.RELEASE/spring-security-config-5.3.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.3.2.RELEASE/spring-security-core-5.3.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.3.2.RELEASE/spring-security-web-5.3.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-netflix-eureka-client/2.2.2.RELEASE/spring-cloud-starter-netflix-eureka-client-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter/2.2.2.RELEASE/spring-cloud-starter-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-context/2.2.2.RELEASE/spring-cloud-context-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-rsa/1.0.9.RELEASE/spring-security-rsa-1.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.64/bcpkix-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.64/bcprov-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-hystrix/2.2.2.RELEASE/spring-cloud-netflix-hystrix-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-eureka-client/2.2.2.RELEASE/spring-cloud-netflix-eureka-client-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/eureka/eureka-client/1.9.17/eureka-client-1.9.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/jettison/jettison/1.3.7/jettison-1.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/stax/stax-api/1.0.1/stax-api-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/netflix-commons/netflix-eventbus/0.3.0/netflix-eventbus-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/netflix-commons/netflix-infix/0.3.0/netflix-infix-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-jxpath/commons-jxpath/1.3/commons-jxpath-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.3/joda-time-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/antlr-runtime/3.4/antlr-runtime-3.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/stringtemplate/3.2.1/stringtemplate-3.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/gson/gson/2.8.6/gson-2.8.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-math/2.2/commons-math-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/archaius/archaius-core/0.7.6/archaius-core-0.7.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/ws/rs/jsr311-api/1.1.1/jsr311-api-1.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/servo/servo-core/0.12.21/servo-core-0.12.21.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/jersey/jersey-core/1.19.1/jersey-core-1.19.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/jersey/jersey-client/1.19.1/jersey-client-1.19.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/jersey/contribs/jersey-apache-client4/1.19.1/jersey-apache-client4-1.19.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.12/httpclient-4.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/inject/guice/4.1.0/guice-4.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.11.0/jackson-annotations-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.11.0/jackson-core-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/eureka/eureka-core/1.9.17/eureka-core-1.9.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/woodstox/woodstox-core/5.2.1/woodstox-core-5.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/woodstox/stax2-api/4.2/stax2-api-4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-netflix-archaius/2.2.2.RELEASE/spring-cloud-starter-netflix-archaius-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-archaius/2.2.2.RELEASE/spring-cloud-netflix-archaius-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-configuration/commons-configuration/1.8/commons-configuration-1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-loadbalancer/2.2.2.RELEASE/spring-cloud-starter-loadbalancer-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-loadbalancer/2.2.2.RELEASE/spring-cloud-loadbalancer-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/projectreactor/reactor-core/3.3.5.RELEASE/reactor-core-3.3.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/projectreactor/addons/reactor-extra/3.3.3.RELEASE/reactor-extra-3.3.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-cache/2.3.0.RELEASE/spring-boot-starter-cache-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context-support/5.2.6.RELEASE/spring-context-support-5.2.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/stoyanr/evictor/1.0.0/evictor-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon-eureka/2.3.0/ribbon-eureka-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/thoughtworks/xstream/xstream/1.4.11.1/xstream-1.4.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xmlpull/xmlpull/1.1.3.1/xmlpull-1.1.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/xpp3/xpp3_min/1.1.4c/xpp3_min-1.1.4c.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-netflix-ribbon/2.2.2.RELEASE/spring-cloud-starter-netflix-ribbon-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-netflix-ribbon/2.2.2.RELEASE/spring-cloud-netflix-ribbon-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon/2.3.0/ribbon-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon-transport/2.3.0/ribbon-transport-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxnetty-contexts/0.4.9/rxnetty-contexts-0.4.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxnetty-servo/0.4.9/rxnetty-servo-0.4.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/inject/javax.inject/1/javax.inject-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxnetty/0.4.9/rxnetty-0.4.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/28.2-android/guava-28.2-android.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-compat-qual/2.5.5/checker-compat-qual-2.5.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.3.4/error_prone_annotations-2.3.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon-core/2.3.0/ribbon-core-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-lang/commons-lang/2.6/commons-lang-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon-httpclient/2.3.0/ribbon-httpclient-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/netflix-commons/netflix-commons-util/0.3.0/netflix-commons-util-0.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/ribbon/ribbon-loadbalancer/2.3.0/ribbon-loadbalancer-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/netflix-commons/netflix-statistics/0.1.1/netflix-statistics-0.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava/1.3.8/rxjava-1.3.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-netflix-hystrix/2.2.2.RELEASE/spring-cloud-starter-netflix-hystrix-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/hystrix/hystrix-core/1.5.18/hystrix-core-1.5.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.9/HdrHistogram-2.1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/hystrix/hystrix-serialization/1.5.18/hystrix-serialization-1.5.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-afterburner/2.11.0/jackson-module-afterburner-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/hystrix/hystrix-metrics-event-stream/1.5.18/hystrix-metrics-event-stream-1.5.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/netflix/hystrix/hystrix-javanica/1.5.18/hystrix-javanica-1.5.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava-reactive-streams/1.2.1/rxjava-reactive-streams-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-openfeign/2.2.2.RELEASE/spring-cloud-starter-openfeign-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-openfeign-core/2.2.2.RELEASE/spring-cloud-openfeign-core-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/form/feign-form-spring/3.8.0/feign-form-spring-3.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/form/feign-form/3.8.0/feign-form-3.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-fileupload/commons-fileupload/1.4/commons-fileupload-1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.2/commons-io-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-commons/2.2.2.RELEASE/spring-cloud-commons-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-crypto/5.3.2.RELEASE/spring-security-crypto-5.3.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-core/10.7.4/feign-core-10.7.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-slf4j/10.7.4/feign-slf4j-10.7.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/openfeign/feign-hystrix/10.7.4/feign-hystrix-10.7.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-starter-config/2.2.2.RELEASE/spring-cloud-starter-config-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-config-client/2.2.2.RELEASE/spring-cloud-config-client-2.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.11.0/jackson-databind-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/retry/spring-retry/1.2.1.RELEASE/spring-retry-1.2.1.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-aop/2.3.0.RELEASE/spring-boot-starter-aop-2.3.0.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.5/aspectjweaver-1.9.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/mysql/mysql-connector-java/5.1.6/mysql-connector-java-5.1.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/webjars-locator/0.40/webjars-locator-0.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/webjars-locator-core/0.45/webjars-locator-core-0.45.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/classgraph/classgraph/4.8.69/classgraph-4.8.69.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.10/commons-lang3-3.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/sockjs-client/1.0.2/sockjs-client-1.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/stomp-websocket/2.3.3/stomp-websocket-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/bootstrap/3.3.7/bootstrap-3.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/jquery/3.5.1/jquery-3.5.1.jar"
+      ],
+      "sources": {
+        "com/virtualpairprogrammers/CloudConfiguration.java": "47bfe099faee53a16e84df86dffb392076c2f232fca2ddec8edf77bdce49d6f1",
+        "com/virtualpairprogrammers/FleetmanApplication.java": "790a60488d7a04b19a9b13666d295f5a3229a63b7cd98045e98ff10a07f4d9ee",
+        "com/virtualpairprogrammers/Startup.java": "957a7d139ce5e5c6ca43a546d993789d9d7c22c17ab812c452717822115b9ebb",
+        "com/virtualpairprogrammers/TomcatWARApplication.java": "efbf7015d007c40a1e2311a6134c76c337073c183927bbda31c264a49e062649",
+        "com/virtualpairprogrammers/WebSocketConfig.java": "7d2c44588189aae6a3d9f35fd84cb61f60cfaad5ecb1cab4601830a4eba23c59",
+        "com/virtualpairprogrammers/controllers/Position.java": "37cd2cfaecce2b8e76cfe84b14716d70d1173f205369d081e7de4277ac42767c",
+        "com/virtualpairprogrammers/controllers/VehicleController.java": "14d6b0cbacac683c064657711feedce9e9e32ad388fda5ce4f9ceae251b29907",
+        "com/virtualpairprogrammers/data/VehicleRepository.java": "ac42cb68573ca532c2f6af8e993b4f5578b034102c8cd5a9bc9abd8e027cfd99",
+        "com/virtualpairprogrammers/domain/Vehicle.java": "121b3fd6fad582e10a4de3ed19344524edb9de70e3b87ca4d6d835d0d05e2386",
+        "com/virtualpairprogrammers/services/PositionTrackingExternalService.java": "567df22d95c554c5450bc3510263c8f5b88f4e603d88dbb632946e3510a66b05",
+        "com/virtualpairprogrammers/services/RemoteMicroserviceStubImpl.java": "982b37e1db906e3eb1b8ccc208472ea1b5080ccf5466668f1ed5624da92802a8",
+        "com/virtualpairprogrammers/services/RemotePositionMicroserviceCalls.java": "911deee1d2df6c77beab34143c3c31b0ef782dc90e9dc8ef06d8b18d79f9e525"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/b80fef5913c079963f6533e97e3a5fbc/classes",
+        "sha256": "b80fef5913c079963f6533e97e3a5fbc393081b0613af9eeab9a8296681db1a6"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getLat()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getLongitude()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getPrettyTime()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getSpeed()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getTimestamp()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#getVehicleName()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#isUpToDate()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "params": [
+              "java.lang.Long"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#renderNewVehicleForm()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#updatePositions()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#vehicles()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getChassisNumber()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getCurrentDriver()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getId()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLastRecordedPosition()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLat()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLongitude()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getName()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getOdometer()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getStatus()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "params": [
+              "long"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "params": [
+              "int"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.domain.Vehicle#toString()",
+            "params": []
+          },
+          {
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "params": [
+              "java.lang.String",
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getLat()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getLat()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getLongitude()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getLongitude()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getPrettyTime()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getPrettyTime()",
+            "args": [],
+            "out": "returns \"No time given\""
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getSpeed()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getSpeed()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getTimestamp()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getTimestamp()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#getVehicleName()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#getVehicleName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#isUpToDate()|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#isUpToDate()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "]oo6930n"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "<1["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "PW,,=7//S"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "y)\""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "eb5 }*^JZ{"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "Ji"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              "8`;"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.controllers.Position#setSpeed(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|1",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|2",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|3",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|4",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|5",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|6",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|7",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|8",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|9",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|10",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)|11",
+            "id": "com.virtualpairprogrammers.controllers.Position#setUpToDate(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "[pQjxMTPB"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "+fk<W"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "/ut.S2p"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "|:2e"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "O$j~~f"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              ":Mt|s"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "9z-z>W"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "7`6Sf"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "6l`"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.controllers.Position#setVehicleName(java.lang.String)",
+            "args": [
+              "jRQ\\_z"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|0",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "0"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|1",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "1"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|2",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-1"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|3",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|4",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|5",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|6",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "5815126833470870715"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|7",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-5506517371555481407"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|8",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "9020491866714810658"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|9",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-30"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|10",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-35"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|11",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-9178295061180169878"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|12",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "7493507744584749907"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|13",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-626626518972325332"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|14",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "-6949793983791506988"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)|15",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#deleteVehicle(java.lang.Long)",
+            "args": [
+              "9027969356935255238"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#renderNewVehicleForm()|0",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#renderNewVehicleForm()",
+            "args": [],
+            "out": "returns org.springframework.web.servlet.ModelAndView:\"ModelAndView [view=\\\"newVehicle\\\"; model={form=null odometer 0 last seen at null at null,null}]\""
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "Tv(gzdX?G"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "@2k"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "X+UeB|"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "MsLLTD9k;"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "WH!Hu"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "[sw*'c}*-B$"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "ha-ePl"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "|GMvfR?i-Z"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "f9$?"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#showVehicleByName(java.lang.String)",
+            "args": [
+              "!W}q"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#updatePositions()|0",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#updatePositions()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.controllers.VehicleController#vehicles()|0",
+            "id": "com.virtualpairprogrammers.controllers.VehicleController#vehicles()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getChassisNumber()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getChassisNumber()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getCurrentDriver()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getCurrentDriver()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getId()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getId()",
+            "args": [],
+            "out": "returns Long:0"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getLastRecordedPosition()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLastRecordedPosition()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getLat()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLat()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getLongitude()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getLongitude()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getName()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getName()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getOdometer()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getOdometer()",
+            "args": [],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#getStatus()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#getStatus()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "pf+70+0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "GVruS("
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "4=~XK"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "J)T"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "egL<A/1Y"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "!%k/&Zb["
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setChassisNumber(java.lang.String)",
+            "args": [
+              "z]}"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "N:"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "G#~`TsqF6s"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "5.6OK_4(}N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "1V"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "7?e:P70}"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "Fa6=kT3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "DwQ"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "8<F Mz[6A+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setCurrentDriver(java.lang.String)",
+            "args": [
+              "w>`"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "-1645255935200641326"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "2746439096943201546"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "-40"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "47"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "3198917315780142277"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "6954324717821479988"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "2169331720231814370"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "578613639955122254"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setId(long)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setId(long)",
+            "args": [
+              "7907219729015641491"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "3Mqxl"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "gxc^rgNU"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "P^4%[\\@thCZ"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "gT-=^?~^x"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "I\\"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "$fT48VE\\u"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              " \"BK8}Q_J"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "3G5p%"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "DE\""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setName(java.lang.String)",
+            "args": [
+              "9W)1B>SM"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-20"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "21"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-18"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "902941867"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-15"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "26"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "43"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "-702308136"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "58"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setOdometer(int)",
+            "args": [
+              "156224162"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "$[&"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "#^5i< -;"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "lB4W?8=)z"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "*"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "!Ha=QDB"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "{S3lwi9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "2Zy(?L;G%V"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "[2Swo"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#setStatus(java.lang.String)",
+            "args": [
+              "5N~~"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.virtualpairprogrammers.domain.Vehicle#toString()|0",
+            "id": "com.virtualpairprogrammers.domain.Vehicle#toString()",
+            "args": [],
+            "out": "returns \"null odometer 0 last seen at null at null,null\""
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "XtI"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "T:VH>=\\"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "AE"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "_|\\iQ]"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "86q"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "977c&r&n"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              "u"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#getLatestPositionForVehicleFromRemoteMicroservice(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "$qO"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "hD~,AJm"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "\"<p"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "y 2t;m"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "V3b{3 "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "$"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "Y'w=@K7Wl"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "VF'aY"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.services.PositionTrackingExternalService#handleExternalServiceDown(java.lang.String)",
+            "args": [
+              "qcc$P3a;?"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              ""
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "a",
+              "a"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              " ",
+              " "
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "ümläut",
+              "ümläut"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "\u0000",
+              "\u0000"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "a,b;c",
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "JIdw|z&#",
+              null
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              "PL!B"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "-v1!oO].1",
+              ""
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "pHK",
+              "h^4g2Xr`<r["
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "?0f\\6DR?/y"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "e_^=",
+              "2MJ?ML"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "PS#"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "W}Ep2",
+              "bU[l5"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "OH6yYpf'CSk"
+            ],
+            "out": "throws java.lang.NumberFormatException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#generateRandomBigDecimalFromRange(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              "15WjK+p>EtI"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|0",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|1",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|2",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|3",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|4",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|5",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|6",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|7",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "-fx4"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|8",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "NG=&m@pF)3"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|9",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "p(tmMW4"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|10",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "tt&cIu"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|11",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "hsSDwUc~"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|12",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|13",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|14",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "R,;Id"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|15",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "]"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          },
+          {
+            "key": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)|16",
+            "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImpl#getLatestPositionForVehicle(java.lang.String)",
+            "args": [
+              "rD"
+            ],
+            "out": "returns com.virtualpairprogrammers.controllers.Position"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.virtualpairprogrammers.FleetmanApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.net.SocketPermission prashant-Dell-G15-5530 resolve"
+            ]
+          },
+          {
+            "id": "com.virtualpairprogrammers.TomcatWARApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.net.SocketPermission prashant-Dell-G15-5530 resolve"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "sha256": "b7cff5cf558af81dd4eea04fd2d37a0ff18c6e78c91176e16358c2068c6b41ab"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/FleetmanApplicationTests.java",
+          "sha256": "90617465b1370aa9164fbe0deafb12994543cfa887e8514ea0715faee26afc4e"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "sha256": "6a4ceceb93997062bfc8c70ecadeb9ff28ed6e63b34011ec9a0c07be1a93527e"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "sha256": "02b6cdbb41a05e1d91c4ec6ca805eabe2a2ca7fdff71be36dafafbdaccb03b65"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "sha256": "5f143bec87b525d597a4a8263010b101726faefa4d5cd2b8601b939ee9eb3014"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "sha256": "61401c6e1d381d6b174ff870cac5f9098e2f78c6fe3f8fc705ee607fae9d8b2e"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java",
+          "sha256": "1b05b7102d0c8f3aaaec5b6d3d1364949cca389ed3c1102c047474fcb938e756"
+        },
+        {
+          "path": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "sha256": "c141fb617101dfc54f3a693dc37d28718555a39f6a601e1f8ff6a93b9d7f1acf"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketBrokerUsesVehiclePositionsTopicAndAppPrefix/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketBrokerUsesVehiclePositionsTopicAndAppPrefix",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "webSocketBrokerUsesVehiclePositionsTopicAndAppPrefix",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketEndpointIsUpdatesWithAnyOriginAndSockJs/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketEndpointIsUpdatesWithAnyOriginAndSockJs",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "webSocketEndpointIsUpdatesWithAnyOriginAndSockJs",
+          "line": 44,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketConfigAnnotations/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketConfigAnnotations",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "webSocketConfigAnnotations",
+          "line": 58,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarConfigureAddsItselfAsSource/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarConfigureAddsItselfAsSource",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "tomcatWarConfigureAddsItselfAsSource",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarApplicationAnnotations/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarApplicationAnnotations",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "tomcatWarApplicationAnnotations",
+          "line": 73,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#fleetmanApplicationExcludesSecurityAndEnablesScheduling/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#fleetmanApplicationExcludesSecurityAndEnablesScheduling",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "fleetmanApplicationExcludesSecurityAndEnablesScheduling",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#cloudConfigurationOnlyForProductionAndDocker/0",
+          "testId": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#cloudConfigurationOnlyForProductionAndDocker",
+          "file": "src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest",
+          "name": "cloudConfigurationOnlyForProductionAndDocker",
+          "line": 90,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.FleetmanApplicationTests#contextLoads/0",
+          "testId": "com.virtualpairprogrammers.FleetmanApplicationTests#contextLoads",
+          "file": "src/test/java/com/virtualpairprogrammers/FleetmanApplicationTests.java",
+          "className": "com.virtualpairprogrammers.FleetmanApplicationTests",
+          "name": "contextLoads",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.StartupCharacterizationTest#productionCreatesAllThirtyEightVehiclesInOrderWhenNoneExist/0",
+          "testId": "com.virtualpairprogrammers.StartupCharacterizationTest#productionCreatesAllThirtyEightVehiclesInOrderWhenNoneExist",
+          "file": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.StartupCharacterizationTest",
+          "name": "productionCreatesAllThirtyEightVehiclesInOrderWhenNoneExist",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.StartupCharacterizationTest#productionSkipsVehiclesThatAlreadyExist/0",
+          "testId": "com.virtualpairprogrammers.StartupCharacterizationTest#productionSkipsVehiclesThatAlreadyExist",
+          "file": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.StartupCharacterizationTest",
+          "name": "productionSkipsVehiclesThatAlreadyExist",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesOnlyFirstTwoVehicles/0",
+          "testId": "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesOnlyFirstTwoVehicles",
+          "file": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.StartupCharacterizationTest",
+          "name": "localDevelopmentCreatesOnlyFirstTwoVehicles",
+          "line": 77,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesNothingWhenBothExist/0",
+          "testId": "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesNothingWhenBothExist",
+          "file": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.StartupCharacterizationTest",
+          "name": "localDevelopmentCreatesNothingWhenBothExist",
+          "line": 83,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.StartupCharacterizationTest#innerConfigurationsAreBoundToProfiles/0",
+          "testId": "com.virtualpairprogrammers.StartupCharacterizationTest#innerConfigurationsAreBoundToProfiles",
+          "file": "src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.StartupCharacterizationTest",
+          "name": "innerConfigurationsAreBoundToProfiles",
+          "line": 91,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#defaultConstructorLeavesEverythingUnset/0",
+          "testId": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#defaultConstructorLeavesEverythingUnset",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest",
+          "name": "defaultConstructorLeavesEverythingUnset",
+          "line": 38,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#fullConstructorSetsAllButSpeed/0",
+          "testId": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#fullConstructorSetsAllButSpeed",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest",
+          "name": "fullConstructorSetsAllButSpeed",
+          "line": 49,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#settersAndGettersRoundTrip/0",
+          "testId": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#settersAndGettersRoundTrip",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest",
+          "name": "settersAndGettersRoundTrip",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeWithoutTimestamp/0",
+          "testId": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeWithoutTimestamp",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest",
+          "name": "prettyTimeWithoutTimestamp",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeFormatsTimestampInDefaultZoneAndLocale/0",
+          "testId": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeFormatsTimestampInDefaultZoneAndLocale",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.PositionCharacterizationTest",
+          "name": "prettyTimeFormatsTimestampInDefaultZoneAndLocale",
+          "line": 84,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#newVehicleSavesAndRedirects/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#newVehicleSavesAndRedirects",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "newVehicleSavesAndRedirects",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#deleteVehicleDeletesByIdAndRedirects/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#deleteVehicleDeletesByIdAndRedirects",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "deleteVehicleDeletesByIdAndRedirects",
+          "line": 53,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#renderNewVehicleFormUsesEmptyVehicle/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#renderNewVehicleFormUsesEmptyVehicle",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "renderNewVehicleFormUsesEmptyVehicle",
+          "line": 59,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesCopiesLatestPositionIntoEveryVehicle/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesCopiesLatestPositionIntoEveryVehicle",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "vehiclesCopiesLatestPositionIntoEveryVehicle",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesWithNoVehiclesReturnsEmptyList/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesWithNoVehiclesReturnsEmptyList",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "vehiclesWithNoVehiclesReturnsEmptyList",
+          "line": 96,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameUpdatesVehicleWhenPositionUpToDate/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameUpdatesVehicleWhenPositionUpToDate",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "showVehicleByNameUpdatesVehicleWhenPositionUpToDate",
+          "line": 105,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameLeavesVehicleWhenPositionStale/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameLeavesVehicleWhenPositionStale",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "showVehicleByNameLeavesVehicleWhenPositionStale",
+          "line": 126,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndStalePositionPutsNullVehicle/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndStalePositionPutsNullVehicle",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "showVehicleByNameWithUnknownVehicleAndStalePositionPutsNullVehicle",
+          "line": 145,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndFreshPositionThrowsNpe/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndFreshPositionThrowsNpe",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "showVehicleByNameWithUnknownVehicleAndFreshPositionThrowsNpe",
+          "line": 158,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#updatePositionsWithNoVehiclesSendsNothing/0",
+          "testId": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#updatePositionsWithNoVehiclesSendsNothing",
+          "file": "src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest",
+          "name": "updatePositionsWithNoVehiclesSendsNothing",
+          "line": 165,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#defaultConstructorLeavesEverythingUnset/0",
+          "testId": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#defaultConstructorLeavesEverythingUnset",
+          "file": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest",
+          "name": "defaultConstructorLeavesEverythingUnset",
+          "line": 14,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#nameConstructorSetsOnlyName/0",
+          "testId": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#nameConstructorSetsOnlyName",
+          "file": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest",
+          "name": "nameConstructorSetsOnlyName",
+          "line": 28,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#gettersReturnWhatSettersStored/0",
+          "testId": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#gettersReturnWhatSettersStored",
+          "file": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest",
+          "name": "gettersReturnWhatSettersStored",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringWithNoPositionPrintsNulls/0",
+          "testId": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringWithNoPositionPrintsNulls",
+          "file": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest",
+          "name": "toStringWithNoPositionPrintsNulls",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringIncludesNameOdometerAndCoordinates/0",
+          "testId": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringIncludesNameOdometerAndCoordinates",
+          "file": "src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.domain.VehicleCharacterizationTest",
+          "name": "toStringIncludesNameOdometerAndCoordinates",
+          "line": 66,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#remoteResponseIsMarkedUpToDateAndRenamed/0",
+          "testId": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#remoteResponseIsMarkedUpToDateAndRenamed",
+          "file": "src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest",
+          "name": "remoteResponseIsMarkedUpToDateAndRenamed",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#nullRemoteResponseThrowsNpeWhenCalledDirectly/0",
+          "testId": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#nullRemoteResponseThrowsNpeWhenCalledDirectly",
+          "file": "src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest",
+          "name": "nullRemoteResponseThrowsNpeWhenCalledDirectly",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackUsesLastKnownVehiclePosition/0",
+          "testId": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackUsesLastKnownVehiclePosition",
+          "file": "src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest",
+          "name": "fallbackUsesLastKnownVehiclePosition",
+          "line": 56,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackForUnknownVehicleThrowsNpe/0",
+          "testId": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackForUnknownVehicleThrowsNpe",
+          "file": "src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest",
+          "name": "fallbackForUnknownVehicleThrowsNpe",
+          "line": 75,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBoundsGiveThatValueAtScaleSix/0",
+          "testId": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBoundsGiveThatValueAtScaleSix",
+          "file": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest",
+          "name": "equalBoundsGiveThatValueAtScaleSix",
+          "line": 24,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBigDecimalBoundsAreRoundedHalfUpToSixPlaces/0",
+          "testId": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBigDecimalBoundsAreRoundedHalfUpToSixPlaces",
+          "file": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest",
+          "name": "equalBigDecimalBoundsAreRoundedHalfUpToSixPlaces",
+          "line": 30,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#rangeResultsStayWithinBoundsWithScaleSix/0",
+          "testId": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#rangeResultsStayWithinBoundsWithScaleSix",
+          "file": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest",
+          "name": "rangeResultsStayWithinBoundsWithScaleSix",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#reversedBoundsStillStayBetweenThem/0",
+          "testId": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#reversedBoundsStillStayBetweenThem",
+          "file": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest",
+          "name": "reversedBoundsStillStayBetweenThem",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#latestPositionIsUpToDateNamedAndInsideTheSheffieldBox/0",
+          "testId": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#latestPositionIsUpToDateNamedAndInsideTheSheffieldBox",
+          "file": "src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java",
+          "className": "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest",
+          "name": "latestPositionIsUpToDateNamedAndInsideTheSheffieldBox",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarApplicationAnnotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#fleetmanApplicationExcludesSecurityAndEnablesScheduling": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#cloudConfigurationOnlyForProductionAndDocker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketEndpointIsUpdatesWithAnyOriginAndSockJs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#tomcatWarConfigureAddsItselfAsSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketBrokerUsesVehiclePositionsTopicAndAppPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.ApplicationConfigurationCharacterizationTest#webSocketConfigAnnotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.FleetmanApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesOnlyFirstTwoVehicles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.StartupCharacterizationTest#productionCreatesAllThirtyEightVehiclesInOrderWhenNoneExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.StartupCharacterizationTest#innerConfigurationsAreBoundToProfiles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.StartupCharacterizationTest#productionSkipsVehiclesThatAlreadyExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.StartupCharacterizationTest#localDevelopmentCreatesNothingWhenBothExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#settersAndGettersRoundTrip": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#fullConstructorSetsAllButSpeed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeWithoutTimestamp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#prettyTimeFormatsTimestampInDefaultZoneAndLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.PositionCharacterizationTest#defaultConstructorLeavesEverythingUnset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesWithNoVehiclesReturnsEmptyList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#vehiclesCopiesLatestPositionIntoEveryVehicle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#renderNewVehicleFormUsesEmptyVehicle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndFreshPositionThrowsNpe": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameUpdatesVehicleWhenPositionUpToDate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameWithUnknownVehicleAndStalePositionPutsNullVehicle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#newVehicleSavesAndRedirects": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#deleteVehicleDeletesByIdAndRedirects": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#updatePositionsWithNoVehiclesSendsNothing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.controllers.VehicleControllerCharacterizationTest#showVehicleByNameLeavesVehicleWhenPositionStale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#gettersReturnWhatSettersStored": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#nameConstructorSetsOnlyName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringIncludesNameOdometerAndCoordinates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#defaultConstructorLeavesEverythingUnset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.domain.VehicleCharacterizationTest#toStringWithNoPositionPrintsNulls": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackForUnknownVehicleThrowsNpe": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#fallbackUsesLastKnownVehiclePosition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#nullRemoteResponseThrowsNpeWhenCalledDirectly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.PositionTrackingExternalServiceCharacterizationTest#remoteResponseIsMarkedUpToDateAndRenamed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#reversedBoundsStillStayBetweenThem": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBoundsGiveThatValueAtScaleSix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#rangeResultsStayWithinBoundsWithScaleSix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#equalBigDecimalBoundsAreRoundedHalfUpToSixPlaces": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.virtualpairprogrammers.services.RemoteMicroserviceStubImplCharacterizationTest#latestPositionIsUpToDateNamedAndInsideTheSheffieldBox": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 132,
+      "missed": 9,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOVcYGzAHrD9iM0PgQ",
+        "AaKOVcZkzAHrD9iM0PgR",
+        "AaKOVcZkzAHrD9iM0PgS",
+        "AaKOVcZnzAHrD9iM0PgT",
+        "AaKOVcZnzAHrD9iM0PgU",
+        "AaKOVcZnzAHrD9iM0PgV",
+        "AaKOVcZnzAHrD9iM0PgW",
+        "AaKOVcZnzAHrD9iM0PgX",
+        "AaKOVcZqzAHrD9iM0PgY",
+        "AaKOVcZrzAHrD9iM0PgZ"
+      ]
+    }
+  }
+}

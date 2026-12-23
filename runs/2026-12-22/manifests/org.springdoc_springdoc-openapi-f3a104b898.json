@@ -1,0 +1,1857 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/springdoc-openapi",
+    "module": "org.springdoc:springdoc-openapi",
+    "baseCommit": "8f6add7234ffeae976eee488df9e42ed85ce3331"
+  },
+  "hash": "573fe2bdf0e6d4401bcbc7ce5ed52fc3929d4bff806ee2298a7eaeee42bdf6b3",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/56c480da9d544030/springdoc-openapi-common/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.6.0/spring-boot-autoconfigure-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.6.0/spring-boot-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.3.13/spring-web-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.3.13/spring-beans-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/core/v3/swagger-models/2.1.11/swagger-models-2.1.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.13.0/jackson-annotations-2.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/core/v3/swagger-annotations/2.1.11/swagger-annotations-2.1.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/core/v3/swagger-integration/2.1.11/swagger-integration-2.1.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/swagger/core/v3/swagger-core/2.1.11/swagger-core-2.1.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.13.0/jackson-databind-2.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.13.0/jackson-core-2.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.13.0/jackson-dataformat-yaml-2.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.13.0/jackson-datatype-jsr310-2.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/classgraph/classgraph/4.8.116/classgraph-4.8.116.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/therapi/therapi-runtime-javadoc/0.12.0/therapi-runtime-javadoc-0.12.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/therapi/therapi-runtime-javadoc-scribe/0.12.0/therapi-runtime-javadoc-scribe-0.12.0.jar",
+        "/home/prashant/.cache/sunset-shift/pit/56c480da9d544030/springdoc-openapi-webmvc-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.3.13/spring-webmvc-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.3.13/spring-aop-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.3.13/spring-context-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.3.13/spring-expression-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/servlet/jakarta.servlet-api/4.0.4/jakarta.servlet-api-4.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/money/money-api/1.1/money-api-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.2.0.Final/hibernate-validator-6.2.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.2.Final/jboss-logging-3.4.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.6.0/spring-boot-starter-test-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.6.0/spring-boot-starter-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.6.0/spring-boot-starter-logging-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.7/logback-classic-1.2.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.7/logback-core-1.2.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.14.1/log4j-to-slf4j-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.14.1/log4j-api-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.32/jul-to-slf4j-1.7.32.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.29/snakeyaml-1.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.6.0/spring-boot-test-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.6.0/spring-boot-test-autoconfigure-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.6.0/json-path-2.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.4.7/json-smart-2.4.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/2.4.7/accessors-smart-2.4.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/9.1/asm-9.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.21.0/assertj-core-3.21.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.8.1/junit-jupiter-5.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.8.1/junit-jupiter-api-5.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.8.1/junit-platform-commons-1.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.8.1/junit-jupiter-params-5.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.8.1/junit-jupiter-engine-5.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.8.1/junit-platform-engine-1.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/4.0.0/mockito-core-4.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.11.22/byte-buddy-1.11.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.11.22/byte-buddy-agent-1.11.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/3.2/objenesis-3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/4.0.0/mockito-junit-jupiter-4.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.3.13/spring-core-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.3.13/spring-jcl-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.3.13/spring-test-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.8.3/xmlunit-core-2.8.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "springdoc-openapi-common",
+        "springdoc-openapi-data-rest",
+        "springdoc-openapi-groovy",
+        "springdoc-openapi-hateoas",
+        "springdoc-openapi-javadoc",
+        "springdoc-openapi-kotlin",
+        "springdoc-openapi-security",
+        "springdoc-openapi-ui",
+        "springdoc-openapi-webflux-core",
+        "springdoc-openapi-webflux-ui",
+        "springdoc-openapi-webmvc-core"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.springdoc.api.AbstractOpenApiResourceTest#preLoadingModeShouldNotOverwriteServers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.springdoc.api.AbstractOpenApiResourceTest#calculatePathFromRouterOperation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app10.SpringDocApp10Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app11.SpringDocApp11Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app12.SpringDocApp12Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app13.SpringDocApp13Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app14.SpringDocApp14Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app15.SpringDocApp15Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app16.SpringDocApp16Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app17.SpringDocApp17Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app18.SpringDocApp18Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app19.SpringDocApp19Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app2.SpringDocApp2Test#testApp": {
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app20.SpringDocApp20Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app21.SpringDocApp21Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app22.SpringDocApp22Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app23.SpringDocApp23Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app24.SpringDocApp24Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app25.SpringDocApp25Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app26.SpringDocApp26Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app27.SpringDocApp27Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app28.SpringDocApp28Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app3.SpringDocApp3Test#testApp": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app4.SpringDocApp4Test#testApp": {
+        "executed": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.SpringDocApp5Test#testApp": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app6.SpringDocApp6Test#testApp": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app7.SpringDocApp7Test#testApp": {
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app8.SpringDocApp8Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app9.SpringDocApp9Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app1.SpringDocApp1Test#testApp": {
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app100.SpringDocApp100Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app101.SpringDocApp101Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app102.SpringDocApp102Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app103.SpringDocApp103Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app104.SpringDocApp104Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app105.SpringDocApp105Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app105.SpringDocApp105Test#testApp2": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app105.SpringDocApp105Test#testApp3": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app105.SpringDocApp105Test#testApp4": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app106.SpringDocApp106Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app107.SpringDocApp107Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app108.SpringDocApp108Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app109.SpringDocApp109Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app110.SpringDocApp110Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app111.SpringDocApp111Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app112.SpringDocApp112Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app113.SpringDocApp113Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app114.SpringDocApp114Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app115.SpringDocApp115Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app116.SpringDocApp116Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app117.SpringDocApp117Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app118.SpringDocApp118Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app119.SpringDocApp119Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app120.SpringDocApp120Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app121.SpringDocApp121Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app122.SpringDocApp122Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app123.SpringDocApp123Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app124.SpringDocApp124Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app125.SpringDocApp125Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app126.SpringDocApp126Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app127.SpringDocApp127Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app129.SpringDocApp129Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app130.SpringDocApp130Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app131.SpringDocApp131Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app132.SpringDocApp132Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app133.SpringDocApp133Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app134.SpringDocApp134Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app134.SpringDocApp134Test#testApp2": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app134.SpringDocApp134Test#testApp3": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app134.SpringDocApp134Test#testApp4": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app134.SpringDocApp134Test#testApp5": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app135.SpringDocApp135Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app137.SpringDocApp137Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app138.SpringDocApp138Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app139.SpringDocApp139Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app140.SpringDocApp140Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app141.SpringDocApp141Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app142.SpringDocApp142Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app149.SpringDocApp149Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app150.SpringDocApp150Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app151.SpringDocApp151Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app152.SpringDocApp152Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app153.SpringDocApp153Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app154.SpringDocApp154Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app155.SpringDocApp155Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app156.SpringDocApp156Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app157.SpringDocApp157Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app158.SpringDocApp158Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app159.SpringDocApp159Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app160.SpringDocApp160Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app161.SpringDocApp161Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app29.SpringDocApp29Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app30.SpringDocApp30Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app31.SpringDocApp31Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app32.SpringDocApp32Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app33.SpringDocApp33Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app34.SpringDocApp34Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app35.SpringDocApp35Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app37.SpringDocApp37Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app38.SpringDocApp38Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app39.SpringDocApp39Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app40.SpringDocApp40Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app41.SpringDocApp411Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app41.SpringDocApp41Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app42.SpringDocApp42Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app43.SpringDocApp43Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app44.SpringDocApp44Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app45.SpringDocApp45Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app46.SpringDocApp46Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app47.SpringDocApp47Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app48.SpringDocApp48Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app49.SpringDocApp49Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.sample.OpenAPIResourceBeanConfigurationComponentsSecuritySchemesTest#shouldDefineComponentsSecuritySchemesForOAuth2": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.sample.OpenAPIResourceBeanConfigurationComponentsSecuritySchemesTest#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.sample.OpenAPIResourceBeanConfigurationComponentsSecuritySchemesTest#shouldDefineComponentsSecuritySchemesForApiKey": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.sample.OpenApiResourceCustomConfigurationTest#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app5.sample.OpenApiResourceNoConfigurationTest#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app50.SpringDocApp50Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app51.SpringDocApp51Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app52.SpringDocApp52Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app53.SpringDocApp53Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app54.SpringDocApp54Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app55.SpringDocApp55Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app56.SpringDocApp56Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app57.SpringDocApp57Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app58.SpringDocApp58Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app59.SpringDocApp59Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app60.SpringDocApp60Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app61.SpringDocApp61Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app62.SpringDocApp62Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app63.SpringDocApp63Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app64.SpringDocApp64Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app65.SpringDocApp65Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app66.SpringDocApp66Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app67.SpringDocApp67Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app69.SpringDocApp69Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app70.SpringDocApp70Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app71.SpringDocApp71Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.BlockingAutoConfigurationTest#actuator_configuration_not_loaded_when_not_enabled_explicitly": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.BlockingAutoConfigurationTest#configurations_not_loaded_when_application_is_not_web": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.BlockingAutoConfigurationTest#configurations_not_loaded_when_mvc_is_not_on_class_path": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.BlockingAutoConfigurationTest#configurations_not_loaded_when_disabled": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.GroupAutoConfigurationTest#group_configuration_loaded": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app73.SpringDocApp73Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app74.SpringDocApp74Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app75.SpringDocApp75Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app76.SpringDocApp76Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app77.SpringDocApp77Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app78.SpringDocApp78Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app79.SpringDocApp79Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app80.SpringDocApp80Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app81.SpringDocApp81Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app82.SpringDocApp82Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app83.SpringDocApp83Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app84.SpringDocApp84Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app85.SpringDocApp85Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app86.SpringDocApp86Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app87.SpringDocApp87Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app88.SpringDocApp88Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app89.SpringDocApp89Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app90.SpringDocApp90Test#testApp": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app91.SpringDocApp91Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app92.SpringDocApp92Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app93.SpringDocApp93Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app94.SpringDocApp94Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app95.SpringDocApp95Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app96.SpringDocApp96Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app97.SpringDocApp97Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app98.SpringDocApp98Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app99.SpringDocApp99Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app3.SpringOauth2Test#configurations_successfully_loaded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app4.SpringDocApp4Test#configurations_successfully_loaded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1Test#shouldDisplaySwaggerUiPage": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1Test#originalIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocAppRedirectWithPrefixTest#shouldRedirectWithPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocConfigPathsTest#should_display_swaggerui_page": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectConfigUrlTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectDefaultTest#shouldRedirectWithDefaultQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectFilterTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectLayoutTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectOriginalQueryParamsTest#shouldRedirectWithOriginalQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectOriginalQueryParamsTest#shouldRedirectWithOriginalQueryParamsHavingMultipleValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectQueryParams1Test#shouldRedirectWithQueryParamsWithoutOauth2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectQueryParams2Test#shouldRedirectWithQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocRedirectWithConfigTest#shouldRedirectWithConfiguredParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocSwaggerConfigTest#testIndexSwaggerConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app10.SpringDocApp10Test#shouldDisplaySwaggerUiPage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app10.SpringDocApp10Test#originalIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app11.SpringDocCSRFTest#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app12.SpringDocApp12Test#transformed_index_with_oauth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app13.SpringDocApp13Test#testIndexSwaggerConfig": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app13.SpringDocApp13Test#testIndex": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app13.SpringDocApp13Test#testIndexActuator": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app14.SpringDocApp14Test#testIndexSwaggerConfig": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app14.SpringDocApp14Test#testIndex": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app14.SpringDocApp14Test#testIndexActuator": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app15.SpringDocApp15Test#testIndexSwaggerConfig": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app15.SpringDocApp15Test#testIndex": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app15.SpringDocApp15Test#testIndexActuator": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app16.SpringDocApp16Test#testIndexSwaggerConfig": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app16.SpringDocApp16Test#testIndex": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app16.SpringDocApp16Test#testIndexActuator": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app17.SpringDocApp17Test#testIndex": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app18.SpringDocApp18Test#testTryItOutEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app19.SpringDocApp19Test#testUseRootPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app2.SpringDocApp2Test#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app20.SpringDocApp20Test#testAddSwaggerUiVersionToPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app21.SpringDocApp21Test#shouldRedirectWithPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app21.SpringDocApp21Test#testAddSwaggerUiVersionToPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app3.SpringDocApp3Test#swagger_config_for_no_groups": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app3.SpringDocApp3Test#app_loads_ok": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocApp4Test#swagger_config_for_multiple_groups": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthContextPathTest#oauth2_redirect_url_calculated_with_context_path": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthPathsTest#oauth2_redirect_url_calculated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthPathsWithPropertyTest#oauth2_redirect_url_calculated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthRedirectUrlRecalculateTest#oauth2_redirect_url_recalculation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthServletPathsTest#should_display_oauth2_redirect_page": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocOauthServletPathsTest#oauth2_redirect_url_calculated_with_context_path_and_servlet_path": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app6.SpringDocSwaggerUiUrlPropertyTest#with_swagger_ui_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app7.SpringDocApp7Test#transformed_index_with_oauth": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app8.SpringDocApp8Test#swagger_config_for_multiple_groups": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app9.SpringDocApp9Test#transformed_index_with_oauth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app144.SpringDocApp144Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app144.SpringDocApp144Test#testApp1": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app145.SpringDocApp145Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app145.SpringDocApp145Test#testApp1": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app145.SpringDocApp145Test#testApp2": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app146.SpringDocApp146Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app146.SpringDocApp146Test#testApp1": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app147.SpringDocApp147Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app147.SpringDocApp147Test#testApp1": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app148.SpringDocApp148Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app148.SpringDocApp148Test#testApp2": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app151.SpringDocApp150Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app66.SpringDocApp66Test#testApp2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testApp": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.SpringDocApp72Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app81.SpringDocApp81Test#shouldGenerateOperationIdsDeterministically": {
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.core.ReactiveAutoConfigurationTest#configurations_not_loaded_when_application_is_not_web": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.core.ReactiveAutoConfigurationTest#configurations_successfully_loaded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.core.ReactiveAutoConfigurationTest#configurations_not_loaded_when_reactor_is_not_on_class_path": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.core.ReactiveAutoConfigurationTest#configurations_not_loaded_when_disabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirecFilterTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectConfigUrlTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectDefaultTest#shouldRedirectWithDefaultQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectLayoutTest#shouldRedirectWithConfigUrlIgnoringQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectQueryParams1Test#shouldRedirectWithQueryParamsWithoutOauth2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectQueryParams2Test#shouldRedirectWithQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app1.SpringDocApp1RedirectWithConfigTest#shouldRedirectWithConfiguredParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app18.SpringDocApp18Test#testIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app19.SpringDocApp19Test#testIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app2.SpringDocApp2Test#shouldDisplaySwaggerUiPage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app20.SpringDocApp20Test#testIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app21.SpringDocApp21Test#testUseRootPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app22.SpringDocApp22Test#testAddSwaggerUiVersionToPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app23.SpringDocApp23Test#testIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app3.SpringDocApp3RedirectDefaultTest#shouldRedirectWithDefaultQueryParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app3.SpringDocApp3RedirectWithPrefixTest#shouldRedirectWithPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app3.SpringDocApp3Test#shouldDisplaySwaggerUiPage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocOauthPathsTest#oauth2_redirect_url_calculated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocOauthPathsWithPropertyTest#oauth2_redirect_url_calculated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocOauthRedirectUrlRecalculateTest#oauth2_redirect_url_recalculation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocOauthServletPathsTest#should_display_oauth2_redirect_page": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app4.SpringDocOauthServletPathsTest#oauth2_redirect_url_calculated_with_context_path_and_servlet_path": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app5.SpringDocApp5Test#transformed_index_with_oauth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.ui.app6.SpringDocApp6Test#transformed_index_with_oauth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app128.SpringDocApp128Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app136.SpringDocApp136Test#shouldGenerateOperationIdsDeterministically": {
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app143.SpringDocApp143Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app162.SpringDocApp162Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app162.SpringDocApp162Test#testApp2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app163.SpringDocApp163Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app164.SpringDocApp164Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app165.SpringDocApp165Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app166.SpringDocApp166Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app167.SpringDocApp167Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app168.SpringDocApp168Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app36.SpringDocApp36Test#testApp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testApp2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testApp3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testApp4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testApp5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testActuator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app68.SpringDocApp68Test#testActuatorDescription": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "test.org.springdoc.api.app72.BlockingAutoConfigurationTest#configurations_successfully_loaded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 573,
+      "passed": 573,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}
