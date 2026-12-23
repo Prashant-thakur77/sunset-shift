@@ -1613,7 +1613,7 @@ on a machine that does not hold the old image.
 
 SonarQube gate passed at 95.6% coverage on new code.
 
-Tirion: 3 runs, $$0.68 (Sonnet, on the plan, so an estimate).
+Tirion: 3 runs, $0.68 (Sonnet, on the plan, so an estimate).
 
 ## Rehearsal, 22 December 2026 (daytime)
 
