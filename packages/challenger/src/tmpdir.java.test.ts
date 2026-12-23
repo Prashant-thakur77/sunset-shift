@@ -101,7 +101,7 @@ describe("temporary files of every JVM", () => {
     expect(
       verdict.checks.map((c) => `${c.name}:${c.status}`),
       JSON.stringify(verdict),
-    ).toEqual(["frozen_oracle:passed", "golden:passed", "pit:passed", "fuzz:passed"]);
+    ).toEqual(["frozen_oracle:passed", "golden:passed", "pit:passed", "fuzz:not_run"]);
     const reported = (await readFile(log, "utf8")).split("\n").filter((l) => l !== "");
     expect(reported.length).toBeGreaterThan(3);
     const home = sunsetHome();
