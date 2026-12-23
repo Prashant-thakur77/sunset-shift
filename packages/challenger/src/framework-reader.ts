@@ -281,6 +281,18 @@ const SCAN_TOKENS = [
   "org/springframework/boot/SpringApplication",
 ] as const;
 const CONFIGURATION = "org/springframework/context/annotation/Configuration;";
+const ASPECT = "org/aspectj/lang/annotation/Aspect;";
+const ASPECT_PARTNERS = [
+  "org/springframework/stereotype/Component;",
+  "org/springframework/stereotype/Service;",
+  "org/springframework/stereotype/Repository;",
+  "org/springframework/stereotype/Controller;",
+  "org/springframework/web/bind/annotation/RestController;",
+  "org/springframework/web/bind/annotation/ControllerAdvice;",
+  "org/springframework/web/bind/annotation/RestControllerAdvice;",
+] as const;
+/** Annotations that make Spring read a class on its own; `@Configuration` is also enhanced. */
+const CARRIED = [...ASPECT_PARTNERS, CONFIGURATION] as const;
 const ANNOTATION_CONTEXT =
   "org/springframework/context/annotation/AnnotationConfigApplicationContext";
 
@@ -294,8 +306,22 @@ export function springUse(classTexts: readonly string[]): {
 } {
   const has = (token: string): boolean => classTexts.some((t) => t.includes(token));
   const configuration = has(CONFIGURATION);
-  const scans = SCAN_TOKENS.some(has) || (configuration && has(ANNOTATION_CONTEXT));
-  return { scans, configuration };
+  return { scans: startsScan(classTexts) || carriesSpringClass(classTexts), configuration };
+}
+
+/** Whether a class starts a scan itself (the program has its own entry point). */
+export function startsScan(classTexts: readonly string[]): boolean {
+  const has = (token: string): boolean => classTexts.some((t) => t.includes(token));
+  return SCAN_TOKENS.some(has) || (has(CONFIGURATION) && has(ANNOTATION_CONTEXT));
+}
+
+/**
+ * Whether a class carries an annotation that makes the program using the library let Spring read
+ * it. `@Aspect` counts only together with a stereotype; `@Configuration` counts alone.
+ */
+export function carriesSpringClass(classTexts: readonly string[]): boolean {
+  const has = (token: string): boolean => classTexts.some((t) => t.includes(token));
+  return CARRIED.some(has) || (has(ASPECT) && ASPECT_PARTNERS.some(has));
 }
 
 async function listFiles(dir: string): Promise<string[]> {
@@ -381,12 +407,17 @@ export function frameworkEvidence(args: {
   failed: "read" | "generate";
   message: string;
   argLines: readonly string[];
+  /** The module is a library: it has no program of its own, a program that uses it fails. */
+  library?: boolean;
 }): string {
   const java = args.major - 44;
   const where = args.module === "" ? "" : ` (module ${args.module})`;
   const message = args.message === "" ? "without a message" : args.message;
-  const head =
-    args.failed === "read"
+  const head = args.library
+    ? args.failed === "read"
+      ? `Spring ${args.version} cannot read Java ${java} class files (${message}), so a program that uses these classes fails while Spring reads them.`
+      : `Spring ${args.version} cannot generate subclasses of @Configuration classes on Java ${java} (${message}), so a program that uses these classes fails when it starts.`
+    : args.failed === "read"
       ? `Spring ${args.version} cannot read Java ${java} class files (${message}), so the application fails while it scans for components.`
       : `Spring ${args.version} cannot generate subclasses of @Configuration classes on Java ${java} (${message}), so the application fails when it starts. Spring 4.3 and 5.0 need java.base/java.lang opened (--add-opens java.base/java.lang=ALL-UNNAMED): put the manifest entry \`Add-Opens: java.base/java.lang\` in the executable JAR, or use a newer Spring.`;
   const opens = args.argLines.some((l) => l.includes("--add-opens") && l.includes("java.lang"))
@@ -419,6 +450,8 @@ export async function openedBy(moduleDir: string, pkg = "java.lang"): Promise<st
 
 interface Candidate {
   opens?: string;
+  /** Found only through classes that carry Spring annotations: no program of its own. */
+  library?: boolean;
   module: string;
   classes: ClassVersion[];
   classpath: readonly string[] | undefined;
@@ -450,19 +483,22 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
       ),
     );
     const use = springUse(texts);
-    const scanning =
-      use.scans || (await xmlScans(dir)) || (use.configuration && (await autoLoaded(dir)));
-    if (scanning) {
-      const opens = await openedBy(dir);
+    const xml = await xmlScans(dir);
+    const auto = use.configuration && (await autoLoaded(dir));
+    if (use.scans || xml || auto) {
+      // A library has no program of its own: its POM says nothing about how the user's program runs.
+      const library = !startsScan(texts) && !xml && !auto;
+      const opens = library ? undefined : await openedBy(dir);
       candidates.push({
         module,
         classes,
         classpath: undefined,
+        ...(library ? { library } : {}),
         ...(opens === undefined ? {} : { opens }),
       });
     }
   }
-  if (candidates.length === 0) return skip("no production class lets Spring scan for classes");
+  if (candidates.length === 0) return skip("no production class is read or scanned by Spring");
   // The class path: the root module's from the behaviour checks' work copy, the others by Maven.
   for (const c of candidates) {
     if (c.module === "") {
@@ -580,6 +616,7 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
         failed,
         message: failed === "read" ? parsed.read.message : parsed.generate.message,
         argLines: input.argLines ?? [],
+        ...(candidate.library ? { library: true } : {}),
       }),
     });
   }

@@ -115,7 +115,19 @@ describe("helpers", () => {
     expect(springUse(["org/springframework/boot/SpringApplication"]).scans).toBe(true);
     expect(springUse(["org/springframework/context/annotation/ComponentScans"]).scans).toBe(true);
     const config = "org/springframework/context/annotation/Configuration;";
-    expect(springUse([config]).scans).toBe(false);
+    expect(springUse([config]).scans).toBe(true);
+    expect(springUse(["Lorg/springframework/stereotype/Component;"]).scans).toBe(true);
+    expect(springUse(["Lorg/springframework/stereotype/Service;"]).scans).toBe(true);
+    expect(springUse(["Lorg/springframework/web/bind/annotation/RestController;"]).scans).toBe(
+      true,
+    );
+    expect(springUse(["Lorg/aspectj/lang/annotation/Aspect;"]).scans).toBe(false);
+    expect(
+      springUse([
+        "Lorg/aspectj/lang/annotation/Aspect;",
+        "Lorg/springframework/stereotype/Component;",
+      ]).scans,
+    ).toBe(true);
     expect(
       springUse([
         config,
@@ -183,12 +195,52 @@ describe("openedBy matches the exact package", () => {
 });
 
 describe("checkFramework", () => {
-  it("does not apply to a library that uses Spring without scanning", async () => {
-    const s = await setup({ classText: "Lorg/springframework/stereotype/Component;" });
+  it("does not apply to a module with no class Spring reads or scans", async () => {
+    const s = await setup({ classText: "Lorg/aspectj/lang/annotation/Aspect;" });
     const r = await checkFramework(s.input);
     expect(r.check).toBeUndefined();
     expect(s.calls).toEqual([]);
     expect(s.events.map((e) => e.kind)).toEqual(["check_skipped"]);
+    expect(s.events[0]?.data).toMatchObject({
+      detail: "no production class is read or scanned by Spring",
+    });
+  });
+
+  it("applies to a library whose classes carry Spring annotations and words the evidence for it", async () => {
+    const s = await setup({
+      classText: "Lorg/springframework/stereotype/Component;",
+      runner: run("read fail Unsupported class file major version 61\ngenerate ok\n"),
+    });
+    await writeFile(
+      join(s.input.worktree, "pom.xml"),
+      "<project><packaging>war</packaging></project>",
+    );
+    const r = await checkFramework(s.input);
+    expect(r.check?.status).toBe("failed");
+    expect(r.refusals[0]?.evidence).toContain("a program that uses these classes fails");
+    expect(r.refusals[0]?.evidence).not.toContain("the application fails");
+    expect(r.check?.detail).not.toContain("add-opens");
+    const both = await setup({
+      classText: "Lorg/aspectj/lang/annotation/Aspect;Lorg/springframework/stereotype/Component;",
+    });
+    expect((await checkFramework(both.input)).check?.status).toBe("passed");
+    const config = await setup({
+      classText: "Lorg/springframework/context/annotation/Configuration;",
+    });
+    expect((await checkFramework(config.input)).check?.status).toBe("passed");
+  });
+
+  it("words the evidence of a library", () => {
+    const base = {
+      version: "5.2.6",
+      major: 61,
+      module: "",
+      failed: "generate" as const,
+      message: "x",
+      argLines: [],
+      library: true,
+    };
+    expect(frameworkEvidence(base)).toContain("so a program that uses these classes fails when");
   });
 
   it("does not apply without Spring's reader on the class path", async () => {
@@ -209,7 +261,9 @@ describe("checkFramework", () => {
     });
     expect((await checkFramework(factories.input)).check?.status).toBe("passed");
     const alone = await setup({ classText: config });
-    expect((await checkFramework(alone.input)).check).toBeUndefined();
+    expect((await checkFramework(alone.input)).check?.status).toBe("passed");
+    const none = await setup({ classText: "nothing" });
+    expect((await checkFramework(none.input)).check).toBeUndefined();
   });
 
   it("refuses a Spring that cannot read the classes, with the evidence", async () => {
