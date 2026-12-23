@@ -731,6 +731,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         module,
         env,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         javaHome: targetJavaHome,
         emit: gatekeeperEmit,

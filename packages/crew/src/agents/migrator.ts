@@ -617,13 +617,15 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
   section(
     "Inputs",
     [
-      `- module_path: ${module.module}`,
+      `- module_path: ${module.modulePath}`,
+      `- module: ${module.module}`,
       `- pack: ${module.pack.name}`,
       `- attempt: ${attempt.number} of ${attempt.limit}`,
     ].join("\n"),
   );
   const residue = residueLines(module.residue);
-  if (attempt.build !== undefined) section("Building", buildInstructions(attempt.build));
+  if (attempt.build !== undefined)
+    section("Building", buildInstructions(attempt.build, module.modulePath));
   section(
     "Residue",
     residue.length === 0 ? "None." : dataBlock("build output", residue.join("\n")),

@@ -59,6 +59,8 @@ export const RELEASE_CHECK_TIMEOUT_MS = 30 * 60_000;
 export interface ReleaseChecksOptions {
   /** The module's worktree. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the check runs there. */
+  modulePath: string;
   /** The target JDK, as the Challenger uses it. */
   javaHome: string;
   env: EnvSource;
@@ -92,7 +94,8 @@ export function releaseChecks(options: ReleaseChecksOptions): GateCheck[] {
         `-Dmaven.repo.local=${sunsetPath(["m2"], options.env)}`,
         "test",
       ],
-      cwd: options.dir,
+      // Only the check runs in the module's folder; the patch and diff belong to the worktree.
+      cwd: resolveModuleDir(options.dir, options.modulePath),
       timeoutMs: options.timeoutMs ?? RELEASE_CHECK_TIMEOUT_MS,
     },
   ];

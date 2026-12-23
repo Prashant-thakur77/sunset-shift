@@ -42,9 +42,14 @@ const recorder = () => {
 
 describe("releaseChecks", () => {
   it("is the module's Maven test run on the target JDK, as a program and an argument array", () => {
-    const [check, ...rest] = releaseChecks({ dir: "/w/m", javaHome: "/jdk17", env });
+    const [check, ...rest] = releaseChecks({
+      dir: "/w/m",
+      modulePath: "sub/app",
+      javaHome: "/jdk17",
+      env,
+    });
     expect(rest).toEqual([]);
-    expect(check?.cwd).toBe("/w/m");
+    expect(check?.cwd).toBe("/w/m/sub/app");
     expect(check?.timeoutMs).toBe(RELEASE_CHECK_TIMEOUT_MS);
     const command = check?.command ?? [];
     expect(command[0]).toMatch(/env$/);
@@ -55,8 +60,19 @@ describe("releaseChecks", () => {
     expect(command).not.toContain("-o");
   });
 
+  it("runs a module at the root in the worktree", () => {
+    const [check] = releaseChecks({ dir: "/w/m", modulePath: ".", javaHome: "/j", env });
+    expect(check?.cwd).toBe("/w/m");
+  });
+
   it("goes offline only when asked", () => {
-    const [check] = releaseChecks({ dir: "/w", javaHome: "/j", env, offline: true });
+    const [check] = releaseChecks({
+      dir: "/w",
+      modulePath: ".",
+      javaHome: "/j",
+      env,
+      offline: true,
+    });
     expect(check?.command).toContain("-o");
   });
 });
@@ -69,6 +85,7 @@ describe("workerReleaseGate", () => {
     module: "core",
     env,
     dir: "/w/m",
+    modulePath: ".",
     baseCommit: "abc123",
     javaHome: "/jdk17",
     emit: emit as never,

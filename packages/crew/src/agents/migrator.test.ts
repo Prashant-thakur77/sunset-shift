@@ -1719,6 +1719,17 @@ describe("buildTask", () => {
     ],
   };
 
+  it("gives the folder as module_path and the Maven id as module, and the bullet only in a subfolder", () => {
+    const root = buildTask(input(), attempt);
+    expect(root).toContain("- module_path: .\n- module: core");
+    const build = { localRepo: "/r", worktree: "/x", javaHome: "/j" };
+    expect(buildTask(input(), { ...attempt, build })).not.toContain("builds the whole repository");
+    const sub = { ...input(), modulePath: "app/core" };
+    const task = buildTask(sub, { ...attempt, build });
+    expect(task).toContain("- module_path: app/core\n- module: core");
+    expect(task).toContain("Only the tests of `app/core` decide");
+  });
+
   it("names restored test files, their compile errors and the rule in the task (task 102)", () => {
     const residue = {
       ...input().residue,

@@ -33,7 +33,7 @@ export const STREAM_BUILD_SENTENCE =
   "The crew runs the builds from here on, so do not run the whole build yourself.";
 
 /** The task section "Building", as Markdown without its heading. */
-export function buildInstructions(build: BuildInstructions): string {
+export function buildInstructions(build: BuildInstructions, modulePath = "."): string {
   const scratch = join(build.worktree, SCRATCH_DIR);
   const command = buildCommand(build);
   return [
@@ -48,6 +48,11 @@ export function buildInstructions(build: BuildInstructions): string {
     "- Never redirect output to `$HOME`, `/tmp` or any path outside the worktree. A command that reaches outside the worktree is refused and stops the session.",
     "- If the fix needs a dependency or plugin that is not in that repository, change the build file (`pom.xml`) anyway, name the missing coordinates (`groupId:artifactId:version`) in your final text, and stop. The crew downloads them and builds again.",
     "- If the build command is refused, do not try another way to run it. The crew then runs it itself and sends you the result.",
+    ...(modulePath === "."
+      ? []
+      : [
+          `- The command builds the whole repository. Every module has to compile, because the scan of the pull request compiles all of them. Only the tests of \`${modulePath}\` decide about this patch; tests of other modules that fail on the target JDK are left for those modules' own turn.`,
+        ]),
     ...(build.measuredBuildSeconds !== undefined && build.measuredBuildSeconds > LONG_BUILD_SECONDS
       ? [
           `- The whole build takes about ${Math.round(build.measuredBuildSeconds)} seconds. The crew runs the build after each turn and sends you the result. Do not run the whole build yourself; run only a single test class if you must.`,
