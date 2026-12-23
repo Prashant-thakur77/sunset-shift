@@ -1614,7 +1614,7 @@ Docker Hub no longer has `openjdk:8`, `8-jdk`, `8-jre`, `8-slim`, `8-jdk-alpine`
 (asked on 23 December 2026). Nine projects of the fleet start a `Dockerfile` from one of them and cannot build it
 on a machine that does not hold the old image.
 
-SonarQube gate passed at 96.0% coverage on new code.
+SonarQube gate passed at 89.1% coverage on new code.
 
 Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 
