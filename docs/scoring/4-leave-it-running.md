@@ -17,6 +17,7 @@ a patch that fails a check is not merged.
 | Work that can be trusted | SonarQube, Gitar, the frozen tests, the behaviour checks and a last test run accept the same commit | [What decides a merge](../../README.md#what-decides-a-merge) |
 | It cannot cheat | The old tests are frozen. Eleven cheat patches are each refused with the right reason | [the table](../../README.md#cheat-patches-the-challenger-refuses) |
 | It still works after the merge | 12,046 calls to the old and the new build of the night's 23 migrations: 19 repositories answer the same, 2 differ, 2 have nothing to call | [recheck.csv](../../results/recheck.csv) |
+| It asks first, where you already are | 79 approval requests and 5 morning reports posted to Discord over the stored runs, and a Discord error that did not stop the night | [the messages](../../README.md#it-reports-to-discord) |
 | It cannot overspend | With no cap set, the crew refuses to start. New modules stop at 80% of the cap. The long night spent $65.36 of $250 | [report.txt](../../runs/2026-12-22/report.txt) |
 | It survives a crash | 200 forced kills, nothing sent twice | [chaos.csv](../../results/chaos.csv) |
 

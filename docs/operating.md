@@ -3,6 +3,16 @@
 This page is for the person who leaves Sunset Shift running: how to start it each evening, how to
 stop it, what to look at in the morning and what to do when something goes wrong.
 
+## Connect Discord
+
+1. In your server, open the channel's settings, then Integrations, Webhooks, New Webhook, and copy the address.
+2. Put it in `.env` as `DISCORD_WEBHOOK_URL`. It is a secret: anyone who has it can post in the channel.
+3. Set `DASHBOARD_APPROVAL_TOKEN` too, so you can answer a request from the dashboard link in the message. Without it, use
+   the `omega permissions approve` command that the message shows.
+
+From then on the channel gets one message for each approval the crew needs and one short report in the morning. If Discord
+does not answer, the crew logs `chat.failed` and the night goes on; the request still waits on the dashboard.
+
 ## Before the first night
 
 1. Run `pnpm sunset scan <repository>` on each repository you plan to list. It needs no keys or
