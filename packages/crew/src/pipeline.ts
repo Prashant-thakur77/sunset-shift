@@ -89,6 +89,7 @@ import { pullRequestText } from "./pr-text.js";
 import type { RecipePack } from "./recipes/pack.js";
 import type { RemovedAnswerer } from "./removed-lines.js";
 import { createRoleRunner, type HandoffJournal, type RoleName } from "./roles.js";
+import { type VersionMove, versionMoves } from "./version-moves.js";
 
 export type Awaiting = "approval" | "merge" | "budget";
 
@@ -1260,7 +1261,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   };
 
   /** The pull request text of this module, from the manifest numbers the module has. */
-  const migrationBody = (): string => {
+  const migrationBody = (moves?: readonly VersionMove[]): string => {
     // A manifest restored from a checkpoint or a test double may lack a part: the sentence is left out.
     const observed = manifest?.classVersion?.observed ?? [];
     return pullRequestText({
@@ -1276,6 +1277,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
       curedRefusals: standing.map((s) => s.evidence),
       personRefusals: personKnown.map((r) => r.reason),
+      versionMoves: moves,
     });
   };
 
@@ -1300,6 +1302,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           title: `Migrate ${input.module} with ${input.pack.name}`,
           pack: input.pack.name,
           body: `${migrationBody()}\n${workflowNote([...workflowFiles])}${bodyNotesText([...bodyNotes])}`,
+          bodyFor: (pomPatch: string) =>
+            `${migrationBody(versionMoves(pomPatch))}\n${workflowNote([...workflowFiles])}${bodyNotesText([...bodyNotes])}`,
           ...(input.pack.challengeMode === undefined
             ? {}
             : { challengeMode: input.pack.challengeMode }),
