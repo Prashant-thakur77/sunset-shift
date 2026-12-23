@@ -3,7 +3,7 @@
 Old runtimes stay in production because the upgrade is long, dull and risky, and nobody has a free week for it.
 
 Sunset Shift does that work at night, one module at a time, and merges only what independent checks accept.
-So far 62 migrations from Java 8 to Java 17 are merged, in 61 public repositories
+So far 62 migrations from Java 8 to Java 17 are merged, in our forks of 61 public repositories
 ([the list](../README.md#what-it-has-merged)).
 
 ## What happens to a system that stays behind

@@ -71,8 +71,8 @@ hide a dead program. It does not show how often.
 
 A hook looks at each write Tirion tries and blocks one that touches a frozen test
 ([`frozen-paths.ts`](../packages/tools/src/guard/frozen-paths.ts#L160-L220)). The Challenger then compares the
-tests again after the run. [Ten patches](../README.md#cheat-patches-the-challenger-refuses), nine that cheat or
-change behaviour and one honest one, check that it gives the right refusal.
+tests again after the run. [Twelve patches](../README.md#cheat-patches-the-challenger-refuses), eleven that cheat
+or change behaviour and one honest one, check that it gives the right answer.
 
 ### The author cannot touch the judges
 

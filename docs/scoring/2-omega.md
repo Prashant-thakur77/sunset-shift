@@ -22,8 +22,8 @@ killed the crew 200 times and no write was sent twice.
 | A readable log | One plain line per step: time, agent, message | [night-shift.log](../../runs/2026-12-22/night-shift.log) |
 
 Omega carries more than the runs. Tirion works under its `SubagentSupervisor`, one spend ledger covers every model call,
-approvals are Omega permission requests, and lessons from refused modules live in its memory store. The map lists 39
-parts.
+approvals are Omega permission requests, and a memory store is ready for lessons from refused modules, though none has
+been used yet. The map lists 39 parts.
 
 ## Check it yourself
 
@@ -40,9 +40,10 @@ crew asks the remote, finds the pull request and does not open a second one. The
 scripts/chaos-soak.sh --kills 3 --seed 12 --without-reconcile
 ```
 
-To recompute the long night's figures and check its files against their checksums:
+To recompute the long night's figures, then check its files against their checksums:
 
 ```sh
+pnpm night:stats --runs-dir runs --epoch 2026-12-22
 pnpm night:stats --runs-dir runs --epoch 2026-12-22 --verify
 ```
 

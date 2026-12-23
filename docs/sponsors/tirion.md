@@ -18,7 +18,7 @@ Tirion by itself, on other people's code.
 | Runs the crew started in its three nights | 48, 73 and 379. 39 of the 73 never got a session, through a fault of ours | `tirion.started` in the events of [20](../../runs/2026-12-20/events.jsonl), [21](../../runs/2026-12-21/events.jsonl) and [22 December](../../runs/2026-12-22/events.jsonl) |
 | Runs in the first three day runs of 23 December | 93, 57 and 30 | the same event in the folders [2026-12-23](../../runs/2026-12-23/events.jsonl), [-24](../../runs/2026-12-24/events.jsonl) and [-25](../../runs/2026-12-25/events.jsonl) |
 | Cost of the 379 runs of the last night | $65.35, Tirion's estimate | [build journal](../build-journal.md#fleet-night-22-december-2026-utc) |
-| Tirion cost per merged repository | median $0.72, failed attempts included | [README](../../README.md), from [merged-cost.csv](../../results/merged-cost.csv) |
+| Tirion cost per merged repository | median $0.83, failed attempts included | [README](../../README.md), from [merged-cost.csv](../../results/merged-cost.csv) |
 | Sessions resumed after a refused command | 113 in those six folders | `tirion_permission_resume` in the same events |
 
 The build runs used mostly Claude Sonnet 5.5, with Opus 5.5 for the larger tasks and Haiku 5.5 for small

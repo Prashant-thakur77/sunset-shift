@@ -3,7 +3,7 @@
 The repository was created on 16 December 2026 at 21:58 UTC. This page covers what was built from then to the
 deadline day, 23 December: two hours on the first evening, six full days (17 to 22 December) and the last day.
 In that time an empty folder became a crew that ran a night of 7 h 07 min without a restart and merged Java 17
-migrations into 23 public repositories. Two full nights before that one merged nothing, and this page says why.
+migrations into our forks of 23 public repositories. Two full nights before that one merged nothing, and this page says why.
 
 All dates and times are UTC. The details of every pull request are in the [build journal](build-journal.md).
 
@@ -13,7 +13,7 @@ All dates and times are UTC. The details of every pull request are in the [build
 | --- | --- | --- |
 | Pull requests merged | 144 | [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr+is%3Amerged) |
 | Tirion runs that wrote the code | 493 in 390 sessions, $303.19 by Tirion's own estimate, failed runs included | [tirion-runs.md](tirion-runs.md) |
-| Commits | 799 | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
+| Commits | 800 | [history](https://github.com/Prashant-thakur77/sunset-shift/commits/main) |
 | Task files Tirion worked from | 241 | [`tasks/`](../tasks/) |
 | Tests in the suite | 3,081 | [tests.md](tests.md) |
 | Full-fleet nights | 3: 20, 21 and 22 December | [`runs/`](../runs/README.md) |

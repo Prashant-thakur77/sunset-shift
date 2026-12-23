@@ -12,8 +12,8 @@ passed its gate. For the 23 merged in the long night, the old and the new code w
 | Unit and integration suite | Each part does what its task file asks. No network and no keys | 3,081 tests. CI runs them on every pull request | `*.test.ts` beside the code, [CI](../.github/workflows/ci.yml) | `pnpm test` |
 | Coverage gate | New code is tested before it merges | SonarQube asks for 80% on new code, and the suite itself fails below 80% of lines. 92.3% on main on 23 December | [`vitest.config.ts`](../vitest.config.ts), [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) | `pnpm test:coverage` |
 | Tests with real JDKs | The checks work on real Maven builds with JDK 8, 17 and 21, not only on stand-ins | 13 test files, in a CI job of their own | `*.java.test.ts`, [`challenge.java.test.ts`](../packages/challenger/src/challenge.java.test.ts) | `scripts/prime-maven.sh`, then `pnpm test:java` |
-| Harness tests | The benchmark counts, scores and cuts off as written | 3 Python test files, in CI | [`eval/tests/`](../eval/tests/) | `python -m pytest -c eval/pytest.ini eval/tests` |
-| Stored nights | The files of a night are the ones it wrote, and the figures follow from them | 3 nights, each with checksums | [`runs/`](../runs/README.md) | `pnpm night:stats --runs-dir runs --epoch 2026-12-22 --verify` |
+| Harness tests | The benchmark counts, scores and cuts off as written | 3 Python test files, in CI | [`eval/tests/`](../eval/tests/) | `python -m pip install -r eval/requirements-dev.txt`, then `python -m pytest -c eval/pytest.ini eval/tests` |
+| Stored nights | The files of a night are the ones it wrote, and the figures follow from them | 3 nights, each with checksums | [`runs/`](../runs/README.md) | `pnpm night:stats --runs-dir runs --epoch 2026-12-22` for the figures, with `--verify` for the checksums |
 
 The Java tests need `JAVA8_HOME`, `JAVA17_HOME` and `JAVA21_HOME`.
 

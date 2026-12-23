@@ -15,7 +15,7 @@ scripts/judge-kill.sh --seed 12
 
 The script starts a night on the built-in fixture repositories, sends `SIGKILL` to the whole process group at a moment chosen from the seed, starts the night again and prints what happened. Seed 12 kills in the worst place: the remote has accepted a write (a pull request) and the crew has not yet recorded it.
 
-This is the output of that command on main, 19 December 2026:
+This is the output of that command on main, 18 December 2026 (UTC):
 
 ```
 seed 12 (repeat this run with --seed 12)

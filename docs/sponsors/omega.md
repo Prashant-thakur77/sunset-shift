@@ -23,7 +23,7 @@ We killed the crew 200 times. No write was sent twice and no module was lost ([`
 | Kills on every pull request | 10 more, in CI | [`ci.yml`](../../.github/workflows/ci.yml#L38-L39) |
 | Writes to the outside in the six runs | 811, each key once | `effects.jsonl` in each run folder |
 
-"The last night" is 22 December 2026. The six runs are three nights and three day runs. The soak uses a local
+"The last night" is 22 December 2026. The six runs are the three nights and the first three of four day runs. The soak uses a local
 stand-in for GitHub and for Tirion, so anybody can repeat it without keys ([how](../chaos.md)).
 
 ## How deeply we used it

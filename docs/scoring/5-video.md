@@ -50,7 +50,7 @@ scripts/judge-kill.sh --seed 12
 The figures of the night can be recomputed from the stored files:
 
 ```sh
-pnpm night:stats --runs-dir runs --epoch 2026-12-22 --verify
+pnpm night:stats --runs-dir runs --epoch 2026-12-22
 ```
 
 ## Where it falls short
