@@ -125,6 +125,72 @@ describe("checkLibraries", () => {
     );
   });
 
+  it("asks Guice with the whole class path, the Guice jar first", async () => {
+    const guice = "com/google/inject/Guice";
+    const s = await setup(guice, says("result ok"), "guice-3.0.jar", `${guice}.class`);
+    const other = join(s.input.worktree, "guava-1.jar");
+    await writeFile(other, fakeJar(["a/B.class"]));
+    const asked: Parameters<ReaderRunner>[0][] = [];
+    const runner: ReaderRunner = async (request) => {
+      asked.push(request);
+      return { stdout: "result ok\n", stderr: "", code: 0, timedOut: false };
+    };
+    const jar = join(s.input.worktree, "guice-3.0.jar");
+    const r = await checkLibraries({ ...s.input, classpath: [other, jar], runner });
+    expect(r.check?.status).toBe("passed");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]?.classpath).toEqual([jar, other]);
+    expect(asked[0]?.opens).toBeUndefined();
+  });
+
+  it("refuses Guice that cannot create an object, with the new text", async () => {
+    const guice = "com/google/inject/Guice";
+    const s = await setup(
+      guice,
+      says("result fail InaccessibleObjectException: Unable to make defineClass\n"),
+      "guice-3.0.jar",
+      `${guice}.class`,
+    );
+    const r = await checkLibraries(s.input);
+    expect(r.check?.status).toBe("failed");
+    expect(r.refusals[0]?.evidence).toBe(
+      "guice 3.0 cannot create an object on Java 17 (InaccessibleObjectException: Unable to make defineClass). A program that injects a class then fails, and no test has to show it. Raise it to 5.0.1 or later.",
+    );
+    const cannot = await setup(
+      guice,
+      says("result error NoSuchMethodException\n"),
+      "guice-3.0.jar",
+      `${guice}.class`,
+    );
+    expect((await checkLibraries(cannot.input)).check?.status).toBe("not_run");
+    const none = await setup(
+      "java/lang/Object",
+      says("result fail x"),
+      "guice-3.0.jar",
+      `${guice}.class`,
+    );
+    expect((await checkLibraries(none.input)).check).toBeUndefined();
+  });
+
+  it("opens java.lang for Guice when the POM does", async () => {
+    const guice = "com/google/inject/Guice";
+    const s = await setup(guice, says("result ok"), "guice-3.0.jar", `${guice}.class`);
+    await writeFile(
+      join(s.input.worktree, "pom.xml"),
+      "<Add-Opens>java.base/java.lang</Add-Opens>",
+    );
+    const asked: Parameters<ReaderRunner>[0][] = [];
+    const r = await checkLibraries({
+      ...s.input,
+      runner: async (request) => {
+        asked.push(request);
+        return { stdout: "result ok\n", stderr: "", code: 0, timedOut: false };
+      },
+    });
+    expect(asked[0]?.opens).toBe(true);
+    expect(r.check?.detail).toContain("--add-opens java.base/java.lang=ALL-UNNAMED");
+  });
+
   it("looks at each module below a parent", async () => {
     const s = await setup(BUDDY, says("result ok"));
     const web = join(s.input.worktree, "web", "target", "classes");

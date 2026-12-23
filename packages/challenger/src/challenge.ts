@@ -856,7 +856,7 @@ function addCheck(
 }
 
 /**
- * Adds the check `libraries_read_classes` (ByteBuddy, ASM, Javassist read the new classes). Runs
+ * Adds the check `libraries_read_classes` (ByteBuddy, ASM, Javassist read the new classes; Guice creates an object). Runs
  * where `withFramework` does: after the frozen oracle passed and the behaviour checks ran.
  */
 async function withLibraries(
