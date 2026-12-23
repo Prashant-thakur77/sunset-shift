@@ -1225,6 +1225,78 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   golden_confirm_unavailable: oldNotAsked("golden"),
   fuzz_unconfirmed: notRepeated("fuzz", "calls", "they are no counterexample"),
   fuzz_confirm_failed: oldNotAsked("fuzz"),
+  child_recorded: (event) => {
+    const calls = num(event.data, "calls") ?? 0;
+    return say(
+      "challenger",
+      event,
+      `recorded the behaviour of the part ${str(event.data, "path") ?? "?"} below it, ${plural(calls, "call")}`,
+    );
+  },
+  child_not_run: (event) =>
+    say(
+      "challenger",
+      event,
+      `could not check the part ${str(event.data, "path") ?? "?"} below it, so it is left out: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  children_time_limit: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran out of time before the part ${str(event.data, "path") ?? "?"} below it, so it is not checked`,
+    ),
+  capture_through_children: (event) =>
+    say(
+      "challenger",
+      event,
+      `its tests run in the parts below it, so they were run from the top: ${someOf(event.data?.modules) ?? "no part named"}`,
+    ),
+  // The `recheck` command says it with a repository and two commits, the check itself with a count.
+  recheck_started: (event) => {
+    const count = num(event.data, "modules");
+    const repo = str(event.data, "repo");
+    return say(
+      "challenger",
+      event,
+      count === undefined
+        ? `started a second check of ${repo ?? "the repository"}, comparing two commits`
+        : `started a second check of ${plural(count, "module")}`,
+    );
+  },
+  recheck_module: (event) => {
+    const status = str(event.data, "status");
+    const result =
+      status === "same"
+        ? "behaves as before"
+        : status === "different"
+          ? "behaves differently"
+          : status === "not_run"
+            ? "had nothing to compare"
+            : "could not be checked";
+    return say(
+      "challenger",
+      event,
+      `second check: ${str(event.data, "path") ?? "a module"} ${result}`,
+    );
+  },
+  test_keeper_check_red: (event) =>
+    say(
+      "characterizer",
+      event,
+      "the test writer's own check was red, but it added new tests; the crew's build decides on them",
+    ),
+  golden_explained_by_content: (event) =>
+    say(
+      "challenger",
+      event,
+      `the text of a library object changed but its content did not (${str(event.data, "type") ?? "unknown type"}), so the difference is not held against the migration`,
+    ),
+  golden_parts_failed: (event) =>
+    say(
+      "challenger",
+      event,
+      `could not compare library objects by content, so their differences stand: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   // The evaluation's arms (`eval/arms`), written as `eval.<kind>` beside the arm's result.
   "eval.arm_started": (event) => {
     const data = event.data;
