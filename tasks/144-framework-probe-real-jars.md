@@ -30,7 +30,7 @@ where to put it: the manifest entry `Add-Opens: java.base/java.lang` of the exec
 - `packages/challenger/src/framework-reader.java.test.ts` gets one test with that table's rows for these versions (3.2.5, 5.0.9 without and with `opens`, 5.2.6, 5.3.39)
   and one for the two ByteBuddy versions (1.10.18 cannot read major 61, 1.11.22 can). A missing JAR is an error that names `scripts/prime-maven.sh`, never a skip.
 - Unit tests for the parsers with an empty message.
-On this computer the JARs are in `/home/prashant/.cache/sunset-shift/m2`; if your sandbox cannot read it, write the test and say so: I run it.
+On this computer the JARs are in `~/.cache/sunset-shift/m2`; if your sandbox cannot read it, write the test and say so: I run it.
 
 ## Running tests
 No command may take more than 90 seconds: the connection to the model breaks after that. Run `pnpm typecheck`, `pnpm lint` and only the test

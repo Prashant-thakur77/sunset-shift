@@ -18,7 +18,7 @@ The same command outside the sandbox works.
 - `maven` or `sandbox` test: a `readable` folder below a hidden one gets a `--ro-bind`, never `--bind`; without it there is none.
 - `codemod.test.ts`: with a fake runner, the java17 pack's step gets `readable: [<pack folder>]`; a pack without the placeholder gets none.
 - Then run the real one, which needs the network of nobody: 
-  `JAVA8_HOME=/home/prashant/.sdkman/candidates/java/8.0.514.0+1-tem JAVA17_HOME=/home/prashant/.sdkman/candidates/java/17.0.21.1+2-tem timeout 80 pnpm exec vitest run --config vitest.java.config.ts packages/crew/src/agents/codemod.java.test.ts -t "008 fixture"`
+  `JAVA8_HOME=~/.sdkman/candidates/java/8.0.514.0+1-tem JAVA17_HOME=~/.sdkman/candidates/java/17.0.21.1+2-tem timeout 80 pnpm exec vitest run --config vitest.java.config.ts packages/crew/src/agents/codemod.java.test.ts -t "008 fixture"`
   If your own sandbox does not let it run, say so and stop there: I run it.
 
 ## Running tests
