@@ -659,7 +659,7 @@ Tirion: 5 runs, 4.18M input and 52K output tokens, $2.91 (Opus).
 
 ## [#60](https://github.com/Prashant-thakur77/sunset-shift/pull/60) Add night stats and a checksum check for stored nights
 
-`pnpm night:stats --epoch <date>` reads a stored night's `events.jsonl` and prints when the night started and ended, its span, the longest stretch with no restart, the restart times, the largest gap between events inside the night, the minutes a module was running, each module's outcome counted once, the pull requests, the spend and the restarts. `--write-sums` writes a `SHA256SUMS` file for the night folder, and `--verify` names every changed, missing or added file and exits 1 if any differ, so a judge can check that `runs/` was not edited after the night.
+`pnpm night:stats --runs-dir runs --epoch <date>` reads a stored night's `events.jsonl` and prints when the night started and ended, its span, the longest stretch with no restart, the restart times, the largest gap between events inside the night, the minutes a module was running, each module's outcome counted once, the pull requests, the spend and the restarts. `--write-sums` writes a `SHA256SUMS` file for the night folder, and `--verify` names every changed, missing or added file and exits 1 if any differ, so a judge can check that `runs/` was not edited after the night.
 
 | Source | Finding | Result |
 | --- | --- | --- |
@@ -697,7 +697,7 @@ Tirion: 4 runs, 1.13M input and 36K output tokens, $1.50 (Opus).
 
 The first full-fleet night, on `main` at e2381b5 (before #57 to #66), with a $12 night cap, a $1.20
 repository cap and Tirion on the `value` config set (Claude Sonnet 5.5). Its files are in
-[`runs/2026-12-20/`](../runs/2026-12-20/), and `pnpm night:stats --epoch 2026-12-20` prints the figures
+[`runs/2026-12-20/`](../runs/2026-12-20/), and `pnpm night:stats --runs-dir runs --epoch 2026-12-20` prints the figures
 below from them.
 
 The controller started at 17:49 so the Scout could read 109 repositories before the window. Before
@@ -732,7 +732,7 @@ The morning report was posted at 01:25 UTC on 21 December with
 `pnpm sunset report --epoch 2026-12-20 --post-issue` on `main` after #66, as
 [sunset-shift-fleet/night-reports#2](https://github.com/sunset-shift-fleet/night-reports/issues/2).
 That command appends its own events to `events.jsonl` and `night.log`. `SHA256SUMS` was written after
-it, when the folder was copied into this repository, so `pnpm night:stats --epoch 2026-12-20 --verify`
+it, when the folder was copied into this repository, so `pnpm night:stats --runs-dir runs --epoch 2026-12-20 --verify`
 checks the folder as committed. Tirion's own session store (`tirion-subagent-sessions.json` and
 `tirion-subagent-sessions.json.encrypted`) stays out of the repository, as `.gitignore` says;
 `tirion-sessions.jsonl`, the crew's record of each Tirion session it started, is included.
@@ -881,7 +881,7 @@ Tirion: 1 run, $0.12 (Sonnet).
 
 The second full-fleet night, on `main` at 0f8e911, with a $40 night cap, a $4 repository cap and Tirion
 on the `default` config set. Its files are in [`runs/2026-12-21/`](../runs/2026-12-21/), and
-`pnpm night:stats --epoch 2026-12-21` prints the times, the module counts and the park reasons.
+`pnpm night:stats --runs-dir runs --epoch 2026-12-21` prints the times, the module counts and the park reasons.
 
 The supervisor started the controller once, at 18:00:29, so the Scout could read 109 repositories. The
 night opened at 22:01:30 and stopped by itself at 04:46:16, after 6 h 44 min 45 s with no restart, no
@@ -1648,7 +1648,7 @@ The scan was ours to repair, not the gate. On 22 December a setup script, run ou
 
 The third full-fleet night, on `main` at 844d3a1 with a $250 night cap and a $15 repository cap, both
 on estimates: Tirion ran on a Claude plan, which bills no single run. Its files are in
-[`runs/2026-12-22/`](../runs/2026-12-22/), and `pnpm night:stats --epoch 2026-12-22` prints the times, the
+[`runs/2026-12-22/`](../runs/2026-12-22/), and `pnpm night:stats --runs-dir runs --epoch 2026-12-22` prints the times, the
 module counts and the park reasons.
 
 The controller started once, at 19:38, and read the repositories. The first module began at 22:02:11 and

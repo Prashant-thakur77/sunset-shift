@@ -1,0 +1,807 @@
+10:20  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+10:20  scout          sunset-shift-fleet/qute: 13 modules, 45 tests
+10:20  scout          sunset-shift-fleet/TLVCodec: 4 modules, 1 test
+10:21  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+10:21  scout          sunset-shift-fleet/dust: 6 modules, 149 tests
+10:21  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+10:21  scout          sunset-shift-fleet/traveler: 3 modules, 12 tests
+10:21  scout          sunset-shift-fleet/kafka-connect-jdbc-sink: 1 module, 22 tests
+10:22  scout          sunset-shift-fleet/copybook4java: 4 modules, 289 tests
+10:22  controller     sunset-shift-fleet__lsql sunset:scout: the branch moved from f58c7d2 to 9dd8e13; the module starts at the new commit
+10:22  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+10:22  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+10:22  scout          sunset-shift-fleet/BootNettyRpc: 9 modules, 3 tests
+10:22  scout          sunset-shift-fleet/SansOrm: 1 module, 84 tests
+10:23  scout          sunset-shift-fleet/simulator-google-sheets: 1 module, 56 tests
+10:23  scout          sunset-shift-fleet/spring-security-fundamentals: 1 module, 61 tests
+10:23  scout          sunset-shift-fleet/ph-xpath2: 1 module, 7 tests
+10:23  scout          sunset-shift-fleet/poli: 1 module, 127 tests
+10:23  controller     builds run in a file sandbox
+10:23  controller     night 2026-12-24 started: 17 repositories, 79 modules queued, cap $100.00
+10:23  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: repository overrides apply: 5 attempts at most
+10:23  characterizer  handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the codemod (attempt 0)
+10:23  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: repository overrides apply: 5 attempts at most
+10:23  characterizer  handed the work for com.zaxxer:sansorm to the codemod (attempt 0)
+10:23  controller     com.shzlw.poli:poli: the branch moved from e761407 to 0960c58; the module starts at the new commit
+10:23  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: repository overrides apply: 5 attempts at most
+10:23  controller     sunset-shift-fleet_poli-55e028759c com.shzlw.poli:poli:manifest: the branch moved from e761407 to 0960c58; the module starts at the new commit
+10:24  characterizer  sunset-shift-fleet/poli com.shzlw.poli:poli: the project brings its own coverage agent, so coverage is measured with that one
+10:24  codemod        sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: codemod changed some files
+10:24  codemod        sunset-shift-fleet/SansOrm com.zaxxer:sansorm: codemod changed some files
+10:24  codemod        handed the patch for com.zaxxer:sansorm to the migrator (attempt 0)
+10:24  characterizer  handed the work for com.shzlw.poli:poli to the codemod (attempt 0)
+10:24  migrator       sunset-shift-fleet/SansOrm com.zaxxer:sansorm: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+10:24  codemod        sunset-shift-fleet/poli com.shzlw.poli:poli: codemod changed some files
+10:24  codemod        handed the patch for com.shzlw.poli:poli to the migrator (attempt 0)
+10:24  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+10:25  migrator       sunset-shift-fleet/SansOrm com.zaxxer:sansorm: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+10:25  codemod        handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the migrator (attempt 0)
+10:25  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+10:26  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+10:26  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+10:26  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+10:26  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: the crew's own build ended with exit code 1 after 1 second; the result goes to the session
+10:27  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+10:27  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion's run failed but left a new patch; the Challenger judges it
+10:27  migrator       started the programs of the old code on the old Java: target/poli-0.12.2.jar: still running at the end of the watch
+10:28  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module still packages
+10:28  migrator       started the programs of the old code on the old Java: the module has no program
+10:28  challenger     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: the module can no longer be packaged
+10:28  challenger     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: the program start check did not run: the package check did not pass, so no program was started
+10:28  challenger     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: refused, package_failed
+10:28  migrator       sunset-shift-fleet/SansOrm com.zaxxer:sansorm: attempt 2 may spend $1.58, more than the fixed $0.80: $7.91 of the budget is left
+10:28  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the programs of the module start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+10:28  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module's Spring reads the new classes
+10:28  migrator       handed the patch for com.shzlw.poli:poli to the gatekeeper (attempt 1)
+10:28  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: pushed 3 files to sunset/com.shzlw.poli_poli-6065fef6a5
+10:28  gatekeeper     sunset-shift-fleet/poli: updated the open pull request #8 with the new patch instead of opening one
+10:29  challenger     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: refused, build_failed
+10:29  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: attempt 2 may spend $1.57, more than the fixed $0.80: $7.87 of the budget is left
+10:31  challenger     the module still packages
+10:31  challenger     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: the module still packages
+10:31  challenger     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: the program start check did not run: the module has no program
+10:31  migrator       handed the patch for com.zaxxer:sansorm to the gatekeeper (attempt 2)
+10:31  challenger     the programs of the module start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+10:31  challenger     the module's Spring reads the new classes
+10:32  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: pushed 1 file to sunset/com.zaxxer_sansorm-a2084bd28b
+10:32  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: vortex did not run: Vortex is not enabled for this SonarQube organization
+10:32  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+10:32  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: approval request posted to chat
+10:32  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/poli/pull/8, SonarQube gate passed, Gitar approved, not checked: fuzz
+10:32  controller     io.syndesis.simulator:simulator-google-sheets: the branch moved from cd93fc0 to 374be74; the module starts at the new commit
+10:32  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: repository overrides apply: 5 attempts at most
+10:32  controller     sunset-shift-fleet_simulator-google-sheets-b4f722da5c io.syndesis.simulator:simulator-google-sheets:manifest: the branch moved from cd93fc0 to 374be74; the module starts at the new commit
+10:32  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: surefire skip in pom.xml is set, but 32 tests ran anyway
+10:32  characterizer  handed the work for io.syndesis.simulator:simulator-google-sheets to the codemod (attempt 0)
+10:32  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: the connection to the model broke (run 1); this is not the module's failure and no attempt is counted, so the crew builds and the work goes on in the same session
+10:32  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+10:32  codemod        sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: codemod changed some files
+10:32  codemod        started the programs of the old code on the old Java: target/simulator-google-sheets-0.1-SNAPSHOT.jar: started
+10:32  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+10:32  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: java.lang.reflect.InaccessibleObjectException: Unable to make protected final java.lang.Class java.lang.ClassLoader.defineClass(java.lang.String,byte[],int,int,java.security.ProtectionDomain) throws java.lang.ClassFormatError accessible: module java.base does not "opens java.lang" to unn….
+10:32  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring is too old to read the new classes
+10:32  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, framework_too_old, program_does_not_start
+10:32  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the checks refused the automatic rewrite (framework_too_old, program_does_not_start), so the Migrator gets the evidence and fixes it
+10:32  codemod        handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 0)
+10:32  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+10:33  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+10:33  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+10:33  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the programs of the module start: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+10:33  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang
+10:33  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+10:33  migrator       handed the patch for io.syndesis.simulator:simulator-google-sheets to the gatekeeper (attempt 1)
+10:33  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: pushed 2 files to sunset/io.syndesis.simulator_simulator-google-sheets-140092af19
+10:33  gatekeeper     sunset-shift-fleet/simulator-google-sheets: updated the open pull request #5 with the new patch instead of opening one
+10:34  migrator       sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: the crew's own build ended with exit code 0 after 123 seconds, 22 tests run, 0 failed, 0 errors; the result goes to the session
+10:36  challenger     the module still packages
+10:36  challenger     the program start check did not run: the module has no program
+10:36  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: vortex did not run: Vortex is not enabled for this SonarQube organization
+10:36  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+10:36  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: approval request posted to chat
+10:36  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/SansOrm/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+10:36  controller     a person refused com.shzlw.poli:poli, it is not merged
+10:36  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: repository overrides apply: 5 attempts at most
+10:36  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: refused, approval_denied: a person refused the merge
+10:36  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: repository overrides apply: 5 attempts at most
+10:37  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused
+10:37  gatekeeper     handed the patch for io.syndesis.simulator:simulator-google-sheets to the triage (attempt 1)
+10:37  triage         handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 1)
+10:37  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 2 may spend $1.58, more than the fixed $0.80: $7.89 of the budget is left
+10:38  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion left the patch 4864665fa565 unchanged, so it was not pushed again and Gitar was not asked again
+10:38  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: answered Gitar's finding "Bug: Tests were run before the change, not after the Java 17 migration" on 8b1926956276 with Tirion's answer; Gitar decides
+10:40  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Gitar says this account is close to its monthly review limit
+10:40  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Gitar kept the answered finding "Bug: Tests were run before the change, not after the Java 17 migration"; Tirion gets its reply
+10:40  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 3 may spend $1.95, more than the fixed $0.80: $7.80 of the budget is left
+10:40  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion left the patch 4864665fa565 unchanged, so it was not pushed again and Gitar was not asked again
+10:40  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: waiting for a person: Gitar still blocks the merge with the finding "Bug: Tests were run before the change, not after the Java 17 migration; verdict: Changes requested", and Tirion left the patch unchanged twice.
+10:40  controller     a person approved com.zaxxer:sansorm, going on with the merge
+10:40  controller     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: repository overrides apply: 5 attempts at most
+10:40  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: pushed 1 file to sunset/com.zaxxer_sansorm-a2084bd28b
+10:43  challenger     the module still packages
+10:43  challenger     the program start check did not run: the module has no program
+10:43  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: SonarQube gate not known, Gitar not known
+10:43  clerk          sunset-shift-fleet/SansOrm com.zaxxer:sansorm: merged
+10:43  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: vortex did not run: Vortex is not enabled for this SonarQube organization
+10:43  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+10:43  gatekeeper     sunset-shift-fleet/SansOrm com.zaxxer:sansorm: SonarQube gate passed, Gitar passed, release gate passed
+10:43  clerk          sunset-shift-fleet/SansOrm com.zaxxer:sansorm: merged as #1
+10:43  controller     dk.nversion:copybook4java: the branch moved from fdd6aa0 to c44051d; the module starts at the new commit
+10:43  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: repository overrides apply: 5 attempts at most
+10:43  controller     sunset-shift-fleet_copybook4java-63179e8fe9 dk.nversion:copybook4java:manifest: the branch moved from fdd6aa0 to c44051d; the module starts at the new commit
+10:44  characterizer  handed the patch for dk.nversion:copybook4java to the codemod (attempt 0)
+10:44  codemod        sunset-shift-fleet/copybook4java dk.nversion:copybook4java: codemod changed some files
+10:44  codemod        handed the patch for dk.nversion:copybook4java to the migrator (attempt 0)
+10:44  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+10:44  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+10:44  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+10:44  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the crew's own build ended with exit code 1 after 3 seconds, 284 tests run, 0 failed, 0 errors; the result goes to the session
+10:45  migrator       started the programs of the old code on the old Java: the module has no program
+10:45  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the module still packages
+10:45  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the program start check did not run: the module has no program
+10:45  migrator       handed the patch for dk.nversion:copybook4java to the gatekeeper (attempt 1)
+10:45  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: pushed 5 files to sunset/dk.nversion_copybook4java-81bd634ad4
+10:45  gatekeeper     sunset-shift-fleet/copybook4java: updated the open pull request #1 with the new patch instead of opening one
+10:47  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused
+10:47  gatekeeper     handed the patch for dk.nversion:copybook4java to the triage (attempt 1)
+10:47  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: answered the Gitar finding "Quality: Adds nashorn-core dependency, a new Nashorn use" on lines that only an earlier push had, in copybook4java-codegen-maven-plugin/pom.xml (comment 5031347909, head 20d46d93e0f0b6ef80b510ce612c94e8c25e24ad, base c44051d7ac08ec9ee4805a3ece003386c2dc136f)
+10:47  triage         handed the patch for dk.nversion:copybook4java to the migrator (attempt 1)
+10:49  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion's run failed but left a new patch; the Challenger judges it
+10:54  migrator       started the programs of the old code on the old Java: target/kafka-connect-jdbc-sink-1.0.0-jar-with-dependencies.jar: ended with exit code 1 (Error)
+10:54  challenger     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: the module still packages
+10:54  challenger     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: the programs of the module start: target/kafka-connect-jdbc-sink-1.0.0-jar-with-dependencies.jar: the old program ended with exit code 1 on Java 8: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:; the new program ended with exit code 1 on Java 17: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:. Both stop at the same place: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:.
+10:54  migrator       handed the patch for com.ibm.eventstreams.connect:kafka-connect-jdbc-sink to the gatekeeper (attempt 2)
+10:55  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: pushed 2 files to sunset/com.ibm.eventstreams.connect_kafka-connect-jdbc-sink-5ef01e45b8
+10:55  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink: updated the open pull request #1 with the new patch instead of opening one
+10:57  characterizer  sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: measured the mutation score of the old build again, alone, as results may have been lost: 52 of 95 killed, 11 results lost, then 61 of 106 killed
+10:57  characterizer  handed the work for org.example:spring-security-fundamentals to the codemod (attempt 0)
+10:57  codemod        sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: codemod changed some files
+10:57  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the module still packages
+10:57  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the program start check did not run: the module has no program
+10:57  migrator       handed the patch for dk.nversion:copybook4java to the gatekeeper (attempt 2)
+10:58  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: pushed 5 files to sunset/dk.nversion_copybook4java-81bd634ad4
+10:58  codemod        handed the patch for org.example:spring-security-fundamentals to the migrator (attempt 0)
+10:58  migrator       sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+10:58  gatekeeper     sunset-shift-fleet/copybook4java: updated the open pull request #1 with the new patch instead of opening one
+10:59  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused
+10:59  gatekeeper     handed the patch for dk.nversion:copybook4java to the triage (attempt 2)
+10:59  triage         handed the patch for dk.nversion:copybook4java to the migrator (attempt 2)
+11:00  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion's run failed but left a new patch; the Challenger judges it
+11:01  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the module still packages
+11:01  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the program start check did not run: the module has no program
+11:01  migrator       handed the patch for dk.nversion:copybook4java to the gatekeeper (attempt 3)
+11:01  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: pushed 5 files to sunset/dk.nversion_copybook4java-81bd634ad4
+11:01  gatekeeper     sunset-shift-fleet/copybook4java: updated the open pull request #1 with the new patch instead of opening one
+11:02  migrator       sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:03  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused
+11:03  gatekeeper     handed the patch for dk.nversion:copybook4java to the triage (attempt 3)
+11:03  triage         handed the patch for dk.nversion:copybook4java to the migrator (attempt 3)
+11:03  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:03  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:03  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the crew's own build ended with exit code 1 after 4 seconds, 288 tests run, 0 failed, 1 error; the result goes to the session
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the old build repeats its own result for every golden difference, so each one stands
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:04  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the module still packages
+11:04  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the program start check did not run: the module has no program
+11:04  migrator       handed the patch for dk.nversion:copybook4java to the gatekeeper (attempt 4)
+11:04  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: pushed 5 files to sunset/dk.nversion_copybook4java-81bd634ad4
+11:04  gatekeeper     sunset-shift-fleet/copybook4java: updated the open pull request #1 with the new patch instead of opening one
+11:06  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused
+11:06  gatekeeper     handed the patch for dk.nversion:copybook4java to the triage (attempt 4)
+11:06  triage         handed the patch for dk.nversion:copybook4java to the migrator (attempt 4)
+11:06  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: attempt 5 may spend $0.85, more than the fixed $0.80: $6.77 of the budget is left
+11:07  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the module still packages
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: the program start check did not run: the module has no program
+11:08  migrator       handed the patch for dk.nversion:copybook4java to the gatekeeper (attempt 5)
+11:08  gatekeeper     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: pushed 5 files to sunset/dk.nversion_copybook4java-81bd634ad4
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused
+11:08  gatekeeper     handed the patch for dk.nversion:copybook4java to the triage (attempt 5)
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java: refused, sonar_gate_failed, sonar_gate_failed: new_coverage 73.4 (LT 80); sonar_gate_failed: issue java:S8786 at copybook4java-codegen-maven-plugin/src/main/java/dk/nversion/copybook/codegen/CopyBookConverter.java:27: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+11:08  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-plugin: waiting for a person: dependency dk.nversion:copybook4java refused
+11:08  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-codegen-maven-test: waiting for a person: dependency dk.nversion:copybook4java refused
+11:08  controller     dk.nversion:copybook4java-parent: the branch moved from c44051d to dbe17e8; the module starts at the new commit
+11:08  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: repository overrides apply: 5 attempts at most
+11:08  controller     sunset-shift-fleet_copybook4java-63179e8fe9 dk.nversion:copybook4java-parent:manifest: the branch moved from c44051d to dbe17e8; the module starts at the new commit
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: recorded the behaviour of the part copybook4java below it, 431 calls
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: recorded the behaviour of the part copybook4java-codegen-maven-plugin below it, 102 calls
+11:08  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: recorded the behaviour of the part copybook4java-codegen-maven-test below it, 0 calls
+11:08  characterizer  handed the patch for dk.nversion:copybook4java-parent to the codemod (attempt 0)
+11:08  codemod        sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: codemod changed some files
+11:08  codemod        handed the patch for dk.nversion:copybook4java-parent to the migrator (attempt 0)
+11:08  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: attempt 1 may spend $1.09, more than the fixed $0.80: $6.56 of the budget is left
+11:08  migrator       started the programs of the old code on the old Java: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: started
+11:08  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module still packages
+11:09  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the programs of the module start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:09  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module's Spring reads the new classes
+11:09  migrator       handed the patch for org.example:spring-security-fundamentals to the gatekeeper (attempt 1)
+11:09  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: pushed 6 files to sunset/org.example_spring-security-fundamentals-6cdb95b62a
+11:09  gatekeeper     sunset-shift-fleet/spring-security-fundamentals: updated the open pull request #3 with the new patch instead of opening one
+11:09  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:09  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:09  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:09  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: the crew's own build ended with exit code 1 after 4 seconds, 288 tests run, 0 failed, 1 error; the result goes to the session
+11:10  challenger     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: refused, build_failed, test_count_dropped
+11:10  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: attempt 2 may spend $1.23, more than the fixed $0.80: $6.14 of the budget is left
+11:10  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:10  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:10  migrator       sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: the crew's own build ended with exit code 1 after 4 seconds, 288 tests run, 0 failed, 1 error; the result goes to the session
+11:11  controller     sunset-shift-fleet/copybook4java dk.nversion:copybook4java-parent: waiting for a person: same_patch: attempt 2 gave the patch of attempt 1
+11:11  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: repository overrides apply: 5 attempts at most
+11:11  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the recorded behaviour was copied from the night of 2026-12-22
+11:11  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: pushed 2 files to sunset/com.helger_ph-xpath2-049cf3678d
+11:11  challenger     the old build repeats its own result for every golden difference, so each one stands
+11:13  challenger     the old build repeats its own result for every golden difference, so each one stands
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:13  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+11:17  gatekeeper     started the programs of the old code on the old Java: the module has no program
+11:17  challenger     the module still packages
+11:17  challenger     the program start check did not run: the module has no program
+11:17  gatekeeper     release gate failed: omega delegated-work from-subagent exited 1 without JSON: Unknown subagent session: subagent_session_f9d9f57a-a861-4f88-8cd6-2cf9826e7179
+11:17  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: error: error: omega delegated-work from-subagent exited 1 without JSON: Unknown subagent session: subagent_session_f9d9f57a-a861-4f88-8cd6-2cf9826e7179
+11:17  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: waiting for a person: error: omega delegated-work from-subagent exited 1 without JSON: Unknown subagent session: subagent_session_f9d9f57a-a861-4f88-8cd6-2cf9826e7179
+11:17  controller     com.w11k.lsql:lsql-parent: the branch moved from f58c7d2 to 9dd8e13; the module starts at the new commit
+11:17  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: repository overrides apply: 5 attempts at most
+11:17  controller     sunset-shift-fleet_lsql-18e37a0809 com.w11k.lsql:lsql-parent:manifest: the branch moved from f58c7d2 to 9dd8e13; the module starts at the new commit
+11:17  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: recorded the behaviour of the part lsql-core below it, 134 calls
+11:17  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: recorded the behaviour of the part lsql-generation-tests below it, 789 calls
+11:17  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: recorded the behaviour of the part lsql-guice below it, 19 calls
+11:17  characterizer  handed the patch for com.w11k.lsql:lsql-parent to the codemod (attempt 0)
+11:17  challenger     the module still packages
+11:17  codemod        sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the codemods failed in step upgrade-to-java17, so the worker starts from the original code
+11:17  codemod        handed the patch for com.w11k.lsql:lsql-parent to the migrator (attempt 0)
+11:17  challenger     the programs of the module start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:17  challenger     the module's Spring reads the new classes
+11:18  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:18  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: approval request posted to chat
+11:18  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3, SonarQube gate passed, Gitar approved
+11:18  controller     sunset-shift-fleet/traveler com.wise:agency: repository overrides apply: 5 attempts at most
+11:18  characterizer  handed the patch for com.wise:agency to the codemod (attempt 0)
+11:18  migrator       sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:18  codemod        sunset-shift-fleet/traveler com.wise:agency: codemod changed some files
+11:18  codemod        handed the patch for com.wise:agency to the migrator (attempt 0)
+11:18  migrator       the old build failed at verify, so package was measured: failed
+11:18  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the packaging check did not run: the old code does not package on the old JDK: [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CustomDeserializerTest.java:[35,49] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[18,23] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[22,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[33,32] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,29] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,25] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,35] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[18,52] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[33,8] error: cannot find symbol 13 more violations and 7 more error lines left out
+11:18  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: a library of the module is too old to read the new classes
+11:18  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: refused, class_reader_too_old
+11:19  migrator       sunset-shift-fleet/traveler com.wise:agency: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:19  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the packaging check did not run: the old code does not package on the old JDK: [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CustomDeserializerTest.java:[35,49] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[18,23] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[22,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[33,32] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,29] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,25] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,35] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[18,52] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[33,8] error: cannot find symbol 13 more violations and 7 more error lines left out
+11:19  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the libraries of the module read the new classes
+11:19  migrator       handed the patch for com.w11k.lsql:lsql-parent to the gatekeeper (attempt 2)
+11:19  gatekeeper     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: pushed 1 file to sunset/com.w11k.lsql_lsql-parent-7002b0178d
+11:19  gatekeeper     sunset-shift-fleet/lsql: updated the open pull request #1 with the new patch instead of opening one
+11:19  migrator       started the programs of the old code on the old Java: target/agency-0.0.1-SNAPSHOT.jar: started
+11:19  challenger     sunset-shift-fleet/traveler com.wise:agency: the module still packages
+11:19  challenger     sunset-shift-fleet/traveler com.wise:agency: the programs of the module start: target/agency-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:19  challenger     sunset-shift-fleet/traveler com.wise:agency: the module's Spring reads the new classes
+11:19  migrator       handed the patch for com.wise:agency to the gatekeeper (attempt 1)
+11:19  gatekeeper     sunset-shift-fleet/traveler com.wise:agency: pushed 3 files to sunset/com.wise_agency-8ed3d7fa4e
+11:19  challenger     sunset-shift-fleet/traveler com.wise:agency: refused
+11:19  gatekeeper     handed the patch for com.wise:agency to the triage (attempt 1)
+11:19  triage         handed the patch for com.wise:agency to the migrator (attempt 1)
+11:20  controller     sunset-shift-fleet/traveler com.wise:agency: Tirion left the patch 38a2bcacd723 unchanged, so it was not pushed again and Gitar was not asked again
+11:20  controller     sunset-shift-fleet/traveler com.wise:agency: answered Gitar's finding "Bug: Spring Framework forced to 5.3.39 on Boot 2.3.12 parent" on 8e66e3d0acb1 with Tirion's answer; Gitar decides
+11:20  gatekeeper     sunset-shift-fleet/traveler com.wise:agency: Gitar says this account is close to its monthly review limit
+11:20  controller     sunset-shift-fleet/traveler com.wise:agency: Gitar kept the answered finding "Bug: Spring Framework forced to 5.3.39 on Boot 2.3.12 parent"; Tirion gets its reply
+11:21  controller     sunset-shift-fleet/traveler com.wise:agency: Tirion left the patch 38a2bcacd723 unchanged, so it was not pushed again and Gitar was not asked again
+11:21  controller     sunset-shift-fleet/traveler com.wise:agency: waiting for a person: Gitar still blocks the merge with the finding "Bug: Spring Framework forced to 5.3.39 on Boot 2.3.12 parent; verdict: Changes requested", and Tirion left the patch unchanged twice.
+11:21  controller     a person refused org.example:spring-security-fundamentals, it is not merged
+11:21  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: repository overrides apply: 5 attempts at most
+11:21  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: refused, approval_denied: a person refused the merge
+11:21  controller     com.wise:company: the branch moved from d92ddea to 003b46a; the module starts at the new commit
+11:21  controller     sunset-shift-fleet/traveler com.wise:company: repository overrides apply: 5 attempts at most
+11:21  controller     sunset-shift-fleet_traveler-7633c8876a com.wise:company:manifest: the branch moved from d92ddea to 003b46a; the module starts at the new commit
+11:21  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: refused
+11:21  gatekeeper     handed the patch for com.w11k.lsql:lsql-parent to the triage (attempt 2)
+11:21  triage         handed the patch for com.w11k.lsql:lsql-parent to the migrator (attempt 2)
+11:21  characterizer  handed the patch for com.wise:company to the codemod (attempt 0)
+11:21  codemod        sunset-shift-fleet/traveler com.wise:company: codemod changed some files
+11:21  codemod        handed the patch for com.wise:company to the migrator (attempt 0)
+11:22  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the packaging check did not run: the old code does not package on the old JDK: [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CustomDeserializerTest.java:[35,49] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[18,23] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[22,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[33,32] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,29] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,25] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,35] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[18,52] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[33,8] error: cannot find symbol 13 more violations and 7 more error lines left out
+11:22  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: a library of the module is too old to read the new classes
+11:22  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: refused, class_reader_too_old
+11:22  migrator       sunset-shift-fleet/traveler com.wise:company: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:22  migrator       sunset-shift-fleet/traveler com.wise:company: Tirion's run failed but left a new patch; the Challenger judges it
+11:22  migrator       started the programs of the old code on the old Java: target/company-0.0.1-SNAPSHOT.jar: started
+11:22  challenger     sunset-shift-fleet/traveler com.wise:company: the module still packages
+11:22  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the packaging check did not run: the old code does not package on the old JDK: [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CustomDeserializerTest.java:[35,49] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[18,23] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[22,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[33,32] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,29] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,25] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,35] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[18,52] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[33,8] error: cannot find symbol 13 more violations and 7 more error lines left out
+11:22  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the libraries of the module read the new classes
+11:22  migrator       handed the patch for com.w11k.lsql:lsql-parent to the gatekeeper (attempt 4)
+11:22  challenger     sunset-shift-fleet/traveler com.wise:company: the programs of the module start: target/company-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:22  challenger     sunset-shift-fleet/traveler com.wise:company: the module's Spring reads the new classes
+11:22  migrator       handed the patch for com.wise:company to the gatekeeper (attempt 1)
+11:23  gatekeeper     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: pushed 1 file to sunset/com.w11k.lsql_lsql-parent-7002b0178d
+11:23  gatekeeper     sunset-shift-fleet/traveler com.wise:company: pushed 3 files to sunset/com.wise_company-d2e499c03c
+11:23  gatekeeper     sunset-shift-fleet/lsql: updated the open pull request #1 with the new patch instead of opening one
+11:23  gatekeeper     sunset-shift-fleet/traveler com.wise:company: GitHub still shows a4f47006503e9775a46475fc6d4272a622166b22 after the push, waiting for the pushed commit
+11:23  gatekeeper     sunset-shift-fleet/traveler com.wise:company: GitHub showed the pushed commit on the pull request after 7 seconds; the checks run on it
+11:24  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: refused
+11:24  gatekeeper     handed the patch for com.w11k.lsql:lsql-parent to the triage (attempt 4)
+11:24  triage         handed the patch for com.w11k.lsql:lsql-parent to the migrator (attempt 4)
+11:25  gatekeeper     sunset-shift-fleet/traveler com.wise:company: the SonarQube scan job of b1d3567d25f44456079295ad7d1fb66bfe064464 could not download: unknown answered 429; the patch is not to blame
+11:25  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: the packaging check did not run: the old code does not package on the old JDK: [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CustomDeserializerTest.java:[35,49] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[17,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[18,23] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[21,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[22,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[32,41] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[33,32] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/TestCliCustomConverterTest.java:[37,44] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[15,29] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/ClassRowConversionTest.java:[30,25] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,8] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[17,35] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[18,52] error: cannot find symbol [ERROR] lsql-generation-tests/src/test/java/com/w11k/lsql/cli_tests/tests/CrudTest.java:[33,8] error: cannot find symbol 13 more violations and 7 more error lines left out
+11:25  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: a library of the module is too old to read the new classes
+11:25  challenger     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: refused, class_reader_too_old
+11:25  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: waiting for a person: attempt_limit: 5 of 5 attempts made
+11:25  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-core: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+11:25  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-doc: waiting for a person: dependency com.w11k.lsql:lsql-core parked
+11:25  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-generation-tests: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+11:25  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-guice: waiting for a person: dependency com.w11k.lsql:lsql-parent parked
+11:25  controller     com.wise:traveler: the branch moved from d92ddea to 003b46a; the module starts at the new commit
+11:25  controller     sunset-shift-fleet/traveler com.wise:traveler: repository overrides apply: 5 attempts at most
+11:25  controller     sunset-shift-fleet_traveler-7633c8876a com.wise:traveler:manifest: the branch moved from d92ddea to 003b46a; the module starts at the new commit
+11:25  challenger     sunset-shift-fleet/traveler com.wise:traveler: recorded the behaviour of the part agency below it, 1 call
+11:25  challenger     sunset-shift-fleet/traveler com.wise:traveler: recorded the behaviour of the part company below it, 0 calls
+11:25  characterizer  handed the patch for com.wise:traveler to the codemod (attempt 0)
+11:26  codemod        sunset-shift-fleet/traveler com.wise:traveler: codemod changed some files
+11:26  codemod        handed the patch for com.wise:traveler to the migrator (attempt 0)
+11:26  migrator       sunset-shift-fleet/traveler com.wise:traveler: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:27  gatekeeper     sunset-shift-fleet/traveler: closed the pull request for a moment to start its scan job again
+11:27  migrator       started the programs of the old code on the old Java: agency/target/agency-0.0.1-SNAPSHOT.jar: started; company/target/company-0.0.1-SNAPSHOT.jar: started
+11:27  gatekeeper     sunset-shift-fleet/traveler: reopened the pull request; its scan job starts again
+11:27  challenger     sunset-shift-fleet/traveler com.wise:traveler: the module still packages
+11:27  gatekeeper     sunset-shift-fleet/traveler com.wise:company: closed and reopened the pull request to start the scan job again (try 1)
+11:27  challenger     sunset-shift-fleet/traveler com.wise:traveler: the programs of the module start: agency/target/agency-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17. company/target/company-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:27  challenger     sunset-shift-fleet/traveler com.wise:traveler: the module's Spring reads the new classes
+11:27  migrator       handed the patch for com.wise:traveler to the gatekeeper (attempt 1)
+11:27  gatekeeper     sunset-shift-fleet/traveler com.wise:traveler: pushed 3 files to sunset/com.wise_traveler-386ac5a4a5
+11:27  gatekeeper     sunset-shift-fleet/traveler: updated the open pull request #4 with the new patch instead of opening one
+11:29  gatekeeper     sunset-shift-fleet/traveler com.wise:company: the SonarQube scan job of b1d3567d25f44456079295ad7d1fb66bfe064464 could not download: unknown answered 429; the patch is not to blame
+11:29  challenger     sunset-shift-fleet/traveler com.wise:traveler: refused
+11:29  gatekeeper     handed the patch for com.wise:traveler to the triage (attempt 1)
+11:29  triage         handed the patch for com.wise:traveler to the migrator (attempt 1)
+11:29  controller     sunset-shift-fleet/traveler com.wise:traveler: Tirion left the patch 38a2bcacd723 unchanged, so it was not pushed again and Gitar was not asked again
+11:29  controller     sunset-shift-fleet/traveler com.wise:traveler: answered Gitar's finding "Quality: Framework/Boot upgrade ships with no post-change test evidence" on cff319515359 with Tirion's answer; Gitar decides
+11:31  challenger     the module still packages
+11:31  challenger     the programs of the module start: target/kafka-connect-jdbc-sink-1.0.0-jar-with-dependencies.jar: the old program ended with exit code 1 on Java 8: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:; the new program ended with exit code 1 on Java 17: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:. Both stop at the same place: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:.
+11:31  gatekeeper     sunset-shift-fleet/traveler com.wise:traveler: Gitar says this account is close to its monthly review limit
+11:31  controller     sunset-shift-fleet/traveler com.wise:traveler: Gitar kept the answered finding "Quality: Framework/Boot upgrade ships with no post-change test evidence"; Tirion gets its reply
+11:31  migrator       sunset-shift-fleet/traveler com.wise:traveler: attempt 3 may spend $0.93, more than the fixed $0.80: $7.41 of the budget is left
+11:32  controller     sunset-shift-fleet/traveler com.wise:traveler: Tirion left the patch 38a2bcacd723 unchanged, so it was not pushed again and Gitar was not asked again
+11:32  controller     sunset-shift-fleet/traveler com.wise:traveler: waiting for a person: Gitar still blocks the merge with the finding "Quality: Framework/Boot upgrade ships with no post-change test evidence; verdict: Changes requested", and Tirion left the patch unchanged twice.
+11:32  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: repository overrides apply: 5 attempts at most
+11:32  characterizer  handed the work for com.dream.codec:tlv-parent to the codemod (attempt 0)
+11:32  codemod        sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: codemod changed some files
+11:32  codemod        started the programs of the old code on the old Java: the module has no program
+11:32  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the module still packages
+11:32  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the program start check did not run: the module has no program
+11:32  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the module's Spring is too old to read the new classes
+11:32  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: refused, framework_too_old
+11:32  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the checks refused the automatic rewrite (framework_too_old), so the Migrator gets the evidence and fixes it
+11:32  codemod        handed the patch for com.dream.codec:tlv-parent to the migrator (attempt 0)
+11:33  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:33  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: approval request posted to chat
+11:33  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/kafka-connect-jdbc-sink/pull/1, SonarQube gate passed, Gitar approved
+11:33  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: repository overrides apply: 5 attempts at most
+11:33  characterizer  handed the patch for se.l4.dust:dust-base to the codemod (attempt 0)
+11:33  migrator       sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:33  codemod        sunset-shift-fleet/dust se.l4.dust:dust-base: codemod changed some files
+11:34  codemod        handed the patch for se.l4.dust:dust-base to the migrator (attempt 0)
+11:34  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the module still packages
+11:34  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the program start check did not run: the module has no program
+11:34  challenger     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: the module's Spring reads the new classes
+11:34  migrator       handed the patch for com.dream.codec:tlv-parent to the gatekeeper (attempt 1)
+11:34  gatekeeper     sunset-shift-fleet/traveler: closed the pull request for a moment to start its scan job again
+11:34  gatekeeper     sunset-shift-fleet/traveler: reopened the pull request; its scan job starts again
+11:34  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: pushed 1 file to sunset/com.dream.codec_tlv-parent-6688666aaf
+11:34  gatekeeper     sunset-shift-fleet/traveler com.wise:company: closed and reopened the pull request to start the scan job again (try 2)
+11:34  gatekeeper     sunset-shift-fleet/TLVCodec: updated the open pull request #1 with the new patch instead of opening one
+11:34  migrator       sunset-shift-fleet/dust se.l4.dust:dust-base: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:35  migrator       started the programs of the old code on the old Java: the module has no program
+11:35  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the module still packages
+11:35  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the program start check did not run: the module has no program
+11:35  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: a library of the module is too old to read the new classes
+11:35  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: refused, class_reader_too_old
+11:36  gatekeeper     sunset-shift-fleet/traveler com.wise:company: the SonarQube scan job of b1d3567d25f44456079295ad7d1fb66bfe064464 could not download: unknown answered 429; the patch is not to blame
+11:36  challenger     sunset-shift-fleet/traveler com.wise:company: refused
+11:36  gatekeeper     sunset-shift-fleet/traveler com.wise:company: sonar did not run: scan_download_failed: unknown answered 429 to the scan job of b1d3567d25f44456079295ad7d1fb66bfe064464, also after 2 restarts of the scan: scan job scan ended failure for b1d3567d25f44456079295ad7d1fb66bfe064464 before SonarQube had a result: unknown answered 429
+11:36  gatekeeper     handed the patch for com.wise:company to the triage (attempt 1)
+11:36  triage         handed the patch for com.wise:company to the migrator (attempt 1)
+11:36  migrator       sunset-shift-fleet/traveler com.wise:company: attempt 2 may spend $1.47, more than the fixed $0.80: $7.33 of the budget is left
+11:36  challenger     the module still packages
+11:36  challenger     the program start check did not run: the module has no program
+11:36  challenger     the module's Spring reads the new classes
+11:36  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:36  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: challenger.fuzz did not run: nothing to fuzz: tlv: nothing to fuzz: no changed public entry point to fuzz; tlv-spring: nothing to fuzz: no changed public entry point to fuzz; tlv-spring-boot-starter: nothing to fuzz: no changed public entry point to fuzz
+11:36  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: approval request posted to chat
+11:36  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/TLVCodec/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+11:36  controller     a person approved com.ibm.eventstreams.connect:kafka-connect-jdbc-sink, going on with the merge
+11:36  migrator       sunset-shift-fleet/traveler com.wise:company: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:36  controller     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: repository overrides apply: 5 attempts at most
+11:36  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: pushed 2 files to sunset/com.ibm.eventstreams.connect_kafka-connect-jdbc-sink-5ef01e45b8
+11:36  migrator       sunset-shift-fleet/traveler com.wise:company: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:36  migrator       sunset-shift-fleet/dust se.l4.dust:dust-base: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:36  migrator       sunset-shift-fleet/traveler com.wise:company: the crew's own build ended with exit code 1 after 8 seconds, 11 tests run, 0 failed, 1 error; the result goes to the session
+11:36  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the module still packages
+11:36  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the program start check did not run: the module has no program
+11:36  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the libraries of the module read the new classes
+11:36  migrator       handed the patch for se.l4.dust:dust-base to the gatekeeper (attempt 2)
+11:37  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: pushed 6 files to sunset/se.l4.dust_dust-base-6fcdcc4775
+11:37  gatekeeper     sunset-shift-fleet/dust: updated the open pull request #1 with the new patch instead of opening one
+11:37  challenger     sunset-shift-fleet/traveler com.wise:company: the module still packages
+11:37  challenger     sunset-shift-fleet/traveler com.wise:company: the programs of the module start: target/company-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:37  challenger     sunset-shift-fleet/traveler com.wise:company: the module's Spring reads the new classes
+11:37  migrator       handed the patch for com.wise:company to the gatekeeper (attempt 2)
+11:37  gatekeeper     sunset-shift-fleet/traveler com.wise:company: pushed 3 files to sunset/com.wise_company-d2e499c03c
+11:37  gatekeeper     sunset-shift-fleet/traveler: updated the open pull request #3 with the new patch instead of opening one
+11:38  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: refused
+11:38  gatekeeper     handed the patch for se.l4.dust:dust-base to the triage (attempt 2)
+11:39  triage         handed the patch for se.l4.dust:dust-base to the migrator (attempt 2)
+11:39  migrator       sunset-shift-fleet/dust se.l4.dust:dust-base: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:39  migrator       sunset-shift-fleet/dust se.l4.dust:dust-base: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:39  migrator       sunset-shift-fleet/dust se.l4.dust:dust-base: the crew's own build ended with exit code 0 after 4 seconds, 149 tests run, 0 failed, 0 errors; the result goes to the session
+11:39  challenger     sunset-shift-fleet/traveler com.wise:company: refused
+11:39  gatekeeper     handed the patch for com.wise:company to the triage (attempt 2)
+11:39  triage         handed the patch for com.wise:company to the migrator (attempt 2)
+11:39  migrator       sunset-shift-fleet/traveler com.wise:company: attempt 3 may spend $1.77, more than the fixed $0.80: $7.09 of the budget is left
+11:40  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the module still packages
+11:40  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the program start check did not run: the module has no program
+11:40  challenger     sunset-shift-fleet/dust se.l4.dust:dust-base: the libraries of the module read the new classes
+11:40  migrator       handed the patch for se.l4.dust:dust-base to the gatekeeper (attempt 3)
+11:40  controller     sunset-shift-fleet/traveler com.wise:company: Tirion left the patch 1fc71f2a2dac unchanged, so it was not pushed again and Gitar was not asked again
+11:40  controller     sunset-shift-fleet/traveler com.wise:company: answered Gitar's finding "Bug: Spring Framework 5.3 override conflicts with Boot 2.3.12" on 98ada01c40e3 with Tirion's answer; Gitar decides
+11:40  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: pushed 6 files to sunset/se.l4.dust_dust-base-6fcdcc4775
+11:40  controller     sunset-shift-fleet/traveler com.wise:company: answered Gitar's finding "Bug: spring-boot-maven-plugin 2.5.15 mismatches Boot 2.3.12 parent" on 98ada01c40e3 with Tirion's answer; Gitar decides
+11:40  gatekeeper     sunset-shift-fleet/dust: updated the open pull request #1 with the new patch instead of opening one
+11:42  gatekeeper     sunset-shift-fleet/traveler com.wise:company: Gitar says this account is close to its monthly review limit
+11:42  controller     sunset-shift-fleet/traveler com.wise:company: Gitar closed the answered finding "Bug: Spring Framework 5.3 override conflicts with Boot 2.3.12; Bug: spring-boot-maven-plugin 2.5.15 mismatches Boot 2.3.12 parent"; the same patch goes through every gate again
+11:42  migrator       handed the patch for com.wise:company to the gatekeeper (attempt 3)
+11:42  gatekeeper     sunset-shift-fleet/traveler com.wise:company: pushed 3 files to sunset/com.wise_company-d2e499c03c
+11:42  challenger     the module still packages
+11:42  challenger     the program start check did not run: the module has no program
+11:42  challenger     the libraries of the module read the new classes
+11:42  challenger     the module still packages
+11:42  challenger     the programs of the module start: target/company-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:42  challenger     the module's Spring reads the new classes
+11:42  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:42  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: challenger.fuzz did not run: nothing to fuzz: dust-core: nothing to fuzz: no changed public entry point to fuzz; dust-jaxrs: nothing to fuzz: no changed public entry point to fuzz; dust-jaxrs-resteasy: nothing to fuzz: no changed public entry point to fuzz; dust-servlet: nothing to fuzz: no changed public entry point to fuzz; dust-validation: nothing to fuzz: no changed public entry point to fuzz
+11:42  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: approval request posted to chat
+11:42  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/dust/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+11:42  controller     a person approved com.dream.codec:tlv-parent, going on with the merge
+11:42  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: repository overrides apply: 5 attempts at most
+11:42  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: pushed 1 file to sunset/com.dream.codec_tlv-parent-6688666aaf
+11:42  gatekeeper     sunset-shift-fleet/traveler com.wise:company: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:42  gatekeeper     sunset-shift-fleet/traveler com.wise:company: challenger.golden did not run: no entry point to call: 0 calls of 1 entry points; 1 unstable (company.CompanyController#available()); 1 skipped (company.CompanyApplication#main(java.lang.String[]))
+11:42  gatekeeper     sunset-shift-fleet/traveler com.wise:company: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+11:42  controller     sunset-shift-fleet/traveler com.wise:company: approval request posted to chat
+11:42  controller     sunset-shift-fleet/traveler com.wise:company: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/traveler/pull/3, SonarQube gate passed, Gitar approved, not checked: golden, fuzz; the crew answered Gitar's finding "Bug: Spring Framework 5.3 override conflicts with Boot 2.3.12; Bug: spring-boot-maven-plugin 2.5.15 mismatches Boot 2.3.12 parent" and Gitar closed it
+11:42  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: repository overrides apply: 5 attempts at most
+11:42  characterizer  handed the patch for com.smallnico.ratel:landlords to the codemod (attempt 0)
+11:42  challenger     the module still packages
+11:42  challenger     the program start check did not run: the module has no program
+11:42  challenger     the module's Spring reads the new classes
+11:43  codemod        sunset-shift-fleet/ratel com.smallnico.ratel:landlords: codemod changed some files
+11:43  codemod        handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 0)
+11:43  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: SonarQube gate not known, Gitar not known
+11:43  clerk          sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: merged
+11:43  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:43  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: challenger.fuzz did not run: nothing to fuzz: tlv: nothing to fuzz: no changed public entry point to fuzz; tlv-spring: nothing to fuzz: no changed public entry point to fuzz; tlv-spring-boot-starter: nothing to fuzz: no changed public entry point to fuzz
+11:43  gatekeeper     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: SonarQube gate passed, Gitar passed, release gate passed
+11:43  clerk          sunset-shift-fleet/TLVCodec com.dream.codec:tlv-parent: merged as #1
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv: repository overrides apply: 5 attempts at most
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring: repository overrides apply: 5 attempts at most
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring: skipped: Failed to execute goal on project tlv-spring: Could not resolve dependencies for project com.dream.codec:tlv-spring:jar:2.0.0: The following artifacts could not be resolved: com.dream.codec:tlv:jar:2.0.0 (absent): Could not find artifact com.dream.codec:tlv:jar:2.0.0 in central (https://repo.maven.apache.org/maven2) -> [Help 1]
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring: skipped: Failed to execute goal on project tlv-spring: Could not resolve dependencies for project com.dream.codec:tlv-spring:jar:2.0.0: The following artifacts could not be resolved: com.dream.codec:tlv:jar:2.0.0 (absent): Could not find artifact com.dream.codec:tlv:jar:2.0.0 in central (https://repo.maven.apache.org/maven2) -> [Help 1]
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring-boot-starter: repository overrides apply: 5 attempts at most
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring-boot-starter: skipped: Failed to execute goal on project tlv-spring-boot-starter: Could not resolve dependencies for project com.dream.codec:tlv-spring-boot-starter:jar:2.0.0: The following artifacts could not be resolved: com.dream.codec:tlv:jar:2.0.0 (absent): com.dream.codec:tlv:jar:2.0.0 was not found in https://repo.maven.apache.org/maven2 during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of central has elapsed or updates are for
+11:43  controller     sunset-shift-fleet/TLVCodec com.dream.codec:tlv-spring-boot-starter: skipped: Failed to execute goal on project tlv-spring-boot-starter: Could not resolve dependencies for project com.dream.codec:tlv-spring-boot-starter:jar:2.0.0: The following artifacts could not be resolved: com.dream.codec:tlv:jar:2.0.0 (absent): com.dream.codec:tlv:jar:2.0.0 was not found in https://repo.maven.apache.org/maven2 during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of central has elapsed or updates are for
+11:43  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: repository overrides apply: 5 attempts at most
+11:43  characterizer  handed the work for com.github.fenixsoft:bookstore-microservice-springcloud to the codemod (attempt 0)
+11:43  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:43  codemod        sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: codemod changed some files
+11:43  codemod        handed the patch for com.github.fenixsoft:bookstore-microservice-springcloud to the migrator (attempt 0)
+11:44  migrator       started the programs of the old code on the old Java: landlords-client/target/landlords-client-1.4.0.jar: ended with exit code 1 (java.lang.RuntimeException); landlords-server/target/landlords-server-1.4.0.jar: still running at the end of the watch
+11:44  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the module still packages
+11:45  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:45  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+11:45  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+11:45  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the crew's own build ended with exit code 1 after 9 seconds, 1 test run, 0 failed, 1 error; the result goes to the session
+11:45  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the programs of the module start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+11:45  migrator       handed the patch for com.smallnico.ratel:landlords to the gatekeeper (attempt 1)
+11:45  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+11:45  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub still shows e6ab294439735dec7b240cb23cfc658e77c4a9ec after the push, waiting for the pushed commit
+11:45  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub showed the pushed commit on the pull request after 7 seconds; the checks run on it
+11:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: refused, build_failed, test_count_dropped
+11:47  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: refused
+11:47  gatekeeper     handed the patch for com.smallnico.ratel:landlords to the triage (attempt 1)
+11:47  triage         handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 1)
+11:48  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:49  migrator       started the programs of the old code on the old Java: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: ended with exit code 1 (java.net.ConnectException); bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: ended with exit code 1 (java.net.ConnectException); 5 more not started, the limit is 2
+11:49  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the module still packages
+11:49  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the programs of the module start: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. 5 program(s) of the old build were not started because of the limit, so they are not judged
+11:49  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the module's Spring reads the new classes
+11:49  migrator       handed the patch for com.github.fenixsoft:bookstore-microservice-springcloud to the gatekeeper (attempt 2)
+11:49  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: pushed 15 files to sunset/com.github.fenixsoft_bookstore-microservice-springcloud-a29ece99c1
+11:49  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud: updated the open pull request #1 with the new patch instead of opening one
+11:49  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the module still packages
+11:50  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the programs of the module start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+11:50  migrator       handed the patch for com.smallnico.ratel:landlords to the gatekeeper (attempt 2)
+11:50  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+11:50  gatekeeper     sunset-shift-fleet/ratel: updated the open pull request #1 with the new patch instead of opening one
+11:52  challenger     the module still packages
+11:52  challenger     the programs of the module start: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. 5 program(s) of the old build were not started because of the limit, so they are not judged
+11:52  challenger     the module's Spring reads the new classes
+11:52  challenger     the module still packages
+11:52  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:52  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: challenger.fuzz did not run: nothing to fuzz: bookstore-microservices-domain-account: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-payment: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-security: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-warehouse: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-infrastructure: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-testing: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-configuration: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-gateway: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-registry: nothing to fuzz: no changed public entry point to fuzz
+11:52  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: approval request posted to chat
+11:52  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz, opened for the tests only: java.base/java.net
+11:52  controller     a person approved com.wise:company, going on with the merge
+11:52  controller     sunset-shift-fleet/traveler com.wise:company: repository overrides apply: 5 attempts at most
+11:52  gatekeeper     sunset-shift-fleet/traveler com.wise:company: pushed 3 files to sunset/com.wise_company-d2e499c03c
+11:53  challenger     the module still packages
+11:53  challenger     the programs of the module start: target/company-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+11:53  challenger     the module's Spring reads the new classes
+11:53  challenger     the programs of the module start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+11:53  gatekeeper     sunset-shift-fleet/traveler com.wise:company: SonarQube gate not known, Gitar not known
+11:53  clerk          sunset-shift-fleet/traveler com.wise:company: merged
+11:53  gatekeeper     sunset-shift-fleet/traveler com.wise:company: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:53  gatekeeper     sunset-shift-fleet/traveler com.wise:company: challenger.golden did not run: no entry point to call: 0 calls of 1 entry points; 1 unstable (company.CompanyController#available()); 1 skipped (company.CompanyApplication#main(java.lang.String[]))
+11:53  gatekeeper     sunset-shift-fleet/traveler com.wise:company: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+11:53  gatekeeper     sunset-shift-fleet/traveler com.wise:company: SonarQube gate passed, Gitar passed, release gate passed
+11:53  clerk          sunset-shift-fleet/traveler com.wise:company: merged as #3
+11:53  controller     a person approved se.l4.dust:dust-base, going on with the merge
+11:53  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:53  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: challenger.fuzz did not run: nothing to fuzz: landlords-client: nothing to fuzz: no changed public entry point to fuzz; landlords-server: nothing to fuzz: no changed public entry point to fuzz
+11:53  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: approval request posted to chat
+11:53  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/ratel/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+11:53  controller     sunset-shift-fleet/dust se.l4.dust:dust-base: repository overrides apply: 5 attempts at most
+11:53  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: pushed 6 files to sunset/se.l4.dust_dust-base-6fcdcc4775
+11:53  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: repository overrides apply: 5 attempts at most
+11:53  characterizer  handed the patch for io.quarkus.qute:qute-parent to the codemod (attempt 0)
+11:53  challenger     the module still packages
+11:53  challenger     the program start check did not run: the module has no program
+11:53  challenger     the libraries of the module read the new classes
+11:53  codemod        sunset-shift-fleet/qute io.quarkus.qute:qute-parent: codemod changed some files
+11:53  codemod        handed the patch for io.quarkus.qute:qute-parent to the migrator (attempt 0)
+11:54  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: SonarQube gate not known, Gitar not known
+11:54  clerk          sunset-shift-fleet/dust se.l4.dust:dust-base: merged
+11:54  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:54  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: challenger.fuzz did not run: nothing to fuzz: dust-core: nothing to fuzz: no changed public entry point to fuzz; dust-jaxrs: nothing to fuzz: no changed public entry point to fuzz; dust-jaxrs-resteasy: nothing to fuzz: no changed public entry point to fuzz; dust-servlet: nothing to fuzz: no changed public entry point to fuzz; dust-validation: nothing to fuzz: no changed public entry point to fuzz
+11:54  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-base: SonarQube gate passed, Gitar passed, release gate passed
+11:54  clerk          sunset-shift-fleet/dust se.l4.dust:dust-base: merged as #1
+11:54  controller     sunset-shift-fleet/dust se.l4.dust:dust-core: repository overrides apply: 5 attempts at most
+11:54  characterizer  handed the work for se.l4.dust:dust-core to the codemod (attempt 0)
+11:54  codemod        sunset-shift-fleet/dust se.l4.dust:dust-core: codemod changed some files
+11:54  migrator       sunset-shift-fleet/qute io.quarkus.qute:qute-parent: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:54  challenger     sunset-shift-fleet/dust se.l4.dust:dust-core: the packaging check did not run: the old code does not package on the old JDK: an artifact the build needs could not be found online either: [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] The build could not read 1 project -> [Help 1] [ERROR] The project se.l4.dust:dust-core:0.5-SNAPSHOT (pom.xml) has 1 error [ERROR] Non-resolvable parent POM for se.l4.dust:dust-core:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-base:pom:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, colu
+11:54  challenger     sunset-shift-fleet/dust se.l4.dust:dust-core: the library check did not run: the module: no class path was resolved
+11:54  codemod        handed the patch for se.l4.dust:dust-core to the gatekeeper (attempt 0)
+11:54  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: pushed 1 file to sunset/se.l4.dust_dust-core-adc17bce01
+11:55  migrator       started the programs of the old code on the old Java: quarkus/example-resteasy/target/qute-quarkus-example-resteasy-1.0-SNAPSHOT-runner.jar: ended with exit code 1 (java.lang.ClassNotFoundException); quarkus/example-vertx/target/qute-quarkus-example-vertx-1.0-SNAPSHOT-runner.jar: ended with exit code 1 (java.lang.ClassNotFoundException)
+11:55  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: the module still packages
+11:55  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: the programs of the module start: quarkus/example-resteasy/target/qute-quarkus-example-resteasy-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. quarkus/example-vertx/target/qute-quarkus-example-vertx-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application.
+11:55  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: a library of the module is too old to read the new classes
+11:55  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: refused, class_reader_too_old
+11:56  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: the module still packages
+11:56  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: the programs of the module start: quarkus/example-resteasy/target/qute-quarkus-example-resteasy-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. quarkus/example-vertx/target/qute-quarkus-example-vertx-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application.
+11:56  challenger     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: the libraries of the module read the new classes
+11:56  migrator       handed the patch for io.quarkus.qute:qute-parent to the gatekeeper (attempt 2)
+11:56  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: pushed 7 files to sunset/io.quarkus.qute_qute-parent-61d96d2d1b
+11:56  gatekeeper     sunset-shift-fleet/qute: updated the open pull request #1 with the new patch instead of opening one
+11:56  challenger     the packaging check did not run: the old code does not package on the old JDK: an artifact the build needs could not be found online either: [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] The build could not read 1 project -> [Help 1] [ERROR] The project se.l4.dust:dust-core:0.5-SNAPSHOT (pom.xml) has 1 error [ERROR] Non-resolvable parent POM for se.l4.dust:dust-core:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-base:pom:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, colu
+11:56  challenger     the library check did not run: the module: no class path was resolved
+11:56  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:56  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.golden did not run: the test class path could not be read: find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 10 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+11:56  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.fuzz did not run: the test class path could not be read: find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 10 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+11:56  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.package did not run: the old code does not package on the old JDK: an artifact the build needs could not be found online either: [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] The build could not read 1 project -> [Help 1] [ERROR] The project se.l4.dust:dust-core:0.5-SNAPSHOT (pom.xml) has 1 error [ERROR] Non-resolvable parent POM for se.l4.dust:dust-core:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-base:pom:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, colu
+11:56  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.libraries_read_classes did not run: the module: no class path was resolved
+11:56  controller     sunset-shift-fleet/dust se.l4.dust:dust-core: approval request posted to chat
+11:56  controller     sunset-shift-fleet/dust se.l4.dust:dust-core: waiting for a person: approval: merge needs a person (not_earned): review https://github.com/sunset-shift-fleet/dust/pull/2, SonarQube gate passed, Gitar approved, not checked: golden, fuzz, package, libraries_read_classes
+11:56  controller     a person refused com.smallnico.ratel:landlords, it is not merged
+11:56  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: repository overrides apply: 5 attempts at most
+11:56  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: refused, approval_denied: a person refused the merge
+11:56  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-common: waiting for a person: dependency com.smallnico.ratel:landlords refused
+11:56  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-client: waiting for a person: dependency com.smallnico.ratel:landlords refused
+11:56  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-server: waiting for a person: dependency com.smallnico.ratel:landlords refused
+11:57  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+11:57  characterizer  handed the patch for cn.novelweb:tool to the codemod (attempt 0)
+11:57  codemod        sunset-shift-fleet/tool cn.novelweb:tool: codemod changed some files
+11:57  codemod        handed the patch for cn.novelweb:tool to the migrator (attempt 0)
+11:57  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+11:57  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's run failed but left a new patch; the Challenger judges it
+11:58  migrator       started the programs of the old code on the old Java: the module has no program
+11:58  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module still packages
+11:58  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the program start check did not run: the module has no program
+11:58  migrator       handed the patch for cn.novelweb:tool to the gatekeeper (attempt 1)
+11:58  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: pushed 7 files to sunset/cn.novelweb_tool-19f6e5930c
+11:59  challenger     the module still packages
+11:59  challenger     the programs of the module start: target/kafka-connect-jdbc-sink-1.0.0-jar-with-dependencies.jar: the old program ended with exit code 1 on Java 8: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:; the new program ended with exit code 1 on Java 17: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:. Both stop at the same place: Error: Main method not found in class com.ibm.eventstreams.connect.jdbcsink.JDBCSinkConnector, please define the main method as:.
+11:59  challenger     the module still packages
+11:59  challenger     the program start check did not run: the module has no program
+11:59  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+11:59  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: vortex did not run: Vortex is not enabled for this SonarQube organization
+11:59  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: challenger.fuzz did not run: nothing to fuzz: tool-all: nothing to fuzz: no changed public entry point to fuzz; tool-annotation: nothing to fuzz: no changed public entry point to fuzz; tool-core: nothing to fuzz: no changed public entry point to fuzz; tool-ip: nothing to fuzz: no changed public entry point to fuzz; tool-video: nothing to fuzz: no changed public entry point to fuzz
+11:59  controller     sunset-shift-fleet/tool cn.novelweb:tool: approval request posted to chat
+11:59  controller     sunset-shift-fleet/tool cn.novelweb:tool: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/tool/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+11:59  controller     a person approved se.l4.dust:dust-core, going on with the merge
+11:59  controller     sunset-shift-fleet/dust se.l4.dust:dust-core: repository overrides apply: 5 attempts at most
+11:59  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: pushed 1 file to sunset/se.l4.dust_dust-core-adc17bce01
+11:59  challenger     the packaging check did not run: the old code does not package on the old JDK: an artifact the build needs could not be found online either: [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] The build could not read 1 project -> [Help 1] [ERROR] The project se.l4.dust:dust-core:0.5-SNAPSHOT (pom.xml) has 1 error [ERROR] Non-resolvable parent POM for se.l4.dust:dust-core:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-base:pom:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, colu
+11:59  challenger     the library check did not run: the module: no class path was resolved
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: SonarQube gate not known, Gitar not known
+12:00  clerk          sunset-shift-fleet/dust se.l4.dust:dust-core: merged
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.golden did not run: the test class path could not be read: find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 10 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.fuzz did not run: the test class path could not be read: find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 10 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.package did not run: the old code does not package on the old JDK: an artifact the build needs could not be found online either: [ERROR] [ERROR] Some problems were encountered while processing the POMs: [ERROR] The build could not read 1 project -> [Help 1] [ERROR] The project se.l4.dust:dust-core:0.5-SNAPSHOT (pom.xml) has 1 error [ERROR] Non-resolvable parent POM for se.l4.dust:dust-core:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-base:pom:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-base:pom:0.5-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, colu
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: challenger.libraries_read_classes did not run: the module: no class path was resolved
+12:00  gatekeeper     sunset-shift-fleet/dust se.l4.dust:dust-core: SonarQube gate passed, Gitar passed, release gate not applicable
+12:00  clerk          sunset-shift-fleet/dust se.l4.dust:dust-core: merged as #2
+12:00  controller     a person refused com.github.fenixsoft:bookstore-microservice-springcloud, it is not merged
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: repository overrides apply: 5 attempts at most
+12:00  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: refused, approval_denied: a person refused the merge
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-platform-configuration: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-infrastructure: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-testing: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-account: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-payment: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-security: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-warehouse: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-gateway: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-registry: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-report-aggregation: waiting for a person: dependency com.github.fenixsoft:bookstore-microservice-springcloud refused
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-servlet: repository overrides apply: 5 attempts at most
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-servlet: skipped: Failed to execute goal on project dust-servlet: Could not resolve dependencies for project se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-core:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-core:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-servlet: skipped: Failed to execute goal on project dust-servlet: Could not resolve dependencies for project se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-core:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-core:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs: repository overrides apply: 5 attempts at most
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs: skipped: Failed to execute goal on project dust-jaxrs: Could not resolve dependencies for project se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs: skipped: Failed to execute goal on project dust-jaxrs: Could not resolve dependencies for project se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-servlet:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs-resteasy: repository overrides apply: 5 attempts at most
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs-resteasy: skipped: Failed to execute goal on project dust-jaxrs-resteasy: Could not resolve dependencies for project se.l4.dust:dust-jaxrs-resteasy:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-jaxrs-resteasy: skipped: Failed to execute goal on project dust-jaxrs-resteasy: Could not resolve dependencies for project se.l4.dust:dust-jaxrs-resteasy:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-jaxrs:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-validation: repository overrides apply: 5 attempts at most
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-validation: skipped: Failed to execute goal on project dust-validation: Could not resolve dependencies for project se.l4.dust:dust-validation:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-core:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-core:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/dust se.l4.dust:dust-validation: skipped: Failed to execute goal on project dust-validation: Could not resolve dependencies for project se.l4.dust:dust-validation:jar:0.5-SNAPSHOT: The following artifacts could not be resolved: se.l4.dust:dust-core:jar:0.5-SNAPSHOT (absent): Could not find artifact se.l4.dust:dust-core:jar:0.5-SNAPSHOT -> [Help 1]
+12:00  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: repository overrides apply: 5 attempts at most
+12:00  challenger     the module still packages
+12:00  challenger     the programs of the module start: quarkus/example-resteasy/target/qute-quarkus-example-resteasy-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. quarkus/example-vertx/target/qute-quarkus-example-vertx-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application.
+12:00  challenger     the libraries of the module read the new classes
+12:00  gatekeeper     the release gate allows 2 tests that already failed before the change
+12:00  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:00  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: challenger.fuzz did not run: nothing to fuzz: core: nothing to fuzz: no changed public entry point to fuzz; generator: nothing to fuzz: no changed public entry point to fuzz; quarkus/core/deployment: nothing to fuzz: no changed public entry point to fuzz; quarkus/core/runtime: nothing to fuzz: no changed public entry point to fuzz; quarkus/example-resteasy: nothing to fuzz: no changed public entry point to fuzz; quarkus/example-vertx: nothing to fuzz: no changed public entry point to fuzz; quarkus/resteasy/deployment: nothing to fuzz: no changed public entry point to fuzz; quarkus/resteasy/runtime: nothing to fuzz: no changed public entry point to fuzz; rxjava: nothing to fuzz: no changed public entry point to fuzz
+12:00  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: approval request posted to chat
+12:00  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/qute/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+12:00  characterizer  sunset-shift-fleet/pizzeria pzinsta:pizzeria: could not measure the old build again, so the stored baseline stays: still not run on this machine; the stored manifest stays
+12:00  characterizer  handed the work for pzinsta:pizzeria to the codemod (attempt 0)
+12:00  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: repository overrides apply: 5 attempts at most
+12:00  characterizer  handed the work for io.github.forezp:boot-netty-rpc to the codemod (attempt 0)
+12:01  codemod        sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: codemod changed some files
+12:01  codemod        handed the patch for io.github.forezp:boot-netty-rpc to the migrator (attempt 0)
+12:01  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: SonarQube gate not known, Gitar not known
+12:01  clerk          sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: merged
+12:01  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:01  gatekeeper     sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: SonarQube gate passed, Gitar passed, release gate passed
+12:01  clerk          sunset-shift-fleet/kafka-connect-jdbc-sink com.ibm.eventstreams.connect:kafka-connect-jdbc-sink: merged as #1
+12:01  controller     a person refused cn.novelweb:tool, it is not merged
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+12:01  challenger     sunset-shift-fleet/tool cn.novelweb:tool: refused, approval_denied: a person refused the merge
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool-core: waiting for a person: dependency cn.novelweb:tool refused
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool-ip: waiting for a person: dependency cn.novelweb:tool refused
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool-annotation: waiting for a person: dependency cn.novelweb:tool refused
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool-video: waiting for a person: dependency cn.novelweb:tool refused
+12:01  controller     sunset-shift-fleet/tool cn.novelweb:tool-all: waiting for a person: dependency cn.novelweb:tool refused
+12:01  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: repository overrides apply: 5 attempts at most
+12:01  codemod        sunset-shift-fleet/pizzeria pzinsta:pizzeria: codemod changed some files
+12:01  characterizer  sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: line coverage 0: no test ran in the module
+12:01  codemod        handed the patch for pzinsta:pizzeria to the migrator (attempt 0)
+12:01  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:01  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+12:01  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+12:01  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the crew's own build ended with exit code 1 after 4 seconds, 1 test run, 0 failed, 1 error; the result goes to the session
+12:02  migrator       sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:02  migrator       sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion's run failed but left a new patch; the Challenger judges it
+12:02  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc-core: waiting for a person: patch_refused: refused: boot-netty-rpc-core/pom.xml is outside boot-netty-rpc-core/src/test/
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp.lib:example-rpc-lib: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:example-rpc-client: waiting for a person: dependency io.github.forezp.lib:example-rpc-lib parked
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:example-rpc-server: waiting for a person: dependency io.github.forezp.lib:example-rpc-lib parked
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:local-rpc-lient: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+12:02  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:local-rpc-server: waiting for a person: dependency io.github.forezp:boot-netty-rpc-core parked
+12:02  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: refused, build_failed, test_count_dropped
+12:03  migrator       started the programs of the old code on the old Java: the module has no program
+12:04  migrator       sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:04  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the module still packages
+12:04  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the program start check did not run: the module has no program
+12:04  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the Spring check did not run: module webapp: the test class path could not be read: t find artifact pzinsta:pizzeria:pom:0.0.1-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 14, column 13 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+12:04  migrator       handed the patch for pzinsta:pizzeria to the gatekeeper (attempt 1)
+12:04  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: pushed 2 files to sunset/pzinsta_pizzeria-74686f8566
+12:04  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (io.github.forezp.netty.rpc.core.common.thread.ThreadPoolFactory#createThreadPoolDefaultExecutor() with [])
+12:04  migrator       started the programs of the old code on the old Java: examples/example-rpc-client/target/example-rpc-client-1.0.6.jar: started; examples/example-rpc-server/target/example-rpc-server-1.0.6.jar: started; 2 more not started, the limit is 2
+12:04  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module still packages
+12:04  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the programs of the module start: examples/example-rpc-client/target/example-rpc-client-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. examples/example-rpc-server/target/example-rpc-server-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. 2 program(s) of the old build were not started because of the limit, so they are not judged
+12:04  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module's Spring is too old to read the new classes
+12:04  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: refused, framework_too_old
+12:05  controller     a person approved io.quarkus.qute:qute-parent, going on with the merge
+12:05  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: repository overrides apply: 5 attempts at most
+12:05  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: pushed 7 files to sunset/io.quarkus.qute_qute-parent-61d96d2d1b
+12:05  challenger     the module still packages
+12:05  challenger     the program start check did not run: the module has no program
+12:05  challenger     the Spring check did not run: module webapp: the test class path could not be read: t find artifact pzinsta:pizzeria:pom:0.0.1-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 14, column 13 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+12:05  challenger     the module still packages
+12:05  challenger     the programs of the module start: quarkus/example-resteasy/target/qute-quarkus-example-resteasy-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. quarkus/example-vertx/target/qute-quarkus-example-vertx-1.0-SNAPSHOT-runner.jar: the old program ended with exit code 1 on Java 8: java.lang.ClassNotFoundException: io.quarkus.runtime.Application; the new program ended with exit code 1 on Java 17: java.lang.ClassNotFoundException: io.quarkus.runtime.Application. Both stop at the same place: java.lang.ClassNotFoundException: io.quarkus.runtime.Application.
+12:05  challenger     the libraries of the module read the new classes
+12:06  gatekeeper     the release gate allows 2 tests that already failed before the change
+12:06  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it
+12:06  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: SonarQube gate not known, Gitar not known
+12:06  clerk          sunset-shift-fleet/qute io.quarkus.qute:qute-parent: merged
+12:06  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:06  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: challenger.fuzz did not run: nothing to fuzz: core: nothing to fuzz: no changed public entry point to fuzz; generator: nothing to fuzz: no changed public entry point to fuzz; quarkus/core/deployment: nothing to fuzz: no changed public entry point to fuzz; quarkus/core/runtime: nothing to fuzz: no changed public entry point to fuzz; quarkus/example-resteasy: nothing to fuzz: no changed public entry point to fuzz; quarkus/example-vertx: nothing to fuzz: no changed public entry point to fuzz; quarkus/resteasy/deployment: nothing to fuzz: no changed public entry point to fuzz; quarkus/resteasy/runtime: nothing to fuzz: no changed public entry point to fuzz; rxjava: nothing to fuzz: no changed public entry point to fuzz
+12:06  gatekeeper     sunset-shift-fleet/qute io.quarkus.qute:qute-parent: SonarQube gate passed, Gitar passed, release gate passed
+12:06  clerk          sunset-shift-fleet/qute io.quarkus.qute:qute-parent: merged as #1
+12:06  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:06  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.golden did not run: the test class path could not be read: failed. org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1) -> [Help 1] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :webapp 
+12:06  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.fuzz did not run: the test class path could not be read: failed. org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1) -> [Help 1] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException [ERROR] [ERROR] After correcting the problems, you can resume the build with the command [ERROR] mvn <args> -rf :webapp 
+12:06  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.framework_reads_classes did not run: module webapp: the test class path could not be read: t find artifact pzinsta:pizzeria:pom:0.0.1-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 14, column 13 -> [Help 2] [ERROR] [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. [ERROR] Re-run Maven using the -X switch to enable full debug logging. [ERROR] [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException 
+12:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: approval request posted to chat
+12:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/pizzeria/pull/1, SonarQube gate passed, Gitar approved, not checked: golden, fuzz, framework_reads_classes
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-core: repository overrides apply: 5 attempts at most
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-core: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-core: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-parent: repository overrides apply: 5 attempts at most
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-generator: repository overrides apply: 5 attempts at most
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-parent: waiting for a person: capture_failed: cannot capture: Maven failed on the old JDK: Failed to execute goal on project qute-quarkus: Could not resolve dependencies for project io.quarkus.qute:qute-quarkus:jar:1.0-SNAPSHOT: The following artifacts could not be resolved: io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT (absent), io.quarkus.qute:qute-rxjava:jar:1.0-SNAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-generator: skipped: Failed to execute goal on project qute-generator: Could not resolve dependencies for project io.quarkus.qute:qute-generator:jar:1.0-SNAPSHOT: The following artifacts could not be resolved: io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-generator: skipped: Failed to execute goal on project qute-generator: Could not resolve dependencies for project io.quarkus.qute:qute-generator:jar:1.0-SNAPSHOT: The following artifacts could not be resolved: io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-core-parent: waiting for a person: dependency io.quarkus.qute:qute-quarkus-parent parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-resteasy-parent: waiting for a person: dependency io.quarkus.qute:qute-quarkus-parent parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-rxjava: repository overrides apply: 5 attempts at most
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-rxjava: skipped: Failed to execute goal on project qute-rxjava: Could not resolve dependencies for project io.quarkus.qute:qute-rxjava:jar:1.0-SNAPSHOT: The following artifacts could not be resolved: io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-rxjava: skipped: Failed to execute goal on project qute-rxjava: Could not resolve dependencies for project io.quarkus.qute:qute-rxjava:jar:1.0-SNAPSHOT: The following artifacts could not be resolved: io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus: waiting for a person: dependency io.quarkus.qute:qute-quarkus-core-parent parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-deployment: waiting for a person: dependency io.quarkus.qute:qute-quarkus parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-example-vertx: waiting for a person: dependency io.quarkus.qute:qute-quarkus parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-resteasy: waiting for a person: dependency io.quarkus.qute:qute-quarkus parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-example-resteasy: waiting for a person: dependency io.quarkus.qute:qute-quarkus-parent parked
+12:06  controller     sunset-shift-fleet/qute io.quarkus.qute:qute-quarkus-resteasy-deployment: waiting for a person: dependency io.quarkus.qute:qute-quarkus-deployment parked
+12:07  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the old build repeats its own result for every golden difference, so each one stands
+12:07  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module still packages
+12:07  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the programs of the module start: examples/example-rpc-client/target/example-rpc-client-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. examples/example-rpc-server/target/example-rpc-server-1.0.6.jar: the old program started on Java 8; the new program started on Java 17. 2 program(s) of the old build were not started because of the limit, so they are not judged
+12:07  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: the module's Spring reads the new classes
+12:07  challenger     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: refused, golden_output_changed
+12:07  controller     a person refused pzinsta:pizzeria, it is not merged
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: repository overrides apply: 5 attempts at most
+12:07  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: refused, approval_denied: a person refused the merge
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:model: waiting for a person: dependency pzinsta:pizzeria refused
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:dao-api: waiting for a person: dependency pzinsta:model parked
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:dao-impl: waiting for a person: dependency pzinsta:dao-api parked
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:service-api: waiting for a person: dependency pzinsta:model parked
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:service-impl: waiting for a person: dependency pzinsta:dao-api parked
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:util: waiting for a person: dependency pzinsta:pizzeria refused
+12:07  controller     sunset-shift-fleet/pizzeria pzinsta:webapp: waiting for a person: dependency pzinsta:dao-impl parked
+12:08  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:boot-netty-rpc: waiting for a person: same_patch: attempt 4 gave the patch of attempt 3
+12:08  controller     sunset-shift-fleet/BootNettyRpc io.github.forezp:examples: waiting for a person: dependency io.github.forezp:boot-netty-rpc parked
+12:08  controller     sunset-shift-fleet/BootNettyRpc com.forezp:example-eureka-server: waiting for a person: dependency io.github.forezp:examples parked
+12:08  controller     night ended: 7 merged, 7 refused, 55 waiting for a person; spent $8.39 of $100.00
+12:08  clerk          report posted as an issue: https://github.com/sunset-shift-fleet/night-reports/issues/5
+12:08  clerk          report posted to chat (1 channel)
