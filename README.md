@@ -279,6 +279,12 @@ In the morning it sends the short report, with what went wrong in the first sent
 The stored runs in [`runs/`](runs/) hold 79 approval requests and 5 morning reports posted to Discord. On the run stored
 as `2026-12-27`, Discord answered one post with an error 503. The crew logged it and carried on
 with the night. Each accepted post is written down under its `ss:` mark, so a restarted crew does not send it again.
+To count them yourself (35 of the requests and one report are from the long night, in a log of 8.7 MB):
+
+```sh
+cat runs/*/events.jsonl | grep -c '"kind":"chat.approval_requested"'   # 79
+cat runs/*/events.jsonl | grep -c '"kind":"chat.report_posted"'        # 5
+```
 
 A webhook can post and cannot listen, so the answer is given on [Night Control](https://night.prashantthakur.dev) with a
 token, or with the command in the message. To connect your own channel, set `DISCORD_WEBHOOK_URL` in `.env`;
