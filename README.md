@@ -19,6 +19,7 @@ You clock out with a nightly budget. In the morning there is one report: what me
 what needs you. Today it moves Java 8 to Java 17, with packs for Java 21, JUnit 5 and Spring Boot 3.
 
 [Website](https://sunset-shift.prashantthakur.dev) ·
+[Every report and log](https://sunset-shift.prashantthakur.dev/reports/) ·
 [A morning report](https://github.com/sunset-shift-fleet/night-reports/issues/4) ·
 [For judges, in two minutes](JUDGES.md) ·
 [Our answer to each judging criterion](docs/scoring/README.md) ·
@@ -262,6 +263,8 @@ On GitHub, two lines in a workflow put the same work order on the run's summary 
 - A report that opens with what needs you first, then the night in five lines, then what it cost.
   Each night's report is also opened as an issue, for example
   [the report for 22 December](https://github.com/sunset-shift-fleet/night-reports/issues/4).
+- [Every report and log](https://sunset-shift.prashantthakur.dev/reports/) of the stored runs is on the website, with a
+  search over each log and a list of all pull requests.
 
 ## It reports to Discord
 

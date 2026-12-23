@@ -28,7 +28,7 @@ during a real night, and a kill with its restart. Every figure on screen comes f
 | Gitar's finding | The endless loop that 86 passing tests did not show | [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1), [journal](../build-journal.md#what-the-checks-caught) |
 | Pull-the-plug test | The kill in the middle of a job, the restart, and `repeated side effects 0` | [JUDGES.md](../../JUDGES.md), [chaos.csv](../../results/chaos.csv) |
 | Results | 7 h 07 min without a restart, 23 repositories merged that night, and what was refused | [journal](../build-journal.md#fleet-night-22-december-2026-utc), [merged-sonar.csv](../../results/merged-sonar.csv) |
-| Morning report | The report of that night as it arrived in Discord, with what needs a person and what went wrong | [issue 4](https://github.com/sunset-shift-fleet/night-reports/issues/4), [report.txt](../../runs/2026-12-22/report.txt) |
+| Morning report | The report of that night as it arrived in Discord, with what needs a person and what went wrong | [the report](https://sunset-shift.prashantthakur.dev/reports/2026-12-22/), [report.html](../../runs/2026-12-22/report.html) |
 
 ## How it answers the criterion
 
