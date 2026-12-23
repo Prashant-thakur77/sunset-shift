@@ -1,0 +1,235 @@
+# The java17 pack's recipe: org.openrewrite.java.migrate.UpgradeToJava17 of rewrite-migrate-java
+# 3.42.1 without the steps that restyle code or write where the crew may not (task 131). Every
+# composite that holds an excluded step, at any depth, is replaced by a recipe of its own here
+# (`sunsetshift.<Name>`) with the same precondition and the other members, in the same order and
+# with the same parameters. Every other step is the upstream one.
+#
+# Left out: InstanceOfPatternMatch, AddSerialAnnotationToSerialVersionUID, UseTextBlocks,
+# UseTryWithResources, BigDecimalRoundingConstantsToEnums, PrimitiveWrapperClassConstructorToValueOf,
+# PathsGetToPathOf, RedundantUtf8Charset, OptionalNotPresentToIsEmpty, OptionalNotEmptyToIsPresent,
+# OptionalStreamRecipe, UsePredicateNot, ReplaceMathRandomWithThreadLocalRandomRecipe,
+# UpdateGradleWrapper, SetupJavaUpgradeJavaVersion, UpgradeScala_2_12.
+# Replaced: AddCommonAnnotationsDependencies by sunsetshift.AddCommonAnnotations (scope compile).
+#
+# pack.yml runs it with -Drewrite.failOnInvalidActiveRecipes=true: a misspelt name is an error.
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.Java17
+displayName: Migrate to Java 17 without restyling
+description: >-
+  The steps of UpgradeToJava17 that Java 17 needs: dependencies the JDK no longer bundles, removed and
+  deprecated APIs, Lombok, and compiler and plugin versions. No style recipes.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - sunsetshift.Java8toJava11
+  - org.openrewrite.java.migrate.UpgradeBuildToJava17
+  - org.openrewrite.java.migrate.RemovedRuntimeTraceMethods
+  - org.openrewrite.java.migrate.RemovedToolProviderConstructor
+  - org.openrewrite.java.migrate.RemovedModifierAndConstantBootstrapsConstructors
+  - org.openrewrite.java.migrate.lang.ExplicitRecordImport
+  - org.openrewrite.java.migrate.DeprecatedJavaxSecurityCert
+  - org.openrewrite.java.migrate.DeprecatedLogRecordThreadID
+  - org.openrewrite.java.migrate.RemovedLegacySunJSSEProviderName
+  - org.openrewrite.java.migrate.Jre17AgentMainPreMainPublic
+  - org.openrewrite.java.migrate.DeprecatedCountStackFramesMethod
+  - org.openrewrite.java.migrate.RemovedZipFinalizeMethods
+  - org.openrewrite.java.migrate.RemovedSSLSessionGetPeerCertificateChainMethodImpl
+  - org.openrewrite.java.migrate.SunNetSslPackageUnavailable
+  - org.openrewrite.java.migrate.RemovedRMIConnectorServerCredentialTypesConstant
+  - org.openrewrite.java.migrate.RemovedFileIOFinalizeMethods
+  - sunsetshift.UpgradePluginsForJava17
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.google.inject
+      artifactId: guice
+      newVersion: 5.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: commons-codec
+      artifactId: commons-codec
+      newVersion: 1.17.x
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: com.github.spotbugs
+      artifactId: spotbugs-maven-plugin
+      newVersion: 4.9.x
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: com.github.spotbugs
+      artifactId: spotbugs-maven-plugin
+      newVersion: 4.9.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.mapstruct
+      artifactId: mapstruct*
+      newVersion: 1.6.x
+  - org.openrewrite.java.migrate.AddLombokMapstructBinding
+  - org.openrewrite.java.migrate.EnableLombokAnnotationProcessor
+---
+# Java8toJava11 without its style steps, SetupJavaUpgradeJavaVersion (in UpgradePluginsForJava11),
+# UpgradeScala_2_12 and ReplaceMathRandomWithThreadLocalRandomRecipe (in UpgradeToJava7).
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.Java8toJava11
+displayName: Migrate to Java 11 without restyling
+description: The steps of Java8toJava11 that Java 11 needs.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - sunsetshift.UpgradeToJava8
+  - org.openrewrite.java.migrate.lang.RenameUnderscoreIdentifier
+  - org.openrewrite.java.migrate.UseJavaUtilBase64
+  - org.openrewrite.java.migrate.CastArraysAsListToList
+  - org.openrewrite.java.migrate.javax.AddJaxbDependenciesWithRuntime
+  - org.openrewrite.java.migrate.javax.AddJaxwsDependencies
+  - org.openrewrite.java.migrate.javax.MigrateJaxBWSPlugin
+  - org.openrewrite.java.migrate.javax.AddInjectDependencies
+  - sunsetshift.AddCommonAnnotations
+  - org.openrewrite.java.migrate.concurrent.JavaConcurrentAPIs
+  - org.openrewrite.java.migrate.lang.JavaLangAPIs
+  - org.openrewrite.java.RemoveMethodInvocations:
+      methodPattern: java.lang.Runtime runFinalizersOnExit(boolean)
+  - org.openrewrite.java.RemoveMethodInvocations:
+      methodPattern: java.lang.System runFinalizersOnExit(boolean)
+  - org.openrewrite.java.migrate.logging.JavaLoggingAPIs
+  - org.openrewrite.java.migrate.lombok.UpdateLombokToJava11
+  - org.openrewrite.java.migrate.net.JavaNetAPIs
+  - org.openrewrite.java.migrate.sql.JavaSqlAPIs
+  - org.openrewrite.java.migrate.javax.JavaxLangModelUtil
+  - org.openrewrite.java.migrate.javax.JavaxManagementMonitorAPIs
+  - org.openrewrite.java.migrate.javax.JavaxXmlStreamAPIs
+  - org.openrewrite.java.migrate.cobertura.RemoveCoberturaMavenPlugin
+  - org.openrewrite.java.migrate.UpgradeBuildToJava11
+  - org.openrewrite.java.migrate.InternalBindPackages
+  - org.openrewrite.java.migrate.RemovedSecurityManagerMethods
+  - sunsetshift.UpgradePluginsForJava11
+  - org.openrewrite.java.migrate.RemovedPolicy
+  - org.openrewrite.java.migrate.ReferenceCloneMethod
+  - org.openrewrite.java.migrate.ThreadStopDestroy
+  - org.openrewrite.java.migrate.ReplaceAWTGetPeerMethod
+  - org.openrewrite.java.migrate.ReplaceComSunAWTUtilitiesMethods
+  - org.openrewrite.java.migrate.ReplaceLocalizedStreamMethods
+  - org.openrewrite.java.migrate.ArrayStoreExceptionToTypeNotPresentException
+  - org.openrewrite.java.migrate.IllegalArgumentExceptionToAlreadyConnectedException
+  - org.openrewrite.java.migrate.ChangeDefaultKeyStore
+---
+# UpgradeToJava8, which holds UpgradeToJava7.
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.UpgradeToJava8
+displayName: Migrate to Java 8 without restyling
+description: The steps of UpgradeToJava8.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - sunsetshift.UpgradeToJava7
+  - org.openrewrite.java.migrate.UpgradeJavaVersion:
+      version: 8
+  - org.openrewrite.java.migrate.MXBeanRule
+  - org.openrewrite.java.migrate.BounceCastleFromJdk15OntoJdk18On
+  - org.openrewrite.java.RemoveMethodInvocations:
+      methodPattern: java.lang.Thread destroy()
+---
+# UpgradeToJava7 without ReplaceMathRandomWithThreadLocalRandomRecipe.
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.UpgradeToJava7
+displayName: Migrate to Java 7 without restyling
+description: The steps of UpgradeToJava7 without its Math.random change.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.java.migrate.UpgradeToJava6
+  - org.openrewrite.java.migrate.JREJdbcInterfaceNewMethods
+  - org.openrewrite.java.migrate.JREThrowableFinalMethods
+  - org.openrewrite.java.migrate.BouncyCastleFromJdk15OnToJdk15to18
+---
+# UpgradePluginsForJava11 without SetupJavaUpgradeJavaVersion (.github/workflows/).
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.UpgradePluginsForJava11
+displayName: Upgrade Maven plugins for Java 11
+description: The plugin upgrades of UpgradePluginsForJava11, without the GitHub workflow change.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.apache.maven.plugins
+      artifactId: maven-compiler-plugin
+      newVersion: 3.6.2
+      addVersionIfMissing: true
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: ro.isdc.wro4j
+      artifactId: wro4j-maven-plugin
+      newVersion: 1.10.1
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.codehaus.mojo
+      artifactId: jaxb2-maven-plugin
+      newVersion: 2.5.x
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.jvnet.jaxb
+      artifactId: jaxb-maven-plugin
+      newVersion: 2.0.X
+---
+# UpgradePluginsForJava17 without SetupJavaUpgradeJavaVersion (.github/workflows/) and
+# UpdateGradleWrapper (a binary file the crew cannot push).
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.UpgradePluginsForJava17
+displayName: Upgrade Maven plugins for Java 17
+description: The plugin upgrades of UpgradePluginsForJava17, without the GitHub workflow and Gradle wrapper changes.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.apache.maven.plugins
+      artifactId: maven-checkstyle-plugin
+      newVersion: 3.x
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.apache.maven.plugins
+      artifactId: maven-compiler-plugin
+      newVersion: 3.x
+      addVersionIfMissing: true
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.apache.maven.plugins
+      artifactId: maven-pmd-plugin
+      newVersion: 3.x
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: org.apache.maven.plugins
+      artifactId: maven-war-plugin
+      newVersion: 3.x
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: com.sonatype.clm
+      artifactId: clm-maven-plugin
+      newVersion: 2.47.6-01
+  - org.openrewrite.maven.UpgradePluginVersion:
+      groupId: ro.isdc.wro4j
+      artifactId: wro4j-maven-plugin
+      newVersion: 2.1.x
+---
+# In place of AddCommonAnnotationsDependencies, which adds jakarta.annotation-api with scope
+# `provided` and forces that scope on an existing declaration. `provided` is right only where a
+# Jakarta EE server brings the library; an application that starts itself then dies on Java 17 with
+# ClassNotFoundException: javax.annotation.PostConstruct. So the library gets scope `compile`.
+#
+# `provided` for war, ejb and ear modules that already declare a provided server API cannot be
+# written with the recipe's own preconditions: a precondition is checked per source file, so one on
+# the POM's packaging would also keep the step from seeing the Java files that use javax.annotation
+# (`onlyIfUsing`), and the library would never be added. So it is `compile` everywhere.
+# An existing declaration keeps the scope its project gave it: the ChangeDependencyScope step of the
+# upstream recipe is left out.
+type: specs.openrewrite.org/v1beta/recipe
+name: sunsetshift.AddCommonAnnotations
+displayName: Add the Common Annotations API with scope compile
+description: >-
+  Adds jakarta.annotation:jakarta.annotation-api 1.3.x, which keeps the javax.annotation namespace, with scope
+  compile where javax.annotation is used, and moves javax.annotation-api to it.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.annotation
+      oldArtifactId: javax.annotation-api
+      newGroupId: jakarta.annotation
+      newArtifactId: jakarta.annotation-api
+      newVersion: 1.3.x
+      overrideManagedVersion: true
+      changeManagedDependency: false
+  - org.openrewrite.java.dependencies.AddDependency:
+      groupId: jakarta.annotation
+      artifactId: jakarta.annotation-api
+      version: 1.3.x
+      onlyIfUsing: javax.annotation..*
+      scope: compile
+      acceptTransitive: true

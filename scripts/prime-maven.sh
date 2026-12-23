@@ -76,14 +76,17 @@ rm -f "$home/prime/classpath.txt"
 rewrite=(
   org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
   -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
-  -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17
+  # {packDir} of the pack is its folder; quoted, as the workspace path may hold a space.
+  "-Drewrite.configLocation=$root/recipes/java17/rewrite.yml"
+  -Drewrite.activeRecipes=sunsetshift.Java17
+  -Drewrite.failOnInvalidActiveRecipes=true
   # The same extra arguments as stepArgs() in packages/crew/src/agents/codemod.ts: the plugin's POM and
   # version cache below SUNSET_HOME (this is what lets the offline run find the JAXB versions). The
   # fixtures are unmigrated (Java level 8, not above the JDK 8 of the step), so the run compiles;
   # stepArgs() skips compilation only for a module whose level is above the step's JDK.
   "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
 )
-for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb; do
+for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb "$root"/packages/crew/fixtures/java8-annotations; do
   rm -rf "$work"
   cp -R "$fixture" "$work"
   # A repository of its own: OpenRewrite skips what the repository above SUNSET_HOME ignores.
@@ -95,6 +98,8 @@ for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/package
   # Resolves every dependency and plugin of the migrated project, so that the build below, which
   # can fail before it needs them, leaves nothing out. Only real download failures are retried.
   (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:go-offline")
+  # codemod.java.test.ts reads the runtime class path of the annotations fixture with this goal.
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:tree" -Dscope=runtime)
   # The JAXB fixture still fails on JDK 17 after the codemod (reflection and Pack200), by design.
   # This build is not retried and its status does not end the script; it only fetches what it needs.
   if ! (cd "$work" && JAVA_HOME="$JAVA17_HOME" PATH="$JAVA17_HOME/bin:$PATH" \

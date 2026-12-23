@@ -3,7 +3,7 @@
  * `scripts/prime-maven.sh` (OpenRewrite plugin, rewrite-migrate-java and what the fixtures need).
  * Maven runs offline. Fixture paths contain spaces.
  */
-import { cp, mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureManifest, type Manifest, runMaven } from "@sunset-shift/challenger";
@@ -15,6 +15,36 @@ import { type CodemodContext, codemod } from "./codemod.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHALLENGER_FIXTURE = join(HERE, "..", "..", "..", "challenger", "fixtures", "java8-module");
 const JAXB_FIXTURE = join(HERE, "..", "..", "fixtures", "java8-jaxb");
+const ANNOTATIONS_FIXTURE = join(HERE, "..", "..", "fixtures", "java8-annotations");
+const DEPENDENCY_PLUGIN = "org.apache.maven.plugins:maven-dependency-plugin:3.8.1";
+
+/** Code the style recipes of UpgradeToJava17 would rewrite and the java17 pack leaves alone. */
+const STYLE_SAMPLE_PATH = "src/main/java/com/example/calc/StyleSample.java";
+const STYLE_SAMPLE = `package com.example.calc;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public class StyleSample {
+  public int length(Object o) {
+    if (o instanceof String) {
+      String s = (String) o;
+      return s.length();
+    }
+    return -1;
+  }
+
+  public String text() {
+    return "first line\\n"
+        + "second line\\n"
+        + "third line\\n";
+  }
+
+  public Path path() {
+    return Paths.get("a", "b");
+  }
+}
+`;
 const maven = { localRepo: sunsetPath(["m2"]), offline: true, timeoutMs: 600_000 };
 
 const env = (name: string): string => {
@@ -63,6 +93,72 @@ describe("java17 codemod on JDK 8, build on JDK 17", () => {
     expect(second.changedFiles).toEqual([]);
     expect(second.state).toBe("codemod-only");
     expect(events.filter((e) => e.kind === "module_codemod_only")).toHaveLength(2);
+  });
+
+  it("leaves pattern matching, text blocks and Path.of to the project", async () => {
+    const pack = await loadPack("java17");
+    const dir = await copy(CHALLENGER_FIXTURE, "java8-module style");
+    await writeFile(join(dir, STYLE_SAMPLE_PATH), STYLE_SAMPLE);
+    const manifest = await captureManifest(dir, {
+      ...maven,
+      emit: () => undefined,
+      javaHome: env("JAVA8_HOME"),
+      targetClassVersion: 61,
+    });
+    const events: CrewEvent[] = [];
+    const input = {
+      repo: "fixtures",
+      module: "m",
+      dir,
+      baseCommit: "0".repeat(40),
+      pack,
+      manifest,
+    };
+    const result = await codemod(input, context(events));
+    expect(result.state, JSON.stringify(result)).toBe("codemod-only");
+    expect(result.classMajors).toEqual([61]);
+    // Only the build moves to Java 17; the class comes back byte for byte.
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+    expect(await readFile(join(dir, STYLE_SAMPLE_PATH), "utf8")).toBe(STYLE_SAMPLE);
+  });
+
+  it("adds the annotation library with scope compile, on the runtime class path", async () => {
+    const pack = await loadPack("java17");
+    const dir = await copy(ANNOTATIONS_FIXTURE, "java8-annotations");
+    const manifest = await captureManifest(dir, {
+      ...maven,
+      emit: () => undefined,
+      javaHome: env("JAVA8_HOME"),
+      targetClassVersion: 61,
+    });
+    const events: CrewEvent[] = [];
+    const input = {
+      repo: "fixtures",
+      module: "m",
+      dir,
+      baseCommit: "0".repeat(40),
+      pack,
+      manifest,
+    };
+    const result = await codemod(input, context(events));
+    // Without the library the module does not even compile on JDK 17.
+    expect(result.state, JSON.stringify(result)).toBe("codemod-only");
+    expect(result.changedFiles).toEqual(["pom.xml"]);
+    const pom = await readFile(join(dir, "pom.xml"), "utf8");
+    expect(pom).toContain("<artifactId>jakarta.annotation-api</artifactId>");
+    expect(pom).not.toContain("<scope>provided</scope>");
+
+    const tree = join(dir, "target", "runtime tree.txt");
+    const run = await runMaven({
+      ...maven,
+      cwd: dir,
+      args: [`${DEPENDENCY_PLUGIN}:tree`, "-Dscope=runtime", `-DoutputFile=${tree}`],
+      javaHome: env("JAVA17_HOME"),
+    });
+    expect(run.exitCode, run.outputTail).toBe(0);
+    expect(await readFile(tree, "utf8")).toMatch(
+      /jakarta\.annotation:jakarta\.annotation-api:jar:1\.3\.\d+:compile/,
+    );
   });
 
   it("leaves a residue for the JAXB and reflection fixture", async () => {
