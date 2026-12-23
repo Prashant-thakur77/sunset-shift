@@ -147,6 +147,11 @@ export interface MigratorModule {
    * its error lines: they reach every task file of this round, like an attempt's own refusals.
    */
   codemodEvidence?: readonly AttemptEvidence[];
+  /**
+   * The Challenger's refusals of earlier attempts that still hold, as `reason: first line`. Shown in
+   * every task file of a round sent back, apart from the reviewer's findings.
+   */
+  standingRefusals?: readonly string[];
   /** A lower attempt limit of the repository's `.sunset.yml`; never raises the context's limit. */
   maxAttempts?: number;
   /**
@@ -209,6 +214,11 @@ export interface MigratorResult {
    * repeats a judged patch. The pipeline hands it back as data when the patch did not change.
    */
   answer?: string;
+  /**
+   * The Challenger's refusals of this run's own attempts (kind `refused`, redacted), oldest first; the
+   * pipeline keeps them for later rounds. Absent when there are none.
+   */
+  attemptRefusals?: AttemptEvidence[];
 }
 
 export interface MigratorContext {
@@ -602,6 +612,9 @@ export const GITAR_FINDING_REASON = "gitar_blocking";
 /** The heading of the section of Tirion's answer that the crew posts to Gitar (task 106b). */
 export const REVIEWER_ANSWER_HEADING = "Answer to the reviewer";
 /** What a task file with a Gitar finding tells Tirion; the crew posts only that section. */
+export const STANDING_HEADING = "Refusals of the crew's own checks on earlier attempts";
+/** What a task file tells Tirion about {@link STANDING_HEADING}. */
+export const STANDING_NOTE = `${STANDING_HEADING}. They still hold: a patch that goes back to that state is refused again. When a reviewer asks for the opposite, keep the change and answer the reviewer with the reason.`;
 export const GITAR_ANSWER_NOTE = `A Gitar finding is in the evidence. If it does not hold at this commit, leave the code as it is for that finding and end your answer with a section headed exactly \`${REVIEWER_ANSWER_HEADING}\`: the file, the line and what it says now, in at most five sentences, with no promise of later work.`;
 
 /**
@@ -651,8 +664,13 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
     const tail: string[] = [];
     const add = (title: string, body: string) => tail.push(`## ${title}`, "", body.trimEnd(), "");
     let evidenceBody = "None.";
+    // The standing refusals are part of the evidence limit: the earlier attempts get what is left.
+    const standing = (module.standingRefusals ?? []).map((l) => `- ${clipLine(l)}`);
+    const standingBody =
+      standing.length === 0 ? "" : `\n\n${STANDING_NOTE}\n${standing.join("\n")}`;
+    const room = Math.max(0, evidenceMax - utf8Bytes(standingBody));
     if (evidence.length > 0) {
-      const text = evidenceText(evidence, evidenceMax);
+      const text = evidenceText(evidence, room);
       evidenceBody = dataBlock("earlier attempts", text);
       if (evidenceMax < MAX_EVIDENCE_BYTES) {
         evidenceBody += `\n\nThe evidence was cut to ${evidenceMax} bytes so that the task stays within ${MAX_TASK_BYTES} bytes.`;
@@ -660,6 +678,9 @@ export function buildTask(module: MigratorModule, attempt: TaskAttempt): string 
       if (evidence.some((e) => e.reason === GITAR_FINDING_REASON)) {
         evidenceBody += `\n\n${GITAR_ANSWER_NOTE}`;
       }
+    }
+    if (standingBody !== "") {
+      evidenceBody = evidence.length === 0 ? standingBody.trimStart() : evidenceBody + standingBody;
     }
     add("refusal_evidence", evidenceBody);
     let textBody = blocks.length === 0 ? "None." : blocks.slice(0, keptTexts).join("\n");
@@ -960,7 +981,16 @@ export async function migrate(
     });
   // Set when the module ends because its provider stream broke for good (task 123).
   let streamEnded = false;
-  const finish = (result: MigratorResult): MigratorResult => {
+  // The counted attempts of this run, set once the journal and an earlier round are read.
+  let ownCounted: readonly CountedAttempt[] = [];
+  const finish = (given: MigratorResult): MigratorResult => {
+    const first = (input.retryFrom?.attempts ?? 0) + 1;
+    const refusals = ownCounted
+      .filter((c) => c.judged && c.attempt >= first)
+      .flatMap((c) => c.evidence)
+      .filter((e) => e.kind === "refused");
+    const result: MigratorResult =
+      refusals.length === 0 ? given : { ...given, attemptRefusals: refusals };
     // Any other end of a module breaks the row of modules whose stream broke.
     if (!streamEnded) clearStreamRow(ctx.worker);
     if (result.state !== "retry" && result.machineFault !== true) {
@@ -1048,6 +1078,7 @@ export async function migrate(
       }
     }
 
+    ownCounted = state.counted;
     for (;;) {
       const counted = state.counted;
       const attempts = counted.length;

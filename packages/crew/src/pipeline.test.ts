@@ -1594,3 +1594,71 @@ describe("events the Clerk reads", () => {
     expect(facts.notRun.map((n) => n.name.value)).toContain("vortex");
   });
 });
+
+describe("runModule: standing refusals of the Challenger", () => {
+  const reader = (n: number): AttemptEvidence => ({
+    attempt: n,
+    kind: "refused",
+    reason: "class_reader_too_old",
+    evidence: "Guice 3.0 cannot create an injected object on Java 17\nat Foo.java:3",
+  });
+  const environment: AttemptEvidence = {
+    attempt: 2,
+    kind: "refused",
+    reason: "build_failed",
+    evidence: "timeout after 600s",
+  };
+  const finding: Refusal = { reason: "gitar_blocking", evidence: "Guice jump is untested" };
+
+  it("hands the earlier refusals to the next round and names them in the pull request text", async () => {
+    const reports = [refusedReport([finding]), mergedReport()];
+    const seen: { standing: readonly string[] | undefined; round: number | undefined }[] = [];
+    const bodies: string[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return reports.shift() ?? mergedReport();
+      },
+      migrate: async (i) => {
+        seen.push({ standing: i.standingRefusals, round: i.retryFrom?.round });
+        return migrated({
+          attempts: (i.retryFrom?.attempts ?? 0) + 2,
+          patchHash: `p${seen.length}`,
+          attemptRefusals: i.retryFrom === undefined ? [reader(1), reader(2), environment] : [],
+        });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(seen[0]?.standing).toBeUndefined();
+    expect(seen[1]).toEqual({
+      round: 1,
+      standing: ["class_reader_too_old: Guice 3.0 cannot create an injected object on Java 17"],
+    });
+    expect(bodies[0]).toContain(
+      'an earlier attempt was refused with "Guice 3.0 cannot create an injected object on Java 17". This patch passes the same checks.',
+    );
+    expect(bodies[0]).not.toContain("timeout");
+    expect(bodies[1]).toContain("Asked for by the crew's own checks");
+  });
+
+  it("keeps the newest five", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      ...reader(i + 1),
+      evidence: `refusal ${i + 1}`,
+    }));
+    const reports = [refusedReport([finding]), mergedReport()];
+    const seen: (readonly string[] | undefined)[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      gatekeep: async () => reports.shift() ?? mergedReport(),
+      migrate: async (i) => {
+        seen.push(i.standingRefusals);
+        return migrated({ attempts: 1, attemptRefusals: i.retryFrom ? [] : many });
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(seen[1]).toEqual([3, 4, 5, 6, 7].map((n) => `class_reader_too_old: refusal ${n}`));
+  });
+});

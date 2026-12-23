@@ -40,6 +40,12 @@ export interface CheckpointFinding {
   headSha?: string;
 }
 
+/** One refusal of the Challenger kept over all rounds: its reason and the first line of its evidence. */
+export interface StandingRefusal {
+  reason: string;
+  evidence: string;
+}
+
 export interface ModuleCheckpoint {
   version: typeof CHECKPOINT_VERSION;
   epoch: string;
@@ -68,6 +74,11 @@ export interface ModuleCheckpoint {
    * it: then they are read from the codemod's evidence, which names at most `RESTORED_TESTS_SHOWN`.
    */
   restoredTestFiles?: string[];
+  /**
+   * The Challenger's refusals of earlier attempts that still hold (`standing` of the pipeline); absent
+   * in a file written before it.
+   */
+  standing?: StandingRefusal[];
   /** The refusals sent back to the Migrator, each with the attempt it answered (0: the codemod's). */
   evidence: AttemptEvidence[];
   /** The refusals of the report that sent the patch back; they end a refused module. */
@@ -149,6 +160,16 @@ function damage(value: unknown): string | undefined {
     !(Array.isArray(value.bodyNotes) && value.bodyNotes.every((note) => typeof note === "string"))
   )
     return "the body notes are damaged";
+  if (
+    value.standing !== undefined &&
+    !(
+      Array.isArray(value.standing) &&
+      value.standing.every(
+        (s) => isObject(s) && typeof s.reason === "string" && typeof s.evidence === "string",
+      )
+    )
+  )
+    return "the standing refusals are damaged";
   if (!isObject(value.residue)) return "the file has no residue";
   if (!isObject(value.manifest)) return "the file has no manifest";
   if (value.verdict !== undefined && !isObject(value.verdict)) return "the verdict is damaged";

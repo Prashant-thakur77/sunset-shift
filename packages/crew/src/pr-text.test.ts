@@ -113,3 +113,31 @@ describe("pullRequestText", () => {
     expect(javaOfClassMajor(undefined)).toBeUndefined();
   });
 });
+
+describe("pullRequestText: cured refusals", () => {
+  const withCured = (curedRefusals: string[]) =>
+    pullRequestText({ ...base, curedRefusals }).split("\n\n");
+
+  it("leaves the text as it is without any", () => {
+    expect(pullRequestText({ ...base, curedRefusals: [] })).toBe(pullRequestText(base));
+  });
+
+  it("adds one paragraph after Checked for one or more, at most three", () => {
+    const one = withCured(["Guice 3.0 is too old"]);
+    expect(one[3]).toBe(
+      `Asked for by the crew's own checks: an earlier attempt was refused with "Guice 3.0 is too old". This patch passes the same checks.`,
+    );
+    expect(one[2]).toMatch(/^Checked:/);
+    expect(one[4]).toMatch(/^Not checked:/);
+    const four = withCured(["a", "b", "c", "d"]);
+    expect(four[3]).toContain('with "a"; "b"; "c". This');
+  });
+
+  it("cuts a long one, changes quotes and neutralises a backtick and a mention", () => {
+    const long = withCured(["x".repeat(500)])[3] ?? "";
+    expect(long).toContain(`"${"x".repeat(300)}"`);
+    expect(long).not.toContain("x".repeat(301));
+    const odd = withCured(['say "hi" `rm` @bob'])[3] ?? "";
+    expect(odd).toContain(`"say 'hi' 'rm' (at)bob"`);
+  });
+});

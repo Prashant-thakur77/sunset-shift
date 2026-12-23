@@ -64,6 +64,7 @@ import {
 } from "./agents/gatekeeper.js";
 import {
   type AttemptEvidence,
+  clipLine,
   type MigratorContext,
   type MigratorModule,
   type MigratorResult,
@@ -76,6 +77,7 @@ import {
   type ModuleCheckpoint,
   readCheckpoint,
   removeCheckpoint,
+  type StandingRefusal,
   writeCheckpoint,
 } from "./checkpoint.js";
 import type { FindingAnswerer } from "./finding-answer.js";
@@ -423,6 +425,26 @@ const PARK_RULES: ReadonlySet<string> = new Set([
 ]);
 
 const REASON_LIMIT = 300;
+
+/**
+ * The Challenger's reasons that say something about the wanted change itself: the program's classes,
+ * the framework it runs on, whether it starts and whether it still behaves. A refusal for any other
+ * reason (a failed build, a timeout, a flaky run, an environment fault) says nothing about the change
+ * and is never kept as standing. Reasons of SonarQube and the reviewer are not in the set.
+ */
+const STANDING_REASONS: ReadonlySet<string> = new Set([
+  "class_version_wrong",
+  "class_reader_too_old",
+  "framework_too_old",
+  "program_does_not_start",
+  "run_goal_without_opens",
+  "golden_output_changed",
+  "fuzz_counterexample",
+]);
+/** At most this many standing refusals are kept; the newest stay. */
+const STANDING_MAX = 5;
+/** Each standing refusal's evidence is its first line, cut to this many bytes. */
+const STANDING_LINE_BYTES = 400;
 
 /** Refusals that are a gate's finding a new patch can answer, with the gate's check and name. */
 const GATE_FINDINGS: Readonly<Record<string, { check: string; name: string }>> = {
@@ -912,6 +934,19 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let manifest: Manifest | undefined;
   let residue: CodemodResult["residue"] | undefined;
   let round = 0;
+  // The Challenger's refusals of earlier attempts of this module over all rounds (see STANDING_REASONS).
+  let standing: StandingRefusal[] = [];
+  /** Keeps the program-related refusals among `items`: one per reason and first line, newest five. */
+  const keepStanding = (items: readonly { reason: string; evidence: string }[]): void => {
+    for (const item of items) {
+      if (!STANDING_REASONS.has(item.reason)) continue;
+      const line = clipLine(firstLine(item.evidence), STANDING_LINE_BYTES);
+      if (line === "") continue;
+      if (standing.some((s) => s.reason === item.reason && s.evidence === line)) continue;
+      standing.push({ reason: item.reason, evidence: line });
+    }
+    if (standing.length > STANDING_MAX) standing = standing.slice(-STANDING_MAX);
+  };
   // The Gatekeeper loop the next `gate()` starts at: above 0 only after a resumed checkpoint.
   let loopFrom = 0;
   // Task 101: true only while the worktree is shown to hold nothing but the base commit and the
@@ -961,6 +996,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       flakyReruns,
       restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits),
       ...(bodyNotes.size === 0 ? {} : { bodyNotes: [...bodyNotes].sort(compareCodeUnits) }),
+      ...(standing.length === 0 ? {} : { standing: [...standing] }),
       ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       evidence: extra.evidence ?? [],
       refusals: extra.refusals ?? [],
@@ -1192,6 +1228,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       failedBefore: manifest?.totals?.failed,
       testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
+      curedRefusals: standing.map((s) => s.evidence),
     });
   };
 
@@ -1473,6 +1510,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(retryFrom === undefined || standing.length === 0
+          ? {}
+          : { standingRefusals: standing.map((s) => `${s.reason}: ${s.evidence}`) }),
         ...(openModules === undefined ? {} : { openModules: () => openModules(input.repo) }),
         ...(codemodEvidence === undefined || codemodEvidence.length === 0
           ? {}
@@ -1486,6 +1526,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         () => doMigrate(migrateInput),
       );
       attempts = result.attempts;
+      keepStanding(result.attemptRefusals ?? []);
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
       const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
@@ -1762,6 +1803,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           codemodEvidence.push(restoredTestsEvidence(result.restoredTestFiles, result.residue));
           emit("restored_tests_sent", { files: restoredTests.join(", ") });
         }
+        keepStanding(codemodEvidence.filter((e) => e.kind === "refused"));
         await saveCheckpoint("migrate", { evidence: codemodEvidence });
         return afterMigrate(await migrateLoop(undefined, codemodEvidence));
       }
@@ -1864,6 +1906,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
           .filter((file): file is string => file !== undefined);
       }
+    standing = [...(cp.standing ?? [])];
     emit("resumed_from_checkpoint", {
       stage: cp.stage,
       // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.
