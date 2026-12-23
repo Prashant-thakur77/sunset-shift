@@ -77,6 +77,7 @@ import {
   refusedCommandKind,
   refusedCommandNote,
   runCrewBuild,
+  streamBrokenNote,
 } from "./build-text.js";
 import {
   ATTACHED_MESSAGE,
@@ -92,6 +93,7 @@ import {
   testsRan,
 } from "./coverage-agent.js";
 import { noSessionRetry } from "./no-session.js";
+import { isStreamBroken, MAX_STREAM_BREAKS } from "./stream-broken.js";
 
 /** What Tirion's `fail-on-ask` mode prints when its sandbox refuses a permission. */
 export const PERMISSION_REFUSED = "non-interactive prompt requested permission";
@@ -1579,6 +1581,49 @@ class Run {
     // of the build the crew ran itself (task 075). Each resume has its own key; only reported costs
     // reduce the cap of the resume.
     let sessionSpentUsd = outcome.costEstimated ? 0 : outcome.costUsd;
+    // A broken provider stream is not the module's failure (task 123): the crew builds, the same
+    // session is resumed once, then one new session starts with the same task and the build result.
+    let streamBreaks = 0;
+    while (isStreamBroken(outcome) && streamBreaks < MAX_STREAM_BREAKS - 1) {
+      streamBreaks++;
+      const brokenSession = outcome.sessionId ?? "";
+      emit("tirion_stream_broken", {
+        attempt,
+        module: module.id,
+        sessionId: brokenSession,
+        broken: streamBreaks,
+        costUsd: outcome.costUsd,
+      });
+      const note = streamBrokenNote(
+        await runCrewBuild({
+          build,
+          maven: ctx.runner ?? runMaven,
+          emit,
+          ...(ctx.env === undefined ? {} : { env: ctx.env }),
+        }),
+      );
+      const key = `${runKey}:b${streamBreaks}`;
+      outcome =
+        streamBreaks === 1
+          ? await run({
+              ...task(key, note),
+              resumeSession: { id: brokenSession, spentUsd: sessionSpentUsd },
+            })
+          : await run(task(key, `${prompt}\n\n${note}`));
+      if (!outcome.costEstimated) sessionSpentUsd += outcome.costUsd;
+    }
+    if (isStreamBroken(outcome)) {
+      // Broken in every run: the machine's or the provider's fault. The module is tried again later.
+      const reason = cut(`test-keeper: the provider stream broke: ${outcome.evidence}`);
+      emit("test_keeper_failed", {
+        outcome: outcome.kind,
+        reason,
+        refused: outcome.refused,
+        stopNight: outcome.stopNight,
+        cause: "environment",
+      });
+      return stop("environment", reason);
+    }
     let permissionResumes = 0;
     while (
       isPermissionRefusal(outcome) &&

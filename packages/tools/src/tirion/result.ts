@@ -341,6 +341,32 @@ export function accountRefusalKind(
   return null;
 }
 
+const STREAM_BROKEN_HEAD = "provider stream failed";
+const STREAM_BROKEN_GAVE_UP = "gave up after ";
+const STREAM_BROKEN_TAIL = " reconnect attempt";
+
+/**
+ * Whether the run ended because the provider stream broke and Tirion's reconnects were spent:
+ * `provider stream failed: ... gave up after N reconnect attempts`. Looked for only in Tirion's own
+ * words (the `failed` message and stderr's `error:` lines), never in the model's text. Returns the
+ * number of reconnect attempts Tirion made, or null when this is not that end.
+ */
+export function streamBrokenAttempts(summary: TirionStreamSummary, stderr: string): number | null {
+  for (const line of tirionOwnWords(summary, stderr).toLowerCase().split("\n")) {
+    if (!line.includes(STREAM_BROKEN_HEAD)) continue;
+    const gave = line.indexOf(STREAM_BROKEN_GAVE_UP);
+    if (gave < 0) continue;
+    const from = gave + STREAM_BROKEN_GAVE_UP.length;
+    const end = line.indexOf(STREAM_BROKEN_TAIL, from);
+    if (end < 0) continue;
+    const digits = line.slice(from, end).trim();
+    if (digits === "" || digits.length > 6) continue;
+    const n = Number(digits);
+    if (Number.isInteger(n) && n >= 0) return n;
+  }
+  return null;
+}
+
 /** Parses a whole `--format jsonl` stream. */
 export function parseTirionStream(text: string): TirionStreamSummary {
   const parser = new TirionStreamParser();

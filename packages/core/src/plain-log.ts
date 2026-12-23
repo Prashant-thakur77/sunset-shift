@@ -951,6 +951,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `a command of Tirion's was refused; continuing the same session with the crew's build result (${resume} of ${max})`,
     );
   },
+  tirion_stream_broken: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke (run ${num(event.data, "broken") ?? 1}); this is not the module's failure and no attempt is counted, so the crew builds and the work goes on in ${(num(event.data, "broken") ?? 1) === 1 ? "the same session" : "a new session"}`,
+    ),
+  tirion_stream_machine_fault: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke for good in ${num(event.data, "modules") ?? 3} different modules in a row, so this is a fault of the machine or the provider and the night counts it as one`,
+    ),
   crew_build_started: (event) =>
     say(
       event.agent,

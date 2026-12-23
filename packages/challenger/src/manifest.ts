@@ -31,6 +31,8 @@ export interface Manifest {
   behaviour?: BehaviourBaseline;
   /** Line coverage on the old JDK, recorded by the Characterizer. */
   coverage?: { covered: number; missed: number; minLineCoverage: number };
+  /** Whole seconds the capture build took on the old JDK (task 123); absent in older manifests. */
+  buildSeconds?: number;
   /** Keys of the SonarQube issues open at the base commit, or why they could not be read. */
   sonarIssues?: { status: "ok"; keys: string[] } | { status: "unavailable"; reason: string };
 }
@@ -167,6 +169,9 @@ async function capture(
     results: run.results,
     totals,
     failingBefore,
+    ...(Number.isFinite(run.durationMs) && run.durationMs >= 0
+      ? { buildSeconds: Math.round(run.durationMs / 1000) }
+      : {}),
     classVersion: {
       observed,
       target: options.targetClassVersion,

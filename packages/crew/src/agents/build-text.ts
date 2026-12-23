@@ -21,7 +21,16 @@ export interface BuildInstructions {
   worktree: string;
   /** The JDK to build with. */
   javaHome: string;
+  /** Seconds the crew's capture build took on the old JDK; see {@link LONG_BUILD_SECONDS}. */
+  measuredBuildSeconds?: number;
 }
+
+/** A capture build longer than this is one the worker must not run whole (task 123). */
+export const LONG_BUILD_SECONDS = 90;
+
+/** What the crew says to a session whose provider stream broke, and in the task of a long build. */
+export const STREAM_BUILD_SENTENCE =
+  "The crew runs the builds from here on, so do not run the whole build yourself.";
 
 /** The task section "Building", as Markdown without its heading. */
 export function buildInstructions(build: BuildInstructions): string {
@@ -39,6 +48,11 @@ export function buildInstructions(build: BuildInstructions): string {
     "- Never redirect output to `$HOME`, `/tmp` or any path outside the worktree. A command that reaches outside the worktree is refused and stops the session.",
     "- If the fix needs a dependency or plugin that is not in that repository, change the build file (`pom.xml`) anyway, name the missing coordinates (`groupId:artifactId:version`) in your final text, and stop. The crew downloads them and builds again.",
     "- If the build command is refused, do not try another way to run it. The crew then runs it itself and sends you the result.",
+    ...(build.measuredBuildSeconds !== undefined && build.measuredBuildSeconds > LONG_BUILD_SECONDS
+      ? [
+          `- The whole build takes about ${Math.round(build.measuredBuildSeconds)} seconds. The crew runs the build after each turn and sends you the result. Do not run the whole build yourself; run only a single test class if you must.`,
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -580,6 +594,27 @@ function buildEndSentence(result: CrewBuildResult): string {
     return "The crew ran the build itself, but it was stopped before it ended, so it has no exit code. Here is the end of its output.";
   }
   return `The crew ran the build itself. Here is the result. Exit code: ${result.exitCode}.`;
+}
+
+/**
+ * The message to a session whose provider stream broke (task 123): the crew's own build result, as
+ * after a refused command, and the sentence that the crew runs the builds from here on.
+ */
+export function streamBrokenNote(result: CrewBuildResult): string {
+  const status = result.started
+    ? buildEndSentence(result)
+    : `The crew tried to run the build itself, but it could not start: ${result.reason ?? "no reason recorded"}. There is no build result this time.`;
+  const parts = [
+    "Your last turn was cut off because the connection to the model broke. Keep every read and write inside the worktree.",
+    "",
+    status,
+    "",
+  ];
+  if (result.started) parts.push(buildDataBlock(outputExcerpt(result.output)));
+  parts.push(
+    `${STREAM_BUILD_SENTENCE} Go on with the task from what the worktree holds, answer any refusal the task lists, then stop. The crew builds again and checks it.`,
+  );
+  return parts.join("\n");
 }
 
 /** The message to a session resumed after a refused command: what the crew's own build gave. */

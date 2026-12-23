@@ -74,6 +74,7 @@ import {
   refusedCommandKind,
   refusedCommandNote,
   runCrewBuild,
+  streamBrokenNote,
 } from "./build-text.js";
 import {
   firstErrorLine,
@@ -96,6 +97,13 @@ import {
   snapshotTree,
 } from "./codemod.js";
 import { noSessionRetry } from "./no-session.js";
+import {
+  clearStreamRow,
+  isStreamBroken,
+  MAX_STREAM_BREAK_ROW,
+  MAX_STREAM_BREAKS,
+  noteStreamEnd,
+} from "./stream-broken.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
 export interface Lesson {
@@ -945,7 +953,11 @@ export async function migrate(
       state,
       ts: new Date().toISOString(),
     });
+  // Set when the module ends because its provider stream broke for good (task 123).
+  let streamEnded = false;
   const finish = (result: MigratorResult): MigratorResult => {
+    // Any other end of a module breaks the row of modules whose stream broke.
+    if (!streamEnded) clearStreamRow(ctx.worker);
     if (result.state !== "retry" && result.machineFault !== true) {
       journal("final", {
         result: result.state,
@@ -1069,6 +1081,9 @@ export async function migrate(
                 localRepo: localRepoOf(ctx, env),
                 javaHome: ctx.javaHome,
                 worktree: input.dir,
+                ...(input.manifest.buildSeconds === undefined
+                  ? {}
+                  : { measuredBuildSeconds: input.manifest.buildSeconds }),
               },
             }),
       });
@@ -1123,6 +1138,48 @@ export async function migrate(
       let permissionResumes = 0;
       let inputTokens = outcome.inputTokens;
       let outputTokens = outcome.outputTokens;
+      // A broken provider stream is not the module's failure (task 123): the crew builds, then the same
+      // session is resumed once, then one new session starts with the same task and the build result.
+      // Each run has its own key, so a restart replays the finished ones from the journal.
+      let streamBreaks = 0;
+      while (isStreamBroken(outcome) && streamBreaks < MAX_STREAM_BREAKS - 1) {
+        streamBreaks++;
+        const brokenSession = outcome.sessionId ?? "";
+        emit("tirion_stream_broken", {
+          attempt: number,
+          module: input.module,
+          sessionId: brokenSession,
+          broken: streamBreaks,
+          costUsd: outcome.costUsd,
+        });
+        journal("stream_broken", { attempt: number, broken: streamBreaks });
+        const note = streamBrokenNote(
+          await runCrewBuild({
+            build: {
+              localRepo: localRepoOf(ctx, env),
+              javaHome: ctx.javaHome,
+              worktree: input.dir,
+            },
+            maven: ctx.maven ?? runMaven,
+            emit,
+            env,
+          }),
+        );
+        const key = `${runKey}:b${streamBreaks}`;
+        outcome =
+          streamBreaks === 1
+            ? await runTirion(ctx.worker, {
+                ...tirionTask(key, note),
+                resumeSession: { id: brokenSession, spentUsd: sessionSpentUsd },
+              })
+            : await runTirion(ctx.worker, tirionTask(key, `${prompt}\n\n${note}`));
+        if (outcome.costEstimated) anyEstimated = true;
+        else sessionSpentUsd += outcome.costUsd;
+        if (outcome.inputTokens !== undefined)
+          inputTokens = Math.max(inputTokens ?? 0, outcome.inputTokens);
+        if (outcome.outputTokens !== undefined)
+          outputTokens = Math.max(outputTokens ?? 0, outcome.outputTokens);
+      }
       while (
         isPermissionRefusal(outcome) &&
         outcome.sessionId !== null &&
@@ -1229,6 +1286,44 @@ export async function migrate(
         return finish({
           state: "retry",
           reason: "the worker failed before a session, not the module; retry later",
+          attempts,
+          environmentRetries,
+        });
+      }
+      if (isStreamBroken(outcome)) {
+        // The stream broke in every run of this attempt: the machine's or the provider's fault, not the
+        // module's. No attempt is counted; the module is tried again later under the environment limit.
+        // A new run key keeps the broken outcomes from being replayed. Three different modules in a row
+        // are a machine fault (the rule of task 067).
+        environmentRetries++;
+        streamEnded = true;
+        state.sandboxRetries.set(number, sandboxRuns + 1);
+        journal("environment_retry", { attempt: number, check: "tirion_stream" });
+        journal("sandbox_retry", { attempt: number });
+        const detail = firstReasonLine(redact(outcome.evidence, env));
+        emit("tirion_environment", { detail });
+        const inRow = noteStreamEnd(ctx.worker, `${input.repo}/${input.module}`);
+        if (inRow >= MAX_STREAM_BREAK_ROW) {
+          emit("tirion_stream_machine_fault", { modules: inRow, limit: MAX_STREAM_BREAK_ROW });
+          return finish({
+            state: "parked",
+            reason: `provider stream broke in ${inRow} modules in a row; the machine or the provider is at fault: ${detail}`,
+            attempts,
+            environmentRetries,
+            machineFault: true,
+          });
+        }
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}; the provider stream broke: ${detail}`,
+            attempts,
+            environmentRetries,
+          });
+        }
+        return finish({
+          state: "retry",
+          reason: "the provider stream broke, not the module; retry later",
           attempts,
           environmentRetries,
         });

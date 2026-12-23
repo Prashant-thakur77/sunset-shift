@@ -1316,6 +1316,150 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  describe("a broken provider stream", () => {
+    const okMaven = () =>
+      vi.fn(async (_options: MavenOptions) => mavenResult(0, "[INFO] BUILD SUCCESS"));
+    const argvOf = (s: Setup, n: number): string[] => {
+      const lines = readFileSync(join(s.dir, "fake-calls.jsonl"), "utf8").trim().split("\n");
+      return (JSON.parse(lines[n] ?? "{}") as { argv: string[] }).argv;
+    };
+    const promptOf = (s: Setup, n: number): string => {
+      const argv = argvOf(s, n);
+      return argv[argv.indexOf("--prompt") + 1] ?? "";
+    };
+
+    it("counts no attempt, builds once and resumes the same session with the result", async () => {
+      const s = await setup(["streambroken", "migrate"]);
+      const maven = okMaven();
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maven: maven as never,
+      });
+      const result = await migrate(module(s), ctx);
+      expect(result).toMatchObject({ state: "passed", attempts: 1, environmentRetries: 0 });
+      expect(calls(s)).toBe(2);
+      expect(maven).toHaveBeenCalledTimes(1);
+      const second = argvOf(s, 1);
+      expect(second[0]).toBe("--resume");
+      expect(second[1]).toBe("sess_fake000000000000");
+      expect(promptOf(s, 1)).toContain("The crew runs the builds from here on");
+      expect(promptOf(s, 1)).toContain("Exit code: 0.");
+      const broken = s.events.filter((e) => e.kind === "tirion_stream_broken");
+      expect(broken.map((e) => e.data)).toMatchObject([
+        { attempt: 1, module: "core", sessionId: "sess_fake000000000000", broken: 1 },
+      ]);
+      expect(broken[0]?.attempt).toBe(1);
+      ctx.worker.budget.close();
+    });
+
+    it("starts one new session with the same task when the resumed one breaks too", async () => {
+      const s = await setup(["streambroken", "streambroken", "migrate"]);
+      const maven = okMaven();
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maven: maven as never,
+      });
+      const result = await migrate(module(s), ctx);
+      expect(result).toMatchObject({ state: "passed", attempts: 1, environmentRetries: 0 });
+      expect(calls(s)).toBe(3);
+      expect(maven).toHaveBeenCalledTimes(2);
+      expect(argvOf(s, 1)[0]).toBe("--resume");
+      expect(argvOf(s, 2)[0]).not.toBe("--resume");
+      const fresh = promptOf(s, 2);
+      expect(fresh).toContain("## Goal");
+      expect(fresh).toContain("The crew runs the builds from here on");
+      expect(s.events.filter((e) => e.kind === "tirion_stream_broken")).toHaveLength(2);
+      ctx.worker.budget.close();
+    });
+
+    it("ends in an environment retry when it breaks three times, and books the cost", async () => {
+      const s = await setup(["streambroken"]);
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maven: okMaven() as never,
+      });
+      const result = await migrate(module(s), ctx);
+      expect(result).toMatchObject({ state: "retry", attempts: 0, environmentRetries: 1 });
+      expect(result.machineFault).toBeUndefined();
+      expect(calls(s)).toBe(3);
+      // Usage is reported for the whole session: the resume adds nothing to the first run's 0.03, and
+      // the new session has its own 0.03.
+      expect(ctx.worker.budget.status().spentUsd).toBeCloseTo(0.06, 6);
+      expect(kinds(s)).toContain("tirion_environment");
+      ctx.worker.budget.close();
+    });
+
+    it("parks as an environment failure once the environment retries are spent", async () => {
+      const s = await setup(["streambroken"]);
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maxEnvironmentRetries: 0,
+        maven: okMaven() as never,
+      });
+      const result = await migrate(module(s), ctx);
+      expect(result).toMatchObject({ state: "parked", attempts: 0 });
+      expect(result.reason).toMatch(/^environment:/);
+      ctx.worker.budget.close();
+    });
+
+    it("is a machine fault when three different modules in a row end that way", async () => {
+      const s = await setup(["streambroken"]);
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maven: okMaven() as never,
+      });
+      const a = await migrate(module(s, { module: "a" }), ctx);
+      const b = await migrate(module(s, { module: "b" }), ctx);
+      const again = await migrate(module(s, { module: "b" }), ctx);
+      const c = await migrate(module(s, { module: "c" }), ctx);
+      expect(a.machineFault).toBeUndefined();
+      expect(b.machineFault).toBeUndefined();
+      // The same module twice is one module in the row.
+      expect(again.machineFault).toBeUndefined();
+      expect(c).toMatchObject({ state: "parked", machineFault: true });
+      expect(c.reason).toContain("3 modules in a row");
+      ctx.worker.budget.close();
+    });
+
+    it("changes nothing for the same words in the answer of a run that ended well", async () => {
+      const s = await setup(["streamtext"]);
+      const maven = okMaven();
+      const ctx = context(s, {
+        javaHome: "/jdks/17",
+        localRepo: join(s.dir, "m2"),
+        maven: maven as never,
+      });
+      const result = await migrate(module(s), ctx);
+      expect(result).toMatchObject({ state: "passed", attempts: 1, environmentRetries: 0 });
+      expect(calls(s)).toBe(1);
+      expect(maven).not.toHaveBeenCalled();
+      expect(kinds(s)).not.toContain("tirion_stream_broken");
+      ctx.worker.budget.close();
+    });
+
+    it("puts the sentence into the task file of a build measured at 100 seconds, not 20", async () => {
+      const s = await setup(["migrate"]);
+      const long = context(s, { javaHome: "/jdks/17", localRepo: join(s.dir, "m2") });
+      await migrate(module(s, { manifest: { buildSeconds: 100 } as Manifest }), long);
+      expect(readFileSync(taskFile(s, 1), "utf8")).toContain(
+        "The crew runs the build after each turn",
+      );
+      long.worker.budget.close();
+      const t = await setup(["migrate"]);
+      const short = context(t, { javaHome: "/jdks/17", localRepo: join(t.dir, "m2") });
+      await migrate(module(t, { manifest: { buildSeconds: 20 } as Manifest }), short);
+      expect(readFileSync(taskFile(t, 1), "utf8")).not.toContain(
+        "The crew runs the build after each turn",
+      );
+      short.worker.budget.close();
+    });
+  });
+
   it("treats a Challenger crash as a machine failure", async () => {
     const s = await setup(["migrate"]);
     const ctx = context(s, {
