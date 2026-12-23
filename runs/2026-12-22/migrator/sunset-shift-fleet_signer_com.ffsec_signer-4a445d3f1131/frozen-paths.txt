@@ -1,0 +1,9 @@
+src/test/java/com/ffsec/signer/SignerApplicationMainTest.java
+src/test/java/com/ffsec/signer/SignerApplicationTests.java
+src/test/java/com/ffsec/signer/aspect/SignAspectTest.java
+src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java
+src/test/java/com/ffsec/signer/config/AlgorithmsTest.java
+src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java
+src/test/java/com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandlerTest.java
+src/test/java/com/ffsec/signer/interceptors/CachingRequestBodyFilterTest.java
+src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java

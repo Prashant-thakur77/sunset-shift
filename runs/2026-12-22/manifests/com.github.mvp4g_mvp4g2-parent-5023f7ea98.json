@@ -1,0 +1,590 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/mvp4g2",
+    "module": "com.github.mvp4g:mvp4g2-parent",
+    "baseCommit": "32023269a4b183df38ef3b4b2409f49ed29c2edf"
+  },
+  "hash": "3f27878bbfbcb48593533e6e584a5c57e58bd38ccb9a4d2745755a82d0a6f88b",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/cd48c0869da4fd5c/mvp4g2/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/elemental2/elemental2-dom/1.0.0-RC1/elemental2-dom-1.0.0-RC1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/jsinterop/jsinterop-annotations/1.0.2/jsinterop-annotations-1.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/jsinterop/base/1.0.0-RC1/base-1.0.0-RC1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/elemental2/elemental2-core/1.0.0-RC1/elemental2-core-1.0.0-RC1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/elemental2/elemental2-promise/1.0.0-RC1/elemental2-promise-1.0.0-RC1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/auto/service/auto-service/1.0-rc4/auto-service-1.0-rc4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/auto/auto-common/0.8/auto-common-0.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/23.5-jre/guava-23.5-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/2.0.0/checker-qual-2.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/squareup/javapoet/1.11.0/javapoet-1.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/testing/compile/compile-testing/0.15/compile-testing-0.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/truth/extensions/truth-java8-extension/0.37/truth-java8-extension-0.37.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/auto/value/auto-value/1.5.3/auto-value-1.5.3.jar",
+        "/home/prashant/.sdkman/candidates/java/8.0.514.0+1-tem/jre/../lib/tools.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/truth/truth/0.40/truth-0.40.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/googlecode/java-diff-utils/diffutils/1.3.0/diffutils-1.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.1.3/error_prone_annotations-2.1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "mvp4g2",
+        "mvp4g2-processor"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationOkWithLoader": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationOkWithoutLoader": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationInterfaceWithoutExtendsIsApplication": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationOkWithoutLoaderAsInnerInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplictionAnnotationOnAMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationWithoutEventBusAttribute": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationOkWithLoaderAsInnerInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.application.ApplicationTest#testApplicationAnnotationOnAClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.intern.ClassNameModelTest#getSimpleName": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.intern.ClassNameModelTest#equals": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.intern.ClassNameModelTest#getClassName": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.intern.ClassNameModelTest#getPackage": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.intern.ClassNameModelTest#getTypeName": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.DebugTest#testDebugAnnotationOnAMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.DebugTest#testDebugAnnotationOnAClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.DebugTest#testDebugAnnotationWithoutExtendsIsEventBus": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventBusWithMoreThanOnNotFoundHistoryAnnodation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventBusWithOneInitHistoryAnnotationAndNonZeroArgmentsSignature": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventBusWithOneNotFoundHistoryAnnotationAndNonZeroArgmentsSignature": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventTestHandlerInBindAndHandlersAttribute01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventTestHandlerInBindAndHandlersAttribute02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventDoesNotReturnVoid": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventTestHistoryNamesNotUnique": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventBusWithMoreThanOneInitHistoryAnnodation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventAnnotationInsideAOtherClassThenEventBus": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventTestHandlerNotInBindAndHandlersAttribute": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.EventTest#testEventTestPasiveEventWithBindAttribute": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testEventBusAnnotationOnAClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testEventBusAnnotationOnAMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testStartEventTestWithNonZeroArgumentMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testStartEventTestEventBusWithMoreThanOneStartAnnotation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testEventBusNotExtendingAbstractEventHandlerd": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testEventWithHandlerAttributeNotImplemented01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.EventbusTest#testEventWithHandlerAttributeNotImplemented02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlerNotExtendingAbstractEventHandlerd": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testHandlerWithWrongImplementation01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testHandlerWithWrongImplementation02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testHandlerWithWrongImplementation03": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlerOK": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlingMethodDoesNotReturnVoid01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlingMethodDoesNotReturnVoid02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlerAnnotationAnnotatedAbstractClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlerWithNotImplementedEvent": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.HandlerTest#testEventHandlerAnnotationAnnotatedOnAInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterOK": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithViewCreationMethodPresenter01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithViewCreationMethodPresenter02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithViewCreationMethodPresenter03": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithViewCreationMethodPresenter04": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithViewCreationMethodPresenter05": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testEventBusEventhandlerWithHanderlsAttributeAndEventHandlerAnnotation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterAnnotationUsingViewClassAsInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterAnnotationAnnotatedOnAInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterAnnotationUsingViewAbstractClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testHandlerWithWrongImplementation02": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testHandlerWithWrongImplementation03": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testHandlerWithWrongImplementation04": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testEventHandlingMethodDoesNotReturnVoid03": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testEventHandlingMethodDoesNotReturnVoid04": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterNotExtendingAbstractPresenter": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithWrongImplementation01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterWithMultipleAttribute01": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testEventHandlerWithNotImplementedEvent": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterAnnotationAnnotatedOnAbstractClass": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testPresenterIsShellAndIsMultipleNotOk": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventhandler.PresenterTest#testEventHandlerWithUnusedEventHandlerImplementation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.FilterTest#testFiltersAnnotationOnAMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.eventbus.FilterTest#testFiltersAnnotationWithoutExtendsIsEventBus": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.StartEventTest#testStartEventTestWithNonZeroArgumentMethod": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.StartEventTest#testStartEventTestEventBusWithMoreThanOneStartAnnotation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.event.StartEventTest#testStartEventTestEventBusWithOneStartAnnotation": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.implementation.ImplementationTest#testOnlyEventBusAndHandlerData": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.implementation.ImplementationTest#testOnlyApplicationData": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.history.HistoryTest#testHistoryAnnotationOnAClassWhichDoesNotExtendsIsHistoryConverter": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.history.HistoryTest#testHistoryAnnoationOnAInterface": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testHandlerMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testEventMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testEventBusMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testPresenteryMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testHistoryMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.model.property.PropertiesTest#testApplicationMetaModel": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.shell.ShellTest#eventBusWithTwoShells": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mvp4g.mvp4g2.processor.shell.ShellTest#eventBusWithOneShells": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 166,
+      "passed": 166,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

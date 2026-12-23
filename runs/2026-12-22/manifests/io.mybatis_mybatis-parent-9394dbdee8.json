@@ -1,0 +1,605 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/mapper",
+    "module": "io.mybatis:mybatis-parent",
+    "baseCommit": "bfd1e95389fa190eb081731a77bdf6a8d93e67a6"
+  },
+  "hash": "85603c724c23bf603ffaedaa4a21cad79c658685cbd03937aa1ccdb940224d85",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/io/mybatis/mybatis-provider/2.2.1/mybatis-provider-2.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/mybatis/mybatis-config/1.1.1/mybatis-config-1.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mybatis/mybatis/3.5.13/mybatis-3.5.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/persistence/javax.persistence-api/2.2/javax.persistence-api-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hsqldb/hsqldb/2.5.2/hsqldb-2.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.11/logback-classic-1.2.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.11/logback-core-1.2.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.2/junit-4.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/2.2/hamcrest-core-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "pom.xml:argLine property": [
+          "-Dfile.encoding=UTF-8"
+        ]
+      },
+      "modules": [
+        "activerecord",
+        "bom",
+        "common",
+        "generator",
+        "jpa",
+        "mapper",
+        "service"
+      ],
+      "files": {}
+    },
+    "results": {
+      "io.mybatis.activerecord.spring.ActiveRecordTest#shouldReturnMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.activerecord.spring.ActiveRecordTest#testRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.activerecord.spring.ActiveRecordTest#testUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.activerecord.spring.ActiveRecordTest#testUserExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testEnUS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testZhCN": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testLanguage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testEn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testZh": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.common.util.I18nTest#testEnOthers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.provider.jpa.UserAutoMapperTest#testSelectById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.provider.jpa.UserMapperTest#testSelectById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.UserAutoMapperTest#testExampleMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.UserAutoMapperTest#testFnMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.UserAutoMapperTest#testEntityMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.UserAutoMapperTest#testEntityInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testUpdateByPrimaryKeySelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testSum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testSelectOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testDeleteByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testUnsupported": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testUpdateByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testSelectCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testInsertSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testSelectByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testSelectList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserEntityMapperTest#testEntityInfo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testUpdateByPrimaryKeySelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testSelectOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testDeleteByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testUpdateByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testInsertSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testSelectByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserIdsEntityMapperTest#testSelectList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testDeleteByFieldList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testSelectByFieldList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testExampleWrapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testInsertSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testUpdateByPrimaryKeySelectiveWithForceFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.base.UserMapper2Test#testOrCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.cursor.UserCursorMapperTest#testSelectCursor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.cursor.UserCursorMapperTest#testSelectCursorByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.cursor.UserIdsCursorMapperTest#testSelectCursor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.cursor.UserIdsCursorMapperTest#testSelectCursorByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testUpdateByExampleSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testDeleteByExampleEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testSelectByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testUpdateByExampleSelectiveEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testSelectOneByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testUpdateByExampleSetValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testCountByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testDeleteByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testUpdateByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserExampleMapperTest#testUpdateByExampleEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testUpdateByExampleSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testSelectByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testSelectOneByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testCountByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testDeleteByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.example.UserIdsExampleMapperTest#testUpdateByExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.FnTest#testExtends": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.FnTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserFnMapperTest#testSelectColumns": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserFnMapperTest#testUpdateByPrimaryKeySelectiveWithForceFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserFnMapperTest#testSelectColumnsOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserIdsFnMapperTest#testSelectColumns": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserIdsFnMapperTest#testUpdateByPrimaryKeySelectiveWithForceFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.fn.UserIdsFnMapperTest#testSelectColumnsOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.list.BatchUpdateMapperTest#testUpdateList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.list.BatchUpdateMapperTest#testUpdateListSelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.list.UserIdsListMapperTest#testInsertList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.list.UserListMapperTest#testInsertList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.mapper.logical.LogicalMapperTest#testSelect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.service.ServiceTest#shouldReturnService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.service.ServiceTest#testUserServiceExample": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.service.ServiceTest#testUserService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.service.ServiceTest#testIssues50": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.mybatis.service.ServiceTest#testRoleService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 86,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,1738 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/para",
+    "module": "com.erudika:para-parent",
+    "baseCommit": "2bda703355b6aefee2be95f89c0d6be8229147c9"
+  },
+  "hash": "9fb04b1aecd2d72c52211856653b956bb1630f4d2c25e42ba28d761a0ea8b719",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/38c8800258a842bb/para-server/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/38c8800258a842bb/para-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/auth/2.17.100/auth-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/json-utils/2.17.100/json-utils-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/eventstream/eventstream/1.0.1/eventstream-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/classgraph/classgraph/4.8.138/classgraph-4.8.138.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/ws/rs/javax.ws.rs-api/2.1.1/javax.ws.rs-api-2.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/inject/javax.inject/1/javax.inject-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.13.1/jackson-core-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.13.1/jackson-annotations-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/jaxrs/jackson-jaxrs-base/2.13.1/jackson-jaxrs-base-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/jaxrs/jackson-jaxrs-json-provider/2.13.1/jackson-jaxrs-json-provider-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-jaxb-annotations/2.13.1/jackson-module-jaxb-annotations-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.1/jakarta.activation-api-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.13.1/jackson-databind-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-cbor/2.13.1/jackson-dataformat-cbor-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-smile/2.13.1/jackson-dataformat-smile-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.13.1/jackson-dataformat-yaml-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.13.1/jackson-module-parameter-names-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.13.1/jackson-datatype-jdk8-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.13.1/jackson-datatype-jsr310-2.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jcl-over-slf4j/1.7.32/jcl-over-slf4j-1.7.32.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.32/jul-to-slf4j-1.7.32.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.9/logback-core-1.2.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.9/logback-classic-1.2.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-access/1.2.9/logback-access-1.2.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/dropwizard/metrics/metrics-core/4.1.16/metrics-core-4.1.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/config/1.4.1/config-1.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.2.0.Final/hibernate-validator-6.2.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-text/1.9/commons-text-1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jsoup/jsoup/1.14.3/jsoup-1.14.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark/0.62.2/flexmark-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-ast/0.62.2/flexmark-util-ast-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/15.0/annotations-15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-builder/0.62.2/flexmark-util-builder-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-collection/0.62.2/flexmark-util-collection-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-data/0.62.2/flexmark-util-data-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-dependency/0.62.2/flexmark-util-dependency-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-format/0.62.2/flexmark-util-format-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-html/0.62.2/flexmark-util-html-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-misc/0.62.2/flexmark-util-misc-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-sequence/0.62.2/flexmark-util-sequence-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-visitor/0.62.2/flexmark-util-visitor-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-emoji/0.62.2/flexmark-ext-emoji-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util/0.62.2/flexmark-util-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-util-options/0.62.2/flexmark-util-options-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-gfm-strikethrough/0.62.2/flexmark-ext-gfm-strikethrough-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-gfm-tasklist/0.62.2/flexmark-ext-gfm-tasklist-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-tables/0.62.2/flexmark-ext-tables-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-autolink/0.62.2/flexmark-ext-autolink-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/nibor/autolink/autolink/0.6.0/autolink-0.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vladsch/flexmark/flexmark-ext-media-tags/0.62.2/flexmark-ext-media-tags-0.62.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/de/svenkubiak/jBCrypt/0.4.3/jBCrypt-0.4.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/samskivert/jmustache/1.15/jmustache-1.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/el/javax.el-api/3.0.1-b06/javax.el-api-3.0.1-b06.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.4.0-b180830.0359/jaxb-api-2.4.0-b180830.0359.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/web/javax.el/2.2.6/javax.el-2.2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/woodstox/stax2-api/4.2.1/stax2-api-4.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/github/hakky54/sslcontext-kickstart/6.8.0/sslcontext-kickstart-6.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.6.0/spring-security-core-5.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-crypto/5.6.0/spring-security-crypto-5.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.3.13/spring-aop-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.3.13/spring-beans-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.3.13/spring-context-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.3.13/spring-core-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.3.13/spring-jcl-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.3.13/spring-expression-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.6.0/spring-security-web-5.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.3.13/spring-web-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.6.0/spring-security-config-5.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.6.1/spring-boot-starter-web-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.6.1/spring-boot-starter-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.6.1/spring-boot-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.6.1/spring-boot-autoconfigure-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.6.1/spring-boot-starter-logging-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.14.1/log4j-to-slf4j-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.14.1/log4j-api-2.14.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.6.1/spring-boot-starter-json-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.3.13/spring-webmvc-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/http2/http2-server/9.4.44.v20210927/http2-server-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/http2/http2-common/9.4.44.v20210927/http2-common-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/http2/http2-hpack/9.4.44.v20210927/http2-hpack-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-server/9.4.44.v20210927/jetty-server-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-http/9.4.44.v20210927/jetty-http-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-alpn-java-server/9.4.44.v20210927/jetty-alpn-java-server-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-io/9.4.44.v20210927/jetty-io-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-util/9.4.44.v20210927/jetty-util-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-alpn-server/9.4.44.v20210927/jetty-alpn-server-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jetty/2.6.1/spring-boot-starter-jetty-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/servlet/jakarta.servlet-api/4.0.4/jakarta.servlet-api-4.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/websocket/jakarta.websocket-api/1.1.2/jakarta.websocket-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.55/tomcat-embed-el-9.0.55.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-servlets/9.4.44.v20210927/jetty-servlets-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-continuation/9.4.44.v20210927/jetty-continuation-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-webapp/9.4.44.v20210927/jetty-webapp-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-xml/9.4.44.v20210927/jetty-xml-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-servlet/9.4.44.v20210927/jetty-servlet-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-security/9.4.44.v20210927/jetty-security-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jetty/jetty-util-ajax/9.4.44.v20210927/jetty-util-ajax-9.4.44.v20210927.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-mail/2.6.1/spring-boot-starter-mail-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context-support/5.3.13/spring-context-support-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/mail/jakarta.mail/1.6.7/jakarta.mail-1.6.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-ldap/5.6.0/spring-security-ldap-5.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.3.13/spring-tx-5.3.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/ldap/spring-ldap-core/2.3.4.RELEASE/spring-ldap-core-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/unboundid/unboundid-ldapsdk/5.1.4/unboundid-ldapsdk-5.1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/onelogin/java-saml/2.8.0/java-saml-2.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/onelogin/java-saml-core/2.8.0/java-saml-core-2.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.10.6/joda-time-2.10.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/santuario/xmlsec/2.2.3/xmlsec-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/woodstox/woodstox-core/5.2.1/woodstox-core-5.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/ben-manes/caffeine/caffeine/2.9.3/caffeine-2.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/3.19.0/checker-qual-3.19.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.10.0/error_prone_annotations-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/core/jersey-server/2.35/jersey-server-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/core/jersey-common/2.35/jersey-common-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/osgi-resource-locator/1.0.3/osgi-resource-locator-1.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/core/jersey-client/2.35/jersey-client-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/ws/rs/jakarta.ws.rs-api/2.1.6/jakarta.ws.rs-api-2.1.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/external/jakarta.inject/2.6.1/jakarta.inject-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/containers/jersey-container-servlet/2.35/jersey-container-servlet-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/containers/jersey-container-servlet-core/2.35/jersey-container-servlet-core-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jersey/inject/jersey-hk2/2.35/jersey-hk2-2.35.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/hk2-locator/2.6.1/hk2-locator-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/external/aopalliance-repackaged/2.6.1/aopalliance-repackaged-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/hk2-api/2.6.1/hk2-api-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/hk2/hk2-utils/2.6.1/hk2-utils-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.25.0-GA/javassist-3.25.0-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/dynamodb/2.17.100/dynamodb-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-json-protocol/2.17.100/aws-json-protocol-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/third-party-jackson-core/2.17.100/third-party-jackson-core-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/protocol-core/2.17.100/protocol-core-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/profiles/2.17.100/profiles-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/sdk-core/2.17.100/sdk-core-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/http-client-spi/2.17.100/http-client-spi-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/regions/2.17.100/regions-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/annotations/2.17.100/annotations-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/utils/2.17.100/utils-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-core/2.17.100/aws-core-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/metrics-spi/2.17.100/metrics-spi-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/apache-client/2.17.100/apache-client-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.11/httpcore-4.4.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/netty-nio-client/2.17.100/netty-nio-client-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.1.68.Final/netty-codec-http-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http2/4.1.68.Final/netty-codec-http2-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.1.68.Final/netty-codec-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.1.68.Final/netty-transport-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver/4.1.68.Final/netty-resolver-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.1.68.Final/netty-common-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.1.68.Final/netty-buffer-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.1.68.Final/netty-handler-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport-native-epoll/4.1.68.Final/netty-transport-native-epoll-4.1.68.Final-linux-x86_64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport-native-unix-common/4.1.68.Final/netty-transport-native-unix-common-4.1.68.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/netty/netty-reactive-streams-http/2.0.5/netty-reactive-streams-http-2.0.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/netty/netty-reactive-streams/2.0.5/netty-reactive-streams-2.0.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/s3/2.17.100/s3-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-xml-protocol/2.17.100/aws-xml-protocol-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/arns/2.17.100/arns-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/ses/2.17.100/ses-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-query-protocol/2.17.100/aws-query-protocol-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/sqs/2.17.100/sqs-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/applicationautoscaling/2.17.100/applicationautoscaling-2.17.100.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/inject/guice/5.0.1/guice-5.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/30.1-jre/guava-30.1-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/dropwizard/metrics/metrics-jmx/4.1.16/metrics-jmx-4.1.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/dropwizard/metrics/metrics-graphite/4.1.16/metrics-graphite-4.1.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/rabbitmq/amqp-client/5.10.0/amqp-client-5.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.29/snakeyaml-1.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/javax.servlet-api/4.0.1/javax.servlet-api-4.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/jaxb-runtime/2.3.5/jaxb-runtime-2.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jaxb/txw2/2.3.5/txw2-2.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/istack/istack-commons-runtime/3.0.12/istack-commons-runtime-3.0.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/nimbusds/nimbus-jose-jwt/9.15.2/nimbus-jose-jwt-9.15.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/core5/httpcore5/5.1.2/httpcore5-5.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/client5/httpclient5/5.1.2/httpclient5-5.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/core5/httpcore5-h2/5.1.2/httpcore5-h2-5.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/erudika/para-dao-sql/1.40.3/para-dao-sql-1.40.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/4.0.3/HikariCP-4.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.200/h2-1.4.200.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xerial/sqlite-jdbc/3.36.0.3/sqlite-jdbc-3.36.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/erudika/para-search-lucene/1.40.1/para-search-lucene-1.40.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-core/8.11.0/lucene-core-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial-extras/8.11.0/lucene-spatial-extras-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-spatial3d/8.11.0/lucene-spatial3d-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/sgr/s2-geometry-library-java/1.0.0/s2-geometry-library-java-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/locationtech/spatial4j/spatial4j/0.7/spatial4j-0.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-analyzers-common/8.11.0/lucene-analyzers-common-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queryparser/8.11.0/lucene-queryparser-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-queries/8.11.0/lucene-queries-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-sandbox/8.11.0/lucene-sandbox-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/lucene/lucene-backward-codecs/8.11.0/lucene-backward-codecs-8.11.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.4/mockito-core-2.23.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.9.3/byte-buddy-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.9.3/byte-buddy-agent-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.1/junit-4.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "para-client",
+        "para-core",
+        "para-jar",
+        "para-server",
+        "para-war"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.erudika.para.aop.AOPUtilsTest#testUtils": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testVariableExpiration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testContains": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testPutAllRemoveAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testGetAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.CaffeineCacheTest#testRemoveAll_0args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testContains": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testPutAllRemoveAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testGetAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.cache.MockCacheTest#testRemoveAll_0args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AddressTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testGrantRevokeResourcePermission": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testGetCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testSetId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testIsDeniedExplicitly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testIsAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testAddRemoveDatatypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testIsAllowedTo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testGetAllResourcePermissions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testAddRemoveValidationConstraint": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testGetAllValidationConstraints": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.AppTest#testGetAppIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.LinkerTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testAddRemoveTags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testLinks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testGetObjectURI": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testGetType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectTest#testGetPlural": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetJsonWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetJsonWriterNoIdent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetAnnotatedFields_GenericType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testTypesMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testToObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetCoreClassesMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetAppidFromAuthHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetAllTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetAnnotatedFields_GenericType_Class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetAnnotatedFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testSetAnnotatedFields_3args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetCoreTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testFromJSON": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testSetAnnotatedFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testToClass_String_Class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testPopulate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testToClass_String": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testToJSON": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetJsonMapper": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.ParaObjectUtilsTest#testGetJsonReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.SyspropTest#testGetProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.SyspropTest#testAddRemoveHasProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testGetType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testIncrementCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testGetTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testDecrementCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testSetTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.TagTest#testSetCount": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testGeneratePasswordResetToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testDetachIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testIsModerator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testPasswordMatches": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testGenerateEmailConfirmationToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testReadUserForIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testCanModify": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testAttachIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testActivateWithEmailToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testIsAdmin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testResetPassword": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testSetCurrency": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testIsFacebookUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.UserTest#testSetEmail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.core.VoteTest#testVotes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.email.MockEmailerTest#testSendEmail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testGetCurrencyName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testGetCurrenciesMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testGetLocaleForCountry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testFormatPrice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testIsValidCurrency": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testGetInstance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.i18n.CurrencyUtilsTest#testGetCurrency": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testCreateAllReadAllUpdateAllDeleteAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testReadPage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.persistence.MockDAOTest#testUpdate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.queue.MockQueueTest#testPushPull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testExtractAccessKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testGetCreateUpdateDeleteResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testGetExceptionResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testGetReadResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testRegisterNewTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testGetJSONResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testExtractResourcePath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.rest.RestUtilsTest#testReadResourcePath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.security.LdapAuthTest#testAuthenticationWithInvalidUserNameFails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.security.LdapAuthTest#testAuthenticationWithUserSearch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.security.LdapAuthTest#testAuthenticationWithCorrectPasswordSucceeds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ConfigTest#testGetConfigParam": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ConfigTest#testGetConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testApproximately": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testSerialization": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testEval": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testGetStateChar": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testY": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testExactlyLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testHashCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.HumanTimeTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.IdGenTest#testGetNewId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.OAuth1HmacSignerTest#testSign": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetNewId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testToClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGenerateSecurityToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testMD5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetCurrentYear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testTypesMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testToObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testBase64dec": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testBase64enc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testIsBasicType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetCoreClassesMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetAnnotatedFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetSystemProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testArrayJoin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testFromJSON": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetObjectURI": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetHostFromURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testFormatDate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testUrlDecode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testSetAnnotatedFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testUrlEncode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testFormatMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetBaseURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testBcryptMatches": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetMaxImgSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testStripHtml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testAbbreviate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetAllDeclaredFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testMarkdownToHtml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testBcrypt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testAbbreviateInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testGetMonths": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testNoSpaces": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testIsValidURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testStripAndTrim": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testCompileMustache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testToJSON": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testEscapeJavascript": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.UtilsTest#testSingularToPlural": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ValidationUtilsTest#testValidateObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ValidationUtilsTest#testGetCoreValidationConstraints": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ValidationUtilsTest#testIsValidObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ValidationUtilsTest#testGetValidator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.ValidationUtilsTest#testAllConstraints": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckNullRequestMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleGET": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckActualRequestTypeMethodPOSTNotSimpleHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleWithExposedHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinPipeSeparator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckForSchemeVariance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeEmptyHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflightAnyOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinOneNullElement": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinSepNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleHEAD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimplePOST": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeEmptyACRM": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinAllNullElements": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflightWithoutCredentialsAndSpecificOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleAnyOriginAndSupportsCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeInvalidRequestMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflight": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateCORSPropertiesNullRequestValidCORSRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeNoACRM": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateCORSPropertiesValidRequestNullRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinSingleElement": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeOriginNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testWithFilterConfigInvalidPreflightAge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidCRLF1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidCRLF2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidCRLF3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidCRLF4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testNotPreflight": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testWithStringParserEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinAllEmptyElements": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateCORSPropertiesCORSRequestTypeInvalidCORS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInitDefaultFilterConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckRequestTypeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflightNegativeMaxAge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflightInvalidOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateCORSPropertiesCORSRequestTypeNotCORS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidOriginNotAllowedSubdomain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterPreflightWithCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeUnsupportedRequestMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testWithFilterConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testJoinElementsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckActualRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidRequestMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeUnsupportedRequestHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInValidOriginEncodedCRLF1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInValidOriginEncodedCRLF2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInValidOriginEncodedCRLF3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckForPortVariance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateCORSPropertiesNullRequestNullCORSRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInValidOriginCRLF": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterInvalidCORSOriginNotAllowed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testWithStringParserNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleSpecificHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testInitInvalidFilterConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDestroy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckSimpleRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterNullRequestResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckSimpleRequestTypeAnyOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterSimpleAnyOriginAndSupportsCredentialsDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterRequestNullResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeNoHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDecorateRequestDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testValidOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckInvalidOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterNullRequestNullResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testNotSimple": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckPreFlightRequestTypeAnyOriginNoWithCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testDoFilterNullOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.erudika.para.utils.filters.CORSFilterTest#testCheckNotCORSRequestTypeEmptyOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 241,
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

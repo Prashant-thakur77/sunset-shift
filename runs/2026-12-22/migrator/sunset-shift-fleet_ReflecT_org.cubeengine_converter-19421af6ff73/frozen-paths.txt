@@ -1,0 +1,4 @@
+converter/src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java
+converter/src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java
+converter/src/test/java/org/cubeengine/converter/ConverterManagerTest.java
+converter/src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java

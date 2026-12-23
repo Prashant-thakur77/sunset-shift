@@ -1,0 +1,1198 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/common-kafka",
+    "module": "com.cerner.common.kafka:common-kafka-parent",
+    "baseCommit": "1bb569a2b74aad08cad33adf53793c17e00f4fd8"
+  },
+  "hash": "9ee8c35401d96f68afbe234c0a7b63e46fbedc37ee7de613ea42932717000a5c",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/connect-api/3.2.0/connect-api-3.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/ws/rs/javax.ws.rs-api/2.1.1/javax.ws.rs-api-2.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/pit/ecf29ba38b04f447/common-kafka/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.10.0/commons-io-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/yammer/metrics/metrics-core/2.2.0/metrics-core-2.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/kafka/kafka-clients/3.2.0/kafka-clients-3.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/luben/zstd-jni/1.5.2-1/zstd-jni-1.5.2-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xerial/snappy/snappy-java/1.1.8.4/snappy-java-1.1.8.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.31/slf4j-api-1.7.31.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.8.2/junit-jupiter-api-5.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.8.2/junit-platform-commons-1.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/4.6.1/mockito-core-4.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.12.10/byte-buddy-1.12.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.12.10/byte-buddy-agent-1.12.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/3.2/objenesis-3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/4.6.1/mockito-junit-jupiter-4.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-log4j12/1.7.31/slf4j-log4j12-1.7.31.jar",
+        "/home/prashant/.cache/sunset-shift/m2/log4j/log4j/1.2.17/log4j-1.2.17.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "common-kafka/pom.xml:include": [
+          "**/KafkaTests.java",
+          "**/StandaloneTests.java"
+        ],
+        "common-kafka/pom.xml:argLine": [
+          "-Xmx2048m -Djava.net.preferIPv4Stack=true"
+        ]
+      },
+      "modules": [
+        "common-kafka",
+        "common-kafka-connect",
+        "common-kafka-test"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.cerner.common.kafka.connect.VersionTest#getVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkConnectorTest#taskConfigs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkConnectorTest#start": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#put": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#flush": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#put_recordKeyIsNotNullOrBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#put_recordValueIsNotNullOrBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#flush_producerThrowsException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.connect.kafka.KafkaSinkTaskTest#put_producerThrowsException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#close_providedByConsumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getCommittedOffset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getPartitionsFor_nullTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getCommittedOffset_nullTopicPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getEndOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#constructor_consumerNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getOffsetsForTimesNullOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#constructor_propertiesNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#commitOffsets_nullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#constructor_consumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#commitOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getCommittedOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getOffsetForTimes_nullTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getBeginningOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#close_notProvidedByConsumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getBeginningOffsets_nullTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getEndOffsets_nullTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getCommittedOffsets_nullTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getPartitionsFor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getOffsetsForTimesSomeMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#commitOffsets_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#commitOffsets_negativeValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getCommittedOffset_noOffset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#constructor_properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ConsumerOffsetClientTest#getOffsetsForTimes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitTimeLessThanZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseThresholdEqualsOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseSampleSizeEqualsZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_offsetResetStrategySetToNone": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_nullProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseThresholdLessThanZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitTimeNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseSampleSizeLessThanZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseSampleSizeNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseThresholdGreaterThanOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_defaults": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseThresholdEqualsZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitSizeLessThanZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseTimeLessThanZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_customProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitSizeEqualsZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_offsetResetStrategyNotProvided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseTimeNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_pauseThresholdNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitInitialOffsetNotBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_commitSizeNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingConfigTest#constructor_maxPollIntervalNotANumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerITest#processingWithProcessingFailuresAndConsumerShutdown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerITest#processingWithProcessingFailures": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_noPartitionsWithMessagesToRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#subscribe_regexPattern": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_invalidTopicPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_maybeCommitOffsets_timeThresholdMet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_lessThanAssigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_noAssignment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_offsetIsNotPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_maybeCommitOffsets_sizeThresholdIsPerPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithConsumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_topicPartitionIsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#rebalanceListener_onPartitionsAssigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_closesAndClearsAssignedProcessingPartitions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_unexpectedException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_pausedCommits": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithoutConsumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructor_nullConsumer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#maybeCommitOffsetsForSize_pausedCommits": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_nothingCompleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_nullTopicPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_multipleReads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_offsetIsNotPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithDeserializers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_fairProcessing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_notAssigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_nullOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_maybeCommitOffsets_timeAndSizeThresholdNotMet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithDeserializers_nullConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithConsumer_nullConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#subscribe_topicList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_pausePartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_topicPartitionIsNotPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_noOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_maybeCommitOffsetsForTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_moreThanAssigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_pauseCommits": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#maybeCommitOffsetsForTime_pausedCommits": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_missedCommitsBetweenRebalanceGenerations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_topicPartitionIsNull2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_earliestMessageStillPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_maybeCommitOffsets_sizeThresholdMet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#resetOffsets_moreAndLessThanAssigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_topicPartitionIsNull2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_multiplePauses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_noChangeToAssignment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#commitOffsets_noLongerAssignedToPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_topicPartitionIsNotPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#fail_invalidTopicPartion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_causesOffsetCommit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#ack_maybeCommitOffsets_sizeAndTimeThresholdMet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#constructorWithoutConsumer_nullConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingKafkaConsumerTest#nextRecord_noSubscriptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#nextRecord_manyRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#maybeUnpause_notPaused": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_committedOffsetAfterLatest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#committedOffset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#ack_recordNotPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#fail_offsetPositionBeforeFailedRecord": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_committedOffset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#fail_withCommitForPartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#ack_recordPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_committedOffsetBeforeEarliest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_noCommittedOffset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#pause_thresholdMet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#nextRecord_skipPendingAndCompletedRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#maybeUnpause_paused": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#load_withExistingRecords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#load": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#pause_thenClosePartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_committedOffsetEqualsLatest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#commitableOffsets": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getResetOffset_configuredToEarliest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_noConsumerCommit_failedToCommit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#fail_notPending": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_noCommittedOffset_initialCommitDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getLastCommittedOffset_committedOffsetEqualsEarliest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#getResetOffset_configuredToLatest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.ProcessingPartitionTest#pause_moreRecordsLoaded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testOneConsumerNoTopic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testTwoConsumersTwoTopicsSixPartitions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testOneConsumerOneTopic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testSubscriptionIncludesTopicThatDoesNotExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testMultipleConsumersMixedTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testMultipleConsumersUnbalancedSubscriptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testTwoConsumersOneTopicOnePartition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testOneConsumerMultipleTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testOnlyAssignsPartitionsFromSubscribedTopics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testTwoConsumersOneTopicTwoPartitions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.consumer.assignors.FairAssignorTest#testOneConsumerNonexistentTopic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#sameConfigurationCustomConcurrency": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#defaultOverridden": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#producerRotationOverflow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#concurrencyConfigIsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#closeEmptyPool": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#sameConfiguration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#defaultUsed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#differentConfiguration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#messageProductionWithProducerConfig": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#sameConfigurationDefaultConcurrency": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#multipleCloses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#concurrencyConfigIsZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#closeClosesProducers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#concurrencyConfigIsNegative": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#messageProductionWithProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#nullProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerPoolTest#concurrencyTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_messageSentMultipleSuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_multipleMessagesSentSynchronouslySuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_messageSentSuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_WrapperNotCloseProducer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_flushNonRetriable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_flushRetriable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#testSynchronous_messageTooLarge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_messageSentSynchronouslySuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_flushFutureExecutionException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_messageSentSuccessfullyEvenWithFailure": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.KafkaProducerWrapperTest#test_sendNullRecord": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.partitioners.FairPartitionerTest#partitionDifferentTimeWindows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.partitioners.FairPartitionerTest#partitionSameTimeWindow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.partitioners.FairPartitionerTest#partitionNotAvailable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.cerner.common.kafka.producer.partitioners.FairPartitionerTest#partitionAvailable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 183,
+      "passed": 183,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

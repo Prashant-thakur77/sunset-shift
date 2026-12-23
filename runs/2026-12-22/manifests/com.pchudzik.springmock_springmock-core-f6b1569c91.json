@@ -1,0 +1,1262 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/springmock",
+    "module": "com.pchudzik.springmock:springmock-core",
+    "baseCommit": "d84c92ba7a6107f8b31c4bc0d70eec5c4504aa2d"
+  },
+  "hash": "0f2aa920bb9aa5c7407d59285e9fa743e10e15c35f83389ad6f41941d08041db",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/e8e81967c564f1f1/infrastructure/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.6/commons-lang3-3.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/4.3.18.RELEASE/spring-aop-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/4.3.18.RELEASE/spring-beans-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/4.3.18.RELEASE/spring-core-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/4.3.18.RELEASE/spring-context-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/4.3.18.RELEASE/spring-expression-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/4.3.18.RELEASE/spring-test-4.3.18.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/groovy/groovy-all/2.4.4/groovy-all-2.4.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/spockframework/spock-core/1.1-groovy-2.4/spock-core-1.1-groovy-2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/spockframework/spock-spring/1.1-groovy-2.4/spock-spring-1.1-groovy-2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.7.1/byte-buddy-1.7.1.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "infrastructure",
+        "mockito",
+        "spock"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.pchudzik.springmock.infrastructure.annotation.NoDoubleClassDefinedTest#should_detect_existing_class_definition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.annotation.NoDoubleClassDefinedTest#should_detect_missing_class_definition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleDefinitionTest#should_return_empty_null_when_configuration_not_provided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleDefinitionTest#should_throw_exception_when_configuration_of_unexpected_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleDefinitionTest#should_detect_definition_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleDefinitionTest#should_return_configuration_object": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleDefinitionTest#should_return_empty_when_no_configuration_present": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleNameTest#names_with_the_same_name_and_different_aliases_should_not_be_equal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleNameTest#names_with_the_same_alias_but_different_name_should_be_equal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleNameTest#names_with_the_same_name_should_be_equal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.DoubleNameTest#names_with_different_names_nas_aliases_should_not_be_equal": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleClassResolverTest#should_resolve_double_class_from_declared_annotation_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleClassResolverTest#should_resolve_double_class_from_from_declared_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleClassResolverTest#should_throw_exception_when_declared_class_missing_and_field_is_missing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_return_spy_configuration_from_not_annotated_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_return_mock_configuration_for_not_annotated_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_resolve_class_level_spy_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_resolve_spy_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_resolve_mock_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleConfigurationResolverTest#should_resolve_class_level_mock_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleNameResolverTest#should_use_declared_double_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleNameResolverTest#should_use_declared_double_class_to_generate_double_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleNameResolverTest#should_fail_when_can_not_generate_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleNameResolverTest#should_use_field_name_to_generate_double_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#mock_name_should_be_used_from_param_when_present": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#should_find_doubles_declared_on_test_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#mock_name_should_be_generated_based_on_double_class_for": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#spy_name_should_be_used_from_param_when_present": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#autowired_mock_should_be_repeatable_annotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#spy_name_should_be_generated_based_on_double_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#autowired_spy_should_be_repeatable_annotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserClassLevelParsingTest#should_find_doubles_declared_on_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserDuplicatedMockDefinitionsTest#only_one_instance_of_mock_should_be_created_when_mock_declared_on_class_and_injected_to_class": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserDuplicatedSpiesDefinitionsTest#only_one_instance_of_mock_should_be_created_when_mock_declared_on_class_and_injected_to_class": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserNestedClassesParsingTest#should_detect_spy_and_mock_registered_only_in_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserNestedClassesParsingTest#should_reuse_spy_and_mock_definitions_defined_in_config_and_test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserNestedClassesParsingTest#should_create_new_spy_and_mock_definitions_defined_for_config_and_tests_definitions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_generate_mocked_bean_name_from_field_when_name_not_provided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_parse_spy_configuration_from_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_generate_mock_configuration_when_config_annotation_missing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_generate_spy_configuration_when_config_annotation_missing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_parse_mock_configuration_from_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_generate_spy_bean_name_from_field_when_name_not_provided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_find_all_mock_definitions_registered_in_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_register_double_alias_from_field_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_find_all_spies_registered_in_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryParserTest#should_find_all_defined_aliases_for_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryTest#should_return_all_registered_mock_names": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleRegistryTest#should_detect_when_definition_was_registered_in_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_match_by_alias": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_find_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_no_definition_found_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_no_definition_found_by_name_and_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_find_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_multiple_definitions_found_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_no_definition_found_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_match_by_name_or_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_multiple_definitions_found_by_name_and_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_throw_exception_when_multiple_definitions_found_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.definition.registry.DoubleSearchTest#should_find_by_name_and_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleDefinitionsRegistrationContextTest#should_detect_spies_which_replaced_original_beans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleDefinitionsRegistrationContextTest#should_register_spy_creation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleDefinitionsRegistrationContextTest#should_register_mock_creation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleDefinitionsRegistrationContextTest#should_detect_already_registered_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleDefinitionsRegistrationContextTest#should_work_fine_when_bean_overriding_is_disabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_register_created_spies_in_registration_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_register_mock_definitions_when_destination_bean_does_not_exists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_replace_bean_definition_with_mock_definition_when_destination_bean_exists_match_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_replace_bean_definition_with_mock_definition_when_destination_bean_exists_in_parent_bean_factory_match_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_do_nothing_with_existing_bean_in_parent_bean_factory_when_spy_creation_requested": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_replace_bean_definition_with_mock_definition_when_single_destination_bean_exists_in_parent_bean_factory_match_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_do_nothing_with_existing_bean_when_spy_creation_requested": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_register_created_mocks_in_registration_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_register_spy_definition_when_destination_bean_does_not_exists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_register_mock_as_yet_another_bean_when_multiple_definition_exists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.DoubleRegisteringProcessorTest#should_replace_bean_definition_with_mock_definition_when_single_destination_bean_exists_match_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.MockClassResolverTest#should_resolve_bean_class_for_mocked_bean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.MockClassResolverTest#should_return_not_predictable_type_when_mock_does_not_exists_in_double_registry": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ProblemWithObjectReturningFactoryMethodPassingTest#should_create_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_match_by_name_AND_class_when_multiple_beans_of_required_type_present_in_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_not_spy_on_spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_match_nothing_when_multiple_spies_registered_and_has_no_exact_spy_match": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_process_nothing_when_spy_not_registered": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_match_by_class_when_single_bean_of_required_type_present_int_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_match_spy_definition_by_name_even_if_class_is_no_match": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_unwrap_jdk_from_spied_on_instance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_unwrap_cglib_from_spied_on_instance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.ToSpyReplacingProcessorTest#should_register_spy_replacement_in_registration_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.ApplicationContextWalkerTest#should_detect_duplicated_beans_of_the_same_type_on_different_contexts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.ApplicationContextWalkerTest#should_find_bean_definition_from_any_context_in_hierarchy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.ApplicationContextWalkerTest#should_detect_when_has_single_bean_of_type": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.ApplicationContextWalkerTest#should_find_names_of_beans_from_complete_context_hierarchy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.ApplicationContextWalkerTest#should_detect_duplicated_beans_of_the_same_type_on_the_same_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_ignore_existing_spies_when_searching_for_bean_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_find_nothing_when_more_then_one_definition_of_class_present": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_find_bean_definition_by_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_ignore_existing_mocks_when_searching_for_bean_by_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_resolve_factory_bean_definition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_fallback_to_find_by_class_search_if_no_name_match": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.spring.util.BeanDefinitionFinderTest#should_definition_by_class_only_when_single_definition_present": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_return_first_spy_matching_predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_return_first_mock_matching_predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_throw_exception_if_no_mock_matched": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_throw_exception_if_no_spy_matched": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_match_spy_using_predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.infrastructure.MatchingDoubleFactoryTest#should_match_mock_using_predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.placement.TestCaseLevelDoublesShouldBeRegistered#should_inject_spies_into_application_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.infrastructure.test.placement.TestCaseLevelDoublesShouldBeRegistered#should_inject_mocks_into_application_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.MockitoDoubleFactoryTest#should_create_mock_with_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DefaultAnswerTest#should_not_set_answer_when_field_not_annotated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DefaultAnswerTest#should_create_answer_for_meta_annotated_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DefaultAnswerTest#should_create_answer_object_instance_for_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleInterfacesTest#should_not_assign_only_aop_infrastructure_interface_when_no_interfaces_provided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleInterfacesTest#should_assign_extra_interfaces_from_meta_annotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleInterfacesTest#should_assign_additional_interfaced_to_mock_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleResetTest#should_parse_mock_reset_mode_from_meta_annotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleResetTest#should_parse_mock_reset_mode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleSerializableModeTest#should_set_serializable_mode_in_moc_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleSerializableModeTest#should_not_set_serializable_mode_for_not_annotated_element": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.DoubleSerializableModeTest#should_resolve_serializable_mode_from_meta_annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.InvocationListenersTest#should_not_assign_any_invocation_listener_when_field_not_annotated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.InvocationListenersTest#should_create_answer_for_meta_annotated_field": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.InvocationListenersTest#should_create_invocation_listeners_object_instances_for_requested_listeners": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.MockitoDoubleConfigurationParserTest#should_override_default_answer_for_spy_beans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.MockitoDoubleConfigurationParserTest#should_apply_mock_name_based_on_provided_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.MockitoDoubleConfigurationParserTest#should_set_default_answer_for_spy_beans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.MockitoDoubleConfigurationParserTest#should_leave_default_answer_unmodified_for_mock_when_not_configured": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.MockitoDoubleConfigurationParserTest#should_generate_spy_name_from_provided_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.StubTest#should_set_serializable_mode_in_moc_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.StubTest#should_not_set_stub_only_for_not_annotated_element": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.StubTest#should_resolve_serializable_mode_from_meta_annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.VerboseDoubleTest#should_not_apply_verbose_configuration_for_not_annotated_element": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.VerboseDoubleTest#should_set_serializable_mode_in_moc_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.configuration.VerboseDoubleTest#should_resolve_serializable_mode_from_meta_annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_reset_mocks_from_parent_context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_never_reset_mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_reset_only_mocks_and_spies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_reset_all_mocks_after_test_method": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_reset_mock_before_test_method": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.spring.MockitoMockResetTestExecutionListenerTest#should_reset_all_spies_after_test_method": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should_configure_default_answer_for_mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should_inject_mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should_implement_additional_interface": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should_inject_working_mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.ClassLevelMocksShouldBeInjectableTest#should_inject_configuration_class_level_mocks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.ClassLevelMocksShouldBeInjectableTest#should_inject_test_class_level_mocks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.MockDependenciesShouldBeSkippedFromAutowiringTest#should_inject_mock_and_skip_dependency_injection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.ShouldResetMockBetweenEachTestInvocationTest#test_01": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.mock.ShouldResetMockBetweenEachTestInvocationTest#test_02": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.BasicSpyInitializationTest#should_implement_additional_interface": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.BasicSpyInitializationTest#should_configure_default_answer_for_spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.BasicSpyInitializationTest#should_replace_bean_with_spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.BasicSpyInitializationTest#should_inject_spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.ClassLevelSpiesShouldBeInjectableTest#should_inject_configuration_class_level_spies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.ClassLevelSpiesShouldBeInjectableTest#should_inject_test_class_level_spies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.ShouldResetSpyBetweenEachTestMethodInvocationTest#test_01": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.mockito.test.acceptance.spy.ShouldResetSpyBetweenEachTestMethodInvocationTest#test_02": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleConstructorArgumentsTest#should create mock using provided constructor arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleConstructorArgumentsTest#mocks should be created using default mechanisms by default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleConstructorArgumentsTest#should parse constructor arguments provider from meta annotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleDefaultResponseTest#should create mock with requested default response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleDefaultResponseTest#mocks should be created using default mechanisms by default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.DoubleDefaultResponseTest#should parse default response from meta annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.GlobalSpockDoubleTest#should create global mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.GlobalSpockDoubleTest#mocks should not be global default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.GlobalSpockDoubleTest#should set global mock from meta annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleConfigurationParserTest#should configure mock name base on field name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleConfigurationParserTest#should configure spy name base on field name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleConfigurationParserTest#should configure mock name base on AutowiredMock#name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleConfigurationParserTest#should configure spy name base on AutowiredSpy#name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleImplementationTest#should create mock using requested implementation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleImplementationTest#mocks should be created using default mechanisms by default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.SpockDoubleImplementationTest#should parse implementation from meta annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.StubDoublesTest#should create not verifiable mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.StubDoublesTest#mocks should be verifiable by default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.StubDoublesTest#should parse stub configuration from meta annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.UseObjenesisInDoublesTest#should create mock using objensis library": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.UseObjenesisInDoublesTest#mocks should be created using default mechanisms by default": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.configuration.UseObjenesisInDoublesTest#should parse objenesis flag from meta annotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should do nothing when executing on non spock.lang.Specification test case": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should attach detached mocks to specification": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should attach mocked factory beans to context": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should detach mocks after test execution is done": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should not fail when no mocks are registered after test execution": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.spring.MockAttachingTestExecutionListenerTest#should attach mocks defined on level of context hierarchy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should inject mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should inject functional mock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.BasicMockInitializationAcceptanceTest#should configure mock default response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.ClassLevelMocksShouldBeInjectableTest#should inject test class level mocks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.ClassLevelMocksShouldBeInjectableTest#should inject configuration class level mocks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.mock.MockDependenciesShouldBeSkippedFromAutowiringTest#should inject mock and skip dependency injection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.spy.BasicSpyInitializationTest#should inject spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.spy.BasicSpyInitializationTest#should replace bean with spy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.spy.BasicSpyInitializationTest#should configure spy default response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.spy.ClassLevelSpiesShouldBeInjectableTest#should inject test class level spies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.pchudzik.springmock.spock.test.acceptance.spy.ClassLevelSpiesShouldBeInjectableTest#should inject configuration class level spies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 202,
+      "passed": 202,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

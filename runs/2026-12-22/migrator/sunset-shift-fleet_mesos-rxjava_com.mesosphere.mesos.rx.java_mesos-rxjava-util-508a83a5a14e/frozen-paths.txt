@@ -1,0 +1,2 @@
+mesos-rxjava-util/src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java
+mesos-rxjava-util/src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java

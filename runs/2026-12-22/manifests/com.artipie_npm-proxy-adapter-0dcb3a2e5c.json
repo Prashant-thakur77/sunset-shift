@@ -1,0 +1,901 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/npm-proxy-adapter",
+    "module": "com.artipie:npm-proxy-adapter",
+    "baseCommit": "153a07340b2e3b3659a93b3879781f1e2240de2f"
+  },
+  "hash": "538284e562071f72f88ab94aa9a9883004d5a02243afa2ed8888d0298cd18190",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "PIT failed: Generator.calculateCoverage(DefaultCoverageGenerator.java:53)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runAnalysis(MutationCoverage.java:158)\n\tat org.pitest.mutationtest.tooling.MutationCoverage.runReport(MutationCoverage.java:145)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:138)\n\tat org.pitest.mutationtest.tooling.EntryPoint.execute(EntryPoint.java:64)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.runReport(MutationCoverageReport.java:98)\n\tat org.pitest.mutationtest.commandline.MutationCoverageReport.main(MutationCoverageReport.java:45)\n"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/com/artipie/asto/0.17/asto-0.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/20.0/guava-20.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jcabi/jcabi-log/0.17.2/jcabi-log-0.17.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jcabi/jcabi-aspects/0.22.6/jcabi-aspects-0.22.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjrt/1.8.11/aspectjrt-1.8.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.0.Final/validation-api-2.0.0.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-rx-java2/3.9.0/vertx-rx-java2-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava2/rxjava/2.2.12/rxjava-2.2.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-rx-gen/3.9.0/vertx-rx-gen-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-codegen/3.9.0/vertx-codegen-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mvel/mvel2/2.3.1.Final/mvel2-2.3.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-core/3.9.0/vertx-core-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.1.48.Final/netty-common-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.1.48.Final/netty-buffer-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.1.48.Final/netty-transport-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.1.48.Final/netty-handler-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler-proxy/4.1.48.Final/netty-handler-proxy-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.1.48.Final/netty-codec-http-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http2/4.1.48.Final/netty-codec-http2-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver/4.1.48.Final/netty-resolver-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver-dns/4.1.48.Final/netty-resolver-dns-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-dns/4.1.48.Final/netty-codec-dns-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.10.2/jackson-core-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.10.2/jackson-databind-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/akarnokd/rxjava2-jdk8-interop/0.3.7/rxjava2-jdk8-interop-0.3.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/akarnokd/rxjava2-extensions/0.20.10/rxjava2-extensions-0.20.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/s3/2.7.19/s3-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-xml-protocol/2.7.19/aws-xml-protocol-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-query-protocol/2.7.19/aws-query-protocol-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/protocol-core/2.7.19/protocol-core-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/sdk-core/2.7.19/sdk-core-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/profiles/2.7.19/profiles-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/auth/2.7.19/auth-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/eventstream/eventstream/1.0.1/eventstream-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/http-client-spi/2.7.19/http-client-spi-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/regions/2.7.19/regions-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/annotations/2.7.19/annotations-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/utils/2.7.19/utils-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/aws-core/2.7.19/aws-core-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/apache-client/2.7.19/apache-client-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.9/httpclient-4.5.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.10/commons-codec-1.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.11/httpcore-4.4.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/software/amazon/awssdk/netty-nio-client/2.7.19/netty-nio-client-2.7.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport-native-epoll/4.1.48.Final/netty-transport-native-epoll-4.1.48.Final-linux-x86_64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport-native-unix-common/4.1.48.Final/netty-transport-native-unix-common-4.1.48.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/netty/netty-reactive-streams-http/2.0.0/netty-reactive-streams-http-2.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/typesafe/netty/netty-reactive-streams/2.0.0/netty-reactive-streams-2.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-rx-java/3.9.0/vertx-rx-java-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava/1.3.8/rxjava-1.3.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-reactive-streams/3.9.0/vertx-reactive-streams-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/artipie/http/0.8/http-0.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/cactoos/cactoos/0.43/cactoos-0.43.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.6/commons-lang3-3.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-collections4/4.1/commons-collections4-4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/artipie/vertx-server/0.3/vertx-server-0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-web-client/3.9.0/vertx-web-client-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/vertx/vertx-web-common/3.9.0/vertx-web-common-3.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/amihaiemil/web/eo-yaml/3.1.0/eo-yaml-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-io/commons-io/2.6/commons-io-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.5/byte-buddy-1.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.5/byte-buddy-agent-1.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testcontainers/testcontainers/1.13.0/testcontainers-1.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/17.0.0/annotations-17.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-compress/1.20/commons-compress-1.20.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.3.0/jaxb-api-2.3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/rnorth/duct-tape/duct-tape/1.0.8/duct-tape-1.0.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/rnorth/visible-assertions/visible-assertions/2.1.2/visible-assertions-2.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/rnorth/tcp-unix-socket-proxy/1.0.2/tcp-unix-socket-proxy-1.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/kohlschutter/junixsocket/junixsocket-native-common/2.0.4/junixsocket-native-common-2.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/scijava/native-lib-loader/2.0.2/native-lib-loader-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/kohlschutter/junixsocket/junixsocket-common/2.0.4/junixsocket-common-2.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/java/dev/jna/jna-platform/5.5.0/jna-platform-5.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/java/dev/jna/jna/5.5.0/jna-5.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testcontainers/junit-jupiter/1.13.0/junit-jupiter-1.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testcontainers/mockserver/1.13.0/mockserver-1.13.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mock-server/mockserver-client-java/5.5.4/mockserver-client-java-5.5.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mock-server/mockserver-core/5.5.4/mockserver-core-5.5.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/servlet/javax.servlet-api/4.0.0/javax.servlet-api-4.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.1.35.Final/netty-codec-4.1.35.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-socks/4.1.35.Final/netty-codec-socks-4.1.35.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jcraft/jzlib/1.1.3/jzlib-1.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.60/bcprov-jdk15on-1.60.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.60/bcpkix-jdk15on-1.60.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/velocity/velocity-engine-scripting/2.0/velocity-engine-scripting-2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/velocity/velocity-engine-core/2.0/velocity-engine-core-2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.10.2/jackson-annotations-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/java-json-tools/json-schema-validator/2.2.10/json-schema-validator-2.2.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/java-json-tools/json-schema-core/1.2.10/json-schema-core-1.2.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/java-json-tools/jackson-coreutils/1.9/jackson-coreutils-1.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/fge/msg-simple/1.1/msg-simple-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/fge/btf/1.2/btf-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/fge/uri-template/0.9/uri-template-0.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mozilla/rhino/1.7.7.1/rhino-1.7.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/mail/mailapi/1.4.3/mailapi-1.4.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/activation/1.1/activation-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.9.7/joda-time-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/googlecode/libphonenumber/libphonenumber/8.0.0/libphonenumber-8.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.1/jsr305-3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/sf/jopt-simple/jopt-simple/5.0.3/jopt-simple-5.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.2/xmlunit-core-2.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-text/1.1/commons-text-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-log4j12/1.8.0-alpha2/slf4j-log4j12-1.8.0-alpha2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/log4j/log4j/1.2.17/log4j-1.2.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/annotations/3.0.1/annotations-3.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.2/junit-jupiter-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.2/junit-platform-engine-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar"
+      ],
+      "sources": {
+        "com/artipie/npm/proxy/HttpNpmRemote.java": "cf0ee35a8dcabd0763038972dd4eab15a559559be94c99de15f9f6c35889550f",
+        "com/artipie/npm/proxy/NpmProxy.java": "6f8fa3f76d31f8ab63b4a7bed2f487d4efbd44407565c37c2f16d6d75b00cae1",
+        "com/artipie/npm/proxy/NpmProxyConfig.java": "72ef4756ac38a98c27f3f1306889ce43b1e77c7573e2c5383b5c316e1a8f573d",
+        "com/artipie/npm/proxy/NpmProxyStorage.java": "75ce47dd9e9bf46909502bdc8abb17e8af691dcca8ee790ab41400773cf34e7c",
+        "com/artipie/npm/proxy/NpmRemote.java": "70480aca9d569a23d6939ceedb0927514f2ad874f09e8d762926f958fd11503d",
+        "com/artipie/npm/proxy/RxNpmProxyStorage.java": "991bc0465ca7c7cc1cebbbd1887f6f3948723788e857c33575e1ed734ea550aa",
+        "com/artipie/npm/proxy/http/AssetPath.java": "7fa10cfef3eba60946f7aa87a6d4bb0e33db6451ff8cf60cb05c52cf51ba632a",
+        "com/artipie/npm/proxy/http/DownloadAssetSlice.java": "a130e37e396e9d0961f2d0f40a957becbdcdb97bd57bc1a51915570e684ded32",
+        "com/artipie/npm/proxy/http/DownloadPackageSlice.java": "4b1f830620d0367499bf279c8c4886911f065759e406bebfe8b78fa07c69ee75",
+        "com/artipie/npm/proxy/http/NpmPath.java": "f88a1e28f2c6618d33b9c44cd4dfefe88f6824bc48a092a9e1e1bd27776f6e44",
+        "com/artipie/npm/proxy/http/NpmProxySlice.java": "2d06086b6a68f01a048ede048d49abf3766f2c6a0e6c5885b553ed2e0e69ea78",
+        "com/artipie/npm/proxy/http/PackagePath.java": "5637468486883274b15e85576d8f7a976d5257389e1060b0bf279efa502f980f",
+        "com/artipie/npm/proxy/http/RsNotFound.java": "d33bcaa38ac9e72b216c3eb5b69aed75d737b126bdfad37cfb504b89966d1079",
+        "com/artipie/npm/proxy/http/package-info.java": "020d383fed9b18e5c5095661864418cc5b18a95ccac4b9e11053a2e91ab3a07f",
+        "com/artipie/npm/proxy/json/CachedContent.java": "e397c537855f1344b90701b084d154f52d76d7c54da142edeabfba99175e3804",
+        "com/artipie/npm/proxy/json/ClientContent.java": "e321408e61393e5515ccd9956b3c4281f4f47fd6485b1bc15a40d22543752e45",
+        "com/artipie/npm/proxy/json/TransformedContent.java": "ee35721c1010da55628b76f94cd306f2a421e3b2e58f2f1b35ed041ef6d5ad7b",
+        "com/artipie/npm/proxy/json/package-info.java": "37523866475786b06005bb40cf192fb438d8e593f2a5092f84c741e6fa22961c",
+        "com/artipie/npm/proxy/model/NpmAsset.java": "224e5f25137c1dec39d7cca5a9fe784e91d000078edd604837f45fd93b03f061",
+        "com/artipie/npm/proxy/model/NpmPackage.java": "824284882f55bd6f26d739722504ac4024515a16ce12d2670a974c5c973c30b3",
+        "com/artipie/npm/proxy/model/package-info.java": "77cbf7b234ac50e4f9428415e6349d89967b86338d0dfa9d4360c4fb50dac146",
+        "com/artipie/npm/proxy/package-info.java": "2188f85c9267ddb4162c92f332e2b01fe7dd703b89988ea1f6a6364f914072dc"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/c804f87056a63065b4105126080a80db/classes",
+        "sha256": "c804f87056a63065b4105126080a80db0bc06f6a17bf9016a0262d8a4f396ce8"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "sha256": "05fd9283ac14ef483921a9b079c55cd609bc3ecea25d2c1dba9af8c7473a1549"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/NpmProxyConfigTest.java",
+          "sha256": "b5b789ebcdd697a34a8bd3125eef2bdf8968289b860801a537079390bb218bb2"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/NpmProxyITCase.java",
+          "sha256": "bf84b665a16727305d6b8349295da522128d2752b1cd5bc28e352a067533b116"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "sha256": "78c82f5a48d81ea6fbe54d74b00e27b23051473e495b0d512e931d5ab47e582c"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "sha256": "54ef627317ea1a0ece99d8ebc41b8ea632b4817f6fc104b36a3d0f52410327b1"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/http/AssetPathTest.java",
+          "sha256": "4086e58001f7615c377377b05015a1972e03e9edb9b2d7fe8e492f6eec7ef769"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/http/PackagePathTest.java",
+          "sha256": "939c6d514645759748dba0f615bf21b847ef9b14e42c6127e3f3c5f0480d07d6"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/http/package-info.java",
+          "sha256": "431a2cfcc6dcc3ef89e9846624f11f563b3b73b4225996cfbc69417bbdbcd3f5"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/json/CachedContentTest.java",
+          "sha256": "f3016297996efc494f9ed1e0efd59598db1ca2179515d5185b5074e62e578759"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/json/ClientContentTest.java",
+          "sha256": "a73fb03a496b46ee5ed94d257f823d9509f306d78d206abe04fcefede6b92dfe"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/json/package-info.java",
+          "sha256": "d266713debb9e77498343207d1c0df0fda7a8b453edd2d51d945278d117ba915"
+        },
+        {
+          "path": "src/test/java/com/artipie/npm/proxy/package-info.java",
+          "sha256": "b13ca4202161ea72543529ad49e630315ce99c3e5df7a733d966de6b6ec1eef6"
+        },
+        {
+          "path": "src/test/resources/binaries/asdas-1.0.0.tgz",
+          "sha256": "44a2177b7675ffeacf6d3da2cff9b434c622f49483e4b4f9265c113211f8ed35"
+        },
+        {
+          "path": "src/test/resources/json/cached.json",
+          "sha256": "d225e16cd7a5a737bfacea96827262f05f15b9d09e8889c473f96794ac01c858"
+        },
+        {
+          "path": "src/test/resources/json/original.json",
+          "sha256": "bce5629d84a0174aa630b52302e0c57ca1af34a7308e4ff64ae11d4e83dee6d4"
+        },
+        {
+          "path": "src/test/resources/log4j.properties",
+          "sha256": "2e058907d4acb225e1c0a4eed52bda2069f485bfd2a65b40ca9fb0fe20ee0a7e"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsPackage/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "loadsPackage",
+          "line": 89,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsAsset/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "loadsAsset",
+          "line": 121,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindPackage/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "doesNotFindPackage",
+          "line": 152,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindAsset/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "doesNotFindAsset",
+          "line": 158,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadPackage/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "failsToLoadPackage",
+          "line": 170,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadAsset/0",
+          "testId": "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/HttpNpmRemoteTest.java",
+          "className": "com.artipie.npm.proxy.HttpNpmRemoteTest",
+          "name": "failsToLoadAsset",
+          "line": 177,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyConfigTest#getsMetadataTtl/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyConfigTest#getsMetadataTtl",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyConfigTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyConfigTest",
+          "name": "getsMetadataTtl",
+          "line": 41,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyConfigTest#getsDefaultMetadataTtl/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyConfigTest#getsDefaultMetadataTtl",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyConfigTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyConfigTest",
+          "name": "getsDefaultMetadataTtl",
+          "line": 56,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyITCase#installModule/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyITCase#installModule",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyITCase.java",
+          "className": "com.artipie.npm.proxy.NpmProxyITCase",
+          "name": "installModule",
+          "line": 91,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyITCase#packageNotFound/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyITCase#packageNotFound",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyITCase.java",
+          "className": "com.artipie.npm.proxy.NpmProxyITCase",
+          "name": "packageNotFound",
+          "line": 114,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyITCase#assetNotFound/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyITCase#assetNotFound",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyITCase.java",
+          "className": "com.artipie.npm.proxy.NpmProxyITCase",
+          "name": "assetNotFound",
+          "line": 139,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#getsPackage/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#getsPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "getsPackage",
+          "line": 101,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#getsAsset/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#getsAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "getsAsset",
+          "line": 117,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#getsPackageFromCache/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#getsPackageFromCache",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "getsPackageFromCache",
+          "line": 152,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#getsAssetFromCache/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#getsAssetFromCache",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "getsAssetFromCache",
+          "line": 164,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#doesNotFindPackage/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#doesNotFindPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "doesNotFindPackage",
+          "line": 176,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest#doesNotFindAsset/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest#doesNotFindAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest",
+          "name": "doesNotFindAsset",
+          "line": 189,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackage/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded",
+          "name": "getsPackage",
+          "line": 260,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackageFromCache/0",
+          "testId": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackageFromCache",
+          "file": "src/test/java/com/artipie/npm/proxy/NpmProxyTest.java",
+          "className": "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded",
+          "name": "getsPackageFromCache",
+          "line": 283,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesPackage/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "savesPackage",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesAsset/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "savesAsset",
+          "line": 123,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsPackage/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "loadsPackage",
+          "line": 153,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsAsset/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "loadsAsset",
+          "line": 176,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadPackage/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadPackage",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "failsToLoadPackage",
+          "line": 202,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadAsset/0",
+          "testId": "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadAsset",
+          "file": "src/test/java/com/artipie/npm/proxy/RxNpmProxyStorageTest.java",
+          "className": "com.artipie.npm.proxy.RxNpmProxyStorageTest",
+          "name": "failsToLoadAsset",
+          "line": 210,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.AssetPathTest#getsPath/0",
+          "testId": "com.artipie.npm.proxy.http.AssetPathTest#getsPath",
+          "file": "src/test/java/com/artipie/npm/proxy/http/AssetPathTest.java",
+          "className": "com.artipie.npm.proxy.http.AssetPathTest",
+          "name": "getsPath",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.AssetPathTest#getsPathWithRootContext/0",
+          "testId": "com.artipie.npm.proxy.http.AssetPathTest#getsPathWithRootContext",
+          "file": "src/test/java/com/artipie/npm/proxy/http/AssetPathTest.java",
+          "className": "com.artipie.npm.proxy.http.AssetPathTest",
+          "name": "getsPathWithRootContext",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.AssetPathTest#failsByPattern/0",
+          "testId": "com.artipie.npm.proxy.http.AssetPathTest#failsByPattern",
+          "file": "src/test/java/com/artipie/npm/proxy/http/AssetPathTest.java",
+          "className": "com.artipie.npm.proxy.http.AssetPathTest",
+          "name": "failsByPattern",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.AssetPathTest#failsByPrefix/0",
+          "testId": "com.artipie.npm.proxy.http.AssetPathTest#failsByPrefix",
+          "file": "src/test/java/com/artipie/npm/proxy/http/AssetPathTest.java",
+          "className": "com.artipie.npm.proxy.http.AssetPathTest",
+          "name": "failsByPrefix",
+          "line": 65,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.PackagePathTest#getsPath/0",
+          "testId": "com.artipie.npm.proxy.http.PackagePathTest#getsPath",
+          "file": "src/test/java/com/artipie/npm/proxy/http/PackagePathTest.java",
+          "className": "com.artipie.npm.proxy.http.PackagePathTest",
+          "name": "getsPath",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.PackagePathTest#getsPathWithRootContext/0",
+          "testId": "com.artipie.npm.proxy.http.PackagePathTest#getsPathWithRootContext",
+          "file": "src/test/java/com/artipie/npm/proxy/http/PackagePathTest.java",
+          "className": "com.artipie.npm.proxy.http.PackagePathTest",
+          "name": "getsPathWithRootContext",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.PackagePathTest#failsByPattern/0",
+          "testId": "com.artipie.npm.proxy.http.PackagePathTest#failsByPattern",
+          "file": "src/test/java/com/artipie/npm/proxy/http/PackagePathTest.java",
+          "className": "com.artipie.npm.proxy.http.PackagePathTest",
+          "name": "failsByPattern",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.http.PackagePathTest#failsByPrefix/0",
+          "testId": "com.artipie.npm.proxy.http.PackagePathTest#failsByPrefix",
+          "file": "src/test/java/com/artipie/npm/proxy/http/PackagePathTest.java",
+          "className": "com.artipie.npm.proxy.http.PackagePathTest",
+          "name": "failsByPrefix",
+          "line": 65,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.json.CachedContentTest#getsValue/0",
+          "testId": "com.artipie.npm.proxy.json.CachedContentTest#getsValue",
+          "file": "src/test/java/com/artipie/npm/proxy/json/CachedContentTest.java",
+          "className": "com.artipie.npm.proxy.json.CachedContentTest",
+          "name": "getsValue",
+          "line": 42,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.artipie.npm.proxy.json.ClientContentTest#getsValue/0",
+          "testId": "com.artipie.npm.proxy.json.ClientContentTest#getsValue",
+          "file": "src/test/java/com/artipie/npm/proxy/json/ClientContentTest.java",
+          "className": "com.artipie.npm.proxy.json.ClientContentTest",
+          "name": "getsValue",
+          "line": 43,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#loadsAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#failsToLoadPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.HttpNpmRemoteTest#doesNotFindAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyConfigTest#getsDefaultMetadataTtl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyConfigTest#getsMetadataTtl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#getsPackageFromCache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackageFromCache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#doesNotFindPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#getsPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest$MetadataTtlExceeded#getsPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#getsAssetFromCache": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#getsAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.NpmProxyTest#doesNotFindAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#loadsAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#savesAsset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.RxNpmProxyStorageTest#failsToLoadPackage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.AssetPathTest#getsPathWithRootContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.AssetPathTest#failsByPattern": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.AssetPathTest#failsByPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.AssetPathTest#getsPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.PackagePathTest#getsPathWithRootContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.PackagePathTest#failsByPattern": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.PackagePathTest#failsByPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.http.PackagePathTest#getsPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.json.CachedContentTest#getsValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.artipie.npm.proxy.json.ClientContentTest#getsValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 233,
+      "missed": 49,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

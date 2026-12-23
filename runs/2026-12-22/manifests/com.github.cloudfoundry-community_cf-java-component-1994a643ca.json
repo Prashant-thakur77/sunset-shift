@@ -1,0 +1,452 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/cf-java-component",
+    "module": "com.github.cloudfoundry-community:cf-java-component",
+    "baseCommit": "3d757faf2dfe56b2f4bbc146f29cbf89e016aad0"
+  },
+  "hash": "1bac01b24006a0be92adaf2b266b6d45f6a3912c13f30922494d07a7cd0630af",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/ab1777262a7ed5a5/cf-nats/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/cloudfoundry-community/nats-client/0.6.3/nats-client-0.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/pit/ab1777262a7ed5a5/cf-common/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/github/cloudfoundry-community/nats-client-spring/0.6.3/nats-client-spring-0.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/pit/ab1777262a7ed5a5/cf-client/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.3.6/httpclient-4.3.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.3.3/httpcore-4.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.2.2/jackson-databind-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.2.2/jackson-annotations-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.2.2/jackson-core-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.5/slf4j-api-1.7.5.jar",
+        "/home/prashant/.cache/sunset-shift/pit/ab1777262a7ed5a5/cf-component/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-all/4.0.27.Final/netty-all-4.0.27.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.6/commons-codec-1.6.jar",
+        "/home/prashant/.cache/sunset-shift/pit/ab1777262a7ed5a5/cf-service-broker/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/javax/inject/javax.inject/1/javax.inject-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.12/snakeyaml-1.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/1.0.0.RC4/spring-boot-starter-web-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/1.0.0.RC4/spring-boot-starter-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/1.0.0.RC4/spring-boot-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/1.0.0.RC4/spring-boot-autoconfigure-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/1.0.0.RC4/spring-boot-starter-logging-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jcl-over-slf4j/1.7.5/jcl-over-slf4j-1.7.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.6/jul-to-slf4j-1.7.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/log4j-over-slf4j/1.7.6/log4j-over-slf4j-1.7.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.0.13/logback-classic-1.0.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.0.13/logback-core-1.0.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/1.0.0.RC4/spring-boot-starter-tomcat-1.0.0.RC4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/7.0.52/tomcat-embed-core-7.0.52.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/7.0.52/tomcat-embed-el-7.0.52.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-logging-juli/7.0.52/tomcat-embed-logging-juli-7.0.52.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/4.0.2.RELEASE/spring-web-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/4.0.2.RELEASE/spring-aop-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/4.0.2.RELEASE/spring-beans-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/4.0.2.RELEASE/spring-context-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/4.0.2.RELEASE/spring-core-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/4.0.2.RELEASE/spring-webmvc-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/4.0.2.RELEASE/spring-expression-4.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testng/testng/6.9.10/testng-6.9.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/beust/jcommander/1.30/jcommander-1.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/beanshell/bsh/2.0b4/bsh-2.0b4.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "cf-client",
+        "cf-common",
+        "cf-component",
+        "cf-nats",
+        "cf-service-broker",
+        "cf-spring"
+      ],
+      "files": {}
+    },
+    "results": {
+      "cf.client.model.DeserializeTest#info": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.client.model.DeserializeTest#service": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.client.model.DeserializeTest#serviceAuthToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.client.model.DeserializeTest#serviceBinding": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.client.model.DeserializeTest#serviceInstance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.client.model.DeserializeTest#servicePlan": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.http.SimpleHttpServerTest#handlerThrowsException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.http.SimpleHttpServerTest#handlerThrowsRequestException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.http.SimpleHttpServerTest#jsonResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.http.SimpleHttpServerTest#notFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.http.SimpleHttpServerTest#simpleTextServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.util.ProcessUtilsTest#processStats": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.util.ProcessUtilsTest#run": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.util.PidFileTest#singleInstanceTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.component.util.DateTimeUtilsTest#formatUptimeTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.YamlPropertySourceTest#properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.AnnotationCatalogAccessorProviderTest#catalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.AnnotationCatalogAccessorProviderTest#mixNullNotNullDashboardFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.AnnotationCatalogAccessorProviderTest#serviceNotExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.config.YamlPropertyContextInitializerTest#contextWithYamlProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.config.YamlPropertyContextInitializerTest#contextWithAlternateYamlProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.JsonMarshallingTest#provisionBody": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.JsonMarshallingTest#provisionResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#bindApplication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#bindRoute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#bindServiceKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#deprovision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#errorWhenCallingUnknownService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#provisionDynamicService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#provisionStaticService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#unbind": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#badAuthentication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#emptyCatalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#goodAuthentication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#postToCatalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#serviceBrokerWithNoPlansInCatalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#serviceBrokerWithPlansInCatalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogTest#spelCatalogCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogMetaDataTest#simpleMetaData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.CatalogMetaDataTest#spelMetaData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.CfComponentTest#extraVarz": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.CfComponentTest#nats": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.CfComponentTest#publishesHealthz": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.CfComponentTest#varz": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.CfComponentTest#varzRequiresAuthentication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.DynamicCatalogAccessorProviderTest#catalog": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.DynamicCatalogAccessorProviderTest#serviceNotExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerErrorHandlingTest#handlesUnexpectedException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerErrorHandlingTest#returnsErrorMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ConflictTest#bindConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ConflictTest#provisionConflict": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerConfigTest#serviceBrokerRequiresProvisionAnnotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerConfigTest#serviceBrokerRequiresSingleProvisionAnnotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerConfigTest#serviceBrokerWrongParameterType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cf.spring.servicebroker.ServiceBrokerConfigTest#serviceBrokerWrongReturnType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 56,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+src/test/java/com/virtualpairprogrammers/ApplicationConfigurationCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/FleetmanApplicationTests.java
+src/test/java/com/virtualpairprogrammers/StartupCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/controllers/PositionCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/controllers/VehicleControllerCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/domain/VehicleCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/services/PositionTrackingExternalServiceCharacterizationTest.java
+src/test/java/com/virtualpairprogrammers/services/RemoteMicroserviceStubImplCharacterizationTest.java

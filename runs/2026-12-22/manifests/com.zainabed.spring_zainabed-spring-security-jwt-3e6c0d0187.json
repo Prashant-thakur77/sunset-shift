@@ -1,0 +1,2422 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/zainabed-spring-security-jwt",
+    "module": "com.zainabed.spring:zainabed-spring-security-jwt",
+    "baseCommit": "a6da4b785b9c64f5631ff6852c0b20b66e799ae1"
+  },
+  "hash": "3c0da86a9cd7bf059b01c0d68274ee6a0b2e85e4da36ac9938b2551d59abdfe5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.zainabed.spring.security.jwt.SecurityJwtApplication",
+          "com.zainabed.spring.security.jwt.annotation.EnableJwtSecurity",
+          "com.zainabed.spring.security.jwt.controller.JwtAuthenticationController",
+          "com.zainabed.spring.security.jwt.entity.AuthenticationToken",
+          "com.zainabed.spring.security.jwt.entity.UserCredentailImpl",
+          "com.zainabed.spring.security.jwt.entity.UserCredential",
+          "com.zainabed.spring.security.jwt.entity.UserDetail",
+          "com.zainabed.spring.security.jwt.entity.UserDetailImpl",
+          "com.zainabed.spring.security.jwt.exception.ExceptionAdvice",
+          "com.zainabed.spring.security.jwt.exception.JwtAuthenticationException",
+          "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilter",
+          "com.zainabed.spring.security.jwt.security.JwtAuthenticationEntryPoint",
+          "com.zainabed.spring.security.jwt.security.JwtWebSecuriy",
+          "com.zainabed.spring.security.jwt.service.AuthorizationHeaderService",
+          "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImpl",
+          "com.zainabed.spring.security.jwt.service.JwtAuthenticationService",
+          "com.zainabed.spring.security.jwt.service.JwtTokenService",
+          "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl",
+          "com.zainabed.spring.security.jwt.service.UserDetailService",
+          "com.zainabed.spring.security.jwt.service.UserDetailServiceImpl",
+          "com.zainabed.spring.security.jwt.util.TokenUtil"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.zainabed.spring.security.jwt.entity.UserDetailImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilter": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 3,
+              "total": 5
+            }
+          },
+          "com.zainabed.spring.security.jwt.security.JwtAuthenticationEntryPoint": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "com.zainabed.spring.security.jwt.exception.ExceptionAdvice": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            }
+          },
+          "com.zainabed.spring.security.jwt.entity.AuthenticationToken": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            }
+          },
+          "com.zainabed.spring.security.jwt.entity.UserCredentailImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.zainabed.spring.security.jwt.service.UserDetailServiceImpl": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.zainabed.spring.security.jwt.controller.JwtAuthenticationController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.zainabed.spring.security.jwt.util.TokenUtil": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.zainabed.spring.security.jwt.exception.ExceptionAdvice$ExceptionMessage": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-security/2.0.6.RELEASE/spring-boot-starter-security-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.0.6.RELEASE/spring-boot-starter-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.0.6.RELEASE/spring-boot-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.0.6.RELEASE/spring-boot-autoconfigure-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.0.6.RELEASE/spring-boot-starter-logging-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.10.0/log4j-to-slf4j-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.10.0/log4j-api-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.25/jul-to-slf4j-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.19/snakeyaml-1.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.0.10.RELEASE/spring-aop-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.0.10.RELEASE/spring-beans-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.0.9.RELEASE/spring-security-config-5.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.0.10.RELEASE/spring-context-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.0.9.RELEASE/spring-security-web-5.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.0.10.RELEASE/spring-expression-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.0.6.RELEASE/spring-boot-starter-web-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.0.6.RELEASE/spring-boot-starter-json-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.9.7/jackson-datatype-jdk8-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.9.7/jackson-datatype-jsr310-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.9.7/jackson-module-parameter-names-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.0.6.RELEASE/spring-boot-starter-tomcat-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/8.5.34/tomcat-embed-core-8.5.34.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/8.5.34/tomcat-embed-el-8.5.34.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/8.5.34/tomcat-embed-websocket-8.5.34.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.13.Final/hibernate-validator-6.0.13.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.3.2.Final/jboss-logging-3.3.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.3.4/classmate-1.3.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.0.10.RELEASE/spring-web-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.0.10.RELEASE/spring-webmvc-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.0.6.RELEASE/spring-boot-starter-test-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.0.6.RELEASE/spring-boot-test-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.0.6.RELEASE/spring-boot-test-autoconfigure-2.0.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.9.1/assertj-core-3.9.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.15.0/mockito-core-2.15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.7.11/byte-buddy-1.7.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.7.11/byte-buddy-agent-1.7.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.0.10.RELEASE/spring-core-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.0.10.RELEASE/spring-jcl-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.0.10.RELEASE/spring-test-5.0.10.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.5.1/xmlunit-core-2.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-test/5.0.9.RELEASE/spring-security-test-5.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.0.9.RELEASE/spring-security-core-5.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jsonwebtoken/jjwt-api/0.10.5/jjwt-api-0.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jsonwebtoken/jjwt-impl/0.10.5/jjwt-impl-0.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/jsonwebtoken/jjwt-jackson/0.10.5/jjwt-jackson-0.10.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.9.7/jackson-databind-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.9.0/jackson-annotations-2.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.7/jackson-core-2.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.2.0/json-path-2.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.2.1/json-smart-2.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.1/accessors-smart-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.3/asm-5.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path-assert/2.2.0/json-path-assert-2.2.0.jar"
+      ],
+      "sources": {
+        "com/zainabed/spring/security/jwt/SecurityJwtApplication.java": "7f4cee8efdb6a5c898e5b8709a1e7a33f066bef2616bb8a83efaa6692bdf02f0",
+        "com/zainabed/spring/security/jwt/annotation/EnableJwtSecurity.java": "63fde85f6f164a74c8198df413239249f4fe6ff284640c7a2c7e2730c91b5b11",
+        "com/zainabed/spring/security/jwt/controller/JwtAuthenticationController.java": "9b61194885067c488a2985f95b0d2d3424552770c935e617c15b9230d8260c5b",
+        "com/zainabed/spring/security/jwt/entity/AuthenticationToken.java": "f57aaa85562b397a3073ffc7875a38da53e129e866dfbf61d1712b543cfe9489",
+        "com/zainabed/spring/security/jwt/entity/UserCredentailImpl.java": "2e44eeaf39acb5cba6e81896fb071698161580efcd10819d98dbef673890a71e",
+        "com/zainabed/spring/security/jwt/entity/UserCredential.java": "e83997770cfbb1f8667d9fa2c76ca986ddf48693d0dfb49bb09e634fb8cc0cb9",
+        "com/zainabed/spring/security/jwt/entity/UserDetail.java": "f925e8a0d290260a0749a4a897603d1ebf99a8104b964f2f5f33b6b79120388c",
+        "com/zainabed/spring/security/jwt/entity/UserDetailImpl.java": "23383d4f3de19bae459eae1dadcec535ac2d2bd69037e85cab5427f7f8065ff1",
+        "com/zainabed/spring/security/jwt/exception/ExceptionAdvice.java": "1c5db66047a9cdcbbc97c7512a2021f6556ab5681c3ff2cb68672f4b51798896",
+        "com/zainabed/spring/security/jwt/exception/JwtAuthenticationException.java": "f1ca978da7e69308416b32d6f56d2a7656db4f08f31cfb142b16850a182028e0",
+        "com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilter.java": "2830420f7edf5849f3672f0f75848bc2d4a3e429c5dda874caed8871023cd1cc",
+        "com/zainabed/spring/security/jwt/security/JwtAuthenticationEntryPoint.java": "2f5b8b3dc9b72d6af50639fe449dc00338babdda589f6256fe6fe6a935d111e3",
+        "com/zainabed/spring/security/jwt/security/JwtWebSecuriy.java": "c28b17e3edf05090f433c9e8db9e9bf627a252012ca3af1f1071ced3af3575cb",
+        "com/zainabed/spring/security/jwt/service/AuthorizationHeaderService.java": "b79d4c1c54e5a13c7cf39d3ab8754ef408cfd36c7b7c9e4beb59df23adbaaba3",
+        "com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImpl.java": "12b84598b859d7238853cc4bfce2c7a22fd1e81ef56e8cbd5d0c42211c176583",
+        "com/zainabed/spring/security/jwt/service/JwtAuthenticationService.java": "1a1e8d5c9f3041cfbba4a7856efa545145551a12bfea6ce2ded24326f1384a29",
+        "com/zainabed/spring/security/jwt/service/JwtTokenService.java": "a5330abf144a5f8b7d1a6802835ca06c5041763b23400358cf168356eafe13d5",
+        "com/zainabed/spring/security/jwt/service/JwtTokenServiceImpl.java": "f7e126286bc35b61bff871009fca6909175299fd8248a517167e1b35a0289cd1",
+        "com/zainabed/spring/security/jwt/service/UserDetailService.java": "ac44708d2b27100a5f0a1f2f5d0e8bfdab24f33c27436248dd68c014a4a1aca6",
+        "com/zainabed/spring/security/jwt/service/UserDetailServiceImpl.java": "719f00ceb83231afda1589dd7dc9c9b5a897ee3d0bc7bd2eda10bdf0d5490145",
+        "com/zainabed/spring/security/jwt/util/TokenUtil.java": "373ef8336a46d85dfe238164791d0fab9b7537dab2fe3d8efbbe4bb917a7164f"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/b24883abce8cfd458f9630832f90eccc/classes",
+        "sha256": "b24883abce8cfd458f9630832f90eccc34b2a9ccdb4972d78930e379de525b03"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getPassword()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getUsername()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getAuthorities()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getPassword()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getRoles()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getUsername()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonExpired()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonLocked()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentailExpired()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentialsNonExpired()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isEnabled()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isExpired()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isLocked()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "params": [
+              "list:java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilter#destroy()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#generate()",
+            "params": []
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "params": [
+              "java.lang.String",
+              "java.lang.String"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getPassword()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getPassword()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getUsername()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#getUsername()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              ")cV"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "+\""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "2i?]]3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "idXD`)tA_b"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "j"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "k_A(>ReoI"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              "OH(t:bxT%7o"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setPassword(java.lang.String)",
+            "args": [
+              ">Bvt=U"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "r~c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "&)YmCl3k q"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "2RV9U"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "&]^|zSe0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "]vWB{f"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "5pk"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "O="
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "~OLat.#*"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.entity.UserCredentailImpl#setUsername(java.lang.String)",
+            "args": [
+              "]{Y-"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getAuthorities()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getAuthorities()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getPassword()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getPassword()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getRoles()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getRoles()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getUsername()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#getUsername()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonExpired()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonExpired()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonLocked()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isAccountNonLocked()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentailExpired()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentailExpired()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentialsNonExpired()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isCredentialsNonExpired()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isEnabled()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isEnabled()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isExpired()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isExpired()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isLocked()|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#isLocked()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setCredentailExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setEnabled(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setExpired(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setLocked(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "y|`iv~"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "<cBAcO."
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "=*jack^"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "_86ZX("
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "hSZw/M'KShn"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "}<R"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              "Di.xL"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              []
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                ""
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "",
+                "a",
+                " ",
+                "ümläut",
+                "\u0000",
+                "a,b;c",
+                null
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "",
+                "6:Od#:N",
+                "U"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "iQ]wH1^BQ.o",
+                "m+",
+                "'^l>igRn0~o"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "S1x-m`$z3+b",
+                "*UT"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                ""
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "M,(>{L6sK7",
+                "",
+                "",
+                "IcJ-HerA-X"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "&^|6P",
+                "l!y",
+                "mm",
+                "8Yj:M^Lth%a"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "t)j*:{V`v4",
+                "%B)oT*+D#?",
+                "E4~\\5E@F"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "67#C]8J%",
+                "",
+                " RR?7:",
+                ""
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|12",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "`>"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)|13",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setRoles(java.util.List<java.lang.String>)",
+            "args": [
+              [
+                "^",
+                "U%%Gg^]lK5"
+              ]
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "C0 2lB7N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "N\\44VE\"P`"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "Q"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "<y.J!,w&$Lv"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "YxE6yl<"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "BPs)N"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "zu5K(W:;S"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "THV0sSvF11T"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "\"[4X,~11xQ"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.entity.UserDetailImpl#setUsername(java.lang.String)",
+            "args": [
+              "{g@r"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilter#destroy()|0",
+            "id": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilter#destroy()",
+            "args": [],
+            "out": "returns void"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#generate()|0",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#generate()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "\\mR\"![6"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              ";"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "0ir\"i~2"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "AY0Y"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "=WEfBxOb6w"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "duqg+"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "bTnK"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "-p$*"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "+6v=^i:0"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#getToken(java.lang.String)",
+            "args": [
+              "SED4KhNuqvy"
+            ],
+            "out": "returns null"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "cHnkg"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "Zt^yA|p"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "pC`kBMmz:;"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              ",o"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "L]e52]_M'F"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "4uBx"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "N]RQ7Hm^"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "@GeW<ckeTT\\"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImpl#parse(java.lang.String)",
+            "args": [
+              "u4=Z"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|0",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              ""
+            ],
+            "out": "returns \"Og==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|1",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "a",
+              "a"
+            ],
+            "out": "returns \"YTph\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|2",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              " ",
+              " "
+            ],
+            "out": "returns \"IDog\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|3",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "ümläut",
+              "ümläut"
+            ],
+            "out": "returns \"w7xtbMOkdXQ6w7xtbMOkdXQ=\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|4",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "\u0000",
+              "\u0000"
+            ],
+            "out": "returns \"ADoA\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|5",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "a,b;c",
+              "a,b;c"
+            ],
+            "out": "returns \"YSxiO2M6YSxiO2M=\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|6",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              null
+            ],
+            "out": "returns \"bnVsbDpudWxs\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|7",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              "X6Q<oqV6"
+            ],
+            "out": "returns \"bnVsbDpYNlE8b3FWNg==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|8",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "&L;|",
+              null
+            ],
+            "out": "returns \"Jkw7fDpudWxs\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|9",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "\\Y`oa>5_9#8",
+              "lE_?O5."
+            ],
+            "out": "returns \"XFlgb2E+NV85Izg6bEVfP081Lg==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|10",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "VmWkS*-G2"
+            ],
+            "out": "returns \"OlZtV2tTKi1HMg==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|11",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "Lx*H"
+            ],
+            "out": "returns \"Okx4Kkg=\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|12",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "h",
+              "_P#y1ZZ/"
+            ],
+            "out": "returns \"aDpfUCN5MVpaLw==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|13",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "hS^qsoHhAq",
+              "5 ax9"
+            ],
+            "out": "returns \"aFNecXNvSGhBcTo1IGF4OQ==\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|14",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "X#36Tv\\pi",
+              null
+            ],
+            "out": "returns \"WCMzNlR2XHBpOm51bGw=\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|15",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              ">}iFjs*Nv /",
+              "*@0"
+            ],
+            "out": "returns \"Pn1pRmpzKk52IC86KkAw\""
+          },
+          {
+            "key": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)|16",
+            "id": "com.zainabed.spring.security.jwt.util.TokenUtil#buildBasicToken(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              "P"
+            ],
+            "out": "returns \"OlA=\""
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.zainabed.spring.security.jwt.SecurityJwtApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlller.java",
+          "sha256": "a94584a4cc60b2665477dd3ce5d32f864ac8ec25b6006e1ab4df0024611be471"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlllerIT.java",
+          "sha256": "b4a575ce9631ab0995a835fee4ab3cc07159fed4a9e8b5c020b2e1053a95ceba"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/controller/JwtAuthenticationControllerTest.java",
+          "sha256": "c39478e011649b6683160bd142d7baa287c12d2a759fc7b8b2ad59ab115ec1ad"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/controller/security/TestJwtWebSecurity.java",
+          "sha256": "6a49779efc2f4c51fffb017a3766ebd3aedd959b9908b8474ab8a5479c990068"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/entity/UserDetailImplTest.java",
+          "sha256": "64dae6de6e7e604acf4f47d219ac4593d2bf590de8dcefefbad3dad7d2493a48"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilterIT.java",
+          "sha256": "e50e1f10700e5793eee60db63aa180e3d91e9d0f3f0fcc270748faeea8193655"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilterTest.java",
+          "sha256": "8ff845cdca7672e11e24b56347cd425fe2316e1b3c2ef01d3a66d43f126b4dd5"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImplTest.java",
+          "sha256": "172836af6dd635bacf3614685d418b8cb6013bceff0e7507d9fa19a4ad9e642b"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/service/JwtAuthenticationServiceImpl.java",
+          "sha256": "d643914dfcf481b6ec3cedc1fd5b3f599272a5feecdbbc4aaeafb231d5c81122"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/service/JwtTokenServiceImplTest.java",
+          "sha256": "5e73498fbb3412a7f3060660399e1feac29d3c2d89971e2745249b87cf369987"
+        },
+        {
+          "path": "src/test/java/com/zainabed/spring/security/jwt/service/UserDetailServiceImplTest.java",
+          "sha256": "4012228c0bad930f13b31c63cd028d1f3e13da3d1c58e014ec97f0f225eb9345"
+        },
+        {
+          "path": "src/test/resources/application.properties",
+          "sha256": "3cf3d482aae9295493067c4dabf67e183c5811c3972d456a5266d3846a0b6208"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldWorkForTestUserPathWithValidHeader/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldWorkForTestUserPathWithValidHeader",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlllerIT.java",
+          "className": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT",
+          "name": "shouldWorkForTestUserPathWithValidHeader",
+          "line": 54,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldWorkForTestUserPathWithValidHeaderAndRole/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldWorkForTestUserPathWithValidHeaderAndRole",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlllerIT.java",
+          "className": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT",
+          "name": "shouldWorkForTestUserPathWithValidHeaderAndRole",
+          "line": 60,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldThrowUnAuthErrorForTestUserPath/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldThrowUnAuthErrorForTestUserPath",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlllerIT.java",
+          "className": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT",
+          "name": "shouldThrowUnAuthErrorForTestUserPath",
+          "line": 66,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldThrowUnAuthErrorForTestAdminPath/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT#shouldThrowUnAuthErrorForTestAdminPath",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/AuthSecuirtyControlllerIT.java",
+          "className": "com.zainabed.spring.security.jwt.controller.AuthSecuirtyControlllerIT",
+          "name": "shouldThrowUnAuthErrorForTestAdminPath",
+          "line": 71,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnValidAuthToken/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnValidAuthToken",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/JwtAuthenticationControllerTest.java",
+          "className": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest",
+          "name": "shouldReturnValidAuthToken",
+          "line": 47,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnInValidAuthToken/0",
+          "testId": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnInValidAuthToken",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/controller/JwtAuthenticationControllerTest.java",
+          "className": "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest",
+          "name": "shouldReturnInValidAuthToken",
+          "line": 53,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.entity.UserDetailImplTest#shouldBuildUserDetailFromClaims/0",
+          "testId": "com.zainabed.spring.security.jwt.entity.UserDetailImplTest#shouldBuildUserDetailFromClaims",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/entity/UserDetailImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.entity.UserDetailImplTest",
+          "name": "shouldBuildUserDetailFromClaims",
+          "line": 52,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT#shoulCreateValidAuthenticationObject/0",
+          "testId": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT#shoulCreateValidAuthenticationObject",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilterIT.java",
+          "className": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT",
+          "name": "shoulCreateValidAuthenticationObject",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT#shouldNotExecuteJWTProcessForInvalidAutHeader/0",
+          "testId": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT#shouldNotExecuteJWTProcessForInvalidAutHeader",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilterIT.java",
+          "className": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterIT",
+          "name": "shouldNotExecuteJWTProcessForInvalidAutHeader",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterTest#shouldProcessFilter/0",
+          "testId": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterTest#shouldProcessFilter",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/filter/JwtAuthorizationFilterTest.java",
+          "className": "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterTest",
+          "name": "shouldProcessFilter",
+          "line": 83,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldRetrunValidBearerHeader/0",
+          "testId": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldRetrunValidBearerHeader",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest",
+          "name": "shouldRetrunValidBearerHeader",
+          "line": 62,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForInvalidHeaderValue/0",
+          "testId": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForInvalidHeaderValue",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest",
+          "name": "shouldReturnNullForInvalidHeaderValue",
+          "line": 67,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForMissingAuthHeader/0",
+          "testId": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForMissingAuthHeader",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest",
+          "name": "shouldReturnNullForMissingAuthHeader",
+          "line": 73,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnUserCredentailFromToken/0",
+          "testId": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnUserCredentailFromToken",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/AuthorizationHeaderServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest",
+          "name": "shouldReturnUserCredentailFromToken",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidJWTtoken/0",
+          "testId": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidJWTtoken",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/JwtTokenServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest",
+          "name": "shouldReturnValidJWTtoken",
+          "line": 71,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldPraseTokenString/0",
+          "testId": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldPraseTokenString",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/JwtTokenServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest",
+          "name": "shouldPraseTokenString",
+          "line": 77,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldThrowException/0",
+          "testId": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldThrowException",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/JwtTokenServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest",
+          "name": "shouldThrowException",
+          "line": 84,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidAuthenticationToken/0",
+          "testId": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidAuthenticationToken",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/JwtTokenServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest",
+          "name": "shouldReturnValidAuthenticationToken",
+          "line": 89,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.zainabed.spring.security.jwt.service.UserDetailServiceImplTest#shouldReturnValidAuthneticationObject/0",
+          "testId": "com.zainabed.spring.security.jwt.service.UserDetailServiceImplTest#shouldReturnValidAuthneticationObject",
+          "file": "src/test/java/com/zainabed/spring/security/jwt/service/UserDetailServiceImplTest.java",
+          "className": "com.zainabed.spring.security.jwt.service.UserDetailServiceImplTest",
+          "name": "shouldReturnValidAuthneticationObject",
+          "line": 48,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnValidAuthToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.controller.JwtAuthenticationControllerTest#shouldReturnInValidAuthToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.entity.UserDetailImplTest#shouldBuildUserDetailFromClaims": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.filter.JwtAuthorizationFilterTest#shouldProcessFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnUserCredentailFromToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldRetrunValidBearerHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForMissingAuthHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.AuthorizationHeaderServiceImplTest#shouldReturnNullForInvalidHeaderValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldPraseTokenString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidAuthenticationToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldReturnValidJWTtoken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.JwtTokenServiceImplTest#shouldThrowException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.zainabed.spring.security.jwt.service.UserDetailServiceImplTest#shouldReturnValidAuthneticationObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 99,
+      "missed": 47,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWtOygDY9FuzkrcQY",
+        "AaKOWtOygDY9FuzkrcQZ",
+        "AaKOWtQPgDY9FuzkrcQa",
+        "AaKOWtQPgDY9FuzkrcQb",
+        "AaKOWtQRgDY9FuzkrcQc",
+        "AaKOWtQRgDY9FuzkrcQd",
+        "AaKOWtQRgDY9FuzkrcQe",
+        "AaKOWtQSgDY9FuzkrcQf",
+        "AaKOWtQSgDY9FuzkrcQg",
+        "AaKOWtQSgDY9FuzkrcQh",
+        "AaKOWtQTgDY9FuzkrcQi",
+        "AaKOWtQTgDY9FuzkrcQj",
+        "AaKOWtQTgDY9FuzkrcQk",
+        "AaKOWtQTgDY9FuzkrcQl"
+      ]
+    }
+  }
+}

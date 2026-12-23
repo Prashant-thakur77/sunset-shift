@@ -1,0 +1,254 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/cryptid-java",
+    "module": "cryptid:cryptid-parent",
+    "baseCommit": "d80645ed660bd4e3e5ad6174cdfa7fe19fed479a"
+  },
+  "hash": "25e9e74700c2f9c088b024a1db3202df2d111c23c367b4313901c97d944e68e8",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/f91ebd6a56a28467/cryptid-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.2.11/jaxb-api-2.2.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-core/2.2.11/jaxb-core-2.2.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/sun/xml/bind/jaxb-impl/2.2.11/jaxb-impl-2.2.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/activation/1.1.1/activation-1.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/groovy/groovy-all/2.4.11/groovy-all-2.4.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/spockframework/spock-core/1.1-groovy-2.4/spock-core-1.1-groovy-2.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "cryptid-core/pom.xml:argLine": [
+          "${jacocoAgent}"
+        ],
+        "cryptid-core/pom.xml:include": [
+          "**/*Spec.java"
+        ]
+      },
+      "modules": [
+        "coverage",
+        "cryptid-cli",
+        "cryptid-core"
+      ],
+      "files": {}
+    },
+    "results": {
+      "cryptid.complex.ComplexSpec#": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#modAdd should be commutative.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#additiveInverse should result in the additive inverse.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The power of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo power of complex numbers should work well.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_5 | modMulScalar should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The multiplicative inverse of": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#GF_7 | Multiplying": {
+        "executed": 48,
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.complex.ComplexSpec#The modulo of two Complex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#GF_131 | E": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.pairing.miller.StanfordMillerAlgorithmImplSpec#RFC 5091": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.affine.AffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Multiplication should just work.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding the same point to itself with y = 0 should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Adding infinity to infinity should result in infinity.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Infinity should act as the identity element for addition.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ellipticcurve.point.complexaffine.ComplexAffinePointSpec#Addition on non-special cases should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#RFC 5091 predefined extract should work correctly.": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Matching IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOWEST": {
+        "executed": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: LOW": {
+        "executed": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cryptid.ibe.bonehfranklin.BonehFranklinIbeSpec#Fresh IBE setup | Different IDs | Security param: MEDIUM": {
+        "executed": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 287,
+      "passed": 287,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

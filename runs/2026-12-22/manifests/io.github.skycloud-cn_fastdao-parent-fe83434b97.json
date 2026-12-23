@@ -1,0 +1,1093 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/jdbcTemplatePlus",
+    "module": "io.github.skycloud-cn:fastdao-parent",
+    "baseCommit": "2d3c0fec990c6b75117ef4e12e0e0ffce7404590"
+  },
+  "hash": "c5655b166e0197447da701dfaed5f55e74004ecd8a8e87f0173d3950dfbf263e",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jdbc/2.1.7.RELEASE/spring-boot-starter-jdbc-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.1.7.RELEASE/spring-boot-starter-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.1.7.RELEASE/spring-boot-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.1.7.RELEASE/spring-boot-autoconfigure-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.1.7.RELEASE/spring-boot-starter-logging-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.11.2/log4j-to-slf4j-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.11.2/log4j-api-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.26/jul-to-slf4j-1.7.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.23/snakeyaml-1.23.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/3.2.0/HikariCP-3.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.26/slf4j-api-1.7.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.1.9.RELEASE/spring-jdbc-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.1.9.RELEASE/spring-beans-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.1.9.RELEASE/spring-tx-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.1.7.RELEASE/spring-boot-starter-web-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.1.7.RELEASE/spring-boot-starter-json-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.9.9/jackson-databind-2.9.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.9.0/jackson-annotations-2.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.9/jackson-core-2.9.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.9.9/jackson-datatype-jdk8-2.9.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.9.9/jackson-datatype-jsr310-2.9.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.9.9/jackson-module-parameter-names-2.9.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.1.7.RELEASE/spring-boot-starter-tomcat-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.22/tomcat-embed-core-9.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.22/tomcat-embed-el-9.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.22/tomcat-embed-websocket-9.0.22.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.17.Final/hibernate-validator-6.0.17.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.3.2.Final/jboss-logging-3.3.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.4.0/classmate-1.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.1.9.RELEASE/spring-web-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.1.9.RELEASE/spring-webmvc-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.1.9.RELEASE/spring-aop-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.1.9.RELEASE/spring-context-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.1.9.RELEASE/spring-expression-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mybatis/spring/boot/mybatis-spring-boot-starter/1.3.2/mybatis-spring-boot-starter-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mybatis/spring/boot/mybatis-spring-boot-autoconfigure/1.3.2/mybatis-spring-boot-autoconfigure-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mybatis/mybatis/3.4.6/mybatis-3.4.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mybatis/mybatis-spring/1.3.2/mybatis-spring-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.4.199/h2-1.4.199.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.1.7.RELEASE/spring-boot-starter-test-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.1.7.RELEASE/spring-boot-test-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.1.7.RELEASE/spring-boot-test-autoconfigure-2.1.7.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.11.1/assertj-core-3.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.4/mockito-core-2.23.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.9.16/byte-buddy-1.9.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.9.16/byte-buddy-agent-1.9.16.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.1.9.RELEASE/spring-core-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.1.9.RELEASE/spring-jcl-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.1.9.RELEASE/spring-test-5.1.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.3/xmlunit-core-2.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/pit/b7163892de8129df/jdbc-template-plus/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/b7163892de8129df/fastdao-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/19.0/guava-19.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-collections4/4.1/commons-collections4-4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/esotericsoftware/reflectasm/1.11.9/reflectasm-1.11.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/alibaba/fastjson/1.2.61/fastjson-1.2.61.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/projectlombok/lombok/1.18.8/lombok-1.18.8.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "fastdao-core",
+        "fastdao-demo",
+        "jdbc-template-plus"
+      ],
+      "files": {}
+    },
+    "results": {
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_count_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_selectAdvance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_insert_selective_text_name_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_by_primary_keys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_by_primary_key_selective_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_count_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_by_primary_key_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_by_primay_key_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_insert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_count_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_insert_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_by_primary_key_selective_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_count_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_by_primary_key_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_insert_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_onDuplicateKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_insert_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_update_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_select_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncPluginTest#test_count": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_count_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#testIsNullCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#testGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_insert_selective_text_name_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#bindConditionTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_by_primary_keys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_by_primary_key_selective_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_count_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_by_primary_key_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_by_primay_key_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_insert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_count_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_insert_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_function": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_by_primary_key_selective_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_count_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_by_primary_key_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_insert_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_insert_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_update_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_select_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.AutoIncTest#test_count": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_count_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_insert_selective_text_name_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_by_primary_keys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_by_primary_key_selective_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_count_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_by_primary_key_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_by_primay_key_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_insert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_count_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_insert_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_by_primary_key_selective_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_count_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_by_primary_key_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_empty_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_insert_all_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_equal_multi": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_insert_selective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_complex_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_ignore_illegal_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_update_by_primary_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_select_multi_condition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.NonAutoIncTest#test_count": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithGroupBy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithFieldSelect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#normalSelectBySelectAdvance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithGroupByFunction": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeysNotExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithEmptyRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithDistinct": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeyHalfExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectAdvance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectSingleFunctionFieldWithGroupByFunction": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectSingleField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithSort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#singleFieldSelectBySelectAdvance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectPageByLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeyNotExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#singleFunctionFieldSelectBySelectAdvance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectPageByPage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeyExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectWithColumnField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeysExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectByPrimaryKeys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectSingleFunctionField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectPageByLimitNoNext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectNullEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.QueryRequestTest#selectPageByPageNoNext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.UpdateRequestTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.UpdateRequestTest#updateByPrimayKeyWithNullField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.UpdateRequestTest#updateByPrimaryKeySelectiveWithNullField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.UpdateRequestTest#updateByPrimaryKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.UpdateRequestTest#updateByPrimaryKeySelective": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyAndConditionNotAllowEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyOrCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyAndCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyOrConditionNotAllowEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyConditionWithIllegalSubCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionIllegalTest#emptyConditionWithOptionalIllegalSubCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#andCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#orCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#isNullCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#equalCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#likeCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#rangeConditionBoth": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#rangeCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#andConditionEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.ConditionTest#orConditionEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#queryRequestWithCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#sortLimitClause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#queryRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#queryRequestWithSelectField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#queryRequestWithSortLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#insertOnDuplicateKeyWithValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#deleteWithCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#updateWithCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#count": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#insertWithNullField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#insertRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#countWithCondition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#updateSortLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#insertOnDuplicateKeyWithoutValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.github.skycloud.fastdao.demo.unit.RequestTest#updateWithNullField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 158,
+      "passed": 158,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

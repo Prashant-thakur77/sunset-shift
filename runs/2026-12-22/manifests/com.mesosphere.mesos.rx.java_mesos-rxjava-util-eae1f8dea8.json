@@ -1,0 +1,302 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/mesos-rxjava",
+    "module": "com.mesosphere.mesos.rx.java:mesos-rxjava-util",
+    "baseCommit": "b6382bb8315522c2117385d52a43a07cd9856c74"
+  },
+  "hash": "1108a9a57162f2b3e19e34407549367d91ad58c8cce59ae2c9b622a3be4b1254",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: phere.mesos.rx.java:mesos-rxjava:pom:0.2.1-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 21, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: phere.mesos.rx.java:mesos-rxjava:pom:0.2.1-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 21, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {
+        "com/mesosphere/mesos/rx/java/util/CollectionUtils.java": "694bde8770f1c409b0fbfb36be90cbc324444f62fe11a02c9333e9b67f51b554",
+        "com/mesosphere/mesos/rx/java/util/MessageCodec.java": "6e1951447602c4d3edbf5bb34d5b806882f9517fe9d9c09c7c2239812eee0d6f",
+        "com/mesosphere/mesos/rx/java/util/UserAgent.java": "72085bc118a5e7cac1e24439ff367fc7bb8d59fd17fb842840e709a4bd8a21c2",
+        "com/mesosphere/mesos/rx/java/util/UserAgentEntries.java": "9876b68381d202c8e4a98ac623b5a0342c8b268bee127a3ef1f585d6fe47e062",
+        "com/mesosphere/mesos/rx/java/util/UserAgentEntry.java": "5385594b597872f1304027fe67ac65a8e08912712a9135f2181513e74daa9469",
+        "com/mesosphere/mesos/rx/java/util/Validations.java": "de09662d82bf0cbe00c885a12b141c8a4542bd6aa781b58293baa40f9251b811",
+        "com/mesosphere/mesos/rx/java/util/package-info.java": "e6637b69ba764dde1bcb3bb61d65a720c4f4dbf972d3e6714d180f70c1edad33"
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "sha256": "4a9f70e309eff41a5743ed91d102b694654ca576e0816344b96e9528bfb4a249"
+        },
+        {
+          "path": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "sha256": "df33b71e6ba3d0f3213da3875471b6951dc4c6c21bf0fa328de348135c145830"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_gradle/0",
+          "testId": "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_gradle",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "className": "com.mesosphere.mesos.rx.java.UserAgentTest",
+          "name": "testArtifactPropertyResolutionFunctionsCorrectly_gradle",
+          "line": 32,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_maven/0",
+          "testId": "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_maven",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "className": "com.mesosphere.mesos.rx.java.UserAgentTest",
+          "name": "testArtifactPropertyResolutionFunctionsCorrectly_maven",
+          "line": 40,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder/0",
+          "testId": "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "className": "com.mesosphere.mesos.rx.java.UserAgentTest",
+          "name": "testEntriesOutputInCorrectOrder",
+          "line": 48,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder_withDetails/0",
+          "testId": "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder_withDetails",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "className": "com.mesosphere.mesos.rx.java.UserAgentTest",
+          "name": "testEntriesOutputInCorrectOrder_withDetails",
+          "line": 59,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.UserAgentTest#unfoundResourceThrowsRuntimeException/0",
+          "testId": "com.mesosphere.mesos.rx.java.UserAgentTest#unfoundResourceThrowsRuntimeException",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/UserAgentTest.java",
+          "className": "com.mesosphere.mesos.rx.java.UserAgentTest",
+          "name": "unfoundResourceThrowsRuntimeException",
+          "line": 70,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_bothDistinctUnmodifiableArrayList/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_bothDistinctUnmodifiableArrayList",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_bothDistinctUnmodifiableArrayList",
+          "line": 30,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_unmodifiableArrayListVsArrayList/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_unmodifiableArrayListVsArrayList",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_unmodifiableArrayListVsArrayList",
+          "line": 38,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsUnmodifiableArrayList/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsUnmodifiableArrayList",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_arrayListVsUnmodifiableArrayList",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsArrayList/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsArrayList",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_arrayListVsArrayList",
+          "line": 54,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_sameList/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_sameList",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_sameList",
+          "line": 62,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentSizeLists/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentSizeLists",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_differentSizeLists",
+          "line": 70,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentContents/0",
+          "testId": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentContents",
+          "file": "src/test/java/com/mesosphere/mesos/rx/java/util/CollectionUtilsTest.java",
+          "className": "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest",
+          "name": "deepEquals_differentContents",
+          "line": 78,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [
+        {
+          "file": "../pom.xml",
+          "line": 361,
+          "setting": "maven.test.skip",
+          "value": "true",
+          "profile": "release"
+        }
+      ],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_maven": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#unfoundResourceThrowsRuntimeException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_gradle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder_withDetails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsUnmodifiableArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentSizeLists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_bothDistinctUnmodifiableArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_sameList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_unmodifiableArrayListVsArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentContents": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52,
+        61
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 46,
+      "missed": 25,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

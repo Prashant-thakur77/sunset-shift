@@ -1,0 +1,789 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/jaxxy",
+    "module": "org.jaxxy:jaxxy",
+    "baseCommit": "499c40e9d30501b578a80f27e25906c6bb88e108"
+  },
+  "hash": "005b9fa36cd7eceaa5cf61e38a74eb0d4f294c6a3f7e78ab86c42b69724aa27c",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/ws/rs/jakarta.ws.rs-api/2.1.5/jakarta.ws.rs-api-2.1.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.29/slf4j-api-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-log4j12/1.7.29/slf4j-log4j12-1.7.29.jar",
+        "/home/prashant/.cache/sunset-shift/m2/log4j/log4j/1.2.17/log4j-1.2.17.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.6.0/mockito-core-3.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.15/byte-buddy-1.10.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.15/byte-buddy-agent-1.10.15.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/3.1/objenesis-3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.6.0/mockito-junit-jupiter-3.6.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.18.1/assertj-core-3.18.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.7.0/junit-jupiter-api-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.7.0/junit-platform-commons-1.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.7.0/junit-jupiter-engine-5.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.7.0/junit-platform-engine-1.7.0.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "bom",
+        "cache",
+        "cors",
+        "example",
+        "gson",
+        "guava",
+        "io",
+        "jsonb",
+        "logging",
+        "protobuf",
+        "reactor",
+        "rx",
+        "rxjava",
+        "security",
+        "test",
+        "util"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.jaxxy.cache.CacheControlFilterTest#should304WhenNotModifiedSinceOrEtagMatches": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#should304WhenEtagMatches": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#should412WhenIfModifiedSinceOnPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#shouldReturnWhenEtagNoneMatchAndModifiedSince": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#shouldReturnWhenModifiedSince": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#should304WhenNotModifiedSince": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#shouldReturnWithNoPreconditions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#shouldPutSuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cache.CacheControlFilterTest#shouldReturnWhenEtagNoneMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.AccessControlHeadersTest#testIsPreFlight": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithSimpleHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithInvalidHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithInvalidMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithInvalidOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testSimpleCorsRequest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithAllowsCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testPreflightCorsRequestWithNoOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.CorsFilterTest#testSimpleCorsRequestWithAllowsCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#allowedHeadersIsCaseInsensitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#headersAllowedShouldBeTrueForSublists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldExposeHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#allowedOriginShouldBeCaseSensitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#testDefaultPolicy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldAllowAllOrigins": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldAllowOrigins": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#specificValuesShouldBeWhitelisted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldAllowAllHeaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#allowedMethodShouldBeCaseSensitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldAllowMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shoulNotAllowNullOrigin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#headersAllowedShouldBeTrueForEmptyListWhenEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#shouldAllowCredentials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.cors.ResourceSharingPolicyTest#nullValuesShouldNeverBeWhitelisted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.gson.GsonMessageBodyProviderTest#postOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.gson.GsonMessageBodyProviderTest#serializeOne": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.gson.GsonMessageBodyProviderTest#serializeList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.guava.ListenableFutureInvokerProviderTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.CharacterMessageBodyProviderTest#shouldSerializeSuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.CharacterMessageBodyProviderTest#shouldSerializeNullsSuccessfully": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreUnsupportedTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreStreamingOutput": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldSerializeNullApplicationJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreByteArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldSerializeVendorJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldSerializeApplicationJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.io.json.JsonMessageBodyProviderTest#shouldIgnoreJafDataSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.jsonb.JsonbMessageBodyProviderTest#testWrite": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.logging.RequestLogFilterTest#testLoggingWhenEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.logging.RequestLogFilterTest#testLoggingWhenDisabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.logging.RequestLogFilterTest#testElapsedTimeHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.protobuf.ProtobufMessageBodyProviderTest#shouldWrite": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.reactor.MonoInvokerProviderTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.AbstractRxInvokerTest#traceWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.AbstractRxInvokerTest#traceWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.AbstractRxInvokerTest#trace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#optionsWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#methodWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#methodWithEntityAndGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#options": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#optionsWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#method": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#methodWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#getWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#getWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#put": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#head": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#post": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#deleteWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#methodWithEntity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#putWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#postWithGenericResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#methodWithEntityAndResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#deleteWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#postWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rx.FutureInvokerProviderTest#putWithResponseType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.rxjava.SingleInvokerProviderTest#get": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.basic.ClientBasicAuthFilterTest#shouldSendBasicAuthenticationHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.role.RolesAllowedFilterTest#shouldSucceedWhenInFirstRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.role.RolesAllowedFilterTest#should403WhenNotInRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.role.RolesAllowedFilterTest#shouldSucceedWhenInLastRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.ClientTokenAuthFilterTest#testFilter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.ContainerTokenAuthFilterTest#should200WhenValidToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.ContainerTokenAuthFilterTest#should401WhenWrongAuthenticationType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.ContainerTokenAuthFilterTest#should401WhenInvalidToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.ContainerTokenAuthFilterTest#should401WhenAuthenticationHeaderMissing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.security.token.JwtTokenTest#testWithSignedJwtToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.exception.FormattedExceptionTest#testConstructorWithCause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.exception.FormattedExceptionTest#testConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.provider.AnnotationDrivenDynamicFeatureTest#methodWithoutAnnotationShouldNotBeProcessed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.provider.AnnotationDrivenDynamicFeatureTest#methodWithAnnotationShouldBeProcessed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.MethodsTest#shouldThrowReflectionExceptionIfMethodNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.MethodsTest#shouldInvoke": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.MethodsTest#shouldGetMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.MethodsTest#shouldThrowReflectionExceptionIfMethodThrowsException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.MethodsTest#shouldInvokeStatic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.ReflectionExceptionTest#testConstructor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#whitelistedAndBlacklisted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#singleBlacklistExactMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#emptyShouldAccept": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#singleWhitelistExactMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#whitelistedAndNotBlacklisted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#notWhitelisted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#singleBlacklistSubtypeMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.SupportedTypesPredicateTest#singleWhitelistSubtypeMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.TypesTest#shouldInstantiate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.TypesTest#shouldThrowReflectionExceptionWhenNotInstantiable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.TypesTest#predicateWithDefaultBlacklist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jaxxy.util.reflect.TypesTest#sholdRetrieveTypeParam": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 115,
+      "passed": 115,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

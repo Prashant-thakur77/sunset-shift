@@ -1,0 +1,593 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/mesos-rxjava",
+    "module": "com.mesosphere.mesos.rx.java:mesos-rxjava",
+    "baseCommit": "aeaa48ff7a9a02c652ab6c28ae7c59aa791a4580"
+  },
+  "hash": "6460571ed37d05af4eb7f63ce0323737c032bcf9c5d72caee1e22d83a8bd58cc",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/512c69a23070e235/mesos-rxjava-protobuf-client/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/512c69a23070e235/mesos-rxjava-client/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/512c69a23070e235/mesos-rxjava-recordio/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport-native-epoll/4.1.4.Final/netty-transport-native-epoll-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.1.4.Final/netty-common-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/mesos/mesos/1.0.0/mesos-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/protobuf/protobuf-java/2.6.1/protobuf-java-2.6.1.jar",
+        "/home/prashant/.cache/sunset-shift/pit/512c69a23070e235/mesos-rxjava-test/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/512c69a23070e235/mesos-rxjava-util/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxnetty/0.5.1/rxnetty-0.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava/1.1.8/rxjava-1.1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.1.4.Final/netty-codec-http-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.1.4.Final/netty-codec-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.1.4.Final/netty-handler-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.1.4.Final/netty-buffer-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.1.4.Final/netty-transport-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-resolver/4.1.4.Final/netty-resolver-4.1.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.21/slf4j-api-1.7.21.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/19.0/guava-19.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.1.7/logback-classic-1.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.1.7/logback-core-1.1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/15.0/annotations-15.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.5.2/assertj-core-3.5.2.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [
+        {
+          "file": "pom.xml",
+          "line": 362,
+          "setting": "maven.test.skip",
+          "value": "true",
+          "profile": "release"
+        }
+      ],
+      "lists": {},
+      "modules": [
+        "mesos-rxjava-client",
+        "mesos-rxjava-example",
+        "mesos-rxjava-example/mesos-rxjava-example-framework",
+        "mesos-rxjava-protobuf-client",
+        "mesos-rxjava-recordio",
+        "mesos-rxjava-test",
+        "mesos-rxjava-util"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.mesosphere.mesos.rx.java.MesosClientBackpressureIntegrationTest#testBurstyObservable_unboundedBufferSucceeds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientBackpressureIntegrationTest#testBurstyObservable_missingBackpressureException": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientIntegrationTest#testStreamDoesNotRunWhenSubscribeFails_mesos5xxResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientIntegrationTest#testStreamDoesNotRunWhenSubscribeFails_nonTextResponseBodyNotRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientIntegrationTest#testStreamDoesNotRunWhenSubscribeFails_mismatchContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientIntegrationTest#testStreamDoesNotRunWhenSubscribeFails_mesos4xxResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testRequestUriFromPassedUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testMesosStreamIdNotPresentWhenNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetPort_returns443ForHttps": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetPort_returnsSpecifiedPort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testMesosStreamIdIsSavedForSuccessfulSubscribeCall": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testBasicAuthHeaderAddedToRequestWhenUserInfoPresentInUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testMesosStreamIdAddedToRequestWhenNonNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetPort_throwsExceptionWhenNoPortIsSpecifiedAndSchemeIsNotHttpOrHttps": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testVerifyResponseOk_ensuresContentTypeOfResponseMatchesReceiveCodec": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetPort_returns80ForHttp": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testResolveRelativeUri_usesSchemeHostAndPortFromLocation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testCreateRedirectUri": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testUserAgentContains_MesosRxJavaCore_RxNetty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testMesosStreamIdIsNotSavedForUnsuccessfulSubscribeCall": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetUriFromRedirectResponse_200": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetUriFromRedirectResponse_404": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testResolveRelativeUri_usesSchemeHostAndPortFromLocation_defaultPort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testGetUriFromRedirectResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.MesosClientTest#testCreateRedirectUri_nestedPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_plainString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_contentLengthIsZero": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_responseContentIgnoredByDefaultWhenNotString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_nonTextPlain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_noContentLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.ResponseUtilsTest#attemptToReadErrorResponse_noContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#exceptionThrowByOnErrorIsReturned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#exceptionThrowByOnCompletedIsReturned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#fatalExceptionIsThrown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#receiveFirstValue_error": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#onlyOneValueWillBeHeld_completed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#worksForError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#worksForCompleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.SubscriberDecoratorTest#onlyOneValueWillBeHeld_completedThenError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.example.framework.sleepy.SleepySimulationTest#offerSimulation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.protobuf.ProtobufMessageCodecsTest#testDecodeSuccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.protobuf.ProtobufMessageCodecsTest#testEncode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.recordio.RecordIOOperatorChunkSizesTest#test": {
+        "executed": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.recordio.RecordIOOperatorTest#readEvents_multipleEventsInOneChunk": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.recordio.RecordIOOperatorTest#readEvents_eventsSpanningMultipleChunks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.recordio.RecordIOOperatorTest#correctlyAbleToReadEventsFromEventsBinFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.recordio.RecordIOOperatorTest#readEvents_eventsNotSpanningMultipleChunks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#exceptionInTaskFailsTest_taskRunningAfterTestComplete_noName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#exceptionInTaskFailsTest_taskRunningAfterTestComplete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#exceptionInTaskFailsTest_assertionError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#multipleExceptionReportedWhenTheyOccur": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#exceptionInTaskFailsTest_checkedException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#exceptionInTaskFailsTest_runtimeException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.AsyncTest#cleanTaskResultsInNoError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.TcpSocketProxyTest#testConnectionTerminatedOnClose": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.AwaitableEventSubscriberDecoratorTest#awaitEventWorks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.AwaitableEventSubscriberDecoratorTest#awaitEventWorks_onCompleted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.AwaitableEventSubscriberDecoratorTest#awaitEventWorks_onNext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.AwaitableEventSubscriberDecoratorTest#awaitEventWorks_onError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationScenariosTest#onlyOneSubscriptionPerServer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationScenariosTest#server400_unableToDecodeMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationScenariosTest#awaitServerCallsReceived": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationScenariosTest#behaviorSubjectSubscribeHeartbeat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationScenariosTest#observableSubscribeHeartbeat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationTest#server400_nonPost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationTest#server404": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationTest#server202_forValidCall": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationTest#server400_emptyBody": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.test.simulation.MesosServerSimulationTest#server400_invalidContentType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_maven": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#unfoundResourceThrowsRuntimeException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testArtifactPropertyResolutionFunctionsCorrectly_gradle": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder_withDetails": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.UserAgentTest#testEntriesOutputInCorrectOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_arrayListVsUnmodifiableArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentSizeLists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_bothDistinctUnmodifiableArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_sameList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_unmodifiableArrayListVsArrayList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.mesosphere.mesos.rx.java.util.CollectionUtilsTest#deepEquals_differentContents": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 90,
+      "passed": 90,
+      "failed": 0,
+      "skipped": 1
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

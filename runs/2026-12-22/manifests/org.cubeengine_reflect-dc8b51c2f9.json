@@ -1,0 +1,132 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/ReflecT",
+    "module": "org.cubeengine:reflect",
+    "baseCommit": "690ae91e9d6c67694be47207a6978a1488865e50"
+  },
+  "hash": "72daffde15d4cb01f8a0fafca607a629124eead83f510948f8e47c24ff5e7113",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/dc068278131137bc/core/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/dc068278131137bc/converter/target/classes",
+        "/home/prashant/.cache/sunset-shift/pit/dc068278131137bc/core/target/test-classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/flowpowered/flow-nbt/1.0.0/flow-nbt-1.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.2/junit-4.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "converter",
+        "core",
+        "hocon",
+        "nbt",
+        "yaml"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.cubeengine.converter.ConverterManagerTest#testSimpleConverters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.util.StringUtilsTest#fieldNameToPathTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.util.StringUtilsTest#implodeTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.hocon.HoconReflectedTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.hocon.HoconReflectedTest#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.hocon.HoconReflectedTest#test3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.yaml.YamlReflectedTest#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.yaml.YamlReflectedTest#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.reflect.yaml.YamlReflectedTest#test3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/qute",
+    "module": "io.quarkus.qute:qute-parent",
+    "baseCommit": "d5b644d978c8c5704d95422433624beda28ed02b"
+  },
+  "hash": "db01b867b31a4142635185341b73ac1df784976a87f244570bed65ca906fc3ce",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: NAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :qute-rxjava\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: NAPSHOT (absent): Could not find artifact io.quarkus.qute:qute-core:jar:1.0-SNAPSHOT -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :qute-rxjava\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "core",
+        "generator",
+        "quarkus",
+        "quarkus/core",
+        "quarkus/core/deployment",
+        "quarkus/core/runtime",
+        "quarkus/example-resteasy",
+        "quarkus/example-vertx",
+        "quarkus/resteasy",
+        "quarkus/resteasy/deployment",
+        "quarkus/resteasy/runtime",
+        "rxjava"
+      ],
+      "files": {}
+    },
+    "results": {
+      "io.quarkus.qute.CollectionResolverTest#testResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.ExpressionTest#testNamespace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.GlobalNamespaceResolverTest#tesNamespaceResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.IfSectionTest#tesIfOperator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.IfSectionTest#tesIfElse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.IncludeTest#testMultipleInserts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.IncludeTest#testInclude": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.IncludeTest#testIncludeSimpleData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.LoopSectionTest#tesLoop": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.LoopSectionTest#testMapEntrySet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.LoopSectionTest#testStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.LoopSectionTest#testNestedLoops": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.MapResolverTest#tesMapResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.ParserTest#testLines": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.ParserTest#testUnterminatedTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.ParserTest#testSectionEndValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.ParserTest#testTypeCheckInfos": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SetSectionTest#testSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testSimpleTemplate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testOrElseResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testMissingValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testComment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#tesCustomValueResolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testDelimitersEscaping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testDataNamespace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.SimpleTest#testEmptySectionTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.UserTagTest#testUserTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.WithSectionTest#testAlias": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.WithSectionTest#testWith": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.generator.SimpleGeneratorTest#testGenerator": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.generator.SimpleGeneratorTest#testWithEngine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.AlternativeBasePathTest#testInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.InjectNamespaceResolverTest#testInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.InjectionTest#testInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.NamedBeanNotFoundTest#testValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.NamedBeanPropertyNotFoundTest#testValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.PropertyNotFoundTest#testValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.ReflectionResolverTest#testInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.TypeSafeLoopFailureTest#testValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.TypeSafeLoopTest#testValidation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "io.quarkus.qute.deployment.VariantTemplateTest#testRendering": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mkouba.qute.quarkus.example.MyTest#testMail": {
+        "executed": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "com.github.mkouba.qute.quarkus.example.MyTest#test": {
+        "executed": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "com.github.mkouba.qute.rxjava.SimplePublisherTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 45,
+      "passed": 43,
+      "failed": 2,
+      "skipped": 0
+    },
+    "failingBefore": [
+      "com.github.mkouba.qute.quarkus.example.MyTest#test",
+      "com.github.mkouba.qute.quarkus.example.MyTest#testMail"
+    ],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

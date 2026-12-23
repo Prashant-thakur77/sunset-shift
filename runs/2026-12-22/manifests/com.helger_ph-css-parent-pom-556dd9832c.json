@@ -1,0 +1,1166 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/ph-css",
+    "module": "com.helger:ph-css-parent-pom",
+    "baseCommit": "d1f2100213223b97bb0929d4e2b7c1826238583c"
+  },
+  "hash": "6df8ce36eee311e391e778df4a246c895b56c1c960cef0007bc0135e9c25510c",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-plugin-api/3.0/maven-plugin-api-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-model/3.0/maven-model-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-artifact/3.0/maven-artifact-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/sisu/sisu-inject-plexus/1.4.2/sisu-inject-plexus-1.4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/sisu/sisu-inject-bean/1.4.2/sisu-inject-bean-1.4.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/sisu/sisu-guice/2.1.7/sisu-guice-2.1.7-noaop.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-core/3.0/maven-core-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-settings/3.0/maven-settings-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-settings-builder/3.0/maven-settings-builder-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-repository-metadata/3.0/maven-repository-metadata-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-model-builder/3.0/maven-model-builder-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-aether-provider/3.0/maven-aether-provider-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/aether/aether-impl/1.7/aether-impl-1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/aether/aether-spi/1.7/aether-spi-1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/aether/aether-api/1.7/aether-api-1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/aether/aether-util/1.7/aether-util-1.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/plexus/plexus-interpolation/1.14/plexus-interpolation-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/plexus/plexus-classworlds/2.2.3/plexus-classworlds-2.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/plexus/plexus-component-annotations/1.5.5/plexus-component-annotations-1.5.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/sonatype/plexus/plexus-cipher/1.4/plexus-cipher-1.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/maven-compat/3.0/maven-compat-3.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/maven/wagon/wagon-provider-api/1.0-beta-6/wagon-provider-api-1.0-beta-6.jar",
+        "/home/prashant/.cache/sunset-shift/pit/0e1ab7b4852955cf/ph-css/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/helger/commons/ph-commons/10.2.2/ph-commons-10.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/plexus/plexus-utils/2.1/plexus-utils-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.2/junit-4.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "ph-css/pom.xml:argLine property": [
+          "-Xmx1024m"
+        ]
+      },
+      "modules": [
+        "ph-css",
+        "ph-csscompress-maven-plugin"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.helger.css.CSSFilenameHelperTest#testAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.ECSSUnitTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.ECSSUnitTest#testStatics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.SPITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSHSLATest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSHSLTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSImportRuleTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSImportRuleTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSNamespaceRuleTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSRGBATest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSRGBTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSRectTest#testAPI": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSSelectorTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSStyleRuleTest#testRead1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSStyleRuleTest#testRead2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSSupportsRuleTest#testRead1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSSupportsRuleTest#testRead2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSURITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSURITest#testDataURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CSSUnknownRuleTest#testRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadViewportOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadNamespaceOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadKeyframesOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadSupportsOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadPageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadUnknownOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadFontFaceOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadOneOfAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadStyleOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadImportOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.CascadingStyleSheetTest#testReadMediaOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlex1Num": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlex2Num": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlexAuto": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlexNone": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderWidth1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderWidth2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderWidth3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderWidth4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorder3a": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorder3b": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlex3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlex2Width": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorder1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorder2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testMargin1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testMargin2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testMargin3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testMargin4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBackground1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testFlexInitial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testPadding1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testPadding2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testPadding3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testPadding4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderColor1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.shorthand.CSSShortHandDescriptorTest#testBorderColor2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.visit.CSSVisitor30FuncTest#testVisitContent30": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.visit.CSSVisitor30FuncTest#testVisitConstantCSS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.visit.CSSVisitorDeclarationListFuncTest#testModifyingCSSUrlVisitor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.decl.visit.CSSVisitorDeclarationListFuncTest#testVisitConstantCSS": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.parser.CSSParseHelperTest#testUnescapeCSSURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.parser.CSSParseHelperTest#testSplitNumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.parser.ParserCSS30Test#testBasic1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.parser.ParserCSS30Test#testBasic2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.property.CCSSPropertiesTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.property.ECSSPropertyTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.property.ECSSPropertyTest#testGetVendorIndependentName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.propertyvalue.CSSValueTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader21FuncTest#testReadAll21Good": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader21FuncTest#testReadAll21BadButRecoverableAndBrowserCompliant": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader21SpecialFuncTest#testReadSpecialGood": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30BadButRecoverable": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadSpecialGood": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30Good": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30GoodButFailing": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadExpressions": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30BadButSucceeding": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testSpecialCasesAsString": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30BadButRecoverableAndBrowserCompliant": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30BadButBrowserCompliant": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30FuncTest#testReadAll30Bad": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadSpecialGood": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadSpecialBadButRecoverable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadExpressions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadSingleLineComments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadWithBOM": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReader30SpecialFuncTest#testReadFootnote": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReaderDeclarationListTest#testIsValidCSS21": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReaderDeclarationListTest#testIsValidCSS30": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReaderDeclarationListTest#testReadAndValidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReaderDeclarationListTest#testRead21": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.reader.CSSReaderDeclarationListTest#testRead30": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue17Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue19Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue21Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue22Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue24Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue26Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue33Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue34Test#testIssue": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.helger.css.supplementary.issues.Issue35Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue36Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue38Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInMediaRule1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInStyleDeclarationBlock1a": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInStyleDeclarationBlock2a": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInStyleDeclarationBlock1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInStyleDeclarationBlock2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInSupportsRule1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInKeyframeRule1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInKeyframeRule2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue3Test#testErrorInKeyframeRule3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue41Test#testIssue1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue41Test#testIssue2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue41Test#testIssue3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue4Test#testIssue4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue53Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue61Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue66Test#testIssue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue67Test#testIssue67": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue69Test#testIssue69_v1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue69Test#testIssue69_v2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue70Test#testIssue70_1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue70Test#testIssue70_2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue72Test#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue79Test#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue84Test#testBasicStarNotBrowserCompliant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue84Test#testBasicStarBrowserCompliant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue8Test#testIssue8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue9Test#testIssue9": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.Issue9Test#testIssue9b": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.IssueGC18Test#testIssue18": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.issues.IssueGC22Test#testIssue22": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.supplementary.wiki.WikiCreateFontFaceRuleFuncTest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.tools.MediaQueryToolsTest#testParseMediaQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.tools.MediaQueryToolsTest#testGetWrapped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testIsRGBAColorValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testIsHSLColorValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testParsedRGBColor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testIsHexColorValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testIsRGBColorValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testRGBToHSLAndBack": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testColorHex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testColorRGB": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testParsedRGBAColor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testParsedHSLAColor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testIsHSLAColorValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSColorHelperTest#testParsedHSLColor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSDataURLHelperTest#testParseDataURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSDataURLHelperTest#testIsDataURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSNumberHelperTest#testGetMatchingUnitInclPercentage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSNumberHelperTest#testIsValueWithUnit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSNumberHelperTest#testGetValueWithUnit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSNumberHelperTest#testGetMatchingUnitExclPercentage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSRectHelperTest#testIsRectValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSRectHelperTest#testGetRectValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSURLHelperTest#testGetAsCSSURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.CSSURLHelperTest#testGetURLValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.ECSSColorNameTest#testAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.utils.ECSSColorTest#testAll": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterFuncTest#testScanTestResourcesHandler21": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterFuncTest#testScanTestResourcesHandler30": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterFuncTest#testCompressCSS_Size": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterFuncTest#testRead30Write21": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterSettingsTest#testDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testRemoveUnnecessaryCode1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testRemoveUnnecessaryCode2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testNewLineModeWindows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testIndentationNested": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testNewLineModeMac": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testWriteCertainRules": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testHeaderText": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.css.writer.CSSWriterTest#testIndentation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.helger.maven.csscompress.SPITest#testBasic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 188,
+      "passed": 188,
+      "failed": 0,
+      "skipped": 1
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}
