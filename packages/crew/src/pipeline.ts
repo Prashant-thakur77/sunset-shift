@@ -1486,11 +1486,19 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       attempts = result.attempts;
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
-      workerSessionId = result.workerSessionId;
-      patchSource = "worker";
+      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
+      const sameWithoutSession =
+        sameAsRefused &&
+        result.workerSessionId === undefined &&
+        (result.state === "passed" || result.state === "parked");
+      // The same patch again keeps the session (and the source) of the run that wrote it; a different
+      // patch gets the id of its own result, also `undefined`, never the session of another patch.
+      if (!sameWithoutSession) {
+        workerSessionId = result.workerSessionId;
+        patchSource = "worker";
+      }
       for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
-      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
       if (
         sameAsRefused &&
         ((result.state === "passed" && result.verdict !== undefined) ||
@@ -1828,9 +1836,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
     manifest = cp.manifest;
     residue = cp.residue;
+    // The same patch as the carried module's keeps the session and source it had when the checkpoint
+    // has none; another patch never gets the session of this one.
+    const samePatchAsCarried =
+      input.carried?.patchHash !== undefined && input.carried.patchHash === cp.patchHash;
     patchHash = cp.patchHash;
-    patchSource = cp.patchSource;
-    workerSessionId = cp.workerSessionId;
+    patchSource = cp.patchSource ?? (samePatchAsCarried ? input.carried?.patchSource : undefined);
+    workerSessionId =
+      cp.workerSessionId ?? (samePatchAsCarried ? input.carried?.workerSessionId : undefined);
     // The checkpoint's own counters win over the carried ones (task 101): it was written later.
     attempts = cp.attempts;
     environmentRetries = cp.environmentRetries;
