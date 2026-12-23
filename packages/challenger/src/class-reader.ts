@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { type Check, compareCodeUnits, type Refusal, redact } from "@sunset-shift/core";
 import type { EventSink } from "./behaviour.js";
-import type { ClassVersion } from "./class-version.js";
+import { type ClassVersion, highestClass } from "./class-version.js";
 import {
   compileJava,
   type FrameworkResult,
@@ -269,13 +269,13 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
       notRun.push(`${where}: no class path was resolved`);
       continue;
     }
-    // A module enters `used` only through a group built from at least one class, so the list is never
-    // empty; the initial value keeps an empty list as "nothing found" instead of a crash.
-    const top = u.classes.reduce<ClassVersion | undefined>(
-      (a, b) => (a === undefined || b.major > a.major ? b : a),
-      undefined,
-    );
-    if (top === undefined) continue;
+    // The groups are built from the class list, so a module always has a class and this case
+    // cannot be expressed through the input; the tests of `librariesVerdict` cover the outcome.
+    const top = highestClass(u.classes);
+    if (top === undefined) {
+      notRun.push(`${where}: no class was read, so its libraries were not measured`);
+      continue;
+    }
     for (const library of u.libraries) {
       for (const jar of classpath) {
         if (!jar.endsWith(".jar")) continue;
@@ -347,6 +347,18 @@ export async function checkLibraries(input: LibrariesInput): Promise<FrameworkRe
       }),
     });
   }
+  return librariesVerdict({ ok, refusals, notRun, environment });
+}
+
+/** The status of the check from the counts: `passed` needs at least one measured probe. */
+export function librariesVerdict(args: {
+  ok: number;
+  refusals: Refusal[];
+  notRun: readonly string[];
+  environment: boolean;
+}): FrameworkResult {
+  const { ok, refusals, environment } = args;
+  const notRun = args.notRun.length === 0 && ok === 0 ? ["nothing was measured"] : args.notRun;
   const check = (status: Check["status"], detail: string, cause?: "environment"): Check => ({
     name: LIBRARIES_CHECK,
     status,

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scanClasses } from "./class-version.js";
+import { highestClass, scanClasses } from "./class-version.js";
 import { classBytes, scratch } from "./test-support/fixture.js";
 
 describe("scanClasses", () => {
@@ -52,5 +52,24 @@ describe("scanClasses", () => {
     await mkdir(join(dir, "target/test-classes"), { recursive: true });
     await writeFile(join(dir, "target/test-classes/T.class"), classBytes(49));
     expect((await scanClasses(dir)).classes).toEqual([]);
+  });
+});
+
+describe("highestClass", () => {
+  it("gives undefined for an empty list", () => {
+    expect(highestClass([])).toBeUndefined();
+  });
+
+  it("gives the only class", () => {
+    expect(highestClass([{ file: "A.class", major: 52 }])).toEqual({ file: "A.class", major: 52 });
+  });
+
+  it("gives the highest major, the first of equals", () => {
+    const classes = [
+      { file: "A.class", major: 52 },
+      { file: "B.class", major: 61 },
+      { file: "C.class", major: 61 },
+    ];
+    expect(highestClass(classes)).toEqual({ file: "B.class", major: 61 });
   });
 });
