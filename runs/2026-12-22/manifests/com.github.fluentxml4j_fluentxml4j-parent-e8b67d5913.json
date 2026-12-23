@@ -1,0 +1,1023 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/fluentxml4j",
+    "module": "com.github.fluentxml4j:fluentxml4j-parent",
+    "baseCommit": "1ca036e0155947fbc96354fd12320f0f4bdeae76"
+  },
+  "hash": "ea81ecd29a5ce48c002b27c9f8fe2f5e7d582d0da1bbe661ea5012d9830603dc",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/3aaa5d572f5e6f34/junit/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13.1/junit-4.13.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/1.10.19/mockito-core-1.10.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.1/objenesis-2.1.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "core/pom.xml:include": [
+          "**/*.java"
+        ],
+        "junit/pom.xml:include": [
+          "**/*.java"
+        ]
+      },
+      "modules": [
+        "core",
+        "junit"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.github.fluentxml4j.DocumentBuilderConfigurerAdapterTest#getDocumentBuilder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.DocumentBuilderConfigurerAdapterTest#getDocumentBuilderWithMock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlConfigurationExceptionTest#causeOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlConfigurationExceptionTest#causeAndMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#documentFromUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#documentFromReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#parseFromInputSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#parseFromInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#documentFromInputSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#documentFromInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#parseFromReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#documentFromFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlParseTest#parseFromURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlProcessingExceptionTest#causeOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlProcessingExceptionTest#messageOnly": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlProcessingExceptionTest#causeAndMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlQueryTest#serializeDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlSerializeTest#serializeDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlSerializeTest#serializeSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlSerializeTest#serializeWithJAXB": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformUrl": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformXmlEventReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.FluentXmlTransformTest#transformXmlStreamReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.JDOM2ParseExample#inputStreamToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.JDOM2ParseExample#readerToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.JDOM2ParseExample#urlToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.JDOM2ParseExample#inputSourceToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.JDOM2ParseExample#fileToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.ParseExample#inputStreamToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.ParseExample#readerToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.ParseExample#urlToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.ParseExample#inputSourceToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.parse.ParseExample#fileToDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.query.QueryExample#countElements": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.query.QueryExample#checkIfElementsExist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.query.QueryExample#selectElementsAndConvert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.query.QueryExample#countElementsShort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.examples.validate.ValidateExample#validateDocAgainstDoc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromURLViaFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromReaderViaFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromFileViaFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromInputSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithConfiguredDocumentBuilderFromInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromInputSourceViaFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromInputStreamViaFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.parse.FluentXmlParserIntegrationTest#parseDocumentWithDefaultsFromReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FluentXPathContextTest#compile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectStringFailsWhenMultipleNodesFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#singleStringWhenSingleNodeFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#singleNodeWhenSingleNodeFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectElementGivesEmptyOptionalWhenNoResultFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectNodesGivesListOfNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectStringGivesEmptyOptionalWhenNoResultFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectNodeFailsWhenMultipleNodesFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectNodeGivesEmptyOptionalWhenNoResultFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.FromNodeImplTest#selectStringsGivesListOfStrings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectAttrNodesTest#selectAttrNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectBooleansTest#selectAttributeBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectBooleansTest#selectElementBooleans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectBooleansTest#selectAttributeBooleans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectBooleansTest#selectElementBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementTest#selectSingleElementByIdWhenElementNotExists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementTest#selectSingleElementByIdWhenElementExists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementsTest#selectElementsAsListOfElements": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementsTest#selectElementsAndIterateViaForEach": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementsTest#selectElementsForEachOldSyntax": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectElementsTest#selectElementsAndIterate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectIntegersTest#selectElementIntegers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectIntegersTest#selectElementInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectIntegersTest#selectAttributeIntegers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectIntegersTest#selectAttributeInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectNodeListTest#selectElementsAsNodeList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectStringTest#selectSingleString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectStringTest#selectSingleElementByIdWhenElementNotExists": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectStringsTest#selectWords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.query.SelectStringsTest#selectAttributeStrings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithDefaultsToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithDefaultsToWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithDefaultsToOutputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithJAXBToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithDefaultsToFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeCustomizedToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeCustomizedToWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithCustomizedToBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.serialize.FluentXmlSerializerIntegrationTest#serializeWithCustomizedToOutputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#xmlEventReaderXMLStreamWriterNoTransformerWithAutoFlushEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToXMLStreamWriterNoTransformerWithAutoFlushEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToResultNoTransformer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToDocumentWithTransformers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToDocumentNoTransformer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentWithPrefixMappingToDefaultToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#streamToStringWithTransformers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#streamToDocumentWithTransformers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#streamToBytesWithTransformers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentWithPrefixMappingToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#xmlStreamReaderToXMLEventWriterNoTransformerWithAutoFlushEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentWithPrefixMappingFromDefaultToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToWriterNoTransformer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#transformWithJAXBAndStylesheetToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToXMLEventWriterNoTransformerWithAutoFlushEnabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.FluentXmlTransformerIntegrationTest#documentToStreamNoTransformer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.TransformWithSerializerNodeImplTest#toWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.TransformWithSerializerNodeImplTest#toOutputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.TransformWithSerializerNodeImplTest#transformToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#transformNotSupported": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#clearParametersSupportedNoException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#delegatesToLexicalHandlerPerDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#getOutputPropertyReturnsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#adaptsToStAXResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#noOutputPropertySupported": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#noParametersSupported": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#adaptsToSAXResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#errorListenerSupported": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#delegatesToDtdHandlerPerDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#delegatesToContentHandlerPerDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#getParameterReturnsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.AbstractSAXFilterTest#systemId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.ElementNameTest#valueOfWithPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.ElementNameTest#equality": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.ElementNameTest#hashing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.ElementNameTest#valueOfWithoutPrefixWithPrefixAdded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.ElementNameTest#valueOfWithoutPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.PrefixMapperTest#failsWhenNamespaceURIWouldChange": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.PrefixMapperTest#mapsToEmptyPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.PrefixMapperTest#mapsPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.PrefixMapperTest#keepsPrefixWhenNotMapped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.transform.filters.PrefixMapperTest#mapsFromEmptyPrefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.util.StaxUtilsTest#newXMLStreamWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.util.StaxUtilsTest#newXMLEventWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.util.StaxUtilsTest#newStAXSourceWithXMLEventReaderInInvalidState": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.util.StaxUtilsTest#newStAXSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.validate.FluentXmlValidatorIntegrationTest#validateDocAgainstAcceptingSchemaDoc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.validate.FluentXmlValidatorIntegrationTest#validateDocAgainstRejectingSchemaDoc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.internal.validate.FluentXmlValidatorIntegrationTest#validateDocAgainstAcceptingAndRejectingSchemaDoc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.serialize.SerializerConfigurerAdapterTest#getSerializer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.serialize.SerializerConfigurerAdapterTest#getSerializerWithMock": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.util.namespace.ImmutableNamespaceContextTest#addMapingTwoPrefixes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.util.namespace.ImmutableNamespaceContextTest#addMaping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.util.namespace.ImmutableNamespaceContextTest#empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlResultTest#documentViaWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlResultTest#documentViaOutputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlResultTest#stringViaWriter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlResultTest#stringViaOutputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asFile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asURL": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.fluentxml4j.junit.XmlSourceTest#asDocument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 157,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

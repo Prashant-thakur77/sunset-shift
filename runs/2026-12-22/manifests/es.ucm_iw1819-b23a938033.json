@@ -1,0 +1,3805 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/iw1819",
+    "module": "es.ucm:iw1819",
+    "baseCommit": "3e363bf92c9dbf9c86a483df375869982567bfc9"
+  },
+  "hash": "77778c3559cb987882b1e99a1a631e51fc5836dfee1e02faf664b55a78114835",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "es.ucm.fdi.iw.AppConfig",
+          "es.ucm.fdi.iw.IwApplication",
+          "es.ucm.fdi.iw.IwUserDetailsService",
+          "es.ucm.fdi.iw.LocalData",
+          "es.ucm.fdi.iw.LoginSuccessHandler",
+          "es.ucm.fdi.iw.SecurityConfig",
+          "es.ucm.fdi.iw.StartupConfig",
+          "es.ucm.fdi.iw.WebSocketConfig",
+          "es.ucm.fdi.iw.control.AdminController",
+          "es.ucm.fdi.iw.control.ApiController",
+          "es.ucm.fdi.iw.control.ClassController",
+          "es.ucm.fdi.iw.control.IwSocketHandler",
+          "es.ucm.fdi.iw.control.RootController",
+          "es.ucm.fdi.iw.control.UserController",
+          "es.ucm.fdi.iw.model.CGroup",
+          "es.ucm.fdi.iw.model.Question",
+          "es.ucm.fdi.iw.model.User",
+          "es.ucm.fdi.iw.model.Views",
+          "es.ucm.fdi.iw.model.Vote"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "es.ucm.fdi.iw.control.ApiController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 17
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "es.ucm.fdi.iw.control.ClassController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 14
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "es.ucm.fdi.iw.control.AdminController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "es.ucm.fdi.iw.control.UserController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "es.ucm.fdi.iw.model.User": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "es.ucm.fdi.iw.control.IwSocketHandler": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "es.ucm.fdi.iw.model.Vote": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.model.Question": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.model.CGroup": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.LocalData": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "es.ucm.fdi.iw.LoginSuccessHandler": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "es.ucm.fdi.iw.StartupConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "es.ucm.fdi.iw.SecurityConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "es.ucm.fdi.iw.AppConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.control.RootController": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "es.ucm.fdi.iw.IwUserDetailsService": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.control.ApiController$ApiException": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.control.IwSocketHandler$SocketHolder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "es.ucm.fdi.iw.WebSocketConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-data-jpa/2.1.2.RELEASE/spring-boot-starter-data-jpa-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-aop/2.1.2.RELEASE/spring-boot-starter-aop-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.2/aspectjweaver-1.9.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-jdbc/2.1.2.RELEASE/spring-boot-starter-jdbc-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/zaxxer/HikariCP/3.2.0/HikariCP-3.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.1.4.RELEASE/spring-jdbc-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/transaction/javax.transaction-api/1.3/javax.transaction-api-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/hibernate-core/5.3.7.Final/hibernate-core-5.3.7.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.3.2.Final/jboss-logging-3.3.2.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/persistence/javax.persistence-api/2.2/javax.persistence-api-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.23.1-GA/javassist-3.23.1-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.9.7/byte-buddy-1.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/antlr/antlr/2.7.7/antlr-2.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/jandex/2.0.5.Final/jandex-2.0.5.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.4.0/classmate-1.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/dom4j/dom4j/2.1.1/dom4j-2.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/common/hibernate-commons-annotations/5.0.4.Final/hibernate-commons-annotations-5.0.4.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-jpa/2.1.4.RELEASE/spring-data-jpa-2.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/data/spring-data-commons/2.1.4.RELEASE/spring-data-commons-2.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-orm/5.1.4.RELEASE/spring-orm-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.1.4.RELEASE/spring-context-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.1.4.RELEASE/spring-tx-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.1.4.RELEASE/spring-beans-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.1.4.RELEASE/spring-aspects-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-security/2.1.2.RELEASE/spring-boot-starter-security-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.1.2.RELEASE/spring-boot-starter-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.1.2.RELEASE/spring-boot-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.1.2.RELEASE/spring-boot-autoconfigure-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.1.2.RELEASE/spring-boot-starter-logging-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.11.1/log4j-to-slf4j-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.11.1/log4j-api-2.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.25/jul-to-slf4j-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.23/snakeyaml-1.23.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.1.4.RELEASE/spring-aop-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.1.3.RELEASE/spring-security-config-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.1.3.RELEASE/spring-security-web-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.1.4.RELEASE/spring-expression-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-thymeleaf/2.1.2.RELEASE/spring-boot-starter-thymeleaf-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf-spring5/3.0.11.RELEASE/thymeleaf-spring5-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/thymeleaf/3.0.11.RELEASE/thymeleaf-3.0.11.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/attoparser/attoparser/2.0.5.RELEASE/attoparser-2.0.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/unbescape/unbescape/1.1.6.RELEASE/unbescape-1.1.6.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/extras/thymeleaf-extras-java8time/3.0.2.RELEASE/thymeleaf-extras-java8time-3.0.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.1.2.RELEASE/spring-boot-starter-web-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.1.2.RELEASE/spring-boot-starter-json-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.9.8/jackson-databind-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.9.0/jackson-annotations-2.9.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.9.8/jackson-core-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.9.8/jackson-datatype-jdk8-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.9.8/jackson-datatype-jsr310-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.9.8/jackson-module-parameter-names-2.9.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.1.2.RELEASE/spring-boot-starter-tomcat-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.14/tomcat-embed-core-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.14/tomcat-embed-el-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.14/tomcat-embed-websocket-9.0.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.14.Final/hibernate-validator-6.0.14.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/2.0.1.Final/validation-api-2.0.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.1.4.RELEASE/spring-web-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.1.4.RELEASE/spring-webmvc-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-websocket/2.1.2.RELEASE/spring-boot-starter-websocket-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-messaging/5.1.4.RELEASE/spring-messaging-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-websocket/5.1.4.RELEASE/spring-websocket-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hsqldb/hsqldb/2.4.1/hsqldb-2.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.1.2.RELEASE/spring-boot-starter-test-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.1.2.RELEASE/spring-boot-test-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.1.2.RELEASE/spring-boot-test-autoconfigure-2.1.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.11.1/assertj-core-3.11.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/2.23.4/mockito-core-2.23.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.9.7/byte-buddy-agent-1.9.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-library/1.3/hamcrest-library-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.1.4.RELEASE/spring-core-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.1.4.RELEASE/spring-jcl-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.1.4.RELEASE/spring-test-5.1.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.2/xmlunit-core-2.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-test/5.1.3.RELEASE/spring-security-test-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.1.3.RELEASE/spring-security-core-5.1.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/thymeleaf/extras/thymeleaf-extras-springsecurity5/3.0.4.RELEASE/thymeleaf-extras-springsecurity5-3.0.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar"
+      ],
+      "sources": {
+        "es/ucm/fdi/iw/AppConfig.java": "c9b1d80f82050d37bc7a776bf5932f09ce3fd54eb453a366a944f83235e7f5e6",
+        "es/ucm/fdi/iw/IwApplication.java": "cafc995ea40c80d5ea807dbedbe1344971e32735aa5cc3a1b3fe3f4409b3f4d3",
+        "es/ucm/fdi/iw/IwUserDetailsService.java": "5f98b2de3dbf90571f8777eb0a5876515e53d7e4c4b761e71c5d0a8c3703a2ee",
+        "es/ucm/fdi/iw/LocalData.java": "fd724d0b4d0f88e7ee6808da4a312339d05d12a23b6066d6d7c110a1d0ddfd01",
+        "es/ucm/fdi/iw/LoginSuccessHandler.java": "a8aa416ef8babf0a2c24b71014295c65ede935c703603292cef37e598bfea9d5",
+        "es/ucm/fdi/iw/SecurityConfig.java": "3ebffe53ca70cb5f8bf8837f4759407690049f98978542c1f43254e1980cd676",
+        "es/ucm/fdi/iw/StartupConfig.java": "cf6d88a7d58b44d746b19fc72453347807d028dfc9ab8fa6f3e31a60b9a83ac9",
+        "es/ucm/fdi/iw/WebSocketConfig.java": "7b0578eeeecff8701c7263b1503eb982a763d567b36fbbb075a5c0ac9727e433",
+        "es/ucm/fdi/iw/control/AdminController.java": "68e94604ff86660e4b237df8130bf6bd29037b6471b0aa1f38f9ff3953849346",
+        "es/ucm/fdi/iw/control/ApiController.java": "8d5fe54be380e2fbb19f1d12d5a69295e54776a3448a2ade6fc59d2a406a0a1e",
+        "es/ucm/fdi/iw/control/ClassController.java": "406580da24847f10a603609dfa94d79ee97c1ef1ed5b1323f4e99a137b0d9170",
+        "es/ucm/fdi/iw/control/IwSocketHandler.java": "e6ecf761173b65d2dd93c81ff0ccd16ea1d85cb44b1259505bc86fe257304cb3",
+        "es/ucm/fdi/iw/control/RootController.java": "8d42465bb29c94a72775a4ed3e86f8064802e7857134a8aae779fb86d0ac5c2b",
+        "es/ucm/fdi/iw/control/UserController.java": "8fce6f5e7e4bb35e1f4b432b1d3339d29c2aa6907963f1568de4e65fdcea980d",
+        "es/ucm/fdi/iw/model/CGroup.java": "3ef624dd018c1794b3ee0c5926d96174fbe5905fe3cbf9d524c741d4b6092765",
+        "es/ucm/fdi/iw/model/Question.java": "a00cf0f1ca0edbb193a61c115000558105d696c0a281e104402a082cf3433d7b",
+        "es/ucm/fdi/iw/model/User.java": "4d7873266f2ceb5f0546251cf6a2ed38429f770a427c03983700723ad4358657",
+        "es/ucm/fdi/iw/model/Views.java": "0fd1507413bb273635bd12ec7832df5c4d934e65ad91e4b22d01785d2becc6e0",
+        "es/ucm/fdi/iw/model/Vote.java": "8e2ed962e3a642f8c2545a86b89c83ae4d4c29ac6db2437aa6731af8d4e2f285"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/eff92e205beee03d1a69a07658eff73b/classes",
+        "sha256": "eff92e205beee03d1a69a07658eff73bf2fc349df4b3d0248dae52b933bb29c2"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "es.ucm.fdi.iw.AppConfig#messageSource()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.SecurityConfig#authenticationManagerBean()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.SecurityConfig#getPasswordEncoder()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.SecurityConfig#springDataUserDetailsService()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.StartupConfig#contextRefreshedEvent()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.WebSocketConfig#iwWebSocket()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "params": [
+              "java.lang.String",
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#createRandomId()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#getCode()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#getId()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#getParticipants()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#getQuestions()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "params": [
+              "long"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.CGroup#toString()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getAuthor()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getGroup()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getId()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getText()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getTime()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#getVotes()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#isPoll()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "params": [
+              "long"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getEnabled()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getGroups()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getId()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getLogin()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getPassword()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getQuestions()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getRoles()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#getVotes()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "params": [
+              "byte"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "params": [
+              "long"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.User#toString()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#getId()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#getQuestion()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#getTime()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#getValue()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#getVoter()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#isLast()",
+            "params": []
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "params": [
+              "long"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "params": [
+              "boolean"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "params": [
+              "int"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "es.ucm.fdi.iw.AppConfig#messageSource()|0",
+            "id": "es.ucm.fdi.iw.AppConfig#messageSource()",
+            "args": [],
+            "out": "returns org.springframework.context.support.ResourceBundleMessageSource:\"org.springframework.context.support.ResourceBundleMessageSource: basenames=[Messages]\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"a\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \" \""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"ümläut\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"\\u0000\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"a,b;c\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "P8:BZ"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"P8:BZ\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "Ic^%'"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"Ic^%'\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "E'C:>j~>?"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"E'C:>j~>?\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              ",b[SW2~zJR"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \",b[SW2~zJR\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "Q>vk"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"Q>vk\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "NQFz.o\\"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"NQFz.o\\\\\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "|H@g"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"|H@g\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "{GIxWCFqQx["
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"{GIxWCFqQx[\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "buGXTw|xf!"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"buGXTw|xf!\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.IwUserDetailsService#loadUserByUsername(java.lang.String)",
+            "args": [
+              "EDnP.YN"
+            ],
+            "out": "throws org.springframework.security.core.userdetails.UsernameNotFoundException: \"EDnP.YN\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.SecurityConfig#authenticationManagerBean()|0",
+            "id": "es.ucm.fdi.iw.SecurityConfig#authenticationManagerBean()",
+            "args": [],
+            "out": "throws java.lang.IllegalArgumentException: \"delegateBuilder cannot be null\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.SecurityConfig#getPasswordEncoder()|0",
+            "id": "es.ucm.fdi.iw.SecurityConfig#getPasswordEncoder()",
+            "args": [],
+            "out": "returns org.springframework.security.crypto.password.DelegatingPasswordEncoder"
+          },
+          {
+            "key": "es.ucm.fdi.iw.SecurityConfig#springDataUserDetailsService()|0",
+            "id": "es.ucm.fdi.iw.SecurityConfig#springDataUserDetailsService()",
+            "args": [],
+            "out": "returns es.ucm.fdi.iw.IwUserDetailsService"
+          },
+          {
+            "key": "es.ucm.fdi.iw.StartupConfig#contextRefreshedEvent()|0",
+            "id": "es.ucm.fdi.iw.StartupConfig#contextRefreshedEvent()",
+            "args": [],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.WebSocketConfig#iwWebSocket()|0",
+            "id": "es.ucm.fdi.iw.WebSocketConfig#iwWebSocket()",
+            "args": [],
+            "out": "returns es.ucm.fdi.iw.control.IwSocketHandler"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "",
+              ""
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "a",
+              "a"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              " ",
+              " "
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "ümläut",
+              "ümläut"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "\u0000",
+              "\u0000"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "a,b;c",
+              "a,b;c"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              null,
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "hiB@L04",
+              "2j"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "Sy%",
+              "F5B"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "1g.T",
+              "JB"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "T",
+              "}D~@"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "x+0W}7(%BY",
+              "\""
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "OO/?y;m0$'g",
+              "[/"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "HY5cJ[",
+              "xm>B"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "2Yb\\2+VW",
+              "?0N"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "Dz4=",
+              ""
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.control.IwSocketHandler#sendText(java.lang.String,java.lang.String)",
+            "args": [
+              "=KY@",
+              "d7AN >0`"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#getCode()|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#getCode()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#getId()|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#getId()",
+            "args": [],
+            "out": "returns Long:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#getParticipants()|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#getParticipants()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#getQuestions()|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#getQuestions()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "7"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "PJFi+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "9`/"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              ")56S%|az7)g"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "@WP"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "4IwZc|VM]"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.CGroup#setCode(java.lang.String)",
+            "args": [
+              "m-aBGBq"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|1",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|2",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|3",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|4",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|5",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-7542636201452775939"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|6",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-566087531583069344"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|7",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-32"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|8",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "4971563237673102494"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|9",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-3138284822213357483"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|10",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-6839986314370820843"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|11",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-4"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|12",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "-5067314553524663626"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|13",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "4952772940401410279"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#setId(long)|14",
+            "id": "es.ucm.fdi.iw.model.CGroup#setId(long)",
+            "args": [
+              "11"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.CGroup#toString()|0",
+            "id": "es.ucm.fdi.iw.model.CGroup#toString()",
+            "args": [],
+            "out": "returns \"CGroup [id=0, code=null]\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getAuthor()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getAuthor()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getGroup()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getGroup()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getId()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getId()",
+            "args": [],
+            "out": "returns Long:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getText()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getText()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getTime()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getTime()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#getVotes()|0",
+            "id": "es.ucm.fdi.iw.model.Question#getVotes()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#isPoll()|0",
+            "id": "es.ucm.fdi.iw.model.Question#isPoll()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|0",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|1",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|2",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|3",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|4",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|5",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "8876896732835599789"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|6",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "11"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|7",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "847350205383085268"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|8",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "12"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|9",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "-37"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|10",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "4673024064728030522"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|11",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "3654763667072220359"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|12",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "7294471476631496439"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|13",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "5115447334203268233"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setId(long)|14",
+            "id": "es.ucm.fdi.iw.model.Question#setId(long)",
+            "args": [
+              "-56"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|0",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|1",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|2",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|3",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|4",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|5",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|6",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|7",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|8",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|9",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|10",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setPoll(boolean)|11",
+            "id": "es.ucm.fdi.iw.model.Question#setPoll(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "c?aqJ021am"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "Zt@Mp"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "\"8,+:"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "t"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "^Z"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "$..H $cJ%7"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "3-\"V9"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.Question#setText(java.lang.String)",
+            "args": [
+              "\\"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getEnabled()|0",
+            "id": "es.ucm.fdi.iw.model.User#getEnabled()",
+            "args": [],
+            "out": "returns Byte:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getGroups()|0",
+            "id": "es.ucm.fdi.iw.model.User#getGroups()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getId()|0",
+            "id": "es.ucm.fdi.iw.model.User#getId()",
+            "args": [],
+            "out": "returns Long:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getLogin()|0",
+            "id": "es.ucm.fdi.iw.model.User#getLogin()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getPassword()|0",
+            "id": "es.ucm.fdi.iw.model.User#getPassword()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getQuestions()|0",
+            "id": "es.ucm.fdi.iw.model.User#getQuestions()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getRoles()|0",
+            "id": "es.ucm.fdi.iw.model.User#getRoles()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#getVotes()|0",
+            "id": "es.ucm.fdi.iw.model.User#getVotes()",
+            "args": [],
+            "out": "returns []"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "r]f&:gF"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "C#gV"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "`/w"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "OTz@vyng7"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "pI]0aEEFPUG"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "pkZh,kwI"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "+\"g("
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "y"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.User#hasRole(java.lang.String)",
+            "args": [
+              "_)Q4"
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|0",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|1",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|2",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|3",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-128"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|4",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "127"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|5",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "104"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|6",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "124"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|7",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-35"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|8",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "60"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|9",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-45"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|10",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "32"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|11",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-3"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|12",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "47"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|13",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "36"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setEnabled(byte)|14",
+            "id": "es.ucm.fdi.iw.model.User#setEnabled(byte)",
+            "args": [
+              "-124"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|0",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|1",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|2",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|3",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|4",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|5",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "5"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|6",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-64"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|7",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-4353270629754087096"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|8",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "51"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|9",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-37"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|10",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "2678358417793611364"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|11",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "61"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|12",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-7371017899410896932"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|13",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-3369941665498833601"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setId(long)|14",
+            "id": "es.ucm.fdi.iw.model.User#setId(long)",
+            "args": [
+              "-37"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "OKhieE"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "G"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "Sf2L"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "oB(s"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "k:b:<u"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "\\.~nf|\\"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "n6pf\"\\Rs"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "\"iS8"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "PFmU`BPz"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.User#setLogin(java.lang.String)",
+            "args": [
+              "N_wpwx"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "Ck{mzb^7B"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "Pq7v"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "+pbC\\~]0g"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "@Vn2gDs#tA."
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "!vB\\y"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "#"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "]PD9gJ_*1Q"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.User#setPassword(java.lang.String)",
+            "args": [
+              "-"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|0",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|1",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|2",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|3",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|4",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|5",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|6",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|7",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "#TINa_"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|8",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "!Bq+1Mm"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|9",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "_r6#U^;gKzg"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|10",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "~R?qU`N?"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|11",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "XRp\\e=V"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|12",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              ">4`]G/*Wf+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|13",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "eF3WrB2l"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|14",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "G}?6TX"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|15",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "%"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)|16",
+            "id": "es.ucm.fdi.iw.model.User#setRoles(java.lang.String)",
+            "args": [
+              "Glk"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.User#toString()|0",
+            "id": "es.ucm.fdi.iw.model.User#toString()",
+            "args": [],
+            "out": "returns \"User [id=0, login=null, password=null, roles=null, enabled=0]\""
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#getId()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#getId()",
+            "args": [],
+            "out": "returns Long:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#getQuestion()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#getQuestion()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#getTime()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#getTime()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#getValue()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#getValue()",
+            "args": [],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#getVoter()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#getVoter()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#isLast()|0",
+            "id": "es.ucm.fdi.iw.model.Vote#isLast()",
+            "args": [],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|0",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|1",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|2",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|3",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-9223372036854775808"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|4",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "9223372036854775807"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|5",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-59"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|6",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "34"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|7",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "6"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|8",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "18"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|9",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "7371684460573827739"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|10",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "34"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|11",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-26"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|12",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-57"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|13",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-24"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setId(long)|14",
+            "id": "es.ucm.fdi.iw.model.Vote#setId(long)",
+            "args": [
+              "-650238285128061851"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|0",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|1",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|2",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|3",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|4",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|5",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|6",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|7",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|8",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "false"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|9",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|10",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setLast(boolean)|11",
+            "id": "es.ucm.fdi.iw.model.Vote#setLast(boolean)",
+            "args": [
+              "true"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|0",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "0"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|1",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|2",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-1"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|3",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-2147483648"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|4",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "2147483647"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|5",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-26"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|6",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "1858941203"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|7",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-63"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|8",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "33"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|9",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "36"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|10",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-1809565831"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|11",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "20"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|12",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "1526089317"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|13",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "34"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "es.ucm.fdi.iw.model.Vote#setValue(int)|14",
+            "id": "es.ucm.fdi.iw.model.Vote#setValue(int)",
+            "args": [
+              "-399067696"
+            ],
+            "out": "returns void"
+          }
+        ],
+        "unstable": [
+          "es.ucm.fdi.iw.model.CGroup#createRandomId()|0"
+        ],
+        "unstableEntryPoints": [
+          "es.ucm.fdi.iw.model.CGroup#createRandomId()"
+        ],
+        "skipped": [
+          {
+            "id": "es.ucm.fdi.iw.AppConfig#getLocalData()",
+            "reasons": [
+              "java.io.File",
+              "java.io.File (via es.ucm.fdi.iw.LocalData)"
+            ]
+          },
+          {
+            "id": "es.ucm.fdi.iw.IwApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java",
+          "sha256": "5a856ade55a9d4538b085e08aacad0305128700b11a731464286b86f3b8efc92"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/IwApplicationTests.java",
+          "sha256": "9899793e6ff381d54ac6d07476729323d1ae0265da259b5f4dd4797ccb8b96ce"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/IwUserDetailsServiceTest.java",
+          "sha256": "e19188e68c3b5e0241aee99537a98326215e7db496490636dab03ce713c029b0"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/control/ApiControllerTest.java",
+          "sha256": "ed63b4112e65841018ea8ceacb75e580e888aead09d478177780d314c5fea9cb"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "sha256": "cd3854c7b5db13fe5b2a7145180c76f2a917ad6da9b4a1d4ea32738adc54a571"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "sha256": "b454d62a9ede1d96a9dbd60608d5253fd65225155fdd4bd3761d24b75b0dc8b1"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/model/CGroupTest.java",
+          "sha256": "5d9f7b5c7cbd951895e7d1c4e934fc389c9f2d082bdcbd5042f8838efa696f7a"
+        },
+        {
+          "path": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "sha256": "47ce9d60cfd36c355aca27cb40b26c3ffc5204eea28a54b11fac5f5649904df7"
+        }
+      ],
+      "methods": [
+        {
+          "id": "es.ucm.fdi.iw.AppCharacterizationTest#applicationIsSpringBootApplication/0",
+          "testId": "es.ucm.fdi.iw.AppCharacterizationTest#applicationIsSpringBootApplication",
+          "file": "src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.AppCharacterizationTest",
+          "name": "applicationIsSpringBootApplication",
+          "line": 40,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.AppCharacterizationTest#localDataCreatesBaseAndFolders/0",
+          "testId": "es.ucm.fdi.iw.AppCharacterizationTest#localDataCreatesBaseAndFolders",
+          "file": "src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.AppCharacterizationTest",
+          "name": "localDataCreatesBaseAndFolders",
+          "line": 45,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.AppCharacterizationTest#localDataWithExistingFileAsBaseDoesNotThrow/0",
+          "testId": "es.ucm.fdi.iw.AppCharacterizationTest#localDataWithExistingFileAsBaseDoesNotThrow",
+          "file": "src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.AppCharacterizationTest",
+          "name": "localDataWithExistingFileAsBaseDoesNotThrow",
+          "line": 61,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.AppCharacterizationTest#loginSuccessHandlerRedirectsByRole/0",
+          "testId": "es.ucm.fdi.iw.AppCharacterizationTest#loginSuccessHandlerRedirectsByRole",
+          "file": "src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.AppCharacterizationTest",
+          "name": "loginSuccessHandlerRedirectsByRole",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.IwApplicationTests#contextLoads/0",
+          "testId": "es.ucm.fdi.iw.IwApplicationTests#contextLoads",
+          "file": "src/test/java/es/ucm/fdi/iw/IwApplicationTests.java",
+          "className": "es.ucm.fdi.iw.IwApplicationTests",
+          "name": "contextLoads",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.IwUserDetailsServiceTest#testInvalidUser/0",
+          "testId": "es.ucm.fdi.iw.IwUserDetailsServiceTest#testInvalidUser",
+          "file": "src/test/java/es/ucm/fdi/iw/IwUserDetailsServiceTest.java",
+          "className": "es.ucm.fdi.iw.IwUserDetailsServiceTest",
+          "name": "testInvalidUser",
+          "line": 25,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.IwUserDetailsServiceTest#testValidUser/0",
+          "testId": "es.ucm.fdi.iw.IwUserDetailsServiceTest#testValidUser",
+          "file": "src/test/java/es/ucm/fdi/iw/IwUserDetailsServiceTest.java",
+          "className": "es.ucm.fdi.iw.IwUserDetailsServiceTest",
+          "name": "testValidUser",
+          "line": 31,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ApiControllerTest#givenGreetURI_whenMockMVC_thenVerifyResponse/0",
+          "testId": "es.ucm.fdi.iw.control.ApiControllerTest#givenGreetURI_whenMockMVC_thenVerifyResponse",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ApiControllerTest.java",
+          "className": "es.ucm.fdi.iw.control.ApiControllerTest",
+          "name": "givenGreetURI_whenMockMVC_thenVerifyResponse",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#rootControllerReturnsViewNames/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#rootControllerReturnsViewNames",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "rootControllerReturnsViewNames",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiStatusQueriesByGroupCode/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiStatusQueriesByGroupCode",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiStatusQueriesByGroupCode",
+          "line": 104,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiExceptionKeepsMessageAndCause/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiExceptionKeepsMessageAndCause",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiExceptionKeepsMessageAndCause",
+          "line": 115,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteMarksPreviousVotesAndNotifiesParticipants/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteMarksPreviousVotesAndNotifiesParticipants",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiVoteMarksPreviousVotesAndNotifiesParticipants",
+          "line": 124,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteOutOfGroupIsRejected/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteOutOfGroupIsRejected",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiVoteOutOfGroupIsRejected",
+          "line": 159,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteByDisabledUserInvalidatesSession/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteByDisabledUserInvalidatesSession",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiVoteByDisabledUserInvalidatesSession",
+          "line": 182,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByOtherNonAdminIsForbidden/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByOtherNonAdminIsForbidden",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiDeleteByOtherNonAdminIsForbidden",
+          "line": 196,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByAdminRemovesAndNotifies/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByAdminRemovesAndNotifies",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiDeleteByAdminRemovesAndNotifies",
+          "line": 212,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByDisabledUserInvalidatesSession/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByDisabledUserInvalidatesSession",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiDeleteByDisabledUserInvalidatesSession",
+          "line": 231,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskEscapesHtmlAndNotifiesGroup/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskEscapesHtmlAndNotifiesGroup",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiAskEscapesHtmlAndNotifiesGroup",
+          "line": 245,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskByDisabledUserInvalidatesSession/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskByDisabledUserInvalidatesSession",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "apiAskByDisabledUserInvalidatesSession",
+          "line": 271,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#classIndexSplitsPollsFromQuestionsAndStripsQuotes/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#classIndexSplitsPollsFromQuestionsAndStripsQuotes",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "classIndexSplitsPollsFromQuestionsAndStripsQuotes",
+          "line": 287,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#adminIndexBuildsCountMaps/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#adminIndexBuildsCountMaps",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "adminIndexBuildsCountMaps",
+          "line": 314,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userGetAddsUserToModel/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userGetAddsUserToModel",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userGetAddsUserToModel",
+          "line": 356,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostBySelfUpdatesLoginAndEncodesPassword/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostBySelfUpdatesLoginAndEncodesPassword",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userPostBySelfUpdatesLoginAndEncodesPassword",
+          "line": 365,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostWithMismatchedPasswordKeepsPassword/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostWithMismatchedPasswordKeepsPassword",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userPostWithMismatchedPasswordKeepsPassword",
+          "line": 381,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostByOtherNonAdminChangesNothing/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostByOtherNonAdminChangesNothing",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userPostByOtherNonAdminChangesNothing",
+          "line": 396,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPhotoServesStoredFileOrDefault/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPhotoServesStoredFileOrDefault",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userPhotoServesStoredFileOrDefault",
+          "line": 408,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostPhotoStoresBytesOnlyForSelfOrAdmin/0",
+          "testId": "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostPhotoStoresBytesOnlyForSelfOrAdmin",
+          "file": "src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.ControllersCharacterizationTest",
+          "name": "userPostPhotoStoresBytesOnlyForSelfOrAdmin",
+          "line": 427,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#socketHolderExposesSocket/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#socketHolderExposesSocket",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "socketHolderExposesSocket",
+          "line": 63,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToConnectedUser/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToConnectedUser",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "sendTextToConnectedUser",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToUnknownUserReturnsFalse/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToUnknownUserReturnsFalse",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "sendTextToUnknownUserReturnsFalse",
+          "line": 75,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextFailureReturnsFalse/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextFailureReturnsFalse",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "sendTextFailureReturnsFalse",
+          "line": 80,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#directMessageIsPrefixedWithSender/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#directMessageIsPrefixedWithSender",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "directMessageIsPrefixedWithSender",
+          "line": 86,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageWithoutAtIsIgnored/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageWithoutAtIsIgnored",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "messageWithoutAtIsIgnored",
+          "line": 93,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageToUnknownDestinationIsDropped/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageToUnknownDestinationIsDropped",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "messageToUnknownDestinationIsDropped",
+          "line": 99,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#atMessageWithoutSpaceThrows/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#atMessageWithoutSpaceThrows",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "atMessageWithoutSpaceThrows",
+          "line": 105,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#closedUserNoLongerReceives/0",
+          "testId": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#closedUserNoLongerReceives",
+          "file": "src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest",
+          "name": "closedUserNoLongerReceives",
+          "line": 115,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.CGroupTest#test/0",
+          "testId": "es.ucm.fdi.iw.model.CGroupTest#test",
+          "file": "src/test/java/es/ucm/fdi/iw/model/CGroupTest.java",
+          "className": "es.ucm.fdi.iw.model.CGroupTest",
+          "name": "test",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userAccessorsAndDefaults/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userAccessorsAndDefaults",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "userAccessorsAndDefaults",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 15,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleIsCaseInsensitiveAndExact/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleIsCaseInsensitiveAndExact",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "userHasRoleIsCaseInsensitiveAndExact",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleWithNullRolesThrows/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleWithNullRolesThrows",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "userHasRoleWithNullRolesThrows",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#voteAccessors/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#voteAccessors",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "voteAccessors",
+          "line": 74,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#latestVotesForQuestionFormatsJson/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#latestVotesForQuestionFormatsJson",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "latestVotesForQuestionFormatsJson",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#questionAccessors/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#questionAccessors",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "questionAccessors",
+          "line": 112,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#cgroupAccessorsAndToString/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#cgroupAccessorsAndToString",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "cgroupAccessorsAndToString",
+          "line": 136,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#randomIdIsSixDigits/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#randomIdIsSixDigits",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "randomIdIsSixDigits",
+          "line": 155,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "es.ucm.fdi.iw.model.ModelCharacterizationTest#viewsPublicIsInstantiable/0",
+          "testId": "es.ucm.fdi.iw.model.ModelCharacterizationTest#viewsPublicIsInstantiable",
+          "file": "src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java",
+          "className": "es.ucm.fdi.iw.model.ModelCharacterizationTest",
+          "name": "viewsPublicIsInstantiable",
+          "line": 160,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "es.ucm.fdi.iw.AppCharacterizationTest#localDataWithExistingFileAsBaseDoesNotThrow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.AppCharacterizationTest#applicationIsSpringBootApplication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.AppCharacterizationTest#loginSuccessHandlerRedirectsByRole": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.AppCharacterizationTest#localDataCreatesBaseAndFolders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.IwApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.IwUserDetailsServiceTest#testInvalidUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.IwUserDetailsServiceTest#testValidUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ApiControllerTest#givenGreetURI_whenMockMVC_thenVerifyResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostBySelfUpdatesLoginAndEncodesPassword": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteOutOfGroupIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByDisabledUserInvalidatesSession": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#adminIndexBuildsCountMaps": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByAdminRemovesAndNotifies": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#rootControllerReturnsViewNames": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostByOtherNonAdminChangesNothing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteByDisabledUserInvalidatesSession": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiVoteMarksPreviousVotesAndNotifiesParticipants": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiExceptionKeepsMessageAndCause": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostWithMismatchedPasswordKeepsPassword": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPostPhotoStoresBytesOnlyForSelfOrAdmin": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userPhotoServesStoredFileOrDefault": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiStatusQueriesByGroupCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#classIndexSplitsPollsFromQuestionsAndStripsQuotes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#userGetAddsUserToModel": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiDeleteByOtherNonAdminIsForbidden": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskEscapesHtmlAndNotifiesGroup": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.ControllersCharacterizationTest#apiAskByDisabledUserInvalidatesSession": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageToUnknownDestinationIsDropped": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#atMessageWithoutSpaceThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#socketHolderExposesSocket": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#directMessageIsPrefixedWithSender": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToConnectedUser": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#messageWithoutAtIsIgnored": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextToUnknownUserReturnsFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#sendTextFailureReturnsFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.control.IwSocketHandlerCharacterizationTest#closedUserNoLongerReceives": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.CGroupTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#userAccessorsAndDefaults": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleIsCaseInsensitiveAndExact": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#userHasRoleWithNullRolesThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#cgroupAccessorsAndToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#latestVotesForQuestionFormatsJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#voteAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#randomIdIsSixDigits": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#viewsPublicIsInstantiable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "es.ucm.fdi.iw.model.ModelCharacterizationTest#questionAccessors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 46,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 390,
+      "missed": 85,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWHBai3wRhyAgz1DH",
+        "AaKOWHC2i3wRhyAgz1DI",
+        "AaKOWHC2i3wRhyAgz1DJ",
+        "AaKOWHC2i3wRhyAgz1DK",
+        "AaKOWHC2i3wRhyAgz1DL",
+        "AaKOWHC2i3wRhyAgz1DM",
+        "AaKOWHDOi3wRhyAgz1DN",
+        "AaKOWHDOi3wRhyAgz1DO",
+        "AaKOWHDTi3wRhyAgz1DP",
+        "AaKOWHDTi3wRhyAgz1DQ",
+        "AaKOWHDTi3wRhyAgz1DR",
+        "AaKOWHDTi3wRhyAgz1DS",
+        "AaKOWHDTi3wRhyAgz1DT",
+        "AaKOWHDVi3wRhyAgz1DU",
+        "AaKOWHDVi3wRhyAgz1DV",
+        "AaKOWHDVi3wRhyAgz1DW",
+        "AaKOWHDVi3wRhyAgz1DX",
+        "AaKOWHDVi3wRhyAgz1DY",
+        "AaKOWHDVi3wRhyAgz1DZ",
+        "AaKOWHDVi3wRhyAgz1Da",
+        "AaKOWHDXi3wRhyAgz1Db",
+        "AaKOWHDXi3wRhyAgz1Dc",
+        "AaKOWHDXi3wRhyAgz1Dd",
+        "AaKOWHDXi3wRhyAgz1De",
+        "AaKOWHDXi3wRhyAgz1Df",
+        "AaKOWHDYi3wRhyAgz1Dg",
+        "AaKOWHDYi3wRhyAgz1Dh",
+        "AaKOWHDYi3wRhyAgz1Di",
+        "AaKOWHDai3wRhyAgz1Dj",
+        "AaKOWHDbi3wRhyAgz1Dk",
+        "AaKOWHDbi3wRhyAgz1Dl",
+        "AaKOWHDbi3wRhyAgz1Dm",
+        "AaKOWHDci3wRhyAgz1Dn"
+      ]
+    }
+  }
+}

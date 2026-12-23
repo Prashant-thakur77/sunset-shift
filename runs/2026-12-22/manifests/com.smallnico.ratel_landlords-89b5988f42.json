@@ -1,0 +1,155 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/ratel",
+    "module": "com.smallnico.ratel:landlords",
+    "baseCommit": "f3427f79a810bc9c7b8fbbbb2e1bf35a175081b3"
+  },
+  "hash": "2279bdf6284a5d3c381798f4680f17096f64734353ff9c2ea82e3d208e9d91f0",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/d99cf0ce1828a31d/landlords-common/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-all/4.1.29.Final/netty-all-4.1.29.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/protobuf/protobuf-java/3.16.3/protobuf-java-3.16.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/smallnico/noson/1.1.6/noson-1.1.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "landlords-client",
+        "landlords-common",
+        "landlords-server"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testGetIndexes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testGetPoker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testDistributePoker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testPrintPoker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testComparePoker": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.helper.tests.PokerHelperTest#testCheckPokerType6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nico.ratel.landlords.robot.tests.MediumRobotDecisionMakersTests#testMedium_1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

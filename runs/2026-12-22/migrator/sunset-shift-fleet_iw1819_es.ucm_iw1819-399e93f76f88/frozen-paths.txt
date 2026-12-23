@@ -1,0 +1,8 @@
+src/test/java/es/ucm/fdi/iw/AppCharacterizationTest.java
+src/test/java/es/ucm/fdi/iw/IwApplicationTests.java
+src/test/java/es/ucm/fdi/iw/IwUserDetailsServiceTest.java
+src/test/java/es/ucm/fdi/iw/control/ApiControllerTest.java
+src/test/java/es/ucm/fdi/iw/control/ControllersCharacterizationTest.java
+src/test/java/es/ucm/fdi/iw/control/IwSocketHandlerCharacterizationTest.java
+src/test/java/es/ucm/fdi/iw/model/CGroupTest.java
+src/test/java/es/ucm/fdi/iw/model/ModelCharacterizationTest.java

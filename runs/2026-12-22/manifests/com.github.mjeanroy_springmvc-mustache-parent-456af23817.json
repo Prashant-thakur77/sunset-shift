@@ -1,0 +1,2169 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/springmvc-mustache",
+    "module": "com.github.mjeanroy:springmvc-mustache-parent",
+    "baseCommit": "c49fe05244147a1eb302a4a81eddf600ebaad555"
+  },
+  "hash": "d4374d3667719744bc595b5c4c68b888916edf9ab84c8b97da642b48bfec7487",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "springmvc-mustache/pom.xml:argLine": [
+          ""
+        ],
+        "springmvc-mustache-samples/pom.xml:argLine (profile java9+)": [
+          "--illegal-access=permit"
+        ]
+      },
+      "modules": [
+        "springmvc-mustache",
+        "springmvc-mustache-handlebars",
+        "springmvc-mustache-jmustache",
+        "springmvc-mustache-mustachejava",
+        "springmvc-mustache-samples",
+        "springmvc-mustache-samples/springmvc-mustache-samples-handlebars",
+        "springmvc-mustache-samples/springmvc-mustache-samples-handlebars-xml",
+        "springmvc-mustache-samples/springmvc-mustache-samples-jmustache",
+        "springmvc-mustache-samples/springmvc-mustache-samples-jmustache-xml",
+        "springmvc-mustache-samples/springmvc-mustache-samples-jsp",
+        "springmvc-mustache-samples/springmvc-mustache-samples-mustachejava",
+        "springmvc-mustache-samples/springmvc-mustache-samples-mustachejava-xml",
+        "springmvc-mustache-samples/springmvc-mustache-samples-spi",
+        "springmvc-mustache-samples/springmvc-mustache-samples-springboot"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_auto_configuration": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_handlebars_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_handlebars_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_support_jmustache": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_support_auto_configuration": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_not_support_mustachejava": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_auto_compiler": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_support_handlebars": {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_jmustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_jmustache_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_support_mustachejava": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_mustachejava_configuration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_mustachejava_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_not_support_handlebars": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.handlebarsxml.it.IndexControllerTest#it_should_render_handlebars_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.handlebarsxml.it.IndexControllerTest#it_should_render_handlebars_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.handlebars.it.IndexControllerTest#it_should_render_handlebars_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.handlebars.it.IndexControllerTest#it_should_render_handlebars_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustachexml.it.IndexControllerTest#it_should_render_handlebars_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustachexml.it.IndexControllerTest#it_should_render_handlebars_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustache.it.IndexControllerTest#it_should_render_handlebars_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustache.it.IndexControllerTest#it_should_render_handlebars_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jsp.it.IndexControllerTest#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.mustachejavaxml.it.IndexControllerTest#it_should_render_mustache_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.mustachejavaxml.it.IndexControllerTest#it_should_render_mustache_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.mustachejava.it.IndexControllerTest#it_should_render_handlebars_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.mustachejava.it.IndexControllerTest#it_should_render_handlebars_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustache.it.IndexControllerTest#it_should_render_template_using_model_and_mustache_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.jmustache.it.IndexControllerTest#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.springboot.ApplicationTest#it_should_render_simple_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.mustache.sample.springboot.ApplicationTest#it_should_render_template_with_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_set_layout_key": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_set_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_set_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_build_view_using_layout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_replace_layout_mappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_have_required_view_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_create_view_resolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_add_layout_mappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_build_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_build_resolver_using_compiler_and_template_loader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_set_default_layout": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolverTest#it_should_build_view_using_layout_mappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewTest#it_should_create_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheViewTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_add_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_add_partial_alias": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_display_template_with_partial": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_display_template_with_partial_using_prefix_suffix_event_with_full_name": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_Handlebars_Test#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_add_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_add_partial_alias": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_display_template_with_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_display_template_with_partial_using_prefix_suffix_event_with_full_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_JMustache_Test#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_add_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_add_partial_alias": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_display_template_with_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_display_template_with_partial_using_prefix_suffix_event_with_full_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.MustacheView_MustacheJava_Test#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.io.IosTest#it_should_read_multiline_input": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.io.IosTest#it_should_read_input": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_throw_illegal_argument_exception_if_string_does_not_have_text": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_throw_illegal_argument_exception_if_collection_is_not_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_throw_null_pointer_exception": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_not_throw_illegal_argument_exception_if_collection_is_not_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_not_throw_illegal_argument_exception_if_string_has_text": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_not_throw_illegal_argument_exception_if_array_is_not_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_throw_illegal_argument_exception_if_array_is_not_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditionsTest#it_should_not_throw_null_pointer_exception": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.ToStringBuilderTest#it_should_create_final_string_without_fields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.lang.ToStringBuilderTest#it_should_create_final_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.reflection.ClassesTest#it_should_get_annotation_values": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.reflection.ClassesTest#it_should_get_default_annotation_values": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.reflection.ClassesTest#it_should_get_null_value": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.commons.reflection.ClassesTest#it_should_check_if_class_is_available": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheCompilerFactoryBeanTest#it_should_not_create_twice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheCompilerFactoryBeanTest#it_should_be_a_singleton": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheCompilerFactoryBeanTest#it_should_create_object": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheCompilerFactoryBeanTest#it_should_have_object_type": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheConfigurationTest#it_should_select_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_auto_engine_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_jmustache_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_jmustache_engine_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_check_if_jmustache_is_available": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_handlebars_engine_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_check_if_handlebars_is_available": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_handlebars_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_mustachejava_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_instantiate_mustachejava_engine_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_get_auto_configuration_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProviderTest#it_should_check_if_mustachejava_is_available": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderConfigurationTest#it_should_create_template_loader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderConfigurationTest#it_should_create_template_loader_with_prefix_and_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_instantiate_template_loader_using_given_loaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_set_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_create_template_loader_with_unique_loaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_set_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_set_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#classpath_resource_loader_should_load_resource_from_classpath_and_remove_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#classpath_resource_loader_should_load_resource_from_classpath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_instantiate_template_loader_using_default_loaders": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_be_a_singleton": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#classpath_resource_loader_should_load_resource_from_classpath_and_return_resource_if_it_does_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheTemplateLoaderFactoryBeanTest#it_should_have_object_type": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheViewResolverConditionTest#it_should_not_add_mustache_view_resolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfigurationTest#it_should_instantiate_mustache_view_resolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfigurationTest#it_should_parse_layout_mappings_and_fail_with_invalid_format": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfigurationTest#it_should_parse_layout_mappings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfigurationTest#it_should_parse_view_names": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfigurationTest#it_should_parse_layout_mappings_and_skip_empty_parts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_delete_partials_after_merge_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_start_and_end_delimiter_properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_infinite_loop_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_string_param_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_mustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_handlebars_customizers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_parent_scope_resolution_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_default_properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsConfigurationTest#it_should_instantiate_with_pretty_print_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_default_properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_not_create_target_object_twice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_infinite_loop_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_with_string_param_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_factory_bean_with_target_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_using_given_customizer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_parent_scope_resolution_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_factory_bean_as_singleton": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_pretty_print_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_start_and_end_delimiter_properties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_instance_with_delete_partials_after_merge_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBeanTest#it_should_create_target_object_with_default_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_empty_string_is_false_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_not_create_target_object_twice": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_null_value_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_factory_bean_with_target_class": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_customize_jmustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_escape_HTML_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_factory_bean_with_default_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_zero_is_false_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_factory_bean_as_singleton": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_standards_mode_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_default_value_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_strict_section_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBeanTest#it_should_create_target_object_with_default_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_empty_string_is_false_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_null_value_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_customize_jmustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_mustache_compiler_factory_bean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_escape_HTML_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_zero_is_false_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_instantiate_mustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_standards_mode_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_default_value_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_strict_section_property": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfigurationTest#it_should_create_target_object_with_default_settings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfigurationTest#it_should_instantiate_mustache_factory_with_custom_recursion_limit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfigurationTest#it_should_instantiate_mustache_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfigurationTest#it_should_instantiate_mustache_resolver": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfigurationTest#it_should_instantiate_mustache_factory_with_customizers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfigurationTest#it_should_instantiate_mustache_factory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.CompositeResourceLoaderTest#it_should_find_second_resource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.CompositeResourceLoaderTest#it_should_get_class_loader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.CompositeResourceLoaderTest#it_should_find_first_resource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.CompositeResourceLoaderTest#it_should_create_resource_loader_from_collection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.CompositeResourceLoaderTest#it_should_not_find_resource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_get_and_set_charset": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_resolve_template_location_with_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_remove_temporary_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_add_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_return_reader_when_resource_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_resolve_template_location_without_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_build_template_loader_using_custom_resource_loader_with_prefix_and_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_resolve_template_location_with_prefix_suffix_and_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_throw_exception_when_resource_does_not_exist": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_build_template_loader_using_custom_resource_loader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_add_temporary_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_read_template_using_prefix_and_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_get_and_set_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_return_reader_when_resource_exist_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoaderTest#it_should_get_and_set_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_add_partials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_add_partials_to_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_create_empty_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_add_partial_to_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_get_empty_partials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_add_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_failed_if_current_partials_is_not_valid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_create_view_with_name_and_model_with_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_get_partials_from_view": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheViewTest#it_should_create_view_with_name_and_model": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_display_template_with_partial_using_prefix_suffix_even_with_full_name": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_display_template_with_partial": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_build_a_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsCompilerTest#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_read_template_source": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_resolve_template_location": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_set_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_set_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_get_prefix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateLoaderTest#it_should_get_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateTest#it_should_execute_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.handlebars.HandlebarsTemplateTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_display_template_with_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_display_template_with_partial_using_prefix_suffix_event_with_full_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompilerTest#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateLoaderTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateLoaderTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateLoaderTest#it_should_load_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateTest#it_should_execute_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheTemplateTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_error_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_check_if_info_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_trace_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_warn_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_check_if_trace_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_debug_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_debug_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_error_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_info_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_check_if_error_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_debug_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_trace_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_throwable_using_info_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_info_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_warn_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_throwable_using_debug_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_throwable_using_error_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_error_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_check_if_warn_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_throwable_using_warn_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_warn_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_trace_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_check_if_debug_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_throwable_using_trace_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.CommonsLoggingLoggerTest#it_should_log_info_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_error_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_check_if_info_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_trace_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_warn_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_check_if_trace_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_debug_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_debug_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_error_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_info_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_check_if_error_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_debug_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_trace_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_throwable_using_info_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_info_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_warn_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_throwable_using_debug_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_throwable_using_error_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_error_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_check_if_warn_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_throwable_using_warn_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_warn_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_trace_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_check_if_debug_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_throwable_using_trace_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Log4j2LoggerTest#it_should_log_info_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.LoggerFactoryTest#it_should_create_logger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_error_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_check_if_info_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_trace_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_warn_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_check_if_trace_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_debug_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_debug_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_error_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_info_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_check_if_error_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_debug_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_trace_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_throwable_using_info_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_info_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_warn_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_throwable_using_debug_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_throwable_using_error_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_error_message_with_one_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_check_if_warn_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_throwable_using_warn_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_warn_message_without_argument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_trace_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_check_if_debug_level_is_enabled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_throwable_using_trace_level": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.logging.Slf4jLoggerTest#it_should_log_info_message_with_two_arguments": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_display_template_with_partial_aliases": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_display_template_with_partial_using_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_create_compiler_with_prefix_suffix": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_display_template_with_partial": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_render_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_treat_zero_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_display_template_with_partial_using_prefix_suffix_event_with_full_name": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_create_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompilerTest#it_should_treat_empty_string_as_falsy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaTemplateTest#it_should_execute_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaTemplateTest#it_should_implement_equals_hash_code": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaTemplateTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheFactoryTest#it_should_resolve_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheFactoryTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheFactoryTest#it_should_resolve_template_name_with_template_loader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheResolverTest#it_should_resolve_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheResolverTest#it_should_implement_to_string": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheParameterTagTest#it_should_fail_to_render_tag_if_parameter_name_is_empty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheParameterTagTest#it_should_fail_to_render_tag_if_parameter_name_is_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheParameterTagTest#it_should_render_tag_and_release_it": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheParameterTagTest#it_should_fail_to_render_tag_if_parent_tag_is_null": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheParameterTagTest#it_should_render_tag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheRenderTagTest#it_should_render_tag_and_release": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheRenderTagTest#it_should_fail_to_render_tag_without_any_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheRenderTagTest#it_should_fail_to_render_tag_without_template": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheRenderTagTest#it_should_render_tag_using_specific_compiler": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.mjeanroy.springmvc.view.mustache.taglibs.MustacheRenderTagTest#it_should_render_tag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 353,
+      "passed": 353,
+      "failed": 0,
+      "skipped": 4
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

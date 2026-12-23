@@ -1,0 +1,2793 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/fror-common",
+    "module": "be.fror:fror-common",
+    "baseCommit": "33fa6a0d2614ee66e4bf1f55d86e1105a779e324"
+  },
+  "hash": "762b4d0672418acf69474b1de61ba12471217358a13fb5b1efe12dec549008b0",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "be.fror.common.base.MoreArrays",
+          "be.fror.common.base.Preconditions",
+          "be.fror.common.base.RandomDistribution",
+          "be.fror.common.base.Strings",
+          "be.fror.common.base.Throwables",
+          "be.fror.common.collection.MoreEnums",
+          "be.fror.common.collection.RandomSelector",
+          "be.fror.common.collection.SparseArray",
+          "be.fror.common.io.ByteSink",
+          "be.fror.common.io.ByteSource",
+          "be.fror.common.io.ByteStreams",
+          "be.fror.common.io.CharSequenceReader",
+          "be.fror.common.io.CharSink",
+          "be.fror.common.io.CharSource",
+          "be.fror.common.io.CharStreams",
+          "be.fror.common.io.MoreFiles",
+          "be.fror.common.io.Resources",
+          "be.fror.common.primitives.Ints",
+          "be.fror.common.random.MersenneTwister",
+          "be.fror.common.resource.Resource",
+          "be.fror.common.resource.ResourceLoader",
+          "be.fror.common.resource.ResourceLoaders",
+          "be.fror.common.resource.ResourceLocator"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "be.fror.common.base.RandomDistribution": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 18
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 7,
+              "total": 18
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 10
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 3,
+              "total": 22
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 2,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.InvertNegsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.base.MoreArrays": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 12,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 13,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 20,
+              "total": 24
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 13,
+              "total": 13
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 14,
+              "total": 17
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.random.MersenneTwister": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 57,
+              "total": 59
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 6,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "be.fror.common.base.Preconditions": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 7,
+              "total": 15
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 13,
+              "total": 15
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 6,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 16,
+              "total": 16
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 8,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 3,
+              "total": 4
+            }
+          },
+          "be.fror.common.resource.ResourceLocator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 11,
+              "total": 15
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 3,
+              "total": 12
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.CharSequenceReader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 10
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 7
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 7
+            }
+          },
+          "be.fror.common.collection.SparseArray": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 4,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 6,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 4,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.base.Strings": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 6,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 5,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 4,
+              "total": 4
+            }
+          },
+          "be.fror.common.collection.RandomSelector$RandomWeightedSelection": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator": {
+              "killed": 7,
+              "total": 8
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 3,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 3,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.primitives.Ints": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 9,
+              "total": 9
+            }
+          },
+          "be.fror.common.collection.RandomSelector": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 3,
+              "total": 3
+            }
+          },
+          "be.fror.common.io.ByteStreams": {
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 3
+            }
+          },
+          "be.fror.common.base.Throwables": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 4,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 8,
+              "total": 8
+            }
+          },
+          "be.fror.common.resource.ResourceLocator$Builder": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "be.fror.common.resource.ResourceLocator$CharIterator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 1,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 1,
+              "total": 2
+            }
+          },
+          "be.fror.common.io.Resources": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "be.fror.common.io.CharSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.CharStreams": {
+            "org.pitest.mutationtest.engine.gregor.mutators.MathMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.MoreFiles": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 4
+            }
+          },
+          "be.fror.common.io.ByteSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 4
+            }
+          },
+          "be.fror.common.resource.ResourceLoaders": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 4
+            }
+          },
+          "be.fror.common.resource.Resource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.MoreFiles$PathByteSink": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.Resources$UrlByteSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.ByteSource$AsCharSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.collection.RandomSelector$BaseIterator": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.ByteSink": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 2
+            }
+          },
+          "be.fror.common.io.MoreFiles$PathByteSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.ByteSource$ByteArrayByteSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.CharSource$CharSequenceCharSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.resource.ResourceLoaders$PropertiesLoader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.ByteSink$AsCharSink": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.resource.ResourceLoaders$CharsetPropertiesLoader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.resource.ResourceLoader": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.resource.ResourceLoaders$InputStreamPropertiesLoader$1": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.resource.ResourceLoaders$InputStreamPropertiesLoader$2": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.collection.MoreEnums": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.CharSource$EmptyCharSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.CharSink": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "be.fror.common.io.ByteSource$EmptyByteSource": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.0/jsr305-3.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/1.10.19/mockito-core-1.10.19.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.1/objenesis-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-all/1.3/hamcrest-all-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/18.0/guava-18.0.jar"
+      ],
+      "sources": {
+        "be/fror/common/base/MoreArrays.java": "912dd0b8125e1652f7d201067f15d53567cb52980d6623391769a078adbb8c8a",
+        "be/fror/common/base/Preconditions.java": "85b48e31607991edf94ce3b4a8640e186be8c0d59a35f463a9d10b7a5644eee2",
+        "be/fror/common/base/RandomDistribution.java": "c58bd196219e1ea5c4e6d4e20e4d1d4d8659d07f04698d473b14a789a5c491f2",
+        "be/fror/common/base/Strings.java": "093d4604a87e1d1a09699226560ec2a2a7c5b409fc3fb771635868f3c8a84790",
+        "be/fror/common/base/Throwables.java": "d71cb63ca91d3c0f9dd72aa49832d11beab13b39f7fa60c924a9b07742252731",
+        "be/fror/common/base/package-info.java": "921392cb1a03e7883b16a3ab53281ef90182a8cd1635574ff20a89ef5597fad7",
+        "be/fror/common/collection/MoreEnums.java": "2c9d775b6b21344bb2d873e168e67f6dd6ade77ec7bbc9a7e72e15967534eb41",
+        "be/fror/common/collection/RandomSelector.java": "381067ca55403418bc3c0379e518701bd5ceed5100557ae5810dc9301ed20d17",
+        "be/fror/common/collection/SparseArray.java": "9700e28d4b69da379d04ffbe91aa33ea4579ff6b52be4520139464f5ae97924a",
+        "be/fror/common/collection/package-info.java": "0243482688e30abe4aa20e4737a1d401e7547d23e882dbeb94aaf9afd0875e15",
+        "be/fror/common/io/ByteSink.java": "5258d4233ac80fe51d8cbb41f384982b8259d3141195dbc4dbfcf7044b4d5745",
+        "be/fror/common/io/ByteSource.java": "679fe0687754e2c52c33134b48d1c127ab339107215e33bb0585b557b9524e35",
+        "be/fror/common/io/ByteStreams.java": "254e29386c39f875743dffd4fcbd622fd85d9454b80d05e326cbbc040d39304d",
+        "be/fror/common/io/CharSequenceReader.java": "7b862db1fb1f33446144c0b74604747c1bbcf338db8bfd2b9a2d332aa4b51708",
+        "be/fror/common/io/CharSink.java": "f8a59070be0ec7521f5b19c49ded037785ff0812ed8a0efbd0a2a008b751c112",
+        "be/fror/common/io/CharSource.java": "ee55337f99f3edc75c4e67add32bd8cc33fdcc0b8e98b8638c4d65edac3c0194",
+        "be/fror/common/io/CharStreams.java": "ccd7142b20bf59075ca729b02e0f53e791af2caf504cf18f648994b9c4a1d43b",
+        "be/fror/common/io/MoreFiles.java": "23e84a1d11e6144edc21d16c879758d7bd8e0b9968b926467830052e4745b1bd",
+        "be/fror/common/io/Resources.java": "eadb1d22e4dd5bee7e537df3149381a6ba5128bce1fc52b75223080d8c556d0f",
+        "be/fror/common/io/package-info.java": "ffa9a8eaf3d4823c4439d1a49e27c984e4ce8b4e99811770f2b6acc211934a9a",
+        "be/fror/common/primitives/Ints.java": "b7e7bd9f4313f6dda4ae51e8c7dedf0a87bbf31bfdd312ed765c3f97eb99d629",
+        "be/fror/common/random/MersenneTwister.java": "42407e89a0f6424851bc457b03ec65e281e90cb373fb4570173ecbdf9b38ffdb",
+        "be/fror/common/random/package-info.java": "054bb0db047a677336e6eaa4782929a6d6d68f449b42172a8aaa632ede5aa042",
+        "be/fror/common/resource/Resource.java": "0119af1a62c56c1481f3504fd95779d139ee9bc517423bb3cd0fdbaf73f2466c",
+        "be/fror/common/resource/ResourceLoader.java": "b2036f4de667300703b9004eb09cb116e6fe7aee96d2344fa32c4d7b1b491240",
+        "be/fror/common/resource/ResourceLoaders.java": "edad8986e3f4089c9996c4df13fada295ad9d81d67497c82435c797207059826",
+        "be/fror/common/resource/ResourceLocator.java": "567b89c9748e5bdd4255cb2c78da8a6cc7529382eee6c15ec38067dc7efd1b70",
+        "be/fror/common/resource/package-info.java": "61eb4a3b5d269e87512e9d7956200991601266663fd215faec63ea59db82312b"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/9985ab5fa605576a35154e52d2ac0bdb/classes",
+        "sha256": "9985ab5fa605576a35154e52d2ac0bdbdcf36bfd6d881e329ed9f62562c36555"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "params": [
+              "byte",
+              "byte",
+              "byte",
+              "byte"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|0",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "out": "returns Integer:0"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|1",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            "out": "returns Integer:16843009"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|2",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-1",
+              "-1",
+              "-1",
+              "-1"
+            ],
+            "out": "returns Integer:-1"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|3",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-128",
+              "-128",
+              "-128",
+              "-128"
+            ],
+            "out": "returns Integer:-2139062144"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|4",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "127",
+              "127",
+              "127",
+              "127"
+            ],
+            "out": "returns Integer:2139062143"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|5",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-26",
+              "85",
+              "75",
+              "23"
+            ],
+            "out": "returns Integer:-430617833"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|6",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "27",
+              "-59",
+              "18",
+              "30"
+            ],
+            "out": "returns Integer:465900062"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|7",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-52",
+              "-10",
+              "91",
+              "-50"
+            ],
+            "out": "returns Integer:-856269874"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|8",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-32",
+              "-46",
+              "35",
+              "-13"
+            ],
+            "out": "returns Integer:-523099149"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|9",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "30",
+              "50",
+              "109",
+              "69"
+            ],
+            "out": "returns Integer:506621253"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|10",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "1",
+              "35",
+              "-63",
+              "46"
+            ],
+            "out": "returns Integer:19120430"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|11",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "43",
+              "-4",
+              "18",
+              "19"
+            ],
+            "out": "returns Integer:737939987"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|12",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-47",
+              "-23",
+              "-43",
+              "-117"
+            ],
+            "out": "returns Integer:-773204597"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|13",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "57",
+              "-22",
+              "37",
+              "-36"
+            ],
+            "out": "returns Integer:971646428"
+          },
+          {
+            "key": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)|14",
+            "id": "be.fror.common.primitives.Ints#fromBytes(byte,byte,byte,byte)",
+            "args": [
+              "-112",
+              "37",
+              "41",
+              "-36"
+            ],
+            "out": "returns Integer:-1876612644"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "be.fror.common.base.MoreArrays#append(boolean[],int,boolean)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.MoreArrays#append(int[],int,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.MoreArrays#append(long[],int,long)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.MoreArrays#insert(boolean[],int,int,boolean)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.MoreArrays#insert(int[],int,int,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.MoreArrays#insert(long[],int,int,long)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkArgument(boolean)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkElementIndex(int,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkElementIndex(int,int,java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkPositionIndex(int,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkPositionIndex(int,int,java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkPositionIndexes(int,int,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Preconditions#checkState(boolean)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Strings#emptyToNull(java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Strings#isNullOrEmpty(java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Strings#nullToEmpty(java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Strings#removeDiacriticalMarks(java.lang.String)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.base.Strings#repeat(java.lang.String,int)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.collection.SparseArray#create()",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.io.ByteSource#empty()",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.io.ByteSource#wrap(byte[])",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.io.CharSource#empty()",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.io.Resources#getResource(java.lang.String)",
+            "reasons": [
+              "java.net.URL",
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.primitives.Ints#fromBigEndianByteArray(byte[])",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.primitives.Ints#fromLittleEndianByteArray(byte[])",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.random.MersenneTwister#setSeed(int[])",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.random.MersenneTwister#setSeed(long)",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.resource.ResourceLoaders#propertiesLoader()",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.resource.ResourceLoaders#xmlPropertiesLoader()",
+            "reasons": [
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)"
+            ]
+          },
+          {
+            "id": "be.fror.common.resource.ResourceLocator$Builder#build()",
+            "reasons": [
+              "java.net.MalformedURLException",
+              "java.net.URI",
+              "java.net.URL",
+              "java.net.URL (via be.fror.common.io.Resources$UrlByteSource)",
+              "java.net.URL (via be.fror.common.io.Resources)",
+              "java.net.URL (via be.fror.common.resource.ResourceLocator)",
+              "java.net.URLClassLoader",
+              "java.nio.file.Files",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.Files (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.LinkOption",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSink)",
+              "java.nio.file.OpenOption (via be.fror.common.io.MoreFiles$PathByteSource)",
+              "java.nio.file.Path"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "sha256": "1fec6ef3ad9cda01e0c6697413b0de0892ca7fae499aae74311fcbeb24e89915"
+        },
+        {
+          "path": "src/test/java/be/fror/common/base/MoreStringsTest.java",
+          "sha256": "c6dc48ec245c785ff1988960d0a17838127e83c8d9509feae24d6fa547b32df2"
+        },
+        {
+          "path": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "sha256": "9c6e1615307cfca3ed8b795f6c6356b5b66bba5a65a1e988a256b24da9072b23"
+        },
+        {
+          "path": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "sha256": "8c5834ad2701b518a6a48be427172d07e691cfdd1cef692a72e9ee6bb224219c"
+        },
+        {
+          "path": "src/test/java/be/fror/common/base/StringsCharacterizationTest.java",
+          "sha256": "70301d73b5ffd361c1c64464090e4457a585356e37b90fb09feee4e1a5f9d09b"
+        },
+        {
+          "path": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "sha256": "f832c1d1afefb81290d021968f73a7ca50d2314eeb1256ceffbe7b25e37fa80c"
+        },
+        {
+          "path": "src/test/java/be/fror/common/collection/MoreEnumsCharacterizationTest.java",
+          "sha256": "34a2c428ba180a916cf5f5eee2c8bc8097db87db7458bf2ee6bdb57aa55818f5"
+        },
+        {
+          "path": "src/test/java/be/fror/common/collection/RandomSelectorTest.java",
+          "sha256": "4159077bc079a81302d85816235653001b94687eed4baad2c2611bf007b5f4d6"
+        },
+        {
+          "path": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "sha256": "8f8143cad18eb2b35d0354182ffc99eee9fdecc0c270bf9cc14dade2c974339c"
+        },
+        {
+          "path": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "sha256": "473d85f6e220ac32f559f8dbfaa88ead558ab81b6f35e91f8199cdf81f7f9d65"
+        },
+        {
+          "path": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "sha256": "8acca1d0feec86bbac6babd87d8e7a1d04ee30af8644cc4e27c443eebbdbb2ac"
+        },
+        {
+          "path": "src/test/java/be/fror/common/primitives/IntsCharacterizationTest.java",
+          "sha256": "4367083c366383b203ca3e92780480c50173e571b3aa0ac6346d5944d85c8a40"
+        },
+        {
+          "path": "src/test/java/be/fror/common/random/MersenneTwisterTest.java",
+          "sha256": "9dfb9309238d69ffa5a98a6fa1717541f0eeff731fb3f08042c412c66de0bac5"
+        },
+        {
+          "path": "src/test/java/be/fror/common/resource/ResourceLocatorTest.java",
+          "sha256": "2bedb14bd7ca5cce93f285c0e9769e9ec3ecab76be03df59c1e7e50ce22524a9"
+        },
+        {
+          "path": "src/test/java/be/fror/common/resource/ResourceTest.java",
+          "sha256": "b4426a2145383faf85b0c82a5e43073c494689b6660ee5751027958a137dea06"
+        },
+        {
+          "path": "src/test/java/be/fror/common/resource/TestService.java",
+          "sha256": "26002c5d89ad898a71d2ccc8d92a4998ec8386a7dcc2bace1b24b8e001007498"
+        },
+        {
+          "path": "src/test/java/be/fror/common/resource/TestServiceImplementationA.java",
+          "sha256": "2f8390956a25a8aa4f495be3746d83120e56ea1052c36a1501981412a62e99fe"
+        },
+        {
+          "path": "src/test/java/be/fror/common/resource/TestServiceImplementationB.java",
+          "sha256": "27b6a7c71cf331f224c1ee27da573309ffc2e09557d997a351e96552b1480b6e"
+        },
+        {
+          "path": "src/test/resources/META-INF/services/be.fror.common.resource.TestService",
+          "sha256": "6a839ba9dee389eb88f8dfe0e48cc1252cc65be37a204d99030871c25bee6d7c"
+        },
+        {
+          "path": "src/test/resources/books/a_game_of_thrones.properties",
+          "sha256": "30c1402ee3058ad65730e6484569c1a49d468cdd0ea589a278b098bf5308134d"
+        },
+        {
+          "path": "src/test/resources/books/the_lord_of_the_rings.properties",
+          "sha256": "0348cdcdbf383a68a014f0cc99f3514adecfdde4321bce12806336f552ec59d9"
+        }
+      ],
+      "methods": [
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#appendObjects/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#appendObjects",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "appendObjects",
+          "line": 14,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#appendGrowthSizes/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#appendGrowthSizes",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "appendGrowthSizes",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#appendPrimitives/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#appendPrimitives",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "appendPrimitives",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 10,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#appendRejectsBadSize/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#appendRejectsBadSize",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "appendRejectsBadSize",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#insertInPlace/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#insertInPlace",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "insertInPlace",
+          "line": 85,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#insertGrows/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#insertGrows",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "insertGrows",
+          "line": 101,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreArraysCharacterizationTest#insertRejectsBadSize/0",
+          "testId": "be.fror.common.base.MoreArraysCharacterizationTest#insertRejectsBadSize",
+          "file": "src/test/java/be/fror/common/base/MoreArraysCharacterizationTest.java",
+          "className": "be.fror.common.base.MoreArraysCharacterizationTest",
+          "name": "insertRejectsBadSize",
+          "line": 120,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.MoreStringsTest#testRemoveDiacriticalMarks/0",
+          "testId": "be.fror.common.base.MoreStringsTest#testRemoveDiacriticalMarks",
+          "file": "src/test/java/be/fror/common/base/MoreStringsTest.java",
+          "className": "be.fror.common.base.MoreStringsTest",
+          "name": "testRemoveDiacriticalMarks",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkNotNull_variants/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkNotNull_variants",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkNotNull_variants",
+          "line": 15,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_boolean/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_boolean",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkArgument_boolean",
+          "line": 47,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_predicate/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_predicate",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkArgument_predicate",
+          "line": 76,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkState_variants/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkState_variants",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkState_variants",
+          "line": 109,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkElementIndex",
+          "line": 138,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex_negativeIndex_failsWithFormatException/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex_negativeIndex_failsWithFormatException",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkElementIndex_negativeIndex_failsWithFormatException",
+          "line": 157,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndex/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndex",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkPositionIndex",
+          "line": 167,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndexes/0",
+          "testId": "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndexes",
+          "file": "src/test/java/be/fror/common/base/PreconditionsCharacterizationTest.java",
+          "className": "be.fror.common.base.PreconditionsCharacterizationTest",
+          "name": "checkPositionIndexes",
+          "line": 185,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testUsing/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testUsing",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testUsing",
+          "line": 72,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testUniform_0args/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testUniform_0args",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testUniform_0args",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testUniform_int/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testUniform_int",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testUniform_int",
+          "line": 89,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testUniform_int_int/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testUniform_int_int",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testUniform_int_int",
+          "line": 101,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testUniform_double_double/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testUniform_double_double",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testUniform_double_double",
+          "line": 113,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testBernoulli_double/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testBernoulli_double",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testBernoulli_double",
+          "line": 123,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testBernoulli_0args/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testBernoulli_0args",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testBernoulli_0args",
+          "line": 142,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testGaussian_0args/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testGaussian_0args",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testGaussian_0args",
+          "line": 160,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testGaussian_double_double/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testGaussian_double_double",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testGaussian_double_double",
+          "line": 167,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testGeometric/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testGeometric",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testGeometric",
+          "line": 174,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testPoisson/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testPoisson",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testPoisson",
+          "line": 181,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testPareto/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testPareto",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testPareto",
+          "line": 188,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testCauchy/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testCauchy",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testCauchy",
+          "line": 195,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testDiscrete_doubleArr",
+          "line": 202,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr_double/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr_double",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testDiscrete_doubleArr_double",
+          "line": 209,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.RandomDistributionTest#testExponential/0",
+          "testId": "be.fror.common.base.RandomDistributionTest#testExponential",
+          "file": "src/test/java/be/fror/common/base/RandomDistributionTest.java",
+          "className": "be.fror.common.base.RandomDistributionTest",
+          "name": "testExponential",
+          "line": 216,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.StringsCharacterizationTest#nullAndEmpty/0",
+          "testId": "be.fror.common.base.StringsCharacterizationTest#nullAndEmpty",
+          "file": "src/test/java/be/fror/common/base/StringsCharacterizationTest.java",
+          "className": "be.fror.common.base.StringsCharacterizationTest",
+          "name": "nullAndEmpty",
+          "line": 15,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.StringsCharacterizationTest#repeat/0",
+          "testId": "be.fror.common.base.StringsCharacterizationTest#repeat",
+          "file": "src/test/java/be/fror/common/base/StringsCharacterizationTest.java",
+          "className": "be.fror.common.base.StringsCharacterizationTest",
+          "name": "repeat",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.StringsCharacterizationTest#repeatErrors/0",
+          "testId": "be.fror.common.base.StringsCharacterizationTest#repeatErrors",
+          "file": "src/test/java/be/fror/common/base/StringsCharacterizationTest.java",
+          "className": "be.fror.common.base.StringsCharacterizationTest",
+          "name": "repeatErrors",
+          "line": 37,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.StringsCharacterizationTest#removeDiacriticalMarks/0",
+          "testId": "be.fror.common.base.StringsCharacterizationTest#removeDiacriticalMarks",
+          "file": "src/test/java/be/fror/common/base/StringsCharacterizationTest.java",
+          "className": "be.fror.common.base.StringsCharacterizationTest",
+          "name": "removeDiacriticalMarks",
+          "line": 59,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfInstanceOf/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfInstanceOf",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "propagateIfInstanceOf",
+          "line": 18,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossible/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossible",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "propagateIfPossible",
+          "line": 31,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithDeclaredType/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithDeclaredType",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "propagateIfPossibleWithDeclaredType",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithTwoDeclaredTypes/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithTwoDeclaredTypes",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "propagateIfPossibleWithTwoDeclaredTypes",
+          "line": 70,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#propagate/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#propagate",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "propagate",
+          "line": 95,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#rootCauseAndChain/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#rootCauseAndChain",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "rootCauseAndChain",
+          "line": 119,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.base.ThrowablesCharacterizationTest#stackTraceAsString/0",
+          "testId": "be.fror.common.base.ThrowablesCharacterizationTest#stackTraceAsString",
+          "file": "src/test/java/be/fror/common/base/ThrowablesCharacterizationTest.java",
+          "className": "be.fror.common.base.ThrowablesCharacterizationTest",
+          "name": "stackTraceAsString",
+          "line": 142,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.MoreEnumsCharacterizationTest#streamInDeclarationOrder/0",
+          "testId": "be.fror.common.collection.MoreEnumsCharacterizationTest#streamInDeclarationOrder",
+          "file": "src/test/java/be/fror/common/collection/MoreEnumsCharacterizationTest.java",
+          "className": "be.fror.common.collection.MoreEnumsCharacterizationTest",
+          "name": "streamInDeclarationOrder",
+          "line": 18,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.RandomSelectorTest#testUniform_next/0",
+          "testId": "be.fror.common.collection.RandomSelectorTest#testUniform_next",
+          "file": "src/test/java/be/fror/common/collection/RandomSelectorTest.java",
+          "className": "be.fror.common.collection.RandomSelectorTest",
+          "name": "testUniform_next",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_next/0",
+          "testId": "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_next",
+          "file": "src/test/java/be/fror/common/collection/RandomSelectorTest.java",
+          "className": "be.fror.common.collection.RandomSelectorTest",
+          "name": "testWeightedByCount_next",
+          "line": 78,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_stream/0",
+          "testId": "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_stream",
+          "file": "src/test/java/be/fror/common/collection/RandomSelectorTest.java",
+          "className": "be.fror.common.collection.RandomSelectorTest",
+          "name": "testWeightedByCount_stream",
+          "line": 108,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayCharacterizationTest#emptyArray/0",
+          "testId": "be.fror.common.collection.SparseArrayCharacterizationTest#emptyArray",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "className": "be.fror.common.collection.SparseArrayCharacterizationTest",
+          "name": "emptyArray",
+          "line": 14,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayCharacterizationTest#putGetOverwrite/0",
+          "testId": "be.fror.common.collection.SparseArrayCharacterizationTest#putGetOverwrite",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "className": "be.fror.common.collection.SparseArrayCharacterizationTest",
+          "name": "putGetOverwrite",
+          "line": 23,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayCharacterizationTest#removeAndReuse/0",
+          "testId": "be.fror.common.collection.SparseArrayCharacterizationTest#removeAndReuse",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "className": "be.fror.common.collection.SparseArrayCharacterizationTest",
+          "name": "removeAndReuse",
+          "line": 40,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayCharacterizationTest#growsBeyondInitialCapacity/0",
+          "testId": "be.fror.common.collection.SparseArrayCharacterizationTest#growsBeyondInitialCapacity",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "className": "be.fror.common.collection.SparseArrayCharacterizationTest",
+          "name": "growsBeyondInitialCapacity",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayCharacterizationTest#clear/0",
+          "testId": "be.fror.common.collection.SparseArrayCharacterizationTest#clear",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayCharacterizationTest.java",
+          "className": "be.fror.common.collection.SparseArrayCharacterizationTest",
+          "name": "clear",
+          "line": 70,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testCreate/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testCreate",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testCreate",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testIsEmpty/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testIsEmpty",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testIsEmpty",
+          "line": 64,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testSize/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testSize",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testSize",
+          "line": 77,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testGet_int/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testGet_int",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testGet_int",
+          "line": 84,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testGet_int_GenericType/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testGet_int_GenericType",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testGet_int_GenericType",
+          "line": 91,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testRemove/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testRemove",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testRemove",
+          "line": 98,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testPut/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testPut",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testPut",
+          "line": 105,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.collection.SparseArrayTest#testClear/0",
+          "testId": "be.fror.common.collection.SparseArrayTest#testClear",
+          "file": "src/test/java/be/fror/common/collection/SparseArrayTest.java",
+          "className": "be.fror.common.collection.SparseArrayTest",
+          "name": "testClear",
+          "line": 112,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#byteSourceWrapAndRead/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#byteSourceWrapAndRead",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "byteSourceWrapAndRead",
+          "line": 41,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#byteSourceCopyAndCharSource/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#byteSourceCopyAndCharSource",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "byteSourceCopyAndCharSource",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#openStreamWrapsIOException/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#openStreamWrapsIOException",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "openStreamWrapsIOException",
+          "line": 80,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#charSourceBasics/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#charSourceBasics",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "charSourceBasics",
+          "line": 113,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#charSequenceReader/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#charSequenceReader",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "charSequenceReader",
+          "line": 143,
+          "kind": "Test",
+          "assertions": 20,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#byteStreams/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#byteStreams",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "byteStreams",
+          "line": 195,
+          "kind": "Test",
+          "assertions": 9,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#largeCopyCrossesBufferBoundaries/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#largeCopyCrossesBufferBoundaries",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "largeCopyCrossesBufferBoundaries",
+          "line": 223,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#moreFilesRoundTrip/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#moreFilesRoundTrip",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "moreFilesRoundTrip",
+          "line": 238,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#moreFilesErrors/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#moreFilesErrors",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "moreFilesErrors",
+          "line": 257,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.io.IoCharacterizationTest#resources/0",
+          "testId": "be.fror.common.io.IoCharacterizationTest#resources",
+          "file": "src/test/java/be/fror/common/io/IoCharacterizationTest.java",
+          "className": "be.fror.common.io.IoCharacterizationTest",
+          "name": "resources",
+          "line": 280,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.primitives.IntsCharacterizationTest#fromBytes/0",
+          "testId": "be.fror.common.primitives.IntsCharacterizationTest#fromBytes",
+          "file": "src/test/java/be/fror/common/primitives/IntsCharacterizationTest.java",
+          "className": "be.fror.common.primitives.IntsCharacterizationTest",
+          "name": "fromBytes",
+          "line": 12,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.primitives.IntsCharacterizationTest#endianness/0",
+          "testId": "be.fror.common.primitives.IntsCharacterizationTest#endianness",
+          "file": "src/test/java/be/fror/common/primitives/IntsCharacterizationTest.java",
+          "className": "be.fror.common.primitives.IntsCharacterizationTest",
+          "name": "endianness",
+          "line": 19,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.primitives.IntsCharacterizationTest#arrayTooSmall/0",
+          "testId": "be.fror.common.primitives.IntsCharacterizationTest#arrayTooSmall",
+          "file": "src/test/java/be/fror/common/primitives/IntsCharacterizationTest.java",
+          "className": "be.fror.common.primitives.IntsCharacterizationTest",
+          "name": "arrayTooSmall",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.random.MersenneTwisterTest#correctness/0",
+          "testId": "be.fror.common.random.MersenneTwisterTest#correctness",
+          "file": "src/test/java/be/fror/common/random/MersenneTwisterTest.java",
+          "className": "be.fror.common.random.MersenneTwisterTest",
+          "name": "correctness",
+          "line": 58,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.resource.ResourceLocatorTest#testLocateResources_String/0",
+          "testId": "be.fror.common.resource.ResourceLocatorTest#testLocateResources_String",
+          "file": "src/test/java/be/fror/common/resource/ResourceLocatorTest.java",
+          "className": "be.fror.common.resource.ResourceLocatorTest",
+          "name": "testLocateResources_String",
+          "line": 79,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.resource.ResourceLocatorTest#testLocateResources_Predicate/0",
+          "testId": "be.fror.common.resource.ResourceLocatorTest#testLocateResources_Predicate",
+          "file": "src/test/java/be/fror/common/resource/ResourceLocatorTest.java",
+          "className": "be.fror.common.resource.ResourceLocatorTest",
+          "name": "testLocateResources_Predicate",
+          "line": 88,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.resource.ResourceLocatorTest#testGetResources_String/0",
+          "testId": "be.fror.common.resource.ResourceLocatorTest#testGetResources_String",
+          "file": "src/test/java/be/fror/common/resource/ResourceLocatorTest.java",
+          "className": "be.fror.common.resource.ResourceLocatorTest",
+          "name": "testGetResources_String",
+          "line": 93,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.resource.ResourceLocatorTest#testLocateServices/0",
+          "testId": "be.fror.common.resource.ResourceLocatorTest#testLocateServices",
+          "file": "src/test/java/be/fror/common/resource/ResourceLocatorTest.java",
+          "className": "be.fror.common.resource.ResourceLocatorTest",
+          "name": "testLocateServices",
+          "line": 102,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "be.fror.common.resource.ResourceTest#shouldCacheInstanceAndReturnIt/0",
+          "testId": "be.fror.common.resource.ResourceTest#shouldCacheInstanceAndReturnIt",
+          "file": "src/test/java/be/fror/common/resource/ResourceTest.java",
+          "className": "be.fror.common.resource.ResourceTest",
+          "name": "shouldCacheInstanceAndReturnIt",
+          "line": 38,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "be.fror.common.base.MoreArraysCharacterizationTest#appendGrowthSizes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#appendObjects": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#appendRejectsBadSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#insertRejectsBadSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#insertGrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#insertInPlace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreArraysCharacterizationTest#appendPrimitives": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.MoreStringsTest#testRemoveDiacriticalMarks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkNotNull_variants": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_boolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex_negativeIndex_failsWithFormatException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkState_variants": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkArgument_predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndexes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkElementIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.PreconditionsCharacterizationTest#checkPositionIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testBernoulli_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testGaussian_0args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testUsing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testUniform_int": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testPoisson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testUniform_0args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testBernoulli_0args": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testDiscrete_doubleArr_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testCauchy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testGaussian_double_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testPareto": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testUniform_double_double": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testExponential": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testUniform_int_int": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.RandomDistributionTest#testGeometric": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.StringsCharacterizationTest#removeDiacriticalMarks": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.StringsCharacterizationTest#nullAndEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.StringsCharacterizationTest#repeat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.StringsCharacterizationTest#repeatErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossible": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithDeclaredType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#propagate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfInstanceOf": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#propagateIfPossibleWithTwoDeclaredTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#stackTraceAsString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.base.ThrowablesCharacterizationTest#rootCauseAndChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.MoreEnumsCharacterizationTest#streamInDeclarationOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_next": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.RandomSelectorTest#testWeightedByCount_stream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.RandomSelectorTest#testUniform_next": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayCharacterizationTest#emptyArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayCharacterizationTest#growsBeyondInitialCapacity": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayCharacterizationTest#clear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayCharacterizationTest#removeAndReuse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayCharacterizationTest#putGetOverwrite": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testGet_int_GenericType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testPut": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testClear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testGet_int": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testCreate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testIsEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.collection.SparseArrayTest#testRemove": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#resources": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#byteStreams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#charSequenceReader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#charSourceBasics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#largeCopyCrossesBufferBoundaries": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#openStreamWrapsIOException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#byteSourceWrapAndRead": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#moreFilesErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#byteSourceCopyAndCharSource": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.io.IoCharacterizationTest#moreFilesRoundTrip": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.primitives.IntsCharacterizationTest#arrayTooSmall": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.primitives.IntsCharacterizationTest#fromBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.primitives.IntsCharacterizationTest#endianness": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.random.MersenneTwisterTest#correctness": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.resource.ResourceLocatorTest#testLocateResources_Predicate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.resource.ResourceLocatorTest#testGetResources_String": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.resource.ResourceLocatorTest#testLocateResources_String": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.resource.ResourceLocatorTest#testLocateServices": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "be.fror.common.resource.ResourceTest#shouldCacheInstanceAndReturnIt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 79,
+      "passed": 79,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 674,
+      "missed": 134,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

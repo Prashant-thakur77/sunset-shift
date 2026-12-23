@@ -1,0 +1,77 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/carbon-crypto-service",
+    "module": "org.wso2.carbon.crypto:crypto-service-parent",
+    "baseCommit": "ec60470fe8ef572ed4144292cc4ea0828469888c"
+  },
+  "hash": "8dd1ef7a401ff6c1b457ac8e84011aad7ac2e05687d314e5e1cf17b361ce728d",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: leases (https://maven.wso2.org/nexus/content/repositories/releases/) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :org.wso2.carbon.crypto.impl\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: leases (https://maven.wso2.org/nexus/content/repositories/releases/) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :org.wso2.carbon.crypto.impl\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "components/org.wso2.carbon.crypto.api",
+        "components/org.wso2.carbon.crypto.impl",
+        "components/org.wso2.carbon.crypto.provider",
+        "features/org.wso2.carbon.crypto.feature"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.wso2.carbon.crypto.impl.DefaultCryptoServiceTest#testProviderSelection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.wso2.carbon.crypto.provider.KeyStoreBasedInternalCryptoProviderTest#testDecrypting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.wso2.carbon.crypto.provider.KeyStoreBasedInternalCryptoProviderTest#testEncrypting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,952 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/simple-json-rpc",
+    "module": "com.github.arteam:simple-json-rpc",
+    "baseCommit": "cd054637dde8745917638569672eddc4a38d4810"
+  },
+  "hash": "0cc48bdec56d26f5d639e5eea5c6dfd1c88c8b33f288a4ddcc10c396e52866e5",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/3a13f5633ed050e6/core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.7.1/error_prone_annotations-2.7.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.13.2/jackson-databind-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.13.2/jackson-annotations-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.13.2/jackson-core-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.8.2/junit-jupiter-api-5.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.8.2/junit-platform-commons-1.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.8.2/junit-jupiter-engine-5.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.8.2/junit-platform-engine-1.8.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.10.13/joda-time-2.10.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.22.0/assertj-core-3.22.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-guava/2.13.2/jackson-datatype-guava-2.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.13.2/jackson-datatype-jdk8-2.13.2.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "client",
+        "core",
+        "server"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchWithNotifications": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testDifferentRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchArrayRequestsWithTypeReferences": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchDetailedTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchArrayRequestsWithDetailedTypes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchTypeReferences": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testAllNotifications": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchArrayRequests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testLongIds": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.BatchRequestBuilderTest#testBatchCommonType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testBadProtocolVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testMethodIsNotSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testBadJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testIdIsNotSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testExpectedNotNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testWrongBuilder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testIOError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#testResultAndErrorAreNotSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientErrorsTest#notJsonRpc20Response": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientNotificationsTest#testMethodIsNotSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientNotificationsTest#testNotificationArrayParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientNotificationsTest#testNotificationObjectParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testPlayerIsNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#findPlayerByInitials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testJsonRpcErrorWithStructuredDataAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testReturnSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testJsonRpcErrorWithNullDataAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testJsonRpcError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testAddPlayer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testReturnList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testOptional": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testFindArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testNoParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testJsonRpcErrorWithDataAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testReturnCollection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcClientTest#testReturnArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testOptionalArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testPlayerIsNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#findPlayerByInitials": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testNotJsonRpcMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testServiceIsNotAnnotated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testJsonRpcError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testMethodIsNotAnnotated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testAddPlayer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testReturnList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testReturnVoid": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testOptional": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testDuplicatedParameterNames": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testFindArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testNoParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testOptionalParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.JsonRpcObjectAPITest#testParameterIsNotAnnotated": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testBadVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testUnspecifiedId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testBothSingleAndGlobalResponseTypeAreSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testBadId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#tesKeyIdIsNotExpectedType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testNotArrayResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testRequestWithoutReturnType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testJsonRpcError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testIOError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testRequestsAreEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testNotJsonResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testFailFastOnNotJsonData": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testUnexpectedResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.builder.BatchRequestBuilderErrorsTest#testNoVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.AtomicLongIdGeneratorTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomIntIdGeneratorTest#testGenerate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomIntIdGeneratorTest#testPositiveLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomIntIdGeneratorTest#testDefaultLimit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomLongIdGeneratorTest#testGenerate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomStringIdGeneratorTest#testSpecificSize": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.client.generator.SecureRandomStringIdGeneratorTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testInternalErrorNotification": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testMethodWithDoubleParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataGetter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataWrongMethods": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNotJsonRpcService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testWrongAmountOfArgumentsInArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testUserSpecifiedErrorMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNotPublicMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataMultipleFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testMethodIsStatic": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataMultipleMixed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testUnableFindMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadArrayGenericType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testInternalError": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testParamAnnotationIsNotSpecified": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testMandatoryParameterIsNotSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testMandatoryParameterExplicitlyNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNotJsonRpc20": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBatchErrorResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadMethodType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testUnspecifiedParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testWrongAmountOfArgumentsInMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadGenericType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadMapGenericType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNotJsonRpc": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNoMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testWrongParameterName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testWrongParameterType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testErrorDataMultipleGetters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBogusService": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNotAnnotatedMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testNoVersion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testBadParamsType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcErrorsTest#testUserAuthErrorResponse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testBatchWithNotification": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testPlayerIsNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testBatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFind": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindPlayer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindByBirthYear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindPlayerWithArrayParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testGetContractSums": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindPlayersByNames": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testGenericFindPlayersByNumbers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindWithArrayNullParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testAddPlayer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testFindPlayersByNumbers": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testNotification": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.simple.JsonRpcServiceTest#testIsAlive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test10": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test11": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test12": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test13": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test14": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test15": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test6": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test7": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test8": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.github.arteam.simplejsonrpc.server.spec.SpecTest#test9": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 143,
+      "passed": 143,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

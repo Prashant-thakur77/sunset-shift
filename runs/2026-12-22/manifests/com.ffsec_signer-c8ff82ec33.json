@@ -1,0 +1,1402 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/signer",
+    "module": "com.ffsec:signer",
+    "baseCommit": "2dd6a66ed9f042843744c3759a718f6780315813"
+  },
+  "hash": "45117af7be330b21953c6a38cdb2100e0aecff8130987659f18a98cfdea89c9c",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.ffsec.signer.SignerApplication",
+          "com.ffsec.signer.annotations.Sign",
+          "com.ffsec.signer.annotations.Signed",
+          "com.ffsec.signer.aspect.SignAspect",
+          "com.ffsec.signer.aspect.SignedAspect",
+          "com.ffsec.signer.config.Algorithms",
+          "com.ffsec.signer.config.SignatureConfigManager",
+          "com.ffsec.signer.config.SignerConfiguration",
+          "com.ffsec.signer.exception.SignatureVerificationException",
+          "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandler",
+          "com.ffsec.signer.interceptors.CachingRequestBodyFilter",
+          "com.ffsec.signer.interceptors.ClientInterceptor"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.ffsec.signer.interceptors.ClientInterceptor": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 5
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 3,
+              "total": 4
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.aspect.SignedAspect": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 3,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.config.SignatureConfigManager": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 6
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.config.Algorithms": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.ffsec.signer.aspect.SignAspect": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.config.SignerConfiguration": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandler": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.ffsec.signer.interceptors.CachingRequestBodyFilter": {
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.2.4.RELEASE/spring-boot-starter-web-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.2.4.RELEASE/spring-boot-starter-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.2.4.RELEASE/spring-boot-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.2.4.RELEASE/spring-boot-autoconfigure-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.2.4.RELEASE/spring-boot-starter-logging-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.12.1/log4j-to-slf4j-2.12.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.12.1/log4j-api-2.12.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.25/snakeyaml-1.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.2.4.RELEASE/spring-boot-starter-json-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.10.2/jackson-databind-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.10.2/jackson-annotations-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.10.2/jackson-core-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.10.2/jackson-datatype-jdk8-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.10.2/jackson-datatype-jsr310-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.10.2/jackson-module-parameter-names-2.10.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.2.4.RELEASE/spring-boot-starter-tomcat-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.30/tomcat-embed-core-9.0.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-el/9.0.30/tomcat-embed-el-9.0.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.30/tomcat-embed-websocket-9.0.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-validation/2.2.4.RELEASE/spring-boot-starter-validation-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.0.18.Final/hibernate-validator-6.0.18.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.3.RELEASE/spring-web-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.3.RELEASE/spring-beans-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.3.RELEASE/spring-webmvc-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.3.RELEASE/spring-aop-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.3.RELEASE/spring-context-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.3.RELEASE/spring-expression-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.2.4.RELEASE/spring-boot-starter-test-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.2.4.RELEASE/spring-boot-test-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.2.4.RELEASE/spring-boot-test-autoconfigure-2.2.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.2/jakarta.xml.bind-api-2.3.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.1/jakarta.activation-api-1.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.5.2/junit-jupiter-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.5.2/junit-jupiter-api-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.5.2/junit-platform-commons-1.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.5.2/junit-jupiter-params-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.5.2/junit-jupiter-engine-5.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.5.2/junit-platform-engine-1.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.1.0/mockito-junit-jupiter-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.13.2/assertj-core-3.13.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.1/hamcrest-2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.1.0/mockito-core-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.6/byte-buddy-1.10.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.6/byte-buddy-agent-1.10.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.3.RELEASE/spring-core-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.3.RELEASE/spring-jcl-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.3.RELEASE/spring-test-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.6.3/xmlunit-core-2.6.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aspects/5.2.2.RELEASE/spring-aspects-5.2.2.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/aspectj/aspectjweaver/1.9.5/aspectjweaver-1.9.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-orm/5.2.3.RELEASE/spring-orm-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jdbc/5.2.3.RELEASE/spring-jdbc-5.2.3.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-tx/5.2.3.RELEASE/spring-tx-5.2.3.RELEASE.jar"
+      ],
+      "sources": {
+        "com/ffsec/signer/SignerApplication.java": "aea08410f7b706bd1b2b41e58059161d40435876dabd9b2d288c4ebc9731d62d",
+        "com/ffsec/signer/annotations/Sign.java": "fba8fa55dd0fdebbd2280836eb81fa7195506154eafc23bf1613987e71b6f7b4",
+        "com/ffsec/signer/annotations/Signed.java": "d30e473e2cabeb594cce82a8e03dbbffb705adec8e01b45722948d6e91066d2a",
+        "com/ffsec/signer/aspect/SignAspect.java": "c37b79ca098c1993721c560c2e11f0b27f31d5b74b08bf6c0922ee7c4199a10a",
+        "com/ffsec/signer/aspect/SignedAspect.java": "f82fbfaab7ba23b473ceacc39043fea1043a91fae0c2752bc305cfbfaacf7baf",
+        "com/ffsec/signer/config/Algorithms.java": "d86f769d257a6696df5a4ff2d15a553a880f675e311f683a2733c8dbc6675ba9",
+        "com/ffsec/signer/config/SignatureConfigManager.java": "1d5ad96ee01ce5ca52b530d4cc86c43fa1cdd86d5bb60626173c39f408f13503",
+        "com/ffsec/signer/config/SignerConfiguration.java": "1212add4516601568cd70c11d4812af40cc1a5c8beb4fc00fb34fb945be0af2a",
+        "com/ffsec/signer/exception/SignatureVerificationException.java": "0c41ec0e9ea34e49e63e75fb900527ebb7b3c1ddd12e8e3191ecfbc8047d37c9",
+        "com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandler.java": "39b83119366f0df8efeab9be520b9454d814de322437e78994f83f011b26099b",
+        "com/ffsec/signer/interceptors/CachingRequestBodyFilter.java": "337da030b9bac4013b522b56b26b0b78538d3ed4d4164ab8fc373c77c00b40c2",
+        "com/ffsec/signer/interceptors/ClientInterceptor.java": "2ab52f1d861c2d1ce33653717601faaeca85a599ec49efbfa8e1bffde0ebb8d9"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/9f10cbb18a1bf07b5835327db81724a9/classes",
+        "sha256": "9f10cbb18a1bf07b5835327db81724a9dc676801092883d779e4120b1d9b2ff1"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.ffsec.signer.aspect.SignAspect#makeHeader()",
+            "params": []
+          },
+          {
+            "id": "com.ffsec.signer.aspect.SignedAspect#preHandle()",
+            "params": []
+          },
+          {
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          },
+          {
+            "id": "com.ffsec.signer.config.Algorithms#values()",
+            "params": []
+          },
+          {
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "params": [
+              "byte[]"
+            ]
+          },
+          {
+            "id": "com.ffsec.signer.config.SignatureConfigManager#getAlgorithm()",
+            "params": []
+          },
+          {
+            "id": "com.ffsec.signer.config.SignatureConfigManager#getMyKey()",
+            "params": []
+          },
+          {
+            "id": "com.ffsec.signer.config.SignerConfiguration#restTemplate()",
+            "params": []
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.ffsec.signer.aspect.SignAspect#makeHeader()|0",
+            "id": "com.ffsec.signer.aspect.SignAspect#makeHeader()",
+            "args": [],
+            "out": "throws java.lang.IllegalStateException: \"No thread-bound request found: Are you referring to request attributes outside of an actual web request, or processing a request outside of the originally receiving thread? If you are actually operating within a web request and still receive this message, your code is probably running outside of DispatcherServlet: In this case, use RequestContextListener or RequestContextFilter to expose the current request.\""
+          },
+          {
+            "key": "com.ffsec.signer.aspect.SignedAspect#preHandle()|0",
+            "id": "com.ffsec.signer.aspect.SignedAspect#preHandle()",
+            "args": [],
+            "out": "throws java.lang.IllegalStateException: \"No thread-bound request found: Are you referring to request attributes outside of an actual web request, or processing a request outside of the originally receiving thread? If you are actually operating within a web request and still receive this message, your code is probably running outside of DispatcherServlet: In this case, use RequestContextListener or RequestContextFilter to expose the current request.\""
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|0",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|1",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|2",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|3",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|4",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|5",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|6",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|7",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "#+|/V"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|8",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "H_hmgmE< x#"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|9",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "x"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|10",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              ","
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|11",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "d07xwGr}?F"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|12",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "Lws9o<"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|13",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "AWTGsE"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|14",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              "dF3-$BR"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|15",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              ">RKr\\d"
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)|16",
+            "id": "com.ffsec.signer.config.Algorithms#contains(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns Boolean:false"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|0",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|1",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|2",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|3",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|4",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|5",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|6",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|7",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              ")"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|8",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "!WZN"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|9",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "3rrFta"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|10",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "U2P%+:\"(=E"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|11",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "sHi"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|12",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "v7aNC~`"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|13",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              ",*O$c*ci"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|14",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|15",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)|16",
+            "id": "com.ffsec.signer.config.Algorithms#valueOf(java.lang.String)",
+            "args": [
+              "~6<w"
+            ],
+            "out": "throws java.lang.IllegalArgumentException"
+          },
+          {
+            "key": "com.ffsec.signer.config.Algorithms#values()|0",
+            "id": "com.ffsec.signer.config.Algorithms#values()",
+            "args": [],
+            "out": "returns [com.ffsec.signer.config.Algorithms.HmacMD5,com.ffsec.signer.config.Algorithms.HmacSHA1,com.ffsec.signer.config.Algorithms.HmacSHA256,com.ffsec.signer.config.Algorithms.HmacSHA384,com.ffsec.signer.config.Algorithms.HmacSHA512]"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|0",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              []
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|1",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              null
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|2",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "0"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|3",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "0",
+                "1",
+                "-1",
+                "-128",
+                "127"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|4",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              []
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|5",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              []
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|6",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "-35",
+                "34",
+                "105"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|7",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "-117",
+                "49",
+                "-27"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|8",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "14"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|9",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "-68"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|10",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              []
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|11",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "38"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|12",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "31",
+                "86",
+                "58"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])|13",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#generateSignature(byte[])",
+            "args": [
+              [
+                "-11",
+                "-63",
+                "37",
+                "74"
+              ]
+            ],
+            "out": "throws java.lang.NullPointerException"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#getAlgorithm()|0",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#getAlgorithm()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignatureConfigManager#getMyKey()|0",
+            "id": "com.ffsec.signer.config.SignatureConfigManager#getMyKey()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.ffsec.signer.config.SignerConfiguration#restTemplate()|0",
+            "id": "com.ffsec.signer.config.SignerConfiguration#restTemplate()",
+            "args": [],
+            "out": "returns org.springframework.web.client.RestTemplate"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.ffsec.signer.SignerApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.io.FilePermission ./config/application.properties read"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/ffsec/signer/SignerApplicationMainTest.java",
+          "sha256": "9338dfa9841c1375b4dabab610348ea6a7a5a3a46a9176265a4cdb00c50a6396"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/SignerApplicationTests.java",
+          "sha256": "dfa2920693b7e13c09c249c0c85623e6d5134690d586cb69bf62635a22bd9d86"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/aspect/SignAspectTest.java",
+          "sha256": "8d5b11aa31da586948b8ef3e26f6998b6613f2b196f3107c9bfbcc30654a47ad"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "sha256": "e30575c89d65f62b70e6f301406fa8558c4185be661714f0cc9d02284946a14a"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/config/AlgorithmsTest.java",
+          "sha256": "eabed31334aade03663c76cc09889eddb51f2c1a28be3b523491341200fcf463"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "sha256": "a663123a80b1ec2ec938d1c0dcc9e54dafec2dfeed53b76885ec9a180a53dc1e"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandlerTest.java",
+          "sha256": "db701b40a0c850a9a6af2f44b3baa1a126c3d906e03a2a9e9a2bcbcc41f9a5d0"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/interceptors/CachingRequestBodyFilterTest.java",
+          "sha256": "8b95b24afc0c1a4dd41aabc8e9b7079fc9b45d7ec41e87592fe3c479c1b2ce61"
+        },
+        {
+          "path": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "sha256": "ef18ce1e8efc21a529aa055bf1ed1b36cb4a403496b8d26e39564d1ef4ab4b01"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.ffsec.signer.SignerApplicationMainTest#mainStartsApplication/0",
+          "testId": "com.ffsec.signer.SignerApplicationMainTest#mainStartsApplication",
+          "file": "src/test/java/com/ffsec/signer/SignerApplicationMainTest.java",
+          "className": "com.ffsec.signer.SignerApplicationMainTest",
+          "name": "mainStartsApplication",
+          "line": 10,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.SignerApplicationTests#contextLoads/0",
+          "testId": "com.ffsec.signer.SignerApplicationTests#contextLoads",
+          "file": "src/test/java/com/ffsec/signer/SignerApplicationTests.java",
+          "className": "com.ffsec.signer.SignerApplicationTests",
+          "name": "contextLoads",
+          "line": 10,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignAspectTest#makeHeaderSetsSignAttribute/0",
+          "testId": "com.ffsec.signer.aspect.SignAspectTest#makeHeaderSetsSignAttribute",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignAspectTest",
+          "name": "makeHeaderSetsSignAttribute",
+          "line": 20,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignAspectTest#makeHeaderWithoutRequestContextThrows/0",
+          "testId": "com.ffsec.signer.aspect.SignAspectTest#makeHeaderWithoutRequestContextThrows",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignAspectTest",
+          "name": "makeHeaderWithoutRequestContextThrows",
+          "line": 28,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#missingSignatureHeaderIsRejected/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#missingSignatureHeaderIsRejected",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "missingSignatureHeaderIsRejected",
+          "line": 65,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#undecodableSignatureIsRejected/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#undecodableSignatureIsRejected",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "undecodableSignatureIsRejected",
+          "line": 73,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#validBodySignaturePasses/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#validBodySignaturePasses",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "validBodySignaturePasses",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#wrongBodySignatureIsRejected/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#wrongBodySignatureIsRejected",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "wrongBodySignatureIsRejected",
+          "line": 89,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestUsesSeedHeader/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestUsesSeedHeader",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "bodylessRequestUsesSeedHeader",
+          "line": 98,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestWithWrongSeedSignatureIsRejected/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestWithWrongSeedSignatureIsRejected",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "bodylessRequestWithWrongSeedSignatureIsRejected",
+          "line": 106,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#undecodableSeedIsRejected/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#undecodableSeedIsRejected",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "undecodableSeedIsRejected",
+          "line": 116,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#missingSeedOnBodylessRequestThrowsNullPointer/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#missingSeedOnBodylessRequestThrowsNullPointer",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "missingSeedOnBodylessRequestThrowsNullPointer",
+          "line": 126,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#nonCachingRequestThrowsClassCast/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#nonCachingRequestThrowsClassCast",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "nonCachingRequestThrowsClassCast",
+          "line": 133,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.aspect.SignedAspectTest#noRequestContextThrowsIllegalState/0",
+          "testId": "com.ffsec.signer.aspect.SignedAspectTest#noRequestContextThrowsIllegalState",
+          "file": "src/test/java/com/ffsec/signer/aspect/SignedAspectTest.java",
+          "className": "com.ffsec.signer.aspect.SignedAspectTest",
+          "name": "noRequestContextThrowsIllegalState",
+          "line": 139,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.AlgorithmsTest#containsIgnoresCase/0",
+          "testId": "com.ffsec.signer.config.AlgorithmsTest#containsIgnoresCase",
+          "file": "src/test/java/com/ffsec/signer/config/AlgorithmsTest.java",
+          "className": "com.ffsec.signer.config.AlgorithmsTest",
+          "name": "containsIgnoresCase",
+          "line": 10,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#initWithoutSecretThrows/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#initWithoutSecretThrows",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "initWithoutSecretThrows",
+          "line": 33,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#unknownOrMissingAlgorithmFallsBackToSha256/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#unknownOrMissingAlgorithmFallsBackToSha256",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "unknownOrMissingAlgorithmFallsBackToSha256",
+          "line": 40,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#algorithmIsKeptAsGivenWhenMatchedIgnoringCase/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#algorithmIsKeptAsGivenWhenMatchedIgnoringCase",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "algorithmIsKeptAsGivenWhenMatchedIgnoringCase",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#keyIsSecretBytes/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#keyIsSecretBytes",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "keyIsSecretBytes",
+          "line": 52,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#generatesKnownSignatures/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#generatesKnownSignatures",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "generatesKnownSignatures",
+          "line": 57,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#lowerCaseAlgorithmStillSigns/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#lowerCaseAlgorithmStillSigns",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "lowerCaseAlgorithmStillSigns",
+          "line": 67,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#unsupportedAlgorithmFieldGivesIOException/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#unsupportedAlgorithmFieldGivesIOException",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "unsupportedAlgorithmFieldGivesIOException",
+          "line": 73,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.config.SignatureConfigManagerTest#emptySecretFailsAtSigningTimeWithIllegalArgument/0",
+          "testId": "com.ffsec.signer.config.SignatureConfigManagerTest#emptySecretFailsAtSigningTimeWithIllegalArgument",
+          "file": "src/test/java/com/ffsec/signer/config/SignatureConfigManagerTest.java",
+          "className": "com.ffsec.signer.config.SignatureConfigManagerTest",
+          "name": "emptySecretFailsAtSigningTimeWithIllegalArgument",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#exceptionHasMessage/0",
+          "testId": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#exceptionHasMessage",
+          "file": "src/test/java/com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandlerTest.java",
+          "className": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest",
+          "name": "exceptionHasMessage",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerReturnsUnauthorizedWithMessage/0",
+          "testId": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerReturnsUnauthorizedWithMessage",
+          "file": "src/test/java/com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandlerTest.java",
+          "className": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest",
+          "name": "handlerReturnsUnauthorizedWithMessage",
+          "line": 19,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerWithoutMessageHasNullBody/0",
+          "testId": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerWithoutMessageHasNullBody",
+          "file": "src/test/java/com/ffsec/signer/exceptionhandler/SignatureVerificationExceptionHandlerTest.java",
+          "className": "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest",
+          "name": "handlerWithoutMessageHasNullBody",
+          "line": 27,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#wrapsRequestAndPassesResponseThrough/0",
+          "testId": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#wrapsRequestAndPassesResponseThrough",
+          "file": "src/test/java/com/ffsec/signer/interceptors/CachingRequestBodyFilterTest.java",
+          "className": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest",
+          "name": "wrapsRequestAndPassesResponseThrough",
+          "line": 22,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#nonHttpRequestThrowsClassCast/0",
+          "testId": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#nonHttpRequestThrowsClassCast",
+          "file": "src/test/java/com/ffsec/signer/interceptors/CachingRequestBodyFilterTest.java",
+          "className": "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest",
+          "name": "nonHttpRequestThrowsClassCast",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.ClientInterceptorTest#unsignedRequestPassesThroughUntouched/0",
+          "testId": "com.ffsec.signer.interceptors.ClientInterceptorTest#unsignedRequestPassesThroughUntouched",
+          "file": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "className": "com.ffsec.signer.interceptors.ClientInterceptorTest",
+          "name": "unsignedRequestPassesThroughUntouched",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.ClientInterceptorTest#signAttributeOtherThanTrueIsIgnored/0",
+          "testId": "com.ffsec.signer.interceptors.ClientInterceptorTest#signAttributeOtherThanTrueIsIgnored",
+          "file": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "className": "com.ffsec.signer.interceptors.ClientInterceptorTest",
+          "name": "signAttributeOtherThanTrueIsIgnored",
+          "line": 65,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithBodyGetsSignatureHeaderAndAttributeIsRemoved/0",
+          "testId": "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithBodyGetsSignatureHeaderAndAttributeIsRemoved",
+          "file": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "className": "com.ffsec.signer.interceptors.ClientInterceptorTest",
+          "name": "signedRequestWithBodyGetsSignatureHeaderAndAttributeIsRemoved",
+          "line": 74,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithoutBodyGetsSeedAndMatchingSignature/0",
+          "testId": "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithoutBodyGetsSeedAndMatchingSignature",
+          "file": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "className": "com.ffsec.signer.interceptors.ClientInterceptorTest",
+          "name": "signedRequestWithoutBodyGetsSeedAndMatchingSignature",
+          "line": 89,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.ffsec.signer.interceptors.ClientInterceptorTest#withoutRequestContextThrowsIllegalState/0",
+          "testId": "com.ffsec.signer.interceptors.ClientInterceptorTest#withoutRequestContextThrowsIllegalState",
+          "file": "src/test/java/com/ffsec/signer/interceptors/ClientInterceptorTest.java",
+          "className": "com.ffsec.signer.interceptors.ClientInterceptorTest",
+          "name": "withoutRequestContextThrowsIllegalState",
+          "line": 105,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.ffsec.signer.SignerApplicationMainTest#mainStartsApplication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.SignerApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignAspectTest#makeHeaderSetsSignAttribute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignAspectTest#makeHeaderWithoutRequestContextThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#missingSignatureHeaderIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#validBodySignaturePasses": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#nonCachingRequestThrowsClassCast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#wrongBodySignatureIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestWithWrongSeedSignatureIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#missingSeedOnBodylessRequestThrowsNullPointer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#noRequestContextThrowsIllegalState": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#undecodableSignatureIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#undecodableSeedIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.aspect.SignedAspectTest#bodylessRequestUsesSeedHeader": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.AlgorithmsTest#containsIgnoresCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#initWithoutSecretThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#emptySecretFailsAtSigningTimeWithIllegalArgument": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#lowerCaseAlgorithmStillSigns": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#keyIsSecretBytes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#unknownOrMissingAlgorithmFallsBackToSha256": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#algorithmIsKeptAsGivenWhenMatchedIgnoringCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#generatesKnownSignatures": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.config.SignatureConfigManagerTest#unsupportedAlgorithmFieldGivesIOException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerWithoutMessageHasNullBody": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#handlerReturnsUnauthorizedWithMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.exceptionhandler.SignatureVerificationExceptionHandlerTest#exceptionHasMessage": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#nonHttpRequestThrowsClassCast": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.CachingRequestBodyFilterTest#wrapsRequestAndPassesResponseThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.ClientInterceptorTest#unsignedRequestPassesThroughUntouched": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.ClientInterceptorTest#withoutRequestContextThrowsIllegalState": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithoutBodyGetsSeedAndMatchingSignature": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.ClientInterceptorTest#signAttributeOtherThanTrueIsIgnored": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.ffsec.signer.interceptors.ClientInterceptorTest#signedRequestWithBodyGetsSignatureHeaderAndAttributeIsRemoved": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 117,
+      "missed": 17,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOXOQYKCzg2T7bzCa6",
+        "AaKOXOR6KCzg2T7bzCa7",
+        "AaKOXOR6KCzg2T7bzCa8",
+        "AaKOXOR6KCzg2T7bzCa9",
+        "AaKOXOSRKCzg2T7bzCa-",
+        "AaKOXOSTKCzg2T7bzCa_",
+        "AaKf8HI9Gl5p6JeATXe0",
+        "AaKf8HI9Gl5p6JeATXe1"
+      ]
+    }
+  }
+}

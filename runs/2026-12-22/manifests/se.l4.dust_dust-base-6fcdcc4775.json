@@ -1,0 +1,986 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/dust",
+    "module": "se.l4.dust:dust-base",
+    "baseCommit": "6609637188881d5e8de2a6711191f3150c52bfd2"
+  },
+  "hash": "2f093c2237a0d9d1e68c4039f38db7c1dad05021cecbc999b6c6047374aef90a",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/53821a71a20e8533/dust-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/se/l4/crayon/crayon-core/0.7/crayon-core-0.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/inject/guice/4.1.0/guice-4.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/inject/javax.inject/1/javax.inject-1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/23.1-jre/guava-23.1-jre.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.0.18/error_prone_annotations-2.0.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reflections/reflections/0.9.11/reflections-0.9.11.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/javassist/javassist/3.21.0-GA/javassist-3.21.0-GA.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.3.4/classmate-1.3.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/bval/bval-jsr303/0.5/bval-jsr303-0.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/bval/bval-core/0.5/bval-core-0.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-beanutils/commons-beanutils-core/1.8.3/commons-beanutils-core-1.8.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/commons/commons-lang3/3.1/commons-lang3-3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "dust-core",
+        "dust-jaxrs",
+        "dust-jaxrs-resteasy",
+        "dust-servlet",
+        "dust-validation"
+      ],
+      "files": {}
+    },
+    "results": {
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testNoVariant": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testVariantNoLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testVariantSwedishLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testNoVariantMerged": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testVariantMergedNoLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testVariantMergedSwedishLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testNoVariantMergedWithPipeline": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.asset.AssetManagerTest#testVariantMergedSwedishLocalteWithPipeline": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.CommonSourceTest#testEncodeChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.CommonSourceTest#testEncode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.CommonSourceTest#testSkip": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.CommonSourceTest#testEmit": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.CommonSourceTest#testEncodeOnObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.VarPropertySourceTest#testSimpleGet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.VarPropertySourceTest#testSimpleSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.VarPropertySourceTest#testInMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSimpleChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testStringWithEscape": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSingleIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testNamespacedIdentifier": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testNamespacedMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testMethodWithParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testMethodWithParams2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testChainedMethodWithParams": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testChainedMethodWithParams2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testChainedMethodWithMultiProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSignPlus": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSignNegative": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSignMultiple": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testSubtraction": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testAddition": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testMultiplication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testDivide": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testModulo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testCalculationOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testOr": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testBooleanOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testNotEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testLessThan": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testLessOrEqual": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testGreaterThan": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testGreaterOrEqual": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testTernary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testMultipleIndexes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testFalse": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testTrue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testNegate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.ast.AstTest#testThis": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testLongArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testGetClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testNullPersonName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonNameLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonNameIs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonAge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonAgeLessOrGreater": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testMapAccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testMapIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testListIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testArrayIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testMultiStepIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testMultiStepArrayIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonVerified": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testAnd2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testCalculateLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testCalculateDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testReturnThis": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testGetPublicField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testMixedArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testNotEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testTernary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testPersonClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testNotEqualsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testExposedMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testStringConcat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testNumericComparison": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testNumericOperations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testAnd3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testLongToDoubleInMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testTernaryPrimitive": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testGetReturnClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testExpressionMethodIntegerAsContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testExpressionPropertyIntegerAsContext": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.compiler.CompilerTest#testConversion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testLongArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testGetClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testNullPersonName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonNameLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonNameIs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonAge": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonAgeLessOrGreater": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testAnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testMapAccess": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testMapIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testListIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testArrayIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testMultiStepIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testMultiStepArrayIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonVerified": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testAnd2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonNullFailure": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testPersonInnerFailure": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testCalculateLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testCalculateDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testReturnThis": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testGetPublicField": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testAndChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.DebuggerTest#testMixedArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testKeywords": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testSimpleChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testMethodChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testCommonProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testCommonPropertyWithSubResoultion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testCommonPropertyWithMethodResoultion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testCommonPropertyWithSubAndMethodResoultion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testGenericMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testIndexedMethod": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testMethodNullParam": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testMethodConstantParam": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testExposedProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testLongArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testStringArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.ResolverTest#testArrayWithProperty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.TypeResolvingTest#testInterfaceBubbling": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.TypeResolvingTest#testBAndD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.TypeResolvingTest#testCAndD": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.TypeResolvingTest#testI1AndI2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.expression.resolver.TypeResolvingTest#testBAndC": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.resource.ResourceVariantTest#testNoLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "se.l4.dust.core.internal.resource.ResourceVariantTest#testWithLocale": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 149,
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

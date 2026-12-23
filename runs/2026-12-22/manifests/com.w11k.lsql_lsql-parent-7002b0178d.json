@@ -1,0 +1,1165 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/lsql",
+    "module": "com.w11k.lsql:lsql-parent",
+    "baseCommit": "f58c7d26bf71fa48b82c9002611dd4f90518c78b"
+  },
+  "hash": "d254ced230e3d5e7de32092ec1e54cd31dbec69c20d5cc761e6dc056b85be5d6",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/6a312acad0c7a264/lsql-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.7/slf4j-api-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/guava/guava/23.0/guava-23.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/errorprone/error_prone_annotations/2.0.18/error_prone_annotations-2.0.18.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/reactivex/rxjava2/rxjava/2.1.8/rxjava-2.1.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/reactivestreams/reactive-streams/1.0.2/reactive-streams-1.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.2.2/jackson-core-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.2.2/jackson-databind-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.2.2/jackson-annotations-2.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-joda/2.3.1/jackson-datatype-joda-2.3.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/joda-time/joda-time/2.2/joda-time-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/postgresql/postgresql/42.2.1/postgresql-42.2.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/h2database/h2/1.3.172/h2-1.3.172.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testng/testng/6.8.5/testng-6.8.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.10/junit-4.10.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.1/hamcrest-core-1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/beanshell/bsh/2.0b4/bsh-2.0b4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/beust/jcommander/1.27/jcommander-1.27.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.6/snakeyaml-1.6.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "lsql-doc/pom.xml:include": [
+          "**/com/w11k/lsql/example/*.java"
+        ]
+      },
+      "modules": [
+        "lsql-core",
+        "lsql-doc",
+        "lsql-generation-tests",
+        "lsql-guice"
+      ],
+      "files": {}
+    },
+    "results": {
+      "com.w11k.lsql.RowKeyConverterTest#rowKeyConversionsForPrimaryColumn_JavaCamelCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowKeyConverterTest#rowKeyConversions_JavaCamelCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowKeyConverterTest#rowKeyConversions_Noop": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowKeyConverterTest#testColumnNameCamelCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowKeyConverterTest#testTableNameCamelCase": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LinkedRowTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LinkedRowTest#newLinkedRowCopiesDataWithIdAndRevisionColumn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LinkedRowTest#removeIdAndRevision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LinkedRowTest#save": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LinkedRowTest#toObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoQueryTest#executeRawQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableColumnIgnoreTest#ignoreColumnOnInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableColumnIgnoreTest#ignoreColumnOnLoad": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableColumnIgnoreTest#ignoreColumnOnQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableColumnIgnoreTest#ignoreColumnOnUpdateFlag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.InitColumnCallbackTest#callbackGetsCalled": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LSqlTest#execute": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LSqlTest#executeShouldThrowRuntimeExceptionOnWrongStatement": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LSqlTest#getConnectionFromConnectionFactory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.LSqlTest#getConnectionThrowsDatabaseAccessException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#deleteById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#fieldsUsesColumnConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#insert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#insertAssignsDefaultValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#insertIgnoresDefaultValueOnPureInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#insertIgnoresFieldsFromSubclass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#loadById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#nullInColumnForStringFieldInPojo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.pojo.PojoTableTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#failOnWrongTableName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#fetchColumns": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#fetchMetaWithRecursiveFkTable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#getById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#getByIdReturnAbsentOnWrongId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertFailsOnWrongColumnName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertRemovesNullIdValueInRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertShouldFailOnWrongKeys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertShouldPutIdIntoRowObject": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#insertShouldReturnGeneratedKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#noopOnEmptyColumnListToUpdate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#save": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#saveWithoutAutoIncrement": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#updateById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#updateShouldFailOnWrongKeys": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#updateShouldFailWhenIdNotPresent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#updateWithCustomWhere": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TableTest#updateWithWrongId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#converterCanHandleClobNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#converterForColumnValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testChar": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testCharArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testDate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testNullInt": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.TypeMapperTypeTest#testText": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.ObjectToJsonStringConverterTest#listOfMapStringString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.ObjectToJsonStringConverterTest#listOfMapStringStringInALinkedRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.ObjectToJsonStringConverterTest#listOfString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.ObjectToJsonStringConverterTest#pojo": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#addKeyVals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#constructorCreatesDefensiveCopy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#explicitlyConvertValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#failOnWrongType": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#getAsThrowsExceptionOnWrongKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#implicitlyConvertValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#longToDateTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#stringToDateTimeConversion": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#testNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RowTest#testNullValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.SqlFileReaderTest#readSqlFileForClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#explicitParameterConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#listLiteralQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#listLiteralQueryParameterEmptyArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#listLiteralQueryParameterWithPlaceholderStrings": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#literalQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#nullValueAsNamedQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#nullValueAsQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#outConverterConfiguration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotations1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotations2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotations3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotations4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotations5": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#queryParameterTypeAnnotationsAreCheckedAtQueryTime": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#resultSetTypeAnnotations": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementInsert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementNoParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameterMultipleOccurence": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameterSpecialName1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameterSpecialName2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameterSpecialName3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneParameterSpecialName4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneUnnamed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneUnnamed2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneUnnamed3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementOneUnnamedWithTableNameInQuery": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParametersInOneLine": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParametersMultipleOccurences": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParametersUnnamed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParametersUnnamedMissingSpace": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementThreeParametersUnused": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementTwoParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.statement.AnnotatedSqlStatementTest#statementUnusedParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RevisionSupportTest#deleteFailsOnWrongRevision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RevisionSupportTest#insertSetsRevision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RevisionSupportTest#updateFailsOnWrongRevision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.RevisionSupportTest#updateIncreasesRevision": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli.CodeGenUtilsTest#getJavaCodeNameTests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#aliasedColumn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#aliasedColumnForAggregationFunction": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#canUseCalculatedColumnsTogetherWithNormalColumnsOneTable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#configSettingsToUseColumnTypeForConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#failOnMissingConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#failOnUnusedConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#normalColumn": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryConverterTest#settingNullAsConverterUsesTypeBasedConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli.StmtsCaseConversionsTest#gen": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli.TestCliProjectGenerationTest#createTestFiles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli.TestCliProjectGenerationTest#printHelpOnMissingParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli.TestCliProjectGenerationTest#printHelpOnWrongParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#failOnDuplicateColumnsInTheResultSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#failsOnDublicateColumnsInResultSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#flatMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#ignoreDuplicateColumnsInTheResultSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#query": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#queryGetFirstRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#queryList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#queryMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#rxApiTests": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.PlainQueryTest#rxResultSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#delete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#deleteById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#insert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#insertAndLoad": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#load": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#save": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CrudTest#update": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.CustomDeserializerTest#getBinaryStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.StmtCaseConversionsTest#statementSelect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#asWithClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#asWithInstance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#dataClassEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#dataClassHashCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#dataClassToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#nullableAndNonnullAnnotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#queryParameterWithDot": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#statementDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#statementSelect": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#toInternalMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#toRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#updatedWith": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#useStaticUtilFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.Stmt1Test#with": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.TestCliCustomConverterTest#statementDelete": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.TestCliCustomConverterTest#testQueryParameter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#asWithClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#asWithInstance": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#dataClassEquals": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#dataClassHashCode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#dataClassToString": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#nullableAndNonnullAnnotation": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#toInternalMap": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#toRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#updatedWith": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#useStaticUtilFields": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ApiTest#with": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ClassRowConversionTest#classToRow": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.cli_tests.tests.ClassRowConversionTest#rowToClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.tests.dao.DaoTests#testLSqlFileInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.w11k.lsql.tests.dao.DaoTests#testLSqlInjection": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 178,
+      "passed": 178,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

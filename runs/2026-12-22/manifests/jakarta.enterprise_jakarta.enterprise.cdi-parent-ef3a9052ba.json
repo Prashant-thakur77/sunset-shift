@@ -1,0 +1,119 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/cdi",
+    "module": "jakarta.enterprise:jakarta.enterprise.cdi-parent",
+    "baseCommit": "5ec52c896649fde53fa18e93c220d70d5d45c54d"
+  },
+  "hash": "2b5d8e7b4bca4d62b245bfd27a614cb99b544d098fe9a6e3e5f600724b8854c0",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/10f254b060db2589/lang-model/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/2.1.0-B1/jakarta.annotation-api-2.1.0-B1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/el/jakarta.el-api/4.0.0/jakarta.el-api-4.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/interceptor/jakarta.interceptor-api/2.0.0/jakarta.interceptor-api-2.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/inject/jakarta.inject-api/2.0.0/jakarta.inject-api-2.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/transaction/jakarta.transaction-api/2.0.0-RC2/jakarta.transaction-api-2.0.0-RC2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/testng/testng/6.8.8/testng-6.8.8.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/beanshell/bsh/2.0b4/bsh-2.0b4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/beust/jcommander/1.27/jcommander-1.27.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {
+        "api/pom.xml:exclude": [
+          "**/privileged/**"
+        ],
+        "api/pom.xml:include": [
+          "**/privileged/**"
+        ],
+        "api/pom.xml:argLine": [
+          "-Djava.security.manager -Djava.security.policy=${project.build.testOutputDirectory}/java.policy"
+        ]
+      },
+      "modules": [
+        "api",
+        "lang-model",
+        "spec"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.jboss.cdi.api.test.privileged.annotation.AnnotationLiteralTest#annotationTypeShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jboss.cdi.api.test.privileged.annotation.AnnotationLiteralTest#equalsShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jboss.cdi.api.test.privileged.annotation.AnnotationLiteralTest#hashCodeShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jboss.cdi.api.test.privileged.annotation.AnnotationLiteralTest#toStringShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.jboss.cdi.api.test.privileged.CDIPrivilegedTest#cdiCurrentShouldWork": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

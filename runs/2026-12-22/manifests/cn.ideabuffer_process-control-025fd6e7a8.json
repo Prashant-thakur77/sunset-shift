@@ -1,0 +1,443 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/process-control",
+    "module": "cn.ideabuffer:process-control",
+    "baseCommit": "ccb8a8fc946b859c977e0fb4dd7f842d6fe92d7f"
+  },
+  "hash": "9182cd91fdd54191b4d2eaf739204a5fbe4a81b60b883b316b226d2c10e87db8",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/1eb73283f3590915/process-core/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/org/jetbrains/annotations/17.0.0/annotations-17.0.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+        "/home/prashant/.cache/sunset-shift/pit/1eb73283f3590915/process-annotation/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.10.0/jackson-core-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.10.0/jackson-databind-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.10.0/jackson-annotations-2.10.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.12/junit-4.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "process-annotation",
+        "process-api",
+        "process-core",
+        "process-extension",
+        "process-extension/process-retry"
+      ],
+      "files": {}
+    },
+    "results": {
+      "cn.ideabuffer.process.api.test.TestApi#testSub": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.api.test.TestApi#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testGenericAggregateListWithException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testParallelDistributeAggregate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testSerialDistributeAggregate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testTimeoutGenericAggregateList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testUnitAggregateList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testDoubleAvg": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testDoubleSum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testIntArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testIntAvg": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testIntSum": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.AggregateTest#testGenericAggregateList": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testDoWhileBreak": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testDoWhileContinue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testWhile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testIf": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testWhileContinue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testWhileBreak": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testDoWhile": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConditionNodeTest#testNesting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ConvertProcessorTest#testConvert": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.EnabledTest#testEnable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ExecutableNodeTest#testSimpleExecutableNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ExecutableNodeTest#testParallel": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.KeyCheckTest#resultKeyTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.KeyCheckTest#keyNotWritableTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.KeyCheckTest#unreadableKeyTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.KeyMapperTest#testMapping": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.LifecycleTest#testLifecycle1": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.NodeGroupTest#resultTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.NodeGroupTest#resultTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testAtLeastOneFinished": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testAllFinished": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testParallelNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testAtLeastOneProceeded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testAtLeastOneProceeded2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testSubmitted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ParallelTest#testAllProceeded": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testGetNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testInstanceResult": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testSubChain": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testTryCatchFinally": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testInstanceResult2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testBranchWithExecutor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.ProcessInstanceTest#testBranch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testIfAndRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testTrueRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testFalseRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testAndRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testOrRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.RuleTest#testNotRule": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.TransmitTest#testTransmitNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.TryCatchFinallyTest#grammarTest2": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.TryCatchFinallyTest#grammarTest3": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.TryCatchFinallyTest#grammarTest4": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.TryCatchFinallyTest#grammarTest": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.WrapperTest#testDefaultProcessorProxy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.WrapperTest#testWhileProcessorProxy": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cn.ideabuffer.process.core.test.WrapperTest#testDefaultProcessorProxyThrowing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 60,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

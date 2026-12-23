@@ -1,0 +1,3 @@
+company/src/test/java/company/CompanyApplicationCharacterizationTest.java
+company/src/test/java/company/CompanyControllerTest.java
+company/src/test/java/company/SecurityConfigurationCharacterizationTest.java

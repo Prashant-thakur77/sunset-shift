@@ -1,0 +1,6 @@
+src/test/java/DemoTest.java
+src/test/java/org/comic_conmuseum/fan_forge/backend/ModelsCharacterizationTest.java
+src/test/java/org/comic_conmuseum/fan_forge/backend/PersistenceAndEndpointsCharacterizationTest.java
+src/test/java/org/comic_conmuseum/fan_forge/backend/ResultSetAndInputsCharacterizationTest.java
+src/test/java/org/comic_conmuseum/fan_forge/backend/filters/EndpointsAndFiltersCharacterizationTest.java
+src/test/resources/application.properties

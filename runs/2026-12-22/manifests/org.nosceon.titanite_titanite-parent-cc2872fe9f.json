@@ -1,0 +1,738 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/titanite",
+    "module": "org.nosceon.titanite:titanite-parent",
+    "baseCommit": "d06c3f6e2b9a7b3ec01c4281a3e865051fe1e224"
+  },
+  "hash": "cdb9e050fb860f550168b226084fd32a5ed3f184e1f0f8f04bb18cf391daadc6",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "not_run",
+        "reason": "the module has no classes to mutate"
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/pit/cc6e789409d86eac/titanite/target/classes",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec-http/4.0.23.Final/netty-codec-http-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-codec/4.0.23.Final/netty-codec-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-transport/4.0.23.Final/netty-transport-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-handler/4.0.23.Final/netty-handler-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-buffer/4.0.23.Final/netty-buffer-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/netty/netty-common/4.0.23.Final/netty-common-4.0.23.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.7/slf4j-api-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-simple/1.7.7/slf4j-simple-1.7.7.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/bootstrap/3.1.0/bootstrap-3.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/webjars/jquery/1.9.0/jquery-1.9.0.jar"
+      ],
+      "sources": {},
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/e3b0c44298fc1c149afbf4c8996fb924/classes",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [],
+        "calls": [],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "titanite",
+        "titanite-auth",
+        "titanite-examples/chat",
+        "titanite-examples/helloworld",
+        "titanite-examples/tweetmap",
+        "titanite-json-gson",
+        "titanite-json-jackson",
+        "titanite-scope-flash",
+        "titanite-scope-session",
+        "titanite-view-freemarker",
+        "titanite-view-mustache",
+        "titanite-xml-jaxb"
+      ],
+      "files": {}
+    },
+    "results": {
+      "org.nosceon.titanite.BasicAuthenticationTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.json.GsonMapperTest#testFromJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.json.GsonMapperTest#testToJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.json.JacksonMapperTest#testFromJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.json.JacksonMapperTest#testToJson": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashE2ETest#testA": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashE2ETest#testB": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashE2ETest#testC": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashFilterTest#testInvalidCookieName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashFilterTest#testCookieNameCannotBeEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashFilterTest#testCookieNameCannotBeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FlashNotAvailableE2ETest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testClear": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testInvalidSignature": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testA": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testB": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testC": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionE2ETest#testUnsigned": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testInvalidCookieName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testCookieNameCannotBeEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testSecretCannotBeEmpty": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testCookieNameCannotBeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testInvalidSecret": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionFilterTest#testSecretNameCannotBeNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SessionNotAvailableE2ETest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.FreemarkerViewRendererTest#testView": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.FreemarkerViewRendererTest#testWithAnnotatedView": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.FreemarkerViewRendererTest#testRenderViewByName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.MustacheViewRendererTest#testView": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.MustacheViewRendererTest#testWithAnnotatedView": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.view.MustacheViewRendererTest#testRenderViewByName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.xml.JaxbMapperTest#testToXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.xml.JaxbMapperTest#testFromXml": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testPrimaryTagWithInvalidChars": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWildcardWithEmptySubTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWildcardWithSubTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWithMultipleParameters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testAccepts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testInvalidEmptySubTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWithInvalidQualityFactory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWithQualityFactor": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWildcard": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testSubTagWithInvalidLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testBestCandidate": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testSubTagWithInvalidChars": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testPrimayTagWithInvalidLength": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableLanguageTest#testWithoutSubTag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AcceptableTypesTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.AttributesTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.BodyWriterResponseTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ChunkedOutputResponseTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.CompositeHandlerTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ContinueExpectedTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ControllersTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.CookiesTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ExceptionsTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ExceptionsTest#testInternalServerException": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FileResponseBodyTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FileServiceTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FileUploadTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FileUploadTooLargeTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FiltersTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.FormsParamsTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.GlobalFiltersTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.HeadMethodTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.HeadersTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.HttpServerConfigTest#testDefaultValues": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.HttpServerConfigTest#testFallbackToSystemProperties": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MediaTypeTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MethodNotAllowedTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MethodsTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetDoubles": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetLongs": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetBooleans": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetInts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetFloats": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.MultiParamsTest#testGetShorts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.OptionsMethodTest$DefaultFallbackTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.OptionsMethodTest$OptionsWithHandlerTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testParameterizedPatternWithDashInParameterName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testSimplePattern": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testEmptyDynamicPart": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testMoreThanOneSegment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testParameterizedPattern": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testIdentifierOccursMoreThanOnce": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testParameterizedPatternWithUnderscoreInParameterName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testRequiredDynamicPart": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testMultSegmentCanOnlyBeSetOnEnd": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ParameterizedPatternTest#testIdentifierOccursMoreThanOnceWithMultiSegment": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.PathParamsTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.PatternMatchingFilterTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.QueryParamsTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.RawBodyTest#test": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.RequestBodyTooLargeTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ResourceServiceTest#testA": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ResourceServiceTest#testB": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ResourceServiceTest#testC": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.ServerSentEventsE2ETest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SimpleResponseTest#test": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetInteger": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetFloat": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetShort": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetLong": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetBoolean": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.SingleParamsTest#testGetDouble": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.WebSocketsTest#testText": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.nosceon.titanite.WebSocketsTest#testBinary": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 118,
+      "passed": 118,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+src/test/java/com/adeliosys/sample/GraphQLApplicationConfigTest.java
+src/test/java/com/adeliosys/sample/GraphQLApplicationTest.java
+src/test/java/com/adeliosys/sample/graphql/ResolverCharacterizationTest.java
+src/test/java/com/adeliosys/sample/model/ModelCharacterizationTest.java

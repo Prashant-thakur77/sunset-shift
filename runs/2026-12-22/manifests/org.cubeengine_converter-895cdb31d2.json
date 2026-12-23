@@ -1,0 +1,1438 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/ReflecT",
+    "module": "org.cubeengine:converter",
+    "baseCommit": "0edd1898b16203faba68da32e3ef89d3d7773b42"
+  },
+  "hash": "fdbf25e779245e9fb9e87332cfabd3d20ff0d5c6c4502389ae8bccf3557d8c3a",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read: d artifact org.cubeengine:reflect:pom:3.0.2-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read: d artifact org.cubeengine:reflect:pom:3.0.2-SNAPSHOT and 'parent.relativePath' points at wrong local POM @ line 5, column 13 -> [Help 2]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {
+        "org/cubeengine/converter/ConversionException.java": "e298462afa547a019d6391b1c62bc0e82b84c72d62610314f14ce3e107c6a535",
+        "org/cubeengine/converter/ConverterManager.java": "466bbb5f15d55c48d4ddae1363d710c8f4a5964f3a2e25da1723db7d2534107d",
+        "org/cubeengine/converter/ConverterNotFoundException.java": "1c016721b7826e5f4b0f6a7a73b6f2787193328c4d94b9b4894df9187726e89a",
+        "org/cubeengine/converter/InvalidPathException.java": "3e66dae0084817bf88341c698165cb4cf6a79575fc9001bf2c26d822e279b33d",
+        "org/cubeengine/converter/converter/BooleanConverter.java": "3314a0c5967a1b2435c3f8a492698a69604c318c0a54bbbf9f3585ba16f8e963",
+        "org/cubeengine/converter/converter/ByteConverter.java": "b9ca9f69c6da387cfdd3aa6f4371c5ea9b563f1866405e60aa2f9aec70ba5cf7",
+        "org/cubeengine/converter/converter/ClassConverter.java": "b327147dab0450ae77706cf873fabe37101760f0adf2c889e48d87ae370229fb",
+        "org/cubeengine/converter/converter/ClassedConverter.java": "1b2fd5e63cb84715f45c48c19ce728fc025655e6d81af5a4f752ad35de819922",
+        "org/cubeengine/converter/converter/Converter.java": "2dc0e8dd63be0f8941705f21f30bd9e0ab853756bd4164d8a823d488e74be8e5",
+        "org/cubeengine/converter/converter/DateConverter.java": "e14cac81e159057bee700be6261adb6c5f7911fe84cb3d7cd2ade5a09560ef24",
+        "org/cubeengine/converter/converter/DoubleConverter.java": "05990f9067488beea9e97ce3c5367e186c9073f515d7f0910f566a8ce22b0df6",
+        "org/cubeengine/converter/converter/EnumConverter.java": "26c992cd82a8fae65654e218165e1e2ceb65fd48b84f9521503cf82790d7e03a",
+        "org/cubeengine/converter/converter/FileConverter.java": "7bed17ea643b6f6d2298a5cb78ab32d694f38d210883203108787afa2462a995",
+        "org/cubeengine/converter/converter/FloatConverter.java": "b8d697d142356c2b46f306600874b3fbe85f7e9aeab3a054dbe4de9f06aa1be8",
+        "org/cubeengine/converter/converter/IntegerConverter.java": "112aa404d6bea7c6f7c3c895a9a1f18748dff12289ddfd44e356146946d8f1e9",
+        "org/cubeengine/converter/converter/LevelConverter.java": "47377dc98be67629eea306563b672276545d0f773ba9979ca7fa55d4380e6b9a",
+        "org/cubeengine/converter/converter/LocaleConverter.java": "22e824ce6e5cc2a256f4942e4d7d46241b393ca1c622a6ebe0cf9cab475259a7",
+        "org/cubeengine/converter/converter/LongConverter.java": "64c9270eb667049f2c55ec163c861b8f2f068499ac8bc31edf6d37882967710d",
+        "org/cubeengine/converter/converter/ShortConverter.java": "4ccabf84bcd1fab2ee5afde49a900d3bd5fd0185d7616e9f04dc3cfc5eb631c9",
+        "org/cubeengine/converter/converter/SimpleConverter.java": "14833c2357b27f76ecf6ad1b0053f65073cd5f26406d0a589ebbd3a543f43f2a",
+        "org/cubeengine/converter/converter/SingleClassConverter.java": "488c762b558c9d618ad1382739831775b068d1a886ea17d71f90010615d8e287",
+        "org/cubeengine/converter/converter/StringConverter.java": "bbb4bdce9b9be5f587951553b6576ee3a29041c612e87cbba5bbb29752650086",
+        "org/cubeengine/converter/converter/UUIDConverter.java": "f165e0679ad7c999fe869ed103eac19acf4005e72c209fd086ac5b3ea7976cd0",
+        "org/cubeengine/converter/converter/generic/ArrayConverter.java": "0e3880896fb3761f647546bb49bcc335103122a3b5b2655fc2903506b4051367",
+        "org/cubeengine/converter/converter/generic/CollectionConverter.java": "c2137f80b58d4b810c8576b7d8d9f18714a3faa1ace59db638523e0b626d0f59",
+        "org/cubeengine/converter/converter/generic/GenericConverter.java": "122041dab8b852eb2696bf3a0e050259bb3b0e2210e9529e75d85ccdfebcbc5e",
+        "org/cubeengine/converter/converter/generic/MapConverter.java": "c665b61dc2257bb8062f4da1b4ee13ce3c08ca417489f9f1a1b91a7fa5585d62",
+        "org/cubeengine/converter/node/BooleanNode.java": "1fd794804a5c54c6f8ffb019e48f8075a3a7e48c5c638a3141f877e403157339",
+        "org/cubeengine/converter/node/ByteNode.java": "e533ad4f415624aae1c37e619000980eca769cf6a58aaaf9dd47a4c6a35f77c0",
+        "org/cubeengine/converter/node/CharNode.java": "bda2e844c96ef9e2ae0d67762c0d5ae8decee3ebbdad83137a083734f8ddb00a",
+        "org/cubeengine/converter/node/Commentable.java": "a9707286bdef77f90558603a3bc2abc52abec3ad6c3d11f14cc9a47805a6f3b0",
+        "org/cubeengine/converter/node/ContainerNode.java": "4015779256620d27b39fdaa0c4928e048d9a075cc1612ccc8dfa5d19f03ea3dc",
+        "org/cubeengine/converter/node/DoubleNode.java": "6c1115a0f02230debbc93921ca33611eb67387e4f258411d5870442b20e82097",
+        "org/cubeengine/converter/node/FloatNode.java": "04d6bed591b2cf71e9be8a5caa425bbc71be662d7b190c8345582b6a9d4be706",
+        "org/cubeengine/converter/node/IntNode.java": "ac1c1b4c357cc792eaa21e77ddedbf07aa9f0170a6b011dbb4f4921e818ef7be",
+        "org/cubeengine/converter/node/ListNode.java": "d2057ca2e5a4e18c5e9c5c3fc09fede182ea49fa494bfe65c558a4b3789070e4",
+        "org/cubeengine/converter/node/LongNode.java": "da13b25bab2dcef8ad3637717dea6a72750a4eb618e1af55ccce7f708bb98926",
+        "org/cubeengine/converter/node/MapNode.java": "4cfc83f08db4a1e66e3ec96221f1e8aefe56fac08d5e0ee3783d4c34afdbf21f",
+        "org/cubeengine/converter/node/Node.java": "de793114e38bd542a98acfa6bf73bfc9942be6b31d379d5cb62b8ee0d41a3691",
+        "org/cubeengine/converter/node/NullNode.java": "27c267d1f8725e17ca87f64f1fd7ab77eb4d5778e2921f9ce1403213adfe5fbe",
+        "org/cubeengine/converter/node/Path.java": "c22f44dbde0db9063e788fe8d1c3c190a5cbef5ba54dbbae8577024a61344497",
+        "org/cubeengine/converter/node/ShortNode.java": "00fdc41369a2e7ba7326c4bf256e22681ffcea54bfc9dd61d5ad9a0febbe0f92",
+        "org/cubeengine/converter/node/StringNode.java": "ea834151fbc72085a8f27fa072e4351bc51b7e4e3966c1d8d8ea87aa5f9e2ea7",
+        "org/cubeengine/converter/node/ValueNode.java": "31bd864ceb25823787da763f85cbb95d90f3b21012ea8e0268173818c03aaf58"
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "sha256": "3c57aaceb00f3a478ce9186c418a8bb188bf31164680b07db3bfd9329e54fb73"
+        },
+        {
+          "path": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "sha256": "fd0945c3abff5743805c08ebb1ba89474dfa20d07d9c08dab98c7274013b59a1"
+        },
+        {
+          "path": "src/test/java/org/cubeengine/converter/ConverterManagerTest.java",
+          "sha256": "2c31dc16147dd15dfcc708f97d9467e9432a3ac4040402081ef0cd901e771306"
+        },
+        {
+          "path": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "sha256": "fd94af57f104133bab70503d5b5b10689c55b923c5e52604a561ea5c92257e3b"
+        }
+      ],
+      "methods": [
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#conversionExceptionMessages/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#conversionExceptionMessages",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "conversionExceptionMessages",
+          "line": 112,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#simpleExceptions/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#simpleExceptions",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "simpleExceptions",
+          "line": 130,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#integerConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#integerConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "integerConverter",
+          "line": 141,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#longConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#longConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "longConverter",
+          "line": 161,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#shortConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#shortConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "shortConverter",
+          "line": 173,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#byteConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#byteConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "byteConverter",
+          "line": 184,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#doubleConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#doubleConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "doubleConverter",
+          "line": 195,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#floatConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#floatConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "floatConverter",
+          "line": 207,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#booleanConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#booleanConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "booleanConverter",
+          "line": 218,
+          "kind": "Test",
+          "assertions": 10,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#stringConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#stringConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "stringConverter",
+          "line": 243,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#uuidConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#uuidConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "uuidConverter",
+          "line": 254,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#dateConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#dateConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "dateConverter",
+          "line": 267,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#levelConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#levelConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "levelConverter",
+          "line": 279,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#localeConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#localeConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "localeConverter",
+          "line": 300,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#classConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#classConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "classConverter",
+          "line": 317,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#fileConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#fileConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "fileConverter",
+          "line": 335,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#enumConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#enumConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "enumConverter",
+          "line": 345,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#collectionFactory/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#collectionFactory",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "collectionFactory",
+          "line": 361,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterToNode/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterToNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "collectionConverterToNode",
+          "line": 371,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterFromNode/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterFromNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "collectionConverterFromNode",
+          "line": 385,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#mapFactory/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#mapFactory",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "mapFactory",
+          "line": 412,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterToNode/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterToNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "mapConverterToNode",
+          "line": 419,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterFromNode/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterFromNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "mapConverterFromNode",
+          "line": 436,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterCharacterizationTest#arrayConverter/0",
+          "testId": "org.cubeengine.converter.ConverterCharacterizationTest#arrayConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterCharacterizationTest",
+          "name": "arrayConverter",
+          "line": 462,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#defaultConvertersAreRegistered/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#defaultConvertersAreRegistered",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "defaultConvertersAreRegistered",
+          "line": 94,
+          "kind": "Test",
+          "assertions": 11,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#matchConverterNullAndUnknown/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#matchConverterNullAndUnknown",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "matchConverterNullAndUnknown",
+          "line": 110,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverter/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverter",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "registerConverter",
+          "line": 134,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverterIgnoresNulls/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverterIgnoresNulls",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "registerConverterIgnoresNulls",
+          "line": 148,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConverterByKeyClassAndConverterClass/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConverterByKeyClassAndConverterClass",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "removeConverterByKeyClassAndConverterClass",
+          "line": 164,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConvertersClearsEverything/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConvertersClearsEverything",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "removeConvertersClearsEverything",
+          "line": 184,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#subManagerFallsBackToParent/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#subManagerFallsBackToParent",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "subManagerFallsBackToParent",
+          "line": 208,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#withFallback/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#withFallback",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "withFallback",
+          "line": 239,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNode/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertToNode",
+          "line": 256,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNodeCollectionsAndArrays/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNodeCollectionsAndArrays",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertToNodeCollectionsAndArrays",
+          "line": 275,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNode/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNode",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertFromNode",
+          "line": 293,
+          "kind": "Test",
+          "assertions": 8,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeWrapsFailures/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeWrapsFailures",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertFromNodeWrapsFailures",
+          "line": 307,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeGenerics/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeGenerics",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertFromNodeGenerics",
+          "line": 321,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeArrays/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeArrays",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "convertFromNodeArrays",
+          "line": 347,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerCharacterizationTest#roundTrips/0",
+          "testId": "org.cubeengine.converter.ConverterManagerCharacterizationTest#roundTrips",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerCharacterizationTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerCharacterizationTest",
+          "name": "roundTrips",
+          "line": 371,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.ConverterManagerTest#testSimpleConverters/0",
+          "testId": "org.cubeengine.converter.ConverterManagerTest#testSimpleConverters",
+          "file": "src/test/java/org/cubeengine/converter/ConverterManagerTest.java",
+          "className": "org.cubeengine.converter.ConverterManagerTest",
+          "name": "testSimpleConverters",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#twoStringConstructorIsSeparatorAndPath/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#twoStringConstructorIsSeparatorAndPath",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "twoStringConstructorIsSeparatorAndPath",
+          "line": 46,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#commentableCopiesArrays/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#commentableCopiesArrays",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "commentableCopiesArrays",
+          "line": 55,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#inheritedFlag/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#inheritedFlag",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "inheritedFlag",
+          "line": 71,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodes/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodes",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "valueNodes",
+          "line": 82,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsTextWithNullValueThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsTextWithNullValueThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "valueNodeAsTextWithNullValueThrows",
+          "line": 99,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsStringWithNullValue/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsStringWithNullValue",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "valueNodeAsStringWithNullValue",
+          "line": 105,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#booleanNodes/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#booleanNodes",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "booleanNodes",
+          "line": 111,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 1,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#nullNode/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#nullNode",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "nullNode",
+          "line": 123,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#pathFromParts/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#pathFromParts",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "pathFromParts",
+          "line": 135,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#pathSubPath/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#pathSubPath",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "pathSubPath",
+          "line": 148,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#pathSplitting/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#pathSplitting",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "pathSplitting",
+          "line": 158,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPath/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPath",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "emptyPath",
+          "line": 170,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetFirstThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetFirstThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "emptyPathGetFirstThrows",
+          "line": 179,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetLastThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetLastThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "emptyPathGetLastThrows",
+          "line": 185,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#pathPartsAreUnmodifiable/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#pathPartsAreUnmodifiable",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "pathPartsAreUnmodifiable",
+          "line": 192,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeBasics/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeBasics",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeBasics",
+          "line": 200,
+          "kind": "Test",
+          "assertions": 14,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeKeepsInsertionOrder/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeKeepsInsertionOrder",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeKeepsInsertionOrder",
+          "line": 224,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeEmptyKeyThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeEmptyKeyThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeEmptyKeyThrows",
+          "line": 235,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeAsTextThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeAsTextThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeAsTextThrows",
+          "line": 249,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeNestedPaths/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeNestedPaths",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeNestedPaths",
+          "line": 255,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeSetPathThroughValueNodeThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeSetPathThroughValueNodeThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeSetPathThroughValueNodeThrows",
+          "line": 269,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeGetPathThroughValueNodeThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeGetPathThroughValueNodeThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeGetPathThroughValueNodeThrows",
+          "line": 285,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemovePathThroughValueNodeThrows/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemovePathThroughValueNodeThrows",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeRemovePathThroughValueNodeThrows",
+          "line": 301,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveDoesNotLowerCaseKey/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveDoesNotLowerCaseKey",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeRemoveDoesNotLowerCaseKey",
+          "line": 317,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveMissingAndNested/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveMissingAndNested",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeRemoveMissingAndNested",
+          "line": 331,
+          "kind": "Test",
+          "assertions": 5,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveOfNullNodeReturnsNull/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveOfNullNodeReturnsNull",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeRemoveOfNullNodeReturnsNull",
+          "line": 344,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeCleanUpEmptyNodes/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeCleanUpEmptyNodes",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeCleanUpEmptyNodes",
+          "line": 353,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFrom/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFrom",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeInheritFrom",
+          "line": 376,
+          "kind": "Test",
+          "assertions": 7,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFromNonMapDoesNothing/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFromNonMapDoesNothing",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "mapNodeInheritFromNonMapDoesNothing",
+          "line": 404,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeBasics/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeBasics",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "listNodeBasics",
+          "line": 414,
+          "kind": "Test",
+          "assertions": 13,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeNestedPath/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeNestedPath",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "listNodeNestedPath",
+          "line": 439,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeErrors/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeErrors",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "listNodeErrors",
+          "line": 453,
+          "kind": "Test",
+          "assertions": 12,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeCleanUpEmptyNodes/0",
+          "testId": "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeCleanUpEmptyNodes",
+          "file": "src/test/java/org/cubeengine/converter/node/NodeCharacterizationTest.java",
+          "className": "org.cubeengine.converter.node.NodeCharacterizationTest",
+          "name": "listNodeCleanUpEmptyNodes",
+          "line": 472,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "org.cubeengine.converter.ConverterCharacterizationTest#doubleConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#localeConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#integerConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#longConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#booleanConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#stringConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#fileConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#mapFactory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#simpleExceptions": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#enumConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#classConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#collectionFactory": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterToNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#shortConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#levelConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#byteConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#conversionExceptionMessages": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterToNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#mapConverterFromNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#dateConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#uuidConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#floatConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#collectionConverterFromNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterCharacterizationTest#arrayConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeArrays": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeWrapsFailures": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConverterByKeyClassAndConverterClass": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#withFallback": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#subManagerFallsBackToParent": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#removeConvertersClearsEverything": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNodeGenerics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#roundTrips": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNodeCollectionsAndArrays": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertFromNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverter": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#registerConverterIgnoresNulls": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#matchConverterNullAndUnknown": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#defaultConvertersAreRegistered": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerCharacterizationTest#convertToNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.ConverterManagerTest#testSimpleConverters": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#pathSplitting": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsTextWithNullValueThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#nullNode": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFromNonMapDoesNothing": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetLastThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#twoStringConstructorIsSeparatorAndPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodeAsStringWithNullValue": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeBasics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeErrors": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#booleanNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#commentableCopiesArrays": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveMissingAndNested": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#pathSubPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeAsTextThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeCleanUpEmptyNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemovePathThroughValueNodeThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeBasics": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeEmptyKeyThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveDoesNotLowerCaseKey": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeCleanUpEmptyNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#inheritedFlag": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#listNodeNestedPath": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#emptyPathGetFirstThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeSetPathThroughValueNodeThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeGetPathThroughValueNodeThrows": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeInheritFrom": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeKeepsInsertionOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeNestedPaths": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#mapNodeRemoveOfNullNodeReturnsNull": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#pathFromParts": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#valueNodes": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "org.cubeengine.converter.node.NodeCharacterizationTest#pathPartsAreUnmodifiable": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 73,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 485,
+      "missed": 15,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOWJVLi3wRhyAgz1PW"
+      ]
+    }
+  }
+}

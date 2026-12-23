@@ -1,0 +1,6 @@
+src/test/java/org/vaadin/artur/helpers/CrudServiceDataProviderTest.java
+src/test/java/org/vaadin/artur/helpers/GridSorterTest.java
+src/test/java/org/vaadin/artur/helpers/LaunchUtilCharacterizationTest.java
+src/test/java/org/vaadin/artur/helpers/LaunchUtilTest.java
+src/test/java/org/vaadin/artur/helpers/PagingUtilCharacterizationTest.java
+src/test/java/org/vaadin/artur/helpers/PagingUtilTest.java

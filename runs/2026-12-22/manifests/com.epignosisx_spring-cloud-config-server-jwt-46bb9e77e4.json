@@ -1,0 +1,906 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/spring-cloud-config-server-jwt",
+    "module": "com.epignosisx:spring-cloud-config-server-jwt",
+    "baseCommit": "2c9ae237c745c5194227d186a9e73789ecf5c4eb"
+  },
+  "hash": "717af21c3b79b94a9126e0a218cdaafece6eaaf8802ef3e4537ddc089da2641b",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "pit": {
+        "status": "ran",
+        "targetClasses": [
+          "com.epignosisx.configserver.JwtConfigServerApplication",
+          "com.epignosisx.configserver.security.AntRequestMatcher",
+          "com.epignosisx.configserver.security.ConfigUserPrincipal",
+          "com.epignosisx.configserver.security.JwtAuthorizationFilter",
+          "com.epignosisx.configserver.security.JwtProperties",
+          "com.epignosisx.configserver.security.WebSecurityConfig"
+        ],
+        "mutators": "DEFAULTS",
+        "counts": {
+          "com.epignosisx.configserver.security.JwtAuthorizationFilter": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 5,
+              "total": 9
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 0,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.epignosisx.configserver.security.ConfigUserPrincipal": {
+            "org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 3,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 4,
+              "total": 4
+            }
+          },
+          "com.epignosisx.configserver.security.AntRequestMatcher": {
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 2,
+              "total": 3
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator": {
+              "killed": 2,
+              "total": 2
+            }
+          },
+          "com.epignosisx.configserver.security.JwtProperties": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 1,
+              "total": 1
+            },
+            "org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE": {
+              "killed": 1,
+              "total": 1
+            }
+          },
+          "com.epignosisx.configserver.security.WebSecurityConfig": {
+            "org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator": {
+              "killed": 0,
+              "total": 1
+            }
+          }
+        },
+        "lost": 0
+      },
+      "oldClasspath": [
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-security/2.3.4.RELEASE/spring-boot-starter-security-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter/2.3.4.RELEASE/spring-boot-starter-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot/2.3.4.RELEASE/spring-boot-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-autoconfigure/2.3.4.RELEASE/spring-boot-autoconfigure-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-logging/2.3.4.RELEASE/spring-boot-starter-logging-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/ch/qos/logback/logback-core/1.2.3/logback-core-1.2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-to-slf4j/2.13.3/log4j-to-slf4j-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/jul-to-slf4j/1.7.30/jul-to-slf4j-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-aop/5.2.9.RELEASE/spring-aop-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-beans/5.2.9.RELEASE/spring-beans-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-config/5.3.4.RELEASE/spring-security-config-5.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-context/5.2.9.RELEASE/spring-context-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-web/5.3.4.RELEASE/spring-security-web-5.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-expression/5.2.9.RELEASE/spring-expression-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-web/5.2.9.RELEASE/spring-web-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-test/2.3.4.RELEASE/spring-boot-starter-test-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test/2.3.4.RELEASE/spring-boot-test-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-test-autoconfigure/2.3.4.RELEASE/spring-boot-test-autoconfigure-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jayway/jsonpath/json-path/2.4.0/json-path-2.4.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/json-smart/2.3/json-smart-2.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/minidev/accessors-smart/1.2/accessors-smart-1.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/ow2/asm/asm/5.0.4/asm-5.0.4.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/activation/jakarta.activation-api/1.2.2/jakarta.activation-api-1.2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/assertj/assertj-core/3.16.1/assertj-core-3.16.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter/5.6.2/junit-jupiter-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-api/5.6.2/junit-jupiter-api-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-commons/1.6.2/junit-platform-commons-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-params/5.6.2/junit-jupiter-params-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/jupiter/junit-jupiter-engine/5.6.2/junit-jupiter-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/vintage/junit-vintage-engine/5.6.2/junit-vintage-engine-5.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apiguardian/apiguardian-api/1.1.0/apiguardian-api-1.1.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/junit/platform/junit-platform-engine/1.6.2/junit-platform-engine-1.6.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/junit/junit/4.13/junit-4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-core/3.3.3/mockito-core-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy/1.10.14/byte-buddy-1.10.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/net/bytebuddy/byte-buddy-agent/1.10.14/byte-buddy-agent-1.10.14.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/objenesis/objenesis/2.6/objenesis-2.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/mockito/mockito-junit-jupiter/3.3.3/mockito-junit-jupiter-3.3.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/skyscreamer/jsonassert/1.5.0/jsonassert-1.5.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-core/5.2.9.RELEASE/spring-core-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-jcl/5.2.9.RELEASE/spring-jcl-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-test/5.2.9.RELEASE/spring-test-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/xmlunit/xmlunit-core/2.7.0/xmlunit-core-2.7.0.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-test/5.3.4.RELEASE/spring-security-test-5.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-core/5.3.4.RELEASE/spring-security-core-5.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-config-server/2.2.5.RELEASE/spring-cloud-config-server-2.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-config-client/2.2.5.RELEASE/spring-cloud-config-client-2.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-commons/2.2.5.RELEASE/spring-cloud-commons-2.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/cloud/spring-cloud-context/2.2.5.RELEASE/spring-cloud-context-2.2.5.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-annotations/2.11.2/jackson-annotations-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpclient/4.5.12/httpclient-4.5.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-web/2.3.4.RELEASE/spring-boot-starter-web-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-json/2.3.4.RELEASE/spring-boot-starter-json-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.11.2/jackson-datatype-jdk8-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/module/jackson-module-parameter-names/2.11.2/jackson-module-parameter-names-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-tomcat/2.3.4.RELEASE/spring-boot-starter-tomcat-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-core/9.0.38/tomcat-embed-core-9.0.38.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/tomcat/embed/tomcat-embed-websocket/9.0.38/tomcat-embed-websocket-9.0.38.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/spring-webmvc/5.2.9.RELEASE/spring-webmvc-5.2.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-validation/2.3.4.RELEASE/spring-boot-starter-validation-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/glassfish/jakarta.el/3.0.3/jakarta.el-3.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hibernate/validator/hibernate-validator/6.1.5.Final/hibernate-validator-6.1.5.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/jakarta/validation/jakarta.validation-api/2.0.2/jakarta.validation-api-2.0.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/jboss/logging/jboss-logging/3.4.1.Final/jboss-logging-3.4.1.Final.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/classmate/1.5.1/classmate-1.5.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-crypto/5.3.4.RELEASE/spring-security-crypto-5.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/security/spring-security-rsa/1.0.9.RELEASE/spring-security-rsa-1.0.9.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcpkix-jdk15on/1.64/bcpkix-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/bouncycastle/bcprov-jdk15on/1.64/bcprov-jdk15on-1.64.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jgit/org.eclipse.jgit/5.1.3.201810200350-r/org.eclipse.jgit-5.1.3.201810200350-r.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jcraft/jsch/0.1.54/jsch-0.1.54.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/jcraft/jzlib/1.1.1/jzlib-1.1.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/googlecode/javaewah/JavaEWAH/1.1.6/JavaEWAH-1.1.6.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/eclipse/jgit/org.eclipse.jgit.http.apache/5.1.3.201810200350-r/org.eclipse.jgit.http.apache-5.1.3.201810200350-r.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/yaml/snakeyaml/1.26/snakeyaml-1.26.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.11.2/jackson-dataformat-yaml-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-core/2.11.2/jackson-core-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-starter-actuator/2.3.4.RELEASE/spring-boot-starter-actuator-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator-autoconfigure/2.3.4.RELEASE/spring-boot-actuator-autoconfigure-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/springframework/boot/spring-boot-actuator/2.3.4.RELEASE/spring-boot-actuator-2.3.4.RELEASE.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.11.2/jackson-datatype-jsr310-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/io/micrometer/micrometer-core/1.5.5/micrometer-core-1.5.5.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/hdrhistogram/HdrHistogram/2.1.12/HdrHistogram-2.1.12.jar",
+        "/home/prashant/.cache/sunset-shift/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/auth0/java-jwt/3.4.1/java-jwt-3.4.1.jar",
+        "/home/prashant/.cache/sunset-shift/m2/com/fasterxml/jackson/core/jackson-databind/2.11.2/jackson-databind-2.11.2.jar",
+        "/home/prashant/.cache/sunset-shift/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar"
+      ],
+      "sources": {
+        "com/epignosisx/configserver/JwtConfigServerApplication.java": "0b4235c3e8f6efeb10ba3d42a2a989c318179c55a2cc75f4add5adeb03f7f0e7",
+        "com/epignosisx/configserver/security/AntRequestMatcher.java": "b4801a0aec861540f73429183dc512ea144aad926493701e8a7a207619b3a0ab",
+        "com/epignosisx/configserver/security/ConfigUserPrincipal.java": "4c0824ef3e9e05a405d7084e70ee43face2da3ceb64d2dd7ec37ded6e8853985",
+        "com/epignosisx/configserver/security/JwtAuthorizationFilter.java": "36461d75b73fd8dc1b1bfc5202496ec543b109f43da63023b29944cb2837740e",
+        "com/epignosisx/configserver/security/JwtProperties.java": "60b0d38c237ef6b98bedcde3902c749d6b91bb4597980f43eeec79ea7eee78e9",
+        "com/epignosisx/configserver/security/WebSecurityConfig.java": "9f32829805851975be4d2339e30a0a8556fcb5c81222adc264b8265ccc34a0e8"
+      },
+      "oldClasses": {
+        "path": "/home/prashant/.cache/sunset-shift/baselines/dfca88382d62b54ddfe74096b14670ce/classes",
+        "sha256": "dfca88382d62b54ddfe74096b14670ce5c183021a047cc72a08068488c29066a"
+      },
+      "golden": {
+        "seed": 20090009,
+        "entryPoints": [
+          {
+            "id": "com.epignosisx.configserver.security.JwtProperties#getSecret()",
+            "params": []
+          },
+          {
+            "id": "com.epignosisx.configserver.security.JwtProperties#getSecrets()",
+            "params": []
+          },
+          {
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "params": [
+              "java.lang.String"
+            ]
+          }
+        ],
+        "calls": [
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#getSecret()|0",
+            "id": "com.epignosisx.configserver.security.JwtProperties#getSecret()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#getSecrets()|0",
+            "id": "com.epignosisx.configserver.security.JwtProperties#getSecrets()",
+            "args": [],
+            "out": "returns null"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|0",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|1",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "a"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|2",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              " "
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|3",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "ümläut"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|4",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "\u0000"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|5",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "a,b;c"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|6",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              null
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|7",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "Km"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|8",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "'0K;Xu"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|9",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "-"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|10",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "47s[Yq+"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|11",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "t)"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|12",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "db"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|13",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              ""
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|14",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "=JA$\\A;"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|15",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "U0=8&Sf=SHx"
+            ],
+            "out": "returns void"
+          },
+          {
+            "key": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)|16",
+            "id": "com.epignosisx.configserver.security.JwtProperties#setSecret(java.lang.String)",
+            "args": [
+              "_{'z1Rvrt"
+            ],
+            "out": "returns void"
+          }
+        ],
+        "unstable": [],
+        "unstableEntryPoints": [],
+        "skipped": [
+          {
+            "id": "com.epignosisx.configserver.JwtConfigServerApplication#main(java.lang.String[])",
+            "reasons": [
+              "refused: java.net.SocketPermission prashant-Dell-G15-5530 resolve"
+            ]
+          }
+        ],
+        "timedOut": [],
+        "isolated": true
+      }
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [
+        {
+          "path": "src/test/java/com/epignosisx/configserver/JwtConfigServerApplicationTests.java",
+          "sha256": "929bde1ed81a927f2b2cf10bc70c3b7776c919f800f212d32e7c8d24b6d1eb45"
+        },
+        {
+          "path": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "sha256": "87589eeb4a59facdea5ff7a4bb1bbc66740a41660feafb4aecc31ea64a0c54ae"
+        },
+        {
+          "path": "src/test/java/com/epignosisx/configserver/security/ConfigUserPrincipalTest.java",
+          "sha256": "a9237251a09d52875a9c2c1175630106ab3fb91c2d44a38f3a9deeb18beba07b"
+        },
+        {
+          "path": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "sha256": "c33a039e5f7fefe31155808139cc1327949a5b6120fd6b7ad81f4c7c8b45a7bb"
+        },
+        {
+          "path": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "sha256": "fa8bdd905b2a264cc4bbd900fad6d4841be1f5565a534b0cee4d541ea7384c19"
+        }
+      ],
+      "methods": [
+        {
+          "id": "com.epignosisx.configserver.JwtConfigServerApplicationTests#contextLoads/0",
+          "testId": "com.epignosisx.configserver.JwtConfigServerApplicationTests#contextLoads",
+          "file": "src/test/java/com/epignosisx/configserver/JwtConfigServerApplicationTests.java",
+          "className": "com.epignosisx.configserver.JwtConfigServerApplicationTests",
+          "name": "contextLoads",
+          "line": 13,
+          "kind": "Test",
+          "assertions": 0,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthenticationDoesNotMatch/0",
+          "testId": "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthenticationDoesNotMatch",
+          "file": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "className": "com.epignosisx.configserver.security.AntRequestMatcherTest",
+          "name": "noAuthenticationDoesNotMatch",
+          "line": 40,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.AntRequestMatcherTest#unauthenticatedTokenDoesNotMatch/0",
+          "testId": "com.epignosisx.configserver.security.AntRequestMatcherTest#unauthenticatedTokenDoesNotMatch",
+          "file": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "className": "com.epignosisx.configserver.security.AntRequestMatcherTest",
+          "name": "unauthenticatedTokenDoesNotMatch",
+          "line": 45,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.AntRequestMatcherTest#matchesAntPatternAuthority/0",
+          "testId": "com.epignosisx.configserver.security.AntRequestMatcherTest#matchesAntPatternAuthority",
+          "file": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "className": "com.epignosisx.configserver.security.AntRequestMatcherTest",
+          "name": "matchesAntPatternAuthority",
+          "line": 51,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.AntRequestMatcherTest#anyMatchingAuthoritySuffices/0",
+          "testId": "com.epignosisx.configserver.security.AntRequestMatcherTest#anyMatchingAuthoritySuffices",
+          "file": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "className": "com.epignosisx.configserver.security.AntRequestMatcherTest",
+          "name": "anyMatchingAuthoritySuffices",
+          "line": 58,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthoritiesDoesNotMatch/0",
+          "testId": "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthoritiesDoesNotMatch",
+          "file": "src/test/java/com/epignosisx/configserver/security/AntRequestMatcherTest.java",
+          "className": "com.epignosisx.configserver.security.AntRequestMatcherTest",
+          "name": "noAuthoritiesDoesNotMatch",
+          "line": 66,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#exposesUsernameAndFixedFlags/0",
+          "testId": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#exposesUsernameAndFixedFlags",
+          "file": "src/test/java/com/epignosisx/configserver/security/ConfigUserPrincipalTest.java",
+          "className": "com.epignosisx.configserver.security.ConfigUserPrincipalTest",
+          "name": "exposesUsernameAndFixedFlags",
+          "line": 15,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#authoritiesFollowScopeOrder/0",
+          "testId": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#authoritiesFollowScopeOrder",
+          "file": "src/test/java/com/epignosisx/configserver/security/ConfigUserPrincipalTest.java",
+          "className": "com.epignosisx.configserver.security.ConfigUserPrincipalTest",
+          "name": "authoritiesFollowScopeOrder",
+          "line": 26,
+          "kind": "Test",
+          "assertions": 3,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#emptyScopesGiveNoAuthorities/0",
+          "testId": "com.epignosisx.configserver.security.ConfigUserPrincipalTest#emptyScopesGiveNoAuthorities",
+          "file": "src/test/java/com/epignosisx/configserver/security/ConfigUserPrincipalTest.java",
+          "className": "com.epignosisx.configserver.security.ConfigUserPrincipalTest",
+          "name": "emptyScopesGiveNoAuthorities",
+          "line": 38,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#noHeaderPassesThroughWithoutAuthentication/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#noHeaderPassesThroughWithoutAuthentication",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "noHeaderPassesThroughWithoutAuthentication",
+          "line": 69,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#nonBearerHeaderPassesThrough/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#nonBearerHeaderPassesThrough",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "nonBearerHeaderPassesThrough",
+          "line": 75,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#validTokenAuthenticates/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#validTokenAuthenticates",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "validTokenAuthenticates",
+          "line": 81,
+          "kind": "Test",
+          "assertions": 6,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenSignedWithSecondSecretIsAccepted/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenSignedWithSecondSecretIsAccepted",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "tokenSignedWithSecondSecretIsAccepted",
+          "line": 92,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenWithUnknownSecretIsRejected/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenWithUnknownSecretIsRejected",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "tokenWithUnknownSecretIsRejected",
+          "line": 98,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#garbageTokenIsRejected/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#garbageTokenIsRejected",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "garbageTokenIsRejected",
+          "line": 104,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptySecretConfigRejectsToken/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptySecretConfigRejectsToken",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "emptySecretConfigRejectsToken",
+          "line": 110,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingSubjectIsRejected/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingSubjectIsRejected",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "missingSubjectIsRejected",
+          "line": 117,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingScopeIsRejected/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingScopeIsRejected",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "missingScopeIsRejected",
+          "line": 123,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptyScopeIsRejected/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptyScopeIsRejected",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "emptyScopeIsRejected",
+          "line": 129,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#failedTokenClearsPreviousAuthentication/0",
+          "testId": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#failedTokenClearsPreviousAuthentication",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtAuthorizationFilterTest.java",
+          "className": "com.epignosisx.configserver.security.JwtAuthorizationFilterTest",
+          "name": "failedTokenClearsPreviousAuthentication",
+          "line": 135,
+          "kind": "Test",
+          "assertions": 4,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtPropertiesTest#secretsNullBeforeSet/0",
+          "testId": "com.epignosisx.configserver.security.JwtPropertiesTest#secretsNullBeforeSet",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "className": "com.epignosisx.configserver.security.JwtPropertiesTest",
+          "name": "secretsNullBeforeSet",
+          "line": 12,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtPropertiesTest#nullAndEmptySecretGiveEmptyArray/0",
+          "testId": "com.epignosisx.configserver.security.JwtPropertiesTest#nullAndEmptySecretGiveEmptyArray",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "className": "com.epignosisx.configserver.security.JwtPropertiesTest",
+          "name": "nullAndEmptySecretGiveEmptyArray",
+          "line": 19,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtPropertiesTest#singleSecret/0",
+          "testId": "com.epignosisx.configserver.security.JwtPropertiesTest#singleSecret",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "className": "com.epignosisx.configserver.security.JwtPropertiesTest",
+          "name": "singleSecret",
+          "line": 28,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtPropertiesTest#commaSeparatedSecretsAreTrimmed/0",
+          "testId": "com.epignosisx.configserver.security.JwtPropertiesTest#commaSeparatedSecretsAreTrimmed",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "className": "com.epignosisx.configserver.security.JwtPropertiesTest",
+          "name": "commaSeparatedSecretsAreTrimmed",
+          "line": 36,
+          "kind": "Test",
+          "assertions": 2,
+          "trivialAssertions": 0,
+          "disabled": null
+        },
+        {
+          "id": "com.epignosisx.configserver.security.JwtPropertiesTest#blankSecretYieldsSingleEmptyElement/0",
+          "testId": "com.epignosisx.configserver.security.JwtPropertiesTest#blankSecretYieldsSingleEmptyElement",
+          "file": "src/test/java/com/epignosisx/configserver/security/JwtPropertiesTest.java",
+          "className": "com.epignosisx.configserver.security.JwtPropertiesTest",
+          "name": "blankSecretYieldsSingleEmptyElement",
+          "line": 44,
+          "kind": "Test",
+          "assertions": 1,
+          "trivialAssertions": 0,
+          "disabled": null
+        }
+      ],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [],
+      "files": {}
+    },
+    "results": {
+      "com.epignosisx.configserver.JwtConfigServerApplicationTests#contextLoads": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.AntRequestMatcherTest#anyMatchingAuthoritySuffices": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.AntRequestMatcherTest#matchesAntPatternAuthority": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.AntRequestMatcherTest#unauthenticatedTokenDoesNotMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthoritiesDoesNotMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.AntRequestMatcherTest#noAuthenticationDoesNotMatch": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.ConfigUserPrincipalTest#emptyScopesGiveNoAuthorities": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.ConfigUserPrincipalTest#authoritiesFollowScopeOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.ConfigUserPrincipalTest#exposesUsernameAndFixedFlags": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenSignedWithSecondSecretIsAccepted": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#tokenWithUnknownSecretIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#validTokenAuthenticates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptySecretConfigRejectsToken": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#failedTokenClearsPreviousAuthentication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#garbageTokenIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingScopeIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#missingSubjectIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#nonBearerHeaderPassesThrough": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#emptyScopeIsRejected": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtAuthorizationFilterTest#noHeaderPassesThroughWithoutAuthentication": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtPropertiesTest#commaSeparatedSecretsAreTrimmed": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtPropertiesTest#blankSecretYieldsSingleEmptyElement": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtPropertiesTest#singleSecret": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtPropertiesTest#secretsNullBeforeSet": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "com.epignosisx.configserver.security.JwtPropertiesTest#nullAndEmptySecretGiveEmptyArray": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "coverage": {
+      "covered": 92,
+      "missed": 6,
+      "minLineCoverage": 0.4
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": [
+        "AaKOXB3Bv2QS2ug_H7lP",
+        "AaKOXB4Zv2QS2ug_H7lQ",
+        "AaKOXB4av2QS2ug_H7lR"
+      ]
+    }
+  }
+}

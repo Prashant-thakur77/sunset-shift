@@ -1,0 +1,248 @@
+{
+  "key": {
+    "repo": "sunset-shift-fleet/pizzeria",
+    "module": "pzinsta:pizzeria",
+    "baseCommit": "77418009bbb310bdc23f264f51c1d68e842ceef6"
+  },
+  "hash": "5c246ea473ce6a981532b5cfa363be3c19e37fc0eabc50118f7f53705bc58e55",
+  "manifest": {
+    "behaviour": {
+      "seed": 20090009,
+      "goldenNotRun": "the test class path could not be read:  failed. org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :webapp\n",
+      "goldenNotRunCause": "environment",
+      "pit": {
+        "status": "not_run",
+        "reason": "the test class path could not be read:  failed. org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1) -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :webapp\n",
+        "cause": "environment"
+      },
+      "oldClasspath": [],
+      "sources": {}
+    },
+    "formatVersion": 1,
+    "inventory": {
+      "files": [],
+      "methods": [],
+      "errors": []
+    },
+    "settings": {
+      "flags": [],
+      "lists": {},
+      "modules": [
+        "dao-api",
+        "dao-impl",
+        "model",
+        "service-api",
+        "service-impl",
+        "util",
+        "webapp"
+      ],
+      "files": {}
+    },
+    "results": {
+      "pzinsta.pizzeria.service.impl.AccountServiceImplTest#shouldGetAccountByUsernameFromDao": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.CustomerRegistrationServiceImplTest#shouldProcessRegistration": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.CustomerServiceImplTest#shouldUpdateCustomer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.CustomerServiceImplTest#shouldGetCustomerByUsername": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.CustomerServiceImplTest#shouldReturnEmptyOptionalWhenAccountIsNotFound": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.CustomerServiceImplTest#shouldCreateNewCustomer": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.DeliveryCostCalculationServiceImplTest#shouldCalculateCost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.FileSystemFileStorageServiceTest#shouldSaveFileWithoutNameProvided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.FileSystemFileStorageServiceTest#shouldGetContentTypeByName": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.FileSystemFileStorageServiceTest#shouldGetFileAsInputStream": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.FileSystemFileStorageServiceTest#shouldSaveFileWithNameProvided": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderCostCalculationServiceImplTest#shouldCalculateCost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderItemTemplateServiceImplTest#shouldGetOrderItemTemplates": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetCrustsFromDAO": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldCreatePizzaOrderDTOByOrderItemIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetIngredientsFromDAO": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldAddPizzaOrderItemToCart": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldRemoveOrderItemAtIndex": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetIngredientById": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetPizzaSizesFromDAO": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldReplaceOrderItem": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetOrderByTrackingNumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGenerateListOfQuantities": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldAddReviewToOrderByTrackingNumber": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldPostOrder": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetIngredientTypeByIngredientId": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetBakeStylesFromDAO": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldEmptyCart": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.OrderServiceImplTest#shouldGetCutStylesFromDAO": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.ReviewServiceImplTest#shouldGetReviews": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pzinsta.pizzeria.service.impl.strategy.impl.FixedDeliveryCostCalculationStrategyTest#shouldCalculateDeliveryCost": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "executed": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failingBefore": [],
+    "classVersion": {
+      "observed": [
+        52
+      ],
+      "target": 61,
+      "sourceClasses": []
+    },
+    "sonarIssues": {
+      "status": "ok",
+      "keys": []
+    }
+  }
+}
