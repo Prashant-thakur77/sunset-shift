@@ -70,6 +70,15 @@ describe("checkLibraries", () => {
     );
     expect(libraryEvidence({ ...base, major: 65, module: "a" })).toContain("supports Java 21");
     expect(libraryEvidence({ ...base, library: javassist })).not.toContain("Raise");
+    const guice = LIBRARIES.find((l) => l.id === "guice");
+    if (guice === undefined) throw new Error("guice");
+    const hashed = libraryEvidence({
+      ...base,
+      library: guice,
+      message: 'does not "opens java.lang" to unnamed module @7137feef',
+    });
+    expect(hashed).toContain("to unnamed module)");
+    expect(hashed).not.toContain("@7137feef");
   });
 
   it("refuses a library that cannot read the classes", async () => {

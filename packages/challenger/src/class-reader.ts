@@ -257,7 +257,9 @@ export function libraryEvidence(args: {
 }): string {
   const java = args.major - 44;
   const where = args.module === "" ? "" : ` (module ${args.module})`;
-  const message = args.message === "" ? "without a message" : args.message;
+  // The JVM prints `unnamed module @7137feef`; the hash differs every run, so it is dropped.
+  const cleaned = args.message.replace(/(unnamed module) @[0-9a-fA-F]+/g, "$1");
+  const message = cleaned === "" ? "without a message" : cleaned;
   const raise =
     args.library.raise === ""
       ? ""

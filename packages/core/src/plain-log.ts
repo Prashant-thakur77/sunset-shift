@@ -473,6 +473,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `ran the ${str(event.data, "check") ?? "framework"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
     ),
+  libraries_probe_opened: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran the ${str(event.data, "check") ?? "libraries"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   removed_lines_answered: (event) =>
     say(
       "gatekeeper",
