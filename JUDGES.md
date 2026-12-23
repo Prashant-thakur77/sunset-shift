@@ -1,6 +1,6 @@
 # For judges
 
-Sunset Shift is a crew of agents that moves Java 8 code to Java 17 overnight, one module at a time, and merges a change only when SonarQube's gate, Gitar's review, a frozen copy of the old tests and a behaviour check all accept it. This page is the short way through it.
+Sunset Shift is a crew of agents that moves Java 8 code to Java 17 overnight, one module at a time, and merges a change only when SonarQube's gate, Gitar's review, a frozen copy of the old tests, a behaviour check and a last run of the tests on the exact commit all accept it. This page is the short way through it.
 
 ## Pull the plug yourself (about two minutes, no keys)
 
@@ -15,7 +15,7 @@ scripts/judge-kill.sh --seed 12
 
 The script starts a night on the built-in fixture repositories, sends `SIGKILL` to the whole process group at a moment chosen from the seed, starts the night again and prints what happened. Seed 12 kills in the worst place: the remote has accepted a write (a pull request) and the crew has not yet recorded it.
 
-This is the output of that command on main, 19 December 2026:
+This is the output of that command on main, 18 December 2026 (UTC):
 
 ```
 seed 12 (repeat this run with --seed 12)
@@ -66,9 +66,9 @@ Kills the whole crew, one agent or the Tirion worker in turn, and writes one lin
 | Morning report of that night | `runs/<date>/report.html` and `report.txt` |
 | SonarQube Cloud, quality gate on main | https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift |
 | Every pull request, what SonarQube and Gitar found, and how it was fixed | `docs/build-journal.md`, and the pull requests themselves |
-| How each sponsor tool is used | `README.md`, section "How each service is used" |
+| How each sponsor tool is used | `docs/sponsors/`, one page for each tool |
 | Where the build differs from the plan, and why | `docs/deviations.md` |
-| The benchmark | `results/` and `docs/` once it has run; the sample seed is in `eval/samples/` |
+| The benchmark | `results/`, explained in `README.md` under "Measuring it"; the sample seed is in `eval/samples/` |
 
 ## What is not finished
 

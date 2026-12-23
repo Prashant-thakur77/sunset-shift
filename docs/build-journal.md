@@ -659,7 +659,7 @@ Tirion: 5 runs, 4.18M input and 52K output tokens, $2.91 (Opus).
 
 ## [#60](https://github.com/Prashant-thakur77/sunset-shift/pull/60) Add night stats and a checksum check for stored nights
 
-`pnpm night:stats --epoch <date>` reads a stored night's `events.jsonl` and prints when the night started and ended, its span, the longest stretch with no restart, the restart times, the largest gap between events inside the night, the minutes a module was running, each module's outcome counted once, the pull requests, the spend and the restarts. `--write-sums` writes a `SHA256SUMS` file for the night folder, and `--verify` names every changed, missing or added file and exits 1 if any differ, so a judge can check that `runs/` was not edited after the night.
+`pnpm night:stats --runs-dir runs --epoch <date>` reads a stored night's `events.jsonl` and prints when the night started and ended, its span, the longest stretch with no restart, the restart times, the largest gap between events inside the night, the minutes a module was running, each module's outcome counted once, the pull requests, the spend and the restarts. `--write-sums` writes a `SHA256SUMS` file for the night folder, and `--verify` names every changed, missing or added file and exits 1 if any differ, so a judge can check that `runs/` was not edited after the night.
 
 | Source | Finding | Result |
 | --- | --- | --- |
@@ -697,7 +697,7 @@ Tirion: 4 runs, 1.13M input and 36K output tokens, $1.50 (Opus).
 
 The first full-fleet night, on `main` at e2381b5 (before #57 to #66), with a $12 night cap, a $1.20
 repository cap and Tirion on the `value` config set (Claude Sonnet 5.5). Its files are in
-[`runs/2026-12-20/`](../runs/2026-12-20/), and `pnpm night:stats --epoch 2026-12-20` prints the figures
+[`runs/2026-12-20/`](../runs/2026-12-20/), and `pnpm night:stats --runs-dir runs --epoch 2026-12-20` prints the figures
 below from them.
 
 The controller started at 17:49 so the Scout could read 109 repositories before the window. Before
@@ -732,7 +732,7 @@ The morning report was posted at 01:25 UTC on 21 December with
 `pnpm sunset report --epoch 2026-12-20 --post-issue` on `main` after #66, as
 [sunset-shift-fleet/night-reports#2](https://github.com/sunset-shift-fleet/night-reports/issues/2).
 That command appends its own events to `events.jsonl` and `night.log`. `SHA256SUMS` was written after
-it, when the folder was copied into this repository, so `pnpm night:stats --epoch 2026-12-20 --verify`
+it, when the folder was copied into this repository, so `pnpm night:stats --runs-dir runs --epoch 2026-12-20 --verify`
 checks the folder as committed. Tirion's own session store (`tirion-subagent-sessions.json` and
 `tirion-subagent-sessions.json.encrypted`) stays out of the repository, as `.gitignore` says;
 `tirion-sessions.jsonl`, the crew's record of each Tirion session it started, is included.
@@ -881,7 +881,7 @@ Tirion: 1 run, $0.12 (Sonnet).
 
 The second full-fleet night, on `main` at 0f8e911, with a $40 night cap, a $4 repository cap and Tirion
 on the `default` config set. Its files are in [`runs/2026-12-21/`](../runs/2026-12-21/), and
-`pnpm night:stats --epoch 2026-12-21` prints the times, the module counts and the park reasons.
+`pnpm night:stats --runs-dir runs --epoch 2026-12-21` prints the times, the module counts and the park reasons.
 
 The supervisor started the controller once, at 18:00:29, so the Scout could read 109 repositories. The
 night opened at 22:01:30 and stopped by itself at 04:46:16, after 6 h 44 min 45 s with no restart, no
@@ -1614,7 +1614,7 @@ Docker Hub no longer has `openjdk:8`, `8-jdk`, `8-jre`, `8-slim`, `8-jdk-alpine`
 (asked on 23 December 2026). Nine projects of the fleet start a `Dockerfile` from one of them and cannot build it
 on a machine that does not hold the old image.
 
-SonarQube gate passed at 96.0% coverage on new code.
+SonarQube gate passed at 89.1% coverage on new code.
 
 Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 
@@ -1629,7 +1629,7 @@ Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 The gate had passed with these four, because it looks at ratings and not at the count. Both texts come from outside
 the crew, so a hostile one of 200,000 characters is now a test for each.
 
-Merged with SonarQube's gate green and none of the four left.
+SonarQube gate passed at 100.0% coverage on new code, and none of the four is left.
 
 Tirion: 1 run, $0.19 (Sonnet, on the plan, so an estimate).
 
@@ -1676,7 +1676,7 @@ The scan was ours to repair, not the gate. On 22 December a setup script, run ou
 
 The third full-fleet night, on `main` at 844d3a1 with a $250 night cap and a $15 repository cap, both
 on estimates: Tirion ran on a Claude plan, which bills no single run. Its files are in
-[`runs/2026-12-22/`](../runs/2026-12-22/), and `pnpm night:stats --epoch 2026-12-22` prints the times, the
+[`runs/2026-12-22/`](../runs/2026-12-22/), and `pnpm night:stats --runs-dir runs --epoch 2026-12-22` prints the times, the
 module counts and the park reasons.
 
 The controller started once, at 19:38, and read the repositories. The first module began at 22:02:11 and
@@ -1777,8 +1777,8 @@ not in any count above.
 
 The night left 11 migrations refused by hand, and pull requests
 [#134](https://github.com/Prashant-thakur77/sunset-shift/pull/134) to
-[#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141) gave the crew checks for what it had
-missed. Two runs then asked it for the same repositories again, to see whether the crew would find by
+[#143](https://github.com/Prashant-thakur77/sunset-shift/pull/143) gave the crew checks for what it had
+missed. Four runs then asked it for the same repositories again, to see whether the crew would find by
 itself what somebody had to find for it in the night. They are day runs with a person at hand, not a night, and no
 night figure in this repository includes them.
 
@@ -1786,6 +1786,8 @@ night figure in this repository includes them.
 | --- | --- | --- | --- | --- |
 | [`runs/2026-12-23/`](../runs/2026-12-23/), code of #135 | 07:05 | 30 | 9 | 7 |
 | [`runs/2026-12-24/`](../runs/2026-12-24/), code of #137 (the folder's date is a label, the run was on the 23rd) | 10:20 | 17 | 7 | 6 |
+| [`runs/2026-12-25/`](../runs/2026-12-25/), code of #141 (also a label) | 12:32 | 13 | 6 | 2, both back in the same run |
+| [`runs/2026-12-27/`](../runs/2026-12-27/), code of #142 (also a label) | 14:09 | 9 | 6 | 1, back in the same run |
 
 In the first run the new checks refused, before any person looked:
 
@@ -1795,8 +1797,9 @@ In the first run the new checks refused, before any person looked:
 - `jaxxy` and `fleetman-webapp`, because the finished program starts on Java 8 and stops on 17
   (`program_does_not_start`).
 
-Four of the 11 came back with a patch that works and were merged: `sqlMask`, `fleetman-webapp`, `jot` and
-`jaxxy`. `TLVCodec` followed in the second run, with the Spring the crew's own check had asked for. Each was run on both versions again before the approval.
+Over the four runs, ten of the 11 came back with a patch that works and were merged: `sqlMask`, `fleetman-webapp`, `jot`,
+`jaxxy`, `TLVCodec`, `microservice_arch_springcloud`, `pizzeria`, `javasist-demo`, `as2-peppol` and `carbon-crypto-service`.
+Each program was run on both versions again before the approval. `BootNettyRpc` is the one still open.
 
 The first run also passed patches that had to be refused by hand. `TLVCodec` and `lsql` have the old
 library in a part of the project the check did not read, which #136 cured. `tool` and `dust` are
@@ -1834,6 +1837,56 @@ payment service does not start on Java 17, and that only shows when all seven ru
 [ratel](https://github.com/sunset-shift-fleet/ratel/pull/1) the Dockerfiles could not build. Both are checks
 since #141, and the second one, asked about everything merged so far, found two old images in `fleetman-webapp`
 and `para`. Those are [repaired](https://github.com/sunset-shift-fleet/para/pull/3).
+
+The third run is the one where a refusal stopped being the end. When a person refuses a patch now, the
+worker gets the written reason in the same run. [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) and
+[pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) were refused with a cause and a cure, and each came
+back two to three minutes later with that change and nothing else.
+[javasist-demo#1](https://github.com/sunset-shift-fleet/javasist-demo/pull/1), refused in the night and again in a day run,
+came back with the one line that both refusals had asked for. The crew's own checks sent
+[simulator-google-sheets#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) back before anybody
+read it, because the program did not start.
+
+On [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3) the new patch kept the error
+messages, as the refusal had asked, and left the monitoring settings in their Spring Boot 1 form. SonarQube, the 61 tests
+and the start check passed. Asked by hand, `/actuators/status` and six more addresses answered 404. Gitar named the same
+fault before any approval was asked for, and Tirion had the right settings in one minute.
+
+What that run got wrong, or could not finish:
+
+- Gitar blocked [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) for a downgrade the change does not make. It agreed in the
+  thread and kept the block, because it reviews again only after a new commit ([#142](https://github.com/Prashant-thakur77/sunset-shift/pull/142)).
+  The fourth run pushed one, and the block was gone.
+- The last gate ran `mvn test` outside the file sandbox every other build runs in. It showed on `tool`: one of its
+  tests calls a cloud service and waits for the answer without a limit, and the gate waited with it. The gate is in
+  the sandbox since #142.
+- `fror-common` was refused by SonarQube and Gitar together, for a test that checks less than before. That refusal is right.
+
+The fourth run took what the others had left open, with three new repositories.
+
+- [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1), [as2-peppol#1](https://github.com/sunset-shift-fleet/as2-peppol/pull/1) and
+  [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) came through on patches that answer the refusals. On `as2-peppol` Gitar named the
+  advisories of BouncyCastle 1.70, and Tirion moved it to 1.82. Messages signed and encrypted by the old version are read by the
+  new one, and the other way round, in all 120 combinations.
+- On [simulator-google-sheets#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) Gitar was right against
+  everybody else. The crew's checks had passed, the program starts and answers as before, and Gitar kept asking for the
+  integration tests, which the project's default build skips. Run by hand, all 24 pass on Java 8 and all 24 fail on Java 17:
+  the test process needs the open package that the program already has. With that one line they pass. The crew had stopped
+  before it, because Tirion gave the same patch twice.
+  The result was written into Gitar's thread, and Gitar pushed the line itself. In this project only Tirion writes changes,
+  so that commit is not merged and the pull request waits for the crew's next attempt.
+- Nothing in the crew notices that a project skips some of its tests by default. The recipe
+  guide now says it to the worker; a check for it is still to be written.
+- [kafka-sink-connector#2](https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2) passed every check and could not have
+  run. The jar is built for Java 17, and the project's Dockerfile puts it into a Kafka Connect image that still runs Java 11. The
+  refusal named an image that runs Java 21. The worker came back within minutes with that one line, and the connector loads in it. The
+  crew's check of Docker images does not look inside an image that hides its Java version in a parent image.
+- [carbon-crypto-service#1](https://github.com/sunset-shift-fleet/carbon-crypto-service/pull/1) is a set of bundles for a Java server.
+  They were started in that server's own bundle runtime, the old ones on Java 8 and the new ones on 17, and text encrypted by one is
+  decrypted by the other.
+- `BootNettyRpc` stopped again. Tirion gave the same patch twice, and its Spring still cannot read Java 17 classes.
+- `chemicaltagger` was not finished. Its planted-bug check had run for 24 minutes on one module when the run was ended by hand
+  at 15:08, to leave the machine to other work.
 
 ## Who approves
 
@@ -1960,3 +2013,19 @@ The crew asks a person before the first merge into a repository, and before it r
 | [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) again | Refused | The same fault as before: the library still brings Spring 5.2.8, which cannot read its two Spring components once they are compiled for Java 17. The check that should have said so looked only for programs that start a scan, not for libraries that are scanned |
 | [qute#1](https://github.com/sunset-shift-fleet/qute/pull/1), template engine with Quarkus extensions to Java 17 | Approved | Build files only. The tests give the same result on both versions, including two example tests that fail on both. Both example applications were started, the originals on 8 and the new ones on 17, and serve the same pages |
 | [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1), third time | Refused | The same patch as before, still without a JAXB library. The refusal names the two that are missing. This also showed that the reason a person writes never reached the worker |
+| [ph-xpath2#1](https://github.com/sunset-shift-fleet/ph-xpath2/pull/1), asked again after a restart from a new commit | Approved | Built again: the 4,972 expressions give the same result on 8 and on 17 |
+| [microservice_arch_springcloud#1](https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1) again | Approved | The payment service now opens the package Feign needs, in its manifest and for `mvn spring-boot:run`. All seven services started together on Java 17: sign in, order two books, pay, and the stock falls from 30 to 28, with the answers of the old version. Dates in the answers now end in `+00:00` where they ended in `+0000` |
+| [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1), third time | Refused, sent back to the worker | The Spring fault is gone: the program with `@OpLog` starts on Java 17. Another one was behind it. When the application is packed as a JAR and uses two parts of the library together, its handler for finished operations is called on Java 8 and never on 17, and nothing says so: the library loads every class on the class path, and stops at `xml-apis` 1.4.01, whose packages Java 17 keeps for itself. The refusal names the dependency to exclude |
+| [poli#8](https://github.com/sunset-shift-fleet/poli/pull/8), another attempt | Approved | The worker set the option that keeps the error messages without being told again; it is in the crew's guide now. Signing in, a data source, a report and a saved query give the same 19 answers on 8 and on 17. The `Dockerfile` cannot build before or after: its old base image is gone from Docker Hub, and the new one no longer has the package `nodejs-npm` |
+| [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1), fourth time | Refused, sent back to the worker | The JAXB libraries are in and Spring is new enough. Visitors, a signed-in customer who orders a pizza, and the administrator see the same pages on both versions, up to the payment, which needs keys nobody has here. The project's own start line, `java -jar` in its `Procfile`, still fails on Java 17, because Hibernate needs one package opened. The refusal gives the line |
+| [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1), fifth time | Approved | Two minutes after the refusal the worker came back with that line and nothing else but the Java version of the Travis file. Started with the project's own line on Java 17, the pages come back at the size they have on Java 8 |
+| [javasist-demo#1](https://github.com/sunset-shift-fleet/javasist-demo/pull/1), third time | Approved | The class transformer answers only for the class it was asked to change. After a rewrite and a failed `CompletableFuture`, 36 of 36 runs on 17 finish, where 10 of 24 hung before. The application starts on both |
+| [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3), another attempt | Approved | Asked the same 35 things as the program on Java 8: data, logins, roles and status codes are the same, the `message` field is back, and the monitoring addresses answer behind the same role. `/actuators/dump` has Spring Boot 2's new name, `threaddump` |
+| [as2-peppol#1](https://github.com/sunset-shift-fleet/as2-peppol/pull/1), another attempt | Approved | Refused in the night because the server could not open a keystore in the modern format. Gitar then held it for the advisories of BouncyCastle 1.70, and Tirion moved it to 1.82. All 120 combinations of signature and encryption work on Java 17, and 120 messages go through in each direction between the old version on Java 8 and the new one. The server gives the same answers to six requests |
+| [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1), fourth time | Approved | With the named dependency excluded, a program that uses the library's `@OpLog` starts on Java 17 and its handler is called as on Java 8. Signature, image and IP functions give equal results |
+| [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1), third time | Approved | A new commit brought a fresh review, and Gitar withdrew the downgrade it had blocked for. A game against the robots and a room for players were played with every pairing of old and new server and client. All four deal, bid, play and answer wrong input the same way |
+| [get-kanban-simulation#2](https://github.com/sunset-shift-fleet/get-kanban-simulation/pull/2), a board game simulation to Java 17 | Approved | Build files only. 40,000 simulated games on each version end with the same spread of profit, within 25 points of about 16,000. The simulation is random, so single runs differ on either version |
+| [get-kanban-simulation#1](https://github.com/sunset-shift-fleet/get-kanban-simulation/pull/1), [kafka-sink-connector#1](https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/1) and [chemicaltagger#2](https://github.com/sunset-shift-fleet/chemicaltagger/pull/2), tests | Merged | Pull requests with new tests only, which the crew asks for before it judges a change. The scan passed and Gitar approved each |
+| [kafka-sink-connector#2](https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2), migration, first time | Refused | The jar is Java 17 bytecode, and the project's own Dockerfile puts it into an image that runs Java 11, so the published sandbox could not load the plugin. The reason named an image that lists the plugin |
+| [carbon-crypto-service#1](https://github.com/sunset-shift-fleet/carbon-crypto-service/pull/1), migration, second time | Approved | The bundles start in Carbon's own version of Equinox on Java 17, and each version decrypts what the other encrypted |
+| [kafka-sink-connector#2](https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2), second time | Approved | One line changed, the image the refusal had named. Kafka Connect in that image lists the plugin from the new jar |

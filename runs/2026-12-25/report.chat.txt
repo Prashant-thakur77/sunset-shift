@@ -1,0 +1,6 @@
+Good morning. While you slept (12:35 to 14:08 UTC; scouting from 12:32), the crew moved 6 of 46 modules to Java 17, and 31 things went wrong, see below.
+Verdict: 6 modules merged; 15 things need you.
+Merged 6 on 2026-12-25; 2 modules refused, 26 parked, 12 skipped; the Challenger refused 6 attempts, then 1 merged, 1 parked.
+Needs you: Tests could not be kept working (2); Other causes (8); Waiting for a module it depends on (5).
+Spent $4.43 of $100.00.
+Full report: runs/2026-12-25/report.html

@@ -4,7 +4,7 @@ Every Tirion run that built this repository, in the order it finished. Each row 
 `tirion --prompt` run. The session id is Tirion's own; the cost is Tirion's estimate for the whole
 session at the end of that run, so a session that ran more than once shows a growing figure.
 
-405 runs in 309 sessions. Total estimated cost: $265.99. The total adds, for each session, the
+493 runs in 390 sessions. Total estimated cost: $303.19. The total adds, for each session, the
 figure of its last run, because that figure already includes the session's earlier runs; adding
 every row would count those runs twice. A journal entry adds Tirion's exact amounts, so the two can
 differ by a cent.
@@ -421,3 +421,91 @@ included; Tirion reports no model for most of them. Times are UTC; India time is
 | 2026-12-23 05:22 | `t131b` run 1 | task `tasks/131` | `sess_e4d9f523706b0c12` | claude-opus-5-5 | success | $2.10 |
 | 2026-12-23 05:23 | `t125` run 1 | task `tasks/125` | `sess_adc8645a492f21e9` | claude-sonnet-5-5 | success | $0.79 |
 | 2026-12-23 05:24 | `t132s` run 1 | task `tasks/132` | `sess_61c4bb8b6e2c0c1c` | claude-sonnet-5-5 | success | $1.99 |
+| 2026-12-23 05:24 | `t118s` run 1 | task `tasks/118` | `sess_df5ba29c1074ff27` | claude-sonnet-5-5 | success | $2.55 |
+| 2026-12-23 05:25 | `t123` run 1 | task `tasks/123` | `sess_13f7cf03f42706d6` | claude-sonnet-5-5 | success | $1.41 |
+| 2026-12-23 05:27 | `t140` run 1 | task `tasks/140` | `sess_2bc667e5fe838884` | claude-sonnet-5-5 | success | $0.20 |
+| 2026-12-23 05:30 | `t120` run 1 | task `tasks/120` | `sess_d78df9980d7d52db` | claude-sonnet-5-5 | success | $1.73 |
+| 2026-12-23 05:31 | `t141` run 1 | task `tasks/141` | `sess_23dc8d9e36e0b720` | claude-sonnet-5-5 | success | $0.38 |
+| 2026-12-23 05:32 | `t142` run 1 | task `tasks/142` | `sess_5d9fb9fefa2b3db8` | not reported | incomplete | $0.39 |
+| 2026-12-23 05:33 | `t143` run 1 | task `tasks/143` | `sess_84619f0a968e4277` | claude-sonnet-5-5 | success | $0.07 |
+| 2026-12-23 05:36 | `t144` run 1 | task `tasks/144` | `sess_d01d197b05f8c646` | not reported | permission_fail | $0.32 |
+| 2026-12-23 05:37 | `t144` run 2 | task `tasks/144` | `sess_d01d197b05f8c646` | claude-sonnet-5-5 | success | $0.54 |
+| 2026-12-23 05:40 | `t128` run 1 | task `tasks/128` | `sess_fa389f97d275f931` | not reported | incomplete | $2.48 |
+| 2026-12-23 05:40 | `t133` run 1 | task `tasks/133` | `sess_b94ab163a4878dfe` | claude-sonnet-5-5 | success | $0.65 |
+| 2026-12-23 05:41 | `t145` run 1 | task `tasks/145` | `sess_b6e412e249a681f5` | claude-sonnet-5-5 | success | $0.11 |
+| 2026-12-23 05:43 | `t147` run 1 | task `tasks/147` | `sess_198d69a7a6c592d5` | claude-sonnet-5-5 | success | $0.08 |
+| 2026-12-23 05:45 | `t127` run 1 | task `tasks/127` | `sess_d76fbcdff3471879` | not reported | incomplete | $1.19 |
+| 2026-12-23 05:45 | `t146` run 1 | task `tasks/146` | `sess_fa389f97d275f931` | claude-sonnet-5-5 | success | $4.05 |
+| 2026-12-23 05:46 | `t148` run 1 | task `tasks/148` | `sess_bb5e9efd7773e640` | claude-sonnet-5-5 | success | $0.16 |
+| 2026-12-23 05:48 | `t137` run 1 | task `tasks/137` | `sess_f36176b281577319` | claude-sonnet-5-5 | success | $0.28 |
+| 2026-12-23 05:49 | `t150` run 1 | task `tasks/150` | `sess_9c2582e5926cf994` | claude-sonnet-5-5 | success | $0.13 |
+| 2026-12-23 05:49 | `t136` run 1 | task `tasks/136` | `sess_2d3f85a77448b872` | not reported | permission_fail | $0.38 |
+| 2026-12-23 05:50 | `t136` run 2 | task `tasks/136` | `sess_2d3f85a77448b872` | claude-sonnet-5-5 | success | $0.71 |
+| 2026-12-23 05:51 | `t149` run 1 | task `tasks/149` | `sess_c15f27292b319c61` | claude-sonnet-5-5 | success | $0.09 |
+| 2026-12-23 05:53 | `t126` run 1 | task `tasks/126` | `sess_6965370946e9033c` | claude-sonnet-5-5 | success | $0.71 |
+| 2026-12-23 05:54 | `t152` run 1 | task `tasks/152` | `sess_00002694feccb41e` | claude-sonnet-5-5 | success | $0.17 |
+| 2026-12-23 05:54 | `t151` run 1 | task `tasks/151` | `sess_dc2771ae75b09920` | claude-sonnet-5-5 | success | $0.35 |
+| 2026-12-23 05:58 | `t153` run 1 | task `tasks/153` | `sess_125b0345bf5485a2` | claude-sonnet-5-5 | success | $0.23 |
+| 2026-12-23 06:02 | `t154` run 1 | task `tasks/154` | `sess_5fb83dd57cec94ce` | claude-sonnet-5-5 | success | $0.19 |
+| 2026-12-23 06:08 | `t155` run 1 | task `tasks/155` | `sess_2be92ac6319d10a2` | claude-sonnet-5-5 | success | $0.22 |
+| 2026-12-23 06:13 | `t156` run 1 | task `tasks/156` | `sess_623400350be22da5` | claude-sonnet-5-5 | success | $0.27 |
+| 2026-12-23 06:17 | `t157` run 1 | task `tasks/157` | `sess_2546267887816f18` | claude-sonnet-5-5 | success | $0.42 |
+| 2026-12-23 06:18 | `t159` run 1 | task `tasks/159` | `sess_f79b4d60af5b44ae` | claude-sonnet-5-5 | success | $0.65 |
+| 2026-12-23 06:21 | `t158` run 1 | task `tasks/158` | `sess_f93a9e5b540d8159` | claude-sonnet-5-5 | success | $1.14 |
+| 2026-12-23 06:46 | `t160` run 1 | task `tasks/160` | `sess_ada49561dd4a8618` | claude-sonnet-5-5 | success | $0.37 |
+| 2026-12-23 06:47 | `t161` run 1 | task `tasks/161` | `sess_b1e552a2d2f5da39` | claude-sonnet-5-5 | success | $0.12 |
+| 2026-12-23 07:00 | `t162` run 1 | task `tasks/162` | `sess_167aa5d138dee98c` | claude-sonnet-5-5 | success | $0.16 |
+| 2026-12-23 07:06 | `t163` run 1 | task `tasks/163` | `sess_aaa182aaada13ba4` | claude-sonnet-5-5 | success | $0.34 |
+| 2026-12-23 07:14 | `t164` run 1 | task `tasks/164` | `sess_1891e77849d3b30e` | claude-sonnet-5-5 | success | $0.24 |
+| 2026-12-23 07:29 | `t165` run 1 | task `tasks/165` | `sess_9b27d20caa7ab256` | claude-sonnet-5-5 | success | $0.36 |
+| 2026-12-23 07:30 | `t166` run 1 | task `tasks/166` | `sess_6b9b341126eaab88` | claude-sonnet-5-5 | success | $0.09 |
+| 2026-12-23 07:32 | `t167` run 1 | task `tasks/167` | `sess_fe11cd84a376248e` | claude-sonnet-5-5 | success | $0.12 |
+| 2026-12-23 07:41 | `t168` run 1 | task `tasks/168` | `sess_01fb411c421de594` | claude-sonnet-5-5 | success | $0.87 |
+| 2026-12-23 07:45 | `t169` run 1 | task `tasks/169` | `sess_d7bcd35c65729994` | claude-sonnet-5-5 | success | $0.74 |
+| 2026-12-23 07:53 | `t170` run 1 | task `tasks/170` | `sess_9a4bb862ad16ead1` | claude-sonnet-5-5 | success | $0.43 |
+| 2026-12-23 07:56 | `t171` run 1 | task `tasks/171` | `sess_c8d1a2c5212db523` | claude-sonnet-5-5 | success | $0.40 |
+| 2026-12-23 08:00 | `t172` run 1 | task `tasks/172` | `sess_fb2df6db1ddedaa7` | claude-sonnet-5-5 | success | $0.24 |
+| 2026-12-23 08:07 | `t173` run 1 | task `tasks/173` | `sess_700323e89ed54495` | claude-sonnet-5-5 | success | $0.32 |
+| 2026-12-23 08:24 | `t174` run 1 | task `tasks/174` | `sess_87bdbdda50e0f6cf` | not reported | permission_fail | $0.15 |
+| 2026-12-23 08:25 | `t174` run 2 | task `tasks/174` | `sess_87bdbdda50e0f6cf` | claude-sonnet-5-5 | success | $0.51 |
+| 2026-12-23 08:26 | `t175` run 1 | task `tasks/175` | `sess_5a7abe5e9da46a21` | claude-sonnet-5-5 | success | $0.15 |
+| 2026-12-23 08:31 | `t176` run 1 | task `tasks/176` | `sess_3c66bed08e1e3a14` | claude-sonnet-5-5 | success | $0.28 |
+| 2026-12-23 08:39 | `t177` run 1 | task `tasks/177` | `sess_9448c82cefb8e666` | claude-sonnet-5-5 | success | $0.50 |
+| 2026-12-23 08:48 | `t178` run 1 | task `tasks/178` | `sess_18f0f6d90e107263` | not reported | permission_fail | $0.89 |
+| 2026-12-23 08:50 | `t178` run 2 | task `tasks/178` | `sess_18f0f6d90e107263` | claude-sonnet-5-5 | success | $1.37 |
+| 2026-12-23 08:52 | `t179` run 1 | task `tasks/179` | `sess_2f08011959835e05` | claude-sonnet-5-5 | success | $0.28 |
+| 2026-12-23 08:56 | `t180` run 1 | task `tasks/180` | `sess_82c5e0a82d165d90` | claude-sonnet-5-5 | success | $0.13 |
+| 2026-12-23 09:01 | `t181` run 1 | task `tasks/181` | `sess_bdef72a9d99786a1` | claude-sonnet-5-5 | success | $0.11 |
+| 2026-12-23 09:03 | `t182` run 1 | task `tasks/182` | `sess_c2e709d21fad6c09` | claude-sonnet-5-5 | success | $0.55 |
+| 2026-12-23 09:11 | `t183` run 1 | task `tasks/183` | `sess_2cbb369f5ac211a6` | claude-sonnet-5-5 | success | $0.49 |
+| 2026-12-23 09:13 | `t184` run 1 | task `tasks/184` | `sess_18cc2c8432fcd09c` | claude-haiku-5-5 | success | $0.09 |
+| 2026-12-23 09:28 | `t185` run 1 | task `tasks/185` | `sess_fbc54c57b579ff36` | claude-sonnet-5-5 | success | $0.76 |
+| 2026-12-23 09:30 | `t186` run 1 | task `tasks/186` | `sess_d59ee9bd434b16f8` | claude-sonnet-5-5 | success | $0.16 |
+| 2026-12-23 09:52 | `t187` run 1 | task `tasks/187` | `sess_cd9a1d8b7565cafb` | claude-sonnet-5-5 | success | $0.63 |
+| 2026-12-23 09:55 | `t188` run 1 | task `tasks/188` | `sess_3d6a3bd29f9fc16f` | claude-sonnet-5-5 | success | $0.47 |
+| 2026-12-23 10:03 | `t189` run 1 | task `tasks/189` | `sess_6b2a74dd5ab3c388` | claude-sonnet-5-5 | success | $0.19 |
+| 2026-12-23 10:40 | `t190` run 1 | task `tasks/190` | `sess_14e9368da2a20217` | claude-sonnet-5-5 | success | $0.14 |
+| 2026-12-23 10:57 | `t191` run 1 | task `tasks/191` | `sess_d181cadf553a62f2` | claude-sonnet-5-5 | success | $0.15 |
+| 2026-12-23 11:20 | `t192` run 1 | task `tasks/192` | `sess_5997cca471a04a60` | claude-sonnet-5-5 | success | $0.32 |
+| 2026-12-23 11:29 | `t193` run 1 | task `tasks/193` | `sess_68dc1bc301781f07` | claude-sonnet-5-5 | success | $0.60 |
+| 2026-12-23 11:31 | `t194` run 1 | task `tasks/194` | `sess_a532922b5962d8ba` | claude-sonnet-5-5 | success | $0.14 |
+| 2026-12-23 11:39 | `t195` run 1 | task `tasks/195` | `sess_f2c5473d6ddc4cc9` | claude-sonnet-5-5 | success | $0.53 |
+| 2026-12-23 11:50 | `t196` run 1 | task `tasks/196` | `sess_1de2e09ff5b56139` | claude-sonnet-5-5 | success | $0.55 |
+| 2026-12-23 11:55 | `t197` run 1 | task `tasks/197` | `sess_f7cb766c8d138c45` | claude-sonnet-5-5 | success | $0.47 |
+| 2026-12-23 12:00 | `t198` run 1 | task `tasks/198` | `sess_d30775128ba4b197` | claude-sonnet-5-5 | success | $0.80 |
+| 2026-12-23 12:02 | `t199` run 1 | task `tasks/199` | `sess_dba1e083ca55af97` | claude-sonnet-5-5 | success | $0.30 |
+| 2026-12-23 12:08 | `t202` run 1 | task `tasks/202` | `sess_1f47ce6bd96252d6` | claude-sonnet-5-5 | success | $0.07 |
+| 2026-12-23 12:08 | `t201` run 1 | task `tasks/201` | `sess_d45ac97e73708186` | claude-sonnet-5-5 | success | $0.04 |
+| 2026-12-23 12:14 | `t200` run 1 | task `tasks/200` | `sess_b05bd30e04b1b74a` | claude-sonnet-5-5 | success | $1.53 |
+| 2026-12-23 12:18 | `t203` run 1 | task `tasks/203` | `sess_e675d42b517cf3b3` | claude-sonnet-5-5 | success | $0.12 |
+| 2026-12-23 13:11 | `t204` run 1 | task `tasks/204` | `sess_7b53d70a943d2827` | claude-sonnet-5-5 | success | $0.42 |
+| 2026-12-23 13:13 | `t205` run 1 | task `tasks/205` | `sess_e85beb6335ece133` | claude-sonnet-5-5 | success | $0.10 |
+| 2026-12-23 13:20 | `t206` run 1 | task `tasks/206` | `sess_1800d03e0bb3cec8` | claude-sonnet-5-5 | success | $0.16 |
+| 2026-12-23 13:25 | `t207` run 1 | task `tasks/207` | `sess_d25541a62773c2a4` | claude-sonnet-5-5 | success | $0.04 |
+| 2026-12-23 13:31 | `t208` run 1 | task `tasks/208` | `sess_f953dd7faa91427d` | claude-sonnet-5-5 | success | $0.17 |
+| 2026-12-23 13:33 | `t209` run 1 | task `tasks/209` | `sess_6bdd131c4d3af474` | claude-sonnet-5-5 | success | $0.36 |
+| 2026-12-23 13:35 | `t210` run 1 | task `tasks/210` | `sess_8cbce436597f174b` | claude-sonnet-5-5 | success | $0.07 |
+| 2026-12-23 14:12 | `t211` run 1 | task `tasks/211` | `sess_0237ee472cc1958c` | claude-sonnet-5-5 | success | $0.19 |
+| 2026-12-23 14:53 | `t212` run 1 | task `tasks/212` | `sess_ae5be6d81c5eb80a` | not reported | permission_fail | $0.22 |
+| 2026-12-23 14:56 | `t212` run 2 | task `tasks/212` | `sess_ae5be6d81c5eb80a` | claude-sonnet-5-5 | success | $0.82 |
+| 2026-12-23 15:01 | `t213` run 1 | task `tasks/213` | `sess_b12d93b95ac99cfa` | claude-haiku-5-5 | success | $0.05 |

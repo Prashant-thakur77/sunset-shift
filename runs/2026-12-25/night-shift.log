@@ -1,0 +1,635 @@
+12:32  controller     sunset-shift-fleet__ratel sunset:scout: the branch moved from 5d80e9b to 0051361; the module starts at the new commit
+12:32  scout          sunset-shift-fleet/ratel: 4 modules, 13 tests
+12:32  controller     sunset-shift-fleet__tool sunset:scout: the branch moved from 184c732 to 7a0b2cf; the module starts at the new commit
+12:33  scout          sunset-shift-fleet/tool: 6 modules, 6 tests
+12:33  controller     sunset-shift-fleet__as2-peppol sunset:scout: the branch moved from 604fefa to 06f5b33; the module starts at the new commit
+12:33  scout          sunset-shift-fleet/as2-peppol: 4 modules, 4 tests
+12:33  scout          sunset-shift-fleet/javasist-demo: 1 module, 4 tests
+12:33  controller     sunset-shift-fleet__pizzeria sunset:scout: the branch moved from 0b9dbc8 to d11f0e5; the module starts at the new commit
+12:33  scout          sunset-shift-fleet/pizzeria: 8 modules, 31 tests
+12:33  controller     sunset-shift-fleet__traveler sunset:scout: the branch moved from d92ddea to 9095273; the module starts at the new commit
+12:33  scout          sunset-shift-fleet/traveler: 3 modules, 12 tests
+12:33  controller     sunset-shift-fleet__lsql sunset:scout: the branch moved from 9dd8e13 to 41bc12d; the module starts at the new commit
+12:34  scout          sunset-shift-fleet/lsql: 5 modules, 179 tests
+12:34  controller     sunset-shift-fleet__microservice_arch_springcloud sunset:scout: the branch moved from 689a71d to 89fe4ba; the module starts at the new commit
+12:34  scout          sunset-shift-fleet/microservice_arch_springcloud: 11 modules, 15 tests
+12:34  controller     sunset-shift-fleet__simulator-google-sheets sunset:scout: the branch moved from 374be74 to 38d8915; the module starts at the new commit
+12:34  scout          sunset-shift-fleet/simulator-google-sheets: 1 module, 56 tests
+12:34  controller     sunset-shift-fleet__spring-security-fundamentals sunset:scout: the branch moved from d1029b8 to 1c31149; the module starts at the new commit
+12:34  scout          sunset-shift-fleet/spring-security-fundamentals: 1 module, 61 tests
+12:34  controller     sunset-shift-fleet__ph-xpath2 sunset:scout: the branch moved from 00ef571 to c6e7551; the module starts at the new commit
+12:34  scout          sunset-shift-fleet/ph-xpath2: 1 module, 7 tests
+12:35  scout          sunset-shift-fleet/fror-common: 1 module, 79 tests
+12:35  controller     sunset-shift-fleet__poli sunset:scout: the branch moved from 0960c58 to bdcc0f4; the module starts at the new commit
+12:35  scout          sunset-shift-fleet/poli: 1 module, 127 tests
+12:35  controller     builds run in a file sandbox
+12:35  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-parent: waiting for a person: retired after 3 nights carried over (last state parked): attempt_limit: 5 of 5 attempts made
+12:35  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-core: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.w11k.lsql:lsql-parent parked
+12:35  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-doc: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.w11k.lsql:lsql-core parked
+12:35  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-generation-tests: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.w11k.lsql:lsql-parent parked
+12:35  controller     sunset-shift-fleet/lsql com.w11k.lsql:lsql-guice: waiting for a person: retired after 3 nights carried over (last state parked): dependency com.w11k.lsql:lsql-parent parked
+12:35  controller     night 2026-12-25 started: 12 repositories, 41 modules queued, cap $100.00
+12:35  controller     io.syndesis.simulator:simulator-google-sheets: the branch moved from 374be74 to 38d8915; the module starts at the new commit
+12:35  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: repository overrides apply: 5 attempts at most
+12:35  controller     sunset-shift-fleet_simulator-google-sheets-b4f722da5c io.syndesis.simulator:simulator-google-sheets:manifest: the branch moved from 374be74 to 38d8915; the module starts at the new commit
+12:35  controller     com.wise:traveler: the branch moved from 003b46a to 9095273; the module starts at the new commit
+12:35  controller     com.wise:agency: the branch moved from d92ddea to 9095273; the module starts at the new commit
+12:35  controller     sunset-shift-fleet/traveler com.wise:traveler: repository overrides apply: 5 attempts at most
+12:35  controller     sunset-shift-fleet/traveler com.wise:agency: repository overrides apply: 5 attempts at most
+12:35  controller     sunset-shift-fleet_traveler-7633c8876a com.wise:traveler:manifest: the branch moved from 003b46a to 9095273; the module starts at the new commit
+12:35  controller     sunset-shift-fleet_traveler-7633c8876a com.wise:agency:manifest: the branch moved from d92ddea to 9095273; the module starts at the new commit
+12:35  controller     sunset-shift-fleet/traveler com.wise:agency: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:35  controller     sunset-shift-fleet/traveler com.wise:agency: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:35  controller     sunset-shift-fleet/traveler com.wise:traveler: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:35  controller     sunset-shift-fleet/traveler com.wise:traveler: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+12:35  controller     com.helger:ph-xpath2: the branch moved from 4aee752 to c6e7551; the module starts at the new commit
+12:35  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: repository overrides apply: 5 attempts at most
+12:35  controller     com.smallnico.ratel:landlords: the branch moved from 5d80e9b to 0051361; the module starts at the new commit
+12:35  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: repository overrides apply: 5 attempts at most
+12:35  controller     sunset-shift-fleet_ph-xpath2-a8fadfb8e1 com.helger:ph-xpath2:manifest: the branch moved from 4aee752 to c6e7551; the module starts at the new commit
+12:35  controller     sunset-shift-fleet_ratel-e38b3dde85 com.smallnico.ratel:landlords:manifest: the branch moved from 5d80e9b to 0051361; the module starts at the new commit
+12:35  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: surefire skip in pom.xml is set, but 32 tests ran anyway
+12:35  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-client below it, 0 calls
+12:35  characterizer  handed the patch for io.syndesis.simulator:simulator-google-sheets to the codemod (attempt 0)
+12:36  codemod        sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: codemod changed some files
+12:36  codemod        started the programs of the old code on the old Java: target/simulator-google-sheets-0.1-SNAPSHOT.jar: started
+12:36  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:36  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: java.lang.reflect.InaccessibleObjectException: Unable to make protected final java.lang.Class java.lang.ClassLoader.defineClass(java.lang.String,byte[],int,int,java.security.ProtectionDomain) throws java.lang.ClassFormatError accessible: module java.base does not "opens java.lang" to unn….
+12:36  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring is too old to read the new classes
+12:36  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, framework_too_old, program_does_not_start
+12:36  controller     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the checks refused the automatic rewrite (framework_too_old, program_does_not_start), so the Migrator gets the evidence and fixes it
+12:36  codemod        handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 0)
+12:36  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+12:37  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:37  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-common below it, 0 calls
+12:37  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: recorded the behaviour of the part landlords-server below it, 106 calls
+12:37  characterizer  handed the work for com.smallnico.ratel:landlords to the codemod (attempt 0)
+12:37  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:37  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: The dependencies of some of the beans in the application context form a cycle:.
+12:37  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+12:37  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, program_does_not_start
+12:37  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 2 may spend $1.57, more than the fixed $0.80: $7.86 of the budget is left
+12:37  codemod        sunset-shift-fleet/ratel com.smallnico.ratel:landlords: codemod changed some files
+12:37  codemod        handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 0)
+12:38  migrator       sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:38  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:38  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the programs that were judged start: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+12:38  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+12:38  migrator       handed the patch for io.syndesis.simulator:simulator-google-sheets to the gatekeeper (attempt 2)
+12:38  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: pushed 3 files to sunset/io.syndesis.simulator_simulator-google-sheets-140092af19
+12:38  gatekeeper     sunset-shift-fleet/simulator-google-sheets: updated the open pull request #5 with the new patch instead of opening one
+12:39  migrator       started the programs of the old code on the old Java: landlords-client/target/landlords-client-1.4.0.jar: ended with exit code 1 (java.lang.RuntimeException); landlords-server/target/landlords-server-1.4.0.jar: still running at the end of the watch
+12:39  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the module still packages
+12:40  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: the programs that were judged start: landlords-client/target/landlords-client-1.4.0.jar: the old program ended with exit code 1 on Java 8: java.lang.RuntimeException: Please use '-host' to setting server address.; the new program ended with exit code 1 on Java 17: java.lang.RuntimeException: Please use '-host' to setting server address.. Both stop at the same place: java.lang.RuntimeException: Please use '-host' to setting server address.. Whether the new program starts beyond it was not seen. landlords-server/target/landlords-server-1.4.0.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch. judged: landlords-server/target/landlords-server-1.4.0.jar; not judged: landlords-client/target/landlords-client-1.4.0.jar
+12:40  migrator       handed the patch for com.smallnico.ratel:landlords to the gatekeeper (attempt 1)
+12:40  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: pushed 5 files to sunset/com.smallnico.ratel_landlords-89b5988f42
+12:40  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub still shows 3d66b8193e670358704aa894779447820b148de8 after the push, waiting for the pushed commit
+12:40  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: GitHub showed the pushed commit on the pull request after 8 seconds; the checks run on it
+12:40  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused
+12:40  gatekeeper     handed the patch for io.syndesis.simulator:simulator-google-sheets to the triage (attempt 2)
+12:40  triage         handed the patch for io.syndesis.simulator:simulator-google-sheets to the migrator (attempt 2)
+12:40  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 3 may spend $1.94, more than the fixed $0.80: $7.74 of the budget is left
+12:41  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:41  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+12:41  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+12:41  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the crew's own build ended with exit code 0 after 4 seconds, 32 tests run, 0 failed, 0 errors; the result goes to the session
+12:41  characterizer  handed the patch for com.helger:ph-xpath2 to the codemod (attempt 0)
+12:41  codemod        sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: codemod changed some files
+12:41  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the old build repeats its own result for every golden difference, so each one stands
+12:42  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:42  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:42  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: The dependencies of some of the beans in the application context form a cycle:.
+12:42  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+12:42  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, program_does_not_start
+12:42  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 4 may spend $2.47, more than the fixed $0.80: $7.41 of the budget is left
+12:42  challenger     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: refused
+12:42  gatekeeper     handed the patch for com.smallnico.ratel:landlords to the triage (attempt 1)
+12:42  triage         handed the patch for com.smallnico.ratel:landlords to the migrator (attempt 1)
+12:43  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion left the patch 2c179613d695 unchanged, so it was not pushed again and Gitar was not asked again
+12:43  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: answered Gitar's finding "Bug: Spring Boot downgraded to 2.0.5, reintroducing class-version 61 failure" on 715ccf9e83af with Tirion's answer; Gitar decides
+12:44  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:44  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a program that started before no longer starts: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program ended with exit code 1 on Java 17: The dependencies of some of the beans in the application context form a cycle:.
+12:44  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+12:44  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, program_does_not_start
+12:44  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: attempt 5 may spend $3.00, more than the fixed $0.80: $7.21 of the budget is left
+12:44  gatekeeper     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Gitar says this account is close to its monthly review limit
+12:44  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:44  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: a command of Tirion's was refused; continuing the same session with the crew's build result (1 of 3)
+12:44  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Gitar kept the answered finding "Bug: Spring Boot downgraded to 2.0.5, reintroducing class-version 61 failure"; Tirion gets its reply
+12:45  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion was refused a command its output does not name, so the crew runs the build itself in the worktree, offline
+12:45  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the crew's own build ended with exit code 0 after 4 seconds, 32 tests run, 0 failed, 0 errors; the result goes to the session
+12:45  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: Tirion left the patch 2c179613d695 unchanged, so it was not pushed again and Gitar was not asked again
+12:45  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords: waiting for a person: Gitar still blocks the merge with the finding "Bug: Spring Boot downgraded to 2.0.5, reintroducing class-version 61 failure; verdict: Blocked", and Tirion left the patch unchanged twice.
+12:45  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-common: waiting for a person: dependency com.smallnico.ratel:landlords parked
+12:45  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-client: waiting for a person: dependency com.smallnico.ratel:landlords parked
+12:45  controller     sunset-shift-fleet/ratel com.smallnico.ratel:landlords-server: waiting for a person: dependency com.smallnico.ratel:landlords parked
+12:45  controller     com.github.fenixsoft:bookstore-microservice-springcloud: the branch moved from 689a71d to 89fe4ba; the module starts at the new commit
+12:45  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: repository overrides apply: 5 attempts at most
+12:45  controller     sunset-shift-fleet_microservice_arch_springcloud-df5eade12b com.github.fenixsoft:bookstore-microservice-springcloud:manifest: the branch moved from 689a71d to 89fe4ba; the module starts at the new commit
+12:45  migrator       sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:46  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module still packages
+12:46  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the programs that were judged start: target/simulator-google-sheets-0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+12:46  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: the module's Spring reads the new classes
+12:46  migrator       handed the patch for io.syndesis.simulator:simulator-google-sheets to the gatekeeper (attempt 5)
+12:46  gatekeeper     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: pushed 3 files to sunset/io.syndesis.simulator_simulator-google-sheets-140092af19
+12:46  gatekeeper     sunset-shift-fleet/simulator-google-sheets: updated the open pull request #5 with the new patch instead of opening one
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-domain-account below it, 34 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-domain-payment below it, 348 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-domain-security below it, 1 call
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-domain-warehouse below it, 327 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-library-infrastructure below it, 682 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-library-testing below it, 18 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-platform-configuration below it, 0 calls
+12:46  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-platform-gateway below it, 0 calls
+12:47  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: recorded the behaviour of the part bookstore-microservices-platform-registry below it, 0 calls
+12:47  characterizer  handed the work for com.github.fenixsoft:bookstore-microservice-springcloud to the codemod (attempt 0)
+12:47  codemod        sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: codemod changed some files
+12:47  codemod        started the programs of the old code on the old Java: the module has no program
+12:47  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the module can no longer be packaged
+12:47  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the program start check did not run: the package check did not pass, so no program was started
+12:47  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: refused, package_failed
+12:47  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the checks refused the automatic rewrite (package_failed), so the Migrator gets the evidence and fixes it
+12:47  codemod        handed the patch for com.helger:ph-xpath2 to the migrator (attempt 0)
+12:47  migrator       sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+12:47  codemod        handed the patch for com.github.fenixsoft:bookstore-microservice-springcloud to the migrator (attempt 0)
+12:47  migrator       sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:48  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the old build repeats its own result for every golden difference, so each one stands
+12:48  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused
+12:48  gatekeeper     handed the patch for io.syndesis.simulator:simulator-google-sheets to the triage (attempt 5)
+12:48  challenger     sunset-shift-fleet/simulator-google-sheets io.syndesis.simulator:simulator-google-sheets: refused, gitar_blocking, gitar_blocking: Bug: Tests were run before the change, not after the Java 17 migration; gitar_blocking: verdict: Changes requested
+12:48  controller     cn.novelweb:tool: the branch moved from 184c732 to 7a0b2cf; the module starts at the new commit
+12:48  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+12:48  controller     sunset-shift-fleet_tool-1f58799f13 cn.novelweb:tool:manifest: the branch moved from 184c732 to 7a0b2cf; the module starts at the new commit
+12:48  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-all below it, 0 calls
+12:48  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-annotation below it, 398 calls
+12:49  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-core below it, 2224 calls
+12:49  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-ip below it, 75 calls
+12:49  challenger     sunset-shift-fleet/tool cn.novelweb:tool: recorded the behaviour of the part tool-video below it, 629 calls
+12:49  characterizer  handed the work for cn.novelweb:tool to the codemod (attempt 0)
+12:49  codemod        sunset-shift-fleet/tool cn.novelweb:tool: codemod changed some files
+12:49  codemod        handed the patch for cn.novelweb:tool to the migrator (attempt 0)
+12:50  migrator       sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:50  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:51  migrator       started the programs of the old code on the old Java: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: ended with exit code 1 (java.net.ConnectException); bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: ended with exit code 1 (java.net.ConnectException); 5 more not started, the limit is 2
+12:51  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the module still packages
+12:51  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the program start check did not run: nothing could be judged: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. 5 program(s) of the old build were not started because of the limit, so they are not judged
+12:51  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the module's Spring reads the new classes
+12:51  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: ran the libraries_read_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang.invoke
+12:51  challenger     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: the libraries of the module read the new classes
+12:51  migrator       handed the patch for com.github.fenixsoft:bookstore-microservice-springcloud to the gatekeeper (attempt 1)
+12:51  migrator       started the programs of the old code on the old Java: the module has no program
+12:51  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: pushed 15 files to sunset/com.github.fenixsoft_bookstore-microservice-springcloud-a29ece99c1
+12:51  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud: updated the open pull request #1 with the new patch instead of opening one
+12:51  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module still packages
+12:51  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the program start check did not run: the module has no program
+12:51  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module's Spring reads the new classes
+12:51  migrator       handed the patch for cn.novelweb:tool to the gatekeeper (attempt 1)
+12:52  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: pushed 7 files to sunset/cn.novelweb_tool-19f6e5930c
+12:52  gatekeeper     sunset-shift-fleet/tool: updated the open pull request #1 with the new patch instead of opening one
+12:53  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the module still packages
+12:53  challenger     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: the program start check did not run: the module has no program
+12:53  migrator       handed the patch for com.helger:ph-xpath2 to the gatekeeper (attempt 1)
+12:53  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: pushed 1 file to sunset/com.helger_ph-xpath2-049cf3678d
+12:53  gatekeeper     sunset-shift-fleet/ph-xpath2: updated the open pull request #1 with the new patch instead of opening one
+12:55  challenger     the old build repeats its own result for every golden difference, so each one stands
+12:56  challenger     the module still packages
+12:56  challenger     the program start check did not run: the module has no program
+12:56  challenger     the module's Spring reads the new classes
+12:56  challenger     the module still packages
+12:56  challenger     the program start check did not run: nothing could be judged: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. 5 program(s) of the old build were not started because of the limit, so they are not judged
+12:56  challenger     the module's Spring reads the new classes
+12:56  challenger     ran the libraries_read_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang.invoke
+12:56  challenger     the libraries of the module read the new classes
+12:56  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:56  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: challenger.fuzz did not run: nothing to fuzz: tool-all: nothing to fuzz: no changed public entry point to fuzz; tool-annotation: nothing to fuzz: no changed public entry point to fuzz; tool-core: nothing to fuzz: no changed public entry point to fuzz; tool-ip: nothing to fuzz: no changed public entry point to fuzz; tool-video: nothing to fuzz: no changed public entry point to fuzz
+12:56  controller     sunset-shift-fleet/tool cn.novelweb:tool: approval request posted to chat
+12:56  controller     sunset-shift-fleet/tool cn.novelweb:tool: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/tool/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+12:56  controller     pzinsta:pizzeria: the branch moved from 0b9dbc8 to d11f0e5; the module starts at the new commit
+12:56  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: repository overrides apply: 5 attempts at most
+12:56  controller     sunset-shift-fleet_pizzeria-91854372c9 pzinsta:pizzeria:manifest: the branch moved from 0b9dbc8 to d11f0e5; the module starts at the new commit
+12:57  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: vortex did not run: Vortex is not enabled for this SonarQube organization
+12:57  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: challenger.fuzz did not run: nothing to fuzz: bookstore-microservices-domain-account: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-payment: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-security: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-warehouse: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-infrastructure: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-testing: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-configuration: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-gateway: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-registry: nothing to fuzz: no changed public entry point to fuzz
+12:57  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: challenger.program_start did not run: nothing could be judged: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. 5 program(s) of the old build were not started because of the limit, so they are not judged
+12:57  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: approval request posted to chat
+12:57  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz, program_start, opened for the tests only: java.base/java.net
+12:57  controller     sunset-shift-fleet/fror-common be.fror:fror-common: repository overrides apply: 5 attempts at most
+12:57  characterizer  handed the work for be.fror:fror-common to the codemod (attempt 0)
+12:57  codemod        sunset-shift-fleet/fror-common be.fror:fror-common: codemod changed some files
+12:58  codemod        handed the patch for be.fror:fror-common to the migrator (attempt 0)
+12:58  migrator       sunset-shift-fleet/fror-common be.fror:fror-common: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part dao-api below it, 0 calls
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part dao-impl below it, 96 calls
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part model below it, 1163 calls
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part service-api below it, 476 calls
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part service-impl below it, 199 calls
+12:58  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: recorded the behaviour of the part webapp below it, 513 calls
+12:58  characterizer  handed the work for pzinsta:pizzeria to the codemod (attempt 0)
+12:59  codemod        sunset-shift-fleet/pizzeria pzinsta:pizzeria: codemod changed some files
+12:59  codemod        handed the patch for pzinsta:pizzeria to the migrator (attempt 0)
+12:59  migrator       sunset-shift-fleet/fror-common be.fror:fror-common: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+12:59  migrator       started the programs of the old code on the old Java: the module has no program
+12:59  challenger     sunset-shift-fleet/fror-common be.fror:fror-common: the module still packages
+12:59  challenger     sunset-shift-fleet/fror-common be.fror:fror-common: the program start check did not run: the module has no program
+12:59  migrator       handed the patch for be.fror:fror-common to the gatekeeper (attempt 1)
+12:59  gatekeeper     sunset-shift-fleet/fror-common be.fror:fror-common: pushed 2 files to sunset/be.fror_fror-common-e6bad517d5
+12:59  gatekeeper     sunset-shift-fleet/fror-common: updated the open pull request #2 with the new patch instead of opening one
+13:00  migrator       sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:01  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (pzinsta.pizzeria.web.config.DataConfig#entityManagerFactory() with [])
+13:01  challenger     the module still packages
+13:01  challenger     the program start check did not run: the module has no program
+13:01  challenger     sunset-shift-fleet/fror-common be.fror:fror-common: refused
+13:01  gatekeeper     handed the patch for be.fror:fror-common to the triage (attempt 1)
+13:01  triage         handed the patch for be.fror:fror-common to the migrator (attempt 1)
+13:01  migrator       sunset-shift-fleet/fror-common be.fror:fror-common: attempt 2 may spend $1.56, more than the fixed $0.80: $7.80 of the budget is left
+13:01  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:01  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:01  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: approval request posted to chat
+13:01  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/ph-xpath2/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+13:01  controller     com.shzlw.poli:poli: the branch moved from 0960c58 to bdcc0f4; the module starts at the new commit
+13:01  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: repository overrides apply: 5 attempts at most
+13:01  controller     sunset-shift-fleet_poli-55e028759c com.shzlw.poli:poli:manifest: the branch moved from 0960c58 to bdcc0f4; the module starts at the new commit
+13:01  migrator       started the programs of the old code on the old Java: the module has no program
+13:01  characterizer  sunset-shift-fleet/poli com.shzlw.poli:poli: the project brings its own coverage agent, so coverage is measured with that one
+13:02  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the module still packages
+13:02  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the program start check did not run: the module has no program
+13:02  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang
+13:02  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the module's Spring reads the new classes
+13:02  migrator       handed the patch for pzinsta:pizzeria to the gatekeeper (attempt 1)
+13:02  controller     sunset-shift-fleet/fror-common be.fror:fror-common: Tirion left the patch be0a220aad8c unchanged, so it was not pushed again and Gitar and SonarQube was not asked again
+13:02  migrator       sunset-shift-fleet/fror-common be.fror:fror-common: attempt 3 may spend $1.92, more than the fixed $0.80: $7.67 of the budget is left
+13:02  characterizer  handed the work for com.shzlw.poli:poli to the codemod (attempt 0)
+13:02  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: pushed 3 files to sunset/pzinsta_pizzeria-74686f8566
+13:02  gatekeeper     sunset-shift-fleet/pizzeria: updated the open pull request #1 with the new patch instead of opening one
+13:02  codemod        sunset-shift-fleet/poli com.shzlw.poli:poli: codemod changed some files
+13:02  codemod        handed the patch for com.shzlw.poli:poli to the migrator (attempt 0)
+13:02  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+13:02  migrator       sunset-shift-fleet/fror-common be.fror:fror-common: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:02  controller     sunset-shift-fleet/fror-common be.fror:fror-common: Tirion left the patch be0a220aad8c unchanged, so it was not pushed again and Gitar and SonarQube was not asked again
+13:02  controller     sunset-shift-fleet/fror-common be.fror:fror-common: waiting for a person: Gitar and SonarQube still blocks the merge with the finding "new_coverage 0.0 (LT 80); Quality: New non-URLClassLoader path is untested; tests still mask it; rule broken: Checks are never weakened - Surefire forkCount=0 and useSystemClassLoader=false make the Java 9+ classloader failure pass; no test-migration marker in PR body.; rule broken: No suppressions ", and Tirion left the patch unchanged twice.
+13:02  controller     org.example:spring-security-fundamentals: the branch moved from d1029b8 to 1c31149; the module starts at the new commit
+13:02  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: repository overrides apply: 5 attempts at most
+13:02  controller     sunset-shift-fleet_spring-security-fundamentals-eabdac649c org.example:spring-security-fundamentals:manifest: the branch moved from d1029b8 to 1c31149; the module starts at the new commit
+13:03  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:04  migrator       started the programs of the old code on the old Java: target/poli-0.12.2.jar: still running at the end of the watch
+13:04  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module still packages
+13:05  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the programs that were judged start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+13:05  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module's Spring reads the new classes
+13:05  migrator       handed the patch for com.shzlw.poli:poli to the gatekeeper (attempt 1)
+13:05  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: pushed 4 files to sunset/com.shzlw.poli_poli-6065fef6a5
+13:05  gatekeeper     sunset-shift-fleet/poli: updated the open pull request #8 with the new patch instead of opening one
+13:06  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: refused
+13:06  gatekeeper     handed the patch for pzinsta:pizzeria to the triage (attempt 1)
+13:06  triage         handed the patch for pzinsta:pizzeria to the migrator (attempt 1)
+13:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion left the patch aa75d519e08c unchanged, so it was not pushed again and Gitar was not asked again
+13:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: answered Gitar's finding "Security: spring-web 5.3.39 has HIGH-severity advisories (CVE-2024-38816)" on 755c2740c439 with Tirion's answer; Gitar decides
+13:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: answered Gitar's finding "Security: spring-webmvc 5.3.39 has HIGH advisory CVE-2024-38816 (path traversal)" on 755c2740c439 with Tirion's answer; Gitar decides
+13:06  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: answered Gitar's finding "Security: spring-core 5.3.39 has MEDIUM advisory CVE-2025-41249 (CWE-285)" on 755c2740c439 with Tirion's answer; Gitar decides
+13:07  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: answered Gitar's finding "Security: spring-context 5.3.39 has LOW advisory CVE-2026-59389 (CWE-444)" on 755c2740c439 with Tirion's answer; Gitar decides
+13:07  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: refused
+13:07  gatekeeper     handed the patch for com.shzlw.poli:poli to the triage (attempt 1)
+13:07  triage         handed the patch for com.shzlw.poli:poli to the migrator (attempt 1)
+13:07  migrator       sunset-shift-fleet/poli com.shzlw.poli:poli: attempt 2 may spend $1.57, more than the fixed $0.80: $7.87 of the budget is left
+13:08  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module still packages
+13:08  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: Gitar says this account is close to its monthly review limit
+13:08  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: Gitar closed the answered finding "Security: spring-web 5.3.39 has HIGH-severity advisories (CVE-2024-38816); Security: spring-webmvc 5.3.39 has HIGH advisory CVE-2024-38816 (path traversal); Security: spring-core 5.3.39 has MEDIUM advisory CVE-2025-41249 (CWE-285); Security: spring-context 5.3.39 has LOW advisory CVE-2026-59389 (CWE-444)"; the same patch goes through every gate again
+13:08  migrator       handed the patch for pzinsta:pizzeria to the gatekeeper (attempt 2)
+13:08  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: pushed 3 files to sunset/pzinsta_pizzeria-74686f8566
+13:09  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the programs that were judged start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+13:09  challenger     sunset-shift-fleet/poli com.shzlw.poli:poli: the module's Spring reads the new classes
+13:09  migrator       handed the patch for com.shzlw.poli:poli to the gatekeeper (attempt 2)
+13:09  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: pushed 4 files to sunset/com.shzlw.poli_poli-6065fef6a5
+13:09  gatekeeper     sunset-shift-fleet/poli: updated the open pull request #8 with the new patch instead of opening one
+13:09  challenger     a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (pzinsta.pizzeria.web.config.DataConfig#entityManagerFactory() with [])
+13:09  challenger     the module still packages
+13:09  challenger     the program start check did not run: the module has no program
+13:09  challenger     ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang
+13:09  challenger     the module's Spring reads the new classes
+13:09  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:09  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.fuzz did not run: nothing to fuzz: dao-api: nothing to fuzz: no changed public entry point to fuzz; dao-impl: nothing to fuzz: no changed public entry point to fuzz; model: nothing to fuzz: no changed public entry point to fuzz; service-api: nothing to fuzz: no changed public entry point to fuzz; service-impl: nothing to fuzz: no changed public entry point to fuzz; webapp: nothing to fuzz: no changed public entry point to fuzz
+13:09  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: approval request posted to chat
+13:09  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/pizzeria/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz; the crew answered Gitar's finding "Security: spring-web 5.3.39 has HIGH-severity advisories (CVE-2024-38816); Security: spring-webmvc 5.3.39 has HIGH advisory CVE-2024-38816 (path traversal); Security: spring-core 5.3.39 has MEDIUM advisory CVE-2025-41249 (CWE-285); Security: spring-context 5.3.39 has LOW advisory CVE-2026-59389 (CWE" and Gitar closed it
+13:09  controller     a person approved com.helger:ph-xpath2, going on with the merge
+13:09  characterizer  handed the work for org.example:spring-security-fundamentals to the codemod (attempt 0)
+13:09  controller     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: repository overrides apply: 5 attempts at most
+13:09  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: pushed 1 file to sunset/com.helger_ph-xpath2-049cf3678d
+13:10  codemod        sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: codemod changed some files
+13:10  challenger     the old build repeats its own result for every golden difference, so each one stands
+13:10  codemod        handed the patch for org.example:spring-security-fundamentals to the migrator (attempt 0)
+13:10  migrator       sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+13:11  challenger     the module still packages
+13:12  challenger     the programs that were judged start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+13:12  challenger     the module's Spring reads the new classes
+13:12  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:12  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:12  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: approval request posted to chat
+13:12  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/poli/pull/8, SonarQube gate passed, Gitar approved, not checked: fuzz
+13:12  controller     a person approved com.github.fenixsoft:bookstore-microservice-springcloud, going on with the merge
+13:12  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: repository overrides apply: 5 attempts at most
+13:12  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: pushed 15 files to sunset/com.github.fenixsoft_bookstore-microservice-springcloud-a29ece99c1
+13:13  challenger     the module still packages
+13:13  challenger     the program start check did not run: nothing could be judged: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. 5 program(s) of the old build were not started because of the limit, so they are not judged
+13:13  challenger     the module's Spring reads the new classes
+13:13  challenger     ran the libraries_read_classes probe with java.lang opened to all unnamed modules because the POM gives the jar an Add-Opens manifest entry for java.base/java.lang.invoke
+13:13  challenger     the libraries of the module read the new classes
+13:14  migrator       sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:14  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: SonarQube gate not known, Gitar not known
+13:14  clerk          sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: merged
+13:14  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:14  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: challenger.fuzz did not run: nothing to fuzz: bookstore-microservices-domain-account: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-payment: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-security: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-domain-warehouse: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-infrastructure: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-library-testing: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-configuration: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-gateway: nothing to fuzz: no changed public entry point to fuzz; bookstore-microservices-platform-registry: nothing to fuzz: no changed public entry point to fuzz
+13:14  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: challenger.program_start did not run: nothing could be judged: bookstore-microservices-domain-account/target/bookstore-microservices-domain-account-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. bookstore-microservices-domain-payment/target/bookstore-microservices-domain-payment-1.0.0-SNAPSHOT.jar: the old program ended with exit code 1 on Java 8: java.net.ConnectException: Connection refused (Connection refused); the new program ended with exit code 1 on Java 17: java.net.ConnectException: Connection refused. Both stop at the same place: java.net.ConnectException: Connection refused. Whether the new program starts beyond it was not seen. 5 program(s) of the old build were not started because of the limit, so they are not judged
+13:14  gatekeeper     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: SonarQube gate passed, Gitar passed, release gate passed
+13:14  clerk          sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-springcloud: merged as #1
+13:14  controller     a person refused cn.novelweb:tool, it is not merged
+13:14  controller     sunset-shift-fleet/tool cn.novelweb:tool: repository overrides apply: 5 attempts at most
+13:14  controller     sunset-shift-fleet/tool cn.novelweb:tool: a person refused the patch and wrote why "The Spring part is right now: a Spring program with @OpLog starts on Java 17. One thing still breaks without a message. When the application is packed as a JAR and uses tool-core together with tool-annotation, its OpLogCompletionHandler is called on Java 8 and never on Java 17: TaskCallback scans th"; the Migrator gets it back (round 1)
+13:15  migrator       sunset-shift-fleet/tool cn.novelweb:tool: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:16  challenger     the module still packages
+13:16  challenger     the program start check did not run: the module has no program
+13:16  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: SonarQube gate not known, Gitar not known
+13:16  clerk          sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: merged
+13:16  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:16  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:16  gatekeeper     sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: SonarQube gate passed, Gitar passed, release gate passed
+13:16  clerk          sunset-shift-fleet/ph-xpath2 com.helger:ph-xpath2: merged as #1
+13:16  controller     a person approved com.shzlw.poli:poli, going on with the merge
+13:16  controller     sunset-shift-fleet/poli com.shzlw.poli:poli: repository overrides apply: 5 attempts at most
+13:16  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: pushed 4 files to sunset/com.shzlw.poli_poli-6065fef6a5
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the old build repeats its own result for every golden difference, so each one stands
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:16  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:17  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module still packages
+13:17  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the program start check did not run: the module has no program
+13:17  challenger     sunset-shift-fleet/tool cn.novelweb:tool: the module's Spring reads the new classes
+13:17  migrator       handed the patch for cn.novelweb:tool to the gatekeeper (attempt 2)
+13:17  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: pushed 7 files to sunset/cn.novelweb_tool-19f6e5930c
+13:17  challenger     the module still packages
+13:17  gatekeeper     sunset-shift-fleet/tool: updated the open pull request #1 with the new patch instead of opening one
+13:17  controller     a person refused pzinsta:pizzeria, it is not merged
+13:18  challenger     the programs that were judged start: target/poli-0.12.2.jar: the old program was still running on Java 8 at the end of the watch; the new program was still running on Java 17 at the end of the watch.
+13:18  challenger     the module's Spring reads the new classes
+13:18  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: SonarQube gate not known, Gitar not known
+13:18  clerk          sunset-shift-fleet/poli com.shzlw.poli:poli: merged
+13:18  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:18  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:18  gatekeeper     sunset-shift-fleet/poli com.shzlw.poli:poli: SonarQube gate passed, Gitar passed, release gate passed
+13:18  clerk          sunset-shift-fleet/poli com.shzlw.poli:poli: merged as #8
+13:18  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: repository overrides apply: 5 attempts at most
+13:18  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: a person refused the patch and wrote why "Almost right: with the JAXB libraries and Spring 5.3.39 every page, the sign-in and the checkout up to the payment answer as on Java 8. One thing is missing. The Procfile starts the application with a plain java -jar webapp-runner.jar, and on Java 17 it does not come up that way: Hibernate 5.2 needs"; the Migrator gets it back (round 1)
+13:19  migrator       sunset-shift-fleet/pizzeria pzinsta:pizzeria: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:19  challenger     the module still packages
+13:19  challenger     the program start check did not run: the module has no program
+13:19  challenger     the module's Spring reads the new classes
+13:20  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (pzinsta.pizzeria.web.config.DataConfig#entityManagerFactory() with [])
+13:20  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the module still packages
+13:20  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the program start check did not run: the module has no program
+13:20  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang
+13:20  challenger     sunset-shift-fleet/pizzeria pzinsta:pizzeria: the module's Spring reads the new classes
+13:20  migrator       handed the patch for pzinsta:pizzeria to the gatekeeper (attempt 3)
+13:20  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: pushed 5 files to sunset/pzinsta_pizzeria-74686f8566
+13:20  gatekeeper     sunset-shift-fleet/pizzeria: updated the open pull request #1 with the new patch instead of opening one
+13:23  challenger     a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (pzinsta.pizzeria.web.config.DataConfig#entityManagerFactory() with [])
+13:24  challenger     the module still packages
+13:24  challenger     the program start check did not run: the module has no program
+13:24  challenger     ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang
+13:24  challenger     the module's Spring reads the new classes
+13:24  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:24  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.fuzz did not run: nothing to fuzz: dao-api: nothing to fuzz: no changed public entry point to fuzz; dao-impl: nothing to fuzz: no changed public entry point to fuzz; model: nothing to fuzz: no changed public entry point to fuzz; service-api: nothing to fuzz: no changed public entry point to fuzz; service-impl: nothing to fuzz: no changed public entry point to fuzz; webapp: nothing to fuzz: no changed public entry point to fuzz
+13:24  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: approval request posted to chat
+13:24  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: waiting for a person: approval: merge needs a person (a person refused an earlier patch): review https://github.com/sunset-shift-fleet/pizzeria/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-platform-configuration: repository overrides apply: 5 attempts at most
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-platform-configuration: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservice-platform-configuration: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-infrastructure: repository overrides apply: 5 attempts at most
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-infrastructure: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-infrastructure: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-testing: repository overrides apply: 5 attempts at most
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-testing: skipped: Failed to execute goal on project bookstore-microservices-library-testing: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT -> [Help 1]
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-library-testing: skipped: Failed to execute goal on project bookstore-microservices-library-testing: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT -> [Help 1]
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-account: repository overrides apply: 5 attempts at most
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-account: skipped: Failed to execute goal on project bookstore-microservices-domain-account: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-account:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-
+13:24  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-account: skipped: Failed to execute goal on project bookstore-microservices-domain-account: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-account:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-payment: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-payment: skipped: Failed to execute goal on project bookstore-microservices-domain-payment: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-payment:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-payment: skipped: Failed to execute goal on project bookstore-microservices-domain-payment: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-payment:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservices-
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-security: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-security: skipped: Failed to execute goal on project bookstore-microservices-domain-security: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-security:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservice
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-security: skipped: Failed to execute goal on project bookstore-microservices-domain-security: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-security:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservice
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-warehouse: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-warehouse: skipped: Failed to execute goal on project bookstore-microservices-domain-warehouse: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-warehouse:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservi
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-domain-warehouse: skipped: Failed to execute goal on project bookstore-microservices-domain-warehouse: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-domain-warehouse:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-library-testing:jar:1.0.0-SNAPSHOT (absent): Could not find artifact com.github.fenixsoft:bookstore-microservi
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-gateway: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-gateway: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-gateway: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-registry: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-registry: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-platform-registry: skipped: already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-report-aggregation: repository overrides apply: 5 attempts at most
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-report-aggregation: skipped: Failed to execute goal on project bookstore-microservices-report-aggregation: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-report-aggregation:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-domain-account:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-domain-security:j
+13:25  controller     sunset-shift-fleet/microservice_arch_springcloud com.github.fenixsoft:bookstore-microservices-report-aggregation: skipped: Failed to execute goal on project bookstore-microservices-report-aggregation: Could not resolve dependencies for project com.github.fenixsoft:bookstore-microservices-report-aggregation:jar:1.0.0-SNAPSHOT: The following artifacts could not be resolved: com.github.fenixsoft:bookstore-microservices-library-infrastructure:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-domain-account:jar:1.0.0-SNAPSHOT (absent), com.github.fenixsoft:bookstore-microservices-domain-security:j
+13:25  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: repository overrides apply: 5 attempts at most
+13:25  characterizer  handed the work for me.uzxmx:javasistdemo to the codemod (attempt 0)
+13:25  codemod        sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: codemod changed some files
+13:25  codemod        handed the patch for me.uzxmx:javasistdemo to the migrator (attempt 0)
+13:25  migrator       sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: attempt 1 may spend $1.33, more than the fixed $0.80: $8.00 of the budget is left
+13:26  migrator       sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:26  migrator       started the programs of the old code on the old Java: target/javasistdemo-0.0.1-SNAPSHOT.jar: started
+13:26  challenger     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: the module still packages
+13:26  challenger     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: the programs that were judged start: target/javasistdemo-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:26  challenger     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: the module's Spring reads the new classes
+13:26  challenger     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: the libraries of the module read the new classes
+13:26  migrator       handed the patch for me.uzxmx:javasistdemo to the gatekeeper (attempt 1)
+13:26  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: pushed 2 files to sunset/me.uzxmx_javasistdemo-64a2dbf55a
+13:26  gatekeeper     sunset-shift-fleet/javasist-demo: updated the open pull request #1 with the new patch instead of opening one
+13:28  challenger     the module still packages
+13:28  challenger     the programs that were judged start: target/javasistdemo-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:28  challenger     the module's Spring reads the new classes
+13:28  challenger     the libraries of the module read the new classes
+13:28  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:28  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:28  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: approval request posted to chat
+13:28  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/javasist-demo/pull/1, SonarQube gate passed, Gitar approved, not checked: fuzz
+13:28  controller     a person approved pzinsta:pizzeria, going on with the merge
+13:28  controller     sunset-shift-fleet/pizzeria pzinsta:pizzeria: repository overrides apply: 5 attempts at most
+13:28  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: pushed 5 files to sunset/pzinsta_pizzeria-74686f8566
+13:29  challenger     a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (pzinsta.pizzeria.web.config.DataConfig#entityManagerFactory() with [])
+13:29  challenger     the module still packages
+13:29  challenger     the program start check did not run: the module has no program
+13:29  challenger     ran the framework_reads_classes probe with java.lang opened to all unnamed modules because the module is a war without the spring-boot-maven-plugin, so the server that runs it opens java.lang
+13:29  challenger     the module's Spring reads the new classes
+13:29  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: SonarQube gate not known, Gitar not known
+13:29  clerk          sunset-shift-fleet/pizzeria pzinsta:pizzeria: merged
+13:29  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:29  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: challenger.fuzz did not run: nothing to fuzz: dao-api: nothing to fuzz: no changed public entry point to fuzz; dao-impl: nothing to fuzz: no changed public entry point to fuzz; model: nothing to fuzz: no changed public entry point to fuzz; service-api: nothing to fuzz: no changed public entry point to fuzz; service-impl: nothing to fuzz: no changed public entry point to fuzz; webapp: nothing to fuzz: no changed public entry point to fuzz
+13:29  gatekeeper     sunset-shift-fleet/pizzeria pzinsta:pizzeria: SonarQube gate passed, Gitar passed, release gate passed
+13:29  clerk          sunset-shift-fleet/pizzeria pzinsta:pizzeria: merged as #1
+13:29  controller     sunset-shift-fleet/pizzeria pzinsta:model: repository overrides apply: 5 attempts at most
+13:29  characterizer  sunset-shift-fleet/pizzeria pzinsta:model: line coverage 0: no test ran in the module
+13:30  migrator       sunset-shift-fleet/pizzeria pzinsta:model: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:model: waiting for a person: test_keeper_failed: test-keeper ended failed: exit 0 with no change in the worktree
+13:30  controller     a person approved me.uzxmx:javasistdemo, going on with the merge
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:dao-api: waiting for a person: dependency pzinsta:model parked
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:dao-impl: waiting for a person: dependency pzinsta:dao-api parked
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:service-api: waiting for a person: dependency pzinsta:model parked
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:service-impl: waiting for a person: dependency pzinsta:dao-api parked
+13:30  controller     sunset-shift-fleet/pizzeria pzinsta:webapp: waiting for a person: dependency pzinsta:dao-impl parked
+13:30  controller     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: repository overrides apply: 5 attempts at most
+13:30  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: pushed 2 files to sunset/me.uzxmx_javasistdemo-64a2dbf55a
+13:30  challenger     the module still packages
+13:30  challenger     the programs that were judged start: target/javasistdemo-0.0.1-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:30  challenger     the module's Spring reads the new classes
+13:30  challenger     the libraries of the module read the new classes
+13:30  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: SonarQube gate not known, Gitar not known
+13:30  clerk          sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: merged
+13:30  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: vortex did not run: Vortex is not enabled for this SonarQube organization
+13:30  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: challenger.fuzz did not run: nothing to fuzz: no changed public entry point to fuzz
+13:30  gatekeeper     sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: SonarQube gate passed, Gitar passed, release gate passed
+13:30  clerk          sunset-shift-fleet/javasist-demo me.uzxmx:javasistdemo: merged as #1
+13:31  controller     sunset-shift-fleet/pizzeria pzinsta:util: repository overrides apply: 5 attempts at most
+13:31  characterizer  sunset-shift-fleet/pizzeria pzinsta:util: line coverage 0: no test ran in the module
+13:31  migrator       sunset-shift-fleet/pizzeria pzinsta:util: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:31  controller     sunset-shift-fleet/pizzeria pzinsta:util: waiting for a person: test_keeper_failed: test-keeper ended failed: exit 0 with no change in the worktree
+13:31  controller     com.helger.peppol:as2-peppol-parent-pom: the branch moved from 604fefa to 06f5b33; the module starts at the new commit
+13:31  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: repository overrides apply: 5 attempts at most
+13:31  controller     sunset-shift-fleet_as2-peppol-40aa965e8d com.helger.peppol:as2-peppol-parent-pom:manifest: the branch moved from 604fefa to 06f5b33; the module starts at the new commit
+13:31  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-client below it, 20 calls
+13:31  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-server below it, 6 calls
+13:31  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: recorded the behaviour of the part as2-peppol-servlet below it, 82 calls
+13:31  characterizer  handed the work for com.helger.peppol:as2-peppol-parent-pom to the codemod (attempt 0)
+13:31  codemod        sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: codemod changed some files
+13:31  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: refused, container_image_wrong
+13:31  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the checks refused the automatic rewrite (container_image_wrong), so the Migrator gets the evidence and fixes it
+13:31  codemod        handed the patch for com.helger.peppol:as2-peppol-parent-pom to the migrator (attempt 0)
+13:32  migrator       sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion's session ended and the crew's scratch folder was removed, so nothing in it reaches the patch or the Challenger
+13:32  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: a call was refused on one build only; asked again alone it gave the same answer on both, so it is no difference (com.helger.peppol.as2server.app.WebAppSettings#getConfig() with [])
+13:32  migrator       started the programs of the old code on the old Java: the module has no program
+13:33  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the module still packages
+13:33  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: the program start check did not run: the module has no program
+13:33  migrator       handed the patch for com.helger.peppol:as2-peppol-parent-pom to the gatekeeper (attempt 1)
+13:33  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: pushed 6 files to sunset/com.helger.peppol_as2-peppol-parent-pom-498e81b7d5
+13:33  gatekeeper     sunset-shift-fleet/as2-peppol: updated the open pull request #1 with the new patch instead of opening one
+13:37  challenger     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: refused
+13:37  gatekeeper     handed the patch for com.helger.peppol:as2-peppol-parent-pom to the triage (attempt 1)
+13:37  triage         handed the patch for com.helger.peppol:as2-peppol-parent-pom to the migrator (attempt 1)
+13:37  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion left the patch d449e3019e42 unchanged, so it was not pushed again and Gitar was not asked again
+13:37  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: answered Gitar's finding "Security: bcprov-jdk15on 1.70 carries 19 advisories with no fixed version" on 4f94a3b19449 with Tirion's answer; Gitar decides
+13:37  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: answered Gitar's finding "Security: bcpkix-jdk15on 1.70 carries 9 advisories with no fixed version" on 4f94a3b19449 with Tirion's answer; Gitar decides
+13:39  gatekeeper     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Gitar says this account is close to its monthly review limit
+13:39  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Gitar kept the answered finding "Security: bcprov-jdk15on 1.70 carries 19 advisories with no fixed version; Security: bcpkix-jdk15on 1.70 carries 9 advisories with no fixed version"; Tirion gets its reply
+13:40  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: Tirion left the patch d449e3019e42 unchanged, so it was not pushed again and Gitar was not asked again
+13:40  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-parent-pom: waiting for a person: Gitar still blocks the merge with the finding "Security: bcprov-jdk15on 1.70 carries 19 advisories with no fixed version; Security: bcpkix-jdk15on 1.70 carries 9 advisories with no fixed version; verdict: Changes requested", and Tirion left the patch unchanged twice.
+13:40  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-client: waiting for a person: dependency com.helger.peppol:as2-peppol-parent-pom parked
+13:40  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-servlet: waiting for a person: dependency com.helger.peppol:as2-peppol-parent-pom parked
+13:40  controller     sunset-shift-fleet/as2-peppol com.helger.peppol:as2-peppol-server: waiting for a person: dependency com.helger.peppol:as2-peppol-client parked
+13:41  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: measured the mutation score of the new build again, alone, as results may have been lost: 4 of 30 killed, 76 results lost, then 61 of 106 killed
+13:41  migrator       started the programs of the old code on the old Java: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: started
+13:41  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module still packages
+13:41  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the programs that were judged start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:41  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module's Spring reads the new classes
+13:41  migrator       handed the patch for org.example:spring-security-fundamentals to the gatekeeper (attempt 1)
+13:41  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: pushed 6 files to sunset/org.example_spring-security-fundamentals-6cdb95b62a
+13:41  gatekeeper     sunset-shift-fleet/spring-security-fundamentals: updated the open pull request #3 with the new patch instead of opening one
+13:43  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: refused
+13:43  gatekeeper     handed the patch for org.example:spring-security-fundamentals to the triage (attempt 1)
+13:43  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: answered the Gitar finding "Bug: Actuator config uses Boot 1.x keys that Boot 2.5 ignores" on lines that only an earlier push had, in src/main/resources/config/application.properties (comment 5033345679, head 93308a94f975a96dfadff8f23bfcd0e9fc1d80ec, base 1c311497c2921601c905102ad7bb1667bc9152cb)
+13:43  triage         handed the patch for org.example:spring-security-fundamentals to the migrator (attempt 1)
+13:43  migrator       sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: attempt 2 may spend $1.53, more than the fixed $0.80: $7.63 of the budget is left
+13:46  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the old build repeats its own result for every golden difference, so each one stands
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:47  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:49  challenger     sunset-shift-fleet/tool cn.novelweb:tool: refused
+13:49  gatekeeper     sunset-shift-fleet/tool cn.novelweb:tool: challenger.fuzz did not run: nothing to fuzz: tool-all: nothing to fuzz: no changed public entry point to fuzz; tool-annotation: nothing to fuzz: no changed public entry point to fuzz; tool-core: nothing to fuzz: no changed public entry point to fuzz; tool-ip: nothing to fuzz: no changed public entry point to fuzz; tool-video: nothing to fuzz: no changed public entry point to fuzz
+13:49  gatekeeper     handed the patch for cn.novelweb:tool to the triage (attempt 2)
+13:49  challenger     sunset-shift-fleet/tool cn.novelweb:tool: refused, release_gate_failed, release_gate_failed: release gate stopped at rejected
+13:49  controller     sunset-shift-fleet/tool cn.novelweb:tool-core: waiting for a person: dependency cn.novelweb:tool refused
+13:49  controller     sunset-shift-fleet/tool cn.novelweb:tool-ip: waiting for a person: dependency cn.novelweb:tool refused
+13:49  controller     sunset-shift-fleet/tool cn.novelweb:tool-annotation: waiting for a person: dependency cn.novelweb:tool refused
+13:49  controller     sunset-shift-fleet/tool cn.novelweb:tool-video: waiting for a person: dependency cn.novelweb:tool refused
+13:49  controller     sunset-shift-fleet/tool cn.novelweb:tool-all: waiting for a person: dependency cn.novelweb:tool refused
+13:51  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module still packages
+13:51  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the programs that were judged start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:51  challenger     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: the module's Spring reads the new classes
+13:51  migrator       handed the patch for org.example:spring-security-fundamentals to the gatekeeper (attempt 2)
+13:51  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: pushed 6 files to sunset/org.example_spring-security-fundamentals-6cdb95b62a
+13:51  gatekeeper     sunset-shift-fleet/spring-security-fundamentals: updated the open pull request #3 with the new patch instead of opening one
+13:55  challenger     the old build repeats its own result for every golden difference, so each one stands
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:55  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+13:59  challenger     the module still packages
+13:59  challenger     the programs that were judged start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+13:59  challenger     the module's Spring reads the new classes
+14:00  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:00  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: approval request posted to chat
+14:00  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: waiting for a person: approval: merge needs a person (first_merge): review https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3, SonarQube gate passed, Gitar approved
+14:01  controller     a person approved org.example:spring-security-fundamentals, going on with the merge
+14:01  controller     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: repository overrides apply: 5 attempts at most
+14:01  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: pushed 6 files to sunset/org.example_spring-security-fundamentals-6cdb95b62a
+14:03  challenger     the old build repeats its own result for every golden difference, so each one stands
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:03  challenger     the text of a library object changed but its content did not (org.springframework.http.ResponseEntity), so the difference is not held against the migration
+14:08  challenger     the module still packages
+14:08  challenger     the programs that were judged start: target/spring-security-fundamentals-1.0.0-SNAPSHOT.jar: the old program started on Java 8; the new program started on Java 17.
+14:08  challenger     the module's Spring reads the new classes
+14:08  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: SonarQube gate not known, Gitar not known
+14:08  clerk          sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: merged
+14:08  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: vortex did not run: Vortex is not enabled for this SonarQube organization
+14:08  gatekeeper     sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: SonarQube gate passed, Gitar passed, release gate passed
+14:08  clerk          sunset-shift-fleet/spring-security-fundamentals org.example:spring-security-fundamentals: merged as #3
+14:08  controller     night ended: 6 merged, 2 refused, 21 waiting for a person; spent $4.43 of $100.00
+14:09  clerk          report posted as an issue: https://github.com/sunset-shift-fleet/night-reports/issues/6
+14:09  clerk          report posted to chat (1 channel)
