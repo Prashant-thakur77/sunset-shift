@@ -1,6 +1,6 @@
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type CommandRunner,
@@ -306,6 +306,23 @@ describe("releaseGate with the real omega CLI", {
       sessionRecordId: result.records.session,
       checks: ["hello", "foo"],
     });
+  });
+
+  it("reads the session from the store of the earlier night that wrote it", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree();
+    const laterRunDir = join(dirname(ctx.runDir), "2026-10-02");
+    await mkdir(laterRunDir, { recursive: true });
+    const later = { ...ctx, runDir: laterRunDir };
+    const spy = omegaSpy();
+    const result = await releaseGate(
+      { ...later, run: spy.run },
+      { worktree, baseRef, sessionId, checks: [grep(worktree, "h", "hello")], lesson: "lesson:x" },
+    );
+    expect(result.stage).toBe("consolidated");
+    const found = readEvents(laterRunDir).find(
+      (e) => e.kind === "release_gate.session_from_earlier_night",
+    );
+    expect(found?.data).toEqual({ sessionId, epoch: EPOCH });
   });
 
   it("keeps a failed session's patch with a failed check from consolidating", async () => {

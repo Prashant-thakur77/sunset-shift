@@ -1,4 +1,6 @@
-import { join } from "node:path";
+import type { Dirent } from "node:fs";
+import { lstat, readdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
   type AccountRefusal,
@@ -490,6 +492,51 @@ export function subagentSessionFile(runDir: string): string {
 export function openSubagentSessionStore(runDir: string): FileSubagentSessionStore {
   ensureStoreKey();
   return new FileSubagentSessionStore(subagentSessionFile(runDir));
+}
+
+const EPOCH_FOLDER = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True when the store file `file` is a plain file (not a symlink) that holds `sessionId`. */
+async function storeHolds(file: string, sessionId: string): Promise<boolean> {
+  try {
+    const info = await lstat(file);
+    if (!info.isFile()) return false;
+    // `get` only reads: it takes no lock and writes nothing, so an older night's file stays as it is.
+    ensureStoreKey();
+    return (await new FileSubagentSessionStore(file).get(sessionId)) !== undefined;
+  } catch {
+    // Missing, damaged or written with another key: this store cannot answer, so it is skipped.
+    return false;
+  }
+}
+
+/**
+ * Finds the store that holds `sessionId`: the one of `runDir` first, then those of the other epoch
+ * folders beside it (names `YYYY-MM-DD`, newest first). A carried module's worker session was written
+ * by the night that made its patch. Nothing is created, changed or locked, and symlinks are not followed.
+ */
+export async function findSubagentSessionFile(
+  runDir: string,
+  sessionId: string,
+): Promise<{ file: string; epoch?: string } | undefined> {
+  const own = subagentSessionFile(runDir);
+  if (await storeHolds(own, sessionId)) return { file: own };
+  let entries: Dirent[];
+  try {
+    entries = await readdir(dirname(runDir), { withFileTypes: true });
+  } catch {
+    return undefined;
+  }
+  const epochs = entries
+    .filter((e) => e.isDirectory() && EPOCH_FOLDER.test(e.name))
+    .map((e) => e.name)
+    .filter((name) => join(dirname(runDir), name) !== runDir)
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  for (const epoch of epochs) {
+    const file = subagentSessionFile(join(dirname(runDir), epoch));
+    if (await storeHolds(file, sessionId)) return { file, epoch };
+  }
+  return undefined;
 }
 
 async function runOnce(

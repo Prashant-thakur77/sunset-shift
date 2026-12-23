@@ -970,6 +970,14 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `Tirion's session ended as failed, but the patch passed all ${plural(count, "check")}, so the crew approves it`,
     );
   },
+  session_from_earlier_night: (event) => {
+    const epoch = str(event.data, "epoch");
+    return say(
+      "gatekeeper",
+      event,
+      `the worker session of this patch was found in the night of ${epoch ?? "an earlier night"}`,
+    );
+  },
   tirion_admission_failed: (event) =>
     say(
       "migrator",
