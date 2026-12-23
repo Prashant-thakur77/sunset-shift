@@ -19,7 +19,7 @@ a patch that fails a check is not merged.
 | It still works after the merge | 12,046 calls to the old and the new build of the night's 23 migrations: 19 repositories answer the same, 2 differ, 2 have nothing to call | [recheck.csv](../../results/recheck.csv) |
 | It asks first, where you already are | 79 approval requests and 5 morning reports posted to Discord over the stored runs, and a Discord error that did not stop the night | [the messages](../../README.md#it-reports-to-discord) |
 | It cannot overspend | With no cap set, the crew refuses to start. New modules stop at 80% of the cap. The long night spent $65.36 of $250 | [report.txt](../../runs/2026-12-22/report.txt) |
-| It survives a crash | 200 forced kills, nothing sent twice | [chaos.csv](../../results/chaos.csv) |
+| It survives a crash | 200 forced kills, nothing sent twice. Two real restarts on GitHub, with five modules picked up from their checkpoints | [chaos.csv](../../results/chaos.csv), [the restarts](../chaos.md#two-real-restarts) |
 
 On [apollo#1](https://github.com/sunset-shift-fleet/apollo/pull/1) all 466 tests passed, but the patch told a dependency
 check to ignore two libraries. The rule that checks are never weakened refused it.

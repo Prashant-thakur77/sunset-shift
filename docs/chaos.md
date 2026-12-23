@@ -64,3 +64,31 @@ prints, for each kill, the step it hit and the restart time, then the repeated p
 comments and approval requests (same marker or idempotency key) found in the remote's own state, and
 writes `results/chaos-night-<date>.csv`. Exit 1 if anything was repeated. It reads GitHub, so
 `GITHUB_TOKEN` must be set (for example by `tsx --env-file-if-exists=.env`).
+
+## Two real restarts
+
+The kills above use a local remote. The day run stored in [`runs/2026-12-23/`](../runs/2026-12-23/) used real GitHub, real
+SonarQube and real Tirion, and its process ended twice before the work was done. The files do not say what ended it.
+
+| Taken over at (UTC) | Finished steps read from the journal | Modules that went on from a checkpoint |
+| --- | --- | --- |
+| 07:43:49 | 4 | `SansOrm`, `kafka-connect-jdbc-sink`, `poli` |
+| 08:33:50 | 7 | `kafka-connect-jdbc-sink`, `traveler` |
+
+Three processes made 142 writes between them, each recorded once under its own key.
+
+To see it in the log:
+
+```sh
+grep -E '"kind":"(process_killed|night_restarted|resumed_from_checkpoint)"' runs/2026-12-23/events.jsonl
+```
+
+To count the writes and the different keys, which must be equal:
+
+```sh
+wc -l < runs/2026-12-23/effects.jsonl
+grep -o '"key":"[^"]*"' runs/2026-12-23/effects.jsonl | sort -u | wc -l
+```
+
+This is a small sample. It was a day run with a person at hand, and neither restart fell in the middle of a write, which
+is the case the 200 kills aim at.
