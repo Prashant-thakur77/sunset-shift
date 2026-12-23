@@ -1,0 +1,39 @@
+{
+  "name": "sunset-shift",
+  "version": "1.0.0",
+  "description": "Scan a Java repository and see what an overnight migration off an end-of-life runtime would do; changes nothing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "sunset-shift": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": ["java", "java-17", "migration", "legacy", "end-of-life"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prashant-thakur77/sunset-shift.git",
+    "directory": "packages/npx"
+  },
+  "homepage": "https://sunset-shift.prashantthakur.dev",
+  "bugs": {
+    "url": "https://github.com/Prashant-thakur77/sunset-shift/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node src/build.ts"
+  },
+  "devDependencies": {
+    "@sunset-shift/challenger": "workspace:*",
+    "@sunset-shift/core": "workspace:*",
+    "@sunset-shift/crew": "workspace:*",
+    "@sunset-shift/tools": "workspace:*",
+    "esbuild": "0.28.2"
+  }
+}
