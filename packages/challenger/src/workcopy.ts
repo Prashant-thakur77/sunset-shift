@@ -13,6 +13,22 @@ import { readReactor } from "./reactor.js";
 export const DEPENDENCY_PLUGIN = "org.apache.maven.plugins:maven-dependency-plugin:3.8.1";
 
 /**
+ * Properties that switch off the front-end steps of a build (npm, yarn, bower, gulp, grunt, webpack
+ * through `frontend-maven-plugin` and its kin). They make files for a browser, never Java classes,
+ * and the sandbox has no network, so they must not stop a run that only compiles to read a class path.
+ */
+export const FRONTEND_SKIPS: readonly string[] = [
+  "-Dskip.npm=true",
+  "-Dskip.installnodenpm=true",
+  "-Dskip.yarn=true",
+  "-Dskip.installyarn=true",
+  "-Dskip.bower=true",
+  "-Dskip.gulp=true",
+  "-Dskip.grunt=true",
+  "-Dskip.webpack=true",
+];
+
+/**
  * Where the dependency plugin writes a module's test class path. Relative: Maven resolves it against
  * each module's own folder, so one run over a whole tree gives every module its own file.
  */
@@ -91,6 +107,7 @@ async function prepare(
       `${DEPENDENCY_PLUGIN}:build-classpath`,
       `-Dmdep.outputFile=${CLASSPATH_OUTPUT}`,
       "-Dmdep.includeScope=test",
+      ...FRONTEND_SKIPS,
     ],
     javaHome: options.javaHome,
     timeoutMs: options.timeoutMs ?? 10 * 60_000,
