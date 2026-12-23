@@ -7,8 +7,8 @@
  * replies twice.
  */
 import { type CrewContext, effectKey, type GatesConfig, type JsonObject } from "@sunset-shift/core";
-import { markerComment, type ReviewThread } from "@sunset-shift/tools";
-import { blockingThreads, cleanPosted } from "./finding-answer.js";
+import { type IssueComment, markerComment, type ReviewThread } from "@sunset-shift/tools";
+import { blockingThreadsRead, cleanPosted } from "./finding-answer.js";
 
 /** Words of a finding that say something was taken out. */
 const REMOVAL_WORDS: readonly string[] = ["removed", "deleted", "dropped", "no longer", "gone"];
@@ -35,6 +35,8 @@ export type RemovedAnswerer = (input: RemovedAnswerInput) => Promise<RemovedAnsw
 export interface RemovedAnswererDeps {
   ctx: CrewContext;
   github: {
+    /** Gitar's comment, for the verdict; without it only the blocking kinds decide. */
+    issueComments?(prNumber: number): Promise<IssueComment[]>;
     reviewThreads(prNumber: number): Promise<{ headSha: string; threads: ReviewThread[] }>;
     /** A file's text at a commit, or `undefined` when the commit has no such file. */
     fileText(path: string, ref: string): Promise<string | undefined>;
@@ -103,7 +105,12 @@ export function removedAnswerer(deps: RemovedAnswererDeps): RemovedAnswerer {
       return { state: "none", why: "the pull request shows another head" };
     }
     const files: string[] = [];
-    for (const item of blockingThreads(shown.threads, deps.gates.gitar)) {
+    for (const item of await blockingThreadsRead(
+      deps.github,
+      input.prNumber,
+      shown.threads,
+      deps.gates.gitar,
+    )) {
       const { thread, commentId } = item;
       if (!claimsRemoval(thread.body) || thread.path === "") continue;
       const baseText = await deps.github.fileText(thread.path, input.baseCommit);

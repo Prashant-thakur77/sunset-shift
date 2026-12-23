@@ -997,6 +997,7 @@ export async function migrate(
     };
     let environmentRetries = state.environmentRetries;
     const workflowFiles = new Set<string>();
+    let zeroth: CountedAttempt | undefined;
     if (input.retryFrom !== undefined) {
       // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
       const { attempts: before, patchHash } = input.retryFrom;
@@ -1017,6 +1018,17 @@ export async function migrate(
         );
       }
       state.counted = [...seed, ...state.counted];
+      // The refused patch is the codemod's: no attempt of the Migrator made it. It is kept as attempt
+      // 0, outside `counted`, so it counts for no limit, budget or number, but its evidence is sent
+      // and a first attempt that leaves it unchanged is `same_patch`.
+      if (before === 0) {
+        zeroth = {
+          attempt: 0,
+          patchHash,
+          evidence: earlier.map((e) => ({ ...e, evidence: redact(e.evidence, env) })),
+          judged: true,
+        };
+      }
     }
 
     for (;;) {
@@ -1032,7 +1044,11 @@ export async function migrate(
       }
       const number = attempts + 1;
       currentAttempt = number;
-      const evidence = [...codemodEvidence, ...counted.flatMap((c) => c.evidence)];
+      const evidence = [
+        ...codemodEvidence,
+        ...(zeroth?.evidence ?? []),
+        ...counted.flatMap((c) => c.evidence),
+      ];
       const scan = await scanUntrusted(
         [
           ...input.repoTexts,
@@ -1314,8 +1330,10 @@ export async function migrate(
       // (its own check may have failed only on a library the crew had not fetched yet). Any other
       // failed or cost-capped run counts as a failed attempt whatever its hash.
       const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
-      const judgedBefore = counted.find((c) => c.judged && c.patchHash === patchHash);
-      const previousHash = counted.at(-1)?.patchHash;
+      const judgedBefore = (zeroth === undefined ? counted : [zeroth, ...counted]).find(
+        (c) => c.judged && c.patchHash === patchHash,
+      );
+      const previousHash = counted.at(-1)?.patchHash ?? zeroth?.patchHash;
       const judgeFailedRun =
         runFailed && changed.length > 0 && patchHash !== previousHash && judgedBefore === undefined;
       const repeated = runFailed ? undefined : judgedBefore;

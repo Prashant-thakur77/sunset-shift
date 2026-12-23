@@ -389,6 +389,36 @@ describe("migrate", () => {
     ctx.worker.budget.close();
   });
 
+  it("sends the gates' findings against the codemod's patch to attempt 1, which counts from 1", async () => {
+    const s = await setup(["migrate"]);
+    const ctx = context(s);
+    const result = await migrate(
+      module(s, {
+        retryFrom: {
+          round: 1,
+          attempts: 0,
+          patchHash: "codemod",
+          evidence: [
+            { attempt: 0, kind: "refused", reason: "gitar_blocking", evidence: "Quality: first" },
+            { attempt: 0, kind: "refused", reason: "gitar_blocking", evidence: "Quality: second" },
+          ],
+        },
+      }),
+      ctx,
+    );
+    expect(result.state).toBe("passed");
+    expect(result.attempts).toBe(1);
+    const task = readFileSync(
+      join(s.runDir, "migrator", moduleSlug("acme/app", "core#r1"), "attempt-1.md"),
+      "utf8",
+    );
+    const section = task.slice(task.indexOf("## refusal_evidence"));
+    expect(section).toContain("Quality: first");
+    expect(section).toContain("Quality: second");
+    expect(section).not.toContain("refusal_evidence\nNone");
+    ctx.worker.budget.close();
+  });
+
   const retryTask = (s: Setup) =>
     join(s.runDir, "migrator", moduleSlug("acme/app", "core#r1"), "attempt-2.md");
   const gitarRetry = (finding: string) => ({

@@ -503,6 +503,30 @@ export function readGitar(snapshot: GitarSnapshot): GitarReading {
   };
 }
 
+/**
+ * The open findings that block under `config.gitar`: those of a blocking kind; when there is none and
+ * the verdict itself blocks, every open finding, so the worker is told what the verdict rests on.
+ */
+export function blockingOpenFindings(
+  findings: readonly GitarFinding[],
+  verdict: string | undefined,
+  config: GatesConfig["gitar"],
+): GitarFinding[] {
+  const kinds = config.blockingKinds as readonly string[];
+  const open = findings.filter((f) => f.open);
+  const ofKind = open.filter((f) => kinds.includes(f.kind));
+  if (ofKind.length > 0) return ofKind;
+  const blocks =
+    verdict !== undefined && (config.blockingVerdicts as readonly string[]).includes(verdict);
+  return blocks ? open : [];
+}
+
+/** The verdict of the Gitar review comment among `comments`, if one is there and readable. */
+export function gitarCommentVerdict(comments: readonly IssueComment[]): string | undefined {
+  const comment = comments.find((c) => c.login === GITAR_LOGIN && c.body.includes(REVIEW_HEAD));
+  return comment === undefined ? undefined : parseGitarComment(comment.body)?.verdict;
+}
+
 /** The blocking reasons of a review under `config.gitar`; empty means it passes. */
 export function blockingFindings(
   review: GitarReview,
@@ -517,9 +541,12 @@ export function blockingFindings(
     const had = out.get(head);
     if (had === undefined || had.length < text.length) out.set(head, text);
   };
-  const kinds = config.blockingKinds as readonly string[];
-  for (const f of [...review.findings, ...threadFindings]) {
-    if (f.open && kinds.includes(f.kind)) add(findingEvidence(f));
+  for (const f of blockingOpenFindings(
+    [...review.findings, ...threadFindings],
+    review.verdict,
+    config,
+  )) {
+    add(findingEvidence(f));
   }
   if (config.brokenRuleBlocks) for (const rule of review.brokenRules) add(`rule broken: ${rule}`);
   // The verdict comes last.

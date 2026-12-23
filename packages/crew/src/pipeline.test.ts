@@ -500,6 +500,27 @@ describe("runModule: gatekeeper and triage", () => {
     expect(kinds(events)).toContain("triage_followed");
   });
 
+  it("sends the gates' findings against the codemod's patch to the worker's first input", async () => {
+    const gitar: Refusal = { reason: "gitar_blocking", evidence: "Quality: one" };
+    const reports = [refusedReport([gitar]), mergedReport()];
+    const retries: unknown[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => codemodResult({ patchHash: "codemod-patch" }),
+      gatekeep: async () => reports.shift() ?? mergedReport(),
+      migrate: async (i) => {
+        retries.push(i.retryFrom);
+        return migrated({ attempts: 1, patchHash: "p1" });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(retries[0]).toMatchObject({
+      attempts: 0,
+      patchHash: "codemod-patch",
+      evidence: [{ reason: "gitar_blocking", evidence: "Quality: one", kind: "refused" }],
+    });
+  });
+
   it("sends the module back to the Migrator on gate findings, within the attempt limit", async () => {
     const sonar: Refusal = { reason: "sonar_gate_failed", evidence: "1 new bug" };
     const reports = [refusedReport([sonar]), mergedReport()];

@@ -344,6 +344,47 @@ describe("Gitar finding details", () => {
     expect(parseFindingSummary("<summary>🚨 <b>Bug:</b> x</summary>")?.open).toBe(true);
   });
 
+  describe("a blocking verdict without a Bug or Security finding", () => {
+    const review = (
+      verdict: string,
+      findings: { kind: string; title: string; open: boolean }[],
+    ) => ({
+      verdict,
+      findings,
+      brokenRules: [],
+    });
+    const quality = (title: string, open = true) => ({ kind: "Quality", title, open });
+
+    it("lists every open finding, then the verdict", () => {
+      const r = review("Changes requested", [
+        quality("one"),
+        quality("two"),
+        quality("old", false),
+      ]);
+      expect(blockingFindings(r as never, [], cfg)).toEqual([
+        "Quality: one",
+        "Quality: two",
+        "verdict: Changes requested",
+      ]);
+    });
+
+    it("lists only the Bug and the verdict when a Bug is open", () => {
+      const r = review("Changes requested", [
+        quality("one"),
+        { kind: "Bug", title: "b", open: true },
+      ]);
+      expect(blockingFindings(r as never, [], cfg)).toEqual([
+        "Bug: b",
+        "verdict: Changes requested",
+      ]);
+    });
+
+    it("passes with open findings under a verdict that does not block", () => {
+      const r = review("Approved with suggestions", [quality("one")]);
+      expect(blockingFindings(r as never, [], cfg)).toEqual([]);
+    });
+  });
+
   it("keeps one finding of a comment and its thread, with the longer text", () => {
     const review = parseGitarComment(cryptid());
     if (review === undefined) throw new Error("fixture");

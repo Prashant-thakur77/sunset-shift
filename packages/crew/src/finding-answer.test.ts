@@ -294,6 +294,20 @@ describe("answering a Gitar finding", () => {
     const quality = FINDING_BODY.replace("<b>Bug:</b>", "<b>Quality:</b>");
     expect(blockingThreads([{ ...thread, body: quality }], DEFAULT_GATES.gitar)).toEqual([]);
   });
+
+  it("counts open threads of other kinds only under a blocking verdict and without a blocking kind", () => {
+    const { thread } = fakeGithub({ after: "approve" });
+    const quality = { ...thread, body: FINDING_BODY.replace("<b>Bug:</b>", "<b>Quality:</b>") };
+    const gitar = DEFAULT_GATES.gitar;
+    expect(blockingThreads([quality, quality], gitar, "Changes requested")).toHaveLength(2);
+    expect(blockingThreads([quality], gitar, "Approved with suggestions")).toEqual([]);
+    expect(blockingThreads([quality], gitar, undefined)).toEqual([]);
+    // A blocking kind is listed: the other kinds are not.
+    expect(blockingThreads([quality, thread], gitar, "Changes requested")).toHaveLength(1);
+    // A closed finding is never listed.
+    const closed = { ...quality, isResolved: true };
+    expect(blockingThreads([closed], gitar, "Changes requested")).toEqual([]);
+  });
 });
 
 // ------------------------------------------------------------------------------------------------
