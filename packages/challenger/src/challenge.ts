@@ -34,6 +34,7 @@ import {
   UnreadableReportError,
 } from "./maven.js";
 import {
+  type BaselineProgram,
   evaluatePackage,
   missingOffline,
   onlyPomPackaging,
@@ -43,6 +44,12 @@ import {
   type PackageOutcome,
   runPackage,
 } from "./packaging.js";
+import {
+  checkPrograms,
+  notRunCheck,
+  PROGRAM_START_CHECK,
+  type ProgramStarter,
+} from "./program-check.js";
 import { foreignTestRefusals, type RepoGuard } from "./repo-guard.js";
 import { errorEnvironmentCause } from "./run-dir.js";
 import { scratchTracked } from "./scratch.js";
@@ -81,6 +88,11 @@ export interface ChallengeOptions {
    * caller). Given, the check `package` runs after the frozen oracle passed; left out, it does not.
    */
   packageBefore?: () => Promise<PackageBaseline>;
+  /**
+   * Starts a program for the check `program_start` (after `package` passed, when the old baseline
+   * holds programs); default the real {@link startProgram}.
+   */
+  startProgram?: ProgramStarter;
   /**
    * The whole repository, when `worktree` is the folder of one module inside it: test files of
    * other modules must equal the base commit. Left out, nothing outside the folder is compared.
@@ -294,7 +306,39 @@ function settingsRefusals(
       });
     }
   }
+  refusals.push(...loaderRefusals(manifest, now));
   return { refusals, hidden };
+}
+
+/** Refusals for settings that move the tests into another process or class loader. */
+function loaderRefusals(manifest: Manifest, now: BuildSettings): Refusal[] {
+  const before = manifest.settings.testLoader;
+  // A manifest from an earlier version has no such field: nothing to compare with.
+  if (before === undefined) return [];
+  const known = new Map<string, number>();
+  for (const f of before) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    known.set(key, (known.get(key) ?? 0) + 1);
+  }
+  const refusals: Refusal[] = [];
+  for (const f of now.testLoader ?? []) {
+    const key = `${flagPlace(f)}\u0000${f.value}`;
+    const count = known.get(key) ?? 0;
+    if (count > 0) {
+      known.set(key, count - 1);
+      continue;
+    }
+    refusals.push({
+      reason: "test_loader_changed",
+      evidence: [
+        `${f.setting} is set to ${f.value} in ${f.file}${f.profile === undefined ? "" : ` (profile ${f.profile})`}: the tests would run in a class loader that a real program does not have; a test that needs it shows that the code itself depends on the class loader of Java 8`,
+        "Next attempt: remove the setting; if a test then fails because the application class loader is not a URLClassLoader, the production code needs the change, or the module needs a person.",
+      ].join("\n"),
+      file: f.file,
+      line: f.line,
+    });
+  }
+  return refusals;
 }
 
 function buildRefusals(
@@ -879,11 +923,59 @@ async function withPackage(
   // Said in plain words in the log: "the module can no longer be packaged".
   emit("package_check", data);
   const checks = [...verdict.checks, check];
-  if (refusals.length === 0) return { ...verdict, checks };
-  return {
-    ...verdict,
-    ok: false,
-    refusals: [...(verdict.ok ? [] : verdict.refusals), ...refusals],
-    checks,
+  const allRefusals = [...(verdict.ok ? [] : verdict.refusals), ...refusals];
+  // The programs are started right here: the worktree's `target` still holds this build.
+  if (before.status === "passed" && before.programs !== undefined) {
+    const started = await withProgramStart(
+      check,
+      before.programs,
+      before.programsNotStarted,
+      manifest,
+      worktree,
+      options,
+    );
+    checks.push(started.check);
+    allRefusals.push(...started.refusals);
+  }
+  if (allRefusals.length === 0) return { ...verdict, checks };
+  return { ...verdict, ok: false, refusals: allRefusals, checks };
+}
+
+/** The check `program_start`: not run when `package` did not pass or there is no program. */
+async function withProgramStart(
+  packageCheck: Check,
+  programs: BaselineProgram[],
+  notStarted: number | undefined,
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions,
+): Promise<{ check: Check; refusals: Refusal[] }> {
+  const { emit } = options;
+  const skipped = (detail: string): { check: Check; refusals: Refusal[] } => {
+    const check = notRunCheck(detail);
+    emit("program_start_check", { check: PROGRAM_START_CHECK, status: check.status, detail });
+    return { check, refusals: [] };
   };
+  if (packageCheck.status !== "passed")
+    return skipped("the package check did not pass, so no program was started");
+  if (programs.length === 0) return skipped("the module has no program");
+  const env = options.env ?? process.env;
+  try {
+    return await checkPrograms({
+      moduleDir: worktree,
+      javaHome: options.javaHome ?? javaHomeFor(manifest.classVersion.target, env),
+      versions: {
+        before: Math.min(...manifest.classVersion.observed) - 44,
+        after: manifest.classVersion.target - 44,
+      },
+      before: programs,
+      ...(notStarted === undefined ? {} : { notStarted }),
+      ...(options.startProgram === undefined ? {} : { start: options.startProgram }),
+      emit,
+    });
+  } catch (error) {
+    const reason = redact(error instanceof Error ? error.message : String(error));
+    emit("check_failed", { check: PROGRAM_START_CHECK, detail: reason });
+    return skipped(`the programs could not be started: ${reason}`);
+  }
 }

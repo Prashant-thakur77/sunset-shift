@@ -675,6 +675,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
   },
+  program_start_before: (event) =>
+    say(
+      event.agent,
+      event,
+      `started the programs of the old code on the old Java: ${str(event.data, "detail") ?? "no detail recorded"}`,
+    ),
+  program_start_check: (event) => {
+    const status = str(event.data, "status");
+    const detail = str(event.data, "detail") ?? "no detail recorded";
+    if (status === "passed")
+      return say("challenger", event, `the programs of the module start: ${detail}`);
+    if (status === "failed")
+      return say("challenger", event, `a program that started before no longer starts: ${detail}`);
+    return say("challenger", event, `the program start check did not run: ${detail}`);
+  },
   framework_check: (event) => {
     const status = str(event.data, "status");
     if (status === "passed")
@@ -1523,6 +1538,8 @@ export const QUIET_KINDS: readonly string[] = [
   "patch_changed",
   "patch_refused",
   "plan_reused",
+  "program_start_left_out",
+  "program_start_retry",
   "pull_request",
   "pull_request_closed",
   "pull_request_failed",

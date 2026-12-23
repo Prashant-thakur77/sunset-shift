@@ -16,6 +16,8 @@ export * from "./maven.js";
 export * from "./module-dir.js";
 export * from "./packaging.js";
 export * from "./pit.js";
+export * from "./program-check.js";
+export * from "./program-start.js";
 export * from "./reactor.js";
 export * from "./recheck.js";
 export * from "./repo-guard.js";

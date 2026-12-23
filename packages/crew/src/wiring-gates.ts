@@ -7,16 +7,19 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  type BaselineProgram,
   type ChallengeOptions,
   challenge as challengeModule,
   challengeTestMigration,
   type Manifest,
   type MavenRunner,
   type MigrationSnapshot,
+  measureBaselinePrograms,
   measurePackageBaseline,
   type PackageBaseline,
   type PackageOptions,
   type PackageOutcome,
+  type ProgramStarter,
   resolveModuleDir,
   runPackage,
   snapshotForMigration,
@@ -56,6 +59,8 @@ export const RELEASE_CHECK_TIMEOUT_MS = 30 * 60_000;
 export interface ReleaseChecksOptions {
   /** The module's worktree. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the check runs there. */
+  modulePath: string;
   /** The target JDK, as the Challenger uses it. */
   javaHome: string;
   env: EnvSource;
@@ -89,7 +94,8 @@ export function releaseChecks(options: ReleaseChecksOptions): GateCheck[] {
         `-Dmaven.repo.local=${sunsetPath(["m2"], options.env)}`,
         "test",
       ],
-      cwd: options.dir,
+      // Only the check runs in the module's folder; the patch and diff belong to the worktree.
+      cwd: resolveModuleDir(options.dir, options.modulePath),
       timeoutMs: options.timeoutMs ?? RELEASE_CHECK_TIMEOUT_MS,
     },
   ];
@@ -303,6 +309,8 @@ export interface PackageBaselineOptions {
   /** Default `runPackage` with the default Maven runner. */
   runPackage?: (dir: string, options: PackageOptions) => Promise<PackageOutcome>;
   runner?: MavenRunner;
+  /** Starts a program of the old build; default the real one. Tests start nothing. */
+  startProgram?: ProgramStarter;
 }
 
 function readPackageCache(
@@ -328,6 +336,9 @@ function readPackageCache(
   // A baseline without a goal was measured with `package`, before the check ran `verify`.
   const goal = (value?.baseline as { goal?: unknown } | undefined)?.goal;
   if (goal !== "verify" && goal !== "package") return undefined;
+  // A passed baseline without `programs` was measured before programs were started.
+  const programs = (value?.baseline as { programs?: unknown } | undefined)?.programs;
+  if (status === "passed" && !Array.isArray(programs)) return undefined;
   return value?.baseline as PackageBaseline;
 }
 
@@ -355,6 +366,9 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
     baseCommit: options.baseCommit,
   });
   let baseline: PackageBaseline;
+  // The programs of the latest passed build; `verify` that failed has none, `package` replaces them.
+  let programs: BaselineProgram[] = [];
+  let notStarted = 0;
   try {
     await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     const build = options.runPackage ?? runPackage;
@@ -378,8 +392,26 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
           goal,
           status: outcome.status,
         });
+      // The folder goes away afterwards: the programs of a passed build start now, on the old JDK.
+      if (outcome.status === "passed") {
+        const measured = await measureBaselinePrograms({
+          moduleDir,
+          javaHome: options.oldJavaHome,
+          module: options.module,
+          emit: options.emit,
+          ...(options.startProgram === undefined ? {} : { start: options.startProgram }),
+        });
+        programs = measured.programs;
+        notStarted = measured.notStarted;
+      }
       return outcome;
     });
+    if (baseline.status === "passed")
+      baseline = {
+        ...baseline,
+        programs,
+        ...(notStarted > 0 ? { programsNotStarted: notStarted } : {}),
+      };
   } catch (error) {
     options.emit("package_before_failed", {
       module: options.module,

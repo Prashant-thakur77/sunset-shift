@@ -105,6 +105,44 @@ describe("a call without a recorded answer", () => {
   });
 });
 
+describe("a recorded answer of running out of memory or stack", () => {
+  it("is left out and counted, whatever the new build answers", async () => {
+    const runner = scripted(() => ({ r: "Integer:-37" }));
+    for (const out of [
+      "throws java.lang.OutOfMemoryError",
+      "throws java.lang.StackOverflowError",
+    ]) {
+      const r = await compareGolden(runner, NOW, baselineOf(out));
+      expect(r.refusals).toEqual([]);
+      expect(r.check.status).toBe("not_run");
+      expect(r.check.detail).toContain("1 calls not compared: the old build ran out of memory");
+    }
+  });
+
+  it("stays a difference when the old build answered and the new one runs out of memory", async () => {
+    const runner = scripted(() => ({ x: "java.lang.OutOfMemoryError" }));
+    const r = await compareGolden(runner, NOW, baselineOf("returns Integer:-31"));
+    expect(r.check.status).toBe("failed");
+    expect(r.refusals).toHaveLength(1);
+    expect(r.check.detail).not.toContain("not compared");
+  });
+
+  it("is left out in the fuzz check too, with the count in the detail", async () => {
+    const runner = scripted((side) =>
+      side === OLD ? { x: "java.lang.OutOfMemoryError" } : { r: "Integer:-37" },
+    );
+    const r = await fuzz(runner, {
+      old: OLD,
+      now: NOW,
+      baseline: baselineOf("returns Integer:-31"),
+      changedClasses: new Set(["com.lfkdsk.justel.utils.RandomUtils"]),
+    });
+    expect(r.refusals).toEqual([]);
+    expect(r.check.status).toBe("passed");
+    expect(r.check.detail).toMatch(/; \d+ calls not compared: the old build ran out of memory/);
+  });
+});
+
 describe("golden differences on an unstable entry point", () => {
   it("compares only the kind of outcome", async () => {
     const runner = scripted(() => ({ r: "Integer:-37" }));

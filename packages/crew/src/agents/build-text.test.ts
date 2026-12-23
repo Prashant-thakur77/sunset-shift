@@ -41,6 +41,14 @@ describe("buildInstructions", () => {
     expect(text).toContain("JAVA_HOME=/jdk/17");
   });
 
+  it("says only the tests of the folder decide, for a module in a subfolder only", () => {
+    expect(buildInstructions(build)).not.toContain("builds the whole repository");
+    expect(buildInstructions(build, ".")).not.toContain("builds the whole repository");
+    const text = buildInstructions(build, "core/app");
+    expect(text).toContain("builds the whole repository");
+    expect(text).toContain("Only the tests of `core/app` decide");
+  });
+
   it("tells Tirion not to find another way when the build command is refused", () => {
     expect(buildInstructions(build)).toContain(
       "If the build command is refused, do not try another way to run it. The crew then runs it itself and sends you the result.",
