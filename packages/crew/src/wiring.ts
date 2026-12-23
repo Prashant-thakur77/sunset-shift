@@ -97,6 +97,7 @@ import {
   gatekeeperChallenge,
   githubGateway,
   packageBaselines,
+  readStoredManifest,
   workerReleaseGate,
 } from "./wiring-gates.js";
 
@@ -737,6 +738,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         baseCommit: input.baseCommit,
         javaHome: targetJavaHome,
         emit: gatekeeperEmit,
+        failingBefore: () => readStoredManifest(runDir, module).manifest.failingBefore,
         ...(options.releaseGate === undefined ? {} : { gate: options.releaseGate }),
       });
     }

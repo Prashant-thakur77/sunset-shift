@@ -365,6 +365,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the base branch moved on from ${short("stored")} to ${short("expected")} after the behaviour was recorded; the record is used as it is`,
     );
   },
+  release_gate_known_failures: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the release gate allows ${String(event.data?.count ?? "?")} tests that already failed before the change`,
+    ),
+  release_gate_baseline_missing: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      "the release gate has no recorded baseline, so every failing test counts",
+    ),
   pull_request_look_failed: (event) =>
     say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
   "controller.test_pull_request_seen": (event) => {
