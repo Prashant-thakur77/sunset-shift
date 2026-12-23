@@ -283,7 +283,9 @@ export function renderReport(checks: readonly GateReportCheck[], receiptHash?: s
     "|---|---|---|",
   ];
   for (const c of checks)
-    lines.push(`| ${c.name} | ${c.status} | ${c.detail.replaceAll("|", "/")} |`);
+    lines.push(
+      `| ${c.name} | ${c.status === "not_run" ? "not run" : c.status} | ${c.detail.replaceAll("|", "/")} |`,
+    );
   const notRun = checks.filter((c) => c.status === "not_run").map((c) => c.name);
   lines.push("", `Did not run: ${notRun.length === 0 ? "none" : notRun.join(", ")}`);
   if (receiptHash !== undefined) lines.push("", `Latest proof receipt hash: \`${receiptHash}\``);
@@ -488,7 +490,9 @@ async function run(
       if (verdict.ok) {
         // A check the Challenger could not run (packaging on a machine fault) is said, not hidden.
         const notChecked = verdict.checks.filter(
-          (c) => c.name === PACKAGE_CHECK && c.status === "not_run",
+          (c) =>
+            (c.name === PACKAGE_CHECK || c.name === "golden" || c.name === "fuzz") &&
+            c.status === "not_run",
         );
         challengeNotRun = notChecked.map((c) => ({
           name: `challenger.${c.name}`,

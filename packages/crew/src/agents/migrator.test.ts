@@ -14,7 +14,12 @@ import {
 } from "@sunset-shift/tools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREW_BUILD_TIMEOUT_MS } from "./build-text.js";
-import { EMPTY_PATCH_HASH, RESTORED_TESTS_REASON } from "./codemod.js";
+import {
+  CODEMOD_SKIPPED_REASON,
+  CODEMOD_SKIPPED_SENTENCE,
+  EMPTY_PATCH_HASH,
+  RESTORED_TESTS_REASON,
+} from "./codemod.js";
 import {
   agentBody,
   attemptCap,
@@ -508,6 +513,25 @@ describe("migrate", () => {
     expect(readFileSync(taskFile(s, 1), "utf8")).toContain(
       `attempt 0: refused package_failed: ${lines}`,
     );
+    ctx.worker.budget.close();
+  });
+
+  it("puts the note of a failed codemod step in the first task file", async () => {
+    const s = await setup(["migrate"]);
+    const ctx = context(s);
+    const note = `codemod step upgrade-to-java17 failed: exited with 1; boom\n${CODEMOD_SKIPPED_SENTENCE}`;
+    const result = await migrate(
+      module(s, {
+        codemodEvidence: [
+          { attempt: 0, kind: "refused", reason: CODEMOD_SKIPPED_REASON, evidence: note },
+        ],
+      }),
+      ctx,
+    );
+    expect(result.state).toBe("passed");
+    const task = readFileSync(taskFile(s, 1), "utf8");
+    expect(task).toContain("codemod step upgrade-to-java17 failed: exited with 1; boom");
+    expect(task).toContain(CODEMOD_SKIPPED_SENTENCE);
     ctx.worker.budget.close();
   });
 

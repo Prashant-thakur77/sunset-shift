@@ -19,13 +19,13 @@ import {
   type SettingHit,
 } from "./build-settings.js";
 import { checkLibraries, LIBRARIES_CHECK, type ReaderRunner } from "./class-reader.js";
-import { type ClassVersion, scanClasses } from "./class-version.js";
+import type { ClassVersion } from "./class-version.js";
 import { buildStop, MAX_ERROR_LINES, oneLine } from "./failure-text.js";
 import { checkFramework, FRAMEWORK_CHECK, type ProbeRunner } from "./framework-reader.js";
 import type { ProposeInputs } from "./fuzz.js";
 import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
-import type { Manifest } from "./manifest.js";
+import { type Manifest, planMaven, scanPlanned } from "./manifest.js";
 import {
   buildErrorText,
   type MavenResult,
@@ -549,7 +549,13 @@ export async function challenge(
   const scanScratch = await scratchTracked(worktree, (message) =>
     emit("scratch_check_failed", { message: redact(message) }),
   );
-  const scan = () => scanClasses(worktree, { scanScratch });
+  // The same plan as the capture's: a separate parent is measured through its modules.
+  const repo =
+    options.repoGuard === undefined
+      ? undefined
+      : { root: options.repoGuard.repoRoot, modulePath: options.repoGuard.modulePath };
+  const plan = await planMaven(worktree, repo, options.mavenArgs);
+  const scan = () => scanPlanned(worktree, plan, repo?.root, { scanScratch });
   const inventory = await buildInventory(worktree);
   const foreign =
     options.repoGuard === undefined ? [] : await foreignTestRefusals(options.repoGuard);
@@ -559,8 +565,8 @@ export async function challenge(
   const build = await Promise.resolve()
     .then(() =>
       (options.runner ?? runMaven)({
-        cwd: worktree,
-        args: options.mavenArgs ?? ["test"],
+        cwd: plan.cwd,
+        args: plan.args,
         javaHome:
           options.javaHome ?? javaHomeFor(manifest.classVersion.target, options.env ?? process.env),
         timeoutMs: options.timeoutMs ?? 30 * 60_000,
@@ -632,29 +638,35 @@ export async function challenge(
   emit("check_finished", { check: "frozen_oracle", status: "passed" });
   if (options.behaviour === false) return withPackage(cheap, manifest, worktree, options);
   let behaviour: BehaviourResult;
-  try {
-    const env = options.env ?? process.env;
-    const oldMajor = Math.min(...manifest.classVersion.observed);
-    behaviour = await challengeBehaviour(manifest.behaviour, worktree, {
-      javaHome: options.javaHome ?? javaHomeFor(manifest.classVersion.target, env),
-      oldJavaHome: options.oldJavaHome ?? javaHomeFor(oldMajor, env),
-      emit,
-      ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
-      ...(options.offline === undefined ? {} : { offline: options.offline }),
-      ...(options.runner === undefined ? {} : { runner: options.runner }),
-      ...(options.harness === undefined ? {} : { harness: options.harness }),
-      ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
-    });
-  } catch (error) {
-    const detail = redact(error instanceof Error ? error.message : String(error));
-    emit("check_failed", {
-      check: "behaviour",
-      detail,
-      ...(causeOf(error) ? { cause: "environment" } : {}),
-    });
-    const cause = causeOf(error);
-    behaviour = { checks: notRun(detail, cause), refusals: [] };
-  }
+  if (plan.through.length > 0) {
+    // The golden outputs of these modules are not compared here: never `passed`.
+    const detail = `the behaviour of the modules of a separate parent (${plan.through.join(", ")}) is not compared here`;
+    emit("check_skipped", { check: "golden", detail });
+    behaviour = { checks: notRun(detail), refusals: [] };
+  } else
+    try {
+      const env = options.env ?? process.env;
+      const oldMajor = Math.min(...manifest.classVersion.observed);
+      behaviour = await challengeBehaviour(manifest.behaviour, worktree, {
+        javaHome: options.javaHome ?? javaHomeFor(manifest.classVersion.target, env),
+        oldJavaHome: options.oldJavaHome ?? javaHomeFor(oldMajor, env),
+        emit,
+        ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+        ...(options.offline === undefined ? {} : { offline: options.offline }),
+        ...(options.runner === undefined ? {} : { runner: options.runner }),
+        ...(options.harness === undefined ? {} : { harness: options.harness }),
+        ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
+      });
+    } catch (error) {
+      const detail = redact(error instanceof Error ? error.message : String(error));
+      emit("check_failed", {
+        check: "behaviour",
+        detail,
+        ...(causeOf(error) ? { cause: "environment" } : {}),
+      });
+      const cause = causeOf(error);
+      behaviour = { checks: notRun(detail, cause), refusals: [] };
+    }
   const packaged = await withPackage(
     evaluate(manifest, observed, behaviour),
     manifest,

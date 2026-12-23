@@ -1,6 +1,7 @@
 export * from "./behaviour.js";
 export * from "./build-settings.js";
 export * from "./challenge.js";
+export * from "./children.js";
 export * from "./class-version.js";
 export * from "./classfile.js";
 export * from "./failure-text.js";
@@ -16,6 +17,7 @@ export * from "./module-dir.js";
 export * from "./packaging.js";
 export * from "./pit.js";
 export * from "./reactor.js";
+export * from "./recheck.js";
 export * from "./repo-guard.js";
 export * from "./sandbox.js";
 export * from "./surefire.js";

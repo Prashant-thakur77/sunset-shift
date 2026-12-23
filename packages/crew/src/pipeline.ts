@@ -41,6 +41,7 @@ import {
   restoreManifest,
 } from "./agents/characterizer.js";
 import {
+  CODEMOD_SKIPPED_REASON,
   type CodemodContext,
   type CodemodResult,
   codemod,
@@ -512,6 +513,12 @@ export function workflowNote(files: readonly string[]): string {
   return `\nPlease update ${names.length === 1 ? "this workflow file" : "these workflow files"} to the new JDK by hand: ${names.join(", ")}.\n`;
 }
 
+/** The pull request body's one-line notes, each on its own line; nothing when there are none. */
+export function bodyNotesText(notes: readonly string[]): string {
+  if (notes.length === 0) return "";
+  return `\n${[...new Set(notes)].sort(compareCodeUnits).join("\n")}\n`;
+}
+
 /** Moves one module from its start to an end state. Never throws. */
 export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise<ModuleOutcome> {
   const { nightly } = deps;
@@ -532,6 +539,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let flakyReruns = 0;
   // Workflow files the codemod or the Migrator put back: the pull request names them for a person.
   const workflowFiles = new Set<string>();
+  // One-line notes for the pull request's text (files a recipe changed that the crew put back, a failed codemod).
+  const bodyNotes = new Set<string>();
   // Test files the recipes changed that were restored and broke the compile: named in the outcome.
   let restoredTests: string[] = [];
 
@@ -935,6 +944,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       environmentRetries,
       flakyReruns,
       restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits),
+      ...(bodyNotes.size === 0 ? {} : { bodyNotes: [...bodyNotes].sort(compareCodeUnits) }),
       ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       evidence: extra.evidence ?? [],
       refusals: extra.refusals ?? [],
@@ -1165,7 +1175,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           base: input.base,
           title: `Migrate ${input.module} with ${input.pack.name}`,
           pack: input.pack.name,
-          body: `${migrationBody()}\n${workflowNote([...workflowFiles])}`,
+          body: `${migrationBody()}\n${workflowNote([...workflowFiles])}${bodyNotesText([...bodyNotes])}`,
           ...(input.pack.challengeMode === undefined
             ? {}
             : { challengeMode: input.pack.challengeMode }),
@@ -1632,6 +1642,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     }
     residue = result.residue;
     for (const file of result.restoredWorkflowFiles) workflowFiles.add(file);
+    for (const note of result.bodyNotes ?? []) bodyNotes.add(note);
     const codemodEnds = result.state === "codemod-only" || result.state === "awaiting_approval";
     // The hash of no changed file: the codemod's patch is empty, so there is nothing to approve.
     if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();
@@ -1670,6 +1681,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ...(r.test === undefined ? {} : { test: r.test }),
           ...(r.cause === undefined ? {} : { cause: r.cause }),
         }));
+        // A failed codemod step is undone; the note is evidence for the worker's first session.
+        if (result.skippedStep !== undefined) {
+          codemodEvidence.push({
+            attempt: 0,
+            kind: "refused",
+            reason: CODEMOD_SKIPPED_REASON,
+            evidence: result.skippedStep.note,
+          });
+        }
         // Recipes that also changed tests: the restored, frozen tests must compile against main code
         // and build files the Migrator changes (task 102).
         if (
@@ -1765,6 +1785,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     flakyReruns = cp.flakyReruns;
     round = cp.round;
     for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
+    for (const note of cp.bodyNotes ?? []) bodyNotes.add(note);
     // The restored test files stay named in the outcome after a restart: all of them from the
     // checkpoint, or, from a checkpoint written before it kept them, those the codemod's evidence named.
     if (cp.restoredTestFiles !== undefined) restoredTests = [...cp.restoredTestFiles];

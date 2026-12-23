@@ -40,7 +40,7 @@ function sourceFiles(): string[] {
 
 describe("kinds", () => {
   it("every kind the code emits has a formatter or is in the quiet list", () => {
-    const call = /\b(?:emit|step|event|log)\(\s*"([a-z][a-z_.]*)"/g;
+    const call = /\b(?:emit\??\.?|step|event|log)\(\s*"([a-z][a-z_.]*)"/g;
     const agents: ReadonlySet<string> = new Set(AGENT_NAMES);
     const missing = new Set<string>();
     let found = 0;
@@ -55,6 +55,83 @@ describe("kinds", () => {
     }
     expect(found).toBeGreaterThan(100);
     expect([...missing]).toEqual([]);
+  });
+
+  describe("child, recheck and golden content events", () => {
+    const place = { repo: "acme/shop", module: "core" };
+    const line = (kind: string, data: CrewEvent["data"], over: Partial<CrewEvent> = {}): string =>
+      plainLines(ev(kind, data, { ...place, ...over }), "UTC")[0] ?? "";
+
+    it("child_recorded", () => {
+      expect(line("child_recorded", { path: "api", calls: 1 })).toContain(
+        "acme/shop core: recorded the behaviour of the part api below it, 1 call",
+      );
+    });
+
+    it("child_not_run", () => {
+      expect(line("child_not_run", { path: "api", reason: "no classes" })).toContain(
+        "could not check the part api below it, so it is left out: no classes",
+      );
+    });
+
+    it("children_time_limit", () => {
+      expect(line("children_time_limit", { path: "api" })).toContain(
+        "ran out of time before the part api below it",
+      );
+    });
+
+    it("capture_through_children", () => {
+      expect(line("capture_through_children", { modules: ["a", "b"] })).toContain(
+        "run from the top: a, b",
+      );
+    });
+
+    it("recheck_started, from the check and from the command", () => {
+      expect(line("recheck_started", { modules: 3 })).toContain("second check of 3 modules");
+      expect(line("recheck_started", { repo: "acme/shop", base: "a", head: "b" })).toContain(
+        "second check of acme/shop, comparing two commits",
+      );
+    });
+
+    it("recheck_module", () => {
+      expect(line("recheck_module", { path: "api", status: "same" })).toContain(
+        "api behaves as before",
+      );
+      expect(line("recheck_module", { path: "api", status: "different" })).toContain(
+        "api behaves differently",
+      );
+      expect(line("recheck_module", { path: "api", status: "not_run" })).toContain(
+        "api had nothing to compare",
+      );
+      expect(line("recheck_module", { path: "api", status: "error" })).toContain(
+        "api could not be checked",
+      );
+    });
+
+    it("test_keeper_check_red", () => {
+      expect(line("test_keeper_check_red", { module: "core", sessionId: "s" })).toContain(
+        "check was red, but it added new tests",
+      );
+    });
+
+    it("golden_explained_by_content leaves the long values out", () => {
+      const text = line("golden_explained_by_content", {
+        type: "lib.Answer",
+        old: "returns lib.Answer@1a2b",
+        now: "returns lib.Answer@3c4d",
+        call: "x",
+      });
+      expect(text).toContain(
+        "text of a library object changed but its content did not (lib.Answer)",
+      );
+      expect(text).not.toContain("1a2b");
+    });
+
+    it("golden_parts_failed", () => {
+      expect(line("golden_parts_failed", { reason: "boom" })).toContain(
+        "could not compare library objects by content, so their differences stand: boom",
+      );
+    });
   });
 
   it("names an attempt's cap when it is above the fixed value", () => {

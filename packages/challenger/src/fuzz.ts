@@ -11,8 +11,12 @@ import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
 import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
 import {
   type ControlDiff,
+  contentNote,
   controlRun,
+  type Explained,
   errorText,
+  explainOnContent,
+  type Difference as GoldenDifference,
   jdkDetail,
   networkNote,
   repeatOutcomes,
@@ -33,6 +37,9 @@ export const FUZZ_RANDOM_INPUTS = 300;
 export const MAX_SHRINK_STEPS = 30;
 /** Inputs a model may add per method. */
 export const MAX_PROPOSED = 50;
+
+/** The reason of a fuzz check with nothing to fuzz; it does not block a merge. */
+export const NO_FUZZ_TARGET = "nothing to fuzz";
 
 export type ProposeInputs = (method: EntryPoint) => Promise<Value[][]>;
 
@@ -127,6 +134,28 @@ async function confirm(
   }
 }
 
+/** Runs golden's content comparison on confirmed differences; the explained ones are returned. */
+async function explainDiffs(
+  runner: HarnessRunner,
+  options: FuzzOptions,
+  ds: readonly Difference[],
+): Promise<{ explained: Difference[]; matches: Explained[] }> {
+  if (ds.length === 0) return { explained: [], matches: [] };
+  const byKey = new Map(ds.map((d) => [d.call.key, d]));
+  const mapped: GoldenDifference[] = ds.map((d) => ({
+    call: { ...d.call, out: d.old },
+    out: d.now,
+  }));
+  const result = await explainOnContent(runner, options.now, mapped, {
+    old: options.old,
+    ...(options.emit === undefined ? {} : { emit: options.emit }),
+  });
+  const explained = result.explained
+    .map((e) => byKey.get(e.difference.call.key))
+    .filter((d): d is Difference => d !== undefined);
+  return { explained, matches: result.explained };
+}
+
 export async function fuzz(
   runner: HarnessRunner,
   options: FuzzOptions,
@@ -134,7 +163,11 @@ export async function fuzz(
   const targets = fuzzTargets(options);
   if (targets.length === 0)
     return {
-      check: { name: "fuzz", status: "passed", detail: "no changed public entry point to fuzz" },
+      check: {
+        name: "fuzz",
+        status: "not_run",
+        detail: `${NO_FUZZ_TARGET}: no changed public entry point to fuzz`,
+      },
       refusals: [],
     };
   const calls: Call[] = [];
@@ -155,6 +188,14 @@ export async function fuzz(
   }
   const first = await both(runner, options, calls);
   const confirmed = await confirm(runner, options, first.differing);
+  // A difference the content explains (golden's rule) is no counterexample either.
+  const explained = await explainDiffs(
+    runner,
+    options,
+    first.differing.filter((d) => confirmed.holding.has(d.call.key)),
+  );
+  for (const d of explained.explained) confirmed.holding.delete(d.call.key);
+  const explainedNotes = [...explained.matches];
   let isolated = first.isolated && confirmed.isolated;
   const control = await controlRun(
     runner,
@@ -194,6 +235,10 @@ export async function fuzz(
       const again = await confirm(runner, options, [best]);
       isolated &&= again.isolated;
       if (!again.holding.has(best.call.key)) best = d;
+      else {
+        const content = await explainDiffs(runner, options, [best]);
+        if (content.explained.length > 0) best = d;
+      }
     }
     refusals.push({
       reason: "fuzz_counterexample",
@@ -201,12 +246,13 @@ export async function fuzz(
     });
   }
   const byJdk = jdkDetail(letThrough.filter((d) => !seen.has(d.call.id)));
+  const byContent = explainedNotes.length === 0 ? "" : `; ${contentNote(explainedNotes)}`;
   refusals.sort((a, b) => compareCodeUnits(a.evidence, b.evidence));
   return {
     check: {
       name: "fuzz",
       status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${byJdk === undefined ? "" : `; ${byJdk}`}${networkNote(isolated)}`,
+      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${byJdk === undefined ? "" : `; ${byJdk}`}${byContent}${networkNote(isolated)}`,
     },
     refusals,
   };

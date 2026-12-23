@@ -80,7 +80,7 @@ describe("frozen oracle on JDK 8 and 17", () => {
       "frozen_oracle:passed",
       "golden:passed",
       "pit:passed",
-      "fuzz:passed",
+      "fuzz:not_run",
     ]);
     expect(second).toEqual(first);
   });

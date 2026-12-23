@@ -8,8 +8,8 @@
  * restoring of test files are local and repeatable, so none of them goes through `effect()`.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { mkdir, open, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { basename, dirname, join, posix, relative, resolve } from "node:path";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
@@ -48,7 +48,12 @@ import {
   sunsetPath,
   type Verdict,
 } from "@sunset-shift/core";
-import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
+import {
+  createGitRunner,
+  resetWorktreeToBase,
+  type Untrusted,
+  untrusted,
+} from "@sunset-shift/tools";
 import {
   expandPackPlaceholders,
   jdkForClassMajor,
@@ -102,6 +107,13 @@ export type CodemodState = "codemod-only" | "awaiting_approval" | "migrator" | "
 /** Reason prefix of a module handed to the Migrator because its restored test files do not compile. */
 export const RESTORED_TESTS_REASON = "restored_tests_do_not_compile";
 
+/** Reason prefix of a module handed to the Migrator because a codemod step failed and was undone. */
+export const CODEMOD_SKIPPED_REASON = "codemod_skipped";
+
+/** The sentence that ends the note for the worker's first session. */
+export const CODEMOD_SKIPPED_SENTENCE =
+  "The codemods left no change. Make the whole migration yourself.";
+
 export interface CodemodResult {
   /** SHA-256 of the sorted list of changed paths and their new content hashes. */
   patchHash: string;
@@ -114,6 +126,18 @@ export interface CodemodResult {
    * crew may not write them, so a person updates them to the new JDK.
    */
   restoredWorkflowFiles: string[];
+  /**
+   * Binary files and Gradle build files a recipe changed that the crew cannot or need not deliver, put
+   * back as in the base commit (`recipe_files_restored`).
+   */
+  restoredRecipeFiles?: string[];
+  /** One-line notes for the pull request's text, in a fixed order. */
+  bodyNotes?: string[];
+  /**
+   * Set when a codemod step failed for a reason of the module or the recipe: the worktree is the base
+   * commit again and `note` is evidence for the worker's first session.
+   */
+  skippedStep?: { step: string; reason: string; note: string };
   /** Class major versions the build produced. */
   classMajors: number[];
   state: CodemodState;
@@ -180,6 +204,11 @@ export interface CodemodContext {
   packageBefore?: (input: { repo: string; module: string }) => Promise<PackageBaseline>;
   /** Git in the worktree, for the base commit's files and workflow restores. Default: the real git. */
   git?: TreeGit;
+  /**
+   * Puts the worktree back to the base commit, also what earlier steps changed and new files. Default:
+   * the crew's `resetWorktreeToBase`.
+   */
+  resetWorktree?: (dir: string, baseCommit: string) => Promise<void>;
   localRepo?: string;
   offline?: boolean;
   /** Time limit of each Maven run. Default 30 minutes: a first OpenRewrite run with an empty repository took 78 s, a large module's tests take longer. */
@@ -515,6 +544,99 @@ export async function restoreWorkflowFiles(
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+/** Bytes of a file looked at for a NUL byte, as git does to tell a binary file. */
+const BINARY_PROBE_BYTES = 8000;
+
+/** Whether the first bytes of an existing file hold a NUL byte. */
+async function looksBinary(path: string): Promise<boolean> {
+  const handle = await open(path, "r");
+  try {
+    const buffer = Buffer.alloc(BINARY_PROBE_BYTES);
+    const { bytesRead } = await handle.read(buffer, 0, BINARY_PROBE_BYTES, 0);
+    return buffer.subarray(0, bytesRead).includes(0);
+  } finally {
+    await handle.close();
+  }
+}
+
+/** The `gradle-wrapper.jar` path suffix of a Gradle wrapper. */
+const WRAPPER_JAR = "gradle/wrapper/gradle-wrapper.jar";
+
+const folderLabel = (path: string): string => {
+  const folder = posix.dirname(path);
+  return folder === "." ? "." : folder;
+};
+
+/**
+ * Puts back, as in the base commit, what the crew cannot push or need not deliver: every binary file a
+ * recipe changed or added, the other files of the Gradle wrapper beside a changed `gradle-wrapper.jar`
+ * (a wrapper changes as a whole or not at all), and `build.gradle` and `settings.gradle` files beside a
+ * `pom.xml`, which nothing the crew runs checks. Answers the paths that differed and the notes for the
+ * pull request's text. Local and repeatable.
+ */
+export async function restoreRecipeFiles(
+  dir: string,
+  base: ReadonlySet<string>,
+  git: TreeGit,
+  baseCommit: string,
+): Promise<{ files: string[]; notes: string[] }> {
+  assertBaseCommit(baseCommit);
+  const changed = await changedFromBase(dir, git, baseCommit);
+  const numstat = nulFields(
+    await git(dir, ["diff", "--numstat", "--no-renames", "-z", baseCommit, "--"]),
+  );
+  const binary = new Set<string>();
+  for (const entry of numstat) {
+    const [added, deleted, ...rest] = entry.split("\t");
+    if (added === "-" && deleted === "-") binary.add(rest.join("\t"));
+  }
+  for (const path of changed) {
+    if (base.has(path) || binary.has(path) || !(await exists(join(dir, path)))) continue;
+    if (await looksBinary(join(dir, path))) binary.add(path);
+  }
+  const picked = new Set<string>(binary);
+  for (const jar of binary) {
+    if (!jar.endsWith(WRAPPER_JAR) && jar !== WRAPPER_JAR) continue;
+    const wrapperDir = posix.dirname(jar);
+    const root = posix.dirname(posix.dirname(wrapperDir));
+    const at = (name: string): string => (root === "." ? name : posix.join(root, name));
+    for (const path of [
+      posix.join(wrapperDir, "gradle-wrapper.properties"),
+      at("gradlew"),
+      at("gradlew.bat"),
+    ])
+      picked.add(path);
+  }
+  const gradleNotes = new Map<string, string>();
+  for (const path of changed) {
+    const name = basename(path);
+    if (name !== "build.gradle" && name !== "settings.gradle") continue;
+    const folder = posix.dirname(path);
+    const pom = folder === "." ? "pom.xml" : posix.join(folder, "pom.xml");
+    if (!base.has(pom) && !(await exists(join(dir, pom)))) continue;
+    picked.add(path);
+    gradleNotes.set(
+      path,
+      `${name} in ${folderLabel(path)} still names the old Java version; the crew builds with Maven and did not change it.`,
+    );
+  }
+  const restored = await restoreBaseFiles(dir, base, git, (p) => picked.has(p), baseCommit);
+  const files = restored.map((r) => r.file);
+  const notes = files
+    .map((file) => gradleNotes.get(file))
+    .filter((note): note is string => note !== undefined);
+  return { files, notes };
+}
+
+/** `git status`, `reset` and `clean` of a worktree take seconds; two minutes is a generous limit. */
+const RESET_GIT_TIMEOUT_MS = 120_000;
+/** `git status --porcelain` of a worktree with 100,000 changed files fits in 32 MiB. */
+const RESET_GIT_MAX_BUFFER = 32 * 1024 * 1024;
+const resetRunner = createGitRunner({
+  timeoutMs: RESET_GIT_TIMEOUT_MS,
+  maxBuffer: RESET_GIT_MAX_BUFFER,
+});
+
 /**
  * Gives the changed files the line endings of their base version (`restoreLineEndings`) and emits
  * `line_endings_kept` when it wrote one. A failure is emitted as `line_endings_failed` and does not
@@ -724,6 +846,25 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),
   };
   const retriedBefore = input.environmentRetries ?? 0;
+  /** The crew's reset of a worktree; its events join the codemod's own. */
+  const defaultReset = async (dir: string, baseCommit: string): Promise<void> => {
+    await resetWorktreeToBase(
+      dir,
+      baseCommit,
+      {
+        run: resetRunner,
+        emit: (e) =>
+          ctx.emit({
+            ts: (ctx.now?.() ?? new Date()).toISOString(),
+            epoch: ctx.epoch,
+            agent: "codemod",
+            ...e,
+          }),
+        env,
+      },
+      { repo: input.repo, module: input.module },
+    );
+  };
   /** `retry` for a machine failure, or `parked` with reason `environment` past the limit. */
   const machineFailure = (
     reason: string,
@@ -858,6 +999,35 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           restoredWorkflowFiles: [],
           classMajors: [],
         };
+        if (machine === undefined && !missingProgram && !initialised) {
+          // The codemods only give the worker a head start: a fault of the module or the recipe does
+          // not end the module. The worktree is the base commit again, the worker does all of it.
+          let undone = false;
+          try {
+            await (ctx.resetWorktree ?? defaultReset)(input.dir, input.baseCommit);
+            undone = true;
+          } catch (error) {
+            emit("codemod_reset_failed", { step: step.id, reason: redact(errorText(error), env) });
+          }
+          if (undone) {
+            const shown = redact(reason, env);
+            const note = `${shown}\n${CODEMOD_SKIPPED_SENTENCE}`;
+            const handed = `${CODEMOD_SKIPPED_REASON}: the codemods failed in step ${step.id}, so the worker starts from the original code`;
+            emit("codemod_skipped", { step: step.id, reason: shown });
+            emit("handed_to_migrator", { reason: handed });
+            return {
+              ...failed,
+              patchHash: EMPTY_PATCH_HASH,
+              state: "migrator",
+              reason: handed,
+              environmentRetries: retriedBefore,
+              bodyNotes: [
+                `The codemods failed in step ${step.id}, so the worker started from the original code.`,
+              ],
+              skippedStep: { step: step.id, reason: shown, note },
+            };
+          }
+        }
         if (machine === undefined) {
           // Without Maven no step can run on this machine; a retry would not find it either.
           emit("module_parked", {
@@ -928,6 +1098,20 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         : await restoreWorkflowFiles(input.dir, baseFiles, ctx.git ?? treeGit, input.baseCommit);
     if (restoredWorkflowFiles.length > 0)
       emit("workflow_files_restored", { files: restoredWorkflowFiles });
+    // Binary files and Gradle files of a Maven module: not the crew's to push, nothing it runs checks them.
+    let restoredRecipeFiles: string[] = [];
+    let bodyNotes: string[] = [];
+    if (baseFiles !== undefined) {
+      const recipe = await restoreRecipeFiles(
+        input.dir,
+        baseFiles,
+        ctx.git ?? treeGit,
+        input.baseCommit,
+      );
+      restoredRecipeFiles = recipe.files;
+      bodyNotes = recipe.notes;
+      if (recipe.files.length > 0) emit("recipe_files_restored", { files: recipe.files });
+    }
     // OpenRewrite writes the project's line ending, not the file's: lines whose text did not change
     // must not come back with another ending. Before the changed files and the patch hash are read.
     if (baseFiles !== undefined)
@@ -976,6 +1160,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           residue: { ...empty },
           restoredTestFiles: restored,
           restoredWorkflowFiles,
+          ...(restoredRecipeFiles.length === 0 ? {} : { restoredRecipeFiles }),
+          ...(bodyNotes.length === 0 ? {} : { bodyNotes }),
           classMajors: [],
           ...machineFailure(reason, { machine: redact(machine, env) }),
         };
@@ -1038,6 +1224,8 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       residue,
       restoredTestFiles: restored,
       restoredWorkflowFiles,
+      ...(restoredRecipeFiles.length === 0 ? {} : { restoredRecipeFiles }),
+      ...(bodyNotes.length === 0 ? {} : { bodyNotes }),
       classMajors,
       environmentRetries: retriedBefore,
     };

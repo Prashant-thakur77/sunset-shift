@@ -935,6 +935,25 @@ async function patchEntries(
   return entries.sort((a, b) => compareCodeUnits(a.path, b.path));
 }
 
+/** Told to the test-keeper before it starts: its sandbox has no network. */
+const NETWORK_NOTE =
+  "Existing tests that need the network fail in your sandbox; as your last check, run only your own new test classes with `-Dtest=<Class>`.";
+
+/**
+ * The worker ended because its own check stayed red: Tirion exit 1, no permission refusal, no broken
+ * stream, no session cost cap (that is kind `cost_cap`). Read from the runner's outcome, never from
+ * the model's words.
+ */
+function isCheckRed(outcome: WorkerOutcome): boolean {
+  return (
+    outcome.kind === "failed" &&
+    outcome.exitCode === 1 &&
+    !outcome.refused &&
+    outcome.streamBroken !== true &&
+    outcome.accountRefused === undefined
+  );
+}
+
 /** The body of the agent file, without its front matter. */
 export function agentBody(text: string): string {
   if (!text.startsWith("---")) return text.trim();
@@ -1452,6 +1471,7 @@ class Run {
       javaHome: ctx.javaHome,
       targetClassVersion: ctx.targetClassVersion,
       emit: sink,
+      repo: { root, modulePath: this.module.path },
       ...(ctx.timeoutMs === undefined ? {} : { timeoutMs: ctx.timeoutMs }),
       ...(ctx.localRepo === undefined ? {} : { localRepo: ctx.localRepo }),
       ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),
@@ -1563,6 +1583,8 @@ class Run {
       "## Building",
       "",
       buildInstructions(build),
+      "",
+      NETWORK_NOTE,
     ].join("\n");
     const attempt = 1;
     const runKey = `characterize-${moduleSlug(repo.name)}-${slug}-${repo.baseCommit}-${attempt}`;
@@ -1703,7 +1725,11 @@ class Run {
       }
       return stop("environment", reason);
     }
-    if (outcome.kind !== "patched") {
+    // The worker's own check ended red (Tirion exit 1, not a refusal, not a broken stream): its
+    // sandbox has no network, so existing tests that download files fail there. The verdict on new
+    // tests is the crew's own build below; this run goes on only when it holds new files.
+    const checkRed = isCheckRed(outcome);
+    if (outcome.kind !== "patched" && !checkRed) {
       const reason = cut(`test-keeper ended ${outcome.kind}: ${outcome.evidence}`);
       emit("test_keeper_failed", {
         outcome: outcome.kind,
@@ -1736,8 +1762,21 @@ class Run {
     }
     const files = entries.filter((e) => !isBuildOutput(e.path, roots)).map((e) => e.path);
     if (files.length === 0) {
+      if (checkRed) {
+        const reason = cut(`test-keeper ended ${outcome.kind}: ${outcome.evidence}`);
+        emit("test_keeper_failed", {
+          outcome: outcome.kind,
+          reason,
+          refused: outcome.refused,
+          stopNight: outcome.stopNight,
+        });
+        return stop("test_keeper_failed", reason);
+      }
       emit("test_keeper_failed", { reason: "the patch adds no file" });
       return stop("test_keeper_failed", "the patch adds no file");
+    }
+    if (checkRed) {
+      emit("test_keeper_check_red", { module: module.id, sessionId: outcome.sessionId ?? "" });
     }
     const tests = await (ctx.runner ?? runMaven)(
       this.mavenOptions(this.moduleDir(wt.path), ["test"]),

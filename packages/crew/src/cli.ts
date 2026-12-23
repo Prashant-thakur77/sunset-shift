@@ -61,6 +61,12 @@ import {
   runNight,
 } from "./night.js";
 import type { ModuleOutcome } from "./pipeline.js";
+import {
+  RECHECK_USAGE_LINE,
+  type RecheckInput,
+  recheckUsageProblem,
+  runRecheckCommand,
+} from "./recheck-command.js";
 import { runReportCommand } from "./report-command.js";
 import { type Cloner, runScanCommand } from "./scan-command.js";
 import {
@@ -93,7 +99,8 @@ export type Command =
     }
   | { name: "status"; epoch?: string; runsDir?: string }
   | { name: "report"; epoch: string; postIssue: boolean; runsDir?: string }
-  | { name: "scan"; repository: string; json: boolean };
+  | { name: "scan"; repository: string; json: boolean }
+  | { name: "recheck"; repository: string; base: string; head: string; json: boolean };
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -108,6 +115,7 @@ const USAGE = [
   "       sunset status [--epoch <YYYY-MM-DD>] [--runs-dir <dir>]",
   "       sunset report --epoch <YYYY-MM-DD> [--post-issue] [--runs-dir <dir>]",
   "       sunset scan <repository> [--json]",
+  RECHECK_USAGE_LINE,
 ].join("\n");
 
 function checkEpoch(value: string): string {
@@ -136,7 +144,24 @@ export function parseCommand(argv: readonly string[]): Command {
     if (rest.length !== 1) throw new UsageError("scan takes exactly one repository");
     return { name, repository: rest[0] ?? "", json: values.json === true };
   }
-  if (values.json === true) throw new UsageError("--json belongs to scan");
+  if (name === "recheck") {
+    if (Object.keys(values).some((key) => key !== "json" && key !== "base" && key !== "head")) {
+      throw new UsageError("recheck takes only a repository, --base, --head and --json");
+    }
+    if (rest.length !== 1) throw new UsageError("recheck takes exactly one repository");
+    const problem = recheckUsageProblem(rest[0], values.base, values.head);
+    if (problem !== undefined) throw new UsageError(problem);
+    return {
+      name,
+      repository: rest[0] ?? "",
+      base: values.base ?? "",
+      head: values.head ?? "",
+      json: values.json === true,
+    };
+  }
+  if (values.base !== undefined || values.head !== undefined)
+    throw new UsageError("--base and --head belong to recheck");
+  if (values.json === true) throw new UsageError("--json belongs to scan or recheck");
   if (rest.length > 0) throw new UsageError(`unexpected argument: ${rest[0] ?? ""}`);
   const runsDir = values["runs-dir"];
   const epoch = values.epoch;
@@ -202,6 +227,8 @@ const OPTIONS = {
   "runs-dir": { type: "string" },
   "post-issue": { type: "boolean" },
   json: { type: "boolean" },
+  base: { type: "string" },
+  head: { type: "string" },
 } as const;
 
 export interface CliIo {
@@ -228,6 +255,10 @@ export interface CliHooks {
   storeKey?: () => ReturnType<typeof ensureStoreKey>;
   /** The cloner of `scan` for a GitHub name; default a shallow `git clone`. */
   scanClone?: Cloner;
+  /** Replaces the golden check of `recheck`, for tests. */
+  recheck?: RecheckInput["check"];
+  /** The git runner of `recheck`, for tests. */
+  recheckGit?: RecheckInput["git"];
 }
 
 export interface ChaosStart {
@@ -703,7 +734,7 @@ function commandWord(argv: readonly string[]): string | undefined {
   } catch {
     for (const arg of argv) {
       if (arg.startsWith("-")) continue;
-      return arg === "scan" || arg === "report" ? arg : undefined;
+      return arg === "scan" || arg === "report" || arg === "recheck" ? arg : undefined;
     }
     return undefined;
   }
@@ -721,12 +752,12 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   let command: Command;
   try {
     command = parseCommand(argv);
-    if (command.name !== "scan") runsRootOf(command, repoRoot, env);
+    if (command.name !== "scan" && command.name !== "recheck") runsRootOf(command, repoRoot, env);
   } catch (error) {
     io.err(`${error instanceof Error ? error.message : "bad arguments"}\n${USAGE}\n`);
     // `report` answers a usage error with 2; the other commands keep 1.
     const word = commandWord(argv);
-    return word === "report" || word === "scan" ? EXIT_USAGE : EXIT_ERROR;
+    return word === "report" || word === "scan" || word === "recheck" ? EXIT_USAGE : EXIT_ERROR;
   }
   try {
     // `scan` needs no key, config file, budget, lease or store: it is handled before any is loaded.
@@ -738,6 +769,20 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
         out: io.out,
         err: io.err,
         ...(hooks.scanClone === undefined ? {} : { clone: hooks.scanClone }),
+      });
+    }
+    // `recheck` writes only below SUNSET_HOME and needs no key, config, budget or lease.
+    if (command.name === "recheck") {
+      return await runRecheckCommand({
+        repository: command.repository,
+        base: command.base,
+        head: command.head,
+        json: command.json,
+        env,
+        out: io.out,
+        err: io.err,
+        ...(hooks.recheck === undefined ? {} : { check: hooks.recheck }),
+        ...(hooks.recheckGit === undefined ? {} : { git: hooks.recheckGit }),
       });
     }
     if (command.name === "report") {

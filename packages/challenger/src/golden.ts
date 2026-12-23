@@ -20,6 +20,7 @@ import {
   type EntryPoint,
   type HarnessRunner,
   type JvmSide,
+  type Outcome,
   outcomeText,
 } from "./jvm.js";
 import { generateInputs, methodSeed, type Value } from "./values.js";
@@ -128,6 +129,20 @@ export async function repeatOutcomes(
 
 export const errorText = (error: unknown): string =>
   redact(error instanceof Error ? error.message : String(error));
+
+/**
+ * The form of the class names the JVM numbers anew in each run, the same rules as `generated` in
+ * the harness: `X$$Lambda$17/0x…` and `X$$Lambda/0x…` become `X$$Lambda`, `com.sun.proxy.$Proxy12`
+ * and `jdk.proxy2.$Proxy12` become `$Proxy`, `GeneratedMethodAccessor12` loses its number. A name
+ * that merely ends in digits (`Vector3`, `Outer$1`) stays. Used on recorded texts, so that a
+ * manifest recorded before the harness did this stays usable.
+ */
+export function normalizeGeneratedNames(text: string): string {
+  return text
+    .replace(/\$\$Lambda(?:\$[0-9]+)?(?:\/(?:0x[0-9a-f]+|[0-9]+))?/g, "$$$$Lambda")
+    .replace(/(?:com\.sun\.proxy|jdk\.proxy[0-9]+)\.\$Proxy[0-9]+/g, "$$Proxy")
+    .replace(/Generated(Method|Constructor)Accessor[0-9]+/g, "Generated$1Accessor");
+}
 
 export interface GoldenCall {
   key: string;
@@ -247,6 +262,9 @@ export async function recordGolden(
   };
 }
 
+/** The reason of a golden check that had no call to make; it does not block a merge. */
+export const NO_ENTRY_POINT = "no entry point to call";
+
 export const networkNote = (isolated: boolean): string =>
   isolated ? "" : "; the network was not cut (neither unshare nor bwrap may do it here)";
 
@@ -258,7 +276,7 @@ export interface CompareGoldenOptions {
   emit?: ConfirmEmit;
 }
 
-interface Difference {
+export interface Difference {
   call: GoldenCall;
   out: string;
 }
@@ -303,6 +321,171 @@ async function confirmOnOld(
   }
 }
 
+/** Prefixes of the JDK's own classes. */
+const JDK_PREFIXES = ["java.", "javax.", "sun.", "com.sun.", "jdk."] as const;
+const isJdkClass = (name: string): boolean => JDK_PREFIXES.some((p) => name.startsWith(p));
+
+/** The class and the text of an outcome `returns <class>:"…"`, or undefined for any other. */
+export function returnedObject(text: string): { cls: string; value: string } | undefined {
+  const head = "returns ";
+  if (!text.startsWith(head)) return undefined;
+  const rest = text.slice(head.length);
+  const at = rest.indexOf(':"');
+  if (at <= 0) return undefined;
+  const cls = rest.slice(0, at);
+  // A plain character class: a string literal or another value never passes.
+  if (!cls.includes(".") || !/^[\w$.]+$/.test(cls)) return undefined;
+  return { cls, value: rest.slice(at + 1) };
+}
+
+/** What a call was compared by: the type and the getters whose values were equal. */
+export interface ContentMatch {
+  type: string;
+  getters: string[];
+}
+
+export interface SideOutcome {
+  text: string;
+  row: Outcome | undefined;
+}
+
+/** The public type a non-public JDK class stands for, or undefined. */
+function publicType(o: Outcome["jdk"]): { sup: string; ifs: string[] } | undefined {
+  return o === undefined || o.pub ? undefined : { sup: o.sup, ifs: o.ifs };
+}
+
+/** A getter value that proves nothing: a boolean, null, a thrown exception, an empty string or collection. */
+function isEmptyValue(v: string): boolean {
+  return (
+    v === "null" ||
+    v === '""' ||
+    v === "[]" ||
+    v === "{}" ||
+    v.startsWith("Boolean:") ||
+    v.startsWith("throws ")
+  );
+}
+
+/**
+ * Whether a difference is the library's printing and not its content. Same class: both sides gave
+ * getters, the classes come from different JARs (by hash), no list was cut at its limit, at least
+ * one shared getter gives a value that proves something (not a boolean, null, a throw or empty),
+ * every shared getter has the same value and no old getter is
+ * missing now. Different classes: both are non-public classes of the JDK with the same nearest public
+ * superclass or the same public interfaces, and the same text. Everything else is not explained.
+ */
+export function explainByContent(old: SideOutcome, now: SideOutcome): ContentMatch | undefined {
+  const a = returnedObject(old.text);
+  const b = returnedObject(now.text);
+  if (a === undefined || b === undefined) return undefined;
+  if (a.cls === b.cls) {
+    const before = old.row?.parts;
+    const after = now.row?.parts;
+    if (before === undefined || after === undefined) return undefined;
+    // The same library prints the same content the same way: only another JAR can explain it.
+    const jarOld = old.row?.jar;
+    const jarNow = now.row?.jar;
+    if (jarOld === undefined || jarNow === undefined || jarOld === "" || jarOld === jarNow)
+      return undefined;
+    // A cut list is not the whole content.
+    if (old.row?.cut === true || now.row?.cut === true) return undefined;
+    const common: string[] = [];
+    let informative = false;
+    for (const name of Object.keys(before).sort(compareCodeUnits)) {
+      const value = after[name];
+      const was = before[name];
+      if (value === undefined || was === undefined) return undefined;
+      if (value !== was) return undefined;
+      if (!isEmptyValue(was)) informative = true;
+      common.push(name);
+    }
+    return informative ? { type: a.cls, getters: common } : undefined;
+  }
+  if (!isJdkClass(a.cls) || !isJdkClass(b.cls) || a.value !== b.value) return undefined;
+  const x = publicType(old.row?.jdk);
+  const y = publicType(now.row?.jdk);
+  if (x === undefined || y === undefined) return undefined;
+  const sameIfs = x.ifs.length > 0 && x.ifs.join(",") === y.ifs.join(",");
+  const sameSuper = x.sup !== "" && x.sup !== "java.lang.Object" && x.sup === y.sup;
+  if (!sameIfs && !sameSuper) return undefined;
+  return { type: sameSuper ? x.sup : (x.ifs[0] ?? a.cls), getters: [] };
+}
+
+export interface Explained {
+  difference: Difference;
+  match: ContentMatch;
+}
+
+/**
+ * Asks both sides once more, with getters, for the differing calls that returned an object of a
+ * class. A difference the content explains is taken out of `kept`. Without the old build, or when
+ * either extra call fails, every difference stands.
+ */
+export async function explainOnContent(
+  runner: HarnessRunner,
+  side: JvmSide,
+  kept: readonly Difference[],
+  options: CompareGoldenOptions,
+): Promise<{ kept: Difference[]; explained: Explained[] }> {
+  const candidates = kept.filter(
+    (d) => returnedObject(d.call.out) !== undefined && returnedObject(d.out) !== undefined,
+  );
+  if (options.old === undefined || candidates.length === 0)
+    return { kept: [...kept], explained: [] };
+  try {
+    const calls = candidates.map((d) => ({ key: d.call.key, id: d.call.id, args: d.call.args }));
+    const before = await runner.call(options.old, calls, { parts: true });
+    const after = await runner.call(side, calls, { parts: true });
+    const oldRows = new Map(before.rows.map((o) => [o.k, o]));
+    const newRows = new Map(after.rows.map((o) => [o.k, o]));
+    const explained: Explained[] = [];
+    for (const d of candidates) {
+      const oldRow = oldRows.get(d.call.key);
+      const newRow = newRows.get(d.call.key);
+      // A call that gives another outcome now than in the first runs is not compared.
+      if (
+        normalizeGeneratedNames(outcomeText(oldRow)) !== normalizeGeneratedNames(d.call.out) ||
+        normalizeGeneratedNames(outcomeText(newRow)) !== normalizeGeneratedNames(d.out)
+      )
+        continue;
+      const match = explainByContent(
+        { text: d.call.out, row: oldRow },
+        { text: d.out, row: newRow },
+      );
+      if (match === undefined) continue;
+      explained.push({ difference: d, match });
+      options.emit?.("golden_explained_by_content", {
+        call: `${d.call.id} with ${JSON.stringify(d.call.args)}`,
+        type: match.type,
+        old: d.call.out,
+        now: d.out,
+        getters: match.getters,
+      });
+    }
+    const done = new Set(explained.map((e) => e.difference));
+    return { kept: kept.filter((d) => !done.has(d)), explained };
+  } catch (error) {
+    options.emit?.("golden_parts_failed", { reason: errorText(error) });
+    return { kept: [...kept], explained: [] };
+  }
+}
+
+/** The note for calls compared by content. */
+export function contentNote(explained: readonly Explained[]): string {
+  const types = [...new Set(explained.map((e) => e.match.type))].sort(compareCodeUnits);
+  return `${explained.length} calls compared by content, not by the library's text (${types.join(", ")})`;
+}
+
+/** Outcome text of a call that ran past the call limit. */
+export const TIMEOUT_TEXT = "timeout";
+
+/**
+ * Whether a recorded call has an answer of the old build to compare with. A recorded timeout has none
+ * (a random search takes another time each run). The one place that decides it, for the night and
+ * for `sunset recheck`, which both compare through {@link compareGolden}.
+ */
+export const hasRecordedAnswer = (call: { out: string }): boolean => call.out !== TIMEOUT_TEXT;
+
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
   runner: HarnessRunner,
@@ -318,16 +501,25 @@ export async function compareGolden(
   const unstableIds = new Set(baseline.unstableEntryPoints);
   const found: Difference[] = [];
   const timeouts: string[] = [];
+  const unanswered: string[] = [];
   for (const c of baseline.calls) {
+    if (!hasRecordedAnswer(c)) {
+      unanswered.push(c.id);
+      continue;
+    }
     const o = now.get(c.key);
     const out = outcomeText(o);
     if (o?.timeout) timeouts.push(c.id);
-    if (out === c.out) continue;
+    const recorded = normalizeGeneratedNames(c.out);
+    if (normalizeGeneratedNames(out) === recorded) continue;
     // An unstable entry point: only the kind of outcome is compared.
-    if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(c.out)) continue;
-    found.push({ call: c, out });
+    if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(recorded)) continue;
+    // The recorded text is the normalised one, so the rerun on the old build compares like with like.
+    found.push({ call: { ...c, out: recorded }, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
+  const byContent = await explainOnContent(runner, side, confirmed.kept, options);
+  confirmed.kept = byContent.kept;
   const control = await controlRun(
     runner,
     options.control,
@@ -365,6 +557,10 @@ export async function compareGolden(
   ];
   if (timeouts.length > 0)
     notes.push(`ran past the call limit: ${[...new Set(timeouts)].join(", ")}`);
+  if (unanswered.length > 0)
+    notes.push(
+      `no recorded answer, not compared: ${unanswered.length} calls (${[...new Set(unanswered)].sort(compareCodeUnits).join(", ")})`,
+    );
   if (confirmed.unstable.length > 0)
     notes.push(
       `not compared: the old build gives different values (${confirmed.unstable.join(", ")})`,
@@ -372,11 +568,18 @@ export async function compareGolden(
   if (confirmed.failure !== undefined)
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
   if (byJdk !== undefined) notes.push(byJdk);
+  if (byContent.explained.length > 0) {
+    notes.push(contentNote(byContent.explained));
+  }
+  // A check that compared nothing is never `passed`.
+  const nothingCalled =
+    (baseline.calls.length === 0 || unanswered.length === baseline.calls.length) &&
+    refusals.length === 0;
   return {
     check: {
       name: "golden",
-      status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
+      status: nothingCalled ? "not_run" : refusals.length === 0 ? "passed" : "failed",
+      detail: `${nothingCalled && baseline.calls.length === 0 ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
     },
     refusals,
     changed,

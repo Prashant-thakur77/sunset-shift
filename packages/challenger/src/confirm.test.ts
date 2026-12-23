@@ -69,6 +69,42 @@ describe("outcome kinds", () => {
   });
 });
 
+describe("a call without a recorded answer", () => {
+  it("leaves out a recorded timeout when the new build returns a value", async () => {
+    const runner = scripted(() => ({ r: "Integer:-37" }));
+    const r = await compareGolden(runner, NOW, baselineOf("timeout"));
+    expect(r.refusals).toEqual([]);
+    expect(r.changed.size).toBe(0);
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.detail).toContain(`no recorded answer, not compared: 1 calls (${RANDOM})`);
+  });
+
+  it("leaves out a recorded timeout when the new build runs past the limit too", async () => {
+    const runner = scripted(() => ({ timeout: true }));
+    const r = await compareGolden(runner, NOW, baselineOf("timeout"));
+    expect(r.refusals).toEqual([]);
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.detail).toContain("no recorded answer, not compared: 1 calls");
+  });
+
+  it("still refuses a recorded value when the new build runs past the limit", async () => {
+    const runner = scripted(() => ({ timeout: true }));
+    const r = await compareGolden(runner, NOW, baselineOf("returns Integer:-31"));
+    expect(r.check.status).toBe("failed");
+    expect(r.refusals).toHaveLength(1);
+    expect(r.check.detail).not.toContain("no recorded answer");
+  });
+
+  it("passes on the calls that were compared and notes the others", async () => {
+    const runner = scripted(() => ({ r: "Integer:-31" }));
+    const base = baselineOf("returns Integer:-31");
+    base.calls.push({ key: `${RANDOM}|1`, id: RANDOM, args: ["1", "2"], out: "timeout" });
+    const r = await compareGolden(runner, NOW, base);
+    expect(r.check.status).toBe("passed");
+    expect(r.check.detail).toContain(`no recorded answer, not compared: 1 calls (${RANDOM})`);
+  });
+});
+
 describe("golden differences on an unstable entry point", () => {
   it("compares only the kind of outcome", async () => {
     const runner = scripted(() => ({ r: "Integer:-37" }));

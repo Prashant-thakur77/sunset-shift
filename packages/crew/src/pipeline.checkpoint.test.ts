@@ -3,7 +3,13 @@ import { dirname, join } from "node:path";
 import type { CrewEvent, Refusal } from "@sunset-shift/core";
 import { scratchDir } from "@sunset-shift/core/test-support";
 import { describe, expect, it } from "vitest";
-import { type CodemodResult, EMPTY_PATCH_HASH, RESTORED_TESTS_REASON } from "./agents/codemod.js";
+import {
+  CODEMOD_SKIPPED_REASON,
+  CODEMOD_SKIPPED_SENTENCE,
+  type CodemodResult,
+  EMPTY_PATCH_HASH,
+  RESTORED_TESTS_REASON,
+} from "./agents/codemod.js";
 import type { GatekeeperReport } from "./agents/gatekeeper.js";
 import type { MigratorResult } from "./agents/migrator.js";
 import {
@@ -242,6 +248,48 @@ describe("a module after a crash", () => {
         reason: "the restored test files are damaged",
       });
     });
+  });
+
+  it("killed after a failed codemod step was undone, the step is not run again and the note stays", async () => {
+    const n = night("codemod skipped");
+    const note = `codemod step upgrade-to-java17 failed: exited with 1; boom\n${CODEMOD_SKIPPED_SENTENCE}`;
+    const skipped = (): CodemodResult => ({
+      ...needsMigrator(),
+      reason: `${CODEMOD_SKIPPED_REASON}: the codemods failed in step upgrade-to-java17, so the worker starts from the original code`,
+      bodyNotes: [
+        "The codemods failed in step upgrade-to-java17, so the worker started from the original code.",
+      ],
+      skippedStep: { step: "upgrade-to-java17", reason: "x", note },
+    });
+    const kill = killedIn();
+    void n.run({ codemod: async () => skipped(), migrate: kill.hang }, "").done;
+    await kill.reached;
+    const saved = JSON.parse(readFileSync(n.path, "utf8")) as ModuleCheckpoint;
+    expect(saved.evidence).toMatchObject([
+      { attempt: 0, reason: CODEMOD_SKIPPED_REASON, evidence: note },
+    ]);
+    expect(saved.bodyNotes).toHaveLength(1);
+
+    const sent: unknown[] = [];
+    const bodies: string[] = [];
+    const second = n.run(
+      {
+        ...merging,
+        migrate: async (i) => {
+          sent.push(i.codemodEvidence);
+          return migrated({ attempts: 1 });
+        },
+        gatekeep: async (i) => {
+          bodies.push(i.body);
+          return mergedReport();
+        },
+      },
+      "patch-1",
+    );
+    expect(await second.done).toMatchObject({ state: "merged" });
+    expect(second.calls).toEqual(["migrate", "gatekeep"]);
+    expect(sent[0]).toMatchObject([{ reason: CODEMOD_SKIPPED_REASON }]);
+    expect(bodies[0]).toContain("The codemods failed in step upgrade-to-java17");
   });
 
   it("killed in a round sent back by a gate, the counters go on", async () => {

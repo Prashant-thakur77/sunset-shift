@@ -3,8 +3,8 @@
  * harness that calls TypeScript functions in place of Java methods, and a Maven runner for the
  * dependency plugin.
  */
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { delimiter, dirname, join, resolve } from "node:path";
 import type { EntryPoint, HarnessRunner, Outcome } from "../jvm.js";
 import type { MavenRunner } from "../maven.js";
 import type { Value } from "../values.js";
@@ -115,10 +115,24 @@ export function fakeHarness(
   return runner;
 }
 
+/** The class path file the dependency plugin is asked for, resolved against the run's folder. */
+export function outputFileOf(options: {
+  cwd: string;
+  args: readonly string[];
+}): string | undefined {
+  const arg = options.args.find((a) => a.startsWith("-Dmdep.outputFile="));
+  return arg === undefined
+    ? undefined
+    : resolve(options.cwd, arg.slice("-Dmdep.outputFile=".length));
+}
+
 /** A Maven runner that writes an empty class path for the dependency plugin. */
 export const classpathRunner: MavenRunner = async (options) => {
-  const arg = options.args.find((a) => a.startsWith("-Dmdep.outputFile="));
-  if (arg) await writeFile(arg.slice("-Dmdep.outputFile=".length), "");
+  const file = outputFileOf(options);
+  if (file !== undefined) {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, "");
+  }
   return {
     exitCode: 0,
     timedOut: false,
@@ -128,3 +142,54 @@ export const classpathRunner: MavenRunner = async (options) => {
     outputTail: "",
   };
 };
+
+/** Every `target` folder below `dir`, as `runMaven` finds them before it builds. */
+async function targetDirs(dir: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    if (!e.isDirectory()) continue;
+    const full = join(dir, e.name);
+    if (e.name === "target") out.push(full);
+    else out.push(...(await targetDirs(full)));
+  }
+  return out;
+}
+
+/**
+ * A Maven runner for a tree of modules. Like `runMaven` it first deletes every `target` below its
+ * folder; then it "builds" each module in `modules` (path to the classes it compiles, internal
+ * names) and writes the module's class path where the dependency plugin is asked to: the folders of
+ * the modules in `deps[path]`. `calls` holds the arguments of every run.
+ */
+export function treeRunner(
+  modules: Record<string, string[]>,
+  deps: Record<string, string[]> = {},
+): MavenRunner & { calls: string[][] } {
+  const runner = async (options: { cwd: string; args: readonly string[] }) => {
+    runner.calls.push([...options.args]);
+    for (const t of await targetDirs(options.cwd)) await rm(t, { recursive: true, force: true });
+    const output = options.args.find((a) => a.startsWith("-Dmdep.outputFile="));
+    for (const [path, classes] of Object.entries(modules)) {
+      const dir = join(options.cwd, path);
+      for (const name of classes)
+        await writeClass(join(dir, "target", "classes"), name, classFile(name));
+      if (output === undefined) continue;
+      const file = resolve(dir, output.slice("-Dmdep.outputFile=".length));
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(
+        file,
+        (deps[path] ?? []).map((d) => join(options.cwd, d, "target", "classes")).join(delimiter),
+      );
+    }
+    return {
+      exitCode: 0,
+      timedOut: false,
+      durationMs: 1,
+      reportFiles: [],
+      results: {},
+      outputTail: "",
+    };
+  };
+  runner.calls = [] as string[][];
+  return runner as MavenRunner & { calls: string[][] };
+}

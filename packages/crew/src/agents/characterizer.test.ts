@@ -1199,6 +1199,79 @@ describe("low coverage, end to end with a fake Tirion", () => {
     expect(red.gateway.opened).toHaveLength(0);
   });
 
+  describe("a worker whose own check stayed red", () => {
+    const red = (): WorkerOutcome => ({
+      ...patched(),
+      kind: "failed",
+      exitCode: 1,
+      evidence: "UnknownHostException in CifOptionsTest",
+    });
+    const repoOf = (k: Keeper) => ({ name: k.name, path: k.origin.dir, baseCommit: k.origin.base });
+
+    it("opens the pull request when the crew's build is green, with the event", async () => {
+      const k = await keeper();
+      k.work.outcome = red();
+      await characterize(repoOf(k), MODULE, k.s.ctx);
+      expect(k.gateway.opened).toHaveLength(1);
+      const event = k.s.events.find((e) => e.kind === "test_keeper_check_red");
+      expect(event?.data).toMatchObject({ sessionId: "s1" });
+      expect(kinds(k.s.events)).toContain("tests_passed");
+    });
+
+    it("stops with tests_failed when the crew's build is red", async () => {
+      const k = await keeper();
+      k.work.outcome = red();
+      k.s.ctx.runner = async (options) => {
+        if (options.args.includes("test") && options.args.length === 1)
+          return {
+            exitCode: 1,
+            timedOut: false,
+            durationMs: 1,
+            reportFiles: [],
+            results: {},
+            outputTail: "[ERROR] ATest failed",
+          };
+        return fakeMaven(k.s.build)(options);
+      };
+      expect(await characterize(repoOf(k), MODULE, k.s.ctx)).toMatchObject({
+        kind: "tests_failed",
+      });
+      expect(k.gateway.opened).toHaveLength(0);
+    });
+
+    it("stays test_keeper_failed without a new file", async () => {
+      const k = await keeper();
+      k.work.outcome = red();
+      k.work.files = async () => undefined;
+      expect(await characterize(repoOf(k), MODULE, k.s.ctx)).toMatchObject({
+        kind: "test_keeper_failed",
+      });
+      expect(kinds(k.s.events)).not.toContain("test_keeper_check_red");
+    });
+
+    it("is refused by the patch rules when a source file changed", async () => {
+      const k = await keeper();
+      k.work.outcome = red();
+      k.work.files = async (worktree) => {
+        await mkdir(join(worktree, "src", "test"), { recursive: true });
+        await writeFile(join(worktree, "src", "test", "ATest.java"), "class ATest {}\n");
+        await writeFile(join(worktree, "pom.xml"), "<project>changed</project>\n");
+      };
+      expect(await characterize(repoOf(k), MODULE, k.s.ctx)).toMatchObject({
+        kind: "patch_refused",
+      });
+    });
+
+    it("keeps a cost cap as test_keeper_failed", async () => {
+      const k = await keeper();
+      k.work.outcome = { ...red(), kind: "cost_cap" };
+      expect(await characterize(repoOf(k), MODULE, k.s.ctx)).toMatchObject({
+        kind: "test_keeper_failed",
+      });
+      expect(k.gateway.opened).toHaveLength(0);
+    });
+  });
+
   /** A keeper whose first session is refused `refusedCommand`, and the crew's builds it ran. */
   async function refusedKeeper(refusedCommand?: string) {
     const k = await keeper();
