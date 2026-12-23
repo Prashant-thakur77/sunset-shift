@@ -428,6 +428,16 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says the worker session came from an earlier night", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    expect(
+      text(
+        ev("release_gate.session_from_earlier_night", { sessionId: "s", epoch: "2026-12-22" }, g),
+      ),
+    ).toEqual(["the worker session of this patch was found in the night of 2026-12-22"]);
+  });
+
   it("names the package check and a failed scan job in plain words", () => {
     const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
     const g = { agent: "gatekeeper" } as const;

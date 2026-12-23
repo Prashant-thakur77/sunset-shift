@@ -22,7 +22,14 @@ export interface PullRequestTextInput {
   callsCompared?: number | undefined;
   /** Packages (`java.base/java.lang`) the patch opens for the tests only; none leaves the text as it is. */
   testOnlyOpens?: readonly string[] | undefined;
+  /** First lines of the Challenger's refusals of earlier attempts that this patch cured. */
+  curedRefusals?: readonly string[] | undefined;
 }
+
+/** At most this many cured refusals are named. */
+const CURED_SHOWN = 3;
+/** Each cured refusal is cut to this many characters. */
+const CURED_CHARS = 300;
 
 /** The Java version of a class major version (52 is Java 8); `undefined` below Java 1.1's 45. */
 export function javaOfClassMajor(major: number | undefined): number | undefined {
@@ -93,10 +100,21 @@ export function pullRequestText(input: PullRequestTextInput): string {
       ? ""
       : ` The tests run with ${opened.join(", ")} opened (--add-opens). If the library itself needs that, a program that uses it on Java ${to ?? 17} has to open the package too.`;
 
+  const cured = (input.curedRefusals ?? [])
+    .slice(0, CURED_SHOWN)
+    .map((r) => Array.from(plainName(r).replaceAll('"', "'")).slice(0, CURED_CHARS).join(""));
+  const curedNote =
+    cured.length === 0
+      ? []
+      : [
+          `Asked for by the crew's own checks: an earlier attempt was refused with ${cured.map((r) => `"${r}"`).join("; ")}. This patch passes the same checks.`,
+        ];
+
   return [
     `Sunset Shift migrates ${module} ${move} with the ${pack} pack.`,
     onPurpose,
     `Checked: ${checked.join("; ")}.`,
+    ...curedNote,
     `Not checked: the application was not started in its real surroundings.${openedNote}`,
   ].join("\n\n");
 }

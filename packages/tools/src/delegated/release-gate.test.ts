@@ -1,6 +1,6 @@
-import { chmodSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type CommandRunner,
@@ -11,7 +11,7 @@ import {
   systemProgram,
 } from "@sunset-shift/core";
 import { CHILD_PROCESS_TEST_TIMEOUT_MS, scratchDir } from "@sunset-shift/core/test-support";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { runGit, runTirion } from "../tirion/worker.js";
 import {
   type DelegatedContext,
@@ -306,6 +306,61 @@ describe("releaseGate with the real omega CLI", {
       sessionRecordId: result.records.session,
       checks: ["hello", "foo"],
     });
+  });
+
+  it("reads the session from the store of the earlier night that wrote it", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree();
+    const laterRunDir = join(dirname(ctx.runDir), "2026-10-02");
+    await mkdir(laterRunDir, { recursive: true });
+    const later = { ...ctx, runDir: laterRunDir };
+    const spy = omegaSpy();
+    const result = await releaseGate(
+      { ...later, run: spy.run },
+      { worktree, baseRef, sessionId, checks: [grep(worktree, "h", "hello")], lesson: "lesson:x" },
+    );
+    expect(result.stage).toBe("consolidated");
+    const found = readEvents(laterRunDir).find(
+      (e) => e.kind === "release_gate.session_from_earlier_night",
+    );
+    expect(found?.data).toEqual({ sessionId, epoch: EPOCH });
+  });
+
+  it("passes a private copy of the older store to omega and removes it, also on failure", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree();
+    const home = dirname(dirname(dirname(ctx.runDir)));
+    vi.stubEnv("SUNSET_HOME", home);
+    const laterRunDir = join(dirname(ctx.runDir), "2026-10-02");
+    await mkdir(laterRunDir, { recursive: true });
+    const used: string[] = [];
+    const spy: CommandRunner = async (file, args, options) => {
+      const at = args.indexOf("--subagent-session-store");
+      const path = at < 0 ? undefined : args[at + 1];
+      if (path !== undefined) {
+        used.push(path);
+        expect(existsSync(path)).toBe(true);
+        if (failing) return { ...(await runCommand(file, ["--nonexistent-flag"], options)) };
+      }
+      return runCommand(file, args, options);
+    };
+    let failing = false;
+    const input = {
+      worktree,
+      baseRef,
+      sessionId,
+      checks: [grep(worktree, "h", "hello")],
+      lesson: "lesson:x",
+    };
+    const later = { ...ctx, runDir: laterRunDir, run: spy };
+    await releaseGate(later, input);
+    const first = used[0] ?? "";
+    expect(first).not.toBe(join(ctx.runDir, "tirion-subagent-sessions.json"));
+    expect(first.startsWith(`${ctx.runDir}${sep}`)).toBe(false);
+    expect(existsSync(first)).toBe(false);
+    failing = true;
+    await expect(releaseGate(later, input)).rejects.toThrow();
+    const second = used[1] ?? "";
+    expect(second).not.toBe("");
+    expect(existsSync(second)).toBe(false);
   });
 
   it("keeps a failed session's patch with a failed check from consolidating", async () => {
