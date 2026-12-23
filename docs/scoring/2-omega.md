@@ -17,6 +17,7 @@ killed the crew 200 times and no write was sent twice.
 | They hand work to each other | 423 `handoff` events in the night of 22 December | [events.jsonl](../../runs/2026-12-22/events.jsonl) |
 | Progress saved properly | Run, workflow and tool journals in SQLite, and Omega's side-effect ledger under every outside write | [omega-map.md](../omega-map.md), with file and line for each part |
 | No finished work repeated | 200 kills, 44 of them during a write: 0 repeated writes, 0 lost modules | [chaos.csv](../../results/chaos.csv) |
+| It also came back in real use | In the day run stored as 2026-12-23, on real GitHub with real Tirion, the crew's process ended twice in the middle of work. Five modules went on from their checkpoints, and each of the 142 outside writes is recorded once | [How to read it](../chaos.md#two-real-restarts) |
 | The test can fail | With the reconcile step switched off, 5 kills sent 3 duplicates | [chaos-control.csv](../../results/chaos-control.csv) |
 | A long unattended run | 22:02 to 05:10 UTC, 7 h 07 min, no restart, 158 modules started, 23 merged | [journal](../build-journal.md#fleet-night-22-december-2026-utc) |
 | A readable log | One plain line per step: time, agent, message | [night-shift.log](../../runs/2026-12-22/night-shift.log) |
@@ -50,7 +51,9 @@ pnpm night:stats --runs-dir runs --epoch 2026-12-22 --verify
 ## Where we fall short today
 
 - The 200 kills ran against local stand-ins for the remote and for Tirion. The long night itself had no restart, so it
-  proves endurance and not recovery. `judge-kill.sh --live` does the kill on a real repository, and it needs keys.
+  proves endurance and not recovery. The [two restarts on real GitHub](../chaos.md#two-real-restarts) came in a day run
+  with a person at hand, and neither hit the middle of a write. `judge-kill.sh --live` does the kill on a real
+  repository, and it needs keys.
 - Repeated work did happen in real use, and both causes are fixed. On 20 December a restart scouted 109 repositories
   again, about 27 minutes of finished work
   ([#50](https://github.com/Prashant-thakur77/sunset-shift/pull/50)). On 22 December a stop at the gates lost three paid
