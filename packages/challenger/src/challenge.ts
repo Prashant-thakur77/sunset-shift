@@ -926,7 +926,14 @@ async function withPackage(
   const allRefusals = [...(verdict.ok ? [] : verdict.refusals), ...refusals];
   // The programs are started right here: the worktree's `target` still holds this build.
   if (before.status === "passed" && before.programs !== undefined) {
-    const started = await withProgramStart(check, before.programs, manifest, worktree, options);
+    const started = await withProgramStart(
+      check,
+      before.programs,
+      before.programsNotStarted,
+      manifest,
+      worktree,
+      options,
+    );
     checks.push(started.check);
     allRefusals.push(...started.refusals);
   }
@@ -938,6 +945,7 @@ async function withPackage(
 async function withProgramStart(
   packageCheck: Check,
   programs: BaselineProgram[],
+  notStarted: number | undefined,
   manifest: Manifest,
   worktree: string,
   options: ChallengeOptions,
@@ -961,6 +969,7 @@ async function withProgramStart(
         after: manifest.classVersion.target - 44,
       },
       before: programs,
+      ...(notStarted === undefined ? {} : { notStarted }),
       ...(options.startProgram === undefined ? {} : { start: options.startProgram }),
       emit,
     });

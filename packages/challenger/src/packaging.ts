@@ -81,6 +81,8 @@ export type PackageBaseline = PackageOutcome & {
    * stored without it was measured before programs were started and is measured again.
    */
   programs?: BaselineProgram[];
+  /** How many programs the limit left unstarted on the old side; absent in stored baselines. */
+  programsNotStarted?: number;
 };
 
 /** One program of the old build and how its start ended; `startClass` is the manifest's `Start-Class`. */

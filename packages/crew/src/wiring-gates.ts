@@ -365,6 +365,7 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
   let baseline: PackageBaseline;
   // The programs of the latest passed build; `verify` that failed has none, `package` replaces them.
   let programs: BaselineProgram[] = [];
+  let notStarted = 0;
   try {
     await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     const build = options.runPackage ?? runPackage;
@@ -390,17 +391,24 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
         });
       // The folder goes away afterwards: the programs of a passed build start now, on the old JDK.
       if (outcome.status === "passed") {
-        programs = await measureBaselinePrograms({
+        const measured = await measureBaselinePrograms({
           moduleDir,
           javaHome: options.oldJavaHome,
           module: options.module,
           emit: options.emit,
           ...(options.startProgram === undefined ? {} : { start: options.startProgram }),
         });
+        programs = measured.programs;
+        notStarted = measured.notStarted;
       }
       return outcome;
     });
-    if (baseline.status === "passed") baseline = { ...baseline, programs };
+    if (baseline.status === "passed")
+      baseline = {
+        ...baseline,
+        programs,
+        ...(notStarted > 0 ? { programsNotStarted: notStarted } : {}),
+      };
   } catch (error) {
     options.emit("package_before_failed", {
       module: options.module,

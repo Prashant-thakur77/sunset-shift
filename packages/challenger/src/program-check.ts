@@ -62,18 +62,30 @@ export interface MeasureProgramsOptions {
   emit: Emit;
 }
 
+/** The old side starts at most this many programs. */
+export const OLD_PROGRAM_LIMIT = 2;
+
+/** What the old side measured: the kept programs and how many the limit left unstarted. */
+export interface MeasuredPrograms {
+  programs: BaselineProgram[];
+  notStarted: number;
+}
+
 /**
- * Finds the programs of the old build in `moduleDir` and starts each on the old JDK. A start the
+ * Finds the programs of the old build in `moduleDir` and starts each on the old JDK, at most
+ * {@link OLD_PROGRAM_LIMIT}; the rest are counted in `notStarted`. A start the
  * machine caused (`not_run` with `cause: "environment"`) leaves that program out, with an event, so
  * it cannot make the baseline unusable. Emits `program_start_before`.
  */
 export async function measureBaselinePrograms(
   options: MeasureProgramsOptions,
-): Promise<BaselineProgram[]> {
+): Promise<MeasuredPrograms> {
   const start = options.start ?? startProgram;
   const kept: BaselineProgram[] = [];
   const said: string[] = [];
-  for (const file of await findPrograms(options.moduleDir)) {
+  const all = await findPrograms(options.moduleDir, Number.POSITIVE_INFINITY);
+  const notStarted = Math.max(0, all.length - OLD_PROGRAM_LIMIT);
+  for (const file of all.slice(0, OLD_PROGRAM_LIMIT)) {
     const result = await start({
       javaHome: options.javaHome,
       archive: file.path,
@@ -100,9 +112,12 @@ export async function measureBaselinePrograms(
     module: options.module,
     status: "measured",
     count: kept.length,
-    detail: said.length === 0 ? "the module has no program" : said.join("; "),
+    notStarted,
+    detail:
+      (said.length === 0 ? "the module has no program" : said.join("; ")) +
+      (notStarted > 0 ? `; ${notStarted} more not started, the limit is ${OLD_PROGRAM_LIMIT}` : ""),
   });
-  return kept;
+  return { programs: kept, notStarted };
 }
 
 /** The program of `now` that belongs to `old`, not taken yet: same name, same folder first. */
@@ -126,6 +141,8 @@ export interface CheckProgramsOptions {
   /** Java versions of the old and new run, for the details. */
   versions: { before: number; after: number };
   before: readonly BaselineProgram[];
+  /** How many programs of the old build the limit left unstarted; absent in stored baselines. */
+  notStarted?: number;
   start?: ProgramStarter;
   emit: Emit;
 }
@@ -149,7 +166,7 @@ export async function checkPrograms(
   const start = options.start ?? startProgram;
   const run = (file: ProgramFile): Promise<ProgramStart> =>
     start({ javaHome: options.javaHome, archive: file.path, moduleDir: options.moduleDir });
-  const now = await findPrograms(options.moduleDir, Math.max(2, options.before.length));
+  const now = await findPrograms(options.moduleDir, Number.POSITIVE_INFINITY);
   const taken = new Set<ProgramFile>();
   const judged: Judged[] = [];
   const refusals: Refusal[] = [];
@@ -191,10 +208,15 @@ export async function checkPrograms(
       });
   }
   const sorted = judged.toSorted((a, b) => compareCodeUnits(a.relative, b.relative));
-  const detail =
+  const notStarted = options.notStarted ?? 0;
+  const base =
     sorted.length === 0
       ? "the module has no program"
       : sorted.map((j) => `${j.relative}: ${j.detail}`).join("\n");
+  const detail =
+    notStarted > 0
+      ? `${base}\n${notStarted} program(s) of the old build were not started because of the limit, so they are not judged`
+      : base;
   const anyJudged = sorted.some((j) => j.verdict !== "not_judged");
   const check: Check =
     refusals.length > 0
@@ -204,7 +226,10 @@ export async function checkPrograms(
         : {
             name: PROGRAM_START_CHECK,
             status: "not_run",
-            detail: sorted.length === 0 ? detail : `nothing could be judged: ${detail}`,
+            detail:
+              sorted.length === 0 && notStarted === 0
+                ? detail
+                : `nothing could be judged: ${detail}`,
             ...(sorted.some((j) => j.environment) ? { cause: "environment" as const } : {}),
           };
   options.emit("program_start_check", {
