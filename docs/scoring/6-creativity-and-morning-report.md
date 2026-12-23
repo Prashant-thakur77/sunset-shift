@@ -49,7 +49,8 @@ the crew's own. [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88)
 
 ## Check it yourself
 
-Read [the issue](https://github.com/sunset-shift-fleet/night-reports/issues/4), then compare it with the
+Read [the report on the website](https://sunset-shift.prashantthakur.dev/reports/2026-12-22/) or as
+[an issue](https://github.com/sunset-shift-fleet/night-reports/issues/4), then compare it with the
 [log](../../runs/2026-12-22/night-shift.log). To check the stored files against their checksums:
 
 ```sh
