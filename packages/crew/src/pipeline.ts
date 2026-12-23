@@ -1188,6 +1188,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       toClassMajor: input.pack.checks.classMajor,
       packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,
+      failedBefore: manifest?.failingBefore?.length,
       testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
     });
