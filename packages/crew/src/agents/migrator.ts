@@ -611,10 +611,11 @@ export function pickLessons(lessons: readonly Lesson[]): Lesson[] {
 export const GITAR_FINDING_REASON = "gitar_blocking";
 /** The heading of the section of Tirion's answer that the crew posts to Gitar (task 106b). */
 export const REVIEWER_ANSWER_HEADING = "Answer to the reviewer";
-/** What a task file with a Gitar finding tells Tirion; the crew posts only that section. */
+/** The heading of the standing refusals in a task file. */
 export const STANDING_HEADING = "Refusals of the crew's own checks on earlier attempts";
 /** What a task file tells Tirion about {@link STANDING_HEADING}. */
 export const STANDING_NOTE = `${STANDING_HEADING}. They still hold: a patch that goes back to that state is refused again. When a reviewer asks for the opposite, keep the change and answer the reviewer with the reason.`;
+/** What a task file with a Gitar finding tells Tirion; the crew posts only that section. */
 export const GITAR_ANSWER_NOTE = `A Gitar finding is in the evidence. If it does not hold at this commit, leave the code as it is for that finding and end your answer with a section headed exactly \`${REVIEWER_ANSWER_HEADING}\`: the file, the line and what it says now, in at most five sentences, with no promise of later work.`;
 
 /**
