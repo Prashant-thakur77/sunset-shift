@@ -229,6 +229,57 @@ describe("gatekeeperChallenge", () => {
     await gatekeeperChallenge({ ...base, challengeMode: "test-migration" })("head");
     expect(dirs).toEqual([want, want]);
   });
+
+  describe("stored manifest key", () => {
+    async function run(key: { baseCommit: string } | undefined) {
+      const runDir = join(home, "runs", "e3");
+      mkdirSync(join(runDir, "manifests"), { recursive: true });
+      writeFileSync(
+        join(runDir, "manifests", "core.json"),
+        JSON.stringify({ ...(key === undefined ? {} : { key }), manifest: { m: 7 } }),
+      );
+      const r = recorder();
+      const manifests: unknown[] = [];
+      await gatekeeperChallenge({
+        module: "core",
+        modulePath: ".",
+        dir: join(home, "tree"),
+        runDir,
+        baseCommit: "tip",
+        challengeMode: undefined,
+        javaHome: "/jdk17",
+        oldJavaHome: "/jdk8",
+        env,
+        emit: r.emit as never,
+        challenge: async (m: unknown) => {
+          manifests.push(m);
+          return verdict();
+        },
+      })("head");
+      const differs = r.events.filter((e) => e.kind === "manifest_base_differs");
+      return { differs, manifests };
+    }
+
+    it("emits one event and uses the stored manifest for another base commit", async () => {
+      const { differs, manifests } = await run({ baseCommit: "merge" });
+      expect(differs).toEqual([
+        { kind: "manifest_base_differs", data: { expected: "tip", stored: "merge" } },
+      ]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
+
+    it("emits no event for the same base commit", async () => {
+      const { differs, manifests } = await run({ baseCommit: "tip" });
+      expect(differs).toEqual([]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
+
+    it("works with a file without a key", async () => {
+      const { differs, manifests } = await run(undefined);
+      expect(differs).toEqual([]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
+  });
 });
 
 describe("the base-commit snapshot", () => {

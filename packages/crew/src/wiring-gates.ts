@@ -544,15 +544,19 @@ export function gatekeeperChallenge(
       key?: { baseCommit?: unknown };
       manifest: Manifest;
     };
-    // Tonight's file of another base commit is not this module's manifest here: treated as absent.
+    // The Characterizer keys the manifest to the merge commit of the module's test pull request,
+    // while `options.baseCommit` is the tip of the base branch. The tip is later when another module
+    // was merged or a review file was added in between. The Characterizer already replaces a file
+    // that is not for this run, so the stored file is the right one: report the difference, go on.
     if (
       options.baseCommit !== undefined &&
       typeof stored.key?.baseCommit === "string" &&
       stored.key.baseCommit !== options.baseCommit
     )
-      throw new Error(
-        `no manifest for base commit ${options.baseCommit}; the stored file is for ${stored.key.baseCommit}`,
-      );
+      options.emit("manifest_base_differs", {
+        expected: options.baseCommit,
+        stored: stored.key.baseCommit,
+      });
     const emit = (kind: string, data?: JsonObject): void =>
       options.emit(`challenger.${kind}`, data);
     const moduleDir = resolveModuleDir(options.dir, options.modulePath);
