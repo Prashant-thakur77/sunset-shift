@@ -15,6 +15,7 @@
  * A command is an argument array whose first element is the program. Only `mvn` is accepted: it
  * runs through the Maven runner, with its time limit, output limit and allow-listed environment.
  */
+import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,6 +112,34 @@ function isImportName(text: string): boolean {
   if (parts.at(-1) === "*" && parts.length > 1) parts.pop();
   return parts.every((p) => IDENTIFIER.test(p));
 }
+/** Placeholders a command argument may hold, and what each one stands for. */
+export const PACK_PLACEHOLDERS = ["packDir"] as const;
+const PLACEHOLDER = /\{([^{}]*)\}/g;
+
+/** Replaces `{packDir}` in each argument with `dir`; the argument stays one argument. */
+export function expandPackPlaceholders(args: readonly string[], dir: string): string[] {
+  return args.map((a) => a.replaceAll("{packDir}", () => dir));
+}
+
+/** Names of placeholders that are not known, in an argument. */
+function unknownPlaceholders(text: string): string[] {
+  return [...text.matchAll(PLACEHOLDER)]
+    .map((m) => m[1] ?? "")
+    .filter((n) => !(PACK_PLACEHOLDERS as readonly string[]).includes(n));
+}
+
+/**
+ * SHA-256 of the pack's `rewrite.yml`, or of nothing when it has none. The codemod's cache key
+ * includes it, so a changed recipe list never reuses an older result.
+ */
+export async function packRecipeDigest(dir: string): Promise<string> {
+  const text = await readFile(join(dir, "rewrite.yml")).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === "ENOENT") return Buffer.alloc(0);
+    throw e;
+  });
+  return createHash("sha256").update(text).digest("hex");
+}
+
 /** Keys that may be absent, by dotted path. */
 const OPTIONAL = new Set([
   "gitar",
@@ -156,6 +185,10 @@ function validate(
   const relPath = (v: unknown, at: Path): string | undefined => {
     if (typeof v !== "string" || v.trim() === "") {
       issue(at, "must be a relative path");
+      return undefined;
+    }
+    if (v.includes("{packDir}")) {
+      issue(at, "{packDir} is allowed only in an argument's value");
       return undefined;
     }
     const norm = normalize(v);
@@ -237,6 +270,17 @@ function validate(
       } else if (!(PACK_PROGRAMS as readonly string[]).includes(command[0] as string)) {
         issue([...at, "command", 0], `program must be one of ${PACK_PROGRAMS.join(", ")}`);
         ok = false;
+      } else {
+        (command as string[]).forEach((arg, n) => {
+          if (n === 0 && arg.includes("{packDir}")) {
+            issue([...at, "command", 0], "{packDir} is allowed only in an argument's value");
+            ok = false;
+          }
+          for (const name of unknownPlaceholders(arg)) {
+            issue([...at, "command", n], `unknown placeholder {${name}}`);
+            ok = false;
+          }
+        });
       }
       const jdk = typeof step.jdk === "string" ? Number(step.jdk) : step.jdk;
       if (jdk !== 8 && jdk !== 17 && jdk !== 21) {

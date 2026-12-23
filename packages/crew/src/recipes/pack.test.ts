@@ -4,6 +4,8 @@ import { sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import {
   assertNoPackOnlyKeys,
+  expandPackPlaceholders,
+  packRecipeDigest,
   jdkForClassMajor,
   jdkHome,
   loadPack,
@@ -46,6 +48,32 @@ async function issuesOf(yml: string, name = "demo"): Promise<PackError> {
   expect(error).toBeInstanceOf(PackError);
   return error as PackError;
 }
+
+describe("pack placeholders and recipe digest", () => {
+  it("replaces {packDir} and keeps a path with a space as one argument", () => {
+    expect(expandPackPlaceholders(["-Dx={packDir}/rewrite.yml", "b"], "/a b/c")).toEqual([
+      "-Dx=/a b/c/rewrite.yml",
+      "b",
+    ]);
+    expect(expandPackPlaceholders(["test"], "/a b")).toEqual(["test"]);
+  });
+
+  it("changes the digest when rewrite.yml changes", async () => {
+    const dir = await packDir("demo", GOOD);
+    const none = await packRecipeDigest(dir);
+    await writeFile(join(dir, "rewrite.yml"), "a: 1\n");
+    const one = await packRecipeDigest(dir);
+    await writeFile(join(dir, "rewrite.yml"), "a: 2\n");
+    expect(new Set([none, one, await packRecipeDigest(dir)]).size).toBe(3);
+  });
+
+  it("refuses an unknown placeholder and {packDir} in the program", async () => {
+    const unknown = await issuesOf(GOOD.replace('"some:goal"', '"some:goal", "-Dx={other}"'));
+    expect(unknown.issues.map((i) => i.key)).toContain("codemod.0.command.2");
+    const program = await issuesOf(GOOD.replace("[mvn,", "[mvn{packDir},"));
+    expect(program.issues.length).toBeGreaterThan(0);
+  });
+});
 
 describe("loadPack", () => {
   it("loads the java17 pack", async () => {

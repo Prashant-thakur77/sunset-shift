@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
@@ -48,7 +48,7 @@ import {
   type Verdict,
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
-import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import { expandPackPlaceholders, jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
 import { latin1Git, restoreLineEndings } from "./line-endings.js";
 import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
@@ -593,8 +593,10 @@ const REWRITE_PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:";
 export function stepArgs(
   command: readonly string[],
   context?: { jdk: number; javaLevel?: number | undefined },
+  packDir?: string,
 ): string[] {
-  const args = command.slice(1);
+  const rest = command.slice(1);
+  const args = packDir === undefined ? rest : expandPackPlaceholders(rest, packDir);
   if (!args.some((a) => a.startsWith(REWRITE_PLUGIN))) return args;
   const migrated = context?.javaLevel !== undefined && context.javaLevel > context.jdk;
   return [
@@ -791,7 +793,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       try {
         run = await runner({
           ...maven,
-          args: stepArgs(step.command, { jdk: step.jdk, javaLevel }),
+          args: stepArgs(step.command, { jdk: step.jdk, javaLevel }, resolve(input.pack.dir)),
           javaHome: jdkHome(step.jdk, env),
           tailChars: STEP_TAIL_CHARS,
         });
