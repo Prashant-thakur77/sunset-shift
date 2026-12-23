@@ -540,7 +540,19 @@ export function gatekeeperChallenge(
 ): (headSha: string) => Promise<Verdict> {
   return async (headSha) => {
     const file = join(options.runDir, "manifests", `${moduleSlug(options.module)}.json`);
-    const stored = JSON.parse(readFileSync(file, "utf8")) as { manifest: Manifest };
+    const stored = JSON.parse(readFileSync(file, "utf8")) as {
+      key?: { baseCommit?: unknown };
+      manifest: Manifest;
+    };
+    // Tonight's file of another base commit is not this module's manifest here: treated as absent.
+    if (
+      options.baseCommit !== undefined &&
+      typeof stored.key?.baseCommit === "string" &&
+      stored.key.baseCommit !== options.baseCommit
+    )
+      throw new Error(
+        `no manifest for base commit ${options.baseCommit}; the stored file is for ${stored.key.baseCommit}`,
+      );
     const emit = (kind: string, data?: JsonObject): void =>
       options.emit(`challenger.${kind}`, data);
     const moduleDir = resolveModuleDir(options.dir, options.modulePath);

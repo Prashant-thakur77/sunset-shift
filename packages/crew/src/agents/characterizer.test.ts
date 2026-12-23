@@ -401,6 +401,34 @@ describe("manifest capture and lock", () => {
     expect(files).toHaveLength(1);
   });
 
+  it("replaces the file of another base commit, keeps the old one and emits manifest_superseded", async () => {
+    const s = await setup();
+    const oldKey = { ...KEY, baseCommit: "031f9f52aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" };
+    const old = await storeManifest(s.ctx, MODULE, oldKey, fakeManifest("a"));
+    const seen: Array<[string, unknown]> = [];
+    const next = await storeManifest(s.ctx, MODULE, KEY, fakeManifest("b"), undefined, (k, d) =>
+      seen.push([k, d]),
+    );
+    expect(next.hash).not.toBe(old.hash);
+    expect(next.superseded?.from).toBe(oldKey.baseCommit);
+    expect(seen.map(([k]) => k)).toEqual(["manifest_superseded"]);
+    const files = await readdir(join(s.ctx.runDir, "manifests"));
+    expect(files).toHaveLength(2);
+    const keptFile = files.find((f) => f.includes(".031f9f52a."));
+    expect(keptFile).toBeDefined();
+    const keptDoc = JSON.parse(
+      await readFile(join(s.ctx.runDir, "manifests", keptFile ?? ""), "utf8"),
+    ) as { hash: string };
+    expect(keptDoc.hash).toBe(old.hash);
+    const current = JSON.parse(await readFile(next.path, "utf8")) as { hash: string };
+    expect(current.hash).toBe(next.hash);
+    // The old base commit does not get the new file.
+    expect(await restoreManifest(s.ctx, MODULE, oldKey, () => undefined)).toEqual({
+      state: "missing",
+      reason: NO_MANIFEST_RECORD,
+    });
+  });
+
   it("stores the same capture twice with another buildSeconds as a no-op, not a conflict", async () => {
     const s = await setup();
     const a = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 40 });

@@ -601,10 +601,16 @@ async function loadStored(
   const chain = await recordedChain(ctx.memory, key, first);
   const recorded = chain.at(-1) ?? first;
   const own = manifestFile(ctx.runDir, module);
+  let otherBase = false;
   for (const path of await candidateFiles(ctx.runDir, module)) {
     const file = await readStoredFile(path);
     if (file === undefined) continue;
-    if (!sameKey(file.key, key)) continue;
+    if (!sameKey(file.key, key)) {
+      // Tonight's file of another base commit of the module is not this key's, and not tampered.
+      if (path === own && file.key.repo === key.repo && file.key.module === key.module)
+        otherBase = true;
+      continue;
+    }
     // An earlier manifest of the chain, replaced by one measured again: not the current one.
     if (file.hash !== recorded && chain.includes(file.hash)) continue;
     if (file.hash !== recorded && path === own && file.remeasured?.from === recorded) {
@@ -624,6 +630,7 @@ async function loadStored(
     }
     return file;
   }
+  if (otherBase) return undefined;
   throw new ManifestTamperedError(`manifest file is missing; memory holds hash ${recorded}`);
 }
 
@@ -648,7 +655,20 @@ export async function restoreManifest(
   key: ManifestKey,
   emit: Emit,
 ): Promise<ManifestRestore> {
-  if (await fileExists(manifestFile(ctx.runDir, module))) return { state: "present" };
+  const ownFile = manifestFile(ctx.runDir, module);
+  if (await fileExists(ownFile)) {
+    let there: StoredFile | undefined;
+    try {
+      there = await readStoredFile(ownFile);
+    } catch (error) {
+      if (!(error instanceof ManifestTamperedError)) throw error;
+    }
+    // A file of another base commit is not this key's: not present, and never overwritten here.
+    if (there === undefined || sameKey(there.key, key)) return { state: "present" };
+    if (there.key.repo === key.repo && there.key.module === key.module)
+      return { state: "missing", reason: NO_MANIFEST_RECORD };
+    return { state: "present" };
+  }
   let fromEpoch: string | undefined;
   const watch: Emit = (kind, data) => {
     const epoch = data?.fromEpoch;
@@ -679,7 +699,14 @@ export async function storeManifest(
   manifest: Manifest,
   /** The hash of the manifest this one replaces after a new measurement; its record is the gate. */
   from?: string,
-): Promise<{ hash: string; path: string; created: boolean }> {
+  /** Told `manifest_superseded` when a file of another base commit of the module is replaced. */
+  emit?: Emit,
+): Promise<{
+  hash: string;
+  path: string;
+  created: boolean;
+  superseded?: { from: string; to: string; keptPath: string };
+}> {
   const hash = manifestHash(manifest);
   const path = manifestFile(ctx.runDir, module);
   const gate = from === undefined ? key : successorKey(key, from);
@@ -689,13 +716,34 @@ export async function storeManifest(
   const existing = await readStoredFile(path);
   // This night's copy of the replaced manifest is overwritten; anything else is a conflict.
   const replaced = existing !== undefined && from !== undefined && existing.hash === from;
+  // The same repository and module at another base commit: this night's file is that commit's, kept.
+  const olderBase =
+    existing !== undefined &&
+    from === undefined &&
+    existing.key.repo === key.repo &&
+    existing.key.module === key.module &&
+    existing.key.baseCommit !== key.baseCommit
+      ? existing
+      : undefined;
   if (
     existing !== undefined &&
+    olderBase === undefined &&
     !replaced &&
     (!sameKey(existing.key, key) || existing.hash !== hash)
   )
-    throw new ManifestConflictError(key, existing.hash, hash);
-  if (existing === undefined || replaced) {
+    throw new ManifestConflictError(key, existing.hash, hash, existing.key.baseCommit);
+  let superseded: { from: string; to: string; keptPath: string } | undefined;
+  if (olderBase !== undefined) {
+    // Copy first (temporary name, then rename), then replace; a kill between the two leaves the old
+    // file in place and a second run repeats both steps.
+    const keptPath = join(
+      dirname(path),
+      `${moduleSlug(module.id)}.${olderBase.key.baseCommit.slice(0, 9)}.json`,
+    );
+    await copyFileAtomic(path, keptPath);
+    superseded = { from: olderBase.key.baseCommit, to: key.baseCommit, keptPath };
+  }
+  if (existing === undefined || replaced || olderBase !== undefined) {
     await mkdir(dirname(path), { recursive: true });
     const tmp = `${path}.${process.pid}.tmp`;
     const doc = { key, hash, manifest, ...(from === undefined ? {} : { remeasured: { from } }) };
@@ -703,7 +751,19 @@ export async function storeManifest(
     await rename(tmp, path);
   }
   const written = await ctx.memory.putFirst(gate, hash);
-  return { hash, path, created: written === "written" };
+  if (superseded !== undefined) {
+    emit?.("manifest_superseded", {
+      fromBaseCommit: superseded.from,
+      toBaseCommit: superseded.to,
+      kept: superseded.keptPath,
+    });
+  }
+  return {
+    hash,
+    path,
+    created: written === "written",
+    ...(superseded === undefined ? {} : { superseded }),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1491,7 +1551,7 @@ class Run {
           }),
       sonarIssues: await this.openIssues(root),
     };
-    const stored = await storeManifest(ctx, this.module, key, manifest);
+    const stored = await storeManifest(ctx, this.module, key, manifest, undefined, emit);
     emit("manifest_stored", { hash: stored.hash, created: stored.created });
     return {
       state: "captured",
