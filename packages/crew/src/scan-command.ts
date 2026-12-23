@@ -888,7 +888,11 @@ export async function runScanCommand(input: ScanInput): Promise<number> {
     const top = maven ? { topPom: true, pomFolders: [] } : await readTopLayout(root);
     const otherTests = maven ? await otherTestFiles(root, report.modules) : {};
     const result = buildScanResult(report, findings, label, { ...top, otherTests });
-    input.out(input.json ? `${JSON.stringify(result, null, 2)}\n` : renderScanText(result, input.standalone === true));
+    input.out(
+      input.json
+        ? `${JSON.stringify(result, null, 2)}\n`
+        : renderScanText(result, input.standalone === true),
+    );
     say("scan_done", { modules: result.moduleCount, troubles: result.troubles.length });
     return SCAN_OK;
   } catch (error) {

@@ -13,7 +13,13 @@
   "files": [
     "dist"
   ],
-  "keywords": ["java", "java-17", "migration", "legacy", "end-of-life"],
+  "keywords": [
+    "java",
+    "java-17",
+    "migration",
+    "legacy",
+    "end-of-life"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Prashant-thakur77/sunset-shift.git",
