@@ -56,6 +56,11 @@ export interface MavenOptions {
   sandbox?: SandboxStatus;
   /** Folders besides `SUNSET_HOME` the worktree may be in (a caller's temporary test folder). */
   sandboxRoots?: readonly string[];
+  /**
+   * JVM options added to `JAVA_TOOL_OPTIONS` after the `java.io.tmpdir` one, for Maven and every JVM
+   * it forks (a coverage agent for a project that sets its own `argLine`). Already quoted for the JVM.
+   */
+  extraJvmOptions?: string;
 }
 
 export interface MavenResult {
@@ -254,7 +259,9 @@ export const runMaven: MavenRunner = async (options) => {
     // JVM prints a `Picked up` line on stderr; only the console tail sees it, no parser does.
     return spawnMaven(options, launch, {
       ...env,
-      JAVA_TOOL_OPTIONS: javaToolOptions(env.TMPDIR ?? runDir),
+      JAVA_TOOL_OPTIONS: [javaToolOptions(env.TMPDIR ?? runDir), options.extraJvmOptions]
+        .filter((o): o is string => o !== undefined && o !== "")
+        .join(" "),
     });
   });
 };
