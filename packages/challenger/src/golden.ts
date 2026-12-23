@@ -428,6 +428,16 @@ async function explainOnContent(
   }
 }
 
+/** Outcome text of a call that ran past the call limit. */
+export const TIMEOUT_TEXT = "timeout";
+
+/**
+ * Whether a recorded call has an answer of the old build to compare with. A recorded timeout has none
+ * (a random search takes another time each run). The one place that decides it, for the night and
+ * for `sunset recheck`, which both compare through {@link compareGolden}.
+ */
+export const hasRecordedAnswer = (call: { out: string }): boolean => call.out !== TIMEOUT_TEXT;
+
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
   runner: HarnessRunner,
@@ -443,7 +453,12 @@ export async function compareGolden(
   const unstableIds = new Set(baseline.unstableEntryPoints);
   const found: Difference[] = [];
   const timeouts: string[] = [];
+  const unanswered: string[] = [];
   for (const c of baseline.calls) {
+    if (!hasRecordedAnswer(c)) {
+      unanswered.push(c.id);
+      continue;
+    }
     const o = now.get(c.key);
     const out = outcomeText(o);
     if (o?.timeout) timeouts.push(c.id);
@@ -492,6 +507,10 @@ export async function compareGolden(
   ];
   if (timeouts.length > 0)
     notes.push(`ran past the call limit: ${[...new Set(timeouts)].join(", ")}`);
+  if (unanswered.length > 0)
+    notes.push(
+      `no recorded answer, not compared: ${unanswered.length} calls (${[...new Set(unanswered)].sort(compareCodeUnits).join(", ")})`,
+    );
   if (confirmed.unstable.length > 0)
     notes.push(
       `not compared: the old build gives different values (${confirmed.unstable.join(", ")})`,
@@ -506,12 +525,14 @@ export async function compareGolden(
     );
   }
   // A check that compared nothing is never `passed`.
-  const nothingCalled = baseline.calls.length === 0 && refusals.length === 0;
+  const nothingCalled =
+    (baseline.calls.length === 0 || unanswered.length === baseline.calls.length) &&
+    refusals.length === 0;
   return {
     check: {
       name: "golden",
       status: nothingCalled ? "not_run" : refusals.length === 0 ? "passed" : "failed",
-      detail: `${nothingCalled ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
+      detail: `${nothingCalled && baseline.calls.length === 0 ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
     },
     refusals,
     changed,
