@@ -7,6 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { compareCodeUnits, redact } from "@sunset-shift/core";
 import { type BehaviourBaseline, captureBehaviour, type EventSink } from "./behaviour.js";
 import { type BuildSettings, hidesAllTests, readBuildSettings } from "./build-settings.js";
+import { separateParentChildren } from "./children.js";
 import { scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
@@ -54,6 +55,12 @@ export interface CaptureOptions {
   localRepo?: string;
   offline?: boolean;
   mavenArgs?: readonly string[];
+  /**
+   * The repository root and the module's path in it. For a POM module that other modules name as
+   * their parent and that lists none, Maven runs at the root for those modules (see
+   * `separateParentChildren`), so the capture holds their tests.
+   */
+  repo?: { root: string; modulePath: string };
   runner?: MavenRunner;
   /** `false` skips the behaviour baseline; default records it with `DEFAULT_SEED`. */
   behaviour?: false | { seed?: number; harness?: HarnessRunner };
@@ -124,9 +131,16 @@ async function capture(
   const settings = await readBuildSettings(moduleDir);
   const flag = settings.flags.find(hidesAllTests);
   if (flag) throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
+  const through =
+    options.repo === undefined
+      ? []
+      : await separateParentChildren(options.repo.root, options.repo.modulePath).catch(() => []);
+  if (through.length > 0) emit("capture_through_children", { modules: through });
   const run = await (options.runner ?? runMaven)({
-    cwd: moduleDir,
-    args: options.mavenArgs ?? ["test"],
+    cwd: through.length > 0 && options.repo !== undefined ? options.repo.root : moduleDir,
+    args:
+      options.mavenArgs ??
+      (through.length > 0 ? ["-pl", through.join(","), "-am", "test"] : ["test"]),
     javaHome: options.javaHome,
     timeoutMs: options.timeoutMs ?? 30 * 60_000,
     ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),

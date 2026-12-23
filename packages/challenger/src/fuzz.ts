@@ -34,6 +34,9 @@ export const MAX_SHRINK_STEPS = 30;
 /** Inputs a model may add per method. */
 export const MAX_PROPOSED = 50;
 
+/** The reason of a fuzz check with nothing to fuzz; it does not block a merge. */
+export const NO_FUZZ_TARGET = "nothing to fuzz";
+
 export type ProposeInputs = (method: EntryPoint) => Promise<Value[][]>;
 
 export interface FuzzOptions {
@@ -134,7 +137,11 @@ export async function fuzz(
   const targets = fuzzTargets(options);
   if (targets.length === 0)
     return {
-      check: { name: "fuzz", status: "passed", detail: "no changed public entry point to fuzz" },
+      check: {
+        name: "fuzz",
+        status: "not_run",
+        detail: `${NO_FUZZ_TARGET}: no changed public entry point to fuzz`,
+      },
       refusals: [],
     };
   const calls: Call[] = [];

@@ -1452,6 +1452,7 @@ class Run {
       javaHome: ctx.javaHome,
       targetClassVersion: ctx.targetClassVersion,
       emit: sink,
+      repo: { root, modulePath: this.module.path },
       ...(ctx.timeoutMs === undefined ? {} : { timeoutMs: ctx.timeoutMs }),
       ...(ctx.localRepo === undefined ? {} : { localRepo: ctx.localRepo }),
       ...(ctx.offline === undefined ? {} : { offline: ctx.offline }),

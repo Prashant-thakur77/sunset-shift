@@ -41,6 +41,8 @@ export interface ReactorModule {
   java?: JavaLevel;
   /** Ids of every reactor module this one uses: parent, dependencies and plugins. */
   dependsOn: string[];
+  /** Id of the reactor module named in `<parent>`, when there is one. */
+  parent?: string;
 }
 
 export interface ReactorProblem {
@@ -406,6 +408,7 @@ export async function readReactor(repoRoot: string): Promise<Reactor> {
       pom: pom.file,
       dependsOn: [...uses].sort(compareCodeUnits),
     };
+    if (parentId !== undefined) mod.parent = parentId;
     if (pom.name !== undefined) mod.name = pom.name;
     if (pom.description !== undefined) mod.description = pom.description;
     if (pom.java !== undefined) mod.java = pom.java;

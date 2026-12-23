@@ -247,6 +247,9 @@ export async function recordGolden(
   };
 }
 
+/** The reason of a golden check that had no call to make; it does not block a merge. */
+export const NO_ENTRY_POINT = "no entry point to call";
+
 export const networkNote = (isolated: boolean): string =>
   isolated ? "" : "; the network was not cut (neither unshare nor bwrap may do it here)";
 
@@ -372,11 +375,13 @@ export async function compareGolden(
   if (confirmed.failure !== undefined)
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
   if (byJdk !== undefined) notes.push(byJdk);
+  // A check that compared nothing is never `passed`.
+  const nothingCalled = baseline.calls.length === 0 && refusals.length === 0;
   return {
     check: {
       name: "golden",
-      status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
+      status: nothingCalled ? "not_run" : refusals.length === 0 ? "passed" : "failed",
+      detail: `${nothingCalled ? `${NO_ENTRY_POINT}: ` : ""}${notes.join("; ")}${networkNote(result.isolated && confirmed.isolated && control.isolated)}`,
     },
     refusals,
     changed,

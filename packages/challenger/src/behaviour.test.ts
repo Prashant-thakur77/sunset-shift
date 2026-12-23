@@ -478,7 +478,8 @@ describe("behaviour checks end to end with a fake JVM", () => {
       },
       changedClasses: new Set(),
     });
-    expect(r.check.status).toBe("passed");
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.detail).toContain("nothing to fuzz");
   });
 });
 
