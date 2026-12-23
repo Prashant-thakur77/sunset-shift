@@ -111,6 +111,8 @@ not write one to raise the number.
   same packages as `<jvmArguments>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArguments>`, or the
   application no longer starts the way its README says. A WAR cannot; its server has to be started with
   `--add-opens java.base/java.lang=ALL-UNNAMED`, so say that in the README and in the result.
+  Tomcat's own start script opens the package. A start line of the project that runs the WAR with `java -jar`
+  (`webapp-runner`, `jetty-runner`) in a `Procfile`, a script or a `Dockerfile` does not: add the option there.
   A library built for the old Spring Boot line is such a case, above all from 1.5 to 2: it calls constructors
   that Spring Data 2 removed, the address of the actuator moves, and Spring Security 5 refuses a client secret
   stored as plain text ("There is no PasswordEncoder mapped for the id null"). Seen with the Citrus simulator:
