@@ -626,11 +626,35 @@ export const PERSON_REFUSALS_NOTE =
 /** Each person's refusal is cut to this many characters in a task file. */
 export const PERSON_REFUSAL_CHARS = 1500;
 
+/**
+ * Each whitespace run that holds a line break becomes one space; other runs stay. One pass over the
+ * text, so untrusted input cannot cost more than linear time.
+ */
+function flattenLineBreaks(text: string): string {
+  let out = "";
+  let run = "";
+  let broken = false;
+  const flush = () => {
+    out += broken ? " " : run;
+    run = "";
+    broken = false;
+  };
+  for (const ch of text) {
+    if (/\s/.test(ch)) {
+      run += ch;
+      if (ch === "\r" || ch === "\n") broken = true;
+    } else {
+      flush();
+      out += ch;
+    }
+  }
+  flush();
+  return out;
+}
+
 /** One person's refusal as a list item: redacted, line breaks as spaces, cut to the limit. */
 export function personRefusalItem(text: string): string {
-  const flat = redact(text)
-    .replace(/\s*[\r\n]+\s*/g, " ")
-    .trim();
+  const flat = flattenLineBreaks(redact(text)).trim();
   return `- ${Array.from(flat).slice(0, PERSON_REFUSAL_CHARS).join("")}`;
 }
 

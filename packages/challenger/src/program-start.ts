@@ -548,11 +548,14 @@ function samePlace(
   return a.exitCode === b.exitCode;
 }
 
+/** The Java versions {@link compareStarts} names when the caller gives none. */
+const DEFAULT_START_VERSIONS: StartVersions = { before: 8, after: 17 };
+
 /** Judges two starts of the same program on the old and the new JDK. Pure. */
 export function compareStarts(
   before: ProgramStart,
   after: ProgramStart,
-  versions: StartVersions = { before: 8, after: 17 },
+  versions: StartVersions = DEFAULT_START_VERSIONS,
 ): StartComparison {
   const was = describeStart(before, "old", versions.before);
   const now = describeStart(after, "new", versions.after);

@@ -1618,6 +1618,21 @@ SonarQube gate passed at 89.1% coverage on new code.
 
 Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 
+## [#143](https://github.com/Prashant-thakur77/sunset-shift/pull/143) Make two patterns linear and drop literal defaults
+
+| Source | Finding | Result |
+| --- | --- | --- |
+| SonarQube on main, S8786 | The expression that puts a refusal's text on one line takes quadratic time on a long run of spaces. Measured: 48 ms for 10,000 of them, 606 ms for 40,000 | Replaced by one pass over the text |
+| SonarQube on main, S8786 | The same shape in the expression that reads `FROM` lines of a repository's Dockerfile: 1,656 ms for 40,000 spaces | Replaced by string functions |
+| SonarQube on main, S7737, two places | An object literal as the default of a parameter | Moved to a constant |
+
+The gate had passed with these four, because it looks at ratings and not at the count. Both texts come from outside
+the crew, so a hostile one of 200,000 characters is now a test for each.
+
+Merged with SonarQube's gate green and none of the four left.
+
+Tirion: 1 run, $0.19 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.

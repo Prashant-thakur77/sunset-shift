@@ -97,6 +97,19 @@ export interface Stage {
   image: string;
 }
 
+/**
+ * What follows `FROM` and a whitespace character on a trimmed line, or undefined when the line is not
+ * a `FROM` line. Plain string functions, so a hostile line costs linear time. Like the former `.+`, the
+ * rest may not hold a line break character.
+ */
+function fromArguments(line: string): string | undefined {
+  if (line.length < 5 || line.slice(0, 4).toUpperCase() !== "FROM") return undefined;
+  if (line.charAt(4).trim() !== "") return undefined;
+  const rest = line.slice(5).trim();
+  if (rest === "" || /[\n\r\u2028\u2029]/.test(rest)) return undefined;
+  return rest;
+}
+
 /** The `FROM` lines that name an image: stage names, `scratch` and unknown `ARG` values left out. */
 export function readStages(text: string): Stage[] {
   const args = new Map<string, string | undefined>();
@@ -113,10 +126,10 @@ export function readStages(text: string): Stage[] {
       args.set(arg[1], value);
       continue;
     }
-    const from = /^FROM\s+(.+)$/i.exec(line);
-    if (from?.[1] === undefined) continue;
+    const fromRest = fromArguments(line);
+    if (fromRest === undefined) continue;
     seenFrom = true;
-    const tokens = from[1].split(/\s+/).filter((t) => t !== "");
+    const tokens = fromRest.split(/\s+/).filter((t) => t !== "");
     const rest = tokens.filter((t) => !t.startsWith("--"));
     const imageToken = rest[0];
     const ownName = rest[1]?.toLowerCase() === "as" ? rest[2]?.toLowerCase() : undefined;

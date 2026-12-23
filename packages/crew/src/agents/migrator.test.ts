@@ -37,6 +37,7 @@ import {
   noSessionRetry,
   PERSON_REFUSAL_CHARS,
   PERSON_REFUSALS_NOTE,
+  personRefusalItem,
   pickLessons,
   RESTORED_TESTS_SHOWN,
   readModuleJournal,
@@ -44,6 +45,32 @@ import {
   STANDING_HEADING,
   STANDING_NOTE,
 } from "./migrator.js";
+
+describe("personRefusalItem line breaks", () => {
+  it.each([
+    ["a\nb", "- a b"],
+    ["a \t\r\n \t b", "- a b"],
+    ["a  \t b", "- a  \t b"],
+    ["a\n", "- a"],
+    ["\n\nrest", "- rest"],
+    ["a\n\n\nb\rc", "- a b c"],
+    ["", "- "],
+  ])("gives the same item for %j", (input, expected) => {
+    expect(personRefusalItem(input)).toBe(expected);
+  });
+
+  it("handles 200,000 spaces and break-free whitespace in under a second", () => {
+    for (const hostile of [
+      `a${" ".repeat(200_000)}b`,
+      `a${" \t".repeat(100_000)}`,
+      "\n ".repeat(100_000),
+    ]) {
+      const started = Date.now();
+      personRefusalItem(hostile);
+      expect(Date.now() - started).toBeLessThan(1000);
+    }
+  });
+});
 
 /** A finished Maven run with the given exit code and console tail. */
 const mavenResult = (exitCode: number, outputTail: string): MavenResult => ({
