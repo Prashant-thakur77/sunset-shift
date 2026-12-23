@@ -1,5 +1,10 @@
 # Java 17 migration review
 
+- Judge the whole change against the base branch. The commits before the last one on a migration pull
+  request are earlier attempts the crew has dropped. A version lower than in such a commit, and equal to
+  or higher than on the base branch, is not a downgrade, and nobody has to bring an earlier attempt back.
+- An advisory blocks the merge when the pull request brings it in. When the version on the base branch has
+  the same advisory, the change does not make it worse: name it as a suggestion, with the first fixed version.
 - The pull request reaches class version 61 (`maven.compiler.release` or `source`/`target` 17).
 - No test file is changed, deleted, disabled or weakened.
 - No `rewrite-maven-plugin` in any POM: the codemod runs from the command line only.
@@ -19,3 +24,5 @@
 - No `-Djava.locale.providers` change without a note on why.
 - Spring Boot raised from before 2.3 to 2.3 or later: `server.error.include-message` is set, or the pull
   request says why the error answers may lose their `message` field.
+- A base image that moves to another distribution or a newer release still has the packages the `Dockerfile`
+  installs, under the same names.

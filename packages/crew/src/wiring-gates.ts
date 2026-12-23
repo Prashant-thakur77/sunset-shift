@@ -51,6 +51,7 @@ import {
   releaseGate,
 } from "@sunset-shift/tools";
 import type { PullRequestGateway } from "./agents/characterizer.js";
+import { sandboxedRunner } from "./release-sandbox.js";
 
 export type Emit = (kind: string, data?: JsonObject) => void;
 
@@ -83,7 +84,8 @@ export interface ReleaseChecksOptions {
  * The module's own build and tests on the target JDK, as one check: a program and an argument
  * array, never a shell string. `env` sets `JAVA_HOME`, `PATH` and a `HOME` below SUNSET_HOME, since
  * the gate runs the check with a replaced environment. The local repository is the Challenger's
- * (`<SUNSET_HOME>/m2`).
+ * (`<SUNSET_HOME>/m2`). `-Drat.skip=true` is added as `runMaven` does. The command's program is `env`;
+ * `workerReleaseGate` runs it in the build sandbox (`sandboxedRunner`) unless a runner is given.
  */
 export function releaseChecks(options: ReleaseChecksOptions): GateCheck[] {
   const home = sunsetPath(["release-gate-home"], options.env);
@@ -100,6 +102,8 @@ export function releaseChecks(options: ReleaseChecksOptions): GateCheck[] {
         "mvn",
         "-B",
         "--no-transfer-progress",
+        // A file the crew's setup put into the repository is not a licence fault of the module.
+        "-Drat.skip=true",
         ...(options.offline === true ? ["-o"] : []),
         `-Dmaven.repo.local=${sunsetPath(["m2"], options.env)}`,
         ...(options.ignoreTestFailures === true ? ["-Dmaven.test.failure.ignore=true"] : []),
@@ -206,6 +210,9 @@ export function workerReleaseGate(
         }
       }
       const tolerant = known.length > 0;
+      // A given runner (tests) is used as it is; the real one runs in the build sandbox.
+      const check =
+        options.runCheck ?? sandboxedRunner({ javaHome: options.javaHome, env: options.env });
       const result = await (options.gate ?? releaseGate)(
         {
           epoch: options.epoch,
@@ -213,11 +220,7 @@ export function workerReleaseGate(
           env: options.env,
           repo: options.repo,
           module: options.module,
-          ...(tolerant
-            ? { runCheck: knownFailureRunner(known, options.emit, options.runCheck) }
-            : options.runCheck === undefined
-              ? {}
-              : { runCheck: options.runCheck }),
+          runCheck: tolerant ? knownFailureRunner(known, options.emit, check) : check,
         },
         {
           worktree: options.dir,

@@ -138,6 +138,44 @@ describe("pullRequestText: person refusals", () => {
   });
 });
 
+describe("pullRequestText: version moves", () => {
+  const tail =
+    "Please judge the whole change against the base branch, not against an earlier commit of this pull request.";
+  const paragraphs = (versionMoves?: { name: string; from: string; to: string }[]) =>
+    pullRequestText({ ...base, versionMoves }).split("\n\n");
+
+  it("names the moves after Checked", () => {
+    const p = paragraphs([
+      { name: "spring-boot-starter-parent", from: "2.2.6.RELEASE", to: "2.5.5" },
+      { name: "jacoco-maven-plugin", from: "0.8.3", to: "0.8.16" },
+    ]);
+    expect(p[2]).toMatch(/^Checked:/);
+    expect(p[3]).toBe(
+      `Against the base branch, the POM files move these versions: spring-boot-starter-parent 2.2.6.RELEASE to 2.5.5; jacoco-maven-plugin 0.8.3 to 0.8.16. ${tail}`,
+    );
+  });
+
+  it("gives only the sentence about earlier commits for an empty list", () => {
+    expect(paragraphs([])[3]).toBe(tail);
+  });
+
+  it("leaves the text as it is when the field is missing", () => {
+    expect(pullRequestText({ ...base, versionMoves: undefined })).toBe(pullRequestText(base));
+  });
+
+  it("names at most 12 and counts the rest", () => {
+    const moves = Array.from({ length: 15 }, (_, i) => ({ name: `m${i}`, from: "1", to: "2" }));
+    const text = paragraphs(moves)[3] ?? "";
+    expect(text).toContain("m11 1 to 2; and 3 more. ");
+    expect(text).not.toContain("m12");
+  });
+
+  it("makes names plain", () => {
+    const text = paragraphs([{ name: "@bob", from: "1", to: "2" }])[3] ?? "";
+    expect(text).toContain("(at)bob 1 to 2");
+  });
+});
+
 describe("pullRequestText: cured refusals", () => {
   const withCured = (curedRefusals: string[]) =>
     pullRequestText({ ...base, curedRefusals }).split("\n\n");

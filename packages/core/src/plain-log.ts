@@ -379,6 +379,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   pull_request_look_failed: (event) =>
     say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
+  pom_patch_unread: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not read the change of the POM files (${reasonOf(event.data) ?? "no reason recorded"}), so the pull request text leaves the version moves out`,
+    ),
   "controller.test_pull_request_seen": (event) => {
     const pr = str(event.data, "pullRequest") ?? "?";
     return {

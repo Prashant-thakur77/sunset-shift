@@ -29,6 +29,7 @@ pnpm sunset night --epoch <YYYY-MM-DD> [--repos a,b] [--compressed] [--chaos <se
 pnpm sunset status [--epoch <YYYY-MM-DD>]   # reads stored files only
 pnpm sunset resume --epoch <YYYY-MM-DD>     # same as night for that epoch
 pnpm sunset scan <folder|owner/name|github url> [--json]   # what a night would do; no keys or config
+pnpm sunset recheck <owner/name> --base <sha> --head <sha> [--json]   # compare a merged migration again
 pnpm check:run-logs  # fail if runs/ holds OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT
 ```
 

@@ -111,11 +111,28 @@ not write one to raise the number.
   same packages as `<jvmArguments>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArguments>`, or the
   application no longer starts the way its README says. A WAR cannot; its server has to be started with
   `--add-opens java.base/java.lang=ALL-UNNAMED`, so say that in the README and in the result.
+  Tomcat's own start script opens the package. A start line of the project that runs the WAR with `java -jar`
+  (`webapp-runner`, `jetty-runner`) in a `Procfile`, a script or a `Dockerfile` does not: add the option there.
+  A library built for the old Spring Boot line is such a case, above all from 1.5 to 2: it calls constructors
+  that Spring Data 2 removed, the address of the actuator moves, and Spring Security 5 refuses a client secret
+  stored as plain text ("There is no PasswordEncoder mapped for the id null"). Seen with the Citrus simulator:
+  on Boot 2.5.15 every test passed and the program started, but the client login and the activity list
+  answered 500. With Boot 1.5.18 kept and `java.base/java.lang` opened in the manifest, all 46 requests got
+  the answers of the old program. Try the small change first when Spring is 4.3.14 or later.
   Spring Boot 2.3 and later leave the `message` field out of the default error answer. No test shows it, and a web
   page or client that prints `error + ": " + message` then says "undefined". When the project moves from before 2.3
   to 2.3 or later, set `server.error.include-message=always` in its application settings, which keeps the
   answers as they were (seen: `poli`, 19 of 19 answers the same with it, 17 without). It shows nothing the old
   version did not show; whether to hide the field is the owner's decision, so name it in the summary.
+- Spring Boot 2.6 and later refuse beans that need each other: "The dependencies of some of the beans in the
+  application context form a cycle", and the program stops at start. A library can bring such a cycle, so no
+  edit of the module breaks it. Do not set `spring.main.allow-circular-references`: the reviewer refuses it.
+  Spring Boot 2.5.15 also runs on 17 and still allows the cycle; use it when 2.7.18 stops there. A program that
+  stopped with 2.7.18 for this reason started on 17 with 2.5.15 and nothing else changed.
+- `xml-apis` and other JARs with `javax.xml` or `org.w3c.dom` packages: Java 17 has these packages in its own
+  module and no longer loads them from the class path. A program that loads every class it finds, as Hutool's
+  `ClassScanner` does, stops there with `ClassNotFoundException: javax.xml.datatype.DatatypeConstants$1`, often
+  in a background thread that says nothing. Exclude `xml-apis` where it comes in (usually `xercesImpl`).
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 
 - `findbugs-maven-plugin` does not run on 17. Replace it with
@@ -152,6 +169,10 @@ Every stage counts. A build stage on `maven:3-jdk-8` cannot compile for Java 17:
 `maven:3-eclipse-temurin-17`. A server image moves too: `tomcat:8.5.16-jre8` becomes `tomcat:8.5-jdk17`.
 The Challenger refuses a patch that leaves an image on an older Java or names a tag Docker Hub does not
 have (`container_image_wrong`).
+
+Docker Hub no longer has `openjdk:8`, `8-jdk`, `8-jre`, `8-slim`, `8-jdk-alpine`, `8-jre-alpine` or `12-alpine`,
+so a `Dockerfile` that starts from one of them does not build at all until it moves. A new base image brings a
+newer distribution: read what the file installs. Alpine has no package `nodejs-npm` any more; it is `npm` now.
 
 ## Feign clients
 

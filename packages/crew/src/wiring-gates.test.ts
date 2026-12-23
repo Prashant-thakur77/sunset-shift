@@ -59,11 +59,12 @@ describe("releaseChecks", () => {
     expect(rest).toEqual([]);
     expect(check?.cwd).toBe("/w/m/sub/app");
     expect(check?.timeoutMs).toBe(RELEASE_CHECK_TIMEOUT_MS);
-    const command = check?.command ?? [];
+    const command: readonly string[] = check?.command ?? [];
     expect(command[0]).toMatch(/env$/);
     expect(command).toContain("JAVA_HOME=/jdk17");
     expect(command).toContain("PATH=/jdk17/bin:/opt/mvn/bin:/usr/bin");
     expect(command).toContain(`-Dmaven.repo.local=${join(home, "m2")}`);
+    expect(command.indexOf("-Drat.skip=true")).toBe(command.indexOf("--no-transfer-progress") + 1);
     expect(command.slice(-2)).toEqual([expect.stringContaining("m2"), "test"]);
     expect(command).not.toContain("-o");
   });
@@ -201,6 +202,32 @@ describe("workerReleaseGate with known failures", () => {
   };
 
   const known = "a.B#one";
+
+  it("hands the gate a runner of its own, and a given runner as it is", async () => {
+    const seen: unknown[] = [];
+    const base = {
+      epoch: "e1",
+      runDir: join(home, "runs", "e1"),
+      repo: "o/a",
+      module: "core",
+      env,
+      dir: join(home, "w"),
+      modulePath: ".",
+      baseCommit: "abc",
+      javaHome: "/jdk17",
+      emit: (() => undefined) as never,
+      gate: async (ctx: { runCheck?: unknown }) => {
+        seen.push(ctx.runCheck);
+        return { stage: "consolidated", consolidated: true } as never;
+      },
+    };
+    const given = async () => ({ exitCode: 0, stdout: "", stderr: "", timedOut: false });
+    await workerReleaseGate(base)("h", "s");
+    await workerReleaseGate({ ...base, runCheck: given })("h", "s");
+    expect(typeof seen[0]).toBe("function");
+    expect(seen[0]).not.toBe(given);
+    expect(seen[1]).toBe(given);
+  });
 
   it("keeps today's command and judgement without known failures", async () => {
     const out = await run({ known: [], reports: [xml([{ id: known, fail: true }])] });
