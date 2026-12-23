@@ -744,7 +744,8 @@ Almost all of it was built with the hackathon's own tools:
 - **Omega**, from Future AGI, is the crew's runtime, durable journal and memory.
 
 Claude Code planned the work, wrote the task files and prompts Tirion worked from, wrote these docs,
-ran the checks and pull requests, and built the project website. Tirion wrote the crew's code.
+ran the checks and pull requests, and built the project website and the demo film. Tirion wrote the
+crew's code.
 
 ## What does not work yet
 
