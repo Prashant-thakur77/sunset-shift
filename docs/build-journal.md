@@ -1725,6 +1725,68 @@ first merge of each repository waited for a decision. Task 138 closes it.
 One approved migration, `ph-xpath2`, was approved after the window had closed and is not merged. It is
 not in any count above.
 
+## Day runs, 23 December 2026 (UTC)
+
+The night left 11 migrations refused by hand, and pull requests
+[#134](https://github.com/Prashant-thakur77/sunset-shift/pull/134) to
+[#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141) gave the crew checks for what it had
+missed. Two runs then asked it for the same repositories again, to see whether the crew would find by
+itself what somebody had to find for it in the night. They are day runs with a person at hand, not a night, and no
+night figure in this repository includes them.
+
+| Run | Started | Repositories | Merged | Migrations refused by hand |
+| --- | --- | --- | --- | --- |
+| [`runs/2026-12-23/`](../runs/2026-12-23/), code of #135 | 07:05 | 30 | 9 | 7 |
+| [`runs/2026-12-24/`](../runs/2026-12-24/), code of #137 (the folder's date is a label, the run was on the 23rd) | 10:20 | 17 | 7 | 6 |
+
+In the first run the new checks refused, before any person looked:
+
+- `fleetman-webapp`, `BootNettyRpc`, `simulator-google-sheets` and `spring-security-fundamentals`, because
+  their Spring cannot read Java 17 classes (`framework_too_old`).
+- `jot` and `lumen`, because their ByteBuddy or ASM cannot (`class_reader_too_old`).
+- `jaxxy` and `fleetman-webapp`, because the finished program starts on Java 8 and stops on 17
+  (`program_does_not_start`).
+
+Four of the 11 came back with a patch that works and were merged: `sqlMask`, `fleetman-webapp`, `jot` and
+`jaxxy`. `TLVCodec` followed in the second run, with the Spring the crew's own check had asked for. Each was run on both versions again before the approval.
+
+The first run also passed patches that had to be refused by hand. `TLVCodec` and `lsql` have the old
+library in a part of the project the check did not read, which #136 cured. `tool` and `dust` are
+libraries that work in their own tests and fail in a program that uses them. `pizzeria` lacks a JAXB library, and
+nothing in the crew looks for that.
+
+`poli` showed one more thing no check looked at. Spring Boot leaves the `message` field out of its default
+error answers from 2.3 on. poli's own pages print that field on every failure, so its patch was refused, and the
+[recipe guide](../recipes/java17/guide.md) now asks for the setting that keeps it. Nine migrations
+merged earlier cross the same version. Their code neither writes such a message nor reads one, so
+they stay merged; an outside client that reads the field from them would find it missing.
+
+The second run showed four ways the crew got in its own way:
+
+- [ph-xpath2#1](https://github.com/sunset-shift-fleet/ph-xpath2/pull/1) had been approved six minutes after
+  the night closed. The run took the approval over, and its last gate then looked for the worker's session in
+  the wrong night ([#140](https://github.com/Prashant-thakur77/sunset-shift/pull/140)).
+- The pull request text said the tests ran before the change and left out that they ran again after it. Gitar
+  blocked [simulator-google-sheets#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5),
+  [traveler#4](https://github.com/sunset-shift-fleet/traveler/pull/4) and
+  [lsql#1](https://github.com/sunset-shift-fleet/lsql/pull/1) for that
+  ([#139](https://github.com/Prashant-thakur77/sunset-shift/pull/139)).
+- On [lsql#1](https://github.com/sunset-shift-fleet/lsql/pull/1) the crew's own check refused Guice 3.0 and
+  Tirion raised it to 5.0.1. Gitar called that upgrade unrelated, Tirion took it back, and the check refused
+  it again, until all five attempts were used. The worker had been told the reviewer's finding and not the
+  older refusal. It now gets both, and the pull request says which check asked for the change
+  ([#140](https://github.com/Prashant-thakur77/sunset-shift/pull/140)).
+- `tool` and `pizzeria` came back with the patch that had been refused hours before, although each refusal
+  named the cure. The crew stored what a person wrote and never showed it to the worker. Now the worker gets
+  it, in the same night too ([#141](https://github.com/Prashant-thakur77/sunset-shift/pull/141)).
+
+It also passed two patches with faults no check had looked for. In the
+[bookstore of seven services](https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1) the
+payment service does not start on Java 17, and that only shows when all seven run together. In
+[ratel](https://github.com/sunset-shift-fleet/ratel/pull/1) the Dockerfiles could not build. Both are checks
+since #141, and the second one, asked about everything merged so far, found two old images in `fleetman-webapp`
+and `para`. Those are [repaired](https://github.com/sunset-shift-fleet/para/pull/3).
+
 ## Who approves
 
 The crew asks a person before the first merge into a repository, and before it relies on tests it wrote itself. On 22 December the owner handed the reading of those requests in the `sunset-shift-fleet` repositories to the coding assistant named in the README. Each diff is read before the decision, and nothing with a failed scan or a blocking review is merged by hand.
@@ -1817,3 +1879,36 @@ The crew asks a person before the first merge into a repository, and before it r
 | [rockpaperscissors#1](https://github.com/sunset-shift-fleet/rockpaperscissors/pull/1), tests | Merged | Tests for the moves, the players and both user interfaces, no production code. Two of them write down behaviour that looks like a bug, and say so. The scan passed and Gitar approved |
 | [ph-xpath2#1](https://github.com/sunset-shift-fleet/ph-xpath2/pull/1), migration | Approved | A parser for XPath 2.0. 4,972 expressions, 3,609 accepted and 1,363 refused, give the same result on 8 and on 17. The request came six minutes after the window had closed |
 | [es6draft#1](https://github.com/sunset-shift-fleet/es6draft/pull/1), 213 lines of new tests | Left open | The tests are sound, but the scan fails: the old build targets Java 5, which the scan's JDK 17 cannot compile |
+| [lumen#1](https://github.com/sunset-shift-fleet/lumen/pull/1), migration | Approved | A small compiler. Its ASM 5 cannot read Java 17 classes: the crew's new library check refused the first patches, and Tirion moved it to ASM 9.7. 450 generated programs and the 6 samples were compiled by the original on Java 8 and the new version on 17: 112 give the same class file, the others end the same way on both |
+| [fror-common#2](https://github.com/sunset-shift-fleet/fror-common/pull/2), migration | Refused | The tests, the SonarQube gate and the review all passed, and the library was broken. The patch ran the tests inside Maven in an isolated class loader (`useSystemClassLoader` false, `forkCount` 0) because one test needs a `URLClassLoader`. In a normal program on Java 17 there is none: the same small program lists 11 resources on Java 8 and none on 17, without an error. The crew gets a check for this |
+| [simulator-google-sheets#3](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/3), tests | Merged | 1 test file, 101 lines, no change to production code. It covers the mapper chain and the scenarios; its three checks of annotations say little. The scan passed and Gitar approved |
+| [poli#7](https://github.com/sunset-shift-fleet/poli/pull/7), tests | Merged | New tests for the component table, no production code. The scan passed and Gitar approved |
+| [rockpaperscissors#2](https://github.com/sunset-shift-fleet/rockpaperscissors/pull/2), migration | Approved | One file, the compiler setting and JaCoCo. 12 games of three rounds were played on each version, each with an invalid move first: the same prompts, no wrong winner, a clean end |
+| [simulator-google-sheets#4](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/4), tests | Merged | 1 test file, 59 lines, no production code. It checks that the token store holds the configured tokens and no others |
+| [spring-security-fundamentals#2](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/2), tests | Merged | 9 test files, 705 lines, no production code. They cover the health check, the batch jobs, accounts, roles, mail and the greeting endpoints. The scan passed and Gitar approved |
+| [springmock#1](https://github.com/sunset-shift-fleet/springmock/pull/1), migration | Approved | Spring 5.3.3, Byte Buddy 1.11.22 and `javax.annotation` as a dependency. The patch keeps the test classes at Java 8 and says why. All 202 tests pass; with the test classes built for 17 too, 201 pass, and the one exception proxies a private nested class |
+| [TLVCodec#1](https://github.com/sunset-shift-fleet/TLVCodec/pull/1), again | Refused | The new patch still has Spring 5.2.3, which cannot read Java 17 classes. The crew's own check for this had not run on the part `tlv-spring-boot-starter`, and the request did not say so. Both are repaired in [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136) |
+| [lsql#1](https://github.com/sunset-shift-fleet/lsql/pull/1), database library to Java 17 | Refused | Every check had passed. The part `lsql-guice` keeps Guice 3.0. A small program that injects its `LSqlDao` works on Java 8 and fails on Java 17 with `InaccessibleObjectException`; the project's tests never use the injector. With Guice 5.0.1 it works. The crew now asks Guice itself ([#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136)) |
+| [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1), template library to Java 17 | Refused | Every check had passed, because the patch opens `java.lang` for the tests. A program that uses dust does not get that option. Without it, 47 of the project's own expression tests fail on Java 17, also with Guice 5.0.1: the expression compiler defines classes through Javassist's old way |
+| [process-control#1](https://github.com/sunset-shift-fleet/process-control/pull/1), flow library to Java 17 | Approved | Build files only: compiler plugin 3.16.0 and `release` 17. 243 recorded calls are equal. A flow with eight parallel branches, one with an exception and one with the retry extension give the same result on both versions |
+| [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1), MyBatis mapper library to Java 17 | Approved | 3 lines of one build file. The project's tests use real H2 and HSQLDB databases. On Java 8 and Java 17 the 923 logged lines of SQL, parameters and row counts are identical |
+| [sqlMask#1](https://github.com/sunset-shift-fleet/sqlMask/pull/1), SQL masking service to Java 17 | Approved | Refused in the night because it did not start with plain Maven. The new patch does. 103 queries went to the Java 8 and the Java 17 program: all 53 that work on Java 8 give the same result, and the other 50 are errors in both with the same status |
+| [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1), utility library to Java 17 | Refused | Every check had passed. The library brings Spring 5.2.8, which cannot read Java 17 classes. A small Spring program that uses its `@OpLog` annotation starts on Java 8 and fails on Java 17 with "Unsupported class file major version 61". Signature, image and IP functions gave equal results. The check that covers this for parts of a project came with [#136](https://github.com/Prashant-thakur77/sunset-shift/pull/136) |
+| [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1), again | Refused | The new patch still has Hibernate 5.2.12 without a JAXB library. With this gap the web application gave 503 on Java 17 in the night. The refusal also names Spring 5.0.2 without `java.base/java.lang` opened; a Tomcat server opens that itself, so it matters only for other servers |
+| [fleetman-webapp#2](https://github.com/sunset-shift-fleet/fleetman-webapp/pull/2), again | Approved | Refused in the night because it did not start on Java 17. Today the crew's own checks refused such a patch (`framework_too_old`, `program_does_not_start`), and the next one has Spring Boot 2.3.12 with Spring 5.3.39. It starts on Java 17. Pages, form and live-update endpoint answer with the same status as on Java 8; the page differs only in the simulated truck positions and times |
+| [jot#1](https://github.com/sunset-shift-fleet/jot/pull/1), again | Approved | Refused in the night because the agent watched nothing on Java 17. Today the crew's own check refused the old ByteBuddy (`class_reader_too_old`), and the next patch has 1.11.22. Attached to a small servlet program, all 21 report lines are equal on both versions |
+| [jaxxy#1](https://github.com/sunset-shift-fleet/jaxxy/pull/1), again | Approved | Refused in the night because its example program stopped on Java 17. Today the crew's own check refused such a patch (`program_does_not_start`), and the next one raises Spring Boot to 2.5.15. The program starts, and its JSON, Smile, YAML and protobuf endpoints return the same bytes as on Java 8. Two differences come with the newer Spring Boot: the default error page has no empty `message` field, and the API description of one protobuf type lists fewer internal fields |
+| [javasist-demo#1](https://github.com/sunset-shift-fleet/javasist-demo/pull/1), again | Refused | The class transformer that hung the program in 10 of 24 runs on Java 17 is unchanged. The recorded calls cannot see it, because it depends on timing |
+| [poli#8](https://github.com/sunset-shift-fleet/poli/pull/8), migration | Refused | A reporting server. Every check had passed. The old and the new one answered the same 19 requests, except that error answers lost their `message` field, which Spring Boot leaves out from 2.3 on. The project's own pages show that field on every failure and would have said "undefined". With `server.error.include-message=always` all 19 answers are the same |
+| [SansOrm#1](https://github.com/sunset-shift-fleet/SansOrm/pull/1), migration | Approved | A database mapping library, one build file. The same program ran through the original on 8 and the new version on 17 against H2: 80 inserts, reads, updates, deletes, a batch and a rolled-back transaction gave the same 118 lines. The OSGi manifest exports and imports the same packages |
+| [kafka-connect-jdbc-sink#1](https://github.com/sunset-shift-fleet/kafka-connect-jdbc-sink/pull/1), migration | Approved | A connector that writes Kafka records into a database. The original on 8 and the new version on 17 each wrote 500 records into PostgreSQL 16: the same table, the same rows |
+| [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3), migration | Refused | The application did not start on 17 with the automatic patch, and the crew's check said so. The next one moves Spring Boot from 1.3 to 2.5. Both versions were asked the same 35 things, and data, logins and roles are the same. The error answers lost their `message` field, and one setting brings it back |
+| [TLVCodec#1](https://github.com/sunset-shift-fleet/TLVCodec/pull/1), again | Approved | Refused twice before, because an application that uses its Spring starter did not start on Java 17. This time the crew's own check refused the old Spring (`framework_too_old`), and the next patch has Spring Boot 2.5.5. The application starts. 500 random messages encoded by the original on 8 and the new version on 17 give identical bytes, and all 500 decode to the message they came from |
+| [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1), again | Approved | Refused earlier the same day, because expressions failed on Java 17 unless the program opened `java.base/java.lang`. The new patch defines the generated class next to the caller's own class, so nothing has to be opened. All 149 tests pass that way. Of 21 expressions compiled from another package, the 16 that work on 8 give the same results on 17, and 5 on `java.util` and `java.time` objects that failed before now work |
+| [traveler#3](https://github.com/sunset-shift-fleet/traveler/pull/3), migration | Approved | Two Spring Cloud services. Both were started, the originals on 8 and the new ones on 17: the first finds the second over HTTPS, spreads its calls, and uses its backup answer when the second is stopped, all as before. The two parts end on different Spring Boot lines, 2.3.12 and 2.2.4, which works and is not tidy |
+| [microservice_arch_springcloud#1](https://github.com/sunset-shift-fleet/microservice_arch_springcloud/pull/1), bookstore of seven Spring Cloud services to Java 17 | Refused | Every check had passed, the crew's own start check too: each service, started alone, stopped at once on both versions because the configuration service was missing. Started together, as the README says, six services come up on Java 17 and the payment service does not: Feign 10.12 reaches into `java.lang.invoke`. On Java 8 a customer signs in, orders two books and pays, and the stock falls from 30 to 28. With that one package opened, Java 17 gives the same answers. The refusal names the cure |
+| [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1), card game server and client to Java 17 | Refused | Gitar had sent the first patch back because of Spring Boot 2.0.5, and the crew raised it. Both Dockerfiles still build on `maven:3-jdk-8`, which cannot compile for Java 17, and then name `eclipse-temurin:17-slim`, a tag Docker Hub does not have. The refusal names two images that exist |
+| [dust#2](https://github.com/sunset-shift-fleet/dust/pull/2), one part of the template library | Approved | One line, Guice 5.0.1 to 5.1.0. All 149 tests pass, and a program that compiles and runs dust expressions prints the same lines as before |
+| [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) again | Refused | The same fault as before: the library still brings Spring 5.2.8, which cannot read its two Spring components once they are compiled for Java 17. The check that should have said so looked only for programs that start a scan, not for libraries that are scanned |
+| [qute#1](https://github.com/sunset-shift-fleet/qute/pull/1), template engine with Quarkus extensions to Java 17 | Approved | Build files only. The tests give the same result on both versions, including two example tests that fail on both. Both example applications were started, the originals on 8 and the new ones on 17, and serve the same pages |
+| [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1), third time | Refused | The same patch as before, still without a JAXB library. The refusal names the two that are missing. This also showed that the reason a person writes never reached the worker |
