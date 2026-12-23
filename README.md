@@ -7,22 +7,64 @@
 [![CI](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 
-Sunset Shift is a crew of agents that moves code off end-of-life runtimes overnight, one module at a
-time, and merges only what independent checks accept.
+**Old code keeps running until the day it can't be updated any more, and the upgrade waits because nobody has a free
+week for it.** Sunset Shift is a crew of agents that does that upgrade at night, one module at a time, and merges only
+what independent checks accept.
 
-The first target is Java 8 to Java 17, with packs for Java 21, JUnit 5 and Spring Boot 3. You clock
-out with a nightly budget. In the morning there is a report of what merged, what was refused and
-why, and what is waiting for a person.
+```sh
+npx sunset-shift scan apache/commons-cli   # what a night would do with a repository; no key, changes nothing
+```
 
-On the night of 22 December 2026 it ran for 7 h 07 min without a restart and merged Java 17 migrations
-into 23 public repositories. It refused 20 modules, and it parked 88 more that it had started
-([the log](runs/2026-12-22/night-shift.log), [the morning report](https://github.com/sunset-shift-fleet/night-reports/issues/4)).
+You clock out with a nightly budget. In the morning there is one report: what merged, what was refused and why, and
+what needs you. Today it moves Java 8 to Java 17, with packs for Java 21, JUnit 5 and Spring Boot 3.
 
-SonarQube Cloud project, with the quality gate on main:
-[Prashant-thakur77_sunset-shift](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift).
-Every pull request and its Gitar review: [pull requests](https://github.com/Prashant-thakur77/sunset-shift/pulls?q=is%3Apr).
-The project website, with a night replayed from its log and the numbers read from this repository:
-[sunset-shift.prashantthakur.dev](https://sunset-shift.prashantthakur.dev).
+[Website](https://sunset-shift.prashantthakur.dev) ·
+[A morning report](https://github.com/sunset-shift-fleet/night-reports/issues/4) ·
+[For judges, in two minutes](JUDGES.md) ·
+[Our answer to each judging criterion](docs/scoring/README.md) ·
+[SonarQube project](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift)
+
+## In numbers
+
+| | |
+| --- | --- |
+| **62** | Java 17 migrations merged, in 61 public repositories. 23 of them in one night, 7 h 07 min without a restart |
+| **0** | new SonarQube issues and new security hotspots in all of them |
+| **200** | times we killed the crew. No write was sent twice and no module was lost |
+| **493** | Tirion runs that built it, through 144 pull requests in one week. The crew started 379 more in its last night |
+| **3,081** | automated tests, and 11 cheating patches, each refused for the right reason |
+| **12,046** | calls that compared the old and the merged versions. 19 of 23 repositories answer the same, and the [2 that differ](#called-again-after-the-merge) are explained |
+
+Every figure has its file in [the full table](#at-a-glance) below. How the week went: [the six days](docs/six-days.md).
+
+## Four tools carry it
+
+| Tool | Its job here | Its best moment | Without it |
+| --- | --- | --- | --- |
+| [**Tirion**](docs/sponsors/tirion.md) | Writes every change that needs judgement, by day on this repository and by night on others | Refused twice on [para#1](https://github.com/sunset-shift-fleet/para/pull/1), it cut its own patch from 35 files to 6, and that one merged | Work stops where the recipes stop |
+| [**SonarQube**](docs/sponsors/sonarqube.md) | Its quality gate decides what may merge, here and in the fleet | Refused 57 patches in one night, 23 that every other check had let through | The agent has no outside measure |
+| [**Omega**](docs/sponsors/omega.md) | Runs the night: one durable run per module, handed from agent to agent, with a journal under every write | 200 kills, 0 repeated writes. With the journal check off, 3 of 5 kills sent a write twice | A crash loses the night |
+| [**Gitar**](docs/sponsors/gitar.md) | Reviews every pull request like a careful colleague | Found an endless loop in [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1) that 86 passing tests had missed | Faults no test covers get merged |
+
+Each name links to a page with how much we used the tool, how deeply, the best things it did, and what we would ask
+its team for.
+
+## What makes it different
+
+- The tests are frozen before the first change, so the author cannot weaken them.
+- The agent that writes is never the one that judges.
+- A refusal goes back as evidence for the next attempt.
+- It can be killed at any point, and nothing runs twice.
+- A green build is not the end: it calls the old and the new version and compares the answers.
+
+It finishes fewer repositories than simpler ways, and [we publish that number too](docs/how-it-differs.md#what-we-measured).
+
+| Read more | |
+| --- | --- |
+| [Why it matters](docs/why-it-matters.md) | The pain, who has it, how big it is, why now, and where this is heading |
+| [How it differs](docs/how-it-differs.md) | Compared with doing it by hand, recipes, one agent run and dependency bots |
+| [What we tested](docs/tests.md) | The tests, the kills, the cheats, the benchmark, the calls after the merge |
+| [The scoring pages](docs/scoring/README.md) | One page per criterion: what is good, where it falls short, what comes next |
 
 ## Who it is for
 
@@ -42,13 +84,13 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | What | Figure | Where it comes from |
 | --- | --- | --- |
 | Duplicate writes after forced crashes | 0 in 200 kills, 44 of them during a write and 45 just after one; no module lost, back at work in 7.7 s at most; with the reconcile step off, 3 in the 3 kills of 5 that hit a write | `results/chaos.csv`, `results/chaos-control.csv` |
-| Pull requests that built the crew, each through the SonarQube gate | 141. SonarQube's gate failed 15 of them before they merged, CI failed 15, and Gitar raised findings on 89; Tirion runs fixed 51 of those. 112 have a journal entry with each finding and its fix. The gate never saw the last commit of one, #102, by itself: it was merged as part of #103 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
+| Pull requests that built the crew, each through the SonarQube gate | 143. SonarQube's gate failed 15 of them before they merged, CI failed 15, and Gitar raised findings on 91; Tirion runs fixed 51 of those. 113 have a journal entry with each finding and its fix. The gate never saw the last commit of one, #102, by itself: it was merged as part of #103 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), read from GitHub's check runs; `docs/build-journal.md` |
 | Gitar findings while building it | 162 rows in the journal (a row can group several findings), 142 of them with the result Fixed, Replaced or Removed | `docs/build-journal.md`, rows whose source is Gitar, approvals left out |
-| SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 4 code smells, 56,662 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
-| Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
-| Tirion runs that wrote the crew itself (the night's own runs are not in it) | 489, $302.13 estimated, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| Java 8 to 17 migrations merged after every check passed | 56, in 55 repositories, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
-| SonarQube on those merged migrations | Gate passed on 56 of 56. 0 new issues and 0 new security hotspots in 902 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
+| SonarQube Cloud on main | Gate passed, 92.3% coverage, 0 bugs, 0 vulnerabilities, 0 open issues, 56,690 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
+| Omega parts in the code | 33 that a night uses, each with the file that calls it, and 6 that are built and not connected yet | [`docs/omega-map.md`](docs/omega-map.md) |
+| Tirion runs that wrote the crew itself (the night's own runs are not in it) | 493, $303.19 estimated, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
+| Java 8 to 17 migrations merged after every check passed | 62, in 61 repositories, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| SonarQube on those merged migrations | Gate passed on 62 of 62. 0 new issues and 0 new security hotspots in 1046 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
 | The 23 migrations of the last night, called again after the merge | 12,046 calls to the old build on Java 8 and to the merged one on Java 17. 19 repositories answer the same, 2 differ ([why](#called-again-after-the-merge)), 2 have nothing the check can call | [`results/recheck.csv`](results/recheck.csv), from `pnpm sunset recheck` |
 | Patches MigrationBench accepts, put through the crew's checks | 11 patches, 7 of them could be judged. 2 of the 7, both for one repository, have a green build and an application that no longer starts ([details](#measuring-it)) | [`results/passing-patches-fresh-3-ABD.csv`](results/passing-patches-fresh-3-ABD.csv) |
 | MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. The crew had two migrations ready to merge, and the evaluator accepts both. [Why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
@@ -61,14 +103,14 @@ where Omega, SonarQube, Gitar and Tirion each do their part, with links to the c
 The fleet is 156 public Java 8 repositories, forked into
 [sunset-shift-fleet](https://github.com/sunset-shift-fleet). Each pull request below was opened by
 the crew and merged after SonarQube, Gitar, the frozen tests and the behaviour checks accepted the
-same commit. They are 56 migrations in 55 repositories. 23 of them were merged in one night, 22 December, while the crew ran for 7 h 07 min
-without a restart. 11 were merged in day runs before it and 22 in [day runs after it](docs/build-journal.md#day-runs-23-december-2026-utc).
+same commit. They are 62 migrations in 61 repositories. 23 of them were merged in one night, 22 December, while the crew ran for 7 h 07 min
+without a restart. 11 were merged in day runs before it and 28 in [day runs after it](docs/build-journal.md#day-runs-23-december-2026-utc).
 
 The first merge into a repository needs a yes from outside the crew. The owner gave one, and the coding
 assistant named in [Tools and models](#tools-and-models-used-to-build-it) gave the others for the owner. For most of that night's requests it also ran the old version on
 Java 8 and the new one on Java 17 and compared them. That refused 11 migrations that every automatic
 check had accepted. The crew then got checks for what had been missed and was asked for those repositories
-again: 8 of the 11 came back with a patch that works, and are merged. [Each decision and its reason](docs/build-journal.md#who-approves) is in the
+again: 10 of the 11 came back with a patch that works, and are merged. [Each decision and its reason](docs/build-journal.md#who-approves) is in the
 journal, and so is [what the crew's own checks missed](docs/build-journal.md#what-every-check-missed).
 
 Three loops from that night, each on a public pull request:
@@ -144,6 +186,12 @@ Three loops from that night, each on a public pull request:
 | [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) | Pizza shop, 7 modules. Spring 5.0.2 to 5.3.39, the JAXB libraries Hibernate needs, and its `Procfile` opens one package. Four earlier patches had been refused by hand | 5 (+24 −11) | 23 December, 13:29 |
 | [javasist-demo#1](https://github.com/sunset-shift-fleet/javasist-demo/pull/1) | Changes annotations of loaded classes. Spring Boot 2.2.6 to 2.5.5, ByteBuddy agent 1.11.22, and one line in its class transformer. Two earlier patches had been refused by hand | 2 (+4 −3) | 23 December, 13:30 |
 | [spring-security-fundamentals#3](https://github.com/sunset-shift-fleet/spring-security-fundamentals/pull/3) | A greeting service with roles. Spring Boot 1.3.5 to 2.5.15, two small stand-ins for classes that Spring removed, and settings that keep its error message and its monitoring behind a role. Earlier patches had been refused by hand | 6 (+91 −22) | 23 December, 14:08 |
+| [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) | A card game for the terminal, server and client over Netty. Spring Boot 2.0.5 to 2.7.18, and four Docker images to Java 17. An earlier patch had been refused by hand | 5 (+14 −18) | 23 December, 14:30 |
+| [as2-peppol#1](https://github.com/sunset-shift-fleet/as2-peppol/pull/1) | AS2 server and client for e-invoices. BouncyCastle 1.67 to 1.82, a JAXB runtime, the Docker image and Travis to Java 17. The night's first patch had been refused by hand | 6 (+87 −5) | 23 December, 14:31 |
+| [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) | Utility library, 5 modules. Spring Boot 2.3.3 to 2.5.15, Lombok 1.18.48, `java.util.Base64` for a JDK-internal class, and one excluded library that hides JDK classes. Three earlier patches had been refused by hand | 7 (+32 −14) | 23 December, 14:32 |
+| [get-kanban-simulation#2](https://github.com/sunset-shift-fleet/get-kanban-simulation/pull/2) | Simulation of a board game. Compiler plugin 3.7.0 to 3.16.0, EqualsVerifier 3.7.1, JaCoCo 0.8.16, build file only | 1 (+5 −5) | 23 December, 14:33 |
+| [carbon-crypto-service#1](https://github.com/sunset-shift-fleet/carbon-crypto-service/pull/1) | Encryption bundles of a Java server. Java 17 in the build files, and the service descriptions written as files instead of generated ones. The night's first patch had been refused by hand | 5 (+23 −5) | 23 December, 14:47 |
+| [kafka-sink-connector#2](https://github.com/sunset-shift-fleet/kafka-sink-connector/pull/2) | Kafka Connect sink that writes in batches. Java 17, Checkstyle plugin 3.6.0, JaCoCo 0.8.16, `jakarta.annotation`, and the Docker image moved from a Java 11 base to one that runs the new jar. An earlier patch had been refused by hand | 2 (+8 −8) | 23 December, 14:59 |
 <!-- merged:end -->
 
 </details>
@@ -188,8 +236,11 @@ To point the crew at your own repositories, see [Run it](#run-it).
 ## See what it would do with your repository
 
 ```sh
-pnpm sunset scan <folder, owner/name or https://github.com/owner/name> [--json]
+npx sunset-shift scan <folder, owner/name or https://github.com/owner/name> [--json]
 ```
+
+From a clone of this repository the same command is `pnpm sunset scan`. The package is
+[`sunset-shift`](https://www.npmjs.com/package/sunset-shift) on npm: one file, no dependencies.
 
 This reads the repository without keys, config, a model or a build, and lists its modules in the order a night would take them, which ones need migrating and where the known trouble spots are. It changes and sends nothing.
 
@@ -237,8 +288,8 @@ and cost nothing; only what the recipes leave goes to Tirion. In the benchmark, 
 each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
 
 <!-- cost:start -->
-The migrations merged so far, in 55 repositories, cost $60.62 of Tirion runs, every failed attempt included:
-from $0.00 to $5.16, with a median of $0.72. The spend ledger also shows $12.67 for 19
+The migrations merged so far, in 61 repositories, cost $67.48 of Tirion runs, every failed attempt included:
+from $0.00 to $5.16, with a median of $0.83. The spend ledger also shows $12.67 for 19
 Tirion sessions that failed to start on 21 December: the crew booked their reserve as spent, and stopped doing that in #89
 ([`results/merged-cost.csv`](results/merged-cost.csv)). Since the night of 22 December the crew runs on a
 Claude plan, which bills no single run; for those runs the figure is Tirion's own estimate. The dates in its
@@ -273,7 +324,7 @@ and Python are planned but not built. On Maven a new migration is a folder of da
 | Built with Tirion | `docs/tirion-runs.md` lists every Tirion run that wrote this repository: session id, model, result and cost. `tasks/` holds the task each run worked from. |
 | SonarQube on every change | Every pull request ran the SonarQube Cloud gate in CI. `docs/build-journal.md` records each one, including the pull requests the gate refused first and how Tirion fixed them. [`docs/EVIDENCE.md`](docs/EVIDENCE.md), generated by `pnpm evidence` from GitHub's own check runs, has one row per pull request that a check stopped, with the Tirion runs and commits that fixed it. |
 | Tirion inside the night | The Migrator gives Tirion only the residue the codemods leave, headless, with no network. A `PreToolUse` hook (`--hooks-config`, built in `packages/tools/src/guard/hooks.ts` and written per module by `packages/crew/src/agents/migrator.ts`) refuses any edit to a frozen test while Tirion works, and the Challenger's hash check refuses it again afterwards. |
-| Omega | One Omega durable run per module, Tirion under Omega's `SubagentSupervisor`, one spend ledger for the night, and the side-effect ledger under every external write. [`docs/omega-map.md`](docs/omega-map.md) lists each Omega part the crew calls, with its file and line. |
+| Omega | One Omega durable run per module, Tirion under Omega's `SubagentSupervisor`, one spend ledger for the night, and the side-effect ledger under every external write. [`docs/omega-map.md`](docs/omega-map.md) lists each Omega part, with its file and line, and says which are not connected yet. |
 | Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. CI also runs `scripts/chaos-soak.sh --kills 10` on every pull request and every push to main, with the run id as the seed ([workflow](.github/workflows/ci.yml), [runs](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)). |
 | The night as it runs | [Night Control](https://night.prashantthakur.dev) shows the running night: module map, live log, durability counters and the approval inbox (an approval needs a token). Between nights it shows the last one. |
 | Tirion and SonarQube in one loop | A failed gate goes back to Tirion with its findings: see [How Tirion, SonarQube and Omega work together](#how-tirion-sonarqube-and-omega-work-together). |
@@ -320,8 +371,8 @@ on Java 17 all the same. These refusals came out of those patches, and each name
 
 The last one is common. Docker Hub no longer has `openjdk:8`, `openjdk:8-jre` or `openjdk:8-jdk-alpine` (asked on
 23 December 2026), and nine projects of the fleet started a `Dockerfile` from an `openjdk` tag that is gone. Such an image cannot be
-built on a new machine at all until somebody changes that line. The crew has done it in two of them so far, `poli` and
-`microservice_arch_springcloud`.
+built on a new machine at all until somebody changes that line. The crew has done it in three of them so far, `poli`,
+`microservice_arch_springcloud` and `ratel`.
 
 A refusal by a person is not the end either. The worker gets the written reason in the same run, and the next patch is
 marked as an answer to it. On [pizzeria#1](https://github.com/sunset-shift-fleet/pizzeria/pull/1) the refusal named one line
@@ -523,7 +574,8 @@ through the crew's checks, by a [plan](docs/plans/passing-patches.md) written be
 So 2 of the 7 patches that could be judged pass the benchmark and do not work. The crew's own patch for
 `simulator-google-sheets` was refused for the same reason at first. The evidence went back to Tirion, and
 the [next patch](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) starts on Java 17 and
-gives the same answers to 18 requests. The study ran more than once: the first runs showed faults in the
+gives the same answers to 18 requests. It is not merged: Gitar pointed at integration tests that a default build
+skips, and all 24 of them fail on Java 17. The study ran more than once: the first runs showed faults in the
 checks (#132, #135, #136), and the table is from the repaired ones.
 
 How it was run:
@@ -632,8 +684,8 @@ the SonarQube gate passes it. When the gate fails, its findings go back to Tirio
 
 1. The Scout reads the repository's quality gate and open issues, through the SonarQube MCP server
    or the Web API ([`scout.ts:213`](packages/crew/src/agents/scout.ts#L213-L281)).
-2. The Characterizer records the open issues in the module's manifest, which the Migrator and the
-   Challenger compare against ([`wiring.ts:279`](packages/crew/src/wiring.ts#L279-L306)).
+2. The Characterizer records the open issues in the module's manifest, so the state before
+   the change is on record ([`wiring.ts:279`](packages/crew/src/wiring.ts#L279-L306)).
 3. The Migrator hands what the recipes left to Tirion, headless, under Omega's `SubagentSupervisor`
    ([`worker.ts:625`](packages/tools/src/tirion/worker.ts#L625-L640)).
 4. The Gatekeeper reads the gate on the exact commit of the pull request. A failed gate refuses the
@@ -701,8 +753,8 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   refused ([#126](https://github.com/Prashant-thakur77/sunset-shift/pull/126)).
 - Future AGI platform keys did not arrive before the deadline (the account is still on the
   waitlist), so no traces or evaluations are sent there. Omega itself needs no key and runs every
-  night. The export code is in `packages/core/src/tracing.ts` and starts sending when `FI_API_KEY` and
-  `FI_SECRET_KEY` are set.
+  night. The export code is in `packages/core/src/tracing.ts` and has tests, but
+  the night does not start it yet, so keys alone would not be enough.
 
 ## How it was built
 

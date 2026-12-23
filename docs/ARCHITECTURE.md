@@ -50,8 +50,8 @@ flowchart TB
 - The run's agent, `sunset-module`, has one tool, `run_module`. A small local model provider asks for
   that tool once and then answers, so the agent costs nothing and needs no network. The tool calls
   `runModule`, which runs the roles in order, with the retry loop between Gatekeeper, Triage and
-  Migrator. The roles are steps of that one run, not separate Omega agents. This is recorded in
-  `docs/deviations.md`.
+  Migrator. Five of the roles, Characterizer, Codemod, Migrator, Gatekeeper and Triage, are Omega agents of
+  their own (`packages/crew/src/roles.ts`), started inside that one run. The others are steps of it.
 - The tool stores the module's outcome before it returns. After a restart an ended module is read
   back and never run again; a module that was cut off is picked up by a worker once its claim is stale.
 - Tirion runs under Omega's `SubagentSupervisor` in a `LocalSandbox` with `inheritEnv: false` and only

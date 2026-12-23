@@ -66,9 +66,9 @@ Kills the whole crew, one agent or the Tirion worker in turn, and writes one lin
 | Morning report of that night | `runs/<date>/report.html` and `report.txt` |
 | SonarQube Cloud, quality gate on main | https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift |
 | Every pull request, what SonarQube and Gitar found, and how it was fixed | `docs/build-journal.md`, and the pull requests themselves |
-| How each sponsor tool is used | `README.md`, section "How each service is used" |
+| How each sponsor tool is used | `docs/sponsors/`, one page for each tool |
 | Where the build differs from the plan, and why | `docs/deviations.md` |
-| The benchmark | `results/` and `docs/` once it has run; the sample seed is in `eval/samples/` |
+| The benchmark | `results/`, explained in `README.md` under "Measuring it"; the sample seed is in `eval/samples/` |
 
 ## What is not finished
 
