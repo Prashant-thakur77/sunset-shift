@@ -17,3 +17,5 @@
   Jakarta EE 9.
 - No new use of `SecurityManager`, `Pack200`, `sun.misc` or Nashorn.
 - No `-Djava.locale.providers` change without a note on why.
+- Spring Boot raised from before 2.3 to 2.3 or later: `server.error.include-message` is set, or the pull
+  request says why the error answers may lose their `message` field.

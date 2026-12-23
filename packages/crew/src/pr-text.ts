@@ -14,8 +14,10 @@ export interface PullRequestTextInput {
   toClassMajor?: number | undefined;
   /** The module type as it is: its Maven packaging (`jar`, `war`, ...). */
   packaging: string;
-  /** Tests that ran before the change (the manifest's `totals.executed`). */
+  /** Tests that ran before the change, failing ones included (the manifest's `totals.executed`). */
   testsRun?: number | undefined;
+  /** Calls of tests that already failed before the change (the manifest's `totals.failed`, same unit as `testsRun`; not the number of ids in `failingBefore`). */
+  failedBefore?: number | undefined;
   /** Recorded calls compared with the old behaviour. */
   callsCompared?: number | undefined;
   /** Packages (`java.base/java.lang`) the patch opens for the tests only; none leaves the text as it is. */
@@ -70,7 +72,15 @@ export function pullRequestText(input: PullRequestTextInput): string {
 
   const checked: string[] = [];
   if (positive(input.testsRun)) {
-    checked.push(`${plural(input.testsRun, "test", "tests")} ran before the change`);
+    const failed = positive(input.failedBefore) ? input.failedBefore : 0;
+    if (failed < input.testsRun) {
+      const passed = input.testsRun - failed;
+      const verb = passed === 1 ? "passes" : "pass";
+      const already = failed > 0 ? ` (${failed} more already failed before it)` : "";
+      checked.push(
+        `the ${plural(passed, "test", "tests")} that passed before the change ran again on ${target} and ${verb}${already}`,
+      );
+    }
   }
   checked.push("the test files are unchanged");
   if (positive(input.callsCompared)) {

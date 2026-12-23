@@ -18,7 +18,7 @@ describe("pullRequestText", () => {
     expect(text.split("\n\n")).toEqual([
       "Sunset Shift migrates process-control from Java 8 to Java 17 with the java17 pack.",
       "On purpose: compiled classes need Java 17 from now on. This is what the change is for. If other projects use it as a library, they need Java 17 too: release it as a new major version or keep a branch for the older Java.",
-      "Checked: 60 tests ran before the change; the test files are unchanged; 12 recorded calls compared.",
+      "Checked: the 60 tests that passed before the change ran again on Java 17 and pass; the test files are unchanged; 12 recorded calls compared.",
       "Not checked: the application was not started in its real surroundings.",
     ]);
   });
@@ -42,7 +42,7 @@ describe("pullRequestText", () => {
     expect(text).not.toContain("major version");
     expect(text).not.toContain("recorded call");
     expect(text).toContain(
-      "Checked: 60 tests ran before the change; the test files are unchanged.",
+      "Checked: the 60 tests that passed before the change ran again on Java 17 and pass; the test files are unchanged.",
     );
   });
 
@@ -57,6 +57,23 @@ describe("pullRequestText", () => {
     expect(text).toContain("Checked: the test files are unchanged.");
     expect(pullRequestText({ ...base, testsRun: 0 })).not.toContain(" 0 ");
     expect(pullRequestText({ ...base, testsRun: Number.NaN })).not.toContain("NaN");
+  });
+
+  it("says the tests ran again, counting one, some failing, all failing and an unknown Java", () => {
+    expect(pullRequestText({ ...base, testsRun: 1, failedBefore: 0 })).toContain(
+      "the 1 test that passed before the change ran again on Java 17 and passes; the test files",
+    );
+    expect(pullRequestText({ ...base, failedBefore: 2 })).toContain(
+      "the 58 tests that passed before the change ran again on Java 17 and pass (2 more already failed before it); the test files",
+    );
+    for (const failedBefore of [60, 70]) {
+      const text = pullRequestText({ ...base, failedBefore });
+      expect(text).not.toContain("ran again");
+      expect(text).toContain("Checked: the test files are unchanged; 12");
+    }
+    expect(pullRequestText({ ...base, toClassMajor: undefined })).toContain(
+      "ran again on the new Java and pass",
+    );
   });
 
   it("adds the library sentence for jar, bundle, maven-plugin and pom only", () => {
