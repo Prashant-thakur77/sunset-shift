@@ -333,9 +333,51 @@ public final class SunsetHarness {
       } catch (Throwable t) {
         msg = "<message threw " + generated(t.getClass().getName()) + ">";
       }
+      if (msg != null) msg = withoutImplicitCauses(msg, e);
       out += ",\"msg\":" + (msg == null ? "null" : quote(stripHashes(msg)));
     }
     return out + "}";
+  }
+
+  /**
+   * The JVM words the message of an implicit exception since Java 14. When another exception quotes
+   * such a cause (new RuntimeException(cause) takes cause.toString()), its text is replaced by the
+   * class name: first its toString(), then its own message when that is longer than 20 characters.
+   * At most 20 causes are visited and a cycle ends the walk. A cause whose toString or getMessage
+   * throws is skipped; the message of a cause that is not implicit stays as it is.
+   */
+  static String withoutImplicitCauses(String message, Throwable e) {
+    String msg = message;
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+    seen.add(e);
+    Throwable cause = causeOf(e);
+    for (int i = 0; i < 20 && cause != null && seen.add(cause); i++) {
+      String name = generated(cause.getClass().getName());
+      if (IMPLICIT.contains(name)) {
+        try {
+          String text = cause.toString();
+          if (text != null && !text.isEmpty()) msg = msg.replace(text, name);
+        } catch (Throwable t) {
+          // skipped
+        }
+        try {
+          String own = cause.getMessage();
+          if (own != null && own.length() > 20) msg = msg.replace(own, name);
+        } catch (Throwable t) {
+          // skipped
+        }
+      }
+      cause = causeOf(cause);
+    }
+    return msg;
+  }
+
+  static Throwable causeOf(Throwable t) {
+    try {
+      return t.getCause();
+    } catch (Throwable x) {
+      return null;
+    }
   }
 
   static Method find(String id) {
@@ -505,6 +547,12 @@ public final class SunsetHarness {
         // Load what a decision needs before the guard is in place.
         g.refusal(new FilePermission("/", "read"));
         g.refusal(new java.net.SocketPermission("localhost", "connect"));
+        // JDK 11+ reads /proc/cgroups once, when the first operating system bean is made; do it before the guard.
+        try {
+          java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        } catch (Throwable ignored) {
+          // a failure here only means the first call by the target may be refused
+        }
         System.setSecurityManager(g);
         return System.getSecurityManager() == g ? null : "the security manager did not stay installed";
       } catch (Throwable t) {

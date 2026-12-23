@@ -343,6 +343,40 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   manifest_missing: (event) =>
     say("gatekeeper", event, `the recorded behaviour is missing: ${reasonOf(event.data) ?? "?"}`),
+  manifest_superseded: (event) => {
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 9);
+    return say(
+      "gatekeeper",
+      event,
+      `the recorded behaviour of base commit ${short("toBaseCommit")} takes the place of the one for ${short("fromBaseCommit")}; the older one is kept at ${str(event.data, "kept") ?? "?"}`,
+    );
+  },
+  manifest_store_missing: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      "the store of recorded behaviour is not connected, so an earlier record cannot be brought back",
+    ),
+  manifest_base_differs: (event) => {
+    const short = (key: string): string => (str(event.data, key) ?? "?").slice(0, 9);
+    return say(
+      "gatekeeper",
+      event,
+      `the base branch moved on from ${short("stored")} to ${short("expected")} after the behaviour was recorded; the record is used as it is`,
+    );
+  },
+  release_gate_known_failures: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `the release gate allows ${String(event.data?.count ?? "?")} tests that already failed before the change`,
+    ),
+  release_gate_baseline_missing: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      "the release gate has no recorded baseline, so every failing test counts",
+    ),
   pull_request_look_failed: (event) =>
     say("gatekeeper", event, `could not read the pull request: ${reasonOf(event.data) ?? "?"}`),
   "controller.test_pull_request_seen": (event) => {
@@ -450,6 +484,12 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "challenger",
       event,
       `ran the ${str(event.data, "check") ?? "framework"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  libraries_probe_opened: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran the ${str(event.data, "check") ?? "libraries"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
     ),
   removed_lines_answered: (event) =>
     say(
@@ -674,6 +714,21 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       event,
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
+  },
+  program_start_before: (event) =>
+    say(
+      event.agent,
+      event,
+      `started the programs of the old code on the old Java: ${str(event.data, "detail") ?? "no detail recorded"}`,
+    ),
+  program_start_check: (event) => {
+    const status = str(event.data, "status");
+    const detail = str(event.data, "detail") ?? "no detail recorded";
+    if (status === "passed")
+      return say("challenger", event, `the programs of the module start: ${detail}`);
+    if (status === "failed")
+      return say("challenger", event, `a program that started before no longer starts: ${detail}`);
+    return say("challenger", event, `the program start check did not run: ${detail}`);
   },
   framework_check: (event) => {
     const status = str(event.data, "status");
@@ -913,6 +968,14 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       "gatekeeper",
       event,
       `Tirion's session ended as failed, but the patch passed all ${plural(count, "check")}, so the crew approves it`,
+    );
+  },
+  session_from_earlier_night: (event) => {
+    const epoch = str(event.data, "epoch");
+    return say(
+      "gatekeeper",
+      event,
+      `the worker session of this patch was found in the night of ${epoch ?? "an earlier night"}`,
     );
   },
   tirion_admission_failed: (event) =>
@@ -1523,6 +1586,8 @@ export const QUIET_KINDS: readonly string[] = [
   "patch_changed",
   "patch_refused",
   "plan_reused",
+  "program_start_left_out",
+  "program_start_retry",
   "pull_request",
   "pull_request_closed",
   "pull_request_failed",
@@ -1577,6 +1642,7 @@ export const QUIET_KINDS: readonly string[] = [
   "test_keeper_started",
   "test_migration_marked",
   "test_migration_mode",
+  "test_only_opens_unread",
   "tirion_environment",
   "tirion_outcome",
   "triage_followed",

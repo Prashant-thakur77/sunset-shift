@@ -435,6 +435,33 @@ function writeOutcome(dir: string, key: string, outcome: ModuleOutcome, env: Env
   renameSync(tmp, file);
 }
 
+/**
+ * The marker beside a module's checkpoint: the test pull request whose start (after its merge or
+ * close) began. A later run of the module for the same pull request, with any attempt number (a
+ * restart resubmits it with the next one), goes on from its worktree and checkpoint; another test
+ * pull request starts from the first step.
+ */
+function startMarkerFile(checkpointPath: string): string {
+  return `${checkpointPath}.started`;
+}
+
+function startBegun(checkpointPath: string, testPullRequest: string): boolean {
+  try {
+    return readFileSync(startMarkerFile(checkpointPath), "utf8") === testPullRequest;
+  } catch {
+    return false;
+  }
+}
+
+/** Written once the start's worktree is ready; a crash before this starts from the first step again. */
+function markStartBegun(checkpointPath: string, testPullRequest: string): void {
+  const file = startMarkerFile(checkpointPath);
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, testPullRequest);
+  renameSync(tmp, file);
+}
+
 function readOutcome(dir: string, key: string): ModuleOutcome | undefined {
   const file = outcomeFile(dir, key);
   if (!existsSync(file)) return undefined;
@@ -1075,13 +1102,17 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
           // base; a crash retry of a run and the environment retries inside the pipeline go on in
           // the same worktree; a module carried from an earlier night is in a new epoch anyway.
           let fromStart = false;
+          let startPullRequest = "";
           if (stored !== undefined && awaitsTestPullRequest(stored)) {
             // Goes on only in a run submitted for a merged or closed test pull request; the run's own
             // record says so, also after a restart. The run starts again at the characterizer, on
             // the commit the merge made, which holds the new tests.
             const seen = await testDecisionOf(key, call, stored.testPullRequest ?? "");
             if (seen === undefined) return { state: stored.state };
-            fromStart = true;
+            // A start for this very test pull request that was already begun (a restart, with any
+            // attempt number) goes on like any module.
+            startPullRequest = stored.testPullRequest ?? "";
+            fromStart = !startBegun(checkpointFile(dir, key), startPullRequest);
           } else if (stored !== undefined) {
             if (!awaitsApproval(stored)) return { state: stored.state };
             const state = await deps.approvals.state(
@@ -1108,6 +1139,18 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
             let lastBase: string | undefined;
             try {
               const input = await deps.moduleInput(planned, { fromStart });
+              if (fromStart) {
+                try {
+                  markStartBegun(checkpointPath, startPullRequest);
+                } catch (error) {
+                  log(
+                    "controller.checkpoint_failed",
+                    { step: "start_marker", reason: firstLine(describe(error)) },
+                    planned.repo,
+                    planned.module,
+                  );
+                }
+              }
               lastBase = input.baseCommit;
               const own = overridesByRepo.get(planned.repo);
               const reset = deps.resetWorktree;

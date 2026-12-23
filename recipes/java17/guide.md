@@ -107,8 +107,15 @@ not write one to raise the number.
   `spring-boot-maven-plugin` 2.5.15. Five services of a bookstore ran on 17 that way, gateway included.
   When the project cannot leave Spring 5.0 or older, and only then: an executable JAR can open the package
   itself, with `Add-Opens: java.base/java.lang` in its own manifest (`maven-jar-plugin`, `archive`,
-  `manifestEntries`). A WAR cannot; its server has to be started with
+  `manifestEntries`). `mvn spring-boot:run` does not read that manifest: give `spring-boot-maven-plugin` the
+  same packages as `<jvmArguments>--add-opens java.base/java.lang=ALL-UNNAMED</jvmArguments>`, or the
+  application no longer starts the way its README says. A WAR cannot; its server has to be started with
   `--add-opens java.base/java.lang=ALL-UNNAMED`, so say that in the README and in the result.
+  Spring Boot 2.3 and later leave the `message` field out of the default error answer. No test shows it, and a web
+  page or client that prints `error + ": " + message` then says "undefined". When the project moves from before 2.3
+  to 2.3 or later, set `server.error.include-message=always` in its application settings, which keeps the
+  answers as they were (seen: `poli`, 19 of 19 answers the same with it, 17 without). It shows nothing the old
+  version did not show; whether to hide the field is the owner's decision, so name it in the summary.
 - `maven-war-plugin` before 3.3.2 and old `maven-shade-plugin` versions fail on 17 at packaging.
 
 - `findbugs-maven-plugin` does not run on 17. Replace it with

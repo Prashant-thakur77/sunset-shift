@@ -252,6 +252,47 @@ describe("plain lines", () => {
     ]);
   });
 
+  it("says a newer recorded behaviour replaces an older one", () => {
+    const [line] = plainLines(
+      ev("manifest_superseded", {
+        fromBaseCommit: "aaaaaaaaaabbbbbbbb",
+        toBaseCommit: "ccccccccccdddddddd",
+        kept: "m/old.json",
+      }),
+      "UTC",
+    );
+    expect(line).toContain("base commit ccccccccc takes the place of the one for aaaaaaaaa");
+    expect(line).toContain("kept at m/old.json");
+  });
+
+  it("says the store of recorded behaviour is not connected", () => {
+    const [line] = plainLines(ev("manifest_store_missing", {}), "UTC");
+    expect(line).toContain("not connected, so an earlier record cannot be brought back");
+  });
+
+  it("says the base branch moved after the behaviour was recorded", () => {
+    const [line] = plainLines(
+      ev("manifest_base_differs", {
+        expected: "ccccccccccdddddddd",
+        stored: "aaaaaaaaaabbbbbbbb",
+      }),
+      "UTC",
+    );
+    expect(line).toContain("moved on from aaaaaaaaa to ccccccccc");
+    expect(line).toContain("used as it is");
+  });
+
+  it("says what the release gate allows and when it has no baseline", () => {
+    const [known] = plainLines(ev("release_gate_known_failures", { count: 2, tests: [] }), "UTC");
+    expect(known).toContain(
+      "the release gate allows 2 tests that already failed before the change",
+    );
+    const [missing] = plainLines(ev("release_gate_baseline_missing", {}), "UTC");
+    expect(missing).toContain(
+      "the release gate has no recorded baseline, so every failing test counts",
+    );
+  });
+
   it("says whether builds run in the file sandbox", () => {
     const pad = "controller".padEnd(AGENT_COLUMN);
     expect(plainLines(ev("build_sandbox", { active: true }), "UTC")).toEqual([
@@ -385,6 +426,16 @@ describe("plain lines", () => {
     expect(text(ev("failed_session_accepted", { checks: ["maven-test"] }, g))).toEqual([
       "Tirion's session ended as failed, but the patch passed all 1 check, so the crew approves it",
     ]);
+  });
+
+  it("says the worker session came from an earlier night", () => {
+    const text = (e: CrewEvent) => plainLines(e, "UTC").map((l) => l.slice(7 + AGENT_COLUMN + 2));
+    const g = { agent: "gatekeeper" } as const;
+    expect(
+      text(
+        ev("release_gate.session_from_earlier_night", { sessionId: "s", epoch: "2026-12-22" }, g),
+      ),
+    ).toEqual(["the worker session of this patch was found in the night of 2026-12-22"]);
   });
 
   it("names the package check and a failed scan job in plain words", () => {

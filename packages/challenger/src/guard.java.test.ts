@@ -94,6 +94,9 @@ public class Probe {
   public static String absent() {
     try { Class.forName("demo.Ab" + "sent"); return "found"; } catch (ClassNotFoundException e) { return "absent"; }
   }
+  public static boolean beans() {
+    return java.lang.management.ManagementFactory.getPlatformMBeanServer() != null;
+  }
   public static String read(String path) {
     try { new java.io.FileInputStream(path).close(); return "read"; } catch (SecurityException e) { return "refused"; } catch (java.io.IOException e) { return "other"; }
   }
@@ -309,6 +312,30 @@ describe("harness security manager", () => {
       // The named directory itself may be opened; reading it as a file then fails otherwise.
       expect(by.get("inner")?.refused).toBeUndefined();
       expect(by.get("inner")?.r).toBe('"other"');
+    });
+
+    it(`lets the JDK look for its container before the guard, yet refuses a read of /proc/cgroups on ${jdk}`, async () => {
+      const old = env("JAVA8_HOME");
+      const javaHome = env(jdk);
+      const dir = join(await scratch(`guard-cgroups-${jdk}`), "target module");
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      await mkdir(src, { recursive: true });
+      await mkdir(classes, { recursive: true });
+      await writeFile(join(src, "Probe.java"), PROBE);
+      // One small class: 2 minutes and 1 MiB of compiler output are ample.
+      await run(join(old, "bin", "javac"), ["-d", classes, join(src, "Probe.java")], {
+        timeout: 120_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const result = await jvmHarness(old).call({ javaHome, classpath: [classes] }, [
+        { key: "beans", id: "demo.Probe#beans()", args: [] },
+        { key: "cgroups", id: "demo.Probe#read(java.lang.String)", args: ["/proc/cgroups"] },
+      ]);
+      const by = new Map(result.rows.map((o) => [o.k, o]));
+      expect(by.get("beans")?.refused).toBeUndefined();
+      expect(by.get("beans")?.r).toBe("Boolean:true");
+      expect(by.get("cgroups")?.refused).toBe("java.io.FilePermission /proc/cgroups read");
     });
   }
 });

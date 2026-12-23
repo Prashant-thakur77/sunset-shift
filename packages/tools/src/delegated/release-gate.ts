@@ -22,7 +22,7 @@ import {
   runCommand,
 } from "@sunset-shift/core";
 import { workerEnv } from "../tirion/profile.js";
-import { subagentSessionFile } from "../tirion/worker.js";
+import { findSubagentSessionFile, subagentSessionFile } from "../tirion/worker.js";
 import { type DelegatedContext, emitter, obj, omegaJson, omegaStores, str } from "./omega-cli.js";
 
 /** One check: a program and its arguments, never a shell string. */
@@ -184,6 +184,9 @@ function checkEnv(env: EnvSource): Record<string, string> {
   return out;
 }
 
+/** The part of a failed check's output that its event keeps. */
+const OUTPUT_TAIL_CHARS = 2000;
+
 async function runChecks(
   ctx: GateContext,
   checks: readonly GateCheck[],
@@ -218,7 +221,14 @@ async function runChecks(
       status: passed ? "passed" : "failed",
     };
     records.push(record);
-    emit(passed ? "check_passed" : "check_failed", { ...record });
+    // A failed check says why: the tail of stdout (stderr when stdout is empty), redacted.
+    const tailSource = result.stdout === "" ? result.stderr : result.stdout;
+    emit(
+      passed ? "check_passed" : "check_failed",
+      passed
+        ? { ...record }
+        : { ...record, outputTail: redact(tailSource).slice(-OUTPUT_TAIL_CHARS) },
+    );
   }
   return records;
 }
@@ -294,17 +304,34 @@ async function gate(
   }
   const patchRef = `omega://delegated-work-artifact-records/${before.id}`;
 
-  const session = await omegaJson(ctx, [
-    "delegated-work",
-    "from-subagent",
-    input.sessionId,
-    "--subagent-session-store",
-    ctx.subagentSessions ?? subagentSessionFile(ctx.runDir),
-    "--proof-ref",
-    patchRef,
-    ...store,
-    "--json",
-  ]);
+  let sessionStore = ctx.subagentSessions;
+  // An older night's store is a private copy; it is removed once the last command that reads it ends.
+  let release = async (): Promise<void> => undefined;
+  if (sessionStore === undefined) {
+    const found = await findSubagentSessionFile(ctx.runDir, input.sessionId);
+    sessionStore = found?.file ?? subagentSessionFile(ctx.runDir);
+    if (found !== undefined) release = found.release;
+    if (found?.epoch !== undefined) {
+      emit("session_from_earlier_night", { sessionId: input.sessionId, epoch: found.epoch });
+    }
+  }
+  let session: Awaited<ReturnType<typeof omegaJson>>;
+  try {
+    session = await omegaJson(ctx, [
+      "delegated-work",
+      "from-subagent",
+      input.sessionId,
+      "--subagent-session-store",
+      sessionStore,
+      "--proof-ref",
+      patchRef,
+      ...store,
+      "--json",
+    ]);
+  } finally {
+    // `from-subagent` is the only Omega command here that opens the session store.
+    await release();
+  }
   const sessionId = recordId(session.json, "from-subagent");
   const sessionStatus = artifactStatus(session.json, "status");
   emit("session_recorded", { sessionRecordId: sessionId, status: sessionStatus });

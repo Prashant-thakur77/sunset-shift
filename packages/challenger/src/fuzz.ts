@@ -8,7 +8,7 @@
  * method that was stable on the old build and varies on the new one changed.
  */
 import { type Check, compareCodeUnits, type Refusal } from "@sunset-shift/core";
-import type { ConfirmEmit, GoldenBaseline } from "./golden.js";
+import type { AloneBudget, ConfirmEmit, GoldenBaseline } from "./golden.js";
 import {
   askAlone,
   type ControlDiff,
@@ -16,9 +16,12 @@ import {
   controlRun,
   type Explained,
   errorText,
+  exhaustionNote,
   explainOnContent,
   type Difference as GoldenDifference,
+  isExhaustion,
   jdkDetail,
+  MAX_ASKED_ALONE,
   networkNote,
   repeatOutcomes,
   SAME_VALUE_NOTE,
@@ -54,6 +57,8 @@ export interface FuzzOptions {
   changedClasses: ReadonlySet<string>;
   /** Methods the golden check already refused; not fuzzed again. */
   alreadyChanged?: ReadonlySet<string>;
+  /** The calls of the module that may still be asked alone; shared with golden. Own 40 when absent. */
+  askedAlone?: AloneBudget;
   proposeInputs?: ProposeInputs;
   emit?: ConfirmEmit;
 }
@@ -85,21 +90,24 @@ async function both(
   runner: HarnessRunner,
   options: FuzzOptions,
   calls: Call[],
-): Promise<{ differing: Difference[]; isolated: boolean }> {
+): Promise<{ differing: Difference[]; isolated: boolean; exhausted: number }> {
   const [a, b] = await Promise.all([
     runner.call(options.old, calls),
     runner.call(options.now, calls),
   ]);
   const old = new Map(a.rows.map((o) => [o.k, outcomeText(o)]));
   const now = new Map(b.rows.map((o) => [o.k, outcomeText(o)]));
+  // An old answer of running out of memory or stack says what the old JVM had left: not compared.
+  const exhausted = calls.filter((c) => isExhaustion(old.get(c.key) ?? "")).length;
   const differing = calls
+    .filter((c) => !isExhaustion(old.get(c.key) ?? ""))
     .filter((c) => (old.get(c.key) ?? "no result") !== (now.get(c.key) ?? "no result"))
     .map((c) => ({
       call: c,
       old: old.get(c.key) ?? "no result",
       now: now.get(c.key) ?? "no result",
     }));
-  return { differing, isolated: a.isolated && b.isolated };
+  return { differing, isolated: a.isolated && b.isolated, exhausted };
 }
 
 /**
@@ -197,6 +205,7 @@ export async function fuzz(
     first.differing
       .filter((d) => confirmed.holding.has(d.call.key))
       .map((d) => ({ call: d.call, old: d.old, now: d.now })),
+    options.askedAlone ?? { left: MAX_ASKED_ALONE },
     options.emit,
   );
   for (const key of alone.dropped) confirmed.holding.delete(key);
@@ -263,12 +272,13 @@ export async function fuzz(
   }
   const byJdk = jdkDetail(letThrough.filter((d) => !seen.has(d.call.id)));
   const byContent = explainedNotes.length === 0 ? "" : `; ${contentNote(explainedNotes)}`;
+  const byExhaustion = first.exhausted === 0 ? "" : `; ${exhaustionNote(first.exhausted)}`;
   refusals.sort((a, b) => compareCodeUnits(a.evidence, b.evidence));
   return {
     check: {
       name: "fuzz",
       status: refusals.length === 0 ? "passed" : "failed",
-      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${byJdk === undefined ? "" : `; ${byJdk}`}${byContent}${networkNote(isolated)}`,
+      detail: `${calls.length} inputs (${proposed} proposed) on ${targets.length} changed entry points, seed ${seed}${byJdk === undefined ? "" : `; ${byJdk}`}${byContent}${byExhaustion}${networkNote(isolated)}`,
     },
     refusals,
   };

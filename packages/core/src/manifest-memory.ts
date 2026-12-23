@@ -29,9 +29,15 @@ export class ManifestConflictError extends Error {
     readonly key: ManifestKey,
     readonly storedHash: string,
     readonly newHash: string,
+    /** The base commit of the stored file, when it is not the key's. */
+    readonly storedBaseCommit?: string,
   ) {
     super(
-      `manifest for ${key.repo} ${key.module} at ${key.baseCommit} already stored with hash ${storedHash}; the new capture has hash ${newHash}`,
+      `manifest for ${key.repo} ${key.module} at ${key.baseCommit} already stored with hash ${storedHash}${
+        storedBaseCommit !== undefined && storedBaseCommit !== key.baseCommit
+          ? ` (the stored file is for base commit ${storedBaseCommit})`
+          : ""
+      }; the new capture has hash ${newHash}`,
     );
   }
 }

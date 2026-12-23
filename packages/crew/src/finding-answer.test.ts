@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
 import { type CrewContext, type CrewEvent, DEFAULT_GATES, type Refusal } from "@sunset-shift/core";
+import { scratchDir } from "@sunset-shift/core/test-support";
 import type { CheckRun, IssueComment, PollOptions, ReviewThread } from "@sunset-shift/tools";
 import { describe, expect, it } from "vitest";
+import type { MigratorResult } from "./agents/migrator.js";
+import { checkpointFile } from "./checkpoint.js";
 import {
   ANSWER_LIMIT,
   ANSWER_OPENING,
@@ -16,6 +20,7 @@ import {
 } from "./finding-answer.js";
 import { runModule } from "./pipeline.js";
 import {
+  codemodResult,
   fakeDeps,
   mergedReport,
   migrated,
@@ -472,6 +477,92 @@ const gitarRefused = () => ({
   ...refusedReport([GITAR_REFUSAL]),
   headSha: HEAD,
   checks: [{ name: "gitar" as const, status: "failed" as const, detail: "Gitar blocks" }],
+});
+
+describe("an accepted answer keeps the session that wrote the patch", () => {
+  const accepted: FindingAnswer = { state: "accepted", findings: [`Bug: ${TITLE}`] };
+
+  /** Gate 1 is refused by Gitar; the second Migrator run is `second`; gate 2 merges. */
+  const run = async (options: {
+    codemodPatch?: string;
+    first?: Partial<MigratorResult>;
+    second: Partial<MigratorResult>;
+  }) => {
+    const path = checkpointFile(scratchDir("finding answer session"), "o-a-m");
+    const gates: Array<{ patchHash: string; patchSource: string; workerSessionId?: string }> = [];
+    const saved: Array<Record<string, unknown>> = [];
+    let runs = 0;
+    const { deps } = fakeDeps({
+      codemod: async () =>
+        options.codemodPatch === undefined
+          ? needsMigrator()
+          : codemodResult({ patchHash: options.codemodPatch }),
+      migrate: async () => {
+        runs++;
+        // With a codemod patch the gates refuse that patch first: this is the Migrator's only run.
+        const early = runs === 1 && options.codemodPatch === undefined;
+        return migrated(early ? (options.first ?? {}) : options.second);
+      },
+      gatekeep: async (i) => {
+        gates.push({
+          patchHash: i.patchHash,
+          patchSource: i.patchSource,
+          ...(i.workerSessionId === undefined ? {} : { workerSessionId: i.workerSessionId }),
+        });
+        if (gates.length === 1) return gitarRefused();
+        saved.push(JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>);
+        return mergedReport();
+      },
+      answerFinding: async () => accepted,
+      checkpoint: { path, presentPatchHash: async () => "" },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    return { outcome, gates, saved };
+  };
+
+  const samePatch: Partial<MigratorResult> = {
+    state: "parked",
+    reason: "same_patch: nothing changed",
+    attempts: 2,
+    patchHash: "p1",
+    answer: "release.yml sets java-version 17 at line 14.",
+  };
+
+  it("gives the Gatekeeper and the checkpoint the session of the run that wrote the patch", async () => {
+    const r = await run({
+      first: { patchHash: "p1", workerSessionId: "s-1" },
+      second: samePatch,
+    });
+    expect(r.outcome.state).toBe("merged");
+    expect(r.gates.map((g) => g.workerSessionId)).toEqual(["s-1", "s-1"]);
+    expect(r.saved[0]).toMatchObject({ stage: "gates", patchHash: "p1", workerSessionId: "s-1" });
+  });
+
+  it("lets a run with an id of its own and the same patch replace it", async () => {
+    const r = await run({
+      first: { patchHash: "p1", workerSessionId: "s-1" },
+      second: { ...samePatch, state: "passed", reason: "ok", workerSessionId: "s-2" },
+    });
+    expect(r.gates.at(-1)?.workerSessionId).toBe("s-2");
+  });
+
+  it("gives no id for a different patch without one", async () => {
+    const r = await run({
+      first: { patchHash: "p1", workerSessionId: "s-1" },
+      second: { patchHash: "p2" },
+    });
+    expect(r.gates.map((g) => g.workerSessionId)).toEqual(["s-1", undefined]);
+    expect(r.saved[0]?.workerSessionId).toBeUndefined();
+  });
+
+  it("keeps an unchanged codemod patch as `codemod`", async () => {
+    const r = await run({
+      codemodPatch: "c1",
+      second: { ...samePatch, patchHash: "c1" },
+    });
+    expect(r.gates.map((g) => g.patchSource)).toEqual(["codemod", "codemod"]);
+    expect(r.gates.map((g) => g.workerSessionId)).toEqual([undefined, undefined]);
+  });
 });
 
 describe("the pipeline answers Gitar before asking Tirion again", () => {

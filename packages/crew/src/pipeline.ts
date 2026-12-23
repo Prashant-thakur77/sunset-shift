@@ -11,7 +11,13 @@
  * end of a module is one event of the kinds the Clerk reads (`REPORT_EVENT_TYPES`).
  */
 import { existsSync } from "node:fs";
-import { type Manifest, manifestHash } from "@sunset-shift/challenger";
+import {
+  type BuildSettings,
+  type Manifest,
+  manifestHash,
+  readBuildSettings,
+  testOnlyOpens as testOnlyOpensOf,
+} from "@sunset-shift/challenger";
 import {
   type AccountRefusal,
   type AutonomySettings,
@@ -58,6 +64,7 @@ import {
 } from "./agents/gatekeeper.js";
 import {
   type AttemptEvidence,
+  clipLine,
   type MigratorContext,
   type MigratorModule,
   type MigratorResult,
@@ -70,6 +77,7 @@ import {
   type ModuleCheckpoint,
   readCheckpoint,
   removeCheckpoint,
+  type StandingRefusal,
   writeCheckpoint,
 } from "./checkpoint.js";
 import type { FindingAnswerer } from "./finding-answer.js";
@@ -361,6 +369,11 @@ export interface PipelineDeps {
    */
   openModules?: (repo: string) => number;
   contexts?: Partial<AgentContexts>;
+  /**
+   * What a module approved on an earlier night needs to find its manifest again: the manifest memory
+   * and tonight's folder. Not a characterizer context, which also decides which characterizer runs.
+   */
+  manifestStore?: Pick<CharacterizerContext, "memory" | "runDir">;
   gatekeeper?: GatekeeperDeps;
   /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
@@ -395,6 +408,8 @@ export interface PipelineDeps {
    * and the file and asks for the review again. It resolves nothing and the gate stays as it is.
    */
   answerRemoved?: RemovedAnswerer;
+  /** Reads the build settings of a worktree, as the Challenger does. Default: `readBuildSettings`. */
+  readSettings?: (dir: string) => Promise<BuildSettings>;
 }
 
 /** Triage rules whose refusal is never carried over: only a person can resolve it. */
@@ -410,6 +425,26 @@ const PARK_RULES: ReadonlySet<string> = new Set([
 ]);
 
 const REASON_LIMIT = 300;
+
+/**
+ * The Challenger's reasons that say something about the wanted change itself: the program's classes,
+ * the framework it runs on, whether it starts and whether it still behaves. A refusal for any other
+ * reason (a failed build, a timeout, a flaky run, an environment fault) says nothing about the change
+ * and is never kept as standing. Reasons of SonarQube and the reviewer are not in the set.
+ */
+const STANDING_REASONS: ReadonlySet<string> = new Set([
+  "class_version_wrong",
+  "class_reader_too_old",
+  "framework_too_old",
+  "program_does_not_start",
+  "run_goal_without_opens",
+  "golden_output_changed",
+  "fuzz_counterexample",
+]);
+/** At most this many standing refusals are kept; the newest stay. */
+const STANDING_MAX = 5;
+/** Each standing refusal's evidence is its first line, cut to this many bytes. */
+const STANDING_LINE_BYTES = 400;
 
 /** Refusals that are a gate's finding a new patch can answer, with the gate's check and name. */
 const GATE_FINDINGS: Readonly<Record<string, { check: string; name: string }>> = {
@@ -859,8 +894,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
    * hash differs, which the Characterizer refuses too.
    */
   const manifestForGate = async (): Promise<ModuleOutcome | "characterize" | undefined> => {
-    const ctx = deps.contexts?.characterizer;
-    if (ctx === undefined) return undefined;
+    const ctx = deps.manifestStore ?? deps.contexts?.characterizer;
+    if (ctx === undefined) {
+      emit("manifest_store_missing", {});
+      return undefined;
+    }
     const restored = await restoreManifest(
       ctx,
       { id: input.module, path: input.modulePath, packaging: input.moduleType },
@@ -896,6 +934,19 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   let manifest: Manifest | undefined;
   let residue: CodemodResult["residue"] | undefined;
   let round = 0;
+  // The Challenger's refusals of earlier attempts of this module over all rounds (see STANDING_REASONS).
+  let standing: StandingRefusal[] = [];
+  /** Keeps the program-related refusals among `items`: one per reason and first line, newest five. */
+  const keepStanding = (items: readonly { reason: string; evidence: string }[]): void => {
+    for (const item of items) {
+      if (!STANDING_REASONS.has(item.reason)) continue;
+      const line = clipLine(firstLine(item.evidence), STANDING_LINE_BYTES);
+      if (line === "") continue;
+      if (standing.some((s) => s.reason === item.reason && s.evidence === line)) continue;
+      standing.push({ reason: item.reason, evidence: line });
+    }
+    if (standing.length > STANDING_MAX) standing = standing.slice(-STANDING_MAX);
+  };
   // The Gatekeeper loop the next `gate()` starts at: above 0 only after a resumed checkpoint.
   let loopFrom = 0;
   // Task 101: true only while the worktree is shown to hold nothing but the base commit and the
@@ -945,6 +996,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       flakyReruns,
       restoredWorkflowFiles: [...workflowFiles].sort(compareCodeUnits),
       ...(bodyNotes.size === 0 ? {} : { bodyNotes: [...bodyNotes].sort(compareCodeUnits) }),
+      ...(standing.length === 0 ? {} : { standing: [...standing] }),
       ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
       evidence: extra.evidence ?? [],
       refusals: extra.refusals ?? [],
@@ -1141,6 +1193,26 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     }
   };
 
+  /** Packages the patch opens for the tests only; set by `gate` before the text is built. */
+  let testOnlyOpens: readonly string[] = [];
+
+  /**
+   * Reads the settings of the worktree and compares them with the base commit's (the manifest's). A
+   * settings file that cannot be read names nothing: the Challenger refuses such a patch on its own.
+   */
+  const findTestOnlyOpens = async (): Promise<readonly string[]> => {
+    const before = manifest?.settings;
+    if (before === undefined) return [];
+    try {
+      return testOnlyOpensOf(before, await (deps.readSettings ?? readBuildSettings)(input.dir));
+    } catch (error) {
+      emit("test_only_opens_unread", {
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+      return [];
+    }
+  };
+
   /** The pull request text of this module, from the manifest numbers the module has. */
   const migrationBody = (): string => {
     // A manifest restored from a checkpoint or a test double may lack a part: the sentence is left out.
@@ -1152,7 +1224,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       toClassMajor: input.pack.checks.classMajor,
       packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,
+      // `totals.failed` counts failed and errored calls, the same unit as `totals.executed`; skipped calls are in neither.
+      failedBefore: manifest?.totals?.failed,
+      testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
+      curedRefusals: standing.map((s) => s.evidence),
     });
   };
 
@@ -1165,6 +1241,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     for (let loop = firstLoop; loop < maxLoops; loop++) {
       pass = loop;
       step("started", { step: "gatekeep", loop });
+      testOnlyOpens = await findTestOnlyOpens();
       const hash = patchHash ?? "";
       const report = await asRole("gatekeeper", `patch ${hash.slice(0, 12)} ready to check`, () =>
         doGatekeep({
@@ -1343,7 +1420,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       closedFindings.length === 0
         ? ""
         : `; the crew answered Gitar's finding "${redact(closedFindings.join("; ")).slice(0, REASON_LIMIT)}" and Gitar closed it`;
-    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${answeredNote}`;
+    // The Challenger's checks that did not run are named, so the person sees what nobody looked at.
+    const gaps = result.ready.notRun
+      .filter((n) => n.name.startsWith("challenger."))
+      .map((n) => n.name.slice("challenger.".length));
+    const gapNote = gaps.length === 0 ? "" : `, not checked: ${gaps.join(", ")}`;
+    const opensNote =
+      testOnlyOpens.length === 0 ? "" : `, opened for the tests only: ${testOnlyOpens.join(", ")}`;
+    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${gapNote}${opensNote}${answeredNote}`;
     return parkForApproval(reason, verdict, { prNumber, headSha }, cause);
   };
 
@@ -1426,6 +1510,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repoTexts: input.repoTexts ?? [],
         ...(input.overrides?.attempts === undefined ? {} : { maxAttempts: maxAttempts }),
         ...(retryFrom === undefined ? {} : { retryFrom }),
+        ...(retryFrom === undefined || standing.length === 0
+          ? {}
+          : { standingRefusals: standing.map((s) => `${s.reason}: ${s.evidence}`) }),
         ...(openModules === undefined ? {} : { openModules: () => openModules(input.repo) }),
         ...(codemodEvidence === undefined || codemodEvidence.length === 0
           ? {}
@@ -1439,13 +1526,22 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         () => doMigrate(migrateInput),
       );
       attempts = result.attempts;
+      keepStanding(result.attemptRefusals ?? []);
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
-      workerSessionId = result.workerSessionId;
-      patchSource = "worker";
+      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
+      const sameWithoutSession =
+        sameAsRefused &&
+        result.workerSessionId === undefined &&
+        (result.state === "passed" || result.state === "parked");
+      // The same patch again keeps the session (and the source) of the run that wrote it; a different
+      // patch gets the id of its own result, also `undefined`, never the session of another patch.
+      if (!sameWithoutSession) {
+        workerSessionId = result.workerSessionId;
+        patchSource = "worker";
+      }
       for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
-      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
       if (
         sameAsRefused &&
         ((result.state === "passed" && result.verdict !== undefined) ||
@@ -1568,6 +1664,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           ((carried.attempts ?? 0) === 0 &&
             carried.workerSessionId === undefined &&
             carried.patchSource !== "worker"));
+    }
+    // The limits are those of one night: a start from the beginning begins at its first attempt.
+    // `baseShown` above has read the carried outcome's own numbers. A module that goes on from an
+    // approval keeps them; a resume from a checkpoint returned above with the checkpoint's numbers.
+    if (!fromApproval) {
+      attempts = 0;
+      environmentRetries = 0;
     }
 
     // 1. characterize
@@ -1700,6 +1803,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           codemodEvidence.push(restoredTestsEvidence(result.restoredTestFiles, result.residue));
           emit("restored_tests_sent", { files: restoredTests.join(", ") });
         }
+        keepStanding(codemodEvidence.filter((e) => e.kind === "refused"));
         await saveCheckpoint("migrate", { evidence: codemodEvidence });
         return afterMigrate(await migrateLoop(undefined, codemodEvidence));
       }
@@ -1776,9 +1880,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
     manifest = cp.manifest;
     residue = cp.residue;
+    // The same patch as the carried module's keeps the session and source it had when the checkpoint
+    // has none; another patch never gets the session of this one.
+    const samePatchAsCarried =
+      input.carried?.patchHash !== undefined && input.carried.patchHash === cp.patchHash;
     patchHash = cp.patchHash;
-    patchSource = cp.patchSource;
-    workerSessionId = cp.workerSessionId;
+    patchSource = cp.patchSource ?? (samePatchAsCarried ? input.carried?.patchSource : undefined);
+    workerSessionId =
+      cp.workerSessionId ?? (samePatchAsCarried ? input.carried?.workerSessionId : undefined);
     // The checkpoint's own counters win over the carried ones (task 101): it was written later.
     attempts = cp.attempts;
     environmentRetries = cp.environmentRetries;
@@ -1797,6 +1906,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           .map((line) => /^- (.+) \((?:modified|added|deleted) by the recipes\)$/.exec(line)?.[1])
           .filter((file): file is string => file !== undefined);
       }
+    standing = [...(cp.standing ?? [])];
     emit("resumed_from_checkpoint", {
       stage: cp.stage,
       // At the gates: the attempt that wrote the patch. With the Migrator: the attempt it goes on at.

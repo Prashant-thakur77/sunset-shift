@@ -14,11 +14,22 @@ export interface PullRequestTextInput {
   toClassMajor?: number | undefined;
   /** The module type as it is: its Maven packaging (`jar`, `war`, ...). */
   packaging: string;
-  /** Tests that ran before the change (the manifest's `totals.executed`). */
+  /** Tests that ran before the change, failing ones included (the manifest's `totals.executed`). */
   testsRun?: number | undefined;
+  /** Calls of tests that already failed before the change (the manifest's `totals.failed`, same unit as `testsRun`; not the number of ids in `failingBefore`). */
+  failedBefore?: number | undefined;
   /** Recorded calls compared with the old behaviour. */
   callsCompared?: number | undefined;
+  /** Packages (`java.base/java.lang`) the patch opens for the tests only; none leaves the text as it is. */
+  testOnlyOpens?: readonly string[] | undefined;
+  /** First lines of the Challenger's refusals of earlier attempts that this patch cured. */
+  curedRefusals?: readonly string[] | undefined;
 }
+
+/** At most this many cured refusals are named. */
+const CURED_SHOWN = 3;
+/** Each cured refusal is cut to this many characters. */
+const CURED_CHARS = 300;
 
 /** The Java version of a class major version (52 is Java 8); `undefined` below Java 1.1's 45. */
 export function javaOfClassMajor(major: number | undefined): number | undefined {
@@ -68,17 +79,42 @@ export function pullRequestText(input: PullRequestTextInput): string {
 
   const checked: string[] = [];
   if (positive(input.testsRun)) {
-    checked.push(`${plural(input.testsRun, "test", "tests")} ran before the change`);
+    const failed = positive(input.failedBefore) ? input.failedBefore : 0;
+    if (failed < input.testsRun) {
+      const passed = input.testsRun - failed;
+      const verb = passed === 1 ? "passes" : "pass";
+      const already = failed > 0 ? ` (${failed} more already failed before it)` : "";
+      checked.push(
+        `the ${plural(passed, "test", "tests")} that passed before the change ran again on ${target} and ${verb}${already}`,
+      );
+    }
   }
   checked.push("the test files are unchanged");
   if (positive(input.callsCompared)) {
     checked.push(`${plural(input.callsCompared, "recorded call", "recorded calls")} compared`);
   }
 
+  const opened = (input.testOnlyOpens ?? []).map(plainName);
+  const openedNote =
+    opened.length === 0
+      ? ""
+      : ` The tests run with ${opened.join(", ")} opened (--add-opens). If the library itself needs that, a program that uses it on Java ${to ?? 17} has to open the package too.`;
+
+  const cured = (input.curedRefusals ?? [])
+    .slice(0, CURED_SHOWN)
+    .map((r) => Array.from(plainName(r).replaceAll('"', "'")).slice(0, CURED_CHARS).join(""));
+  const curedNote =
+    cured.length === 0
+      ? []
+      : [
+          `Asked for by the crew's own checks: an earlier attempt was refused with ${cured.map((r) => `"${r}"`).join("; ")}. This patch passes the same checks.`,
+        ];
+
   return [
     `Sunset Shift migrates ${module} ${move} with the ${pack} pack.`,
     onPurpose,
     `Checked: ${checked.join("; ")}.`,
-    "Not checked: the application was not started in its real surroundings.",
+    ...curedNote,
+    `Not checked: the application was not started in its real surroundings.${openedNote}`,
   ].join("\n\n");
 }

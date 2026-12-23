@@ -77,6 +77,12 @@ real_jars=(
   "org.springframework:spring-core:5.3.39"
   "net.bytebuddy:byte-buddy:1.10.18"
   "net.bytebuddy:byte-buddy:1.11.22"
+  "com.google.inject:guice:3.0"
+  "com.google.inject:guice:5.0.1"
+  "javax.inject:javax.inject:1"
+  "aopalliance:aopalliance:1.0"
+  "com.google.guava:guava:33.7.2-jre"
+  "com.google.guava:failureaccess:1.0.3"
 )
 for coordinate in "${real_jars[@]}"; do
   IFS=: read -r group name version <<<"$coordinate"

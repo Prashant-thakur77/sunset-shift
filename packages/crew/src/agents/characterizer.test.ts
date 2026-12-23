@@ -401,6 +401,34 @@ describe("manifest capture and lock", () => {
     expect(files).toHaveLength(1);
   });
 
+  it("replaces the file of another base commit, keeps the old one and emits manifest_superseded", async () => {
+    const s = await setup();
+    const oldKey = { ...KEY, baseCommit: "031f9f52aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" };
+    const old = await storeManifest(s.ctx, MODULE, oldKey, fakeManifest("a"));
+    const seen: Array<[string, unknown]> = [];
+    const next = await storeManifest(s.ctx, MODULE, KEY, fakeManifest("b"), undefined, (k, d) =>
+      seen.push([k, d]),
+    );
+    expect(next.hash).not.toBe(old.hash);
+    expect(next.superseded?.from).toBe(oldKey.baseCommit);
+    expect(seen.map(([k]) => k)).toEqual(["manifest_superseded"]);
+    const files = await readdir(join(s.ctx.runDir, "manifests"));
+    expect(files).toHaveLength(2);
+    const keptFile = files.find((f) => f.includes(".031f9f52a."));
+    expect(keptFile).toBeDefined();
+    const keptDoc = JSON.parse(
+      await readFile(join(s.ctx.runDir, "manifests", keptFile ?? ""), "utf8"),
+    ) as { hash: string };
+    expect(keptDoc.hash).toBe(old.hash);
+    const current = JSON.parse(await readFile(next.path, "utf8")) as { hash: string };
+    expect(current.hash).toBe(next.hash);
+    // The old base commit does not get the new file.
+    expect(await restoreManifest(s.ctx, MODULE, oldKey, () => undefined)).toEqual({
+      state: "missing",
+      reason: NO_MANIFEST_RECORD,
+    });
+  });
+
   it("stores the same capture twice with another buildSeconds as a no-op, not a conflict", async () => {
     const s = await setup();
     const a = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 40 });
@@ -690,6 +718,33 @@ describe("manifest capture and lock", () => {
       reason: "no test ran",
     });
     expect(kinds(s.events)).toContain("characterize_failed");
+  });
+
+  it("skips a capture that ends on the target release like a module with classes, and parks another error", async () => {
+    const line = "Fatal error compiling: invalid target release: 17";
+    const s = await setup({
+      capture: async () => {
+        throw new Error(`cannot capture: Maven failed on the old JDK: ${line}`);
+      },
+    });
+    const reason =
+      "already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate";
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toEqual({ state: "skipped", reason });
+    expect(s.events.find((e) => e.kind === "module_skipped")?.data).toEqual({
+      reason,
+      mavenLine: `cannot capture: Maven failed on the old JDK: ${line}`,
+    });
+    expect(kinds(s.events)).not.toContain("characterize_failed");
+    const other = await setup({
+      capture: async () => {
+        throw new Error("cannot capture: Maven failed on the old JDK: invalid target release: 11");
+      },
+    });
+    expect(await characterize(repoAt(other.root), MODULE, other.ctx)).toMatchObject({
+      state: "stopped",
+      kind: "capture_failed",
+    });
+    expect(kinds(other.events)).toContain("characterize_failed");
   });
 
   it("marks a build whose Maven the sandbox cannot find as a machine fault", async () => {

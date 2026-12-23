@@ -373,6 +373,73 @@ describe("a module after a crash", () => {
     });
   });
 
+  it("a carried module with 5 attempts starts a new night at 0 attempts and 0 environment retries", async () => {
+    const n = night("carried new night");
+    const gitar: Refusal = { reason: "gitar_blocking", evidence: "Quality: one" };
+    let gates = 0;
+    const retries: unknown[] = [];
+    const run = n.run(
+      {
+        codemod: async () => codemodResult({ patchHash: "c1", environmentRetries: 0 }),
+        migrate: async (i) => {
+          retries.push(i.retryFrom);
+          return migrated({ attempts: 1, patchHash: "p1" });
+        },
+        gatekeep: async () => (++gates === 1 ? refusedReport([gitar]) : mergedReport()),
+      },
+      "",
+      {
+        carried: carriedFrom({
+          attempts: 5,
+          environmentRetries: 2,
+          reason: "attempt_limit: 5 of 5",
+        }),
+      },
+    );
+    const outcome = await run.done;
+    expect(outcome).toMatchObject({ state: "merged", attempts: 1, environmentRetries: 0 });
+    expect(retries[0]).toMatchObject({ attempts: 0, patchHash: "c1" });
+    expect(run.calls).toContain("migrate");
+  });
+
+  it("a carried module with an approval decision keeps its attempts and environment retries", async () => {
+    const n = night("carried approval numbers");
+    const second = n.run(
+      { ...merging, approvals: { state: async () => "pending", request: async () => undefined } },
+      "p3",
+      {
+        carried: carriedFrom({
+          awaiting: "approval",
+          verdict: { ok: true, checks: [] },
+          patchHash: "p3",
+          reason: "approval: needed",
+          attempts: 4,
+          environmentRetries: 1,
+        }),
+      },
+    );
+    expect(await second.done).toMatchObject({ attempts: 4, environmentRetries: 1 });
+  });
+
+  it("a carried module resumed from a checkpoint keeps the checkpoint's attempts", async () => {
+    const n = night("carried checkpoint numbers");
+    const kill = killedIn();
+    const carried = carriedFrom({ attempts: 5, environmentRetries: 2 });
+    void n.run(
+      {
+        codemod: async () => needsMigrator(),
+        migrate: async () => migrated({ attempts: 2, patchHash: "p2", workerSessionId: "s-2" }),
+        gatekeep: kill.hang,
+      },
+      "",
+      { carried },
+    ).done;
+    await kill.reached;
+    const second = n.run(merging, "p2", { carried });
+    expect(await second.done).toMatchObject({ state: "merged", attempts: 2 });
+    expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({ stage: "gates" });
+  });
+
   it.each([
     ["a changed worktree", "other", {}, "the worktree no longer holds its patch"],
     ["another base commit", "p3", { baseCommit: "def456" }, "another base commit"],
@@ -446,7 +513,8 @@ describe("a module after a crash", () => {
     await kill.reached;
     expect(JSON.parse(readFileSync(n.path, "utf8"))).toMatchObject({
       stage: "migrate",
-      attempts: 1,
+      // A new night counts from 0, not from the carried 1.
+      attempts: 0,
     });
 
     const resets: number[] = [];
@@ -461,7 +529,7 @@ describe("a module after a crash", () => {
     expect(resets).toEqual([]);
     expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({
       stage: "migrate",
-      attempt: 2,
+      attempt: 1,
     });
   });
 

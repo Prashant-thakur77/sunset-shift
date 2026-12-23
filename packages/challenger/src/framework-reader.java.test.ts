@@ -171,4 +171,30 @@ describe("the probe on a real JDK", () => {
     expect((await ask("1.10.18"))?.state).toBe("fail");
     expect((await ask("1.11.22"))?.state).toBe("ok");
   });
+
+  it("judges the real Guice jars: 3.0 cannot create an object on Java 17, 5.0.1 can", async () => {
+    const java17 = process.env.JAVA17_HOME;
+    if (!java17) throw new Error("JAVA17_HOME is not set");
+    const dir = await scratch("real-guice");
+    const classFile = await realClass(java17, dir);
+    const others = [
+      await primedJar("javax.inject", "javax.inject", "1"),
+      await primedJar("aopalliance", "aopalliance", "1.0"),
+      await primedJar("com.google.guava", "guava", "33.7.2-jre"),
+      await primedJar("com.google.guava", "failureaccess", "1.0.3"),
+    ];
+    const ask = async (version: string) => {
+      const jar = await primedJar("com.google.inject", "guice", version);
+      const result = await runReaderProbe({
+        javaHome: java17,
+        library: "guice",
+        jar,
+        classpath: [jar, ...others],
+        classFile,
+      });
+      return parseReader(result.stdout);
+    };
+    expect((await ask("3.0"))?.state).toBe("fail");
+    expect((await ask("5.0.1"))?.state).toBe("ok");
+  });
 });

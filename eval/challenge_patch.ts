@@ -156,6 +156,24 @@ async function scoutModules(root: string): Promise<ScoutModule[]> {
   return report.modules;
 }
 
+/**
+ * The modules to judge, in the crew's order. A root `pom` with at least one module with tests below
+ * it (a module that names the root in `dependsOn`, which holds its `<parent>`) is judged once, as the
+ * root: its build covers every part, and its own folder needs no tests. Those modules are not judged
+ * alone. Any other module with tests is judged alone, as is every module of a one-module project.
+ */
+export function judgedModules(all: ScoutModule[]): ScoutModule[] {
+  const root = all.find((m) => m.path === "." && m.packaging === "pom");
+  const parts = (m: ScoutModule): boolean =>
+    root !== undefined && m !== root && m.path !== "." && m.dependsOn.includes(root.id);
+  const wholeTree = root !== undefined && all.some((m) => parts(m) && m.testMethods > 0);
+  return all.filter((m) => {
+    if (wholeTree && m === root) return true;
+    if (wholeTree && parts(m)) return false;
+    return m.testMethods > 0;
+  });
+}
+
 /** `dependency:go-offline` through the Migrator's own function: online, shared local repository. */
 async function resolveOffline(dir: string, javaHome: string, env: EnvSource): Promise<void> {
   await resolveDependencies(
@@ -250,7 +268,7 @@ export async function runChallenge(
           });
       })();
     // The Scout's modules are in the crew's order; those without tests on the base commit are not judged.
-    const modules = (await listModules(before)).filter((m) => m.testMethods > 0);
+    const modules = judgedModules(await listModules(before));
     emit("modules_listed", { modules: modules.length });
     const reports: ModuleReport[] = [];
     for (const m of modules) {

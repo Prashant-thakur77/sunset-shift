@@ -22,11 +22,34 @@ export interface SettingHit {
   profile?: string;
 }
 
+export interface RunGoalOpening {
+  file: string;
+  line: number;
+  /** Resolved text of the `<Add-Opens>` entry. */
+  value: string;
+  /** `<module>/<package>` items of the entry. */
+  packages: string[];
+  /** Items that no `jvmArguments` of the Spring Boot plugin, nor the run property, opens. */
+  missing: string[];
+}
+
 export interface BuildSettings {
   /** Hiding flags found, such as `skipTests=true`, with resolved values. */
   flags: SettingHit[];
   /** Compared settings keyed `<pom>:<setting>[ (profile <id>)]`, sorted values. */
   lists: Record<string, string[]>;
+  /**
+   * Settings that run the tests in another process or class loader (`useSystemClassLoader=false`,
+   * `forkCount=0`, `forkMode=never`). They hide no test, so they are not in `flags`. Absent in
+   * manifests captured by an earlier version.
+   */
+  testLoader?: SettingHit[];
+  /**
+   * `<Add-Opens>` manifest entries with the packages that the Spring Boot plugin's run goal does not
+   * open (`missing`; empty when the plugin is absent or opens all). Absent in manifests captured by an
+   * earlier version.
+   */
+  runGoalOpens?: RunGoalOpening[];
   /** Module directories, relative to the module root. */
   modules: string[];
   /** SHA-256 of build files that change how tests run, keyed by path relative to the module. */
@@ -67,6 +90,21 @@ const CONFIG_FLAGS =
   /(-D(skipTests|maven\.test\.skip|maven\.test\.failure\.ignore|test|surefire\.excludesFile|groups|excludedGroups)\b\S*|(^|\s)(-fn|--fail-never|-fae|--fail-at-end)(\s|$))/g;
 const MVN_FILES = ["extensions.xml", "jvm.config"];
 const JUNIT_PROPERTIES = "src/main/resources/junit-platform.properties";
+const LOADER_PLUGIN_SETTINGS = new Set(["useSystemClassLoader", "forkCount", "forkMode"]);
+/** User properties of Surefire (`plugin.xml`: `surefire.useSystemClassLoader`, `forkCount`, `forkMode`). */
+const LOADER_PROPERTIES = new Set(["surefire.useSystemClassLoader", "forkCount", "forkMode"]);
+const FORK_ZERO = /^0(\.0)?C?$/;
+
+/** Whether `value` of `setting` runs the tests in another class loader. */
+function isLoaderValue(setting: string, value: string): boolean {
+  const v = value.trim();
+  if (setting.endsWith("useSystemClassLoader")) return v === "false";
+  if (setting.endsWith("forkMode")) return v === "never";
+  return FORK_ZERO.test(v);
+}
+
+const CONFIG_LOADER = /-D(surefire\.useSystemClassLoader|forkCount|forkMode)=(\S+)/g;
+
 /** Settings that hide every test of the module when set outside a profile. */
 const HARD_SKIPS =
   /^(skipTests|maven\.test\.skip|skipExec|surefire skip|-DskipTests\b.*|-Dmaven\.test\.skip\b.*)$/;
@@ -156,6 +194,55 @@ function argTokens(values: readonly string[]): string[] {
   return out;
 }
 
+const BOOT_GROUP = "org.springframework.boot";
+const BOOT_ARTIFACT = "spring-boot-maven-plugin";
+const RUN_PROPERTIES = new Set(["spring-boot.run.jvmArguments", "run.jvmArguments"]);
+
+function isBootPlugin(node: XmlValue): boolean {
+  return (
+    isNode(node) &&
+    textOf(node.artifactId ?? "").trim() === BOOT_ARTIFACT &&
+    textOf(node.groupId ?? "").trim() === BOOT_GROUP
+  );
+}
+
+/** Boot plugins declared under `build/plugins` (not `pluginManagement`) of `scope`. */
+function bootPluginsOf(scope: XmlNode): XmlValue[] {
+  if (!isNode(scope.build)) return [];
+  return asArray(scope.build.plugins)
+    .filter(isNode)
+    .flatMap((plugins) => asArray(plugins.plugin))
+    .filter(isBootPlugin);
+}
+
+/** `<module>/<package>` items that `--add-opens` options of `values` open. */
+function openedPackages(values: readonly string[]): string[] {
+  return argTokens(values)
+    .filter((t) => t.startsWith("--add-opens="))
+    .map((t) => t.slice("--add-opens=".length).split("=")[0] as string);
+}
+
+/** Every value of the test `argLine` settings (`argLine` of Surefire and the `argLine` property). */
+function argLineValues(settings: BuildSettings): string[] {
+  return Object.entries(settings.lists)
+    .filter(([key]) => key.includes(":argLine"))
+    .flatMap(([, values]) => values);
+}
+
+/**
+ * `<module>/<package>` items that the test `argLine` of `now` opens with `--add-opens`, that the test
+ * `argLine` of `before` (the base commit) did not open, and that no `<Add-Opens>` manifest entry of
+ * `now` opens. A program that uses the library does not get such an option. Sorted by code unit.
+ */
+export function testOnlyOpens(before: BuildSettings, now: BuildSettings): string[] {
+  const known = new Set([
+    ...openedPackages(argLineValues(before)),
+    ...(now.runGoalOpens ?? []).flatMap((entry) => entry.packages),
+  ]);
+  const added = openedPackages(argLineValues(now)).filter((p) => !known.has(p));
+  return [...new Set(added)].sort(compareCodeUnits);
+}
+
 const ARG_PLACEHOLDER = /^[@$]\{argLine\}$/;
 
 export interface ArgLineContext {
@@ -241,7 +328,17 @@ export async function readBuildSettings(
   options: ReadSettingsOptions = {},
 ): Promise<BuildSettings> {
   const repoRoot = resolve(options.repoRoot ?? (await findRepoRoot(moduleDir)));
-  const settings: BuildSettings = { flags: [], lists: {}, modules: [], files: {} };
+  const settings: BuildSettings = {
+    flags: [],
+    lists: {},
+    modules: [],
+    files: {},
+    testLoader: [],
+    runGoalOpens: [],
+  };
+  const manifestOpens: Omit<RunGoalOpening, "missing">[] = [];
+  const runOpened = new Set<string>();
+  let hasBootPlugin = false;
   const seen = new Set<string>();
   const moduleDirs: string[] = [moduleDir];
   const relPath = (path: string) => toPosix(relative(moduleDir, path));
@@ -270,10 +367,32 @@ export async function readBuildSettings(
         ...(profile === undefined ? {} : { profile }),
       });
     };
+    const addLoader = (setting: string, value: string, needle: string) => {
+      settings.testLoader?.push({
+        file: rel,
+        line: lineOf(fileText, needle, from),
+        setting,
+        value,
+        ...(profile === undefined ? {} : { profile }),
+      });
+    };
+    for (const [name, value] of Object.entries(propertiesOf(scope))) {
+      const v = resolveProperties(value, props);
+      if (LOADER_PROPERTIES.has(name) && isLoaderValue(name, v)) addLoader(name, v, `<${name}>`);
+      if (RUN_PROPERTIES.has(name)) for (const p of openedPackages([v])) runOpened.add(p);
+    }
     const surefireNodes: XmlValue[] = [];
     const visit = (name: string, item: XmlValue) => {
       if (name === "plugin" && isSurefirePlugin(item)) surefireNodes.push(item);
       const v = resolveProperties(textOf(item).trim(), props);
+      if (name === "Add-Opens") {
+        manifestOpens.push({
+          file: rel,
+          line: lineOf(fileText, "<Add-Opens>", from),
+          value: v,
+          packages: v.split(/\s+/).filter((p) => p !== ""),
+        });
+      }
       if (FLAGS.has(name) && v !== "false") addFlag(name, v, `<${name}`);
       if (isModule && name === "module" && typeof item === "string") {
         settings.modules.push(relPath(join(dir, item.trim())));
@@ -291,6 +410,21 @@ export async function readBuildSettings(
         const v = resolveProperties(textOf(value).trim(), props);
         if (SUREFIRE_FLAGS.has(name) && v !== "false") addFlag(`surefire ${name}`, v, `<${name}>`);
         if (LISTED.has(name)) addList(name, v);
+        if (LOADER_PLUGIN_SETTINGS.has(name) && isLoaderValue(name, v))
+          addLoader(name, v, `<${name}>`);
+      });
+    }
+    for (const plugin of bootPluginsOf(scope)) {
+      hasBootPlugin = true;
+      walk(plugin, [], (name, value) => {
+        if (name !== "jvmArguments") return;
+        const text = resolveProperties(
+          asArray(value)
+            .map((x) => textOf(x))
+            .join(" "),
+          props,
+        );
+        for (const p of openedPackages([text])) runOpened.add(p);
       });
     }
     const argLine = propertiesOf(scope).argLine;
@@ -369,6 +503,16 @@ export async function readBuildSettings(
         value: "set",
       });
     }
+    for (const hit of config?.matchAll(CONFIG_LOADER) ?? []) {
+      const [text = "", name = "", value = ""] = hit;
+      if (!isLoaderValue(name, value)) continue;
+      settings.testLoader?.push({
+        file: relPath(configPath),
+        line: lineOf(config ?? "", text),
+        setting: name,
+        value,
+      });
+    }
     for (const name of MVN_FILES) {
       const path = join(base, ".mvn", name);
       const content = await readOptional(path);
@@ -379,6 +523,12 @@ export async function readBuildSettings(
     const path = join(dir, JUNIT_PROPERTIES);
     const content = await readOptional(path);
     if (content !== undefined) settings.files[relPath(path)] = sha256(content);
+  }
+  for (const entry of manifestOpens) {
+    settings.runGoalOpens?.push({
+      ...entry,
+      missing: hasBootPlugin ? entry.packages.filter((p) => !runOpened.has(p)) : [],
+    });
   }
   settings.files = Object.fromEntries(
     Object.entries(settings.files).sort(([a], [b]) => compareCodeUnits(a, b)),

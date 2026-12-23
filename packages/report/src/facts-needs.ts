@@ -315,6 +315,21 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     heading: "A library of the module is too old to read the new classes",
     meaning: null,
   },
+  test_loader_changed: {
+    heading: "The change moved the tests into another class loader",
+    meaning:
+      "The tests would run in a class loader that a real program does not have; a test that needs it shows that the code itself depends on the class loader of Java 8. Remove the setting; if a test then fails because the application class loader is not a URLClassLoader, the production code needs the change, or the module needs a person.",
+  },
+  run_goal_without_opens: {
+    heading: "The run goal of the Spring Boot plugin does not get the openings of the manifest",
+    meaning:
+      "`java -jar` reads `Add-Opens` from the manifest, but `mvn spring-boot:run` does not, and ends with InaccessibleObjectException. Give spring-boot-maven-plugin `<jvmArguments>` with `--add-opens <module>/<package>=ALL-UNNAMED` for each opened package.",
+  },
+  program_does_not_start: {
+    heading: "A program that started before no longer starts",
+    meaning:
+      "The program of the module started on the old Java and ends on the new one. Raise the library the message names to a version that supports Java 17; if the program needs `--add-opens`, put `Add-Opens` into the archive's manifest, because a flag in Surefire's `argLine` does not reach the program.",
+  },
   framework_too_old: {
     heading: "The module's Spring is too old to read the new classes",
     meaning: null,

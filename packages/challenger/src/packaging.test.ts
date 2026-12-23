@@ -21,6 +21,7 @@ import {
 import { recordingSink } from "./recording-sink.js";
 import { readSurefireReports, type TestResults } from "./surefire.js";
 import { copyFixture, fakeRunner, recordedXml, scratch } from "./test-support/fixture.js";
+import { FRONTEND_SKIPS } from "./workcopy.js";
 
 const result = (over: Partial<MavenResult> = {}): MavenResult => ({
   exitCode: 0,
@@ -419,6 +420,8 @@ describe("the package check in challenge", () => {
       }),
     });
     expect(seen.map((o) => o.args)).toEqual([["package", "-DskipTests"]]);
+    // The package check runs the real build: no front-end step is switched off.
+    for (const skip of FRONTEND_SKIPS) expect(seen.flatMap((o) => o.args)).not.toContain(skip);
     expect(verdict.checks.find((c) => c.name === "package")).toMatchObject({
       status: "passed",
       detail: expect.stringContaining(

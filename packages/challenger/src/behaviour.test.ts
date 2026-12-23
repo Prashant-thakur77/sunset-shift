@@ -42,7 +42,7 @@ import {
   shrinkInput,
   type Value,
 } from "./values.js";
-import { prepareWorkCopy } from "./workcopy.js";
+import { FRONTEND_SKIPS, prepareWorkCopy } from "./workcopy.js";
 
 const CALC = "com.example.calc.Calculator";
 const POINTS = [
@@ -657,6 +657,7 @@ describe("work copy", () => {
       emit: (kind) => events.push(kind),
     });
     expect(seen[0]?.[0]).toBe("test-compile");
+    expect(seen[0]).toEqual(expect.arrayContaining([...FRONTEND_SKIPS]));
     expect(events).toEqual(["work_copy_built"]);
     // Nothing compiled in the fake build: both directories are there and empty.
     expect(await readdir(copy.classesDir)).toEqual([]);

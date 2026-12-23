@@ -7,26 +7,34 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  type BaselineProgram,
   type ChallengeOptions,
   challenge as challengeModule,
   challengeTestMigration,
+  collectReports,
   type Manifest,
   type MavenRunner,
   type MigrationSnapshot,
+  measureBaselinePrograms,
   measurePackageBaseline,
   type PackageBaseline,
   type PackageOptions,
   type PackageOutcome,
+  type ProgramStarter,
+  readSurefireReports,
   resolveModuleDir,
   runPackage,
   snapshotForMigration,
   type TestMigrationOptions,
 } from "@sunset-shift/challenger";
 import {
+  type CommandRunner,
+  compareCodeUnits,
   type EnvSource,
   type JsonObject,
   moduleSlug,
   redact,
+  runCommand,
   SYSTEM_PROGRAM_PATH,
   sunsetPath,
   systemProgram,
@@ -56,12 +64,19 @@ export const RELEASE_CHECK_TIMEOUT_MS = 30 * 60_000;
 export interface ReleaseChecksOptions {
   /** The module's worktree. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the check runs there. */
+  modulePath: string;
   /** The target JDK, as the Challenger uses it. */
   javaHome: string;
   env: EnvSource;
   /** Same meaning as the Challenger's `offline`; left out it is online, like the Challenger. */
   offline?: boolean;
   timeoutMs?: number;
+  /**
+   * Adds `-Dmaven.test.failure.ignore=true` before `test`, so every module is tested and only a
+   * compile error or a broken plugin fails the exit code. Used with {@link knownFailureRunner}.
+   */
+  ignoreTestFailures?: boolean;
 }
 
 /**
@@ -87,9 +102,11 @@ export function releaseChecks(options: ReleaseChecksOptions): GateCheck[] {
         "--no-transfer-progress",
         ...(options.offline === true ? ["-o"] : []),
         `-Dmaven.repo.local=${sunsetPath(["m2"], options.env)}`,
+        ...(options.ignoreTestFailures === true ? ["-Dmaven.test.failure.ignore=true"] : []),
         "test",
       ],
-      cwd: options.dir,
+      // Only the check runs in the module's folder; the patch and diff belong to the worktree.
+      cwd: resolveModuleDir(options.dir, options.modulePath),
       timeoutMs: options.timeoutMs ?? RELEASE_CHECK_TIMEOUT_MS,
     },
   ];
@@ -106,6 +123,70 @@ export interface WorkerReleaseGateOptions extends ReleaseChecksOptions {
   /** Default `releaseGate` of `packages/tools`. Tests pass a fake. */
   gate?: (ctx: GateContext, input: ReleaseGateInput) => Promise<ReleaseGateResult>;
   runCheck?: GateContext["runCheck"];
+  /**
+   * The ids (`Class#method`) of the tests that failed before the change, from the module's recorded
+   * manifest. Left out or empty, the check is judged by its exit code alone.
+   */
+  failingBefore?: () => readonly string[] | Promise<readonly string[]>;
+}
+
+/** Most test ids named in a line or an event. */
+const NAMED_TESTS = 5;
+const EVENT_TESTS = 10;
+
+/**
+ * Wraps a runner for a Maven test run that ignores test failures. After exit code 0 the Surefire
+ * reports written since the start are read: the run passes only when a test ran and every failed
+ * test is in `known`. A new failure, an unreadable report or no report turns the result into exit
+ * code 1 with one line added to `stdout`. The result of a run that did not exit 0 is returned as is.
+ * The wrapped runner owns the child process, its time limit and its output limit.
+ */
+export function knownFailureRunner(
+  known: readonly string[],
+  emit: Emit,
+  run: CommandRunner = runCommand,
+): CommandRunner {
+  const allowed = new Set(known);
+  return async (file, args, options) => {
+    const startedAt = Date.now();
+    const result = await run(file, args, options);
+    if (result.exitCode !== 0 || result.timedOut || result.overflow === true) return result;
+    const fail = (line: string): typeof result => ({
+      ...result,
+      exitCode: 1,
+      stdout: `${result.stdout}${result.stdout.endsWith("\n") || result.stdout === "" ? "" : "\n"}${line}\n`,
+    });
+    let results: ReturnType<typeof readSurefireReports>;
+    try {
+      const reports = await collectReports(options.cwd ?? process.cwd(), startedAt);
+      if (reports.xml.length === 0) return fail("no test report was written by the check");
+      results = readSurefireReports(reports.xml);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return fail(`a test report could not be read: ${message.split("\n", 1)[0] ?? ""}`);
+    }
+    const outcomes = Object.entries(results);
+    if (!outcomes.some(([, o]) => o.executed > 0)) return fail("no test was executed");
+    const failed = outcomes
+      .filter(([, o]) => o.failed > 0)
+      .map(([id]) => id)
+      .sort(compareCodeUnits);
+    const fresh = failed.filter((id) => !allowed.has(id));
+    if (fresh.length > 0) {
+      return fail(
+        `${fresh.length} tests failed that did not fail before: ${fresh.slice(0, NAMED_TESTS).join(", ")}`,
+      );
+    }
+    if (failed.length === 0) return result;
+    emit("release_gate_known_failures", {
+      count: failed.length,
+      tests: failed.slice(0, EVENT_TESTS),
+    });
+    return {
+      ...result,
+      stdout: `${result.stdout}${result.stdout.endsWith("\n") || result.stdout === "" ? "" : "\n"}${failed.length} tests fail as they did before the change: ${failed.slice(0, NAMED_TESTS).join(", ")}\n`,
+    };
+  };
 }
 
 /** The Gatekeeper's `releaseGate` dependency: the gate over the Tirion session of the patch. */
@@ -115,6 +196,16 @@ export function workerReleaseGate(
   return async (headSha, sessionId) => {
     options.emit("release_gate_started", { headSha });
     try {
+      let known: readonly string[] = [];
+      if (options.failingBefore !== undefined) {
+        try {
+          known = await options.failingBefore();
+        } catch {
+          // Stricter, never milder: without a baseline every failing test counts.
+          options.emit("release_gate_baseline_missing", {});
+        }
+      }
+      const tolerant = known.length > 0;
       const result = await (options.gate ?? releaseGate)(
         {
           epoch: options.epoch,
@@ -122,13 +213,17 @@ export function workerReleaseGate(
           env: options.env,
           repo: options.repo,
           module: options.module,
-          ...(options.runCheck === undefined ? {} : { runCheck: options.runCheck }),
+          ...(tolerant
+            ? { runCheck: knownFailureRunner(known, options.emit, options.runCheck) }
+            : options.runCheck === undefined
+              ? {}
+              : { runCheck: options.runCheck }),
         },
         {
           worktree: options.dir,
           baseRef: options.baseCommit,
           sessionId,
-          checks: releaseChecks(options),
+          checks: releaseChecks({ ...options, ignoreTestFailures: tolerant }),
           lesson: `lesson:${moduleSlug(options.module)}-migration`,
           // A patch is judged by the crew's own checks: a session that ended `failed` is approved
           // when every check passed (task 102). Only this gate sets it, not the admission trial.
@@ -303,6 +398,8 @@ export interface PackageBaselineOptions {
   /** Default `runPackage` with the default Maven runner. */
   runPackage?: (dir: string, options: PackageOptions) => Promise<PackageOutcome>;
   runner?: MavenRunner;
+  /** Starts a program of the old build; default the real one. Tests start nothing. */
+  startProgram?: ProgramStarter;
 }
 
 function readPackageCache(
@@ -328,6 +425,9 @@ function readPackageCache(
   // A baseline without a goal was measured with `package`, before the check ran `verify`.
   const goal = (value?.baseline as { goal?: unknown } | undefined)?.goal;
   if (goal !== "verify" && goal !== "package") return undefined;
+  // A passed baseline without `programs` was measured before programs were started.
+  const programs = (value?.baseline as { programs?: unknown } | undefined)?.programs;
+  if (status === "passed" && !Array.isArray(programs)) return undefined;
   return value?.baseline as PackageBaseline;
 }
 
@@ -355,6 +455,9 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
     baseCommit: options.baseCommit,
   });
   let baseline: PackageBaseline;
+  // The programs of the latest passed build; `verify` that failed has none, `package` replaces them.
+  let programs: BaselineProgram[] = [];
+  let notStarted = 0;
   try {
     await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     const build = options.runPackage ?? runPackage;
@@ -378,8 +481,26 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
           goal,
           status: outcome.status,
         });
+      // The folder goes away afterwards: the programs of a passed build start now, on the old JDK.
+      if (outcome.status === "passed") {
+        const measured = await measureBaselinePrograms({
+          moduleDir,
+          javaHome: options.oldJavaHome,
+          module: options.module,
+          emit: options.emit,
+          ...(options.startProgram === undefined ? {} : { start: options.startProgram }),
+        });
+        programs = measured.programs;
+        notStarted = measured.notStarted;
+      }
       return outcome;
     });
+    if (baseline.status === "passed")
+      baseline = {
+        ...baseline,
+        programs,
+        ...(notStarted > 0 ? { programsNotStarted: notStarted } : {}),
+      };
   } catch (error) {
     options.emit("package_before_failed", {
       module: options.module,
@@ -498,6 +619,18 @@ export interface GatekeeperChallengeOptions {
   ) => Promise<Verdict>;
 }
 
+/** The module's recorded manifest, as the Characterizer stored it. Throws when it cannot be read. */
+export function readStoredManifest(
+  runDir: string,
+  module: string,
+): { key?: { baseCommit?: unknown }; manifest: Manifest } {
+  const file = join(runDir, "manifests", `${moduleSlug(module)}.json`);
+  return JSON.parse(readFileSync(file, "utf8")) as {
+    key?: { baseCommit?: unknown };
+    manifest: Manifest;
+  };
+}
+
 /**
  * The Gatekeeper's Challenger step on the head commit. A pack with `challengeMode: test-migration`
  * runs the test-migration evaluator against the snapshot taken before the codemod, so the verdict
@@ -507,8 +640,20 @@ export function gatekeeperChallenge(
   options: GatekeeperChallengeOptions,
 ): (headSha: string) => Promise<Verdict> {
   return async (headSha) => {
-    const file = join(options.runDir, "manifests", `${moduleSlug(options.module)}.json`);
-    const stored = JSON.parse(readFileSync(file, "utf8")) as { manifest: Manifest };
+    const stored = readStoredManifest(options.runDir, options.module);
+    // The Characterizer keys the manifest to the merge commit of the module's test pull request,
+    // while `options.baseCommit` is the tip of the base branch. The tip is later when another module
+    // was merged or a review file was added in between. The Characterizer already replaces a file
+    // that is not for this run, so the stored file is the right one: report the difference, go on.
+    if (
+      options.baseCommit !== undefined &&
+      typeof stored.key?.baseCommit === "string" &&
+      stored.key.baseCommit !== options.baseCommit
+    )
+      options.emit("manifest_base_differs", {
+        expected: options.baseCommit,
+        stored: stored.key.baseCommit,
+      });
     const emit = (kind: string, data?: JsonObject): void =>
       options.emit(`challenger.${kind}`, data);
     const moduleDir = resolveModuleDir(options.dir, options.modulePath);

@@ -39,6 +39,8 @@ import {
   RESTORED_TESTS_SHOWN,
   readModuleJournal,
   restoredTestsEvidence,
+  STANDING_HEADING,
+  STANDING_NOTE,
 } from "./migrator.js";
 
 /** A finished Maven run with the given exit code and console tail. */
@@ -1719,6 +1721,17 @@ describe("buildTask", () => {
     ],
   };
 
+  it("gives the folder as module_path and the Maven id as module, and the bullet only in a subfolder", () => {
+    const root = buildTask(input(), attempt);
+    expect(root).toContain("- module_path: .\n- module: core");
+    const build = { localRepo: "/r", worktree: "/x", javaHome: "/j" };
+    expect(buildTask(input(), { ...attempt, build })).not.toContain("builds the whole repository");
+    const sub = { ...input(), modulePath: "app/core" };
+    const task = buildTask(sub, { ...attempt, build });
+    expect(task).toContain("- module_path: app/core\n- module: core");
+    expect(task).toContain("Only the tests of `app/core` decide");
+  });
+
   it("names restored test files, their compile errors and the rule in the task (task 102)", () => {
     const residue = {
       ...input().residue,
@@ -1854,6 +1867,70 @@ describe("buildTask", () => {
     expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
     expect(text).toContain("The evidence was cut to");
     expect(text).toContain("lines of evidence left out");
+  });
+
+  it("orders the standing refusals after the finding and the answer note", () => {
+    const gitar = {
+      attempt: 1,
+      kind: "refused" as const,
+      reason: "gitar_blocking",
+      evidence: "Bug: Release workflow still builds on JDK 8",
+    };
+    const refusal = "Refused: the assertion in FooTest was removed";
+    const text = buildTask(
+      { ...input(), standingRefusals: [refusal] },
+      { ...attempt, evidence: [gitar] },
+    );
+    const at = [
+      text.indexOf(gitar.evidence),
+      text.indexOf(GITAR_ANSWER_NOTE),
+      text.indexOf(STANDING_NOTE),
+      text.indexOf(`- ${refusal}`),
+    ];
+    expect(at.every((v) => v >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
+  it("holds the standing note without saying None when there is no other evidence", () => {
+    const text = buildTask(
+      { ...input(), standingRefusals: ["Refused: x"] },
+      { ...attempt, evidence: [] },
+    );
+    const section = text.slice(
+      text.indexOf("## refusal_evidence"),
+      text.indexOf("## Repository text"),
+    );
+    expect(section).toContain(STANDING_NOTE);
+    expect(section).toContain("- Refused: x");
+    expect(section).not.toContain("None.");
+  });
+
+  it("has no standing heading without standing refusals", () => {
+    expect(buildTask(input(), attempt)).not.toContain(STANDING_HEADING);
+    expect(buildTask({ ...input(), standingRefusals: [] }, attempt)).not.toContain(
+      STANDING_HEADING,
+    );
+  });
+
+  it("keeps the section with the standing refusals whole with evidence near the limit", () => {
+    const big = {
+      ...input(),
+      standingRefusals: ["Refused: first", "Refused: second"],
+      pack: {
+        name: "java17",
+        guide: { path: "guide.md", text: "g".repeat(MAX_TASK_BYTES - 20_000) },
+      },
+    };
+    const evidence = Array.from({ length: 400 }, (_, i) => ({
+      attempt: 1,
+      kind: "refused" as const,
+      reason: `r${String(i).padStart(3, "0")}`,
+      evidence: "e".repeat(200),
+    }));
+    const text = buildTask(big, { ...attempt, evidence });
+    expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(MAX_TASK_BYTES);
+    expect(text).toContain("The evidence was cut to");
+    expect(text).toContain(`${STANDING_NOTE}\n- Refused: first\n- Refused: second`);
   });
 
   it("keeps at most three active lessons and builds a signature", () => {

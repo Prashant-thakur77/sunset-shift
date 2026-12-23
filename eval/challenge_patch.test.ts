@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ChallengeOptions, Manifest } from "@sunset-shift/challenger";
 import type { Verdict } from "@sunset-shift/core";
+import type { ScoutModule } from "@sunset-shift/crew";
 import { describe, expect, it } from "vitest";
 import {
   type ChallengeDeps,
@@ -72,6 +73,25 @@ function setup(
     deps,
     calls,
     options,
+  };
+}
+
+function mod(
+  id: string,
+  path: string,
+  packaging: string,
+  testMethods: number,
+  dependsOn: string[],
+): ScoutModule {
+  return {
+    id,
+    path,
+    packaging,
+    dependsOn,
+    mainFiles: 1,
+    testFiles: 1,
+    testMethods,
+    testParseErrors: 0,
   };
 }
 
@@ -219,6 +239,49 @@ describe("challenge_patch", () => {
     const report = await runChallenge({ ...s.input, work: outside }, s.deps);
     expect(report.error).toContain("not below SUNSET_HOME/worktrees");
     expect(existsSync(outside)).toBe(false);
+  });
+
+  it("captures a root pom with two tested modules once, in the root folder", async () => {
+    const captured: string[] = [];
+    const s = setup(PASS, {
+      listModules: async () => [
+        mod("g:root", ".", "pom", 0, []),
+        mod("g:a", "a", "jar", 2, ["g:root"]),
+        mod("g:b", "b", "jar", 3, ["g:root"]),
+        mod("g:other", "other", "jar", 1, []),
+      ],
+      capture: async (dir) => {
+        captured.push(dir);
+        return MANIFEST;
+      },
+    });
+    const report = await runChallenge(s.input, s.deps);
+    expect(report.modules.map((m) => m.module)).toEqual(["g:root", "g:other"]);
+    expect(captured).toHaveLength(2);
+    expect(captured[0]?.endsWith(join("before", ".")) || captured[0]?.endsWith("before")).toBe(
+      true,
+    );
+    expect(captured[1]?.endsWith(join("before", "other"))).toBe(true);
+  });
+
+  it("judges a one-module project as before", async () => {
+    const s = setup(PASS, {
+      listModules: async () => [mod("g:a", ".", "jar", 2, [])],
+    });
+    const report = await runChallenge(s.input, s.deps);
+    expect(report.modules.map((m) => m.module)).toEqual(["g:a"]);
+  });
+
+  it("judges nothing when the modules of a root pom have no tests", async () => {
+    const s = setup(PASS, {
+      listModules: async () => [
+        mod("g:root", ".", "pom", 0, []),
+        mod("g:a", "a", "jar", 0, ["g:root"]),
+      ],
+    });
+    const report = await runChallenge(s.input, s.deps);
+    expect(report.modules).toEqual([]);
+    expect(s.calls).toEqual([]);
   });
 
   it("summarizes and redacts", () => {

@@ -273,6 +273,8 @@ export interface CompareGoldenOptions {
   old?: JvmSide;
   /** The old class path on the new JDK; tells a change of the JDK from a change of the patch. */
   control?: JvmSide;
+  /** The calls of the module that may still be asked alone; shared with `fuzz`. Own 40 when absent. */
+  askedAlone?: AloneBudget;
   emit?: ConfirmEmit;
 }
 
@@ -324,6 +326,11 @@ async function confirmOnOld(
 /** At most this many refused calls of a module are asked again alone; the rest stand. */
 export const MAX_ASKED_ALONE = 40;
 
+/** How many more calls may be asked alone; {@link askAlone} lowers it. */
+export interface AloneBudget {
+  left: number;
+}
+
 const isRefusedText = (text: string): boolean => text.startsWith("refused ");
 
 export interface AskedAlone {
@@ -337,7 +344,8 @@ export interface AskedAlone {
 /**
  * Asks each difference where exactly one side is `refused …` again, alone in a fresh JVM (one harness
  * call per call, as `jvmHarness` reruns `refused_ambiguous` calls), on the old build and on the new
- * one. The first {@link MAX_ASKED_ALONE} such calls are asked; the rest stand. A call whose second
+ * one. The first `budget.left` such calls are asked, and the budget is lowered by the number asked;
+ * the rest stand. A call whose second
  * try fails stands. Answers are compared after `normalizeGeneratedNames`. Nothing is recorded: the
  * answers only decide this comparison.
  */
@@ -346,13 +354,15 @@ export async function askAlone(
   oldSide: JvmSide | undefined,
   newSide: JvmSide,
   items: readonly { call: Call; old: string; now: string }[],
+  budget: AloneBudget,
   emit?: ConfirmEmit,
 ): Promise<AskedAlone> {
   const result: AskedAlone = { dropped: new Set(), answers: new Map(), isolated: true };
   if (oldSide === undefined) return result;
   const candidates = items
     .filter((i) => isRefusedText(i.old) !== isRefusedText(i.now))
-    .slice(0, MAX_ASKED_ALONE);
+    .slice(0, Math.max(0, budget.left));
+  budget.left -= candidates.length;
   for (const item of candidates) {
     const label = `${item.call.id} with ${JSON.stringify(item.call.args)}`;
     try {
@@ -545,7 +555,26 @@ export const TIMEOUT_TEXT = "timeout";
  * (a random search takes another time each run). The one place that decides it, for the night and
  * for `sunset recheck`, which both compare through {@link compareGolden}.
  */
-export const hasRecordedAnswer = (call: { out: string }): boolean => call.out !== TIMEOUT_TEXT;
+export const hasRecordedAnswer = (call: { out: string }): boolean =>
+  call.out !== TIMEOUT_TEXT && !isExhaustion(call.out);
+
+/** Outcome texts of a call that ran out of memory or stack; the harness leaves out their message. */
+const EXHAUSTION_TEXTS: ReadonlySet<string> = new Set([
+  "throws java.lang.OutOfMemoryError",
+  "throws java.lang.StackOverflowError",
+]);
+
+/**
+ * Whether an outcome text says the JVM ran out of memory or stack. How far a call gets before that
+ * depends on the JVM (Java 17 stores text in half the memory of Java 8), so a recorded one of the old
+ * build has nothing to compare with, like a recorded timeout. The other direction, an old answer and
+ * a new exhaustion, stays a difference.
+ */
+export const isExhaustion = (text: string): boolean => EXHAUSTION_TEXTS.has(text);
+
+/** The note for calls whose old answer was running out of memory or stack. */
+export const exhaustionNote = (count: number): string =>
+  `${count} calls not compared: the old build ran out of memory or stack, which depends on the JVM`;
 
 /** Calls the recorded inputs on the new build and compares. */
 export async function compareGolden(
@@ -563,9 +592,12 @@ export async function compareGolden(
   const found: Difference[] = [];
   const timeouts: string[] = [];
   const unanswered: string[] = [];
+  let exhausted = 0;
   for (const c of baseline.calls) {
     if (!hasRecordedAnswer(c)) {
-      unanswered.push(c.id);
+      // A call that ran out of memory or stack is named by its own note only.
+      if (isExhaustion(c.out)) exhausted++;
+      else unanswered.push(c.id);
       continue;
     }
     const o = now.get(c.key);
@@ -584,6 +616,7 @@ export async function compareGolden(
     options.old,
     side,
     confirmed.kept.map((d) => ({ call: d.call, old: d.call.out, now: d.out })),
+    options.askedAlone ?? { left: MAX_ASKED_ALONE },
     options.emit,
   );
   const askedIds = confirmed.kept
@@ -638,6 +671,7 @@ export async function compareGolden(
     notes.push(
       `no recorded answer, not compared: ${unanswered.length} calls (${[...new Set(unanswered)].sort(compareCodeUnits).join(", ")})`,
     );
+  if (exhausted > 0) notes.push(exhaustionNote(exhausted));
   if (confirmed.unstable.length > 0)
     notes.push(
       `not compared: the old build gives different values (${confirmed.unstable.join(", ")})`,
@@ -651,7 +685,7 @@ export async function compareGolden(
   }
   // A check that compared nothing is never `passed`.
   const nothingCalled =
-    (baseline.calls.length === 0 || unanswered.length === baseline.calls.length) &&
+    (baseline.calls.length === 0 || unanswered.length + exhausted === baseline.calls.length) &&
     refusals.length === 0;
   return {
     check: {

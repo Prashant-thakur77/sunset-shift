@@ -97,6 +97,7 @@ import {
   gatekeeperChallenge,
   githubGateway,
   packageBaselines,
+  readStoredManifest,
   workerReleaseGate,
 } from "./wiring-gates.js";
 
@@ -636,6 +637,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     oldJavaHome: jdkHome(8, env),
     env,
   });
+  // One memory file handle for the characterizer and for the Gatekeeper's manifest restore.
+  const manifestMemory = createManifestMemory(sunsetPath(["memory", "manifests.json"], env));
   const packageBeforeOf = (input: ModuleInput, emit: Emit) => () =>
     packageBefore({
       repo: input.repo,
@@ -731,9 +734,11 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
         module,
         env,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         javaHome: targetJavaHome,
         emit: gatekeeperEmit,
+        failingBefore: () => readStoredManifest(runDir, module).manifest.failingBefore,
         ...(options.releaseGate === undefined ? {} : { gate: options.releaseGate }),
       });
     }
@@ -926,6 +931,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       lessons,
       approvals,
       pullRequest: (repo, prNumber) => mergeRemote(repo).getPullRequest(prNumber),
+      manifestStore: { memory: manifestMemory, runDir },
       contexts: {
         codemod: {
           env,
@@ -965,7 +971,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           epoch,
           runDir,
           emit,
-          memory: createManifestMemory(sunsetPath(["memory", "manifests.json"], env)),
+          memory: manifestMemory,
           // The reactor of the measured commit, not of the clone's working tree.
           openIssues: (_module, root) =>
             moduleOpenIssues({

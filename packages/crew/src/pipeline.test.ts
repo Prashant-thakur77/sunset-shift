@@ -159,6 +159,27 @@ describe("runModule: codemod", () => {
     expect(bodies[0]).toContain("from Java 8 to");
   });
 
+  it("counts the failed calls of a parameterised test, not its id, in the pull request body", async () => {
+    const bodies: string[] = [];
+    // One method, 3 calls, 2 of them fail: 1 call passed, 2 more failed (one id in failingBefore).
+    const id = "com.example.CalcTest#adds";
+    const manifest = {
+      totals: { executed: 3, passed: 1, failed: 2, skipped: 0 },
+      results: { [id]: { executed: 3, passed: 1, failed: 2, skipped: 0 } },
+      failingBefore: [id],
+    };
+    const { deps } = fakeDeps({
+      characterize: async () => ({ ...captured, manifest: manifest as never }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(bodies[0]).toContain("the 1 test that passed before");
+    expect(bodies[0]).toContain("(2 more already failed before it)");
+  });
+
   it("names the workflow files a person should update in the pull request body, only when there are some", async () => {
     const bodies: string[] = [];
     const withFiles = fakeDeps({
@@ -971,6 +992,67 @@ describe("runModule: approval", () => {
     expect(next.calls).toEqual(["gatekeep"]);
   });
 
+  it("names the Challenger checks that did not run in the reason of the request", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const approvals = storeApprovals(store);
+    const held = fakeDeps({
+      ...needsApproval,
+      approvals,
+      gatekeep: async () => ({
+        ...mergedReport(),
+        state: "ready" as const,
+        notRun: [
+          { name: "vortex", reason: "not available" },
+          { name: "challenger.framework_reads_classes", reason: "no class path" },
+        ],
+      }),
+    });
+    await runModule(moduleInput("o/a", "m"), held.deps);
+    const { listApprovals } = await import("@sunset-shift/core");
+    const filed = await listApprovals(store, {});
+    expect(filed[0]?.reason).toBe(
+      "merge needs a person (first_merge): review https://github.com/o/a/pull/7, SonarQube gate passed, Gitar approved, not checked: framework_reads_classes",
+    );
+  });
+
+  it("names a package opened for the tests only in the reason and the pull request text", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const settings = (argLine: string[]) => ({
+      flags: [],
+      lists: { "pom.xml:argLine": argLine },
+      modules: [],
+      files: {},
+    });
+    const bodies: string[] = [];
+    const run = async (before: string[]) => {
+      const held = fakeDeps({
+        ...needsApproval,
+        approvals: storeApprovals(store),
+        characterize: async () => ({
+          ...captured,
+          manifest: { settings: settings(before) } as never,
+        }),
+        readSettings: async () =>
+          settings(["--add-opens java.base/java.lang=ALL-UNNAMED"]) as never,
+        gatekeep: async (input) => {
+          bodies.push(input.body);
+          return { ...mergedReport(), state: "ready" as const };
+        },
+      });
+      await runModule(moduleInput("o/a", "m"), held.deps);
+    };
+    await run([]);
+    expect(bodies[0]).toContain("The tests run with java.base/java.lang opened (--add-opens).");
+    const { listApprovals } = await import("@sunset-shift/core");
+    const filed = await listApprovals(store, {});
+    expect(filed[0]?.reason).toContain(", opened for the tests only: java.base/java.lang");
+    // An opening of the base commit is not named.
+    await run(["--add-opens java.base/java.lang=ALL-UNNAMED"]);
+    expect(bodies[1]).not.toContain("The tests run with");
+  });
+
   const requested = (events: CrewEvent[]): CrewEvent | undefined =>
     events.find((e) => e.kind === "approval_requested");
 
@@ -1181,6 +1263,15 @@ describe("runModule: approval", () => {
       fromEpoch: "2026-09-21",
     });
     expect(existsSync(join(tonight, "manifests", basename(first.path)))).toBe(true);
+  });
+
+  it("says so when neither a manifest store nor a characterizer context is set", async () => {
+    const { store, approvals, parked } = await parkedForApproval();
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const input = moduleInput("o/a", "m", { carried: parked });
+    const bare = fakeDeps({ ...needsApproval, approvals });
+    await runModule(input, bare.deps);
+    expect(kinds(bare.events)).toContain("manifest_store_missing");
   });
 
   it("does not ask again while the approval for the moved head is pending", async () => {
@@ -1501,5 +1592,73 @@ describe("events the Clerk reads", () => {
     expect(facts.refused[0]?.evidence.value).toBe("test_count_dropped: 3 tests fewer");
     expect(facts.needsPerson[0]?.reason.value).toMatch(/^budget: hard_stop/);
     expect(facts.notRun.map((n) => n.name.value)).toContain("vortex");
+  });
+});
+
+describe("runModule: standing refusals of the Challenger", () => {
+  const reader = (n: number): AttemptEvidence => ({
+    attempt: n,
+    kind: "refused",
+    reason: "class_reader_too_old",
+    evidence: "Guice 3.0 cannot create an injected object on Java 17\nat Foo.java:3",
+  });
+  const environment: AttemptEvidence = {
+    attempt: 2,
+    kind: "refused",
+    reason: "build_failed",
+    evidence: "timeout after 600s",
+  };
+  const finding: Refusal = { reason: "gitar_blocking", evidence: "Guice jump is untested" };
+
+  it("hands the earlier refusals to the next round and names them in the pull request text", async () => {
+    const reports = [refusedReport([finding]), mergedReport()];
+    const seen: { standing: readonly string[] | undefined; round: number | undefined }[] = [];
+    const bodies: string[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return reports.shift() ?? mergedReport();
+      },
+      migrate: async (i) => {
+        seen.push({ standing: i.standingRefusals, round: i.retryFrom?.round });
+        return migrated({
+          attempts: (i.retryFrom?.attempts ?? 0) + 2,
+          patchHash: `p${seen.length}`,
+          attemptRefusals: i.retryFrom === undefined ? [reader(1), reader(2), environment] : [],
+        });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(seen[0]?.standing).toBeUndefined();
+    expect(seen[1]).toEqual({
+      round: 1,
+      standing: ["class_reader_too_old: Guice 3.0 cannot create an injected object on Java 17"],
+    });
+    expect(bodies[0]).toContain(
+      'an earlier attempt was refused with "Guice 3.0 cannot create an injected object on Java 17". This patch passes the same checks.',
+    );
+    expect(bodies[0]).not.toContain("timeout");
+    expect(bodies[1]).toContain("Asked for by the crew's own checks");
+  });
+
+  it("keeps the newest five", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      ...reader(i + 1),
+      evidence: `refusal ${i + 1}`,
+    }));
+    const reports = [refusedReport([finding]), mergedReport()];
+    const seen: (readonly string[] | undefined)[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => needsMigrator(),
+      gatekeep: async () => reports.shift() ?? mergedReport(),
+      migrate: async (i) => {
+        seen.push(i.standingRefusals);
+        return migrated({ attempts: 1, attemptRefusals: i.retryFrom ? [] : many });
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(seen[1]).toEqual([3, 4, 5, 6, 7].map((n) => `class_reader_too_old: refusal ${n}`));
   });
 });

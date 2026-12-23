@@ -18,9 +18,23 @@ describe("pullRequestText", () => {
     expect(text.split("\n\n")).toEqual([
       "Sunset Shift migrates process-control from Java 8 to Java 17 with the java17 pack.",
       "On purpose: compiled classes need Java 17 from now on. This is what the change is for. If other projects use it as a library, they need Java 17 too: release it as a new major version or keep a branch for the older Java.",
-      "Checked: 60 tests ran before the change; the test files are unchanged; 12 recorded calls compared.",
+      "Checked: the 60 tests that passed before the change ran again on Java 17 and pass; the test files are unchanged; 12 recorded calls compared.",
       "Not checked: the application was not started in its real surroundings.",
     ]);
+  });
+
+  it("names the packages opened for the tests only, after the sentence of what was not checked", () => {
+    const none = pullRequestText({ ...base, testOnlyOpens: [] });
+    expect(none).toBe(pullRequestText(base));
+    const one = pullRequestText({ ...base, testOnlyOpens: ["java.base/java.lang"] });
+    expect(one.split("\n\n").at(-1)).toBe(
+      "Not checked: the application was not started in its real surroundings. The tests run with java.base/java.lang opened (--add-opens). If the library itself needs that, a program that uses it on Java 17 has to open the package too.",
+    );
+    const two = pullRequestText({
+      ...base,
+      testOnlyOpens: ["java.base/java.lang", "java.base/java.util"],
+    });
+    expect(two).toContain("The tests run with java.base/java.lang, java.base/java.util opened");
   });
 
   it("leaves the library advice and the calls out for a parent module with none", () => {
@@ -28,7 +42,7 @@ describe("pullRequestText", () => {
     expect(text).not.toContain("major version");
     expect(text).not.toContain("recorded call");
     expect(text).toContain(
-      "Checked: 60 tests ran before the change; the test files are unchanged.",
+      "Checked: the 60 tests that passed before the change ran again on Java 17 and pass; the test files are unchanged.",
     );
   });
 
@@ -43,6 +57,23 @@ describe("pullRequestText", () => {
     expect(text).toContain("Checked: the test files are unchanged.");
     expect(pullRequestText({ ...base, testsRun: 0 })).not.toContain(" 0 ");
     expect(pullRequestText({ ...base, testsRun: Number.NaN })).not.toContain("NaN");
+  });
+
+  it("says the tests ran again, counting one, some failing, all failing and an unknown Java", () => {
+    expect(pullRequestText({ ...base, testsRun: 1, failedBefore: 0 })).toContain(
+      "the 1 test that passed before the change ran again on Java 17 and passes; the test files",
+    );
+    expect(pullRequestText({ ...base, failedBefore: 2 })).toContain(
+      "the 58 tests that passed before the change ran again on Java 17 and pass (2 more already failed before it); the test files",
+    );
+    for (const failedBefore of [60, 70]) {
+      const text = pullRequestText({ ...base, failedBefore });
+      expect(text).not.toContain("ran again");
+      expect(text).toContain("Checked: the test files are unchanged; 12");
+    }
+    expect(pullRequestText({ ...base, toClassMajor: undefined })).toContain(
+      "ran again on the new Java and pass",
+    );
   });
 
   it("adds the library sentence for jar, bundle, maven-plugin and pom only", () => {
@@ -80,5 +111,33 @@ describe("pullRequestText", () => {
     expect(javaOfClassMajor(65)).toBe(21);
     expect(javaOfClassMajor(3)).toBeUndefined();
     expect(javaOfClassMajor(undefined)).toBeUndefined();
+  });
+});
+
+describe("pullRequestText: cured refusals", () => {
+  const withCured = (curedRefusals: string[]) =>
+    pullRequestText({ ...base, curedRefusals }).split("\n\n");
+
+  it("leaves the text as it is without any", () => {
+    expect(pullRequestText({ ...base, curedRefusals: [] })).toBe(pullRequestText(base));
+  });
+
+  it("adds one paragraph after Checked for one or more, at most three", () => {
+    const one = withCured(["Guice 3.0 is too old"]);
+    expect(one[3]).toBe(
+      `Asked for by the crew's own checks: an earlier attempt was refused with "Guice 3.0 is too old". This patch passes the same checks.`,
+    );
+    expect(one[2]).toMatch(/^Checked:/);
+    expect(one[4]).toMatch(/^Not checked:/);
+    const four = withCured(["a", "b", "c", "d"]);
+    expect(four[3]).toContain('with "a"; "b"; "c". This');
+  });
+
+  it("cuts a long one, changes quotes and neutralises a backtick and a mention", () => {
+    const long = withCured(["x".repeat(500)])[3] ?? "";
+    expect(long).toContain(`"${"x".repeat(300)}"`);
+    expect(long).not.toContain("x".repeat(301));
+    const odd = withCured(['say "hi" `rm` @bob'])[3] ?? "";
+    expect(odd).toContain(`"say 'hi' 'rm' (at)bob"`);
   });
 });

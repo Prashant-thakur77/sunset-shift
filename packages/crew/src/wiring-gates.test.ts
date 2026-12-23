@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import type {
   ChallengeOptions,
@@ -42,9 +50,14 @@ const recorder = () => {
 
 describe("releaseChecks", () => {
   it("is the module's Maven test run on the target JDK, as a program and an argument array", () => {
-    const [check, ...rest] = releaseChecks({ dir: "/w/m", javaHome: "/jdk17", env });
+    const [check, ...rest] = releaseChecks({
+      dir: "/w/m",
+      modulePath: "sub/app",
+      javaHome: "/jdk17",
+      env,
+    });
     expect(rest).toEqual([]);
-    expect(check?.cwd).toBe("/w/m");
+    expect(check?.cwd).toBe("/w/m/sub/app");
     expect(check?.timeoutMs).toBe(RELEASE_CHECK_TIMEOUT_MS);
     const command = check?.command ?? [];
     expect(command[0]).toMatch(/env$/);
@@ -55,8 +68,19 @@ describe("releaseChecks", () => {
     expect(command).not.toContain("-o");
   });
 
+  it("runs a module at the root in the worktree", () => {
+    const [check] = releaseChecks({ dir: "/w/m", modulePath: ".", javaHome: "/j", env });
+    expect(check?.cwd).toBe("/w/m");
+  });
+
   it("goes offline only when asked", () => {
-    const [check] = releaseChecks({ dir: "/w", javaHome: "/j", env, offline: true });
+    const [check] = releaseChecks({
+      dir: "/w",
+      modulePath: ".",
+      javaHome: "/j",
+      env,
+      offline: true,
+    });
     expect(check?.command).toContain("-o");
   });
 });
@@ -69,6 +93,7 @@ describe("workerReleaseGate", () => {
     module: "core",
     env,
     dir: "/w/m",
+    modulePath: ".",
     baseCommit: "abc123",
     javaHome: "/jdk17",
     emit: emit as never,
@@ -109,6 +134,136 @@ describe("workerReleaseGate", () => {
       kind: "release_gate_failed",
       data: { message: "omega down" },
     });
+  });
+});
+
+describe("workerReleaseGate with known failures", () => {
+  const xml = (cases: { id: string; fail?: boolean }[]): string =>
+    `<testsuite name="s">${cases
+      .map((c) => {
+        const [cls, name] = c.id.split("#");
+        return `<testcase classname="${cls}" name="${name}">${c.fail === true ? "<failure/>" : ""}</testcase>`;
+      })
+      .join("")}</testsuite>`;
+
+  /** Runs the gate over a fake runner that writes `reports` (if any) and exits with `exitCode`. */
+  const run = async (opts: {
+    known?: readonly string[] | (() => never);
+    reports?: string[];
+    stale?: boolean;
+    exitCode?: number;
+  }) => {
+    const dir = join(home, "w");
+    mkdirSync(join(dir, "target", "surefire-reports"), { recursive: true });
+    const r = recorder();
+    const commands: (readonly string[])[] = [];
+    const results: { exitCode: number | null; stdout: string }[] = [];
+    const runCheck = async (_file: string, args: readonly string[]) => {
+      commands.push(args);
+      (opts.reports ?? []).forEach((text, i) => {
+        const file = join(dir, "target", "surefire-reports", `TEST-${i}.xml`);
+        writeFileSync(file, text);
+        if (opts.stale === true) utimesSync(file, 1000, 1000);
+      });
+      return { exitCode: opts.exitCode ?? 0, stdout: "mvn out\n", stderr: "", timedOut: false };
+    };
+    const gate = workerReleaseGate({
+      epoch: "e1",
+      runDir: join(home, "runs", "e1"),
+      repo: "o/a",
+      module: "core",
+      env,
+      dir,
+      modulePath: ".",
+      baseCommit: "abc",
+      javaHome: "/jdk17",
+      emit: r.emit as never,
+      runCheck,
+      ...(opts.known === undefined
+        ? {}
+        : {
+            failingBefore:
+              typeof opts.known === "function" ? opts.known : () => opts.known as string[],
+          }),
+      gate: async (ctx, input) => {
+        const [program, ...args] = input.checks[0]?.command ?? [""];
+        results.push(
+          await (ctx.runCheck as NonNullable<typeof ctx.runCheck>)(program ?? "", args, {
+            timeoutMs: 1000,
+            cwd: dir,
+          }),
+        );
+        return { stage: "consolidated", consolidated: true } as never;
+      },
+    });
+    await gate("h", "s");
+    return { ...r, commands, result: results[0] };
+  };
+
+  const known = "a.B#one";
+
+  it("keeps today's command and judgement without known failures", async () => {
+    const out = await run({ known: [], reports: [xml([{ id: known, fail: true }])] });
+    expect(out.commands[0]).not.toContain("-Dmaven.test.failure.ignore=true");
+    expect(out.result?.exitCode).toBe(0);
+    expect(out.result?.stdout).toBe("mvn out\n");
+  });
+
+  it("passes when only a known test fails", async () => {
+    const out = await run({
+      known: [known],
+      reports: [xml([{ id: known, fail: true }, { id: "a.B#two" }])],
+    });
+    const command = out.commands[0] ?? [];
+    expect(command.indexOf("-Dmaven.test.failure.ignore=true")).toBe(command.indexOf("test") - 1);
+    expect(out.result?.exitCode).toBe(0);
+    expect(out.result?.stdout).toContain("1 tests fail as they did before the change: a.B#one");
+    expect(out.events.find((e) => e.kind === "release_gate_known_failures")?.data).toEqual({
+      count: 1,
+      tests: [known],
+    });
+  });
+
+  it("fails and names the new failure beside a known one", async () => {
+    const out = await run({
+      known: [known],
+      reports: [
+        xml([
+          { id: known, fail: true },
+          { id: "a.B#new", fail: true },
+        ]),
+      ],
+    });
+    expect(out.result?.exitCode).toBe(1);
+    expect(out.result?.stdout).toContain("1 tests failed that did not fail before: a.B#new");
+    expect(out.events.map((e) => e.kind)).not.toContain("release_gate_known_failures");
+  });
+
+  it("fails with no report, an unreadable report or no executed test", async () => {
+    expect((await run({ known: [known] })).result?.exitCode).toBe(1);
+    expect((await run({ known: [known], reports: ["<testsuite"] })).result?.exitCode).toBe(1);
+    expect((await run({ known: [known], reports: [xml([])] })).result?.exitCode).toBe(1);
+  });
+
+  it("ignores a report written before the start", async () => {
+    const out = await run({ known: [known], reports: [xml([{ id: known }])], stale: true });
+    expect(out.result?.exitCode).toBe(1);
+  });
+
+  it("keeps exit code 1", async () => {
+    const out = await run({ known: [known], reports: [xml([{ id: known }])], exitCode: 1 });
+    expect(out.result?.exitCode).toBe(1);
+  });
+
+  it("emits an event and judges strictly when the manifest cannot be read", async () => {
+    const out = await run({
+      known: () => {
+        throw new Error("no manifest");
+      },
+      reports: [xml([{ id: known, fail: true }])],
+    });
+    expect(out.events.map((e) => e.kind)).toContain("release_gate_baseline_missing");
+    expect(out.commands[0]).not.toContain("-Dmaven.test.failure.ignore=true");
   });
 });
 
@@ -211,6 +366,57 @@ describe("gatekeeperChallenge", () => {
     await gatekeeperChallenge({ ...base, challengeMode: undefined })("head");
     await gatekeeperChallenge({ ...base, challengeMode: "test-migration" })("head");
     expect(dirs).toEqual([want, want]);
+  });
+
+  describe("stored manifest key", () => {
+    async function run(key: { baseCommit: string } | undefined) {
+      const runDir = join(home, "runs", "e3");
+      mkdirSync(join(runDir, "manifests"), { recursive: true });
+      writeFileSync(
+        join(runDir, "manifests", "core.json"),
+        JSON.stringify({ ...(key === undefined ? {} : { key }), manifest: { m: 7 } }),
+      );
+      const r = recorder();
+      const manifests: unknown[] = [];
+      await gatekeeperChallenge({
+        module: "core",
+        modulePath: ".",
+        dir: join(home, "tree"),
+        runDir,
+        baseCommit: "tip",
+        challengeMode: undefined,
+        javaHome: "/jdk17",
+        oldJavaHome: "/jdk8",
+        env,
+        emit: r.emit as never,
+        challenge: async (m: unknown) => {
+          manifests.push(m);
+          return verdict();
+        },
+      })("head");
+      const differs = r.events.filter((e) => e.kind === "manifest_base_differs");
+      return { differs, manifests };
+    }
+
+    it("emits one event and uses the stored manifest for another base commit", async () => {
+      const { differs, manifests } = await run({ baseCommit: "merge" });
+      expect(differs).toEqual([
+        { kind: "manifest_base_differs", data: { expected: "tip", stored: "merge" } },
+      ]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
+
+    it("emits no event for the same base commit", async () => {
+      const { differs, manifests } = await run({ baseCommit: "tip" });
+      expect(differs).toEqual([]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
+
+    it("works with a file without a key", async () => {
+      const { differs, manifests } = await run(undefined);
+      expect(differs).toEqual([]);
+      expect(manifests).toEqual([{ m: 7 }]);
+    });
   });
 });
 
@@ -415,6 +621,7 @@ describe("the base-commit snapshot", () => {
       durationMs: 4,
       goal: "package",
       verifyEvidence: "[WARNING] PMD Failure: a.B:1 Rule:R",
+      programs: [],
     };
     expect(await packageBaseline(options)).toEqual(expected);
     expect(goals).toEqual(["verify", "package"]);
@@ -425,6 +632,100 @@ describe("the base-commit snapshot", () => {
     // Stored with its goal, it is used as it is.
     expect(await packageBaseline(options)).toEqual(expected);
     expect(goals).toHaveLength(2);
+  });
+
+  /** A stored zip whose manifest names `mainClass`. */
+  const jarBytes = (mainClass: string): Buffer => {
+    const name = Buffer.from("META-INF/MANIFEST.MF");
+    const data = Buffer.from(`Manifest-Version: 1.0\r\nMain-Class: ${mainClass}\r\n\r\n`);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    const body = Buffer.concat([local, name, data]);
+    const directory = Buffer.concat([central, name]);
+    const end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0);
+    end.writeUInt16LE(1, 8);
+    end.writeUInt16LE(1, 10);
+    end.writeUInt32LE(directory.length, 12);
+    end.writeUInt32LE(body.length, 16);
+    return Buffer.concat([body, directory, end]);
+  };
+
+  it("starts the old programs once, keeps them, and leaves out one the machine spoiled", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    const r = recorder();
+    const startedWith: { javaHome: string; archive: string }[] = [];
+    const options = {
+      runDir,
+      module: "core",
+      modulePath: ".",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: r.emit as never,
+      runPackage: async (dir: string) => {
+        mkdirSync(join(dir, "target"), { recursive: true });
+        writeFileSync(join(dir, "target", "app-1.0.jar"), jarBytes("demo.App"));
+        writeFileSync(join(dir, "target", "other.jar"), jarBytes("demo.Other"));
+        return { status: "passed" as const, durationMs: 4 };
+      },
+      startProgram: async (o: { javaHome: string; archive: string }) => {
+        startedWith.push(o);
+        return o.archive.endsWith("other.jar")
+          ? { status: "not_run" as const, reason: "no memory", cause: "environment" as const }
+          : { status: "started" as const };
+      },
+    };
+    const first = await packageBaseline(options);
+    expect(first.status).toBe("passed");
+    expect(first.programs).toEqual([
+      { relative: "target/app-1.0.jar", mainClass: "demo.App", start: { status: "started" } },
+    ]);
+    expect(startedWith.map((s) => s.javaHome)).toEqual(["/jdk8", "/jdk8"]);
+    const kinds = r.events.map((e) => e.kind);
+    expect(kinds).toContain("program_start_left_out");
+    expect(kinds).toContain("program_start_before");
+    // A restart after a crash reads the stored result and starts nothing again.
+    expect(await packageBaseline(options)).toEqual(first);
+    expect(startedWith).toHaveLength(2);
+  });
+
+  it("starts no program when the old build did not pass", async () => {
+    const { repo, commit } = await repoWithCommit();
+    const runDir = join(home, "runs", "e1");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    let started = 0;
+    const baseline = await packageBaseline({
+      runDir,
+      module: "core",
+      modulePath: ".",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      oldJavaHome: "/jdk8",
+      env,
+      emit: recorder().emit as never,
+      runPackage: async () => ({ status: "failed" as const, evidence: "[ERROR] old" }),
+      startProgram: async () => {
+        started++;
+        return { status: "started" as const };
+      },
+    });
+    expect(baseline.status).toBe("failed");
+    expect(baseline.programs).toBeUndefined();
+    expect(started).toBe(0);
   });
 
   it("packages the base commit online, keeps a still missing artifact and not a lost network", async () => {
@@ -511,7 +812,7 @@ describe("the base-commit snapshot", () => {
     // Two real git checkouts run first; a slow machine needs more than the 1 s default.
     await vi.waitFor(() => expect(dirs).toHaveLength(2), { timeout: 10_000 });
     release();
-    const passed = { status: "passed", goal: "verify" };
+    const passed = { status: "passed", goal: "verify", programs: [] };
     expect(await codemodRun).toEqual(passed);
     expect(await migratorRun).toEqual(passed);
     expect(await otherModule).toEqual(passed);

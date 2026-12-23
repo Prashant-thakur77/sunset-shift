@@ -33,13 +33,22 @@ async function night(f: FixtureOptions, extra: Partial<NightDeps>): Promise<Nigh
 }
 
 /** Each module throws a machine fault on its first `times` runs. */
-function faultsFirst(times = 1) {
+function faultsFirst(times = 1, together = REPOS.length) {
   const runs = new Map<string, number>();
+  let arrived = 0;
+  let release: () => void = () => {};
+  const allStarted = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   return async (repo: string): Promise<void> => {
     const n = (runs.get(repo) ?? 0) + 1;
     runs.set(repo, n);
-    // Every module reaches this point before any of them faults: all three run at once.
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    // The first run of each module waits until `together` modules have started; later runs do not.
+    if (n === 1) {
+      arrived += 1;
+      if (arrived >= together) release();
+      await allStarted;
+    }
     if (n <= times) throw new Error("connect ECONNRESET");
   };
 }
