@@ -256,6 +256,24 @@ importers:
         specifier: workspace:*
         version: link:../report
 
+  packages/npx:
+    devDependencies:
+      '@sunset-shift/challenger':
+        specifier: workspace:*
+        version: link:../challenger
+      '@sunset-shift/core':
+        specifier: workspace:*
+        version: link:../core
+      '@sunset-shift/crew':
+        specifier: workspace:*
+        version: link:../crew
+      '@sunset-shift/tools':
+        specifier: workspace:*
+        version: link:../tools
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+
   packages/report:
     dependencies:
       '@future-agi/ai-evaluation':
