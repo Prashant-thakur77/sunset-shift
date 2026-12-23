@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import {
   type ChallengeOptions,
   challenge as challengeModule,
@@ -30,6 +30,7 @@ import {
   readCompilerErrors,
   readReactor,
   readReportFailures,
+  resolveModuleDir,
   runMaven,
   scanClassVersions,
   snapshotForMigration,
@@ -48,7 +49,12 @@ import {
   type Verdict,
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
-import { jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import {
+  expandPackPlaceholders,
+  jdkForClassMajor,
+  jdkHome,
+  type RecipePack,
+} from "../recipes/pack.js";
 import { latin1Git, restoreLineEndings } from "./line-endings.js";
 import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
@@ -127,6 +133,8 @@ export interface CodemodInput {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the Challenger judges it. */
+  modulePath: string;
   /**
    * The base commit recorded for the worktree (`prepareWorktree`): the patch is measured against it,
    * never against `HEAD`, which may have moved. Unused in a directory without a commit.
@@ -161,6 +169,8 @@ export interface CodemodContext {
     repo: string;
     module: string;
     dir: string;
+    /** Folder of the module from the repository root. */
+    modulePath: string;
   }) => Promise<MigrationSnapshot>;
   /**
    * The old JDK's packaging of the module's base commit, shared with the Migrator's and the
@@ -593,8 +603,10 @@ const REWRITE_PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:";
 export function stepArgs(
   command: readonly string[],
   context?: { jdk: number; javaLevel?: number | undefined },
+  packDir?: string,
 ): string[] {
-  const args = command.slice(1);
+  const rest = command.slice(1);
+  const args = packDir === undefined ? rest : expandPackPlaceholders(rest, packDir);
   if (!args.some((a) => a.startsWith(REWRITE_PLUGIN))) return args;
   const migrated = context?.javaLevel !== undefined && context.javaLevel > context.jdk;
   return [
@@ -765,10 +777,14 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     // The junit5 pack changes test files: they are compared method by method, not restored.
     const testMigration = input.pack.challengeMode === "test-migration";
     const migrationBefore = testMigration
-      ? await (ctx.migrationBefore ?? ((i) => snapshotForMigration(i.dir)))({
+      ? await (
+          ctx.migrationBefore ??
+          ((i) => snapshotForMigration(resolveModuleDir(i.dir, i.modulePath)))
+        )({
           repo: input.repo,
           module: input.module,
           dir: input.dir,
+          modulePath: input.modulePath,
         })
       : undefined;
     if (testMigration) emit("test_migration_mode", { pack: input.pack.name });
@@ -791,7 +807,11 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
       try {
         run = await runner({
           ...maven,
-          args: stepArgs(step.command, { jdk: step.jdk, javaLevel }),
+          args: stepArgs(step.command, { jdk: step.jdk, javaLevel }, resolve(input.pack.dir)),
+          // The pack folder alone, and only for a step that names it; never the repository root.
+          ...(step.command.some((a) => a.includes("{packDir}"))
+            ? { readable: [resolve(input.pack.dir)] }
+            : {}),
           javaHome: jdkHome(step.jdk, env),
           tailChars: STEP_TAIL_CHARS,
         });
@@ -1036,10 +1056,16 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
     const packageBefore = ctx.packageBefore;
     let verdict: Verdict;
     try {
+      const moduleDir = resolveModuleDir(input.dir, input.modulePath);
       verdict =
         migrationBefore === undefined
-          ? await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+          ? await (ctx.challenge ?? challengeModule)(input.manifest, moduleDir, {
               ...maven,
+              repoGuard: {
+                repoRoot: input.dir,
+                baseCommit: input.baseCommit,
+                modulePath: input.modulePath,
+              },
               javaHome: jdkHome(jdk, env),
               ...(packageBefore === undefined
                 ? {}
@@ -1051,7 +1077,7 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
           : await (ctx.challengeTestMigration ?? challengeTestMigration)(
               migrationBefore,
               input.manifest,
-              input.dir,
+              moduleDir,
               {
                 ...maven,
                 ...(ctx.runner === undefined ? {} : { runner: ctx.runner }),

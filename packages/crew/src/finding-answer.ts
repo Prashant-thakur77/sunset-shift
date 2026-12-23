@@ -14,11 +14,14 @@ import {
   redact,
 } from "@sunset-shift/core";
 import {
+  blockingOpenFindings,
   type GateEmit,
   type GateResult,
   GITAR_THREAD_LOGIN,
   type GitarSource,
+  gitarCommentVerdict,
   gitarGate,
+  type IssueComment,
   markerComment,
   type PollOptions,
   pollWithBackoff,
@@ -268,19 +271,52 @@ interface Blocking {
   title: string;
 }
 
-/** Open Gitar threads whose finding blocks under `config.gitar`, as `blockingFindings` decides. */
+/**
+ * Open Gitar threads whose finding blocks under `config.gitar`, by the rule of `blockingFindings`
+ * (`blockingOpenFindings`): a finding of a blocking kind, or, when none is open and `verdict` blocks,
+ * any open finding. Without a verdict only the kinds decide.
+ */
 export function blockingThreads(
   threads: readonly ReviewThread[],
   config: GatesConfig["gitar"],
+  verdict?: string,
 ): Blocking[] {
-  const kinds = config.blockingKinds as readonly string[];
-  return threads.flatMap((thread) => {
+  const found = threads.flatMap((thread) => {
     const finding = threadFinding(thread);
+    return finding === undefined ? [] : [{ thread, finding }];
+  });
+  const blocking = new Set(
+    blockingOpenFindings(
+      found.map((f) => f.finding),
+      verdict,
+      config,
+    ),
+  );
+  return found.flatMap(({ thread, finding }) => {
     const commentId = thread.commentId;
-    if (finding === undefined || !finding.open || !kinds.includes(finding.kind)) return [];
-    if (typeof commentId !== "number") return [];
+    if (!blocking.has(finding) || typeof commentId !== "number") return [];
     return [{ thread, commentId, title: `${finding.kind}: ${finding.title}` }];
   });
+}
+
+/**
+ * `blockingThreads` with the verdict read from Gitar's comment, which is only read when no thread of a
+ * blocking kind is open. An unreadable verdict leaves only the kinds to decide.
+ */
+export async function blockingThreadsRead(
+  github: { issueComments?(n: number): Promise<IssueComment[]> },
+  prNumber: number,
+  threads: readonly ReviewThread[],
+  config: GatesConfig["gitar"],
+): Promise<Blocking[]> {
+  const byKind = blockingThreads(threads, config);
+  if (byKind.length > 0 || github.issueComments === undefined) return byKind;
+  try {
+    const verdict = gitarCommentVerdict(await github.issueComments(prNumber));
+    return blockingThreads(threads, config, verdict);
+  } catch {
+    return byKind;
+  }
 }
 
 const markerOf = (prNumber: number, headSha: string, commentId: number): string =>
@@ -390,7 +426,12 @@ export function findingAnswerer(deps: FindingAnswererDeps): FindingAnswerer {
     if (shown.headSha !== input.headSha) {
       return { state: "none", why: "the pull request shows another head" };
     }
-    const open = blockingThreads(shown.threads, deps.gates.gitar);
+    const open = await blockingThreadsRead(
+      deps.github,
+      input.prNumber,
+      shown.threads,
+      deps.gates.gitar,
+    );
     if (open.length === 0) return { state: "none", why: "no open, blocking Gitar thread" };
 
     const body = answerBody(answer, input.headSha);

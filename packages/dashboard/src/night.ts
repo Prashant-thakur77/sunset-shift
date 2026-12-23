@@ -11,8 +11,8 @@
  *   `effect.reused`: a journal hit.
  * - `controller.night_ended`: the night is over.
  * - `data.traceUrl`, `data.sonarUrl`, `data.gitarUrl`: links, shown only when present (http or https).
- * - `controller.planned`: the shift opens. `controller.night_ended` and `budget_checked`: `data.capUsd`,
- *   the night's own cap, which wins over the configured one.
+ * - `controller.planned`: the shift opens. `controller.night_ended`, `budget_checked` and `controller.planned`:
+ *   `data.capUsd`, the night's own cap, which wins over the configured one, in that order.
  *
  * No local path leaves the server: every string of the view goes through `redactDeep`, the rule of
  * the morning report (`hidePaths`), applied line by line and tab by tab.
@@ -439,6 +439,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
   let finished = false;
   let nightCap: number | undefined;
   let checkedCap: number | undefined;
+  let plannedCap: number | undefined;
   let openedAt: string | null = null;
   const started = new Set<string>();
   const travels = new Map<string, Travel>();
@@ -454,8 +455,10 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
       nightCap = numberOf(event.data, "capUsd") ?? nightCap;
     } else if (event.kind === "budget_checked" || event.kind.endsWith(".budget_checked")) {
       if (!finished) checkedCap = numberOf(event.data, "capUsd") ?? checkedCap;
-    } else if (event.kind === NIGHT_START_KIND && openedAt === null) openedAt = event.ts;
-    else if (event.kind === "controller.heartbeat")
+    } else if (event.kind === NIGHT_START_KIND) {
+      plannedCap = numberOf(event.data, "capUsd") ?? plannedCap;
+      if (openedAt === null) openedAt = event.ts;
+    } else if (event.kind === "controller.heartbeat")
       beat = { ts: event.ts, entries: event.data?.inProgress };
     if (event.repo === undefined || event.module === undefined || !namesModule(event)) continue;
     const key = `${event.repo}/${event.module}`;
@@ -581,7 +584,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
   }
   const merges = list.flatMap((entry) => mergeNeedOf(entry));
 
-  const ownCap = nightCap ?? checkedCap;
+  const ownCap = nightCap ?? checkedCap ?? plannedCap;
   const configCap = facts.cost.capUsd.value;
   const usedUsd = facts.cost.spentUsd.value;
   const estimatedUsd = Math.min(usedUsd, estimatedUsdOf(events));
@@ -632,7 +635,7 @@ export async function buildNightView(epoch: string, sources: NightSources): Prom
 /** The sentence of an approval a person already answered; null while it waits or when it expired. */
 export function answeredCause(status: string | undefined): string | null {
   if (status === "approved") return "Approved, merges on the next run";
-  if (status === "rejected") return "Refused by a person";
+  if (status === "rejected") return "Refused at approval";
   return null;
 }
 

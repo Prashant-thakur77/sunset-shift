@@ -1,0 +1,84 @@
+import { markerComment, pullRequestMarkers } from "@sunset-shift/tools";
+import { describe, expect, it } from "vitest";
+import { javaOfClassMajor, plainName, pullRequestText } from "./pr-text.js";
+
+const base = {
+  module: "process-control",
+  pack: "java17",
+  fromClassMajor: 52,
+  toClassMajor: 61,
+  packaging: "jar",
+  testsRun: 60,
+  callsCompared: 12,
+};
+
+describe("pullRequestText", () => {
+  it("says what a library change is for, what was checked and what was not", () => {
+    const text = pullRequestText(base);
+    expect(text.split("\n\n")).toEqual([
+      "Sunset Shift migrates process-control from Java 8 to Java 17 with the java17 pack.",
+      "On purpose: compiled classes need Java 17 from now on. This is what the change is for. If other projects use it as a library, they need Java 17 too: release it as a new major version or keep a branch for the older Java.",
+      "Checked: 60 tests ran before the change; the test files are unchanged; 12 recorded calls compared.",
+      "Not checked: the application was not started in its real surroundings.",
+    ]);
+  });
+
+  it("leaves the library advice and the calls out for a parent module with none", () => {
+    const text = pullRequestText({ ...base, packaging: "war", callsCompared: 0 });
+    expect(text).not.toContain("major version");
+    expect(text).not.toContain("recorded call");
+    expect(text).toContain(
+      "Checked: 60 tests ran before the change; the test files are unchanged.",
+    );
+  });
+
+  it("leaves a missing or zero number out and never prints 0", () => {
+    const text = pullRequestText({
+      ...base,
+      testsRun: undefined,
+      callsCompared: undefined,
+      fromClassMajor: undefined,
+    });
+    expect(text).toContain("migrates process-control to Java 17 with");
+    expect(text).toContain("Checked: the test files are unchanged.");
+    expect(pullRequestText({ ...base, testsRun: 0 })).not.toContain(" 0 ");
+    expect(pullRequestText({ ...base, testsRun: Number.NaN })).not.toContain("NaN");
+  });
+
+  it("adds the library sentence for jar, bundle, maven-plugin and pom only", () => {
+    for (const packaging of ["jar", "bundle", "maven-plugin", "pom"]) {
+      expect(pullRequestText({ ...base, packaging })).toContain("as a library");
+    }
+    for (const packaging of ["war", "ear"]) {
+      expect(pullRequestText({ ...base, packaging })).not.toContain("as a library");
+    }
+  });
+
+  it("gives the same text for the same input", () => {
+    expect(pullRequestText(base)).toBe(pullRequestText({ ...base }));
+  });
+
+  it("keeps a name with an at sign or a backtick harmless", () => {
+    const text = pullRequestText({ ...base, module: "@octo/`x`<!-- y -->\n", pack: "a@b" });
+    expect(text).not.toContain("@");
+    expect(text).not.toContain("`");
+    expect(text).not.toContain("<!--");
+    expect(plainName("a@b`c")).toBe("a(at)b'c");
+  });
+
+  it("leaves the markers as the client appends them, still found by the reconcile code", () => {
+    const marker = "sunset-shift:pr:abc123";
+    const body = `${pullRequestText(base)}\n\n${markerComment(marker)}`;
+    expect(pullRequestMarkers(body)).toEqual([markerComment(marker)]);
+    expect(
+      pullRequestMarkers(`${pullRequestText({ ...base, module: "<!-- sunset-shift:pr:x -->" })}`),
+    ).toEqual([]);
+  });
+
+  it("maps class versions to Java versions", () => {
+    expect(javaOfClassMajor(52)).toBe(8);
+    expect(javaOfClassMajor(65)).toBe(21);
+    expect(javaOfClassMajor(3)).toBeUndefined();
+    expect(javaOfClassMajor(undefined)).toBeUndefined();
+  });
+});

@@ -292,6 +292,39 @@ describe("a module after a crash", () => {
     expect(dataOf(second.events, "resumed_from_checkpoint")).toMatchObject({ attempt: 2 });
   });
 
+  it("killed after the gates refused the codemod's patch, the worker still gets the findings", async () => {
+    const n = night("codemod round");
+    const gitar: Refusal = { reason: "gitar_blocking", evidence: "Quality: one" };
+    const kill = killedIn();
+    void n.run(
+      {
+        codemod: async () => codemodResult({ patchHash: "c1" }),
+        migrate: async () => kill.hang(),
+        gatekeep: async () => refusedReport([gitar]),
+      },
+      "",
+    ).done;
+    await kill.reached;
+
+    const retries: unknown[] = [];
+    const second = n.run(
+      {
+        ...merging,
+        migrate: async (i) => {
+          retries.push(i.retryFrom);
+          return migrated({ attempts: 1, patchHash: "p1" });
+        },
+      },
+      "c1",
+    );
+    await second.done;
+    expect(retries[0]).toMatchObject({
+      attempts: 0,
+      patchHash: "c1",
+      evidence: [{ reason: "gitar_blocking", evidence: "Quality: one" }],
+    });
+  });
+
   it.each([
     ["a changed worktree", "other", {}, "the worktree no longer holds its patch"],
     ["another base commit", "p3", { baseCommit: "def456" }, "another base commit"],

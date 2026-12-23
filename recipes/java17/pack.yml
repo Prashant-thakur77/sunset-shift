@@ -12,7 +12,12 @@ codemod:
       - mvn
       - org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
       - -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
-      - -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17
+      # The recipe list is ours (rewrite.yml next to this file): UpgradeToJava17 without its style
+      # steps. {packDir} becomes the absolute folder of this pack, one argument even with a space.
+      - -Drewrite.configLocation={packDir}/rewrite.yml
+      - -Drewrite.activeRecipes=sunsetshift.Java17
+      # A misspelt recipe name is an error, never a silently skipped step.
+      - -Drewrite.failOnInvalidActiveRecipes=true
 guide: guide.md
 checks:
   classMajor: 61

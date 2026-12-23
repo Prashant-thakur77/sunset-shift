@@ -28,6 +28,7 @@ import {
   appendReceipt,
   type GateEmit,
   type GateResult,
+  GITAR_DEFERRED,
   type GitarSource,
   type GitRunner,
   gitarGate,
@@ -110,6 +111,10 @@ export type GateFn = (
 
 /** The reason code of a module parked because the scan job kept failing on a download (task 107). */
 export const SCAN_DOWNLOAD_FAILED = "scan_download_failed";
+
+/** Whether a park reason says Gitar deferred its review (`gitar_deferred: <plain line>`). */
+export const isGitarDeferred = (reason: string): boolean =>
+  reason === GITAR_DEFERRED || reason.startsWith(`${GITAR_DEFERRED}:`);
 
 /** Pauses before the first and the second restart of a scan that failed on a download. */
 export const SCAN_RESTART_PAUSES_MS: readonly number[] = [120_000, 300_000];
@@ -436,7 +441,10 @@ async function run(
       else if (result.status === "passed") set(name, "passed", result.detail);
       else if (result.status === "parked") {
         set(name, "not_run", `${result.reason}: ${result.detail}`);
-        parked.push(result.reason);
+        // A deferred review carries its plain line for the reports in the reason.
+        parked.push(
+          result.reason === GITAR_DEFERRED ? `${result.reason}: ${result.detail}` : result.reason,
+        );
       } else {
         // A failed scan job (`scan_failed`) is handed back like a failed quality gate.
         const why = "reason" in result && result.reason !== undefined ? `${result.reason}: ` : "";
@@ -446,6 +454,12 @@ async function run(
       }
     }
     if (refusals.length > 0) return refuse(deps, input, emit, report, refusals, checks);
+    const deferredReview = parked.find((p) => p.startsWith(`${GITAR_DEFERRED}:`));
+    if (deferredReview !== undefined) {
+      // Gitar has no review left: never merged, and no attempt of the module is used.
+      emit("gitar_deferred_parked", { reason: deferredReview, headSha });
+      return report({ state: "parked", reason: deferredReview });
+    }
     const firstParked = parked[0];
     if (firstParked !== undefined) {
       if (firstParked.startsWith(`${SCAN_DOWNLOAD_FAILED}:`)) {

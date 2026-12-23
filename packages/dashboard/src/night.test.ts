@@ -272,6 +272,43 @@ describe("crew event kinds", () => {
     expect(view.finished).toBe(true);
   });
 
+  it("takes the cap of a running night from controller.planned", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("controller.planned", 0, undefined, undefined, { capUsd: 250 }),
+      ev("module_started", 1, "acme", "web", undefined, 1),
+    ]);
+    const view = await buildNightView(EPOCH, { ...sources(s), capUsd: 20 });
+    expect(view.budget.capUsd).toBe(250);
+    expect(view.budget.capFrom).toBe("night");
+  });
+
+  it("keeps the configured cap when no event holds one", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("controller.planned", 0),
+      ev("module_started", 1, "acme", "web", undefined, 1),
+    ]);
+    const view = await buildNightView(EPOCH, { ...sources(s), capUsd: 20 });
+    expect(view.budget.capUsd).toBe(20);
+    expect(view.budget.capFrom).toBe("config");
+  });
+
+  it("ranks night_ended over budget_checked over controller.planned", async () => {
+    const s = makeScratch();
+    writeEvents(s.runDir, [
+      ev("controller.planned", 0, undefined, undefined, { capUsd: 250 }),
+      ev("budget_checked", 2, undefined, undefined, { capUsd: 120 }),
+    ]);
+    expect((await buildNightView(EPOCH, { ...sources(s), capUsd: 20 })).budget.capUsd).toBe(120);
+    writeEvents(s.runDir, [
+      ev("controller.planned", 0, undefined, undefined, { capUsd: 250 }),
+      ev("budget_checked", 2, undefined, undefined, { capUsd: 120 }),
+      ev("controller.night_ended", 9, undefined, undefined, { reason: "done", capUsd: 90 }),
+    ]);
+    expect((await buildNightView(EPOCH, { ...sources(s), capUsd: 20 })).budget.capUsd).toBe(90);
+  });
+
   it("counts resubmitted and already_submitted events as resumes", async () => {
     const s = makeScratch();
     writeEvents(s.runDir, [

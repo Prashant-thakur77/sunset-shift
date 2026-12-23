@@ -236,6 +236,26 @@ describe("runTirion exit codes", { timeout: CHILD_PROCESS_TEST_TIMEOUT_MS }, () 
     expect(outcome.evidence).not.toContain("ghp_");
   });
 
+  it("1 with Tirion's broken-stream error is its own kind, with the session and the cost", async () => {
+    const { outcome, status } = await run("streambroken");
+    expect(outcome).toMatchObject({
+      kind: "failed",
+      exitCode: 1,
+      refused: false,
+      streamBroken: true,
+      sessionId: expect.stringMatching(/^sess_fake/),
+      costUsd: 0.03,
+    });
+    expect(status.spentUsd).toBeCloseTo(0.03, 6);
+    expect(isFinalOutcome(outcome)).toBe(false);
+  });
+
+  it("the same words in the answer of a run that ended well change nothing", async () => {
+    const { outcome } = await run("streamtext");
+    expect(outcome.kind).toBe("patched");
+    expect(outcome.streamBroken).toBeUndefined();
+  });
+
   it("1 after a refused tool call names the command", async () => {
     const { outcome } = await run("refused");
     expect(outcome).toMatchObject({

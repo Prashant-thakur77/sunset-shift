@@ -311,6 +311,14 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   class_version_wrong: { heading: "Classes were built for the wrong Java version", meaning: null },
   fuzz_counterexample: { heading: "Fuzzing found a difference in behaviour", meaning: null },
   package_failed: { heading: "The module can no longer be packaged", meaning: null },
+  class_reader_too_old: {
+    heading: "A library of the module is too old to read the new classes",
+    meaning: null,
+  },
+  framework_too_old: {
+    heading: "The module's Spring is too old to read the new classes",
+    meaning: null,
+  },
   scan_failed: { heading: "The SonarQube scan job failed", meaning: null },
   scan_download_failed: {
     heading: "The scan job could not download what it needs",
@@ -329,7 +337,7 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   challenge_mode_mismatch: { heading: "The Challenger checked in the wrong mode", meaning: null },
   head_kept_moving: { heading: "The pull request kept changing under the checks", meaning: null },
   flaky_rerun_spent: { heading: "A flaky test failed again after its rerun", meaning: null },
-  approval_denied: { heading: "Refused by a person", meaning: null },
+  approval_denied: { heading: "Refused at approval", meaning: null },
   environment: { heading: "The machine failed, not the module", meaning: null },
   budget_refused: { heading: "The budget refused the work", meaning: null },
   permission_refused: { heading: "A command was refused by the permission rules", meaning: null },
@@ -347,7 +355,13 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
   no_test_keeper: { heading: "No Test-keeper was available", meaning: null },
   pull_request_closed: { heading: "The pull request was closed", meaning: null },
   coverage_unavailable: { heading: "Coverage could not be measured", meaning: null },
+  coverage_unmoved: { heading: "Merged tests did not move the coverage", meaning: null },
   account: { heading: "The Tirion account stopped the work", meaning: null },
+  gitar_deferred: {
+    heading: "Gitar has no review left",
+    meaning:
+      "Gitar deferred its review because this account reached its limit. Nothing is wrong with the patch; it is not merged without Gitar, and the module is tried again once the limit resets.",
+  },
   gitar_timeout: { heading: "Gitar did not answer in time", meaning: null },
   sonar_timeout: { heading: "SonarQube did not answer in time", meaning: null },
   head_moved: { heading: "The pull request changed before the merge", meaning: null },

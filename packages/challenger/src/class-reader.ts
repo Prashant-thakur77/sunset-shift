@@ -1,0 +1,382 @@
+/**
+ * The check `libraries_read_classes`: a library of the module that works on class files (ByteBuddy,
+ * ASM, Javassist) must be able to read the module's new class files. A Java agent on an old
+ * ByteBuddy installs on Java 17, captures nothing and prints no error, so no test shows it. The
+ * library is asked in a process of its own, with the same probe pattern as `framework-reader.ts`,
+ * whose compile and run helpers it shares. Deterministic; no model.
+ */
+import { readFile } from "node:fs/promises";
+import { basename, join } from "node:path";
+import { type Check, compareCodeUnits, type Refusal, redact } from "@sunset-shift/core";
+import type { EventSink } from "./behaviour.js";
+import { type ClassVersion, highestClass } from "./class-version.js";
+import {
+  compileJava,
+  type FrameworkResult,
+  jarHas,
+  moduleOf,
+  PROBE_LIMIT_MS,
+  type ProbeRun,
+  runJavaProgram,
+} from "./framework-reader.js";
+
+export const LIBRARIES_CHECK = "libraries_read_classes";
+const READER_CLASS = "ReaderProbe";
+
+interface Library {
+  id: "byte-buddy" | "asm" | "javassist";
+  /** A jar holding one of these entries carries the library (also when shaded). */
+  entries: readonly string[];
+  /** What a production class of the module refers to when it uses the library. */
+  token: string;
+  /** The text after the message, for a target up to Java 17; empty names no version. */
+  raise: string;
+}
+
+export const LIBRARIES: readonly Library[] = [
+  {
+    id: "byte-buddy",
+    entries: [
+      "net/bytebuddy/utility/OpenedClassReader.class",
+      "net/bytebuddy/jar/asm/ClassReader.class",
+    ],
+    token: "net/bytebuddy/",
+    raise: "Raise it to 1.11.22 or later.",
+  },
+  {
+    id: "asm",
+    entries: ["org/objectweb/asm/ClassReader.class"],
+    token: "org/objectweb/asm/",
+    raise: "Raise it to 9.1 or later.",
+  },
+  {
+    id: "javassist",
+    entries: ["javassist/ClassPool.class"],
+    token: "javassist/",
+    raise: "",
+  },
+];
+
+export const READER_SOURCE = `import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+public class ${READER_CLASS} {
+  public static void main(String[] args) throws Exception {
+    byte[] bytes = Files.readAllBytes(Paths.get(args[1]));
+    System.out.println("result " + ask(args[0], bytes));
+  }
+
+  static String one(String text) {
+    return text == null ? "" : text.replace('\\n', ' ').replace('\\r', ' ');
+  }
+
+  static boolean readFailure(Throwable t) {
+    String m = t.getMessage() == null ? "" : t.getMessage();
+    return t instanceof IllegalArgumentException || t instanceof ClassFormatError
+        || t instanceof IOException || m.contains("class file version") || m.contains("major version")
+        || initFailure(t);
+  }
+
+  static boolean initFailure(Throwable t) {
+    return t instanceof ExceptionInInitializerError || t instanceof NoClassDefFoundError;
+  }
+
+  static Throwable root(Throwable t) {
+    Throwable r = t;
+    while (r.getCause() != null && r.getCause() != r) r = r.getCause();
+    return r;
+  }
+
+  static String described(Throwable t) {
+    if (initFailure(t)) {
+      Throwable r = root(t);
+      return r.getClass().getSimpleName() + ": " + one(r.getMessage());
+    }
+    return one(t.getMessage() == null ? t.toString() : t.getMessage());
+  }
+
+  static String ask(String kind, byte[] bytes) {
+    try {
+      if (kind.equals("byte-buddy")) {
+        Class<?> opened = null;
+        try { opened = Class.forName("net.bytebuddy.utility.OpenedClassReader"); } catch (ClassNotFoundException e) { }
+        if (opened != null) opened.getMethod("of", byte[].class).invoke(null, (Object) bytes);
+        else Class.forName("net.bytebuddy.jar.asm.ClassReader").getConstructor(byte[].class).newInstance((Object) bytes);
+      } else if (kind.equals("asm")) {
+        Class.forName("org.objectweb.asm.ClassReader").getConstructor(byte[].class).newInstance((Object) bytes);
+      } else {
+        Object pool = Class.forName("javassist.ClassPool").getConstructor(boolean.class).newInstance(false);
+        pool.getClass().getMethod("makeClass", InputStream.class).invoke(pool, new ByteArrayInputStream(bytes));
+      }
+      return "ok";
+    } catch (InvocationTargetException e) {
+      Throwable t = e.getCause() == null ? e : e.getCause();
+      return (readFailure(t) ? "fail " : "error ") + described(t);
+    } catch (ClassNotFoundException | NoSuchMethodException e) {
+      return "error " + one(String.valueOf(e));
+    } catch (Throwable t) {
+      if (initFailure(t)) return "fail " + described(t);
+      return "error " + one(String.valueOf(t));
+    }
+  }
+}
+`;
+
+export interface ReaderRequest {
+  javaHome: string;
+  library: Library["id"];
+  /** The one jar that holds the library; nothing else is on the class path but the probe. */
+  jar: string;
+  classFile: string;
+}
+
+/** Runs the probe. Injected in tests, which need no JDK. */
+export type ReaderRunner = (request: ReaderRequest) => Promise<ProbeRun>;
+
+/** The real runner: the new JDK, no other option, class path `<probe>:<library jar>`. */
+export const runReaderProbe: ReaderRunner = async ({ javaHome, library, jar, classFile }) =>
+  runJavaProgram({
+    javaHome,
+    probeDir: await compileJava(javaHome, READER_CLASS, READER_SOURCE),
+    className: READER_CLASS,
+    classpath: [jar],
+    jvmArgs: [],
+    args: [library, classFile],
+  });
+
+export interface ReaderLine {
+  state: "ok" | "fail" | "error";
+  message: string;
+}
+
+/** The result line of the probe, or undefined when there is none. */
+export function parseReader(stdout: string): ReaderLine | undefined {
+  for (const line of stdout.split("\n")) {
+    if (!line.startsWith("result ")) continue;
+    const rest = line.slice("result ".length).trim();
+    if (rest === "ok") return { state: "ok", message: "" };
+    // A state without a text is trimmed to the bare word: it has an empty message.
+    if (rest === "fail") return { state: "fail", message: "" };
+    if (rest === "error") return { state: "error", message: "" };
+    if (rest.startsWith("fail ")) return { state: "fail", message: rest.slice(5) };
+    if (rest.startsWith("error ")) return { state: "error", message: rest.slice(6) };
+  }
+  return undefined;
+}
+
+/** `byte-buddy-1.10.18.jar` gives `1.10.18`: the text after the first `-` followed by a digit. */
+export function jarVersion(jar: string): string {
+  const name = basename(jar).replace(/\.jar$/, "");
+  for (let i = 0; i < name.length - 1; i++) {
+    const next = name.charCodeAt(i + 1);
+    if (name[i] === "-" && next >= 48 && next <= 57) return name.slice(i + 1);
+  }
+  return "unknown version";
+}
+
+/** The text for the worker who gets the next attempt. */
+export function libraryEvidence(args: {
+  library: Library;
+  version: string;
+  major: number;
+  module: string;
+  message: string;
+}): string {
+  const java = args.major - 44;
+  const where = args.module === "" ? "" : ` (module ${args.module})`;
+  const message = args.message === "" ? "without a message" : args.message;
+  const raise =
+    args.library.raise === ""
+      ? ""
+      : java <= 17
+        ? ` ${args.library.raise}`
+        : ` Raise it to a version that supports Java ${java}.`;
+  return redact(
+    `${args.library.id} ${args.version} cannot read Java ${java} class files (${message}). A library or agent that works on class files then does nothing or fails, and no test has to show it.${raise}${where}`,
+  );
+}
+
+export interface LibrariesInput {
+  worktree: string;
+  javaHome: string;
+  classes: readonly ClassVersion[];
+  /** Class path of the root module, from the work copy of the behaviour checks. */
+  classpath: readonly string[] | undefined;
+  classpathOf?: (moduleDir: string) => Promise<readonly string[]>;
+  /** The base commit's lowest class version; the old libraries are assumed to read Java 8 classes. */
+  oldMajor: number;
+  emit: EventSink;
+  runner?: ReaderRunner;
+}
+
+/**
+ * Runs the check on every module with production classes. The class path of the work copy holds
+ * test and provided scopes too, and no scope information is at hand, so a library counts only when
+ * a production class of the module refers to it.
+ */
+export async function checkLibraries(input: LibrariesInput): Promise<FrameworkResult> {
+  const { emit } = input;
+  const skip = (detail: string): FrameworkResult => {
+    emit("check_skipped", { check: LIBRARIES_CHECK, detail });
+    return { refusals: [] };
+  };
+  const groups = new Map<string, ClassVersion[]>();
+  for (const c of input.classes) {
+    const key = moduleOf(c.file);
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  const used: { module: string; classes: ClassVersion[]; libraries: Library[] }[] = [];
+  for (const module of [...groups.keys()].sort(compareCodeUnits)) {
+    const classes = groups.get(module) ?? [];
+    const texts = await Promise.all(
+      classes.map((c) =>
+        readFile(join(input.worktree, c.file)).then(
+          (b) => b.toString("latin1"),
+          () => "",
+        ),
+      ),
+    );
+    const libraries = LIBRARIES.filter((l) => texts.some((t) => t.includes(l.token)));
+    if (libraries.length > 0) used.push({ module, classes, libraries });
+  }
+  if (used.length === 0)
+    return skip("no production class refers to ByteBuddy, ASM or Javassist (scopes are not known)");
+  const probes: {
+    where: string;
+    module: string;
+    library: Library;
+    jar: string;
+    top: ClassVersion;
+  }[] = [];
+  const notRun: string[] = [];
+  for (const u of used) {
+    const where = u.module === "" ? "the module" : `module ${u.module}`;
+    let classpath: readonly string[] | undefined;
+    if (u.module === "") classpath = input.classpath;
+    else if (input.classpathOf !== undefined) {
+      try {
+        classpath = await input.classpathOf(u.module);
+      } catch (error) {
+        notRun.push(`${where}: ${redact(error instanceof Error ? error.message : String(error))}`);
+        continue;
+      }
+    }
+    if (classpath === undefined) {
+      notRun.push(`${where}: no class path was resolved`);
+      continue;
+    }
+    // The groups are built from the class list, so a module always has a class and this case
+    // cannot be expressed through the input; the tests of `librariesVerdict` cover the outcome.
+    const top = highestClass(u.classes);
+    if (top === undefined) {
+      notRun.push(`${where}: no class was read, so its libraries were not measured`);
+      continue;
+    }
+    for (const library of u.libraries) {
+      for (const jar of classpath) {
+        if (!jar.endsWith(".jar")) continue;
+        let holds = false;
+        for (const entry of library.entries) holds ||= await jarHas(jar, entry);
+        if (holds) probes.push({ where, module: u.module, library, jar, top });
+      }
+    }
+  }
+  if (probes.length === 0 && notRun.length === 0)
+    return skip("no jar of the class path holds the libraries the module refers to");
+  emit("check_started", { check: LIBRARIES_CHECK });
+  const runner = input.runner ?? runReaderProbe;
+  const refusals: Refusal[] = [];
+  let ok = 0;
+  let environment = false;
+  for (const p of probes) {
+    const what = `${p.where}: ${p.library.id} ${basename(p.jar)}`;
+    if (input.oldMajor > 52) {
+      notRun.push(`${what}: the base commit's classes were above Java 8, so it was not measured`);
+      continue;
+    }
+    let result: ProbeRun;
+    try {
+      result = await runner({
+        javaHome: input.javaHome,
+        library: p.library.id,
+        jar: p.jar,
+        classFile: join(input.worktree, p.top.file),
+      });
+    } catch (error) {
+      notRun.push(
+        `${what}: the probe did not start: ${redact(error instanceof Error ? error.message : String(error))}`,
+      );
+      environment = true;
+      continue;
+    }
+    if (result.timedOut) {
+      notRun.push(`${what}: the probe ran past its limit of ${PROBE_LIMIT_MS / 1000} s`);
+      environment = true;
+      continue;
+    }
+    const line = result.code === 0 ? parseReader(result.stdout) : undefined;
+    if (line === undefined) {
+      notRun.push(
+        `${what}: the probe printed no result (exit ${result.code}): ${redact(result.stderr.trim().slice(-300))}`,
+      );
+      environment = true;
+      continue;
+    }
+    if (line.state === "error") {
+      notRun.push(
+        `${what}: the library could not be asked: ${redact(line.message === "" ? "without a message" : line.message)}`,
+      );
+      continue;
+    }
+    if (line.state === "ok") {
+      ok++;
+      continue;
+    }
+    refusals.push({
+      reason: "class_reader_too_old",
+      evidence: libraryEvidence({
+        library: p.library,
+        version: jarVersion(p.jar),
+        major: p.top.major,
+        module: p.module,
+        message: line.message,
+      }),
+    });
+  }
+  return librariesVerdict({ ok, refusals, notRun, environment });
+}
+
+/** The status of the check from the counts: `passed` needs at least one measured probe. */
+export function librariesVerdict(args: {
+  ok: number;
+  refusals: Refusal[];
+  notRun: readonly string[];
+  environment: boolean;
+}): FrameworkResult {
+  const { ok, refusals, environment } = args;
+  const notRun = args.notRun.length === 0 && ok === 0 ? ["nothing was measured"] : args.notRun;
+  const check = (status: Check["status"], detail: string, cause?: "environment"): Check => ({
+    name: LIBRARIES_CHECK,
+    status,
+    detail,
+    ...(cause === undefined ? {} : { cause }),
+  });
+  if (refusals.length > 0)
+    return {
+      check: check("failed", `${refusals.length} library(ies) too old to read the new classes`),
+      refusals,
+    };
+  if (notRun.length > 0)
+    return {
+      check: check("not_run", notRun.join("; "), environment ? "environment" : undefined),
+      refusals: [],
+    };
+  return {
+    check: check("passed", `${ok} library(ies) read the new classes`),
+    refusals: [],
+  };
+}

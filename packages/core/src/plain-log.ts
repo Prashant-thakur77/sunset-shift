@@ -94,7 +94,7 @@ const mergedLines: PlainFormatter = (event) => {
     return say(
       "clerk",
       event,
-      `merged by a person on GitHub${pr === undefined ? "" : ` as ${pr}`}`,
+      `merged on GitHub, outside the crew${pr === undefined ? "" : ` as ${pr}`}`,
     );
   }
   return [
@@ -445,6 +445,24 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     return say("scout", event, parts.join(", "));
   },
   scout_failed: (event) => say("scout", event, `could not read: ${reasonOf(event.data) ?? "?"}`),
+  framework_probe_opened: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran the ${str(event.data, "check") ?? "framework"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  removed_lines_answered: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `answered the Gitar finding${quoted(str(event.data, "finding"))} on lines that only an earlier push had, in ${str(event.data, "file") ?? "an unknown file"} (comment ${str(event.data, "commentId") ?? num(event.data, "commentId") ?? "?"}, head ${str(event.data, "head") ?? "?"}, base ${str(event.data, "base") ?? "?"})`,
+    ),
+  removed_answer_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not answer Gitar on the removed lines of head ${str(event.data, "head") ?? "?"}: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   // `ensureClone`: a clone that failed for the network or its time limit gets one more try.
   clone_retry: (event) => {
     const named = cloneRepo(event);
@@ -637,6 +655,30 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
   },
+  framework_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed")
+      return say("challenger", event, "the module's Spring reads the new classes");
+    if (status === "failed")
+      return say("challenger", event, "the module's Spring is too old to read the new classes");
+    return say(
+      "challenger",
+      event,
+      `the Spring check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
+  libraries_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed")
+      return say("challenger", event, "the libraries of the module read the new classes");
+    if (status === "failed")
+      return say("challenger", event, "a library of the module is too old to read the new classes");
+    return say(
+      "challenger",
+      event,
+      `the library check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
   package_retried_online: (event) =>
     say(
       "challenger",
@@ -699,6 +741,26 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     ),
   "scan_restart.no_new_scan": (event) =>
     say("gatekeeper", event, "no new scan job showed after reopening the pull request"),
+  "gitar.limit_near": (event) =>
+    say("gatekeeper", event, "Gitar says this account is close to its monthly review limit"),
+  "gitar.deferred": (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `Gitar deferred its review: ${str(event.data, "note") ?? "no note recorded"}`,
+    ),
+  gitar_deferred_parked: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `${reasonOf(event.data) ?? "gitar_deferred"}; the module is parked and not merged`,
+    ),
+  "controller.gitar_deferred_stop": (event) =>
+    say(
+      "controller",
+      event,
+      `${plural(num(event.data, "count") ?? 3, "module")} in a row ended with a deferred Gitar review, none could merge; no new module starts tonight`,
+    ),
   "controller.fault_not_counted": (event) =>
     say(
       "controller",
@@ -951,6 +1013,18 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `a command of Tirion's was refused; continuing the same session with the crew's build result (${resume} of ${max})`,
     );
   },
+  tirion_stream_broken: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke (run ${num(event.data, "broken") ?? 1}); this is not the module's failure and no attempt is counted, so the crew builds and the work goes on in ${(num(event.data, "broken") ?? 1) === 1 ? "the same session" : "a new session"}`,
+    ),
+  tirion_stream_machine_fault: (event) =>
+    say(
+      event.agent,
+      event,
+      `the connection to the model broke for good in ${num(event.data, "modules") ?? 3} different modules in a row, so this is a fault of the machine or the provider and the night counts it as one`,
+    ),
   crew_build_started: (event) =>
     say(
       event.agent,
@@ -998,6 +1072,30 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   },
   coverage_zero: (event) =>
     say("characterizer", event, `line coverage 0: ${reasonOf(event.data) ?? "no test ran"}`),
+  coverage_agent_conflict: (event) =>
+    say(
+      "characterizer",
+      event,
+      "the project brings its own coverage agent, so coverage is measured with that one",
+    ),
+  coverage_agent_attached: (event) =>
+    say(
+      "characterizer",
+      event,
+      "the project sets the test JVM's options itself, so the coverage agent is attached directly",
+    ),
+  coverage_generated_left_out: (event) =>
+    say(
+      "characterizer",
+      event,
+      `${num(event.data, "files") ?? "some"} generated files (${num(event.data, "lines") ?? "?"} lines) are left out of the coverage figure`,
+    ),
+  coverage_unmoved: (event) =>
+    say(
+      "characterizer",
+      event,
+      `the merged tests did not change the measured coverage, so the measurement is in doubt: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   flaky_rerun: (event) => say("gatekeeper", event, "a flaky step ran again"),
   module_error: (event) => say("controller", event, `error: ${reasonOf(event.data) ?? "?"}`),
   module_awaiting_approval: (event) => say("controller", event, "waiting for your approval"),

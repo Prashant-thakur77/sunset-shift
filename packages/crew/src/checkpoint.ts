@@ -9,7 +9,7 @@
 import { rmSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type Manifest, manifestHash } from "@sunset-shift/challenger";
+import { type Manifest, manifestHashMatches } from "@sunset-shift/challenger";
 import type { CrewEvent, EnvSource, Refusal, Verdict } from "@sunset-shift/core";
 import { createGitRunner, resetWorktreeToBase } from "@sunset-shift/tools";
 import {
@@ -148,7 +148,10 @@ function damage(value: unknown): string | undefined {
   if (value.finding !== undefined && !isObject(value.finding)) return "the finding is damaged";
   if (value.pullRequest !== undefined && !isCount(value.pullRequest))
     return "the pull request is damaged";
-  if (manifestHash(value.manifest as unknown as Manifest) !== value.manifestHash)
+  if (
+    typeof value.manifestHash !== "string" ||
+    !manifestHashMatches(value.manifest as unknown as Manifest, value.manifestHash)
+  )
     return "the manifest does not hash to the recorded hash";
   return undefined;
 }

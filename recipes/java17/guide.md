@@ -14,9 +14,9 @@ there is no other way to build. Name each version you raised in your summary, wi
 ## When the gate refuses the coverage of new code
 
 `new_coverage 21.4 (LT 80)` means that most of the lines this patch changed are lines no test runs.
-Leaving the patch as it is fails again. The recipes also modernise code that Java 17 compiles as it
-was: `instanceof` patterns, text blocks, `Integer.valueOf`, `ThreadLocalRandom`. Those edits are
-optional. Put such lines back as they were in the base commit (`git diff` shows them) wherever no
+Leaving the patch as it is fails again. The crew's recipe leaves out the steps that only restyle code, so
+look for optional edits of your own: `instanceof` patterns, text blocks, `Integer.valueOf`,
+`ThreadLocalRandom`. Put such lines back as they were in the base commit (`git diff` shows them) wherever no
 test covers them, and keep only what the build and the tests need on 17. Do not touch a test and do
 not write one to raise the number.
 
@@ -34,7 +34,7 @@ not write one to raise the number.
 - Annotations (`javax.annotation.PostConstruct`, `PreDestroy`, `Generated`, `Resource`):
   `jakarta.annotation:jakarta.annotation-api` 1.3.x.
 - These libraries get scope `compile` (a JAXB or JAX-WS implementation: `runtime`) in every module whose main
-  code needs them. OpenRewrite adds `jakarta.annotation-api` with scope `provided`: change it. Everything
+  code needs them. The crew's recipe adds `jakarta.annotation-api` that way: keep it. Everything
   compiles and every test passes with `provided`, and then an application that starts itself stops with
   `ClassNotFoundException: javax.annotation.PostConstruct`, or never calls its start-up method. Keep
   `provided` only in a WAR or EJB module that already takes its server API that way.

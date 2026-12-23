@@ -20,6 +20,7 @@ import {
 } from "./pipeline.js";
 import { fakeManifest, fakeMemory } from "./test-support/characterizer.js";
 import {
+  captured,
   codemodResult,
   EPOCH,
   fakeDeps,
@@ -142,6 +143,22 @@ describe("runModule: codemod", () => {
     for (const e of events) expect(e.agent).toBe("pipeline");
   });
 
+  it("names the lowest observed class version as the old Java in the pull request body", async () => {
+    const bodies: string[] = [];
+    const { deps } = fakeDeps({
+      characterize: async () => ({
+        ...captured,
+        manifest: { classVersion: { observed: [52, 53] } } as never,
+      }),
+      gatekeep: async (input) => {
+        bodies.push(input.body);
+        return mergedReport();
+      },
+    });
+    await runModule(moduleInput("o/a", "m"), deps);
+    expect(bodies[0]).toContain("from Java 8 to");
+  });
+
   it("names the workflow files a person should update in the pull request body, only when there are some", async () => {
     const bodies: string[] = [];
     const withFiles = fakeDeps({
@@ -159,9 +176,13 @@ describe("runModule: codemod", () => {
       },
     });
     await runModule(moduleInput("o/a", "m"), withFiles.deps);
-    expect(bodies[0]).toBe(
-      "Sunset Shift migrates m with the java17 pack.\n\nPlease update these workflow files to the new JDK by hand: `.github/workflows/ci.yml`, `.github/workflows/release.yml`.\n",
-    );
+    expect(bodies[0]).toContain("Sunset Shift migrates m ");
+    expect(bodies[0]).toContain("On purpose:");
+    expect(
+      bodies[0]?.endsWith(
+        "\n\nPlease update these workflow files to the new JDK by hand: `.github/workflows/ci.yml`, `.github/workflows/release.yml`.\n",
+      ),
+    ).toBe(true);
     const plain = fakeDeps({
       gatekeep: async (input) => {
         bodies.push(input.body);
@@ -169,7 +190,8 @@ describe("runModule: codemod", () => {
       },
     });
     await runModule(moduleInput("o/a", "m"), plain.deps);
-    expect(bodies[1]).toBe("Sunset Shift migrates m with the java17 pack.\n");
+    expect(bodies[1]).toContain("Not checked: the application was not started");
+    expect(bodies[1]).not.toContain("Please update");
     expect(workflowNote([".github/workflows/ci.yml"])).toBe(
       "\nPlease update this workflow file to the new JDK by hand: `.github/workflows/ci.yml`.\n",
     );
@@ -493,6 +515,27 @@ describe("runModule: gatekeeper and triage", () => {
     expect(outcome.refusals).toEqual([REFUSAL]);
     expect(refused).toEqual(["o/a/m"]);
     expect(kinds(events)).toContain("triage_followed");
+  });
+
+  it("sends the gates' findings against the codemod's patch to the worker's first input", async () => {
+    const gitar: Refusal = { reason: "gitar_blocking", evidence: "Quality: one" };
+    const reports = [refusedReport([gitar]), mergedReport()];
+    const retries: unknown[] = [];
+    const { deps } = fakeDeps({
+      codemod: async () => codemodResult({ patchHash: "codemod-patch" }),
+      gatekeep: async () => reports.shift() ?? mergedReport(),
+      migrate: async (i) => {
+        retries.push(i.retryFrom);
+        return migrated({ attempts: 1, patchHash: "p1" });
+      },
+    });
+    const outcome = await runModule(moduleInput("o/a", "m"), deps);
+    expect(outcome.state).toBe("merged");
+    expect(retries[0]).toMatchObject({
+      attempts: 0,
+      patchHash: "codemod-patch",
+      evidence: [{ reason: "gitar_blocking", evidence: "Quality: one", kind: "refused" }],
+    });
   });
 
   it("sends the module back to the Migrator on gate findings, within the attempt limit", async () => {
@@ -1033,7 +1076,7 @@ describe("runModule: approval", () => {
     });
     const moved = await runModule(moduleInput("o/a", "m", { carried: parked }), other.deps);
     expect(moved.state).toBe("parked");
-    expect(moved.reason).toMatch(/^merged by a person at another head: pull request 7/);
+    expect(moved.reason).toMatch(/^merged outside the crew at another head: pull request 7/);
     expect(other.calls).toEqual([]);
 
     const noCommit = fakeDeps({

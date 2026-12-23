@@ -52,6 +52,7 @@ import {
   type GatekeeperInput,
   type GatekeeperReport,
   gatekeep,
+  isGitarDeferred,
   type PatchSource,
 } from "./agents/gatekeeper.js";
 import {
@@ -73,7 +74,9 @@ import {
 import type { FindingAnswerer } from "./finding-answer.js";
 import { Autonomy } from "./learning/autonomy.js";
 import type { LessonMemory } from "./learning/memory.js";
+import { pullRequestText } from "./pr-text.js";
 import type { RecipePack } from "./recipes/pack.js";
+import type { RemovedAnswerer } from "./removed-lines.js";
 import { createRoleRunner, type HandoffJournal, type RoleName } from "./roles.js";
 
 export type Awaiting = "approval" | "merge" | "budget";
@@ -386,6 +389,11 @@ export interface PipelineDeps {
    * unchanged patch gets one more attempt, as before.
    */
   answerFinding?: FindingAnswerer;
+  /**
+   * Answers a finding of removed lines the base commit never had, once per head: names the base commit
+   * and the file and asks for the review again. It resolves nothing and the gate stays as it is.
+   */
+  answerRemoved?: RemovedAnswerer;
 }
 
 /** Triage rules whose refusal is never carried over: only a person can resolve it. */
@@ -802,7 +810,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         mergeCommit: pr.mergeCommit,
         head: headSha,
       });
-      return finish("merged", `merged by a person on GitHub: pull request ${prNumber}`, {
+      return finish("merged", `merged on GitHub, outside the crew: pull request ${prNumber}`, {
         pullRequest: prNumber,
         mergeCommit: pr.mergeCommit,
         mergedBy: "person",
@@ -810,14 +818,17 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       });
     }
     if (decision === "merged") {
-      return park(`merged by a person: pull request ${prNumber} has no merge commit on GitHub`, {
-        pullRequest: prNumber,
-        carryOver: false,
-      });
+      return park(
+        `merged outside the crew: pull request ${prNumber} has no merge commit on GitHub`,
+        {
+          pullRequest: prNumber,
+          carryOver: false,
+        },
+      );
     }
     if (decision === "merged_with_other_head") {
       return park(
-        `merged by a person at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
+        `merged outside the crew at another head: pull request ${prNumber} merged at ${pr.headSha}, the crew asked about ${headSha}`,
         { pullRequest: prNumber, carryOver: false },
       );
     }
@@ -999,6 +1010,43 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       return undefined;
     }
   };
+  // Heads whose removed-lines finding was looked at: never a second reply on the same commit.
+  const removedHeads = new Set<string>();
+
+  /** Answers a Gitar finding on lines only an earlier push had; a failure is an event, never a stop. */
+  const answerRemoved = async (
+    found: GateFinding | undefined,
+    prNumber: number | undefined,
+  ): Promise<void> => {
+    const answerer = deps.answerRemoved;
+    const headSha = found?.headSha;
+    if (
+      answerer === undefined ||
+      found === undefined ||
+      found.gate !== "Gitar" ||
+      prNumber === undefined ||
+      headSha === undefined ||
+      removedHeads.has(headSha)
+    ) {
+      return;
+    }
+    removedHeads.add(headSha);
+    try {
+      await answerer({
+        repo: input.repo,
+        module: input.module,
+        prNumber,
+        headSha,
+        baseCommit: input.baseCommit,
+        emit,
+      });
+    } catch (error) {
+      emit("removed_answer_failed", {
+        head: headSha,
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+    }
+  };
   const maxLoops = maxAttempts + nightly.maxEnvironmentRetries + 3;
 
   /**
@@ -1018,6 +1066,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   ): Promise<{ end: ModuleOutcome } | { verdict: Verdict }> => {
     let sentEvidence = evidence;
     let unchangedTimes = unchangedBefore;
+    await answerRemoved(found, extra.pullRequest);
     for (;;) {
       round++;
       await saveCheckpoint("migrate", {
@@ -1082,6 +1131,21 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     }
   };
 
+  /** The pull request text of this module, from the manifest numbers the module has. */
+  const migrationBody = (): string => {
+    // A manifest restored from a checkpoint or a test double may lack a part: the sentence is left out.
+    const observed = manifest?.classVersion?.observed ?? [];
+    return pullRequestText({
+      module: input.module,
+      pack: input.pack.name,
+      ...(observed.length === 0 ? {} : { fromClassMajor: Math.min(...observed) }),
+      toClassMajor: input.pack.checks.classMajor,
+      packaging: input.moduleType,
+      testsRun: manifest?.totals?.executed,
+      callsCompared: manifest?.behaviour?.golden?.calls?.length,
+    });
+  };
+
   /** Gatekeeper, then triage after a refusal, until the module ends. */
   const gate = async (hold: GateHold = {}): Promise<Gated> => {
     // An empty patch needs no pull request: nothing goes to the Gatekeeper and GitHub sees no write.
@@ -1101,7 +1165,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           base: input.base,
           title: `Migrate ${input.module} with ${input.pack.name}`,
           pack: input.pack.name,
-          body: `Sunset Shift migrates ${input.module} with the ${input.pack.name} pack.\n${workflowNote([...workflowFiles])}`,
+          body: `${migrationBody()}\n${workflowNote([...workflowFiles])}`,
           ...(input.pack.challengeMode === undefined
             ? {}
             : { challengeMode: input.pack.challengeMode }),
@@ -1140,6 +1204,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
           pullRequest: report.prNumber,
           awaiting: "merge",
           carryOver: true,
+          // Gitar's deferral is no try of the module: its night is not used up.
+          ...(isGitarDeferred(report.reason) ? { keepNight: true } : {}),
         });
       }
 
@@ -1338,6 +1404,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         goal:
           input.goal ??
@@ -1548,6 +1615,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         repo: input.repo,
         module: input.module,
         dir: input.dir,
+        modulePath: input.modulePath,
         baseCommit: input.baseCommit,
         pack: input.pack,
         manifest,

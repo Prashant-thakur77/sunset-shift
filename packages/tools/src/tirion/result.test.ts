@@ -8,8 +8,50 @@ import {
   parseRefusal,
   parseTirionResultJson,
   parseTirionStream,
+  streamBrokenAttempts,
   TirionStreamParser,
 } from "./result.js";
+
+describe("streamBrokenAttempts", () => {
+  const text =
+    "provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 20s";
+  const none = parseTirionStream("");
+
+  it("reads the number from Tirion's error line on stderr", () => {
+    expect(streamBrokenAttempts(none, `noise\nerror: ${text}\n`)).toBe(5);
+  });
+
+  it("reads the number from the failed line's message", () => {
+    const failed = parseTirionStream(
+      `${JSON.stringify({ type: "failed", data: { message: text } })}\n`,
+    );
+    expect(streamBrokenAttempts(failed, "")).toBe(5);
+  });
+
+  it("ignores the model's words and malformed texts", () => {
+    const said = parseTirionStream(
+      `${JSON.stringify({ type: "text_delta", data: `error: ${text}` })}\n`,
+    );
+    expect(streamBrokenAttempts(said, "")).toBeNull();
+    expect(streamBrokenAttempts(none, `${text}`)).toBeNull();
+    expect(streamBrokenAttempts(none, "error: provider stream failed: x")).toBeNull();
+    expect(
+      streamBrokenAttempts(
+        none,
+        "error: provider stream failed: gave up after many reconnect attempts",
+      ),
+    ).toBeNull();
+    expect(
+      streamBrokenAttempts(none, "error: provider stream failed: gave up after 5 retries"),
+    ).toBeNull();
+    expect(
+      streamBrokenAttempts(
+        none,
+        "error: provider stream failed: gave up after  reconnect attempts",
+      ),
+    ).toBeNull();
+  });
+});
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const fixture = (name: string) => readFileSync(join(FIXTURES, name), "utf8");

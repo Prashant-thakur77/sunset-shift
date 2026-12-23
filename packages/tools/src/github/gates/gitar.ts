@@ -349,9 +349,106 @@ export interface GitarSnapshot {
   notBefore?: string;
 }
 
+/** A note above the review that says Gitar did not review the head: its limit, quota or capacity. */
+export interface GitarDeferral {
+  /** The first {@link NOTE_CHARS} characters of the note, as plain text. */
+  note: string;
+  /** The date the note says the limit resets on, when it names one. */
+  until?: string;
+}
+
 export type GitarReading =
-  | { state: "no_verdict"; why: string }
-  | { state: "verdict"; review: GitarReview; threadFindings: GitarFinding[] };
+  | { state: "no_verdict"; why: string; deferred?: GitarDeferral }
+  | {
+      state: "verdict";
+      review: GitarReview;
+      threadFindings: GitarFinding[];
+      /** The comment carries the known "close to the monthly limit" note, which changes nothing. */
+      limitNear?: true;
+    };
+
+/** Characters of a deferral note kept in the reason and the event. */
+export const NOTE_CHARS = 200;
+export const DEFERRED_WHY = "Gitar deferred its review";
+/** The park reason of a gate that ended on a deferred review. */
+export const GITAR_DEFERRED = "gitar_deferred";
+const NOTE_MARKS = ["[!NOTE]", "[!WARNING]", "[!IMPORTANT]", "[!CAUTION]"];
+const LIMIT_NEAR = "is close to the monthly pr review limit";
+/** Words that make a note one about the review being held back (lower case, matched as text). */
+const DEFERRAL_WORDS = ["limit", "quota", "capacity", "deferred", "defer ", "deferral"];
+
+/** A quoted line without its `>` markers and Markdown emphasis. */
+function noteText(line: string): string {
+  let text = line.trim();
+  while (text.startsWith(">")) text = text.slice(1).trimStart();
+  return text.split("**").join("").split("__").join("").trim();
+}
+
+/** The notes (`> [!NOTE]` and its kin) of the lines above the review, each as one plain text. */
+export function readNotes(body: string): string[] {
+  const head = body.indexOf(REVIEW_HEAD);
+  const above = (head < 0 ? body : body.slice(0, head)).split("\n");
+  const notes: string[] = [];
+  let current: string[] | undefined;
+  for (const line of above) {
+    const quoted = line.trimStart().startsWith(">");
+    const text = quoted ? noteText(line) : "";
+    if (quoted && NOTE_MARKS.includes(text.toUpperCase())) {
+      current = [];
+      notes.push("");
+      continue;
+    }
+    if (current !== undefined && quoted) {
+      current.push(text);
+      notes[notes.length - 1] = current.join(" ").trim();
+    } else current = undefined;
+  }
+  return notes.filter((n) => n !== "");
+}
+
+/** The date after "resets on" in a note, cut at the end of the sentence; `undefined` when absent. */
+function resetDate(note: string): string | undefined {
+  const lower = note.toLowerCase();
+  const lead = ["resets on", "returns on", "available on", "available again on", "until"].find(
+    (w) => lower.includes(w),
+  );
+  if (lead === undefined) return undefined;
+  const rest = note.slice(lower.indexOf(lead) + lead.length).trim();
+  let end = rest.length;
+  for (const stop of [". ", ", ", "; "]) {
+    const i = rest.indexOf(stop);
+    if (i >= 0 && i < end) end = i;
+  }
+  const raw = rest.slice(0, end).trim();
+  const date = raw.endsWith(".") ? raw.slice(0, -1).trim() : raw;
+  return date === "" || date.length > 40 ? undefined : date;
+}
+
+/**
+ * What the notes above the review say: the known near-limit note changes nothing; any other note
+ * about a limit, quota, capacity or a deferred review is a deferral.
+ */
+export function readNoteVerdict(body: string): { limitNear: boolean; deferred?: GitarDeferral } {
+  let limitNear = false;
+  let deferred: GitarDeferral | undefined;
+  for (const note of readNotes(body)) {
+    const lower = `${note.toLowerCase()} `;
+    if (lower.includes(LIMIT_NEAR)) {
+      limitNear = true;
+      continue;
+    }
+    if (deferred === undefined && DEFERRAL_WORDS.some((w) => lower.includes(w))) {
+      const until = resetDate(note);
+      deferred = { note: cut(note, NOTE_CHARS), ...(until === undefined ? {} : { until }) };
+    }
+  }
+  return { limitNear, ...(deferred === undefined ? {} : { deferred }) };
+}
+
+/** The one plain line for the reports: Gitar has no review left until the date of the note. */
+export function deferralLine(d: GitarDeferral): string {
+  return `Gitar has no review left for this account until ${d.until ?? "its limit resets"}`;
+}
 
 /** Decides whether the snapshot holds a finished review of exactly `headSha`. */
 export function readGitar(snapshot: GitarSnapshot): GitarReading {
@@ -380,6 +477,13 @@ export function readGitar(snapshot: GitarSnapshot): GitarReading {
   ) {
     return { state: "no_verdict", why: "Gitar comment predates the pull request body edit" };
   }
+  // A note that says the review was held back: any verdict still in the comment is an old one and
+  // counts for no commit. Read after the time checks, so a note left from an earlier head does not
+  // park a head that Gitar reviewed since.
+  const notes = readNoteVerdict(comment.body);
+  if (notes.deferred !== undefined) {
+    return { state: "no_verdict", why: DEFERRED_WHY, deferred: notes.deferred };
+  }
   // While Gitar answers a reply to a finding, its comment opens with this line and still shows the
   // old verdict; the verdict that counts is the edit after it.
   if (comment.body.includes(RESPONDING)) {
@@ -391,7 +495,36 @@ export function readGitar(snapshot: GitarSnapshot): GitarReading {
     const f = threadFinding(t);
     return f === undefined ? [] : [f];
   });
-  return { state: "verdict", review, threadFindings };
+  return {
+    state: "verdict",
+    review,
+    threadFindings,
+    ...(notes.limitNear ? { limitNear: true } : {}),
+  };
+}
+
+/**
+ * The open findings that block under `config.gitar`: those of a blocking kind; when there is none and
+ * the verdict itself blocks, every open finding, so the worker is told what the verdict rests on.
+ */
+export function blockingOpenFindings(
+  findings: readonly GitarFinding[],
+  verdict: string | undefined,
+  config: GatesConfig["gitar"],
+): GitarFinding[] {
+  const kinds = config.blockingKinds as readonly string[];
+  const open = findings.filter((f) => f.open);
+  const ofKind = open.filter((f) => kinds.includes(f.kind));
+  if (ofKind.length > 0) return ofKind;
+  const blocks =
+    verdict !== undefined && (config.blockingVerdicts as readonly string[]).includes(verdict);
+  return blocks ? open : [];
+}
+
+/** The verdict of the Gitar review comment among `comments`, if one is there and readable. */
+export function gitarCommentVerdict(comments: readonly IssueComment[]): string | undefined {
+  const comment = comments.find((c) => c.login === GITAR_LOGIN && c.body.includes(REVIEW_HEAD));
+  return comment === undefined ? undefined : parseGitarComment(comment.body)?.verdict;
 }
 
 /** The blocking reasons of a review under `config.gitar`; empty means it passes. */
@@ -408,9 +541,12 @@ export function blockingFindings(
     const had = out.get(head);
     if (had === undefined || had.length < text.length) out.set(head, text);
   };
-  const kinds = config.blockingKinds as readonly string[];
-  for (const f of [...review.findings, ...threadFindings]) {
-    if (f.open && kinds.includes(f.kind)) add(findingEvidence(f));
+  for (const f of blockingOpenFindings(
+    [...review.findings, ...threadFindings],
+    review.verdict,
+    config,
+  )) {
+    add(findingEvidence(f));
   }
   if (config.brokenRuleBlocks) for (const rule of review.brokenRules) add(`rule broken: ${rule}`);
   // The verdict comes last.
@@ -437,7 +573,8 @@ export async function gitarGate(
   notBefore?: string,
 ): Promise<GateResult> {
   emit("gitar.waiting", { prNumber, headSha });
-  const reading = await pollWithBackoff<Extract<GitarReading, { state: "verdict" }>>(async () => {
+  let limitNearSaid = false;
+  const reading = await pollWithBackoff<GitarReading>(async () => {
     try {
       const r = readGitar({
         headSha,
@@ -446,7 +583,23 @@ export async function gitarGate(
         threads: await source.reviewThreads(prNumber),
         ...(notBefore === undefined ? {} : { notBefore }),
       });
-      if (r.state === "verdict") return { done: true, value: r };
+      if (r.state === "verdict") {
+        if (r.limitNear === true && !limitNearSaid) {
+          limitNearSaid = true;
+          emit("gitar.limit_near", { prNumber, headSha });
+        }
+        return { done: true, value: r };
+      }
+      if (r.deferred !== undefined) {
+        // No use waiting out the time limit: Gitar has said it will not review.
+        emit("gitar.deferred", {
+          prNumber,
+          headSha,
+          note: r.deferred.note,
+          ...(r.deferred.until === undefined ? {} : { until: r.deferred.until }),
+        });
+        return { done: true, value: r };
+      }
       emit("gitar.no_verdict", { prNumber, headSha, why: r.why });
       return { done: false };
     } catch (error) {
@@ -460,6 +613,14 @@ export async function gitarGate(
       status: "parked",
       reason: "gitar_timeout",
       detail: `no finished Gitar review of ${headSha} within ${poll.timeoutMs} ms`,
+    };
+  }
+  if (reading.state === "no_verdict") {
+    // Only a deferral ends the wait early; it is parked and never merged.
+    return {
+      status: "parked",
+      reason: GITAR_DEFERRED,
+      detail: deferralLine(reading.deferred ?? { note: reading.why }),
     };
   }
   const blocking = blockingFindings(reading.review, reading.threadFindings, config);

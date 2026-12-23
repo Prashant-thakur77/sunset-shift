@@ -31,6 +31,12 @@ export interface Manifest {
   behaviour?: BehaviourBaseline;
   /** Line coverage on the old JDK, recorded by the Characterizer. */
   coverage?: { covered: number; missed: number; minLineCoverage: number };
+  /**
+   * Whole seconds the capture build took on the old JDK (task 123); absent in older manifests. A
+   * timing, not a fact of the module: `manifestHash` leaves it out, so a repeated capture that takes
+   * another number of seconds has the same hash.
+   */
+  buildSeconds?: number;
   /** Keys of the SonarQube issues open at the base commit, or why they could not be read. */
   sonarIssues?: { status: "ok"; keys: string[] } | { status: "unavailable"; reason: string };
 }
@@ -67,7 +73,16 @@ export function canonicalJson(value: unknown): string {
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
 }
 
-export const manifestHash = (manifest: Manifest): string => sha256(canonicalJson(manifest));
+/**
+ * SHA-256 of the canonical JSON of the manifest without `buildSeconds`. Two manifests that differ
+ * only in `buildSeconds` (or one with it and one without) have the same hash; any other difference
+ * changes it. Hashes stored in older files, which were made over the whole manifest, are still
+ * accepted by the loader for a manifest without `buildSeconds`; see `loadManifest`.
+ */
+export const manifestHash = (manifest: Manifest): string => {
+  const { buildSeconds: _timing, ...rest } = manifest;
+  return sha256(canonicalJson(rest));
+};
 
 export function totalsOf(results: TestResults): TestOutcome {
   const totals: TestOutcome = { executed: 0, passed: 0, failed: 0, skipped: 0 };
@@ -167,6 +182,9 @@ async function capture(
     results: run.results,
     totals,
     failingBefore,
+    ...(Number.isFinite(run.durationMs) && run.durationMs >= 0
+      ? { buildSeconds: Math.round(run.durationMs / 1000) }
+      : {}),
     classVersion: {
       observed,
       target: options.targetClassVersion,
@@ -174,6 +192,13 @@ async function capture(
     },
   };
 }
+
+/**
+ * Whether `hash` is the hash of `manifest`: the current one, or the one older files hold, made over
+ * the whole manifest with `buildSeconds`.
+ */
+export const manifestHashMatches = (manifest: Manifest, hash: string): boolean =>
+  hash === manifestHash(manifest) || hash === sha256(canonicalJson(manifest));
 
 /** Hashes the manifest and, given a path, writes `{ hash, manifest }` there. */
 export async function lockManifest(manifest: Manifest, path?: string): Promise<LockedManifest> {
@@ -194,8 +219,9 @@ export async function loadManifest(path: string, expectedHash?: string): Promise
     throw new Error("manifest file has no hash or manifest");
   }
   const actual = manifestHash(parsed.manifest);
-  if (actual !== parsed.hash) throw new Error("manifest hash does not match its content");
-  if (expectedHash !== undefined && expectedHash !== actual)
+  if (!manifestHashMatches(parsed.manifest, parsed.hash))
+    throw new Error("manifest hash does not match its content");
+  if (expectedHash !== undefined && expectedHash !== actual && expectedHash !== parsed.hash)
     throw new Error("manifest hash differs from the expected hash");
   if (parsed.manifest.formatVersion !== 1) throw new Error("unknown manifest format");
   return parsed.manifest;

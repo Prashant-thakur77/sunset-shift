@@ -83,6 +83,7 @@ import type { NightDeps } from "./night.js";
 import { readOverridesText } from "./overrides.js";
 import { approvalKey, approvalReview, type ModuleInput, storeApprovals } from "./pipeline.js";
 import { JDK_CLASS_MAJOR, jdkForClassMajor, jdkHome, loadPack } from "./recipes/pack.js";
+import { removedAnswerer } from "./removed-lines.js";
 import {
   CLERK_MODEL_TIMEOUT_MS,
   createRoleModel,
@@ -598,6 +599,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     baseSnapshot({
       runDir,
       module: input.module,
+      modulePath: input.modulePath,
       git: snapshotGit,
       repoPath: input.repoPath,
       baseCommit: input.baseCommit,
@@ -638,6 +640,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     packageBefore({
       repo: input.repo,
       module: input.module,
+      modulePath: input.modulePath,
       repoPath: input.repoPath,
       baseCommit: input.baseCommit,
       emit,
@@ -709,6 +712,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       // junit5 pack, the default Challenger otherwise.
       deps.challenge = gatekeeperChallenge({
         module,
+        modulePath: input.modulePath,
+        baseCommit: input.baseCommit,
         dir: input.dir,
         runDir,
         challengeMode: input.pack.challengeMode,
@@ -1056,6 +1061,19 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
           github: github(input.repo),
           gates,
           env,
+        })(input),
+      // A finding on removed lines the base commit never had: answered once, nothing resolved.
+      answerRemoved: (input) =>
+        removedAnswerer({
+          ctx: {
+            epoch,
+            agent: "gatekeeper",
+            runDir,
+            ledger: durable.ledger,
+            claims: durable.claims,
+          },
+          github: github(input.repo),
+          gates,
         })(input),
     }),
   };

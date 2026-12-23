@@ -17,6 +17,7 @@ import {
   type PackageBaseline,
   type PackageOptions,
   type PackageOutcome,
+  resolveModuleDir,
   runPackage,
   snapshotForMigration,
   type TestMigrationOptions,
@@ -204,6 +205,8 @@ export async function snapshotAtCommit(options: {
   /** The clone that holds the commit. */
   repoPath: string;
   baseCommit: string;
+  /** Folder of the module from the repository root; the snapshot is taken there, as after the patch. */
+  modulePath: string;
   env: EnvSource;
 }): Promise<MigrationSnapshot> {
   const base = sunsetPath(["base-snapshots"], options.env);
@@ -211,7 +214,7 @@ export async function snapshotAtCommit(options: {
   const dir = mkdtempSync(join(base, "snapshot "));
   try {
     await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
-    return await snapshotForMigration(dir);
+    return await snapshotForMigration(resolveModuleDir(dir, options.modulePath));
   } finally {
     removeFolderAndIndex(dir);
   }
@@ -220,6 +223,8 @@ export async function snapshotAtCommit(options: {
 export interface BaseSnapshotOptions {
   runDir: string;
   module: string;
+  /** Folder of the module from the repository root; `.` for the root. */
+  modulePath: string;
   git: GitRunner;
   repoPath: string;
   baseCommit: string;
@@ -285,6 +290,8 @@ export function packageBeforeFile(runDir: string, module: string): string {
 export interface PackageBaselineOptions {
   runDir: string;
   module: string;
+  /** Folder of the module from the repository root; the build runs there, as after the patch. */
+  modulePath: string;
   git: GitRunner;
   /** The clone that holds the commit. */
   repoPath: string;
@@ -298,8 +305,16 @@ export interface PackageBaselineOptions {
   runner?: MavenRunner;
 }
 
-function readPackageCache(file: string, baseCommit: string): PackageBaseline | undefined {
-  let value: { baseCommit?: unknown; baseline?: { status?: unknown } } | null;
+function readPackageCache(
+  file: string,
+  baseCommit: string,
+  modulePath: string,
+): PackageBaseline | undefined {
+  let value: {
+    baseCommit?: unknown;
+    modulePath?: unknown;
+    baseline?: { status?: unknown };
+  } | null;
   try {
     value = JSON.parse(readFileSync(file, "utf8")) as typeof value;
   } catch {
@@ -307,6 +322,8 @@ function readPackageCache(file: string, baseCommit: string): PackageBaseline | u
   }
   const status = value?.baseline?.status;
   if (value?.baseCommit !== baseCommit) return undefined;
+  // A baseline stored without a folder was measured at the repository root.
+  if ((value?.modulePath ?? ".") !== modulePath) return undefined;
   if (status !== "passed" && status !== "failed" && status !== "not_run") return undefined;
   // A baseline without a goal was measured with `package`, before the check ran `verify`.
   const goal = (value?.baseline as { goal?: unknown } | undefined)?.goal;
@@ -325,7 +342,7 @@ function readPackageCache(file: string, baseCommit: string): PackageBaseline | u
  */
 export async function packageBaseline(options: PackageBaselineOptions): Promise<PackageBaseline> {
   const file = packageBeforeFile(options.runDir, options.module);
-  const cached = readPackageCache(file, options.baseCommit);
+  const cached = readPackageCache(file, options.baseCommit, options.modulePath);
   if (cached !== undefined) {
     options.emit("package_before_cached", { module: options.module, status: cached.status });
     return cached;
@@ -341,9 +358,11 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
   try {
     await restoreBaseCommit(options.git, options.repoPath, options.baseCommit, dir);
     const build = options.runPackage ?? runPackage;
+    // The same folder as the Challenger's run after the patch.
+    const moduleDir = resolveModuleDir(dir, options.modulePath);
     // `verify` first; when the old code fails there, `package` decides and both builds use it.
     baseline = await measurePackageBaseline(async (goal) => {
-      const outcome = await build(dir, {
+      const outcome = await build(moduleDir, {
         // The Challenger's local repository (`runMaven`'s default), as for the head commit.
         // Online, as the other builds of the old code, so it fills that repository with what
         // the phase needs; still in `runMaven`'s file sandbox.
@@ -376,7 +395,14 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
   }
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify({ baseCommit: options.baseCommit, baseline }));
+  writeFileSync(
+    tmp,
+    JSON.stringify({
+      baseCommit: options.baseCommit,
+      modulePath: options.modulePath,
+      baseline,
+    }),
+  );
   renameSync(tmp, file);
   options.emit("package_before_saved", {
     module: options.module,
@@ -391,6 +417,8 @@ export async function packageBaseline(options: PackageBaselineOptions): Promise<
 export interface ModuleBaseline {
   repo: string;
   module: string;
+  /** Folder of the module from the repository root; `.` for the root. */
+  modulePath: string;
   /** The clone that holds the commit. */
   repoPath: string;
   baseCommit: string;
@@ -407,11 +435,14 @@ export interface ModuleBaseline {
  * repository too, measure at once, each in its own folder (`mkdtemp`) and its own file.
  */
 export function packageBaselines(
-  common: Omit<PackageBaselineOptions, "module" | "repoPath" | "baseCommit" | "emit">,
+  common: Omit<
+    PackageBaselineOptions,
+    "module" | "modulePath" | "repoPath" | "baseCommit" | "emit"
+  >,
 ): (input: ModuleBaseline) => Promise<PackageBaseline> {
   const known = new Map<string, Promise<PackageBaseline>>();
   return (input) => {
-    const key = JSON.stringify([input.repo, input.module, input.baseCommit]);
+    const key = JSON.stringify([input.repo, input.module, input.modulePath, input.baseCommit]);
     const shared = known.get(key);
     if (shared !== undefined) {
       input.emit("package_before_shared", { module: input.module });
@@ -420,6 +451,7 @@ export function packageBaselines(
     const measured = packageBaseline({
       ...common,
       module: input.module,
+      modulePath: input.modulePath,
       repoPath: input.repoPath,
       baseCommit: input.baseCommit,
       emit: input.emit,
@@ -437,7 +469,11 @@ export function packageBaselines(
 
 export interface GatekeeperChallengeOptions {
   module: string;
-  /** The module's worktree. */
+  /** Folder of the module from the repository root; `.` for the root. */
+  modulePath: string;
+  /** The base commit, for the guard over the test files of the other modules. */
+  baseCommit?: string;
+  /** The repository's worktree; the Challenger judges `<dir>/<modulePath>`. */
   dir: string;
   runDir: string;
   /** The pack's `challengeMode`. */
@@ -475,6 +511,7 @@ export function gatekeeperChallenge(
     const stored = JSON.parse(readFileSync(file, "utf8")) as { manifest: Manifest };
     const emit = (kind: string, data?: JsonObject): void =>
       options.emit(`challenger.${kind}`, data);
+    const moduleDir = resolveModuleDir(options.dir, options.modulePath);
     if (options.challengeMode === "test-migration") {
       options.emit("challenger_mode", { mode: "test-migration", headSha });
       if (options.before === undefined) throw new Error("no base-commit snapshot is configured");
@@ -482,15 +519,24 @@ export function gatekeeperChallenge(
       return (options.challengeTestMigration ?? challengeTestMigration)(
         before,
         stored.manifest,
-        options.dir,
+        moduleDir,
         { javaHome: options.javaHome, emit },
       );
     }
     options.emit("challenger_mode", { mode: "default", headSha });
-    return (options.challenge ?? challengeModule)(stored.manifest, options.dir, {
+    return (options.challenge ?? challengeModule)(stored.manifest, moduleDir, {
       javaHome: options.javaHome,
       oldJavaHome: options.oldJavaHome,
       env: options.env,
+      ...(options.baseCommit === undefined
+        ? {}
+        : {
+            repoGuard: {
+              repoRoot: options.dir,
+              baseCommit: options.baseCommit,
+              modulePath: options.modulePath,
+            },
+          }),
       // The packaging build of the head commit runs offline in the test build's local repository,
       // which `resolveDependencies` of the Migrator filled.
       ...(options.packageBefore === undefined ? {} : { packageBefore: options.packageBefore }),

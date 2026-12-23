@@ -226,6 +226,24 @@ describe("buildEnv", () => {
   });
 });
 
+describe("a readable pack folder below a hidden folder", () => {
+  const pack = "/home/u/repo/recipes/java 17";
+  const mountsOf = (flag: string) =>
+    sandboxArgs({ ...base, readable: [...base.readable, pack] }).flatMap((a, i, all) =>
+      a === flag && all[i + 1] === pack ? [a] : [],
+    );
+
+  it("is mounted with --ro-bind, never --bind, and only when named", () => {
+    expect(mountsOf("--ro-bind")).toEqual(["--ro-bind"]);
+    expect(mountsOf("--bind")).toEqual([]);
+    expect(sandboxArgs(base)).not.toContain(pack);
+  });
+
+  it("is refused when it contains a hidden folder", () => {
+    expect(() => sandboxArgs({ ...base, readable: ["/home/u"] })).toThrow("contains the hidden");
+  });
+});
+
 describe("planSandbox", () => {
   it("finds the worktree root, the clone's .git, the program, the JDK and the tail repository", async () => {
     const { home, clone, worktree } = await fakeHome();

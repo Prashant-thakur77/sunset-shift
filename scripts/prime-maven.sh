@@ -68,6 +68,24 @@ for jdk in "$JAVA8_HOME" "$JAVA17_HOME"; do
 done
 rm -f "$home/prime/classpath.txt"
 
+# The probes of framework-reader.java.test.ts run against the real jars: old and new Spring and
+# ByteBuddy. Only the jar is needed, so no transitive dependencies. A jar that is there is skipped.
+real_jars=(
+  "org.springframework:spring-core:3.2.5.RELEASE"
+  "org.springframework:spring-core:5.0.9.RELEASE"
+  "org.springframework:spring-core:5.2.6.RELEASE"
+  "org.springframework:spring-core:5.3.39"
+  "net.bytebuddy:byte-buddy:1.10.18"
+  "net.bytebuddy:byte-buddy:1.11.22"
+)
+for coordinate in "${real_jars[@]}"; do
+  IFS=: read -r group name version <<<"$coordinate"
+  if [[ -s "$repo/${group//.//}/$name/$version/$name-$version.jar" ]]; then
+    continue
+  fi
+  (cd "$home/prime" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:get" "-Dartifact=$coordinate" -Dtransitive=false)
+done
+
 # The java17 recipe pack: the OpenRewrite plugin and recipe artifact, and what the recipe adds to
 # the fixtures (JAXB API and runtime). The recipe runs on JDK 8: the plugin compiles the project
 # first, and javax.xml.bind does not exist on JDK 17. `test` then runs on JDK 17 on the result.
@@ -76,14 +94,17 @@ rm -f "$home/prime/classpath.txt"
 rewrite=(
   org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
   -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1
-  -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17
+  # {packDir} of the pack is its folder; quoted, as the workspace path may hold a space.
+  "-Drewrite.configLocation=$root/recipes/java17/rewrite.yml"
+  -Drewrite.activeRecipes=sunsetshift.Java17
+  -Drewrite.failOnInvalidActiveRecipes=true
   # The same extra arguments as stepArgs() in packages/crew/src/agents/codemod.ts: the plugin's POM and
   # version cache below SUNSET_HOME (this is what lets the offline run find the JAXB versions). The
   # fixtures are unmigrated (Java level 8, not above the JDK 8 of the step), so the run compiles;
   # stepArgs() skips compilation only for a module whose level is above the step's JDK.
   "-Drewrite.pomCacheDirectory=$home/rewrite-cache"
 )
-for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb; do
+for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/packages/crew/fixtures/java8-jaxb "$root"/packages/crew/fixtures/java8-annotations; do
   rm -rf "$work"
   cp -R "$fixture" "$work"
   # A repository of its own: OpenRewrite skips what the repository above SUNSET_HOME ignores.
@@ -95,6 +116,8 @@ for fixture in "$root"/packages/challenger/fixtures/java8-module "$root"/package
   # Resolves every dependency and plugin of the migrated project, so that the build below, which
   # can fail before it needs them, leaves nothing out. Only real download failures are retried.
   (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:go-offline")
+  # codemod.java.test.ts reads the runtime class path of the annotations fixture with this goal.
+  (cd "$work" && retry_mvn "$JAVA17_HOME" "$dependency_plugin:tree" -Dscope=runtime)
   # The JAXB fixture still fails on JDK 17 after the codemod (reflection and Pack200), by design.
   # This build is not retried and its status does not end the script; it only fetches what it needs.
   if ! (cd "$work" && JAVA_HOME="$JAVA17_HOME" PATH="$JAVA17_HOME/bin:$PATH" \

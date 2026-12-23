@@ -44,7 +44,15 @@ async function runPack(packName: string, dir: string, targetClassVersion: number
   });
   const events: CrewEvent[] = [];
   // The copy has no commit: the codemod makes its repository and measures from a snapshot.
-  const input = { repo: "fixtures", module: "m", dir, baseCommit: "0".repeat(40), pack, manifest };
+  const input = {
+    repo: "fixtures",
+    module: "m",
+    modulePath: ".",
+    dir,
+    baseCommit: "0".repeat(40),
+    pack,
+    manifest,
+  };
   // maxEnvironmentRetries is the value in config/nightly.json.
   const run = () =>
     codemod(input, {

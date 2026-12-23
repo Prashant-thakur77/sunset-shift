@@ -32,6 +32,7 @@ import {
   accountRefusalKind,
   isCostCapStop,
   parseRefusal,
+  streamBrokenAttempts,
   TIRION_SCHEMA_VERSION,
   TirionStreamParser,
   type TirionStreamSummary,
@@ -84,6 +85,12 @@ export interface WorkerOutcome {
    * work, or the provider overloaded after the worker's own retries. Not the module's fault.
    */
   accountRefused?: AccountRefusal;
+  /**
+   * The run ended because the provider stream broke and Tirion's reconnects were spent (kind `failed`).
+   * Read from Tirion's own error text, never from the model's words. `sessionId` names the session to
+   * resume. Not the module's failure.
+   */
+  streamBroken?: boolean;
 }
 
 export interface TirionTask {
@@ -294,7 +301,8 @@ const OUTCOME_KINDS: readonly WorkerOutcomeKind[] = [
 
 /** Whether a journaled outcome is the answer for its key, so the task is not run again. */
 export function isFinalOutcome(outcome: WorkerOutcome): boolean {
-  return !NON_FINAL_OUTCOMES.includes(outcome.kind);
+  // A broken provider stream is not an answer: the same key runs (or resumes) again later.
+  return !NON_FINAL_OUTCOMES.includes(outcome.kind) && outcome.streamBroken !== true;
 }
 
 function isObject(value: JsonValue | undefined): value is JsonObject {
@@ -306,7 +314,8 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
   if (!isObject(value)) return null;
   const { kind, exitCode, sessionId, evidence, refused, refusedCommand, stopNight } = value;
   const { costUsd, costEstimated, retries, resumed, subagentSessionId } = value;
-  const { inputTokens, outputTokens, accountRefused } = value;
+  const { inputTokens, outputTokens, accountRefused, streamBroken } = value;
+  if (streamBroken !== undefined && typeof streamBroken !== "boolean") return null;
   let account: AccountRefusal | undefined;
   if (accountRefused !== undefined) {
     if (!isObject(accountRefused)) return null;
@@ -348,6 +357,7 @@ export function parseOutcome(value: JsonValue | undefined): WorkerOutcome | null
     resumed,
     ...(subagentSessionId === undefined ? {} : { subagentSessionId }),
     ...(account === undefined ? {} : { accountRefused: account }),
+    ...(streamBroken === true ? { streamBroken: true } : {}),
   };
 }
 
@@ -380,6 +390,7 @@ function outcomeRecord(outcome: WorkerOutcome, env: EnvSource): JsonObject {
             detail: redact(outcome.accountRefused.detail, env),
           },
         }),
+    ...(outcome.streamBroken === true ? { streamBroken: true } : {}),
   };
 }
 
@@ -548,6 +559,7 @@ interface Verdict {
   refused?: boolean;
   refusedCommand?: string;
   accountRefused?: AccountRefusal;
+  streamBroken?: boolean;
 }
 
 /** The first line of Tirion's own words, redacted, without a request id: no key, no request id. */
@@ -628,6 +640,19 @@ async function classify(
       stopNight: false,
       evidence: redact(report.error ?? `Tirion ended ${report.status} without an exit code`, env),
     };
+  }
+  // A broken provider stream (task 123): Tirion's own error text, with a session to resume.
+  if (report.exitCode !== 0 && parseRefusal(report.stderr) === null) {
+    const reconnects = streamBrokenAttempts(summary, report.stderr);
+    if (reconnects !== null) {
+      return {
+        kind: "failed",
+        stopNight: false,
+        refused: false,
+        streamBroken: true,
+        evidence: `provider stream broken: gave up after ${reconnects} reconnect attempts`,
+      };
+    }
   }
   // The provider refused the account (task 104). A permission refusal is never one.
   if (report.exitCode !== 0 && parseRefusal(report.stderr) === null) {
@@ -775,6 +800,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
     refused: verdict.refused === true,
     ...(verdict.refusedCommand === undefined ? {} : { refusedCommand: verdict.refusedCommand }),
     ...(verdict.accountRefused === undefined ? {} : { accountRefused: verdict.accountRefused }),
+    ...(verdict.streamBroken === true ? { streamBroken: true } : {}),
     stopNight: verdict.stopNight,
     costUsd: 0,
     costEstimated: false,
@@ -799,6 +825,7 @@ async function runHeld(ctx: TirionWorkerContext, task: TirionTask): Promise<Work
       ...(result.accountRefused === undefined
         ? {}
         : { accountRefused: result.accountRefused.cause }),
+      ...(result.streamBroken === true ? { streamBroken: true } : {}),
     });
     return result;
   };

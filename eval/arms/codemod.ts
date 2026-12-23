@@ -75,6 +75,7 @@ export async function runCodemodArm(args: ArmArgs, deps: CodemodArmDeps = {}): P
       {
         repo: args.repo,
         module: ".",
+        modulePath: ".",
         dir: args.checkout,
         baseCommit: args.baseCommit,
         pack: await loadPack(PACK_NAME),

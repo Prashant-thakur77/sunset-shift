@@ -369,7 +369,7 @@ export async function challengeBehaviour(
   baseline: BehaviourBaseline | undefined,
   worktree: string,
   options: ChallengeBehaviourOptions,
-): Promise<{ checks: Check[]; refusals: Refusal[] }> {
+): Promise<{ checks: Check[]; refusals: Refusal[]; copy?: WorkCopy }> {
   const { emit } = options;
   if (baseline === undefined) {
     emit("behaviour_not_run", { reason: "no baseline" });
@@ -499,5 +499,5 @@ export async function challengeBehaviour(
       ...(options.proposeInputs === undefined ? {} : { proposeInputs: options.proposeInputs }),
     });
   });
-  return { checks, refusals };
+  return { checks, refusals, copy };
 }

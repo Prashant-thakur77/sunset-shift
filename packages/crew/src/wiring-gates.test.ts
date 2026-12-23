@@ -130,6 +130,7 @@ describe("gatekeeperChallenge", () => {
     const seen: ChallengeOptions[] = [];
     const challenge = gatekeeperChallenge({
       module: "core",
+      modulePath: ".",
       dir,
       runDir,
       challengeMode,
@@ -176,6 +177,41 @@ describe("gatekeeperChallenge", () => {
     const s = await setup("test-migration", false);
     await expect(s.challenge("head")).rejects.toThrow("no base-commit snapshot");
   });
+
+  it.each([
+    ["child", "child"],
+    [".", ""],
+  ])("judges the module path %s in its own folder, in both modes", async (modulePath, sub) => {
+    const runDir = join(home, "runs", "e2");
+    mkdirSync(join(runDir, "manifests"), { recursive: true });
+    writeFileSync(join(runDir, "manifests", "core.json"), JSON.stringify({ manifest: { m: 1 } }));
+    const dir = join(home, "tree-path");
+    mkdirSync(join(dir, "child"), { recursive: true });
+    const want = sub === "" ? dir : join(dir, sub);
+    const dirs: string[] = [];
+    const base = {
+      module: "core",
+      modulePath,
+      dir,
+      runDir,
+      javaHome: "/jdk17",
+      oldJavaHome: "/jdk8",
+      env,
+      emit: recorder().emit as never,
+      before: async () => ({ hashes: {}, testSources: {}, poms: {} }),
+      challenge: async (_m: unknown, d: string) => {
+        dirs.push(d);
+        return verdict();
+      },
+      challengeTestMigration: async (_b: unknown, _m: unknown, d: string) => {
+        dirs.push(d);
+        return verdict("test-migration");
+      },
+    };
+    await gatekeeperChallenge({ ...base, challengeMode: undefined })("head");
+    await gatekeeperChallenge({ ...base, challengeMode: "test-migration" })("head");
+    expect(dirs).toEqual([want, want]);
+  });
 });
 
 describe("the base-commit snapshot", () => {
@@ -198,7 +234,13 @@ describe("the base-commit snapshot", () => {
     const { repo, commit } = await repoWithCommit();
     writeFileSync(join(repo, "src", "test", "T.java"), "class Dirty {}");
     writeFileSync(join(repo, "src", "test", "Extra.java"), "class Extra {}");
-    const snapshot = await snapshotAtCommit({ git, repoPath: repo, baseCommit: commit, env });
+    const snapshot = await snapshotAtCommit({
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      modulePath: ".",
+      env,
+    });
     expect(snapshot.testSources).toEqual({ "src/test/T.java": "class Base {}" });
     expect(Object.keys(snapshot.hashes)).toEqual(["pom.xml", "src/test/T.java"]);
     expect(snapshot.poms).toEqual({ "pom.xml": "<project/>" });
@@ -225,7 +267,9 @@ describe("the base-commit snapshot", () => {
     const { repo, commit } = await bigRepo();
     for (let round = 0; round < 5; round++) {
       const snapshots = await Promise.all(
-        [0, 1, 2, 3].map(() => snapshotAtCommit({ git, repoPath: repo, baseCommit: commit, env })),
+        [0, 1, 2, 3].map(() =>
+          snapshotAtCommit({ git, repoPath: repo, baseCommit: commit, modulePath: ".", env }),
+        ),
       );
       for (const s of snapshots) expect(Object.keys(s.hashes)).toHaveLength(400);
     }
@@ -236,7 +280,7 @@ describe("the base-commit snapshot", () => {
   it("leaves no index or lock file when git fails", async () => {
     const { repo } = await repoWithCommit();
     await expect(
-      snapshotAtCommit({ git, repoPath: repo, baseCommit: "0".repeat(40), env }),
+      snapshotAtCommit({ git, repoPath: repo, baseCommit: "0".repeat(40), modulePath: ".", env }),
     ).rejects.toThrow();
     expect(readdirSync(join(home, "base-snapshots"))).toEqual([]);
     expect((await git({ cwd: repo, args: ["status", "--short"] })).stdout).toBe("");
@@ -246,7 +290,15 @@ describe("the base-commit snapshot", () => {
     const { repo, commit } = await repoWithCommit();
     const runDir = join(home, "runs", "e1");
     const r = recorder();
-    const options = { runDir, module: "core", git, repoPath: repo, baseCommit: commit, env };
+    const options = {
+      runDir,
+      module: "core",
+      modulePath: ".",
+      git,
+      repoPath: repo,
+      baseCommit: commit,
+      env,
+    };
     const first = await baseSnapshot({ ...options, emit: r.emit as never });
     writeFileSync(join(repo, "src", "test", "T.java"), "class Dirty {}");
     const again = await baseSnapshot({ ...options, emit: r.emit as never });
@@ -281,6 +333,7 @@ describe("the base-commit snapshot", () => {
     const options = {
       runDir,
       module: "core",
+      modulePath: ".",
       git,
       repoPath: repo,
       baseCommit: commit,
@@ -312,6 +365,7 @@ describe("the base-commit snapshot", () => {
     ]);
     expect(JSON.parse(readFileSync(packageBeforeFile(runDir, "core"), "utf8"))).toEqual({
       baseCommit: commit,
+      modulePath: ".",
       baseline: failed,
     });
     // The manifest and its hash are untouched.
@@ -342,6 +396,7 @@ describe("the base-commit snapshot", () => {
     const options = {
       runDir,
       module: "core",
+      modulePath: ".",
       git,
       repoPath: repo,
       baseCommit: commit,
@@ -391,6 +446,7 @@ describe("the base-commit snapshot", () => {
     };
     const options = {
       runDir,
+      modulePath: ".",
       git,
       repoPath: repo,
       baseCommit: commit,
@@ -412,6 +468,7 @@ describe("the base-commit snapshot", () => {
     expect(seen[1]?.offline).toBe(false);
     expect(JSON.parse(readFileSync(packageBeforeFile(runDir, "gone"), "utf8"))).toEqual({
       baseCommit: commit,
+      modulePath: ".",
       baseline: missing,
     });
     expect(await packageBaseline({ ...options, module: "gone" })).toEqual(missing);
@@ -439,7 +496,14 @@ describe("the base-commit snapshot", () => {
       },
     });
     const ask = (module: string) =>
-      shared({ repo: "o/a", module, repoPath: repo, baseCommit: commit, emit: r.emit as never });
+      shared({
+        repo: "o/a",
+        module,
+        modulePath: ".",
+        repoPath: repo,
+        baseCommit: commit,
+        emit: r.emit as never,
+      });
     // The codemod's and a Migrator attempt's runs ask while the build runs, another module too.
     const codemodRun = ask("core");
     const migratorRun = ask("core");
@@ -480,7 +544,13 @@ describe("the base-commit snapshot", () => {
         return { status: "not_run" as const, reason: "offline", cause: "environment" as const };
       },
     });
-    const input = { repo: "o/a", module: "core", repoPath: repo, emit: r.emit as never };
+    const input = {
+      repo: "o/a",
+      module: "core",
+      modulePath: ".",
+      repoPath: repo,
+      emit: r.emit as never,
+    };
     await shared({ ...input, baseCommit: commit });
     await shared({ ...input, baseCommit: commit });
     expect(runs).toBe(2);
@@ -498,6 +568,7 @@ describe("the base-commit snapshot", () => {
     const options = {
       runDir,
       module: "core",
+      modulePath: ".",
       git,
       repoPath: repo,
       baseCommit: commit,

@@ -10,8 +10,10 @@
  * Writable: the root of the worktree that holds the working directory, the local repository and the
  * run's own directory (`withRunDir`). Readable again below a hidden folder: the JDK, the Maven
  * installation (and the interpreter its script names), a second local repository named in
- * `-Dmaven.repo.local.tail`, and the clone's `.git` folder that a worktree's `.git` file names, so
- * that plugins which read the commit work.
+ * `-Dmaven.repo.local.tail`, the clone's `.git` folder that a worktree's `.git` file names, so
+ * that plugins which read the commit work, and the files or folders a caller names in `readable`
+ * (the empty settings file, a recipe pack's folder), always read-only. A readable folder that
+ * contains a hidden one is refused.
  *
  * The network is NOT cut here. Earlier recordings of the old test results were made with the network
  * open; a changed rule would make old and new results differ for reasons other than the patch.

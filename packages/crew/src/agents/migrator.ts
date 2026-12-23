@@ -26,6 +26,7 @@ import {
   MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
   packagingOnlyMachineFault,
+  resolveModuleDir,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -74,6 +75,7 @@ import {
   refusedCommandKind,
   refusedCommandNote,
   runCrewBuild,
+  streamBrokenNote,
 } from "./build-text.js";
 import {
   firstErrorLine,
@@ -96,6 +98,13 @@ import {
   snapshotTree,
 } from "./codemod.js";
 import { noSessionRetry } from "./no-session.js";
+import {
+  clearStreamRow,
+  isStreamBroken,
+  MAX_STREAM_BREAK_ROW,
+  MAX_STREAM_BREAKS,
+  noteStreamEnd,
+} from "./stream-broken.js";
 
 /** A lesson of the failure memory (task 015). Only `active` lessons reach a task file. */
 export interface Lesson {
@@ -111,6 +120,8 @@ export interface MigratorModule {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the Challenger judges it. */
+  modulePath: string;
   /**
    * The base commit recorded for the worktree (`prepareWorktree`): every attempt's patch is measured
    * against it, never against `HEAD`, which Tirion may move. Unused in a directory without a commit.
@@ -945,7 +956,11 @@ export async function migrate(
       state,
       ts: new Date().toISOString(),
     });
+  // Set when the module ends because its provider stream broke for good (task 123).
+  let streamEnded = false;
   const finish = (result: MigratorResult): MigratorResult => {
+    // Any other end of a module breaks the row of modules whose stream broke.
+    if (!streamEnded) clearStreamRow(ctx.worker);
     if (result.state !== "retry" && result.machineFault !== true) {
       journal("final", {
         result: result.state,
@@ -997,6 +1012,7 @@ export async function migrate(
     };
     let environmentRetries = state.environmentRetries;
     const workflowFiles = new Set<string>();
+    let zeroth: CountedAttempt | undefined;
     if (input.retryFrom !== undefined) {
       // Earlier rounds' attempts: the last one carries the refused patch and its evidence.
       const { attempts: before, patchHash } = input.retryFrom;
@@ -1017,6 +1033,17 @@ export async function migrate(
         );
       }
       state.counted = [...seed, ...state.counted];
+      // The refused patch is the codemod's: no attempt of the Migrator made it. It is kept as attempt
+      // 0, outside `counted`, so it counts for no limit, budget or number, but its evidence is sent
+      // and a first attempt that leaves it unchanged is `same_patch`.
+      if (before === 0) {
+        zeroth = {
+          attempt: 0,
+          patchHash,
+          evidence: earlier.map((e) => ({ ...e, evidence: redact(e.evidence, env) })),
+          judged: true,
+        };
+      }
     }
 
     for (;;) {
@@ -1032,7 +1059,11 @@ export async function migrate(
       }
       const number = attempts + 1;
       currentAttempt = number;
-      const evidence = [...codemodEvidence, ...counted.flatMap((c) => c.evidence)];
+      const evidence = [
+        ...codemodEvidence,
+        ...(zeroth?.evidence ?? []),
+        ...counted.flatMap((c) => c.evidence),
+      ];
       const scan = await scanUntrusted(
         [
           ...input.repoTexts,
@@ -1069,6 +1100,9 @@ export async function migrate(
                 localRepo: localRepoOf(ctx, env),
                 javaHome: ctx.javaHome,
                 worktree: input.dir,
+                ...(input.manifest.buildSeconds === undefined
+                  ? {}
+                  : { measuredBuildSeconds: input.manifest.buildSeconds }),
               },
             }),
       });
@@ -1123,6 +1157,48 @@ export async function migrate(
       let permissionResumes = 0;
       let inputTokens = outcome.inputTokens;
       let outputTokens = outcome.outputTokens;
+      // A broken provider stream is not the module's failure (task 123): the crew builds, then the same
+      // session is resumed once, then one new session starts with the same task and the build result.
+      // Each run has its own key, so a restart replays the finished ones from the journal.
+      let streamBreaks = 0;
+      while (isStreamBroken(outcome) && streamBreaks < MAX_STREAM_BREAKS - 1) {
+        streamBreaks++;
+        const brokenSession = outcome.sessionId ?? "";
+        emit("tirion_stream_broken", {
+          attempt: number,
+          module: input.module,
+          sessionId: brokenSession,
+          broken: streamBreaks,
+          costUsd: outcome.costUsd,
+        });
+        journal("stream_broken", { attempt: number, broken: streamBreaks });
+        const note = streamBrokenNote(
+          await runCrewBuild({
+            build: {
+              localRepo: localRepoOf(ctx, env),
+              javaHome: ctx.javaHome,
+              worktree: input.dir,
+            },
+            maven: ctx.maven ?? runMaven,
+            emit,
+            env,
+          }),
+        );
+        const key = `${runKey}:b${streamBreaks}`;
+        outcome =
+          streamBreaks === 1
+            ? await runTirion(ctx.worker, {
+                ...tirionTask(key, note),
+                resumeSession: { id: brokenSession, spentUsd: sessionSpentUsd },
+              })
+            : await runTirion(ctx.worker, tirionTask(key, `${prompt}\n\n${note}`));
+        if (outcome.costEstimated) anyEstimated = true;
+        else sessionSpentUsd += outcome.costUsd;
+        if (outcome.inputTokens !== undefined)
+          inputTokens = Math.max(inputTokens ?? 0, outcome.inputTokens);
+        if (outcome.outputTokens !== undefined)
+          outputTokens = Math.max(outputTokens ?? 0, outcome.outputTokens);
+      }
       while (
         isPermissionRefusal(outcome) &&
         outcome.sessionId !== null &&
@@ -1233,6 +1309,44 @@ export async function migrate(
           environmentRetries,
         });
       }
+      if (isStreamBroken(outcome)) {
+        // The stream broke in every run of this attempt: the machine's or the provider's fault, not the
+        // module's. No attempt is counted; the module is tried again later under the environment limit.
+        // A new run key keeps the broken outcomes from being replayed. Three different modules in a row
+        // are a machine fault (the rule of task 067).
+        environmentRetries++;
+        streamEnded = true;
+        state.sandboxRetries.set(number, sandboxRuns + 1);
+        journal("environment_retry", { attempt: number, check: "tirion_stream" });
+        journal("sandbox_retry", { attempt: number });
+        const detail = firstReasonLine(redact(outcome.evidence, env));
+        emit("tirion_environment", { detail });
+        const inRow = noteStreamEnd(ctx.worker, `${input.repo}/${input.module}`);
+        if (inRow >= MAX_STREAM_BREAK_ROW) {
+          emit("tirion_stream_machine_fault", { modules: inRow, limit: MAX_STREAM_BREAK_ROW });
+          return finish({
+            state: "parked",
+            reason: `provider stream broke in ${inRow} modules in a row; the machine or the provider is at fault: ${detail}`,
+            attempts,
+            environmentRetries,
+            machineFault: true,
+          });
+        }
+        if (environmentRetries > ctx.maxEnvironmentRetries) {
+          return finish({
+            state: "parked",
+            reason: `environment: ${environmentRetries} environment retries, more than ${ctx.maxEnvironmentRetries}; the provider stream broke: ${detail}`,
+            attempts,
+            environmentRetries,
+          });
+        }
+        return finish({
+          state: "retry",
+          reason: "the provider stream broke, not the module; retry later",
+          attempts,
+          environmentRetries,
+        });
+      }
       const stop = notCounted(outcome);
       if (stop !== undefined) {
         return finish({ ...stop, attempts, environmentRetries });
@@ -1314,8 +1428,10 @@ export async function migrate(
       // (its own check may have failed only on a library the crew had not fetched yet). Any other
       // failed or cost-capped run counts as a failed attempt whatever its hash.
       const runFailed = outcome.kind === "failed" || outcome.kind === "cost_cap";
-      const judgedBefore = counted.find((c) => c.judged && c.patchHash === patchHash);
-      const previousHash = counted.at(-1)?.patchHash;
+      const judgedBefore = (zeroth === undefined ? counted : [zeroth, ...counted]).find(
+        (c) => c.judged && c.patchHash === patchHash,
+      );
+      const previousHash = counted.at(-1)?.patchHash ?? zeroth?.patchHash;
       const judgeFailedRun =
         runFailed && changed.length > 0 && patchHash !== previousHash && judgedBefore === undefined;
       const repeated = runFailed ? undefined : judgedBefore;
@@ -1363,8 +1479,14 @@ export async function migrate(
       emit("challenge_started", { patchHash });
       let verdict: Verdict;
       try {
-        verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+        const moduleDir = resolveModuleDir(input.dir, input.modulePath);
+        verdict = await (ctx.challenge ?? challengeModule)(input.manifest, moduleDir, {
           ...(ctx.challengeOptions ?? {}),
+          repoGuard: {
+            repoRoot: input.dir,
+            baseCommit: input.baseCommit,
+            modulePath: input.modulePath,
+          },
           emit: (kind, data) => emit(kind, data ?? {}),
         });
       } catch (error) {

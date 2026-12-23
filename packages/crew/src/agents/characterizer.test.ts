@@ -401,6 +401,15 @@ describe("manifest capture and lock", () => {
     expect(files).toHaveLength(1);
   });
 
+  it("stores the same capture twice with another buildSeconds as a no-op, not a conflict", async () => {
+    const s = await setup();
+    const a = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 40 });
+    const b = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 41 });
+    expect(a.created).toBe(true);
+    expect(b.created).toBe(false);
+    expect(b.hash).toBe(a.hash);
+  });
+
   it("stops with manifest_tampered when the file was edited", async () => {
     const s = await setup();
     const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
@@ -1354,6 +1363,76 @@ describe("low coverage, end to end with a fake Tirion", () => {
     const key = k.tasks[0]?.key ?? "";
     expect(k.tasks.map((t) => t.key)).toEqual([key, `${key}:r1`, `${key}:r2`, `${key}:r3`]);
     expect(k.gateway.opened).toHaveLength(0);
+  });
+
+  describe("a broken provider stream", () => {
+    const broken = (): WorkerOutcome => ({
+      ...patched(),
+      kind: "failed",
+      sessionId: "s1",
+      costUsd: 0.25,
+      streamBroken: true,
+      evidence: "provider stream broken: gave up after 5 reconnect attempts",
+    });
+
+    async function brokenKeeper(outcomes: WorkerOutcome[], repeat?: WorkerOutcome) {
+      const k = await keeper();
+      const tk = k.s.ctx.testKeeper;
+      if (tk === undefined) throw new Error("no keeper");
+      const normal = k.s.ctx.runner ?? fakeMaven(k.s.build);
+      let crewBuilds = 0;
+      k.s.ctx.runner = async (options) => {
+        if (!options.args.some((a) => a.startsWith("-Dmaven.repo.local.tail=")))
+          return normal(options);
+        crewBuilds++;
+        return {
+          exitCode: 0,
+          timedOut: false,
+          durationMs: 1500,
+          reportFiles: [],
+          results: {},
+          outputTail: "[INFO] BUILD SUCCESS\n",
+        };
+      };
+      tk.run = async (task) => {
+        k.tasks.push(task);
+        await k.work.files(task.worktree);
+        return outcomes.shift() ?? repeat ?? patched();
+      };
+      const repo = { name: k.name, path: k.origin.dir, baseCommit: k.origin.base };
+      return { k, repo, builds: () => crewBuilds };
+    }
+
+    it("builds once and resumes the same session with the result and the sentence", async () => {
+      const { k, repo, builds } = await brokenKeeper([broken()]);
+      expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ state: "awaiting_merge" });
+      expect(k.tasks).toHaveLength(2);
+      expect(builds()).toBe(1);
+      expect(k.tasks[1]?.key).toBe(`${k.tasks[0]?.key}:b1`);
+      expect(k.tasks[1]?.resumeSession).toEqual({ id: "s1", spentUsd: 0.25 });
+      expect(k.tasks[1]?.prompt).toContain("The crew runs the builds from here on");
+      const event = k.s.events.find((e) => e.kind === "tirion_stream_broken");
+      expect(event?.data).toMatchObject({ attempt: 1, sessionId: "s1", broken: 1 });
+    });
+
+    it("starts a new session with the same task when the resumed one breaks too", async () => {
+      const { k, repo, builds } = await brokenKeeper([broken(), broken()]);
+      expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ state: "awaiting_merge" });
+      expect(k.tasks).toHaveLength(3);
+      expect(builds()).toBe(2);
+      expect(k.tasks[2]?.resumeSession).toBeUndefined();
+      expect(k.tasks[2]?.prompt).toContain(k.tasks[0]?.prompt ?? "?");
+      expect(k.tasks[2]?.prompt).toContain("The crew runs the builds from here on");
+    });
+
+    it("ends in an environment retry, not test_keeper_failed, when all three break", async () => {
+      const { k, repo } = await brokenKeeper([], broken());
+      expect(await characterize(repo, MODULE, k.s.ctx)).toMatchObject({ kind: "environment" });
+      expect(k.tasks).toHaveLength(3);
+      const failed = k.s.events.find((e) => e.kind === "test_keeper_failed");
+      expect(failed?.data).toMatchObject({ cause: "environment" });
+      expect(k.gateway.opened).toHaveLength(0);
+    });
   });
 
   it("treats a retry outcome of the test-keeper as a machine fault, not the module's failure", async () => {

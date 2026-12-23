@@ -56,6 +56,17 @@ export interface MavenOptions {
   sandbox?: SandboxStatus;
   /** Folders besides `SUNSET_HOME` the worktree may be in (a caller's temporary test folder). */
   sandboxRoots?: readonly string[];
+  /**
+   * JVM options added to `JAVA_TOOL_OPTIONS` after the `java.io.tmpdir` one, for Maven and every JVM
+   * it forks (a coverage agent for a project that sets its own `argLine`). Already quoted for the JVM.
+   */
+  extraJvmOptions?: string;
+  /**
+   * Further files or folders mounted read-only in the build sandbox, for input that lies below a
+   * hidden folder (a recipe pack in the repository below the home folder). Refused, as for any
+   * mount, when one contains a hidden folder or does not exist.
+   */
+  readable?: readonly string[];
 }
 
 export interface MavenResult {
@@ -223,6 +234,7 @@ export const runMaven: MavenRunner = async (options) => {
   ];
   // The run directory goes away after the run, also after a failure or a timeout.
   const sandbox = options.sandbox ?? (await buildSandbox());
+  const readable = [...(settings === undefined ? [] : [settings]), ...(options.readable ?? [])];
   return withRunDir("maven-runs", async (runDir) => {
     const env = await buildEnv(runDir, options.javaHome, { realJdk: sandbox.active });
     const program = options.command ?? "mvn";
@@ -242,7 +254,7 @@ export const runMaven: MavenRunner = async (options) => {
               runDir,
               path: env.PATH ?? "",
               // The empty settings file lies below the hidden SUNSET_HOME: mounted read-only.
-              ...(settings === undefined ? {} : { readable: [settings] }),
+              ...(readable.length === 0 ? {} : { readable }),
               ...(options.sandboxRoots === undefined ? {} : { allowedRoots: options.sandboxRoots }),
             })),
             statusFd: STATUS_FD,
@@ -254,7 +266,9 @@ export const runMaven: MavenRunner = async (options) => {
     // JVM prints a `Picked up` line on stderr; only the console tail sees it, no parser does.
     return spawnMaven(options, launch, {
       ...env,
-      JAVA_TOOL_OPTIONS: javaToolOptions(env.TMPDIR ?? runDir),
+      JAVA_TOOL_OPTIONS: [javaToolOptions(env.TMPDIR ?? runDir), options.extraJvmOptions]
+        .filter((o): o is string => o !== undefined && o !== "")
+        .join(" "),
     });
   });
 };
