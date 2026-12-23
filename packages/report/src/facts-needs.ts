@@ -325,6 +325,11 @@ export const CAUSES: Readonly<Record<string, { heading: string; meaning: string 
     meaning:
       "`java -jar` reads `Add-Opens` from the manifest, but `mvn spring-boot:run` does not, and ends with InaccessibleObjectException. Give spring-boot-maven-plugin `<jvmArguments>` with `--add-opens <module>/<package>=ALL-UNNAMED` for each opened package.",
   },
+  container_image_wrong: {
+    heading: "A container image still runs an older Java than the code",
+    meaning:
+      "A Dockerfile starts from an image with an older Java than the code now needs, or names a tag that Docker Hub does not have, so the image does not build or start. Change each FROM line the evidence names to the image it suggests, build stages included.",
+  },
   program_does_not_start: {
     heading: "A program that started before no longer starts",
     meaning:

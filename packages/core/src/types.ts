@@ -50,6 +50,7 @@ export const REFUSAL_REASONS = [
   "test_loader_changed",
   "program_does_not_start",
   "run_goal_without_opens",
+  "container_image_wrong",
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 

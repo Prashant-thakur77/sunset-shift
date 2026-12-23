@@ -94,6 +94,58 @@ describe("checkPrograms with more archives than the old build had", () => {
   });
 });
 
+describe("checkPrograms with an early stop", () => {
+  const same: ProgramStart = {
+    status: "exited",
+    exitCode: 1,
+    cause: "java.net.ConnectException",
+    lines: ["Caused by: java.net.ConnectException: refused"],
+  };
+  const check = (jars: Record<string, string>, before: BaselineProgram[], notStarted = 0) =>
+    moduleWith("programs-none", jars).then((dir) =>
+      checkPrograms({
+        moduleDir: dir,
+        javaHome: "/jdk17",
+        versions,
+        before,
+        notStarted,
+        start: async (o) => (o.archive.endsWith("a.jar") ? same : STARTED),
+        emit: () => {},
+      }),
+    );
+
+  it("is not run, no refusal and no environment cause, when the only program stops early", async () => {
+    const r = await check({ "a.jar": "demo.A" }, [
+      { relative: "target/a.jar", mainClass: "demo.A", start: same },
+    ]);
+    expect(r.refusals).toEqual([]);
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.cause).toBeUndefined();
+    expect(r.check.applies).toBeUndefined();
+    expect(r.check.detail).toContain("was not seen");
+  });
+
+  it("passes and names both kinds when one program was judged and one was not", async () => {
+    const r = await check({ "a.jar": "demo.A", "b.jar": "demo.B" }, [
+      { relative: "target/a.jar", mainClass: "demo.A", start: same },
+      { relative: "target/b.jar", mainClass: "demo.B", start: STARTED },
+    ]);
+    expect(r.refusals).toEqual([]);
+    expect(r.check.status).toBe("passed");
+    expect(r.check.detail).toContain("judged: target/b.jar; not judged: target/a.jar");
+  });
+
+  it("still names the programs the limit left out", async () => {
+    const r = await check(
+      { "a.jar": "demo.A" },
+      [{ relative: "target/a.jar", mainClass: "demo.A", start: same }],
+      3,
+    );
+    expect(r.check.status).toBe("not_run");
+    expect(r.check.detail).toContain("3 program(s) of the old build were not started");
+  });
+});
+
 describe("measureBaselinePrograms with three programs", () => {
   it("starts two and reports one not started", async () => {
     const dir = await moduleWith("programs-none", {

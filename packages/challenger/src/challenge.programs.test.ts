@@ -140,11 +140,14 @@ describe("the program_start check in challenge", () => {
     expect(check?.status).toBe("passed");
   });
 
-  it("passes when both stop at the same place", async () => {
+  it("does not judge when both stop at the same place, and does not block the merge", async () => {
     const same = exited("java.lang.IllegalStateException");
-    const { verdict, check } = await run("programs-same", old(same), [same]);
+    const { verdict, check, started } = await run("programs-same", old(same), [same]);
     expect(verdict.ok).toBe(true);
-    expect(check?.status).toBe("passed");
+    expect(started).toHaveLength(1);
+    expect(check?.status).toBe("not_run");
+    expect(check?.cause).toBeUndefined();
+    expect(check?.detail).toContain("was not seen");
     expect(check?.detail).toContain("Both stop at the same place");
   });
 

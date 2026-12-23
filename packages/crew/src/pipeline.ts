@@ -30,6 +30,8 @@ import {
   type JsonObject,
   listApprovals,
   type NightlyConfig,
+  type PersonRefusal,
+  personRefusals as personRefusalsOf,
   type Refusal,
   redact,
   requestApproval,
@@ -155,6 +157,11 @@ export interface ModuleOutcome {
    * the codemod; the Migrator was asked to make the build work with them (task 102).
    */
   restoredTestFiles?: string[];
+  /**
+   * Rounds sent back to the Migrator in `epoch` because a person refused a patch and wrote why; kept
+   * with a module that awaits approval, so a later look in the same night goes on counting.
+   */
+  personRounds?: { epoch: string; count: number };
 }
 
 export interface ModuleInput {
@@ -239,6 +246,11 @@ export interface ApprovalPort {
    * `undefined` when the request names no pull request.
    */
   review?(key: string): Promise<{ prNumber: number; headSha: string } | undefined>;
+  /**
+   * The refusals people wrote for the module's patches over all nights, newest first, at most 3; a
+   * denial without a written reason is not among them. A port without it gives the worker nothing.
+   */
+  personRefusals?(scope: { repo: string; module: string }): Promise<PersonRefusal[]>;
 }
 
 /** The pull request and head of the approval request `key` in the store. */
@@ -268,6 +280,7 @@ export function storeApprovals(
   return {
     state: (key) => approvalState(storePath, key),
     review: (key) => approvalReview(storePath, key),
+    personRefusals: (scope) => personRefusalsOf(storePath, scope),
     head: async (key) => {
       const approved = (await listApprovals(storePath, { toolName: APPROVAL_ACTION })).find(
         (record) => record.callId === key && record.status === "approved",
@@ -412,6 +425,13 @@ export interface PipelineDeps {
   readSettings?: (dir: string) => Promise<BuildSettings>;
 }
 
+/** At most this many rounds go back to the Migrator per module and night because a person refused. */
+const MAX_PERSON_ROUNDS = 2;
+/** A person's reason in an event or in the evidence is cut to this many characters. */
+const PERSON_REASON_CHARS = 1500;
+/** The reason a module goes to the Migrator although the codemod left nothing for it. */
+const PERSON_HANDOFF_REASON = "a person refused an earlier patch";
+
 /** Triage rules whose refusal is never carried over: only a person can resolve it. */
 const NEEDS_PERSON_RULES: ReadonlySet<string> = new Set(["injection_hit", "permission_refused"]);
 
@@ -438,6 +458,7 @@ const STANDING_REASONS: ReadonlySet<string> = new Set([
   "framework_too_old",
   "program_does_not_start",
   "run_goal_without_opens",
+  "container_image_wrong",
   "golden_output_changed",
   "fuzz_counterexample",
 ]);
@@ -578,6 +599,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const bodyNotes = new Set<string>();
   // Test files the recipes changed that were restored and broke the compile: named in the outcome.
   let restoredTests: string[] = [];
+  // Rounds a person's written refusal sent back to the Migrator tonight; only those of this epoch count.
+  let personRounds =
+    input.carried?.personRounds?.epoch === input.epoch ? input.carried.personRounds.count : 0;
+  // The refusals people wrote for this module's patches (newest first, at most 3), read from the inbox.
+  let personKnown: PersonRefusal[] = [];
 
   const emitFor = (agent: CrewEvent["agent"]) => (kind: string, data?: JsonObject) =>
     deps.emit({
@@ -692,6 +718,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
   const dropCheckpoint = (outcome: ModuleOutcome): void => {
     const port = deps.checkpoint;
     if (port === undefined || port.keep?.(outcome) === true) return;
+    // A module that waits for a person keeps its place: a refusal with a reason sends it back to the
+    // Migrator from that place. Only a port that can read refusals ever sends one back.
+    if (
+      outcome.state === "parked" &&
+      outcome.awaiting === "approval" &&
+      approvals.personRefusals !== undefined
+    ) {
+      return;
+    }
     try {
       if (!existsSync(port.path)) return;
       removeCheckpoint(port.path);
@@ -730,6 +765,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       ...(workerSessionId === undefined ? {} : { workerSessionId }),
       ...(patchSource === undefined ? {} : { patchSource }),
       ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
+      ...(personRounds === 0 ? {} : { personRounds: { epoch: input.epoch, count: personRounds } }),
       state,
       reason,
       ...rest,
@@ -800,6 +836,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     cause?: string,
   ): Promise<ModuleOutcome> => {
     const hash = patchHash ?? "";
+    // Never the same patch twice: a person who refused it and wrote why is not asked again.
+    if (hash !== "" && personKnown.some((r) => r.patchHash === hash)) {
+      return deniedByPerson(
+        hash,
+        () =>
+          finish("refused", "approval_denied: a person refused the merge", { carryOver: false }),
+        { samePatch: true, ...(review === undefined ? {} : { pullRequest: review.prNumber }) },
+      );
+    }
     const key = review?.key ?? approvalKey(input.repo, input.module, hash);
     await approvals.request({
       key,
@@ -998,6 +1043,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       ...(bodyNotes.size === 0 ? {} : { bodyNotes: [...bodyNotes].sort(compareCodeUnits) }),
       ...(standing.length === 0 ? {} : { standing: [...standing] }),
       ...(restoredTests.length === 0 ? {} : { restoredTestFiles: [...restoredTests] }),
+      ...(personRounds === 0 ? {} : { personRounds }),
       evidence: extra.evidence ?? [],
       refusals: extra.refusals ?? [],
       ...(extra.finding === undefined ? {} : { finding: extra.finding }),
@@ -1229,6 +1275,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
       curedRefusals: standing.map((s) => s.evidence),
+      personRefusals: personKnown.map((r) => r.reason),
     });
   };
 
@@ -1451,10 +1498,15 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         continue;
       }
       if (state === "denied") {
-        return finish("refused", "approval_denied: a person refused the merge", {
-          pullRequest: prNumber,
-          carryOver: false,
-        });
+        return deniedByPerson(
+          hash,
+          () =>
+            finish("refused", "approval_denied: a person refused the merge", {
+              pullRequest: prNumber,
+              carryOver: false,
+            }),
+          { pullRequest: prNumber },
+        );
       }
       if (state === "pending") {
         emit("approval_head_pending", { pullRequest: prNumber, head: headSha, key });
@@ -1479,6 +1531,142 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       verdict,
       keepNight: true,
     });
+  };
+
+  /** Reads the refusals people wrote for this module; a failed read is an event, never a stop. */
+  const loadPersonRefusals = async (): Promise<void> => {
+    if (approvals.personRefusals === undefined) return;
+    try {
+      personKnown = await approvals.personRefusals({ repo: input.repo, module: input.module });
+    } catch (error) {
+      emit("person_refusals_failed", {
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+    }
+  };
+
+  /**
+   * Takes the module's place from the checkpoint kept while it waited for a person, so the Migrator
+   * can be asked again: its manifest, residue and counters. `false` when there is none that fits the
+   * patch `hash` and the worktree.
+   */
+  const restoreForRound = async (hash: string): Promise<boolean> => {
+    const port = deps.checkpoint;
+    if (port === undefined) return false;
+    const read = await readCheckpoint(port.path);
+    if (read.state !== "found") return false;
+    const cp = read.checkpoint;
+    if (
+      cp.epoch !== input.epoch ||
+      cp.repo !== input.repo ||
+      cp.module !== input.module ||
+      cp.pack !== input.pack.name ||
+      cp.baseCommit !== input.baseCommit ||
+      cp.patchHash !== hash
+    ) {
+      return false;
+    }
+    try {
+      if ((await port.presentPatchHash()) !== cp.patchHash) return false;
+    } catch {
+      return false;
+    }
+    manifest = cp.manifest;
+    residue = cp.residue;
+    round = cp.round;
+    patchHash = hash;
+    patchSource = cp.patchSource ?? patchSource;
+    workerSessionId = cp.workerSessionId ?? workerSessionId;
+    standing = [...(cp.standing ?? [])];
+    for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
+    for (const note of cp.bodyNotes ?? []) bodyNotes.add(note);
+    if (cp.restoredTestFiles !== undefined) restoredTests = [...cp.restoredTestFiles];
+    personRounds = Math.max(personRounds, cp.personRounds ?? 0);
+    return true;
+  };
+
+  /** A merge after a person's refusal is never decided by the crew's autonomy: a person is asked again. */
+  const afterPersonRound = (verdict: Verdict): Promise<ModuleOutcome> =>
+    askAfterReview(
+      "merge needs a person (a person refused an earlier patch)",
+      "person_refused",
+      verdict,
+    );
+
+  /**
+   * A person refused the patch `hash` (or is known to have refused it already). With a written reason
+   * and a round left, the Migrator gets the reason as the finding and the open pull request is
+   * updated by the gates; else the module ends as `plainEnd` says. The round is counted and saved
+   * before it runs, so a restart goes on in it and never starts it twice.
+   */
+  const deniedByPerson = async (
+    hash: string,
+    plainEnd: () => ModuleOutcome,
+    more: { pullRequest?: number; refusals?: Refusal[]; samePatch?: boolean } = {},
+  ): Promise<ModuleOutcome> => {
+    // A round of this module already began and the process restarted in it: go on in that round.
+    const port = deps.checkpoint;
+    if (manifest === undefined && port !== undefined) {
+      const read = await readCheckpoint(port.path);
+      if (
+        read.state === "found" &&
+        read.checkpoint.stage === "migrate" &&
+        read.checkpoint.personRounds !== undefined
+      ) {
+        const resumed = await resume(port);
+        if (resumed !== undefined) return resumed;
+      }
+    }
+    await loadPersonRefusals();
+    const mine = personKnown.find((r) => r.patchHash === hash);
+    const end = (): ModuleOutcome =>
+      more.samePatch === true
+        ? finish("refused", "the patch is the one a person refused", {
+            refusals: more.refusals ?? [],
+            ...(more.pullRequest === undefined ? {} : { pullRequest: more.pullRequest }),
+            carryOver: false,
+          })
+        : plainEnd();
+    if (mine === undefined) return end();
+    if (personRounds >= MAX_PERSON_ROUNDS || attempts >= maxAttempts) {
+      emit("approval_denied_not_returned", {
+        reason: personRounds >= MAX_PERSON_ROUNDS ? "rounds_used" : "attempts_used",
+        rounds: personRounds,
+        attempts,
+      });
+      return end();
+    }
+    if ((manifest === undefined || residue === undefined) && !(await restoreForRound(hash))) {
+      emit("approval_denied_not_returned", { reason: "no_checkpoint", rounds: personRounds });
+      return end();
+    }
+    personRounds++;
+    const reason = redact(mine.reason).slice(0, PERSON_REASON_CHARS);
+    emit("approval_denied_returned", {
+      round: personRounds,
+      reason: reason.replace(/\s+/g, " ").slice(0, REASON_LIMIT),
+      patchHash: hash,
+    });
+    const evidence: AttemptEvidence[] = [
+      {
+        attempt: attempts,
+        kind: "refused",
+        reason: "person_refused",
+        evidence: `A person refused this patch and wrote: ${reason}`,
+      },
+    ];
+    const refused = (why: string): ModuleOutcome =>
+      finish("refused", why, {
+        refusals: more.refusals ?? [],
+        ...(more.pullRequest === undefined ? {} : { pullRequest: more.pullRequest }),
+      });
+    const sent = await sendBack(hash, evidence, undefined, refused, {
+      refusals: more.refusals ?? [],
+      ...(more.pullRequest === undefined ? {} : { pullRequest: more.pullRequest }),
+    });
+    if ("end" in sent) return sent.end;
+    await saveCheckpoint("gates", { verdict: sent.verdict });
+    return afterPersonRound(sent.verdict);
   };
 
   /** Runs `migrate`, rerunning on `retry` within the counts the Migrator returns. */
@@ -1513,6 +1701,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         ...(retryFrom === undefined || standing.length === 0
           ? {}
           : { standingRefusals: standing.map((s) => `${s.reason}: ${s.evidence}`) }),
+        ...(personKnown.length === 0 ? {} : { personRefusals: personKnown.map((r) => r.reason) }),
         ...(openModules === undefined ? {} : { openModules: () => openModules(input.repo) }),
         ...(codemodEvidence === undefined || codemodEvidence.length === 0
           ? {}
@@ -1584,6 +1773,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
   const run = async (): Promise<ModuleOutcome> => {
     emit("module_started", { pack: input.pack.name, carried: input.carried !== undefined });
+    await loadPersonRefusals();
     if (input.overrides !== undefined) {
       emit("overrides_applied", { attempts: maxAttempts, approveEverything });
     }
@@ -1617,11 +1807,19 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
         if (restored !== "characterize") return restored;
         // No recorded behaviour at all: back to the start of the pipeline, below.
       } else if (state === "denied") {
-        return finish("refused", "approval_denied: a person refused the merge", {
-          refusals: carried.refusals,
-          // The person decided: there is nothing to try again.
-          carryOver: false,
-        });
+        return deniedByPerson(
+          patchHash,
+          () =>
+            finish("refused", "approval_denied: a person refused the merge", {
+              refusals: carried.refusals,
+              // The person decided: there is nothing to try again.
+              carryOver: false,
+            }),
+          {
+            refusals: carried.refusals,
+            ...(carried.pullRequest === undefined ? {} : { pullRequest: carried.pullRequest }),
+          },
+        );
       } else if (state === "pending") {
         return park(carried.reason, {
           awaiting: "approval",
@@ -1749,7 +1947,13 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     const codemodEnds = result.state === "codemod-only" || result.state === "awaiting_approval";
     // The hash of no changed file: the codemod's patch is empty, so there is nothing to approve.
     if (codemodEnds && result.patchHash === EMPTY_PATCH_HASH) return unchanged();
-    switch (result.state) {
+    // A clean codemod is not the end when people refused an earlier patch of this module: the worker
+    // gets their reasons first.
+    const personHandoff =
+      personKnown.length > 0 &&
+      (result.state === "codemod-only" || result.state === "awaiting_approval");
+    if (personHandoff) emit("handed_to_migrator", { reason: PERSON_HANDOFF_REASON });
+    switch (personHandoff ? "migrator" : result.state) {
       case "parked":
         return park(result.reason, result.machineFault === true ? { machineFault: true } : {});
       case "awaiting_approval":
@@ -1893,6 +2097,8 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     environmentRetries = cp.environmentRetries;
     flakyReruns = cp.flakyReruns;
     round = cp.round;
+    // The person rounds already begun are not lost and, being counted before they run, not run twice.
+    personRounds = Math.max(personRounds, cp.personRounds ?? 0);
     for (const file of cp.restoredWorkflowFiles) workflowFiles.add(file);
     for (const note of cp.bodyNotes ?? []) bodyNotes.add(note);
     // The restored test files stay named in the outcome after a restart: all of them from the
@@ -1916,7 +2122,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     });
     if (cp.stage === "gates" && verdict !== undefined) {
       loopFrom = cp.loop;
-      return mergeStep(verdict, false);
+      return personRounds > 0 ? afterPersonRound(verdict) : mergeStep(verdict, false);
     }
     if (cp.round === 0) return afterMigrate(await migrateLoop(undefined, cp.evidence));
     // A round sent back by a gate: the same round again, the Migrator's journal holds its attempts.
@@ -1940,7 +2146,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     if ("end" in sent) return sent.end;
     loopFrom = cp.loop + 1;
     await saveCheckpoint("gates", { verdict: sent.verdict, loop: loopFrom });
-    return mergeStep(sent.verdict, false);
+    return personRounds > 0 ? afterPersonRound(sent.verdict) : mergeStep(sent.verdict, false);
   };
 
   try {

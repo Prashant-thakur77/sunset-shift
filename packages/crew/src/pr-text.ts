@@ -4,6 +4,8 @@
  * adds them after the body, and the reconcile code finds the pull request by them.
  */
 
+import { redact } from "@sunset-shift/core";
+
 /** What the text is made from; every number is optional and a missing one leaves its sentence out. */
 export interface PullRequestTextInput {
   module: string;
@@ -24,7 +26,12 @@ export interface PullRequestTextInput {
   testOnlyOpens?: readonly string[] | undefined;
   /** First lines of the Challenger's refusals of earlier attempts that this patch cured. */
   curedRefusals?: readonly string[] | undefined;
+  /** What people wrote when they refused earlier patches of this module in the approval inbox. */
+  personRefusals?: readonly string[] | undefined;
 }
+
+/** Each person's refusal is cut to this many characters in the text. */
+const PERSON_CHARS = 400;
 
 /** At most this many cured refusals are named. */
 const CURED_SHOWN = 3;
@@ -110,11 +117,24 @@ export function pullRequestText(input: PullRequestTextInput): string {
           `Asked for by the crew's own checks: an earlier attempt was refused with ${cured.map((r) => `"${r}"`).join("; ")}. This patch passes the same checks.`,
         ];
 
+  // Outside text: redacted, then made plain like every other outside name; line breaks become spaces.
+  const personNote = (input.personRefusals ?? [])
+    .filter((r) => r.trim() !== "")
+    .map(
+      (r) =>
+        `A person refused an earlier patch of this module: ${Array.from(
+          plainName(redact(r)).replace(/\s+/g, " ").trim(),
+        )
+          .slice(0, PERSON_CHARS)
+          .join("")}`,
+    );
+
   return [
     `Sunset Shift migrates ${module} ${move} with the ${pack} pack.`,
     onPurpose,
     `Checked: ${checked.join("; ")}.`,
     ...curedNote,
+    ...personNote,
     `Not checked: the application was not started in its real surroundings.${openedNote}`,
   ].join("\n\n");
 }

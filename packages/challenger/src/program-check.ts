@@ -218,11 +218,17 @@ export async function checkPrograms(
       ? `${base}\n${notStarted} program(s) of the old build were not started because of the limit, so they are not judged`
       : base;
   const anyJudged = sorted.some((j) => j.verdict !== "not_judged");
+  const unjudged = sorted.filter((j) => j.verdict === "not_judged");
+  const judgedNames = sorted.filter((j) => j.verdict !== "not_judged").map((j) => j.relative);
+  const mixed = anyJudged && unjudged.length > 0 && refusals.length === 0;
+  const mixedDetail = mixed
+    ? `${detail}\njudged: ${judgedNames.join(", ")}; not judged: ${unjudged.map((j) => j.relative).join(", ")}`
+    : detail;
   const check: Check =
     refusals.length > 0
       ? { name: PROGRAM_START_CHECK, status: "failed", detail }
       : anyJudged
-        ? { name: PROGRAM_START_CHECK, status: "passed", detail }
+        ? { name: PROGRAM_START_CHECK, status: "passed", detail: mixedDetail }
         : {
             name: PROGRAM_START_CHECK,
             status: "not_run",

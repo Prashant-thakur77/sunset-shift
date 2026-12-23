@@ -500,16 +500,18 @@ describe("compareStarts", () => {
     expect(compareStarts(exited(1), running).verdict).toBe("same");
     expect(compareStarts(exited(1), exited(0)).verdict).toBe("same");
   });
-  it("is same, naming the place, when both stop at the same cause or code", () => {
+  it("is not judged, naming the place, when both stop at the same cause or code", () => {
     const same = compareStarts(
       exited(1, "a.B", ["Caused by: a.B: no db"]),
       exited(1, "a.B", ["Caused by: a.B: no db"]),
     );
-    expect(same.verdict).toBe("same");
-    expect(same.detail).toContain("same place: a.B: no db");
+    expect(same.verdict).toBe("not_judged");
+    expect(same.detail).toContain(
+      "same place: a.B: no db. Whether the new program starts beyond it",
+    );
     const usage = compareStarts(exited(2), exited(2));
-    expect(usage.verdict).toBe("same");
-    expect(usage.detail).toContain("exit code 2");
+    expect(usage.verdict).toBe("not_judged");
+    expect(usage.detail).toContain("same place: exit code 2.");
   });
   it("is worse only for a cause that belongs to Java 9 to 17", () => {
     const old = exited(1, "a.B");
