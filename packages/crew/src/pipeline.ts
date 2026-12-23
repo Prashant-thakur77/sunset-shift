@@ -361,6 +361,11 @@ export interface PipelineDeps {
    */
   openModules?: (repo: string) => number;
   contexts?: Partial<AgentContexts>;
+  /**
+   * What a module approved on an earlier night needs to find its manifest again: the manifest memory
+   * and tonight's folder. Not a characterizer context, which also decides which characterizer runs.
+   */
+  manifestStore?: Pick<CharacterizerContext, "memory" | "runDir">;
   gatekeeper?: GatekeeperDeps;
   /** Lesson memory: its lessons feed the Migrator, and it learns from merges and refusals. */
   lessons?: Pick<LessonMemory, "recordMerged" | "recordRefused" | "lessonSource">;
@@ -859,8 +864,11 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
    * hash differs, which the Characterizer refuses too.
    */
   const manifestForGate = async (): Promise<ModuleOutcome | "characterize" | undefined> => {
-    const ctx = deps.contexts?.characterizer;
-    if (ctx === undefined) return undefined;
+    const ctx = deps.manifestStore ?? deps.contexts?.characterizer;
+    if (ctx === undefined) {
+      emit("manifest_store_missing", {});
+      return undefined;
+    }
     const restored = await restoreManifest(
       ctx,
       { id: input.module, path: input.modulePath, packaging: input.moduleType },

@@ -1183,6 +1183,15 @@ describe("runModule: approval", () => {
     expect(existsSync(join(tonight, "manifests", basename(first.path)))).toBe(true);
   });
 
+  it("says so when neither a manifest store nor a characterizer context is set", async () => {
+    const { store, approvals, parked } = await parkedForApproval();
+    await resolveApproval(store, await pending(store), { approved: true, reviewerId: "p" });
+    const input = moduleInput("o/a", "m", { carried: parked });
+    const bare = fakeDeps({ ...needsApproval, approvals });
+    await runModule(input, bare.deps);
+    expect(kinds(bare.events)).toContain("manifest_store_missing");
+  });
+
   it("does not ask again while the approval for the moved head is pending", async () => {
     const dir = home();
     const store = join(dir, "approvals", "permissions.json");
