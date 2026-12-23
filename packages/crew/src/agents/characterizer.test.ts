@@ -720,6 +720,33 @@ describe("manifest capture and lock", () => {
     expect(kinds(s.events)).toContain("characterize_failed");
   });
 
+  it("skips a capture that ends on the target release like a module with classes, and parks another error", async () => {
+    const line = "Fatal error compiling: invalid target release: 17";
+    const s = await setup({
+      capture: async () => {
+        throw new Error(`cannot capture: Maven failed on the old JDK: ${line}`);
+      },
+    });
+    const reason =
+      "already targets Java 17: the base build asks for release 17, which the baseline JDK cannot compile; nothing to migrate";
+    expect(await characterize(repoAt(s.root), MODULE, s.ctx)).toEqual({ state: "skipped", reason });
+    expect(s.events.find((e) => e.kind === "module_skipped")?.data).toEqual({
+      reason,
+      mavenLine: `cannot capture: Maven failed on the old JDK: ${line}`,
+    });
+    expect(kinds(s.events)).not.toContain("characterize_failed");
+    const other = await setup({
+      capture: async () => {
+        throw new Error("cannot capture: Maven failed on the old JDK: invalid target release: 11");
+      },
+    });
+    expect(await characterize(repoAt(other.root), MODULE, other.ctx)).toMatchObject({
+      state: "stopped",
+      kind: "capture_failed",
+    });
+    expect(kinds(other.events)).toContain("characterize_failed");
+  });
+
   it("marks a build whose Maven the sandbox cannot find as a machine fault", async () => {
     const s = await setup({
       runner: async () => {

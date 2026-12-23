@@ -18,6 +18,8 @@ export interface PullRequestTextInput {
   testsRun?: number | undefined;
   /** Recorded calls compared with the old behaviour. */
   callsCompared?: number | undefined;
+  /** Packages (`java.base/java.lang`) the patch opens for the tests only; none leaves the text as it is. */
+  testOnlyOpens?: readonly string[] | undefined;
 }
 
 /** The Java version of a class major version (52 is Java 8); `undefined` below Java 1.1's 45. */
@@ -75,10 +77,16 @@ export function pullRequestText(input: PullRequestTextInput): string {
     checked.push(`${plural(input.callsCompared, "recorded call", "recorded calls")} compared`);
   }
 
+  const opened = (input.testOnlyOpens ?? []).map(plainName);
+  const openedNote =
+    opened.length === 0
+      ? ""
+      : ` The tests run with ${opened.join(", ")} opened (--add-opens). If the library itself needs that, a program that uses it on Java ${to ?? 17} has to open the package too.`;
+
   return [
     `Sunset Shift migrates ${module} ${move} with the ${pack} pack.`,
     onPurpose,
     `Checked: ${checked.join("; ")}.`,
-    "Not checked: the application was not started in its real surroundings.",
+    `Not checked: the application was not started in its real surroundings.${openedNote}`,
   ].join("\n\n");
 }

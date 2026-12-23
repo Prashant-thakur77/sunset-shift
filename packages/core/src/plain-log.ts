@@ -1622,6 +1622,7 @@ export const QUIET_KINDS: readonly string[] = [
   "test_keeper_started",
   "test_migration_marked",
   "test_migration_mode",
+  "test_only_opens_unread",
   "tirion_environment",
   "tirion_outcome",
   "triage_followed",

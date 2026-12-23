@@ -23,6 +23,20 @@ describe("pullRequestText", () => {
     ]);
   });
 
+  it("names the packages opened for the tests only, after the sentence of what was not checked", () => {
+    const none = pullRequestText({ ...base, testOnlyOpens: [] });
+    expect(none).toBe(pullRequestText(base));
+    const one = pullRequestText({ ...base, testOnlyOpens: ["java.base/java.lang"] });
+    expect(one.split("\n\n").at(-1)).toBe(
+      "Not checked: the application was not started in its real surroundings. The tests run with java.base/java.lang opened (--add-opens). If the library itself needs that, a program that uses it on Java 17 has to open the package too.",
+    );
+    const two = pullRequestText({
+      ...base,
+      testOnlyOpens: ["java.base/java.lang", "java.base/java.util"],
+    });
+    expect(two).toContain("The tests run with java.base/java.lang, java.base/java.util opened");
+  });
+
   it("leaves the library advice and the calls out for a parent module with none", () => {
     const text = pullRequestText({ ...base, packaging: "war", callsCompared: 0 });
     expect(text).not.toContain("major version");

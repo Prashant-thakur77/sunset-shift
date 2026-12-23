@@ -222,6 +222,27 @@ function openedPackages(values: readonly string[]): string[] {
     .map((t) => t.slice("--add-opens=".length).split("=")[0] as string);
 }
 
+/** Every value of the test `argLine` settings (`argLine` of Surefire and the `argLine` property). */
+function argLineValues(settings: BuildSettings): string[] {
+  return Object.entries(settings.lists)
+    .filter(([key]) => key.includes(":argLine"))
+    .flatMap(([, values]) => values);
+}
+
+/**
+ * `<module>/<package>` items that the test `argLine` of `now` opens with `--add-opens`, that the test
+ * `argLine` of `before` (the base commit) did not open, and that no `<Add-Opens>` manifest entry of
+ * `now` opens. A program that uses the library does not get such an option. Sorted by code unit.
+ */
+export function testOnlyOpens(before: BuildSettings, now: BuildSettings): string[] {
+  const known = new Set([
+    ...openedPackages(argLineValues(before)),
+    ...(now.runGoalOpens ?? []).flatMap((entry) => entry.packages),
+  ]);
+  const added = openedPackages(argLineValues(now)).filter((p) => !known.has(p));
+  return [...new Set(added)].sort(compareCodeUnits);
+}
+
 const ARG_PLACEHOLDER = /^[@$]\{argLine\}$/;
 
 export interface ArgLineContext {

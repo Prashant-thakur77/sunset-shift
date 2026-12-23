@@ -995,6 +995,43 @@ describe("runModule: approval", () => {
     );
   });
 
+  it("names a package opened for the tests only in the reason and the pull request text", async () => {
+    const dir = home();
+    const store = join(dir, "approvals", "permissions.json");
+    const settings = (argLine: string[]) => ({
+      flags: [],
+      lists: { "pom.xml:argLine": argLine },
+      modules: [],
+      files: {},
+    });
+    const bodies: string[] = [];
+    const run = async (before: string[]) => {
+      const held = fakeDeps({
+        ...needsApproval,
+        approvals: storeApprovals(store),
+        characterize: async () => ({
+          ...captured,
+          manifest: { settings: settings(before) } as never,
+        }),
+        readSettings: async () =>
+          settings(["--add-opens java.base/java.lang=ALL-UNNAMED"]) as never,
+        gatekeep: async (input) => {
+          bodies.push(input.body);
+          return { ...mergedReport(), state: "ready" as const };
+        },
+      });
+      await runModule(moduleInput("o/a", "m"), held.deps);
+    };
+    await run([]);
+    expect(bodies[0]).toContain("The tests run with java.base/java.lang opened (--add-opens).");
+    const { listApprovals } = await import("@sunset-shift/core");
+    const filed = await listApprovals(store, {});
+    expect(filed[0]?.reason).toContain(", opened for the tests only: java.base/java.lang");
+    // An opening of the base commit is not named.
+    await run(["--add-opens java.base/java.lang=ALL-UNNAMED"]);
+    expect(bodies[1]).not.toContain("The tests run with");
+  });
+
   const requested = (events: CrewEvent[]): CrewEvent | undefined =>
     events.find((e) => e.kind === "approval_requested");
 
