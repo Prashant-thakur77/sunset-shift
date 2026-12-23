@@ -113,6 +113,7 @@ function module(s: Setup, extra: Partial<MigratorModule> = {}): MigratorModule {
     repo: "acme/app",
     module: "core",
     dir: s.worktree,
+    modulePath: ".",
     baseCommit: s.base,
     goal: "Make the module build and pass its tests on Java 17.",
     pack: { name: "java17", guide: { path: "guide.md", text: "Replace javax.xml.bind.\n" } },
@@ -860,6 +861,22 @@ describe("migrate", () => {
     await migrate(module(s), ctx);
     expect(kinds(s)).not.toContain("line_endings_kept");
     ctx.worker.budget.close();
+  });
+
+  it.each([
+    ["child", "child"],
+    [".", ""],
+  ])("calls the Challenger in the folder of module path %s", async (modulePath, sub) => {
+    const s = await setup(["migrate-same-capstop"]);
+    const inner = fakeChallenge(s);
+    const dirs: string[] = [];
+    const challenge = async (_m: Manifest, d: string): Promise<Verdict> => {
+      dirs.push(d);
+      return inner();
+    };
+    const ctx = context(s, { challenge });
+    await migrate(module(s, { modulePath }), ctx);
+    expect(dirs).toEqual([sub === "" ? s.worktree : join(s.worktree, sub)]);
   });
 
   it("judges the new patch a cost-capped run left, and passes it", async () => {
@@ -1649,6 +1666,7 @@ describe("buildTask", () => {
     repo: "acme/app",
     module: "core",
     dir: "/x",
+    modulePath: ".",
     baseCommit: "a".repeat(40),
     goal: "Goal text.",
     pack: { name: "java17", guide: { path: "guide.md", text: "Guide text." } },

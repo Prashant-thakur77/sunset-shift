@@ -26,6 +26,7 @@ import {
   MISSING_PROGRAM_TEXT,
   NO_MESSAGE,
   packagingOnlyMachineFault,
+  resolveModuleDir,
   runMaven,
 } from "@sunset-shift/challenger";
 import {
@@ -119,6 +120,8 @@ export interface MigratorModule {
   module: string;
   /** Worktree of the module, below SUNSET_HOME. */
   dir: string;
+  /** Folder of the module from the repository root (`.` for the root); the Challenger judges it. */
+  modulePath: string;
   /**
    * The base commit recorded for the worktree (`prepareWorktree`): every attempt's patch is measured
    * against it, never against `HEAD`, which Tirion may move. Unused in a directory without a commit.
@@ -1476,8 +1479,14 @@ export async function migrate(
       emit("challenge_started", { patchHash });
       let verdict: Verdict;
       try {
-        verdict = await (ctx.challenge ?? challengeModule)(input.manifest, input.dir, {
+        const moduleDir = resolveModuleDir(input.dir, input.modulePath);
+        verdict = await (ctx.challenge ?? challengeModule)(input.manifest, moduleDir, {
           ...(ctx.challengeOptions ?? {}),
+          repoGuard: {
+            repoRoot: input.dir,
+            baseCommit: input.baseCommit,
+            modulePath: input.modulePath,
+          },
           emit: (kind, data) => emit(kind, data ?? {}),
         });
       } catch (error) {

@@ -76,6 +76,8 @@ export interface ChallengeDeps {
   /** The old JDK's packaging of a base commit; default the crew's `packageBaselines`. */
   packageBefore?: (input: {
     module: string;
+    /** Folder of the module from the repository root. */
+    modulePath: string;
     repoPath: string;
     baseCommit: string;
     runDir: string;
@@ -241,6 +243,7 @@ export async function runChallenge(
           measure({
             repo: "challenge-patch",
             module: i.module,
+            modulePath: i.modulePath,
             repoPath: i.repoPath,
             baseCommit: i.baseCommit,
             emit: i.emit,
@@ -276,6 +279,7 @@ export async function runChallenge(
           packageBefore: () =>
             baseline({
               module: m.id,
+              modulePath: m.path,
               repoPath: before,
               baseCommit: input.baseCommit,
               runDir: join(input.work, "run"),

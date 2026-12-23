@@ -599,6 +599,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     baseSnapshot({
       runDir,
       module: input.module,
+      modulePath: input.modulePath,
       git: snapshotGit,
       repoPath: input.repoPath,
       baseCommit: input.baseCommit,
@@ -639,6 +640,7 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
     packageBefore({
       repo: input.repo,
       module: input.module,
+      modulePath: input.modulePath,
       repoPath: input.repoPath,
       baseCommit: input.baseCommit,
       emit,
@@ -710,6 +712,8 @@ export function realNight(env: EnvSource, config: CrewConfig, options: WiringOpt
       // junit5 pack, the default Challenger otherwise.
       deps.challenge = gatekeeperChallenge({
         module,
+        modulePath: input.modulePath,
+        baseCommit: input.baseCommit,
         dir: input.dir,
         runDir,
         challengeMode: input.pack.challengeMode,

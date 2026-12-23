@@ -637,6 +637,30 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
       `the packaging check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
     );
   },
+  framework_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed")
+      return say("challenger", event, "the module's Spring reads the new classes");
+    if (status === "failed")
+      return say("challenger", event, "the module's Spring is too old to read the new classes");
+    return say(
+      "challenger",
+      event,
+      `the Spring check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
+  libraries_check: (event) => {
+    const status = str(event.data, "status");
+    if (status === "passed")
+      return say("challenger", event, "the libraries of the module read the new classes");
+    if (status === "failed")
+      return say("challenger", event, "a library of the module is too old to read the new classes");
+    return say(
+      "challenger",
+      event,
+      `the library check did not run: ${str(event.data, "detail") ?? "no reason recorded"}`,
+    );
+  },
   package_retried_online: (event) =>
     say(
       "challenger",

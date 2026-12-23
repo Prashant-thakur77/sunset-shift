@@ -2,6 +2,7 @@
  * The frozen oracle. `challenge` gathers what the migrated worktree does and `evaluate` compares it
  * with the locked manifest. Every refusal is returned, not just the first. No model decides.
  */
+import { join } from "node:path";
 import {
   type Check,
   compareCodeUnits,
@@ -17,8 +18,10 @@ import {
   readBuildSettings,
   type SettingHit,
 } from "./build-settings.js";
+import { checkLibraries, LIBRARIES_CHECK, type ReaderRunner } from "./class-reader.js";
 import { type ClassVersion, scanClasses } from "./class-version.js";
 import { buildStop, MAX_ERROR_LINES, oneLine } from "./failure-text.js";
+import { checkFramework, FRAMEWORK_CHECK, type ProbeRunner } from "./framework-reader.js";
 import type { ProposeInputs } from "./fuzz.js";
 import { buildInventory, type Inventory } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
@@ -40,9 +43,11 @@ import {
   type PackageOutcome,
   runPackage,
 } from "./packaging.js";
+import { foreignTestRefusals, type RepoGuard } from "./repo-guard.js";
 import { errorEnvironmentCause } from "./run-dir.js";
 import { scratchTracked } from "./scratch.js";
 import { methodName } from "./surefire.js";
+import { prepareWorkCopy, type WorkCopy } from "./workcopy.js";
 
 export interface Observed {
   inventory: Inventory;
@@ -76,6 +81,15 @@ export interface ChallengeOptions {
    * caller). Given, the check `package` runs after the frozen oracle passed; left out, it does not.
    */
   packageBefore?: () => Promise<PackageBaseline>;
+  /**
+   * The whole repository, when `worktree` is the folder of one module inside it: test files of
+   * other modules must equal the base commit. Left out, nothing outside the folder is compared.
+   */
+  repoGuard?: RepoGuard;
+  /** Runs the probe of the check `framework_reads_classes`; default: the real JDK. */
+  probe?: ProbeRunner;
+  /** Runs the probe of the check `libraries_read_classes`; default: the real JDK. */
+  readerProbe?: ReaderRunner;
   emit: EventSink;
 }
 
@@ -460,6 +474,8 @@ export function refusalsWithoutBuild(
 export interface BehaviourResult {
   checks: Check[];
   refusals: Refusal[];
+  /** The work copy the behaviour checks resolved the class path in, when they built one. */
+  copy?: WorkCopy;
 }
 
 /**
@@ -506,6 +522,21 @@ export function evaluate(
   return refusals.length === 0 ? { ok: true, checks } : { ok: false, refusals, checks };
 }
 
+/** Adds the refusals of files outside the module to a verdict. */
+function withForeign(verdict: Verdict, foreign: Refusal[]): Verdict {
+  if (foreign.length === 0) return verdict;
+  const refusals = verdict.ok ? foreign : [...verdict.refusals, ...foreign];
+  const oracle: Check = {
+    name: "frozen_oracle",
+    status: "failed",
+    detail: `${refusals.length} refusals`,
+  };
+  const rest = verdict.ok
+    ? notRun("not run because the frozen oracle refused the patch")
+    : verdict.checks.filter((c) => c.name !== "frozen_oracle");
+  return { ok: false, refusals, checks: [oracle, ...rest] };
+}
+
 /** Runs every check on the migrated `worktree` with the new JDK. */
 export async function challenge(
   manifest: Manifest,
@@ -520,6 +551,8 @@ export async function challenge(
   );
   const scan = () => scanClasses(worktree, { scanScratch });
   const inventory = await buildInventory(worktree);
+  const foreign =
+    options.repoGuard === undefined ? [] : await foreignTestRefusals(options.repoGuard);
   const settings = await readBuildSettings(worktree).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
   );
@@ -544,7 +577,10 @@ export async function challenge(
     // `cause: "environment"`, so that the crew retries later. Never `ok: true`.
     const detail = `the build could not run on this machine: ${machine}`;
     const { sourceClasses } = await scan();
-    const refusals = refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses });
+    const refusals = [
+      ...refusalsWithoutBuild(manifest, { inventory, settings, sourceClasses }),
+      ...foreign,
+    ];
     if (refusals.length > 0) {
       emit("check_failed", {
         check: "frozen_oracle",
@@ -588,7 +624,7 @@ export async function challenge(
     sourceClasses,
     dir: worktree,
   };
-  const cheap = evaluate(manifest, observed);
+  const cheap = withForeign(evaluate(manifest, observed), foreign);
   if (!cheap.ok) {
     emit("check_failed", { check: "frozen_oracle", refusals: cheap.refusals.length });
     return cheap;
@@ -619,7 +655,145 @@ export async function challenge(
     const cause = causeOf(error);
     behaviour = { checks: notRun(detail, cause), refusals: [] };
   }
-  return withPackage(evaluate(manifest, observed, behaviour), manifest, worktree, options);
+  const packaged = await withPackage(
+    evaluate(manifest, observed, behaviour),
+    manifest,
+    worktree,
+    options,
+  );
+  const framed = await withFramework(packaged, manifest, worktree, options, {
+    classes,
+    settings,
+    copy: behaviour.copy,
+  });
+  return withLibraries(framed, manifest, worktree, options, { classes, copy: behaviour.copy });
+}
+
+/**
+ * Adds the check `framework_reads_classes` to a verdict whose frozen oracle passed and whose
+ * behaviour checks ran: the module's Spring must read its new classes. Not added when the module
+ * does not let Spring scan classes.
+ */
+async function withFramework(
+  verdict: Verdict,
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions,
+  seen: { classes: ClassVersion[]; settings: BuildSettings | Error; copy: WorkCopy | undefined },
+): Promise<Verdict> {
+  const { emit } = options;
+  const env = options.env ?? process.env;
+  let javaHome: string;
+  try {
+    javaHome = options.javaHome ?? javaHomeFor(manifest.classVersion.target, env);
+  } catch (error) {
+    emit("check_skipped", {
+      check: FRAMEWORK_CHECK,
+      detail: redact(error instanceof Error ? error.message : String(error)),
+    });
+    return verdict;
+  }
+  const argLines =
+    seen.settings instanceof Error
+      ? []
+      : Object.entries(seen.settings.lists)
+          .filter(([key]) => key.includes(":argLine"))
+          .flatMap(([, values]) => values);
+  const result = await checkFramework({
+    worktree,
+    javaHome,
+    classes: seen.classes,
+    classpath: seen.copy?.dependencies,
+    classpathOf: async (moduleDir) =>
+      (
+        await prepareWorkCopy(join(worktree, moduleDir), `new-framework:${moduleDir}`, {
+          javaHome,
+          emit,
+          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+          ...(options.offline === undefined ? {} : { offline: options.offline }),
+          ...(options.runner === undefined ? {} : { runner: options.runner }),
+        })
+      ).dependencies,
+    oldMajor: Math.min(...manifest.classVersion.observed),
+    argLines,
+    emit,
+    ...(options.probe === undefined ? {} : { runner: options.probe }),
+  });
+  // Said in plain words in the log: "the module's Spring is too old to read the new classes".
+  return addCheck(verdict, result, emit, FRAMEWORK_CHECK, "framework_check");
+}
+
+/** Puts a probe check's result into the verdict; a check that did not apply adds nothing. */
+function addCheck(
+  verdict: Verdict,
+  result: { check?: Check; refusals: Refusal[] },
+  emit: EventSink,
+  name: string,
+  plainEvent: string,
+): Verdict {
+  if (result.check === undefined) return verdict;
+  const { check } = result;
+  emit(check.status === "passed" ? "check_finished" : "check_failed", {
+    check: name,
+    status: check.status,
+    detail: check.detail,
+    ...(check.cause === undefined ? {} : { cause: check.cause }),
+  });
+  emit(plainEvent, { status: check.status, detail: check.detail });
+  const checks = [...verdict.checks, check];
+  if (result.refusals.length === 0) return { ...verdict, checks };
+  return {
+    ...verdict,
+    ok: false,
+    refusals: [...(verdict.ok ? [] : verdict.refusals), ...result.refusals],
+    checks,
+  };
+}
+
+/**
+ * Adds the check `libraries_read_classes` (ByteBuddy, ASM, Javassist read the new classes). Runs
+ * where `withFramework` does: after the frozen oracle passed and the behaviour checks ran.
+ */
+async function withLibraries(
+  verdict: Verdict,
+  manifest: Manifest,
+  worktree: string,
+  options: ChallengeOptions,
+  seen: { classes: ClassVersion[]; copy: WorkCopy | undefined },
+): Promise<Verdict> {
+  const { emit } = options;
+  let javaHome: string;
+  try {
+    javaHome =
+      options.javaHome ?? javaHomeFor(manifest.classVersion.target, options.env ?? process.env);
+  } catch (error) {
+    emit("check_skipped", {
+      check: LIBRARIES_CHECK,
+      detail: redact(error instanceof Error ? error.message : String(error)),
+    });
+    return verdict;
+  }
+  const result = await checkLibraries({
+    worktree,
+    javaHome,
+    classes: seen.classes,
+    classpath: seen.copy?.dependencies,
+    classpathOf: async (moduleDir) =>
+      (
+        await prepareWorkCopy(join(worktree, moduleDir), `new-libraries:${moduleDir}`, {
+          javaHome,
+          emit,
+          ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
+          ...(options.offline === undefined ? {} : { offline: options.offline }),
+          ...(options.runner === undefined ? {} : { runner: options.runner }),
+        })
+      ).dependencies,
+    oldMajor: Math.min(...manifest.classVersion.observed),
+    emit,
+    ...(options.readerProbe === undefined ? {} : { runner: options.readerProbe }),
+  });
+  // Said in plain words in the log: "a library of the module is too old to read the new classes".
+  return addCheck(verdict, result, emit, LIBRARIES_CHECK, "libraries_check");
 }
 
 /**
