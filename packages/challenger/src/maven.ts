@@ -61,6 +61,12 @@ export interface MavenOptions {
    * it forks (a coverage agent for a project that sets its own `argLine`). Already quoted for the JVM.
    */
   extraJvmOptions?: string;
+  /**
+   * Further files or folders mounted read-only in the build sandbox, for input that lies below a
+   * hidden folder (a recipe pack in the repository below the home folder). Refused, as for any
+   * mount, when one contains a hidden folder or does not exist.
+   */
+  readable?: readonly string[];
 }
 
 export interface MavenResult {
@@ -228,6 +234,7 @@ export const runMaven: MavenRunner = async (options) => {
   ];
   // The run directory goes away after the run, also after a failure or a timeout.
   const sandbox = options.sandbox ?? (await buildSandbox());
+  const readable = [...(settings === undefined ? [] : [settings]), ...(options.readable ?? [])];
   return withRunDir("maven-runs", async (runDir) => {
     const env = await buildEnv(runDir, options.javaHome, { realJdk: sandbox.active });
     const program = options.command ?? "mvn";
@@ -247,7 +254,7 @@ export const runMaven: MavenRunner = async (options) => {
               runDir,
               path: env.PATH ?? "",
               // The empty settings file lies below the hidden SUNSET_HOME: mounted read-only.
-              ...(settings === undefined ? {} : { readable: [settings] }),
+              ...(readable.length === 0 ? {} : { readable }),
               ...(options.sandboxRoots === undefined ? {} : { allowedRoots: options.sandboxRoots }),
             })),
             statusFd: STATUS_FD,

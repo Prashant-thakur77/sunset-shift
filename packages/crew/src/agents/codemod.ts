@@ -808,6 +808,10 @@ export async function codemod(input: CodemodInput, ctx: CodemodContext): Promise
         run = await runner({
           ...maven,
           args: stepArgs(step.command, { jdk: step.jdk, javaLevel }, resolve(input.pack.dir)),
+          // The pack folder alone, and only for a step that names it; never the repository root.
+          ...(step.command.some((a) => a.includes("{packDir}"))
+            ? { readable: [resolve(input.pack.dir)] }
+            : {}),
           javaHome: jdkHome(step.jdk, env),
           tailChars: STEP_TAIL_CHARS,
         });

@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   CUT_OFF,
   evaluatePackage,
@@ -650,6 +650,43 @@ describe("codemod", () => {
     expect(args).toContain(`-Duser.home=${sunsetPath(["rewrite-home"])}`);
     expect(args).not.toContain("-Dmaven.main.skip=true");
     expect(stepArgs(["mvn", "test"])).toEqual(["test"]);
+  });
+
+  it("mounts the pack folder alone, and only for a step that names {packDir}", async () => {
+    const { calls } = await run({});
+    const pack = await loadPack("java17");
+    expect(pack.codemod[0]?.command.some((a) => a.includes("{packDir}"))).toBe(true);
+    expect(calls[0]?.readable).toEqual([resolve(pack.dir)]);
+
+    const plain: MavenOptions[] = [];
+    const target = await moduleDir();
+    await codemod(
+      {
+        repo: "o/r",
+        module: "m",
+        dir: target,
+        modulePath: ".",
+        baseCommit: await baseOf(target),
+        pack: {
+          ...pack,
+          codemod: pack.codemod.map((s) => ({ ...s, command: ["mvn", "test"] })),
+        },
+        manifest,
+        attempt: 1,
+      },
+      {
+        epoch: "e1",
+        maxEnvironmentRetries: 2,
+        emit: () => undefined,
+        env: ENV,
+        runner: fakeRunner({}, plain),
+        challenge: async () => ({ ok: true, checks: [] }),
+        offline: true,
+        localRepo: "/repo",
+      },
+    );
+    expect(plain.length).toBeGreaterThan(0);
+    expect(plain[0]).not.toHaveProperty("readable");
   });
 
   it("skips compilation only when the Java level is above the JDK of the step", () => {
