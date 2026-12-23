@@ -4,11 +4,12 @@
  * not match the content.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { compareCodeUnits, redact } from "@sunset-shift/core";
 import { type BehaviourBaseline, captureBehaviour, type EventSink } from "./behaviour.js";
 import { type BuildSettings, hidesAllTests, readBuildSettings } from "./build-settings.js";
 import { separateParentChildren } from "./children.js";
-import { scanClasses } from "./class-version.js";
+import { type ClassScan, scanClasses } from "./class-version.js";
 import { buildInventory, type Inventory, sha256 } from "./inventory.js";
 import type { HarnessRunner } from "./jvm.js";
 import { type MavenRunner, runMaven } from "./maven.js";
@@ -103,6 +104,60 @@ export function totalsOf(results: TestResults): TestOutcome {
   return totals;
 }
 
+/** How Maven runs for a module, and the modules whose classes are scanned. */
+export interface MavenPlan {
+  cwd: string;
+  args: readonly string[];
+  /** The separate parent's modules (see `separateParentChildren`); empty for any other module. */
+  through: string[];
+}
+
+/**
+ * The one place that decides where Maven runs and which modules are measured: capture and challenge
+ * both call it, so the two sides cannot differ.
+ */
+export async function planMaven(
+  moduleDir: string,
+  repo: { root: string; modulePath: string } | undefined,
+  mavenArgs?: readonly string[],
+): Promise<MavenPlan> {
+  const through =
+    repo === undefined
+      ? []
+      : await separateParentChildren(repo.root, repo.modulePath).catch(() => []);
+  if (through.length > 0 && repo !== undefined)
+    return {
+      cwd: repo.root,
+      args: mavenArgs ?? ["-pl", through.join(","), "-am", "test"],
+      through,
+    };
+  return { cwd: moduleDir, args: mavenArgs ?? ["test"], through };
+}
+
+/**
+ * The class scan of a module; for a separate parent, the scan of each of its modules, with paths
+ * relative to the repository root.
+ */
+export async function scanPlanned(
+  moduleDir: string,
+  plan: MavenPlan,
+  repoRoot: string | undefined,
+  options: { scanScratch?: boolean } = {},
+): Promise<ClassScan> {
+  if (plan.through.length === 0 || repoRoot === undefined) return scanClasses(moduleDir, options);
+  const classes: ClassScan["classes"] = [];
+  const sourceClasses: string[] = [];
+  for (const child of plan.through) {
+    const one = await scanClasses(join(repoRoot, child), options);
+    classes.push(...one.classes.map((c) => ({ ...c, file: `${child}/${c.file}` })));
+    sourceClasses.push(...one.sourceClasses.map((f) => `${child}/${f}`));
+  }
+  return {
+    classes: classes.sort((a, b) => compareCodeUnits(a.file, b.file)),
+    sourceClasses: sourceClasses.sort(compareCodeUnits),
+  };
+}
+
 /** Captures the manifest of `moduleDir` on the old JDK. Throws when it cannot be trusted. */
 export async function captureManifest(
   moduleDir: string,
@@ -132,16 +187,11 @@ async function capture(
   const settings = await readBuildSettings(moduleDir);
   // A flag may hide nothing (Failsafe only, an undefined property): the run decides, not the POM.
   const flag = settings.flags.find(hidesAllTests);
-  const through =
-    options.repo === undefined
-      ? []
-      : await separateParentChildren(options.repo.root, options.repo.modulePath).catch(() => []);
-  if (through.length > 0) emit("capture_through_children", { modules: through });
+  const plan = await planMaven(moduleDir, options.repo, options.mavenArgs);
+  if (plan.through.length > 0) emit("capture_through_children", { modules: plan.through });
   const run = await (options.runner ?? runMaven)({
-    cwd: through.length > 0 && options.repo !== undefined ? options.repo.root : moduleDir,
-    args:
-      options.mavenArgs ??
-      (through.length > 0 ? ["-pl", through.join(","), "-am", "test"] : ["test"]),
+    cwd: plan.cwd,
+    args: plan.args,
     javaHome: options.javaHome,
     timeoutMs: options.timeoutMs ?? 30 * 60_000,
     ...(options.localRepo === undefined ? {} : { localRepo: options.localRepo }),
@@ -153,12 +203,14 @@ async function capture(
     .filter(([, o]) => o.failed > 0)
     .map(([id]) => id)
     .sort(compareCodeUnits);
-  if (totals.executed === 0 && flag) {
-    throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
-  }
   if (totals.executed === 0) {
     // A missing offline dependency looks like a missing test; Maven's own words tell them apart.
     const cause = mavenCause(run.outputTail);
+    if (cause !== undefined && run.exitCode !== 0) {
+      const hint = flag ? ` (${flag.setting} in ${flag.file} is set too)` : "";
+      throw new Error(`cannot capture: Maven failed on the old JDK: ${cause}${hint}`);
+    }
+    if (flag) throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
     if (cause !== undefined)
       throw new Error(`cannot capture: Maven failed on the old JDK: ${cause}`);
     const tail = redact(run.outputTail.slice(-1500)).trim();
@@ -184,7 +236,7 @@ async function capture(
       file: flag.file,
       tests: totals.executed,
     });
-  const scan = await scanClasses(moduleDir);
+  const scan = await scanPlanned(moduleDir, plan, options.repo?.root);
   const observed = [...new Set(scan.classes.map((c) => c.major))].sort((a, b) => a - b);
   const behaviour =
     options.behaviour === false

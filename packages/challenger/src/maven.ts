@@ -139,12 +139,15 @@ export async function loadReportFiles(
 const TAIL = 8000;
 const MAX_PHRASE = Math.max(...ENVIRONMENT_TEXTS.map((t) => t.length));
 const SKIP = new Set([".git", "node_modules", "src"]);
+/** Folders directly below `target` that hold copies of test data or sources, never reports. */
+const isDataDir = (name: string): boolean =>
+  name === "classes" || name === "test-classes" || name.startsWith("generated-");
 
 /**
  * Every `TEST-*.xml` anywhere below `dir` (a `target` folder): the POM may set `reportsDirectory`
  * to a folder of its own. Directory names are read in code-unit order.
  */
-async function findReportFiles(dir: string, out: string[] = []): Promise<string[]> {
+async function findReportFiles(dir: string, out: string[] = [], top = true): Promise<string[]> {
   let entries: import("node:fs").Dirent[];
   try {
     entries = await readdir(dir, { withFileTypes: true });
@@ -153,8 +156,9 @@ async function findReportFiles(dir: string, out: string[] = []): Promise<string[
   }
   for (const entry of entries.sort((a, b) => compareCodeUnits(a.name, b.name))) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) await findReportFiles(full, out);
-    else if (entry.isFile() && /^TEST-.*\.xml$/.test(entry.name)) out.push(full);
+    if (entry.isDirectory()) {
+      if (!(top && isDataDir(entry.name))) await findReportFiles(full, out, false);
+    } else if (entry.isFile() && /^TEST-.*\.xml$/.test(entry.name)) out.push(full);
   }
   return out;
 }
