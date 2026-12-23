@@ -1,12 +1,26 @@
-import { chmod, mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, realpath, utimes, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { compareCodeUnits, sunsetHome } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import { readBuildSettings } from "./build-settings.js";
+import { refusalsWithoutBuild } from "./challenge.js";
 import { scanClassVersions } from "./class-version.js";
-import { canonicalJson, captureManifest, loadManifest, lockManifest } from "./manifest.js";
-import { EMPTY_SETTINGS, emptySettingsFile, type MavenRunner, runMaven } from "./maven.js";
+import { buildInventory } from "./inventory.js";
+import {
+  canonicalJson,
+  captureManifest,
+  loadManifest,
+  lockManifest,
+  totalsOf,
+} from "./manifest.js";
+import {
+  collectReports,
+  EMPTY_SETTINGS,
+  emptySettingsFile,
+  type MavenRunner,
+  runMaven,
+} from "./maven.js";
 import { recordingSink } from "./recording-sink.js";
 import { buildSandbox } from "./sandbox.js";
 import { readSurefireReports } from "./surefire.js";
@@ -280,14 +294,136 @@ describe("manifest", () => {
         "<properties><maven.test.skip>true</maven.test.skip>",
       ),
     );
-    await expect(
-      captureManifest(dir, { ...opts, runner: fakeRunner(52, results) }),
-    ).rejects.toThrow("maven.test.skip");
+    await expect(captureManifest(dir, { ...opts, runner: fakeRunner(52, {}) })).rejects.toThrow(
+      "tests hidden by maven.test.skip in pom.xml",
+    );
     const bad = await copyFixture("capture-bad");
     await writeFile(join(bad, "src/test/java/Bad.java"), "class {");
     await expect(
       captureManifest(bad, { ...opts, runner: fakeRunner(52, results) }),
     ).rejects.toThrow("Bad.java");
+  });
+});
+
+const FAILSAFE =
+  "<plugin><artifactId>maven-failsafe-plugin</artifactId><configuration><skipTests>true</skipTests></configuration></plugin></plugins>";
+const SUREFIRE = "<artifactId>maven-surefire-plugin</artifactId>";
+
+async function editPom(dir: string, search: string, replace: string): Promise<void> {
+  const pom = join(dir, "pom.xml");
+  await writeFile(
+    pom,
+    (await readFile(pom, "utf8")).replace(search, () => replace),
+  );
+}
+
+describe("capture with a flag that may hide tests", () => {
+  const opts = { javaHome: "/j", targetClassVersion: 61, behaviour: false as const };
+  const failsafe = (dir: string) => editPom(dir, "</plugins>", FAILSAFE);
+  const surefire = (dir: string, value: string) =>
+    editPom(
+      dir,
+      SUREFIRE,
+      `${SUREFIRE}<configuration><skipTests>${value}</skipTests></configuration>`,
+    );
+
+  it("captures when Failsafe skipTests is set and tests ran, and keeps the flag", async () => {
+    const results = readSurefireReports(await recordedXml());
+    const dir = await copyFixture("failsafe");
+    await failsafe(dir);
+    const sink = recordingSink();
+    const manifest = await captureManifest(dir, {
+      ...opts,
+      emit: sink.emit,
+      runner: fakeRunner(52, results),
+    });
+    expect(manifest.settings.flags).toEqual([
+      expect.objectContaining({ setting: "skipTests", value: "true", file: "pom.xml" }),
+    ]);
+    expect(manifest.totals.executed).toBeGreaterThan(0);
+    const seen = sink.events.find((e) => e.kind === "hiding_flag_tests_ran");
+    expect(seen?.data).toEqual({
+      setting: "skipTests",
+      file: "pom.xml",
+      tests: manifest.totals.executed,
+    });
+  });
+
+  it("captures when Surefire skipTests is an undefined property and tests ran", async () => {
+    const results = readSurefireReports(await recordedXml());
+    const dir = await copyFixture("undefined-prop");
+    await surefire(dir, `$${"{"}skip.unit.tests}`);
+    const manifest = await captureManifest(dir, {
+      ...opts,
+      emit,
+      runner: fakeRunner(52, results),
+    });
+    expect(manifest.settings.flags.map((f) => f.setting)).toEqual(["skipTests"]);
+  });
+
+  it("fails as before when a flag is set and no test ran", async () => {
+    const dir = await copyFixture("hidden");
+    await surefire(dir, "true");
+    await expect(
+      captureManifest(dir, { ...opts, emit, runner: fakeRunner(52, {}) }),
+    ).rejects.toThrow("cannot capture: tests hidden by skipTests in pom.xml");
+  });
+
+  it("counts as checked only the methods that ran", async () => {
+    const all = readSurefireReports(await recordedXml());
+    const [firstId] = Object.keys(all).sort(compareCodeUnits);
+    const part = Object.fromEntries(Object.entries(all).filter(([id]) => id === firstId));
+    const dir = await copyFixture("partial");
+    await failsafe(dir);
+    const manifest = await captureManifest(dir, {
+      ...opts,
+      emit,
+      runner: fakeRunner(52, part),
+    });
+    expect(Object.keys(manifest.results)).toEqual([firstId]);
+    expect(manifest.totals).toEqual(totalsOf(part));
+    expect(manifest.inventory.methods.length).toBeGreaterThan(1);
+  });
+
+  it.each([
+    ["Surefire", (dir: string) => surefire(dir, "true")],
+    ["Failsafe", (dir: string) => editPom(dir, "</plugins>", FAILSAFE)],
+  ])("still refuses a patch that adds skipTests to %s", async (_name, patch) => {
+    const results = readSurefireReports(await recordedXml());
+    const dir = await copyFixture("patch-base");
+    const manifest = await captureManifest(dir, {
+      ...opts,
+      emit,
+      runner: fakeRunner(52, results),
+    });
+    await patch(dir);
+    const refusals = refusalsWithoutBuild(manifest, {
+      inventory: await buildInventory(dir),
+      settings: await readBuildSettings(dir),
+      sourceClasses: [],
+    });
+    expect(refusals.map((r) => r.evidence)).toEqual([
+      expect.stringContaining("skipTests is set to true in pom.xml"),
+    ]);
+  });
+});
+
+describe("collectReports", () => {
+  it("finds reports in a folder of their own and ignores one from before the run", async () => {
+    const dir = await scratch("reports");
+    const own = join(dir, "target/surefire-reports/default");
+    await mkdir(own, { recursive: true });
+    await writeFile(join(own, "TEST-a.A.xml"), "<a/>");
+    await writeFile(join(dir, "target/surefire-reports/TEST-a.A.xml"), "<b/>");
+    const old = join(dir, "target/surefire-reports/TEST-a.Old.xml");
+    await writeFile(old, "<old/>");
+    const past = new Date(Date.now() - 3_600_000);
+    await utimes(old, past, past);
+    const found = await collectReports(dir, Date.now() - 60_000);
+    expect(found.files).toEqual([
+      "target/surefire-reports/TEST-a.A.xml",
+      "target/surefire-reports/default/TEST-a.A.xml",
+    ]);
   });
 });
 

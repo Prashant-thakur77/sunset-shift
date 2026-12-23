@@ -140,33 +140,37 @@ const TAIL = 8000;
 const MAX_PHRASE = Math.max(...ENVIRONMENT_TEXTS.map((t) => t.length));
 const SKIP = new Set([".git", "node_modules", "src"]);
 
-async function findReportDirs(root: string, out: string[] = [], dir = root): Promise<string[]> {
+/**
+ * Every `TEST-*.xml` anywhere below `dir` (a `target` folder): the POM may set `reportsDirectory`
+ * to a folder of its own. Directory names are read in code-unit order.
+ */
+async function findReportFiles(dir: string, out: string[] = []): Promise<string[]> {
   let entries: import("node:fs").Dirent[];
   try {
     entries = await readdir(dir, { withFileTypes: true });
   } catch {
     return out;
   }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || SKIP.has(entry.name)) continue;
+  for (const entry of entries.sort((a, b) => compareCodeUnits(a.name, b.name))) {
     const full = join(dir, entry.name);
-    if (entry.name === "surefire-reports" && dir.endsWith("target")) out.push(full);
-    else await findReportDirs(root, out, full);
+    if (entry.isDirectory()) await findReportFiles(full, out);
+    else if (entry.isFile() && /^TEST-.*\.xml$/.test(entry.name)) out.push(full);
   }
   return out;
 }
 
-/** Surefire XML written at or after `since` (ms) below `root`. */
+/**
+ * Surefire XML written at or after `since` (ms) anywhere below a `target` folder under `root`.
+ * Reports of the same class in two folders all count.
+ */
 export async function collectReports(
   root: string,
   since = 0,
 ): Promise<{ files: string[]; xml: string[] }> {
   const files: string[] = [];
   const xml: string[] = [];
-  for (const dir of (await findReportDirs(root)).sort(compareCodeUnits)) {
-    for (const name of (await readdir(dir)).sort(compareCodeUnits)) {
-      if (!/^TEST-.*\.xml$/.test(name)) continue;
-      const full = join(dir, name);
+  for (const target of (await findTargetDirs(root)).sort(compareCodeUnits)) {
+    for (const full of await findReportFiles(target)) {
       if ((await stat(full)).mtimeMs + 2000 < since) continue;
       files.push(toPosix(relative(root, full)));
       xml.push(await readFile(full, "utf8"));

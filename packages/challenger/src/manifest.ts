@@ -129,8 +129,8 @@ async function capture(
   if (firstError)
     throw new Error(`cannot capture: ${firstError.file}:${firstError.line} ${firstError.message}`);
   const settings = await readBuildSettings(moduleDir);
+  // A flag may hide nothing (Failsafe only, an undefined property): the run decides, not the POM.
   const flag = settings.flags.find(hidesAllTests);
-  if (flag) throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
   const through =
     options.repo === undefined
       ? []
@@ -152,6 +152,9 @@ async function capture(
     .filter(([, o]) => o.failed > 0)
     .map(([id]) => id)
     .sort(compareCodeUnits);
+  if (totals.executed === 0 && flag) {
+    throw new Error(`cannot capture: tests hidden by ${flag.setting} in ${flag.file}`);
+  }
   if (totals.executed === 0) {
     // A missing offline dependency looks like a missing test; Maven's own words tell them apart.
     const tail = redact(run.outputTail.slice(-1500)).trim();
@@ -170,6 +173,13 @@ async function capture(
       `cannot capture: Maven exited ${run.exitCode} on the old JDK with no failing test${why}`,
     );
   }
+  // Inventory methods without a result stay without one: `results` and `totals` hold only what ran.
+  if (flag)
+    emit("hiding_flag_tests_ran", {
+      setting: flag.setting,
+      file: flag.file,
+      tests: totals.executed,
+    });
   const scan = await scanClasses(moduleDir);
   const observed = [...new Set(scan.classes.map((c) => c.major))].sort((a, b) => a - b);
   const behaviour =
