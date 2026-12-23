@@ -22,7 +22,7 @@ The project website, with a night replayed from its log and the numbers read fro
 
 ## At a glance
 
-Each figure is counted from the file named beside it, or read from SonarQube Cloud on 22 December 2026.
+Each figure is counted from the file named beside it, or read from SonarQube Cloud on 23 December 2026.
 
 | What | Figure | Where it comes from |
 | --- | --- | --- |
@@ -32,8 +32,8 @@ Each figure is counted from the file named beside it, or read from SonarQube Clo
 | SonarQube Cloud on main | Gate passed, 92.5% coverage, 0 bugs, 0 vulnerabilities, 0 code smells, 49,704 lines | [project page](https://sonarcloud.io/project/overview?id=Prashant-thakur77_sunset-shift) |
 | Omega parts the crew calls | 39, each with the file that calls it, and the line where the map gives one | [`docs/omega-map.md`](docs/omega-map.md) |
 | Tirion runs that wrote the crew | 391, $256.85 in all, failed runs included | [`docs/tirion-runs.md`](docs/tirion-runs.md) |
-| Java 8 to 17 migrations merged after every check passed | 11, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
-| SonarQube on those merged migrations | Gate passed on 11 of 11. 0 new issues and 0 new security hotspots in 123 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
+| Java 8 to 17 migrations merged after every check passed | 34, listed in [What it has merged](#what-it-has-merged) | the pull requests in [sunset-shift-fleet](https://github.com/sunset-shift-fleet) |
+| SonarQube on those merged migrations | Gate passed on 34 of 34. 0 new issues and 0 new security hotspots in 452 new lines | [`results/merged-sonar.csv`](results/merged-sonar.csv), read from SonarQube Cloud per pull request |
 | MigrationBench minimal migration, 20 repositories drawn before any arm ran on them | Recipes alone 5 of 19, one Tirion run 6 of 18, Sunset Shift 2 of 19. Both that the crew was ready to merge pass; [why it finishes fewer](#measuring-it) | [`results/eval-fresh-3-ABD.csv`](results/eval-fresh-3-ABD.csv) |
 
 The website's [What carries the night](https://sunset-shift.prashantthakur.dev/stack/) page shows
@@ -44,15 +44,30 @@ where Omega, SonarQube, Gitar and Tirion each do their part, with links to the c
 The fleet is 156 public Java 8 repositories, forked into
 [sunset-shift-fleet](https://github.com/sunset-shift-fleet). Each pull request below was opened by
 the crew and merged after SonarQube, Gitar, the frozen tests and the behaviour checks accepted the
-same commit. They were merged in day runs on 22 December that tested the crew between two nights. The
-first merge into a repository needs a yes from outside the crew. The owner gave one of them and the
-coding assistant gave the others for the owner, after reading each diff;
-[each decision and its reason](docs/build-journal.md#who-approves) is in the journal.
+same commit. 23 of the 34 were merged in one night, 22 December, while the crew ran for 7 h 07 min
+without a restart. The first 11 were merged in day runs before it.
+
+The first merge into a repository needs a yes from outside the crew. The owner gave one, and the coding
+assistant gave the others for the owner. For most of this night's requests it also ran the old version on
+Java 8 and the new one on Java 17 and compared them. That refused 11 migrations that every automatic
+check had accepted. [Each decision and its reason](docs/build-journal.md#who-approves) is in the
+journal, and so is [what the crew's own checks missed](docs/build-journal.md#what-every-check-missed).
+
+Three loops from that night, each on a public pull request:
+
+- [para#1](https://github.com/sunset-shift-fleet/para/pull/1): SonarQube refused the first patch, 35
+  files with 27.0% of the new code covered. Tirion took its optional rewrites back and left six build
+  files. The old server and the new one gave the same answers to 299 requests.
+- [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1): a recipe turned a cast inside a loop
+  into a variable that never changes, so a nested value looped for ever. All 86 tests passed. Gitar named
+  the loop and Tirion removed it. The module is still parked, on coverage.
+- [apollo#1](https://github.com/sunset-shift-fleet/apollo/pull/1): 466 tests passed, but the patch told a
+  dependency check to ignore two libraries. The rule that checks are never weakened refused it.
 
 <!-- merged:start -->
 | Repository | What had to change | Files | Merged (UTC) |
 | --- | --- | --- | --- |
-| [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1) | Java 17, and one test JVM option that Spring 4.0's own copy of cglib needs there | 1 (+10 −1) | 22 December, 09:33 |
+| [blog-2014-12-06-mock-spring-bean#1](https://github.com/sunset-shift-fleet/blog-2014-12-06-mock-spring-bean/pull/1) | Java 17, and a JVM option for the tests. The application needs the same option (`--add-opens java.base/java.lang=ALL-UNNAMED`) to start on Java 17, because it stays on Spring 4.0 | 1 (+10 −1) | 22 December, 09:33 |
 | [spring-boot-helloWorld#1](https://github.com/sunset-shift-fleet/spring-boot-helloWorld/pull/1) | Spring Boot 2.1.3 to 2.7.18, the Docker image moved to Java 17, the JUnit 4 engine kept so the old tests still run | 2 (+9 −3) | 22 December, 11:50 |
 | [excel-streaming-reader#1](https://github.com/sunset-shift-fleet/excel-streaming-reader/pull/1) | Compiler plugin 3.1 to 3.16.0, Javadoc plugin 2.10.1 to 3.2.0, one pattern match | 3 (+6 −7) | 22 December, 14:10 |
 | [Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito#1](https://github.com/sunset-shift-fleet/Master-Java-Unit-Testing-with-Spring-Boot-and-Mockito/pull/1) | Spring Boot 2.4.0 to 2.5.14, and one setting that keeps the old order of `data.sql` | 2 (+5 −2) | 22 December, 14:11 |
@@ -63,6 +78,29 @@ coding assistant gave the others for the owner, after reading each diff;
 | [config-server#1](https://github.com/sunset-shift-fleet/config-server/pull/1) | Spring Boot 2.1.1 to 2.7.18 with its Spring Cloud line, the JUnit 4 engine kept | 1 (+10 −11) | 22 December, 15:41 |
 | [kotlin-aspectj-maven-example#1](https://github.com/sunset-shift-fleet/kotlin-aspectj-maven-example/pull/1) | Kotlin 1.3.40 to 1.6.0, AspectJ 1.9.1 to 1.9.8, repository addresses to https | 1 (+10 −11) | 22 December, 15:43 |
 | [oauth2-with-jira#1](https://github.com/sunset-shift-fleet/oauth2-with-jira/pull/1) | Spring Boot 2.1.2 to 2.7.18 with its OAuth module, the CircleCI image moved to JDK 17, JUnit 4 kept | 2 (+20 −4) | 22 December, 15:54 |
+| [Just-Evaluator#1](https://github.com/sunset-shift-fleet/Just-Evaluator/pull/1) | Lombok 1.12.6 to 1.18.48, the compiler plugin to 3.16.0, the CI image to JDK 17, and one reflection call that Java 17 no longer allows | 3 (+27 −9) | 22 December, 22:30 |
+| [jcommander-spring-boot-starter#1](https://github.com/sunset-shift-fleet/jcommander-spring-boot-starter/pull/1) | Java 17, and Spring Framework 5.3.11, because 5.2 cannot read Java 17 classes | 1 (+3 −0) | 22 December, 22:35 |
+| [mvp4g2#1](https://github.com/sunset-shift-fleet/mvp4g2/pull/1) | Compiler plugin 3.6.1 to 3.16.0, the annotation API that left the JDK added back, and the compiler exports its processor tests need | 3 (+29 −8) | 22 December, 22:46 |
+| [signer#2](https://github.com/sunset-shift-fleet/signer/pull/2) | Spring Boot 2.2.4 to 2.5.5, and a pinned Spring version removed so that one line decides | 1 (+2 −3) | 22 December, 23:01 |
+| [a-vaadin-helper#2](https://github.com/sunset-shift-fleet/a-vaadin-helper/pull/2) | Java 17, and Byte Buddy 1.12.23, because the managed 1.10.1 cannot read Java 17 classes | 1 (+5 −2) | 22 December, 23:26 |
+| [grizzly-spring-boot-starter#1](https://github.com/sunset-shift-fleet/grizzly-spring-boot-starter/pull/1) | Compiler plugin 2.3.2 to 3.16.0, and the inject API declared where it is used | 3 (+9 −6) | 22 December, 23:30 |
+| [tomcat_exporter#1](https://github.com/sunset-shift-fleet/tomcat_exporter/pull/1) | Java 17, and the WAR plugin 3.2.3 to 3.5.1, which runs on it | 2 (+3 −3) | 22 December, 23:43 |
+| [spring-graphql-sample#2](https://github.com/sunset-shift-fleet/spring-graphql-sample/pull/2) | Spring Boot 2.3.1 to 2.5.5, the JUnit 4 engine kept, and one setting that keeps the old order of `data.sql` | 2 (+11 −2) | 22 December, 23:44 |
+| [simple-json-rpc#1](https://github.com/sunset-shift-fleet/simple-json-rpc/pull/1) | Compiler plugin 3.10.0 to 3.16.0 with a Java 17 release, and one pattern match | 2 (+4 −5) | 22 December, 23:58 |
+| [cryptid-java#1](https://github.com/sunset-shift-fleet/cryptid-java/pull/1) | JAXB 2.2.11 to 2.3.9 under its maintained names, the compiler plugin 3.7.0 to 3.16.0, JaCoCo 0.8.3 to 0.8.16, and two calls to newer APIs | 4 (+15 −21) | 23 December, 00:23 |
+| [armor#1](https://github.com/sunset-shift-fleet/armor/pull/1) | Compiler plugin 3.8.0 to 3.16.0 with a Java 17 release; nothing else was needed | 1 (+2 −3) | 23 December, 00:24 |
+| [mesos-rxjava#1](https://github.com/sunset-shift-fleet/mesos-rxjava/pull/1) | Compiler plugin 3.7.0 to 3.16.0 with a Java 17 release for six modules, and two uses of newer `Optional` methods | 3 (+5 −7) | 23 December, 00:24 |
+| [spring-boot-hashids#1](https://github.com/sunset-shift-fleet/spring-boot-hashids/pull/1) | Spring Boot 2.1.1 to 2.5.5 in the library and its demo, and the annotation library that Java 11 removed, with the scope corrected after review | 3 (+19 −3) | 23 December, 00:45 |
+| [iyzico-kafka-demo#1](https://github.com/sunset-shift-fleet/iyzico-kafka-demo/pull/1) | Spring Boot 2.1 to 2.5.5 in two services that talk over Kafka, Spring Kafka 2.2 to the version that fits, and the producer callbacks rewritten for it | 3 (+17 −8) | 23 December, 01:06 |
+| [logsight#1](https://github.com/sunset-shift-fleet/logsight/pull/1) | Spring Boot 2.2.5 to 2.5.5 across four modules, with the MySQL driver kept at its version | 4 (+7 −5) | 23 December, 01:19 |
+| [ReflecT#1](https://github.com/sunset-shift-fleet/ReflecT/pull/1) | Compiler plugin 3.2 to 3.16.0 with a Java 17 release for six modules; the optional rewrites in 21 more files dropped after SonarQube refused them | 2 (+4 −5) | 23 December, 01:27 |
+| [boku-http-auth#1](https://github.com/sunset-shift-fleet/boku-http-auth/pull/1) | JAXB, which Java 11 removed, added to the client and the tools of a library that signs HTTP messages; Java 17 release and Mockito 1.10 to 3.12 | 5 (+32 −5) | 23 December, 01:53 |
+| [digg#1](https://github.com/sunset-shift-fleet/digg/pull/1) | A utility library: Java 17 release with compiler plugin 3.16.0, and equivalent rewrites in 18 source files; objects saved by the old version still load | 19 (+48 −39) | 23 December, 03:35 |
+| [fluentxml4j#1](https://github.com/sunset-shift-fleet/fluentxml4j/pull/1) | A fluent XML library: JAXB, which Java 11 removed, added back, Java 17 release and JaCoCo 0.8.16; the optional rewrites dropped after SonarQube refused them | 2 (+18 −4) | 23 December, 03:52 |
+| [ph-css#1](https://github.com/sunset-shift-fleet/ph-css/pull/1) | A CSS parser and its Maven plugin: Java 17 through the parent POM and equivalent rewrites in two visitor classes; 524 sample stylesheets give the same output | 5 (+38 −34) | 23 December, 03:54 |
+| [npm-proxy-adapter#1](https://github.com/sunset-shift-fleet/npm-proxy-adapter/pull/1) | A proxy for npm registries: Java 17 and one equivalent call; `npm install` through the running proxy checked on both versions | 2 (+6 −2) | 23 December, 04:05 |
+| [para#1](https://github.com/sunset-shift-fleet/para/pull/1) | Backend server with an API, users, permissions and search (5 modules). The worker dropped its own style changes after SonarQube refused them | 6 (+27 −17) | 23 December, 04:34 |
+| [enumstatemachine#1](https://github.com/sunset-shift-fleet/enumstatemachine/pull/1) | State machine examples on Spring Boot 2.2, moved to 2.5; every state with every event gives the same result | 1 (+8 −4) | 23 December, 04:37 |
 <!-- merged:end -->
 
 ## Who it is for
@@ -115,7 +153,7 @@ On GitHub, two lines in a workflow put the same work order on the run's summary 
 - For each module that did not pass, the check that refused it and the evidence, in plain words.
 - A report that opens with what needs you first, then the night in five lines, then what it cost.
   Each night's report is also opened as an issue, for example
-  [the report for 21 December](https://github.com/sunset-shift-fleet/night-reports/issues/3).
+  [the report for 22 December](https://github.com/sunset-shift-fleet/night-reports/issues/4).
 
 ## Questions people ask
 
@@ -139,10 +177,11 @@ and cost nothing; only what the recipes leave goes to Tirion. In the benchmark, 
 each of 29 repositories cost $2.51 in total ([results](#measuring-it)).
 
 <!-- cost:start -->
-The 11 migrations merged so far cost $12.85 of measured Tirion runs, every failed attempt included:
-from $0.15 to $4.11, with a median of $0.80. The ledger also booked $8.00 for 12
+The 34 migrations merged so far cost $32.54 of Tirion runs, every failed attempt included:
+from $0.00 to $5.16, with a median of $0.63. The ledger also booked $12.67 for 19
 sessions of the 21 December night that never started, a charge the crew no longer makes since #89
-([`results/merged-cost.csv`](results/merged-cost.csv)). The dates in its
+([`results/merged-cost.csv`](results/merged-cost.csv)). Since the night of 22 December the crew runs on a
+Claude plan, which bills no single run; for those runs the figure is Tirion's own estimate. The dates in its
 `epochs` column are run labels: a day run got a later date than any night, so the two never share a
 folder.
 <!-- cost:end -->
@@ -150,7 +189,7 @@ folder.
 ### What leaves my machine?
 
 The commands Tirion runs have no network and work in a disposable copy of the repository. Tirion
-itself sends the code it works on to its model through the Claude API. Pushes, pull requests,
+itself sends the code it works on to its model at Anthropic, through the Claude API or a Claude plan. Pushes, pull requests,
 comments and chat messages go out through one gateway, `packages/core/src/effect.ts`, which records
 each of them. SonarQube Cloud and Gitar then read the pull request, as they would any other.
 
@@ -178,8 +217,8 @@ and Python are planned but not built. On Maven a new migration is a folder of da
 | Pull the plug | `scripts/judge-kill.sh --seed 12`: about two minutes, no keys, no network. `JUDGES.md` walks through the output. CI also runs `scripts/chaos-soak.sh --kills 10` on every push, with the run id as the seed ([workflow](.github/workflows/ci.yml), [runs](https://github.com/Prashant-thakur77/sunset-shift/actions/workflows/ci.yml)). |
 | The night as it runs | [Night Control](https://night.prashantthakur.dev) shows the running night: module map, live log, durability counters and the approval inbox (an approval needs a token). Between nights it shows the last one. |
 | Tirion and SonarQube in one loop | A failed gate goes back to Tirion with its findings: see [How Tirion, SonarQube and Omega work together](#how-tirion-sonarqube-and-omega-work-together). |
-| A long night nobody touched | [`runs/2026-12-21/`](runs/2026-12-21/): 22:01 to 04:46 UTC, 6 h 44 min, no restart. `pnpm night:stats --epoch 2026-12-21 --verify` recomputes the figures and checks the files against their checksums. `night-shift.log` tells the night in plain sentences. |
-| The morning report | [Issue 3 of night-reports](https://github.com/sunset-shift-fleet/night-reports/issues/3), posted by the crew at 04:46 UTC. The same report is in `runs/2026-12-21/report.html`. |
+| A long night nobody touched | [`runs/2026-12-22/`](runs/2026-12-22/): 22:02 to 05:10 UTC, 7 h 07 min, no restart, 158 modules started, 23 merged. `pnpm night:stats --epoch 2026-12-22 --verify` recomputes the figures and checks the files against their checksums. `night-shift.log` tells the night in plain sentences. |
+| The morning report | [Issue 4 of night-reports](https://github.com/sunset-shift-fleet/night-reports/issues/4), posted by the crew at 05:10 UTC. The same report is in `runs/2026-12-22/report.html`. |
 | Cheat patches refused | The table below. |
 
 ### Cheat patches the Challenger refuses
@@ -494,8 +533,8 @@ Java 17 recipes, are made without a model; they go through the same gate.
 
 Almost all of it was built with the hackathon's own tools:
 
-- **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API
-  (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the first tasks and for most of the work since
+- **Tirion** wrote the code of the crew, task by task, running Claude models through the Claude API and, since
+  22 December, a Claude plan (mostly Claude Sonnet 5.5, with Claude Opus 5.5 for the first tasks and for most of the work since
   20 December, and Claude Haiku 5.5 for small fixes). Every run, with its Tirion session id, model, result and cost, is listed in
   `docs/tirion-runs.md`.
 - **SonarQube Cloud** checked every pull request against its quality gate.
@@ -513,14 +552,17 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   19 (see [Measuring it](#measuring-it)).
 - A project whose POM names no Surefire version gets the one Maven brings, and new ones refuse JUnit
   older than 4.12. Its tests then do not run on JDK 8, and the crew skips it.
-- The first full-fleet night ([`runs/2026-12-20/`](runs/2026-12-20/)) ran 2 h 13 min unattended and
-  merged nothing: it opened no pull request, because the 7 modules that reached the Gatekeeper got
-  HTTP 422 when the patch was never pushed, and the night ran out of planned modules at 00:14. Both
-  are fixed (#59, #63).
-- The second ([`runs/2026-12-21/`](runs/2026-12-21/)) ran 6 h 44 min unattended and merged nothing
-  either. It opened 4 pull requests; one passed every check and waited for a person until the
-  window closed. An hour in, a fault of the crew's own stopped every Tirion session after it. The
-  causes and their fixes (#88 to #95) are in the [journal](docs/build-journal.md).
+- Nothing in the crew starts a migrated application. On the last night 11 patches passed every check and
+  then failed, or lost a function, when they were run for real on Java 17. They were refused by hand.
+- For a repository with more than one module the behaviour check compares the parent, which has no
+  classes. It made 0 calls for 15 of the 23 repositories merged that night and still read as passed.
+  Their own tests ran in every module.
+- 20 modules were refused and 409 waited for a person at the end of that night. A good part of it was
+  the crew's own fault, not the code's; the [journal](docs/build-journal.md) names each fault and what it
+  cost.
+- The two nights before it merged nothing. [`runs/2026-12-20/`](runs/2026-12-20/) never pushed its
+  patches (#59, #63), and an hour into [`runs/2026-12-21/`](runs/2026-12-21/) a fault stopped every
+  Tirion session (#88 to #95).
 - A returned value that Java 17 itself changes, such as how a number is formatted, is refused although
   the patch did not cause it, because the program's output changes for its users. The refusal says so,
   and a person or the next attempt decides. A JDK exception class that Java 17 changed is no longer
