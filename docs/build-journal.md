@@ -1602,18 +1602,21 @@ Tirion: 6 runs, $3.77 (Sonnet, on the plan, so an estimate).
 
 | Source | Finding | Result |
 | --- | --- | --- |
-| Crew run on [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) and [poli#8](https://github.com/sunset-shift-fleet/poli/pull/8) | A pull request is updated when the crew tries again. Gitar compared the new patch with the crew's earlier one and reported "Spring Boot downgraded from 2.7.18", although the base branch has 2.0.5 in one and 2.2.6 in the other | The pull request text names the version moves against the base branch, read from the POM files, and says that earlier commits are attempts the crew dropped. The review rules say the same. An advisory the base branch already has is now a suggestion, and one the change brings in still blocks |
+| Crew run on [ratel#1](https://github.com/sunset-shift-fleet/ratel/pull/1) and [poli#8](https://github.com/sunset-shift-fleet/poli/pull/8) | A pull request is updated when the crew tries again. Gitar compared the new patch with the crew's earlier one and reported "Spring Boot downgraded from 2.7.18", although the base branch has 2.0.5 in one and 2.2.6 in the other | The pull request text names the version moves against the base branch, read from the POM files, and asks to judge the whole change against that branch. The review rules say the same. An advisory the base branch already has is now a suggestion, and one the change brings in still blocks |
 | Same, `ratel` | Gitar agreed in the thread that the finding does not apply, and its summary stayed at "Blocked". Asked to update it, it wanted a new commit first | Nothing in the crew merges over a blocking review, so the pull request is open. The case is written up for the Gitar team |
 | Crew run on [simulator-google-sheets#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5) | Spring Boot 2.7 refuses circular beans that a library brings, and the program stops at start. The worker found 2.5.15 by itself in its fifth attempt. The program then starts and all 32 tests pass, but a client can no longer sign in, and the activity list answers 500 | The recipe guide knows both. With Spring Boot 1.5.18 kept and one package opened in the manifest, tried by hand, all 46 requests get the answers of the old program, so the guide now says to try the small change first |
+| Crew run on [tool#1](https://github.com/sunset-shift-fleet/tool/pull/1) | The last gate ran `mvn test` outside the file sandbox that every other build of a target repository has had since #105. It showed because one of `tool`'s tests asks a cloud service and waits without a limit | The gate runs in the same sandbox. Tried with the real Maven: the 4 tests of `javasist-demo` pass in it, and of the home folder it sees only the folders that hold the JDK, Maven, the local repository and the module |
+| Gitar, bug | A removed version was paired with the first added one, so a dependency swapped for another read as a version move of the new one | Fixed: both sides must name the same artifact |
+| Gitar, quality | The text said that earlier commits are attempts the crew dropped. Nothing had read that | Fixed: the sentence only asks to judge the change against the base branch |
 | Approval of `tool` and `pizzeria` | A library JAR that hides classes of the JDK, and a start line that runs a WAR with `java -jar` | Both are in the guide |
 
 Docker Hub no longer has `openjdk:8`, `8-jdk`, `8-jre`, `8-slim`, `8-jdk-alpine`, `8-jre-alpine` or `12-alpine`
 (asked on 23 December 2026). Nine projects of the fleet start a `Dockerfile` from one of them and cannot build it
 on a machine that does not hold the old image.
 
-SonarQube gate passed at 95.6% coverage on new code.
+SonarQube gate passed at 96.0% coverage on new code.
 
-Tirion: 3 runs, $0.68 (Sonnet, on the plan, so an estimate).
+Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 
 ## Rehearsal, 22 December 2026 (daytime)
 
