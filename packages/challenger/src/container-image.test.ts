@@ -61,6 +61,28 @@ describe("unpublishedTag", () => {
   });
 });
 
+describe("readStages FROM matching", () => {
+  it.each([
+    ["FROM a", [{ line: 1, image: "a" }]],
+    ["from\ta", [{ line: 1, image: "a" }]],
+    ["FROM   \t  a AS b", [{ line: 1, image: "a" }]],
+    ["FROM", []],
+    ["FROM ", []],
+    ["FROMa", []],
+    ["FROMAGE x", []],
+    ["FROM a\u2028b", []],
+  ])("reads %j", (text, expected) => {
+    expect(readStages(text)).toEqual(expected);
+  });
+
+  it("handles a 200,000-character hostile line in under a second", () => {
+    const started = Date.now();
+    expect(readStages(`FROM${" ".repeat(200_000)}a\u2028b`)).toEqual([]);
+    expect(readStages(`FROM ${"a ".repeat(100_000)}`)).toHaveLength(1);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
 describe("readStages", () => {
   it("reads FROM lines, case-insensitive, with comments and CRLF", () => {
     const text =
