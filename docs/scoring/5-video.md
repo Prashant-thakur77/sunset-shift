@@ -12,7 +12,7 @@ From the [rules](https://www.wemakedevs.org/hackathons/nightshift/rules):
 
 > Your demo video must be 3 minutes or less and show Tirion, the agents running and the pull-the-plug test.
 
-There are two cuts from the same scenes: one under 3 minutes, which meets this rule, and a longer one of up to 3:30 with
+There are two cuts from the same scenes: one under 3 minutes, which meets this rule, and a longer one of up to 4 minutes with
 more on each tool. Both show Tirion at work on this repository, SonarQube refusing a change, the Omega crew
 during a real night, and a kill with its restart. Every figure on screen comes from a file in this repository.
 
@@ -23,11 +23,12 @@ during a real night, and a kill with its restart. Every figure on screen comes f
 | Opening and problem | Java 8 code that keeps running because nobody has a free week for the upgrade | [why-it-matters.md](../why-it-matters.md) |
 | Tirion building the project | A Tirion run on a real task file, and the count of runs | [tirion-runs.md](../tirion-runs.md), [tasks/](../../tasks/) |
 | SonarQube's gate refusing | A pull request with a failed gate, the finding, and the fix that passes | [EVIDENCE.md](../EVIDENCE.md), [#59](https://github.com/Prashant-thakur77/sunset-shift/pull/59) |
+| How the system works | One module's way through the eight stations, and the question it asks on Discord before the first merge | [How a night works](../../README.md#how-a-night-works), [the message](../../README.md#it-reports-to-discord) |
 | The Omega crew at work | Roles handing a module to each other in the night's log | [night-shift.log](../../runs/2026-12-22/night-shift.log), [omega-map.md](../omega-map.md) |
 | Gitar's finding | The endless loop that 86 passing tests did not show | [mapper#1](https://github.com/sunset-shift-fleet/mapper/pull/1), [journal](../build-journal.md#what-the-checks-caught) |
 | Pull-the-plug test | The kill in the middle of a job, the restart, and `repeated side effects 0` | [JUDGES.md](../../JUDGES.md), [chaos.csv](../../results/chaos.csv) |
 | Results | 7 h 07 min without a restart, 23 repositories merged that night, and what was refused | [journal](../build-journal.md#fleet-night-22-december-2026-utc), [merged-sonar.csv](../../results/merged-sonar.csv) |
-| Morning report | The report of that night, with what needs a person and what went wrong | [issue 4](https://github.com/sunset-shift-fleet/night-reports/issues/4), [report.txt](../../runs/2026-12-22/report.txt) |
+| Morning report | The report of that night as it arrived in Discord, with what needs a person and what went wrong | [issue 4](https://github.com/sunset-shift-fleet/night-reports/issues/4), [report.txt](../../runs/2026-12-22/report.txt) |
 
 ## How it answers the criterion
 

@@ -37,7 +37,11 @@ This is how the report of 22 December opens:
 | Clear | A verdict first, then "Needs you", then the night in five lines |
 | Useful | Groups modules by cause, and says what to do, how many others wait for it and how long it has waited |
 | Honest about what went wrong | Names its own weakest result: 11 of 20 refusals had no evidence attached |
-| Waiting when you wake up | Posted by the crew at 05:10 UTC as a [GitHub issue](https://github.com/sunset-shift-fleet/night-reports/issues/4) and in chat |
+| Waiting when you wake up | Posted by the crew at 05:10 UTC as a [GitHub issue](https://github.com/sunset-shift-fleet/night-reports/issues/4) and as a short message on Discord |
+
+This is the message as it arrived in Discord:
+
+![The morning report of 22 December in Discord](../img/discord-report.png)
 
 Earlier reports made it better. The one for 21 December showed estimates as money spent and did not say that the fault was
 the crew's own. [#88](https://github.com/Prashant-thakur77/sunset-shift/pull/88) and
@@ -54,7 +58,7 @@ pnpm night:stats --runs-dir runs --epoch 2026-12-22 --verify
 
 ## Where we fall short today
 
-- The report is too long. The text version of that night has 582 lines. The first screen is short, the rest is not.
+- The full report is too long. The text version of that night has 582 lines. The Discord message is the short one.
 - "65 things went wrong" is a poor count. 58 of them are the same line, that Vortex is not enabled, once for each time it
   was skipped.
 - "The night in five lines" spends two of its five on the same refused module. The best stories of that night, `para` and

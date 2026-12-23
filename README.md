@@ -263,6 +263,34 @@ On GitHub, two lines in a workflow put the same work order on the run's summary 
   Each night's report is also opened as an issue, for example
   [the report for 22 December](https://github.com/sunset-shift-fleet/night-reports/issues/4).
 
+## It reports to Discord
+
+The crew posts to a Discord channel through a webhook. It writes there for two reasons.
+Before the first merge into a repository it asks, with the pull request, the commit and the two commands that approve or
+reject it. This is the request for `para`, whose first two patches SonarQube had refused:
+
+![The crew asks in Discord before it merges para, pull request 1](docs/img/discord-approval.png)
+
+In the morning it sends the short report, with what went wrong in the first sentence. This one arrived at 05:10 UTC on
+23 December, when the seven-hour night ended:
+
+![The morning report of 22 December in Discord: 23 modules merged, 65 things went wrong, 142 need a person](docs/img/discord-report.png)
+
+The stored runs in [`runs/`](runs/) hold 79 approval requests and 5 morning reports posted to Discord. On the run stored
+as `2026-12-27`, Discord answered one post with an error 503. The crew logged it and carried on
+with the night. Each accepted post is written down under its `ss:` mark, so a restarted crew does not send it again.
+To count them yourself (35 of the requests and one report are from the long night, in a log of 8.7 MB):
+
+```sh
+cat runs/*/events.jsonl | grep -c '"kind":"chat.approval_requested"'   # 79
+cat runs/*/events.jsonl | grep -c '"kind":"chat.report_posted"'        # 5
+```
+
+A webhook can post and cannot listen, so the answer is given on [Night Control](https://night.prashantthakur.dev) with a
+token, or with the command in the message. To connect your own channel, set `DISCORD_WEBHOOK_URL` in `.env`;
+[operating.md](docs/operating.md#connect-discord) has the steps. There is a Slack client too
+(`SLACK_WEBHOOK_URL`), which has only been tested with stand-ins.
+
 ## Questions people ask
 
 ### Can it edit my tests to make them pass?
@@ -421,7 +449,7 @@ A module merges only when all of these accept the same commit:
    applicable, never as passed.
 
 The first merge into a repository, and any change the crew has not yet earned the right to merge
-alone, also waits for a yes from a person in chat. The person gets a link to the reviewed pull
+alone, also waits for a yes from a person, asked for on Discord. The person gets a link to the reviewed pull
 request with its SonarQube and Gitar results, not an unseen patch. A yes during the night is seen
 within 30 seconds and the module goes on that same night. A no with a written reason goes back to Tirion as
 the next thing to fix, at most twice a night, and a patch somebody refused is not put before them again
