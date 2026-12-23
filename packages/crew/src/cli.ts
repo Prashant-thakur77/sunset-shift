@@ -68,7 +68,8 @@ import {
   runRecheckCommand,
 } from "./recheck-command.js";
 import { runReportCommand } from "./report-command.js";
-import { type Cloner, runScanCommand } from "./scan-command.js";
+import type { Cloner } from "./scan-command.js";
+import { runScanWired } from "./scan-wiring.js";
 import {
   realNight,
   realReports,
@@ -762,12 +763,12 @@ export async function main(argv: readonly string[], hooks: CliHooks = {}): Promi
   try {
     // `scan` needs no key, config file, budget, lease or store: it is handled before any is loaded.
     if (command.name === "scan") {
-      return await runScanCommand({
+      return await runScanWired({
         repository: command.repository,
         json: command.json,
         env,
-        out: io.out,
-        err: io.err,
+        out: raw.out,
+        err: raw.err,
         ...(hooks.scanClone === undefined ? {} : { clone: hooks.scanClone }),
       });
     }

@@ -555,11 +555,14 @@ function moduleLine(m: ScanModule, at: number, all: readonly ScanModule[]): stri
   return `  ${at}. ${plain(m.id)}: ${m.action} (${level}, ${tests}${waits})`;
 }
 
+/** Where the night crew lives; the standalone package points here instead of at `pnpm` commands. */
+export const REPOSITORY_URL = "https://github.com/Prashant-thakur77/sunset-shift";
+
 const PACKS_NEED_MAVEN =
   "The crew's Java packs need Maven, so it could not work on this repository as it is.";
 
 /** The lines for a folder without a usable Maven project. */
-function noMavenLines(result: ScanResult): string[] {
+function noMavenLines(result: ScanResult, standalone: boolean): string[] {
   if (result.topPom) {
     return [
       "Build system: Maven, but the pom.xml at the top could not be used as a project.",
@@ -576,7 +579,7 @@ function noMavenLines(result: ScanResult): string[] {
     lines.push(
       "",
       `Folders directly below it hold a pom.xml: ${shown.join(", ")}${more}.`,
-      "Clone the repository and scan one of those folders, for example: pnpm sunset scan <clone>/<folder>",
+      `Clone the repository and scan one of those folders, for example: ${standalone ? "npx sunset-shift" : "pnpm sunset"} scan <clone>/<folder>`,
     );
   } else {
     lines.push("", PACKS_NEED_MAVEN);
@@ -623,10 +626,10 @@ function firstLines(first: ScanResult["first"]): string[] {
 }
 
 /** The plain-text output. */
-export function renderScanText(result: ScanResult): string {
+export function renderScanText(result: ScanResult, standalone = false): string {
   const lines: string[] = [`Repository: ${plain(result.repository)}`];
   if (result.buildSystem !== "maven") {
-    lines.push(...noMavenLines(result));
+    lines.push(...noMavenLines(result, standalone));
   } else {
     lines.push("Build system: Maven");
     lines.push(
@@ -660,7 +663,12 @@ export function renderScanText(result: ScanResult): string {
     }
     lines.push(...problemLines(result));
   }
-  lines.push("", "Nothing was built, changed or sent. To start a night, read docs/operating.md.");
+  lines.push(
+    "",
+    standalone
+      ? `Nothing was built, changed or sent. To start a night, clone ${REPOSITORY_URL} and read docs/operating.md there.`
+      : "Nothing was built, changed or sent. To start a night, read docs/operating.md.",
+  );
   return `${lines.join("\n")}\n`;
 }
 
@@ -770,6 +778,8 @@ export interface ScanInput {
   /** Default: appends to `<SUNSET_HOME>/scan/events`. */
   emit?: (event: CrewEvent) => void;
   now?: () => Date;
+  /** True for the `sunset-shift` npm package, which has no `pnpm sunset` command. */
+  standalone?: boolean;
 }
 
 const messageOf = (error: unknown): string =>
@@ -878,7 +888,11 @@ export async function runScanCommand(input: ScanInput): Promise<number> {
     const top = maven ? { topPom: true, pomFolders: [] } : await readTopLayout(root);
     const otherTests = maven ? await otherTestFiles(root, report.modules) : {};
     const result = buildScanResult(report, findings, label, { ...top, otherTests });
-    input.out(input.json ? `${JSON.stringify(result, null, 2)}\n` : renderScanText(result));
+    input.out(
+      input.json
+        ? `${JSON.stringify(result, null, 2)}\n`
+        : renderScanText(result, input.standalone === true),
+    );
     say("scan_done", { modules: result.moduleCount, troubles: result.troubles.length });
     return SCAN_OK;
   } catch (error) {

@@ -1633,6 +1633,19 @@ SonarQube gate passed at 100.0% coverage on new code, and none of the four is le
 
 Tirion: 1 run, $0.19 (Sonnet, on the plan, so an estimate).
 
+## [#144](https://github.com/Prashant-thakur77/sunset-shift/pull/144) Add the scan as an npm package
+
+`npx sunset-shift scan <folder | owner/name | GitHub URL>` shows what a night would do with a Java repository, without
+a clone of this one, a key or an account. The package holds one bundled file and has no dependencies. The scan is the same
+code the crew runs before a night; Omega and the model SDKs are not in the bundle, and a test checks that.
+
+Tried from an empty folder before the pull request: the packed file was installed and scanned `apache/commons-cli`
+(36 main files, 52 test files, 464 test methods, Java 8).
+
+The first check run failed on formatting, and a second task fixed it.
+
+Tirion: 3 runs in 2 sessions, $0.87 (Sonnet, on the plan, so an estimate).
+
 ## Rehearsal, 22 December 2026 (daytime)
 
 Between the two nights the crew ran by day on 19 repositories with a cap of $25, to find what would stop it. A rehearsal gets a future date as its folder name (`2026-12-26`) so that it cannot collide with a real night. It is not counted as a night anywhere.
