@@ -305,24 +305,33 @@ async function gate(
   const patchRef = `omega://delegated-work-artifact-records/${before.id}`;
 
   let sessionStore = ctx.subagentSessions;
+  // An older night's store is a private copy; it is removed once the last command that reads it ends.
+  let release = async (): Promise<void> => undefined;
   if (sessionStore === undefined) {
     const found = await findSubagentSessionFile(ctx.runDir, input.sessionId);
     sessionStore = found?.file ?? subagentSessionFile(ctx.runDir);
+    if (found !== undefined) release = found.release;
     if (found?.epoch !== undefined) {
       emit("session_from_earlier_night", { sessionId: input.sessionId, epoch: found.epoch });
     }
   }
-  const session = await omegaJson(ctx, [
-    "delegated-work",
-    "from-subagent",
-    input.sessionId,
-    "--subagent-session-store",
-    sessionStore,
-    "--proof-ref",
-    patchRef,
-    ...store,
-    "--json",
-  ]);
+  let session: Awaited<ReturnType<typeof omegaJson>>;
+  try {
+    session = await omegaJson(ctx, [
+      "delegated-work",
+      "from-subagent",
+      input.sessionId,
+      "--subagent-session-store",
+      sessionStore,
+      "--proof-ref",
+      patchRef,
+      ...store,
+      "--json",
+    ]);
+  } finally {
+    // `from-subagent` is the only Omega command here that opens the session store.
+    await release();
+  }
   const sessionId = recordId(session.json, "from-subagent");
   const sessionStatus = artifactStatus(session.json, "status");
   emit("session_recorded", { sessionRecordId: sessionId, status: sessionStatus });

@@ -1,6 +1,6 @@
 import type { Dirent } from "node:fs";
-import { lstat, readdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import {
   type AccountRefusal,
@@ -19,6 +19,7 @@ import {
   readJsonLines,
   redact,
   runCommand,
+  sunsetHome,
   type TirionCheckResult,
 } from "@sunset-shift/core";
 import { createGitRunner } from "../git/run.js";
@@ -496,12 +497,15 @@ export function openSubagentSessionStore(runDir: string): FileSubagentSessionSto
 
 const EPOCH_FOLDER = /^\d{4}-\d{2}-\d{2}$/;
 
-/** True when the store file `file` is a plain file (not a symlink) that holds `sessionId`. */
+/**
+ * True when the store file `file` holds `sessionId`. `get` of `FileSubagentSessionStore` goes through
+ * the store's file lock (a `<file>.lock` folder and a `mkdir` of the parent), so this is only called
+ * for the current run's own store or for a private copy, never for an older night's file.
+ */
 async function storeHolds(file: string, sessionId: string): Promise<boolean> {
   try {
     const info = await lstat(file);
     if (!info.isFile()) return false;
-    // `get` only reads: it takes no lock and writes nothing, so an older night's file stays as it is.
     ensureStoreKey();
     return (await new FileSubagentSessionStore(file).get(sessionId)) !== undefined;
   } catch {
@@ -510,17 +514,76 @@ async function storeHolds(file: string, sessionId: string): Promise<boolean> {
   }
 }
 
+/** The marker Omega leaves beside an encrypted store (`<file>.encrypted`; not exported by Omega). */
+function storeEncryptedMarkerPath(file: string): string {
+  return `${file}.encrypted`;
+}
+
+/** Root of the private copies, below `SUNSET_HOME`. */
+function copiesRoot(): string {
+  return join(sunsetHome(), "session-copies");
+}
+
 /**
- * Finds the store that holds `sessionId`: the one of `runDir` first, then those of the other epoch
- * folders beside it (names `YYYY-MM-DD`, newest first). A carried module's worker session was written
- * by the night that made its patch. Nothing is created, changed or locked, and symlinks are not followed.
+ * Copies the store file `src` (and the `.encrypted` marker beside it when there is one: a plain file
+ * is refused without it while the marker is there, and the encrypted content is bound to its store
+ * kind, not to its path) into a new private folder (0700, files 0600). Only reads `src`. Returns the
+ * copy and its folder, or undefined when `src` is not a plain file or cannot be copied (the folder is
+ * removed then).
+ */
+async function copyStore(src: string): Promise<{ file: string; dir: string } | undefined> {
+  let dir: string | undefined;
+  try {
+    const info = await lstat(src);
+    if (!info.isFile()) return undefined;
+    const bytes = await readFile(src);
+    let marker: Buffer | undefined;
+    try {
+      marker = await readFile(storeEncryptedMarkerPath(src));
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      // Anything else at the marker's path still counts as a marker to Omega.
+      if (code !== "ENOENT" && code !== "ENOTDIR") marker = Buffer.alloc(0);
+    }
+    await mkdir(copiesRoot(), { recursive: true, mode: 0o700 });
+    dir = await mkdtemp(join(copiesRoot(), "s-"));
+    await chmod(dir, 0o700);
+    const file = join(dir, "tirion-subagent-sessions.json");
+    await writeFile(file, bytes, { mode: 0o600, flag: "wx" });
+    if (marker !== undefined) {
+      await writeFile(storeEncryptedMarkerPath(file), marker, { mode: 0o600, flag: "wx" });
+    }
+    return { file, dir };
+  } catch {
+    if (dir !== undefined) await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    return undefined;
+  }
+}
+
+/** The store that holds a session: `release` removes a private copy and does nothing otherwise. */
+export interface FoundSessionFile {
+  file: string;
+  epoch?: string;
+  release(): Promise<void>;
+}
+
+/**
+ * Finds the store that holds `sessionId`: the one of `runDir` first (used in place), then those of the
+ * epoch folders beside it that are earlier nights (names `YYYY-MM-DD` that sort before the folder name
+ * of `runDir`, newest first; when that name is no ISO date no other folder is searched). A carried
+ * module's worker session was written by the night that made its patch. An older night's file is never
+ * opened by Omega's store (that takes a lock and makes folders): it is copied into a private folder
+ * below `SUNSET_HOME`, and the copy is searched and returned. Copies that do not hold the session
+ * are removed at once; `release` removes the one returned. Symlinks are not followed.
  */
 export async function findSubagentSessionFile(
   runDir: string,
   sessionId: string,
-): Promise<{ file: string; epoch?: string } | undefined> {
+): Promise<FoundSessionFile | undefined> {
   const own = subagentSessionFile(runDir);
-  if (await storeHolds(own, sessionId)) return { file: own };
+  if (await storeHolds(own, sessionId)) return { file: own, release: async () => undefined };
+  const current = basename(runDir);
+  if (!EPOCH_FOLDER.test(current)) return undefined;
   let entries: Dirent[];
   try {
     entries = await readdir(dirname(runDir), { withFileTypes: true });
@@ -528,13 +591,23 @@ export async function findSubagentSessionFile(
     return undefined;
   }
   const epochs = entries
-    .filter((e) => e.isDirectory() && EPOCH_FOLDER.test(e.name))
+    .filter((e) => e.isDirectory() && EPOCH_FOLDER.test(e.name) && e.name < current)
     .map((e) => e.name)
-    .filter((name) => join(dirname(runDir), name) !== runDir)
     .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
   for (const epoch of epochs) {
-    const file = subagentSessionFile(join(dirname(runDir), epoch));
-    if (await storeHolds(file, sessionId)) return { file, epoch };
+    const copy = await copyStore(subagentSessionFile(join(dirname(runDir), epoch)));
+    if (copy === undefined) continue;
+    const { dir, file } = copy;
+    if (await storeHolds(file, sessionId)) {
+      return {
+        file,
+        epoch,
+        release: async () => {
+          await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+        },
+      };
+    }
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
   return undefined;
 }
