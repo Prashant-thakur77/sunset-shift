@@ -1649,7 +1649,7 @@ describe("runModule: standing refusals of the Challenger", () => {
     expect(bodies[1]).toContain("Asked for by the crew's own checks");
     expect(bodies[0]).not.toContain("Against the base branch");
     expect(withMoves[0]).toContain(
-      "Against the base branch: jacoco-maven-plugin 0.8.3 to 0.8.16. Every other version",
+      "Against the base branch, the POM files move these versions: jacoco-maven-plugin 0.8.3 to 0.8.16. ",
     );
     expect(withMoves[0]).toContain("Asked for by the crew's own checks");
   });

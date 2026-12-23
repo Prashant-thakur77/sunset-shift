@@ -29,7 +29,7 @@ export interface PullRequestTextInput {
   curedRefusals?: readonly string[] | undefined;
   /** What people wrote when they refused earlier patches of this module in the approval inbox. */
   personRefusals?: readonly string[] | undefined;
-  /** Version changes against the base branch; given and empty says no version is changed, missing leaves the paragraph out. */
+  /** Version changes against the base branch; given and empty leaves only the sentence about earlier commits, missing leaves the paragraph out. */
   versionMoves?: readonly VersionMove[] | undefined;
 }
 
@@ -130,12 +130,12 @@ export function pullRequestText(input: PullRequestTextInput): string {
       .slice(0, MOVES_SHOWN)
       .map((m) => `${plainName(m.name)} ${plainName(m.from)} to ${plainName(m.to)}`);
     const rest = all.length - named.length;
-    const list =
+    const lead =
       named.length === 0
-        ? "no version is changed."
-        : `${named.join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. Every other version is the one the base branch has.`;
+        ? ""
+        : `Against the base branch, the POM files move these versions: ${named.join("; ")}${rest > 0 ? `; and ${rest} more` : ""}. `;
     movesNote.push(
-      `Against the base branch: ${list} Commits before the last one on this pull request are earlier attempts of the crew that it dropped; please judge the whole change against the base branch, not against them.`,
+      `${lead}Commits before the last one on this pull request are earlier attempts of the crew that it dropped; please judge the whole change against the base branch, not against them.`,
     );
   }
 

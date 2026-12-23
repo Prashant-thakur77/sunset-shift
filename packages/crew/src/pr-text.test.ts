@@ -151,12 +151,12 @@ describe("pullRequestText: version moves", () => {
     ]);
     expect(p[2]).toMatch(/^Checked:/);
     expect(p[3]).toBe(
-      `Against the base branch: spring-boot-starter-parent 2.2.6.RELEASE to 2.5.5; jacoco-maven-plugin 0.8.3 to 0.8.16. Every other version is the one the base branch has. ${tail}`,
+      `Against the base branch, the POM files move these versions: spring-boot-starter-parent 2.2.6.RELEASE to 2.5.5; jacoco-maven-plugin 0.8.3 to 0.8.16. ${tail}`,
     );
   });
 
-  it("says no version is changed for an empty list", () => {
-    expect(paragraphs([])[3]).toBe(`Against the base branch: no version is changed. ${tail}`);
+  it("gives only the sentence about earlier commits for an empty list", () => {
+    expect(paragraphs([])[3]).toBe(tail);
   });
 
   it("leaves the text as it is when the field is missing", () => {
@@ -166,9 +166,7 @@ describe("pullRequestText: version moves", () => {
   it("names at most 12 and counts the rest", () => {
     const moves = Array.from({ length: 15 }, (_, i) => ({ name: `m${i}`, from: "1", to: "2" }));
     const text = paragraphs(moves)[3] ?? "";
-    expect(text).toContain(
-      "m11 1 to 2; and 3 more. Every other version is the one the base branch has.",
-    );
+    expect(text).toContain("m11 1 to 2; and 3 more. ");
     expect(text).not.toContain("m12");
   });
 
