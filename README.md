@@ -684,6 +684,9 @@ ran the checks and pull requests, and built the project website. Tirion wrote th
   [dust#1](https://github.com/sunset-shift-fleet/dust/pull/1) was refused by hand for this, and merged once
   its next patch needed no open package. The pull request and the approval request now name such packages
   ([#137](https://github.com/Prashant-thakur77/sunset-shift/pull/137)), and a person decides.
+- The crew runs the tests that a project's default build runs. `simulator-google-sheets` skips its integration tests there,
+  and a patch that passed every check of the crew broke all 24 of them. Gitar's review held it back
+  ([#5](https://github.com/sunset-shift-fleet/simulator-google-sheets/pull/5)).
 - The behaviour check calls the methods it can reach with arguments it can make up, in a sandbox without
   network. It skips the others and says how many. In `para` it called 86 and skipped 763.
 - At the end of that night 20 modules were refused, 409 were parked and one still waited for its approval. A good part of it was

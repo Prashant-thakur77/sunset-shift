@@ -1629,7 +1629,7 @@ Tirion: 6 runs, $1.28 (Sonnet, on the plan, so an estimate).
 The gate had passed with these four, because it looks at ratings and not at the count. Both texts come from outside
 the crew, so a hostile one of 200,000 characters is now a test for each.
 
-Merged with SonarQube's gate green and none of the four left.
+SonarQube gate passed at 100.0% coverage on new code, and none of the four is left.
 
 Tirion: 1 run, $0.19 (Sonnet, on the plan, so an estimate).
 

@@ -57,6 +57,10 @@ not write one to raise the number.
 - `--add-opens` is a last resort. If a library (not the module's own code) needs it, add it to the
   Surefire `argLine` for that package only, with a comment naming the library, and report it.
   `--illegal-access` no longer exists in 17.
+- When the program needs a package opened, every process that runs its tests needs it too. Set it in Failsafe
+  as well as in Surefire, also when the default build skips the integration tests (`skipIntegrationTests`,
+  `skipITs`, a profile), and say in the result which tests the build skips. Seen: `simulator-google-sheets`, where 32
+  unit tests passed on 17 and all 24 integration tests failed.
 - Before you add an `argLine`, look for one in the parent POM. `@{argLine}` keeps what JaCoCo wrote there
   while the build runs. When the parent's own `argLine` holds late values itself (`@{...}`, as in the
   Jenkins plugin parent), write `${argLine}` instead: inside `@{argLine}` they are not filled in, and Java
