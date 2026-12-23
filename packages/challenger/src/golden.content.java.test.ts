@@ -90,6 +90,70 @@ describe("library object on JDK 8", () => {
     expect(changed.refusals[0]?.reason).toBe("golden_output_changed");
   });
 
+  it("refuses a changed text when both sides load the very same JAR", async () => {
+    const javaHome = process.env.JAVA8_HOME;
+    if (!javaHome) throw new Error("JAVA8_HOME is not set");
+    const root = join(await scratch("same-jar"), "fixture dir");
+    const javac = join(javaHome, "bin", "javac");
+    const jar = join(javaHome, "bin", "jar");
+    const lib = join(root, "lib");
+    await mkdir(join(lib, "src", "lib"), { recursive: true });
+    await mkdir(join(lib, "classes"), { recursive: true });
+    const answerSource = join(lib, "src", "lib", "Answer.java");
+    await writeFile(
+      answerSource,
+      `package lib;
+public class Answer {
+  public static String tag = "a";
+  public int getStatus() { return 200; }
+  public String toString() { return "<" + tag + ">"; }
+}
+`,
+    );
+    await run(javac, ["-d", join(lib, "classes"), answerSource], TOOL);
+    const libJar = join(lib, "lib.jar");
+    await run(jar, ["cf", libJar, "-C", join(lib, "classes"), "."], TOOL);
+
+    const maker = async (name: string, body: string): Promise<string> => {
+      const dir = join(root, name);
+      const src = join(dir, "src", "demo");
+      const classes = join(dir, "classes");
+      await mkdir(src, { recursive: true });
+      await mkdir(classes, { recursive: true });
+      await writeFile(
+        join(src, "Maker.java"),
+        `package demo;
+public class Maker {
+  public static lib.Answer make() { ${body} return new lib.Answer(); }
+}
+`,
+      );
+      await run(javac, ["-cp", libJar, "-d", classes, join(src, "Maker.java")], TOOL);
+      return classes;
+    };
+    const oldClasses = await maker("old", "");
+    const newClasses = await maker("new", 'lib.Answer.tag = "b";');
+
+    const runner = jvmHarness(javaHome, 2_000);
+    const old = { javaHome, classpath: [oldClasses, libJar] };
+    const baseline = await recordGolden(runner, old, oldClasses, 3);
+    const events: string[] = [];
+    const result = await compareGolden(
+      runner,
+      { javaHome, classpath: [newClasses, libJar] },
+      baseline,
+      {
+        old,
+        emit: (kind) => {
+          events.push(kind);
+        },
+      },
+    );
+    expect(result.check.status).toBe("failed");
+    expect(result.refusals[0]?.reason).toBe("golden_output_changed");
+    expect(events).not.toContain("golden_explained_by_content");
+  });
+
   it("gives the same text for a returned lambda in two runs", async () => {
     const javaHome = process.env.JAVA8_HOME;
     if (!javaHome) throw new Error("JAVA8_HOME is not set");

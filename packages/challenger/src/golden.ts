@@ -276,7 +276,7 @@ export interface CompareGoldenOptions {
   emit?: ConfirmEmit;
 }
 
-interface Difference {
+export interface Difference {
   call: GoldenCall;
   out: string;
 }
@@ -354,9 +354,23 @@ function publicType(o: Outcome["jdk"]): { sup: string; ifs: string[] } | undefin
   return o === undefined || o.pub ? undefined : { sup: o.sup, ifs: o.ifs };
 }
 
+/** A getter value that proves nothing: a boolean, null, a thrown exception, an empty string or collection. */
+function isEmptyValue(v: string): boolean {
+  return (
+    v === "null" ||
+    v === '""' ||
+    v === "[]" ||
+    v === "{}" ||
+    v.startsWith("Boolean:") ||
+    v.startsWith("throws ")
+  );
+}
+
 /**
  * Whether a difference is the library's printing and not its content. Same class: both sides gave
- * getters, at least one is shared, every shared getter has the same value and no old getter is
+ * getters, the classes come from different JARs (by hash), no list was cut at its limit, at least
+ * one shared getter gives a value that proves something (not a boolean, null, a throw or empty),
+ * every shared getter has the same value and no old getter is
  * missing now. Different classes: both are non-public classes of the JDK with the same nearest public
  * superclass or the same public interfaces, and the same text. Everything else is not explained.
  */
@@ -368,14 +382,24 @@ export function explainByContent(old: SideOutcome, now: SideOutcome): ContentMat
     const before = old.row?.parts;
     const after = now.row?.parts;
     if (before === undefined || after === undefined) return undefined;
+    // The same library prints the same content the same way: only another JAR can explain it.
+    const jarOld = old.row?.jar;
+    const jarNow = now.row?.jar;
+    if (jarOld === undefined || jarNow === undefined || jarOld === "" || jarOld === jarNow)
+      return undefined;
+    // A cut list is not the whole content.
+    if (old.row?.cut === true || now.row?.cut === true) return undefined;
     const common: string[] = [];
+    let informative = false;
     for (const name of Object.keys(before).sort(compareCodeUnits)) {
       const value = after[name];
-      if (value === undefined) return undefined;
-      if (value !== before[name]) return undefined;
+      const was = before[name];
+      if (value === undefined || was === undefined) return undefined;
+      if (value !== was) return undefined;
+      if (!isEmptyValue(was)) informative = true;
       common.push(name);
     }
-    return common.length === 0 ? undefined : { type: a.cls, getters: common };
+    return informative ? { type: a.cls, getters: common } : undefined;
   }
   if (!isJdkClass(a.cls) || !isJdkClass(b.cls) || a.value !== b.value) return undefined;
   const x = publicType(old.row?.jdk);
@@ -387,7 +411,7 @@ export function explainByContent(old: SideOutcome, now: SideOutcome): ContentMat
   return { type: sameSuper ? x.sup : (x.ifs[0] ?? a.cls), getters: [] };
 }
 
-interface Explained {
+export interface Explained {
   difference: Difference;
   match: ContentMatch;
 }
@@ -397,7 +421,7 @@ interface Explained {
  * class. A difference the content explains is taken out of `kept`. Without the old build, or when
  * either extra call fails, every difference stands.
  */
-async function explainOnContent(
+export async function explainOnContent(
   runner: HarnessRunner,
   side: JvmSide,
   kept: readonly Difference[],
@@ -419,7 +443,11 @@ async function explainOnContent(
       const oldRow = oldRows.get(d.call.key);
       const newRow = newRows.get(d.call.key);
       // A call that gives another outcome now than in the first runs is not compared.
-      if (outcomeText(oldRow) !== d.call.out || outcomeText(newRow) !== d.out) continue;
+      if (
+        normalizeGeneratedNames(outcomeText(oldRow)) !== normalizeGeneratedNames(d.call.out) ||
+        normalizeGeneratedNames(outcomeText(newRow)) !== normalizeGeneratedNames(d.out)
+      )
+        continue;
       const match = explainByContent(
         { text: d.call.out, row: oldRow },
         { text: d.out, row: newRow },
@@ -440,6 +468,12 @@ async function explainOnContent(
     options.emit?.("golden_parts_failed", { reason: errorText(error) });
     return { kept: [...kept], explained: [] };
   }
+}
+
+/** The note for calls compared by content. */
+export function contentNote(explained: readonly Explained[]): string {
+  const types = [...new Set(explained.map((e) => e.match.type))].sort(compareCodeUnits);
+  return `${explained.length} calls compared by content, not by the library's text (${types.join(", ")})`;
 }
 
 /** Outcome text of a call that ran past the call limit. */
@@ -480,7 +514,8 @@ export async function compareGolden(
     if (normalizeGeneratedNames(out) === recorded) continue;
     // An unstable entry point: only the kind of outcome is compared.
     if (unstableIds.has(c.id) && outcomeKind(out) === outcomeKind(recorded)) continue;
-    found.push({ call: c, out });
+    // The recorded text is the normalised one, so the rerun on the old build compares like with like.
+    found.push({ call: { ...c, out: recorded }, out });
   }
   const confirmed = await confirmOnOld(runner, found, options);
   const byContent = await explainOnContent(runner, side, confirmed.kept, options);
@@ -534,10 +569,7 @@ export async function compareGolden(
     notes.push(`the differences could not be run again on the old build: ${confirmed.failure}`);
   if (byJdk !== undefined) notes.push(byJdk);
   if (byContent.explained.length > 0) {
-    const types = [...new Set(byContent.explained.map((e) => e.match.type))].sort(compareCodeUnits);
-    notes.push(
-      `${byContent.explained.length} calls compared by content, not by the library's text (${types.join(", ")})`,
-    );
+    notes.push(contentNote(byContent.explained));
   }
   // A check that compared nothing is never `passed`.
   const nothingCalled =

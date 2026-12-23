@@ -224,6 +224,35 @@ public final class SunsetHarness {
     }
   }
 
+  /** SHA-256 of each code source file, computed once per file and run. */
+  static final Map<String, String> JAR_HASHES = new HashMap<String, String>();
+
+  /** The SHA-256 (hex) of the file the class was loaded from, or "" when it cannot be read. */
+  static String jarHash(Class<?> c) {
+    try {
+      File f = new File(c.getProtectionDomain().getCodeSource().getLocation().toURI());
+      String path = f.getPath();
+      String known = JAR_HASHES.get(path);
+      if (known != null) return known;
+      java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+      InputStream in = new FileInputStream(f);
+      try {
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+      } finally {
+        in.close();
+      }
+      StringBuilder hex = new StringBuilder();
+      for (byte x : md.digest()) hex.append(String.format("%02x", x & 0xff));
+      JAR_HASHES.put(path, hex.toString());
+      return hex.toString();
+    } catch (Throwable t) {
+      JAR_HASHES.put(String.valueOf(c.getName()), "");
+      return "";
+    }
+  }
+
   static String describe(Object r) {
     try {
       Class<?> c = r.getClass();
@@ -240,8 +269,12 @@ public final class SunsetHarness {
       }
       StringBuilder b = new StringBuilder(",\"parts\":{");
       int count = 0;
+      boolean cut = false;
       for (Map.Entry<String, Method> e : getters.entrySet()) {
-        if (count == 40) break;
+        if (count == 40) {
+          cut = true;
+          break;
+        }
         String v;
         try {
           try {
@@ -258,7 +291,11 @@ public final class SunsetHarness {
         b.append(count == 0 ? "" : ",").append(quote(e.getKey())).append(':').append(quote(v));
         count++;
       }
-      return b.append('}').toString();
+      b.append('}');
+      String hash = jarHash(c);
+      if (!hash.isEmpty()) b.append(",\"jar\":").append(quote(hash));
+      if (cut) b.append(",\"cut\":true");
+      return b.toString();
     } catch (Throwable t) {
       return "";
     }

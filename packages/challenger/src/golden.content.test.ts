@@ -64,8 +64,8 @@ describe("a library object compared by its content", () => {
     const { r, events } = await golden({
       old: row(A),
       now: row(B),
-      oldParts: row(A, { parts: same }),
-      nowParts: row(B, { parts: { ...same, getExtra: "1" } }),
+      oldParts: row(A, { parts: same, jar: "aa" }),
+      nowParts: row(B, { parts: { ...same, getExtra: "1" }, jar: "bb" }),
     });
     expect(r.check.status).toBe("passed");
     expect(r.check.detail).toContain("1 calls compared by content");
@@ -73,6 +73,69 @@ describe("a library object compared by its content", () => {
     const e = events.find((x) => x.kind === "golden_explained_by_content");
     expect(e?.data.getters).toEqual(["getBody", "getStatus"]);
     expect(e?.data.old).toBe(`returns ${A}`);
+  });
+
+  const decide = (oldRow: Outcome, nowRow: Outcome) =>
+    explainByContent({ text: `returns ${A}`, row: oldRow }, { text: `returns ${B}`, row: nowRow });
+
+  it("does not explain by a boolean getter alone (Optional.of(5) became Optional.of(6))", () => {
+    const parts = { isPresent: "Boolean:true" };
+    expect(decide(row(A, { parts, jar: "aa" }), row(B, { parts, jar: "bb" }))).toBeUndefined();
+  });
+
+  it("does not explain by null, throws or empty values", () => {
+    const parts = { a: "null", b: "throws java.lang.Boom", c: '""', d: "[]", e: "{}" };
+    expect(decide(row(A, { parts, jar: "aa" }), row(B, { parts, jar: "bb" }))).toBeUndefined();
+  });
+
+  it("does not explain when both sides come from the same JAR", () => {
+    expect(
+      decide(row(A, { parts: same, jar: "aa" }), row(B, { parts: same, jar: "aa" })),
+    ).toBeUndefined();
+  });
+
+  it("does not explain without a JAR hash", () => {
+    expect(decide(row(A, { parts: same }), row(B, { parts: same }))).toBeUndefined();
+    expect(decide(row(A, { parts: same, jar: "aa" }), row(B, { parts: same }))).toBeUndefined();
+  });
+
+  it("explains another JAR with an equal text or number getter", () => {
+    expect(
+      decide(
+        row(A, { parts: { isOk: "Boolean:true", getName: '"x"' }, jar: "aa" }),
+        row(B, { parts: { isOk: "Boolean:true", getName: '"x"' }, jar: "bb" }),
+      )?.getters,
+    ).toEqual(["getName", "isOk"]);
+    expect(
+      decide(
+        row(A, { parts: { getN: "Integer:5" }, jar: "aa" }),
+        row(B, { parts: { getN: "Integer:5" }, jar: "bb" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("does not explain with a cut getter list", () => {
+    expect(
+      decide(row(A, { parts: same, jar: "aa", cut: true }), row(B, { parts: same, jar: "bb" })),
+    ).toBeUndefined();
+    expect(
+      decide(row(A, { parts: same, jar: "aa" }), row(B, { parts: same, jar: "bb", cut: true })),
+    ).toBeUndefined();
+  });
+
+  it("keeps a lambda difference of an old manifest after the old build is asked again", async () => {
+    const recorded = "returns p.X$$Lambda$1/99";
+    const oldNow = { k: KEY, r: "p.X$$Lambda" };
+    const events: string[] = [];
+    const r = await compareGolden(
+      runner({ old: oldNow, now: { k: KEY, r: "p.Y$$Lambda" } }),
+      NOW,
+      baseline(recorded),
+      { old: OLD, emit: (kind) => events.push(kind) },
+    );
+    expect(r.check.status).toBe("failed");
+    expect(r.check.detail).not.toContain("the old build gives different values");
+    expect(r.refusals[0]?.reason).toBe("golden_output_changed");
   });
 
   it("refuses when one getter differs", async () => {

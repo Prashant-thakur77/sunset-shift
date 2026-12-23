@@ -77,6 +77,10 @@ export interface Outcome {
   refused_ambiguous?: string;
   /** Parts mode only: the public getters of a library object with the canonical text of each. */
   parts?: Record<string, string>;
+  /** Parts mode only: SHA-256 of the file the object's class was loaded from; absent when unknown. */
+  jar?: string;
+  /** Parts mode only: the getter list stopped at its limit, so it is not the whole content. */
+  cut?: boolean;
   /** Parts mode only: what a returned JDK object is, to tell a renamed internal class. */
   jdk?: { pub: boolean; sup: string; ifs: string[] };
 }
