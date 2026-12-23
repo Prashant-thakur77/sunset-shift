@@ -7,7 +7,7 @@ const base = {
   pack: "java17",
   fromClassMajor: 52,
   toClassMajor: 61,
-  library: true,
+  packaging: "jar",
   testsRun: 60,
   callsCompared: 12,
 };
@@ -17,14 +17,14 @@ describe("pullRequestText", () => {
     const text = pullRequestText(base);
     expect(text.split("\n\n")).toEqual([
       "Sunset Shift migrates process-control from Java 8 to Java 17 with the java17 pack.",
-      "On purpose: compiled classes need Java 17 from now on. This is what the change is for. Everybody who uses this library needs Java 17 too, so the maintainer should release it as a new major version or keep a branch for the older Java.",
+      "On purpose: compiled classes need Java 17 from now on. This is what the change is for. If other projects use it as a library, they need Java 17 too: release it as a new major version or keep a branch for the older Java.",
       "Checked: 60 tests ran before the change; the test files are unchanged; 12 recorded calls compared.",
       "Not checked: the application was not started in its real surroundings.",
     ]);
   });
 
   it("leaves the library advice and the calls out for a parent module with none", () => {
-    const text = pullRequestText({ ...base, library: false, callsCompared: 0 });
+    const text = pullRequestText({ ...base, packaging: "war", callsCompared: 0 });
     expect(text).not.toContain("major version");
     expect(text).not.toContain("recorded call");
     expect(text).toContain(
@@ -43,6 +43,15 @@ describe("pullRequestText", () => {
     expect(text).toContain("Checked: the test files are unchanged.");
     expect(pullRequestText({ ...base, testsRun: 0 })).not.toContain(" 0 ");
     expect(pullRequestText({ ...base, testsRun: Number.NaN })).not.toContain("NaN");
+  });
+
+  it("adds the library sentence for jar, bundle, maven-plugin and pom only", () => {
+    for (const packaging of ["jar", "bundle", "maven-plugin", "pom"]) {
+      expect(pullRequestText({ ...base, packaging })).toContain("as a library");
+    }
+    for (const packaging of ["war", "ear"]) {
+      expect(pullRequestText({ ...base, packaging })).not.toContain("as a library");
+    }
   });
 
   it("gives the same text for the same input", () => {

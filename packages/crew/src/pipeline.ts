@@ -1137,7 +1137,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       pack: input.pack.name,
       ...(observed.length === 0 ? {} : { fromClassMajor: Math.max(...observed) }),
       toClassMajor: input.pack.checks.classMajor,
-      library: input.moduleType === "jar" || input.moduleType.includes("library"),
+      packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
     });

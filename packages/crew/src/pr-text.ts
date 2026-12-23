@@ -12,8 +12,8 @@ export interface PullRequestTextInput {
   fromClassMajor?: number | undefined;
   /** Major class version the pack moves the module to. */
   toClassMajor?: number | undefined;
-  /** A library is used by others; they need the new Java too. */
-  library: boolean;
+  /** The module type as it is: its Maven packaging (`jar`, `war`, ...). */
+  packaging: string;
   /** Tests that ran before the change (the manifest's `totals.executed`). */
   testsRun?: number | undefined;
   /** Recorded calls compared with the old behaviour. */
@@ -38,6 +38,9 @@ export function plainName(name: string): string {
   }).join("");
 }
 
+/** Packagings other projects may depend on as a library. */
+const LIBRARY_PACKAGINGS: ReadonlySet<string> = new Set(["jar", "bundle", "maven-plugin", "pom"]);
+
 /** A count worth printing: a whole number above 0. */
 const positive = (n: number | undefined): n is number =>
   n !== undefined && Number.isSafeInteger(n) && n > 0;
@@ -59,8 +62,8 @@ export function pullRequestText(input: PullRequestTextInput): string {
 
   const onPurpose =
     `On purpose: compiled classes need ${target} from now on. This is what the change is for.` +
-    (input.library
-      ? ` Everybody who uses this library needs ${target} too, so the maintainer should release it as a new major version or keep a branch for the older Java.`
+    (LIBRARY_PACKAGINGS.has(input.packaging)
+      ? ` If other projects use it as a library, they need ${target} too: release it as a new major version or keep a branch for the older Java.`
       : "");
 
   const checked: string[] = [];
