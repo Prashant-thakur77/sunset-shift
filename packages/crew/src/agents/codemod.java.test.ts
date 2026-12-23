@@ -117,6 +117,7 @@ describe("java17 codemod on JDK 8, build on JDK 17", () => {
     const input = {
       repo: "fixtures",
       module: "m",
+      modulePath: ".",
       dir,
       baseCommit: "0".repeat(40),
       pack,
@@ -143,6 +144,7 @@ describe("java17 codemod on JDK 8, build on JDK 17", () => {
     const input = {
       repo: "fixtures",
       module: "m",
+      modulePath: ".",
       dir,
       baseCommit: "0".repeat(40),
       pack,

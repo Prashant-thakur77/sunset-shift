@@ -11,7 +11,6 @@ import {
   loadPackDir,
   PackError,
   packApplies,
-  packRecipeDigest,
   RECIPES_DIR,
 } from "./pack.js";
 
