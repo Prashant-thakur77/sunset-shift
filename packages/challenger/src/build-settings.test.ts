@@ -6,8 +6,38 @@ import {
   hidesAllTests,
   readBuildSettings,
   resolveProperties,
+  testOnlyOpens,
 } from "./build-settings.js";
 import { scratch } from "./test-support/fixture.js";
+
+describe("testOnlyOpens", () => {
+  const settings = (argLine: string[], manifest: string[] = []) => ({
+    flags: [],
+    lists: { "pom.xml:argLine": argLine },
+    modules: [],
+    files: {},
+    runGoalOpens:
+      manifest.length === 0
+        ? []
+        : [{ file: "pom.xml", line: 1, value: "", packages: manifest, missing: [] }],
+  });
+  const lang = "--add-opens java.base/java.lang=ALL-UNNAMED";
+  const util = "--add-opens=java.base/java.util=ALL-UNNAMED";
+
+  it("names an opening the base commit and the manifest do not have", () => {
+    expect(testOnlyOpens(settings([]), settings([`${util} ${lang}`]))).toEqual([
+      "java.base/java.lang",
+      "java.base/java.util",
+    ]);
+  });
+
+  it("leaves out an opening of the base commit or of the manifest", () => {
+    expect(testOnlyOpens(settings([lang]), settings([lang]))).toEqual([]);
+    expect(
+      testOnlyOpens(settings([]), settings([`${lang} ${util}`], ["java.base/java.lang"])),
+    ).toEqual(["java.base/java.util"]);
+  });
+});
 
 describe("argLineChange", () => {
   it("accepts module opening flags added for Java 17", () => {

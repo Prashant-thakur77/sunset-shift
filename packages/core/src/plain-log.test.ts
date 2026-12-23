@@ -282,6 +282,17 @@ describe("plain lines", () => {
     expect(line).toContain("used as it is");
   });
 
+  it("says what the release gate allows and when it has no baseline", () => {
+    const [known] = plainLines(ev("release_gate_known_failures", { count: 2, tests: [] }), "UTC");
+    expect(known).toContain(
+      "the release gate allows 2 tests that already failed before the change",
+    );
+    const [missing] = plainLines(ev("release_gate_baseline_missing", {}), "UTC");
+    expect(missing).toContain(
+      "the release gate has no recorded baseline, so every failing test counts",
+    );
+  });
+
   it("says whether builds run in the file sandbox", () => {
     const pad = "controller".padEnd(AGENT_COLUMN);
     expect(plainLines(ev("build_sandbox", { active: true }), "UTC")).toEqual([

@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import type {
   ChallengeOptions,
@@ -126,6 +134,136 @@ describe("workerReleaseGate", () => {
       kind: "release_gate_failed",
       data: { message: "omega down" },
     });
+  });
+});
+
+describe("workerReleaseGate with known failures", () => {
+  const xml = (cases: { id: string; fail?: boolean }[]): string =>
+    `<testsuite name="s">${cases
+      .map((c) => {
+        const [cls, name] = c.id.split("#");
+        return `<testcase classname="${cls}" name="${name}">${c.fail === true ? "<failure/>" : ""}</testcase>`;
+      })
+      .join("")}</testsuite>`;
+
+  /** Runs the gate over a fake runner that writes `reports` (if any) and exits with `exitCode`. */
+  const run = async (opts: {
+    known?: readonly string[] | (() => never);
+    reports?: string[];
+    stale?: boolean;
+    exitCode?: number;
+  }) => {
+    const dir = join(home, "w");
+    mkdirSync(join(dir, "target", "surefire-reports"), { recursive: true });
+    const r = recorder();
+    const commands: (readonly string[])[] = [];
+    const results: { exitCode: number | null; stdout: string }[] = [];
+    const runCheck = async (_file: string, args: readonly string[]) => {
+      commands.push(args);
+      (opts.reports ?? []).forEach((text, i) => {
+        const file = join(dir, "target", "surefire-reports", `TEST-${i}.xml`);
+        writeFileSync(file, text);
+        if (opts.stale === true) utimesSync(file, 1000, 1000);
+      });
+      return { exitCode: opts.exitCode ?? 0, stdout: "mvn out\n", stderr: "", timedOut: false };
+    };
+    const gate = workerReleaseGate({
+      epoch: "e1",
+      runDir: join(home, "runs", "e1"),
+      repo: "o/a",
+      module: "core",
+      env,
+      dir,
+      modulePath: ".",
+      baseCommit: "abc",
+      javaHome: "/jdk17",
+      emit: r.emit as never,
+      runCheck,
+      ...(opts.known === undefined
+        ? {}
+        : {
+            failingBefore:
+              typeof opts.known === "function" ? opts.known : () => opts.known as string[],
+          }),
+      gate: async (ctx, input) => {
+        const [program, ...args] = input.checks[0]?.command ?? [""];
+        results.push(
+          await (ctx.runCheck as NonNullable<typeof ctx.runCheck>)(program ?? "", args, {
+            timeoutMs: 1000,
+            cwd: dir,
+          }),
+        );
+        return { stage: "consolidated", consolidated: true } as never;
+      },
+    });
+    await gate("h", "s");
+    return { ...r, commands, result: results[0] };
+  };
+
+  const known = "a.B#one";
+
+  it("keeps today's command and judgement without known failures", async () => {
+    const out = await run({ known: [], reports: [xml([{ id: known, fail: true }])] });
+    expect(out.commands[0]).not.toContain("-Dmaven.test.failure.ignore=true");
+    expect(out.result?.exitCode).toBe(0);
+    expect(out.result?.stdout).toBe("mvn out\n");
+  });
+
+  it("passes when only a known test fails", async () => {
+    const out = await run({
+      known: [known],
+      reports: [xml([{ id: known, fail: true }, { id: "a.B#two" }])],
+    });
+    const command = out.commands[0] ?? [];
+    expect(command.indexOf("-Dmaven.test.failure.ignore=true")).toBe(command.indexOf("test") - 1);
+    expect(out.result?.exitCode).toBe(0);
+    expect(out.result?.stdout).toContain("1 tests fail as they did before the change: a.B#one");
+    expect(out.events.find((e) => e.kind === "release_gate_known_failures")?.data).toEqual({
+      count: 1,
+      tests: [known],
+    });
+  });
+
+  it("fails and names the new failure beside a known one", async () => {
+    const out = await run({
+      known: [known],
+      reports: [
+        xml([
+          { id: known, fail: true },
+          { id: "a.B#new", fail: true },
+        ]),
+      ],
+    });
+    expect(out.result?.exitCode).toBe(1);
+    expect(out.result?.stdout).toContain("1 tests failed that did not fail before: a.B#new");
+    expect(out.events.map((e) => e.kind)).not.toContain("release_gate_known_failures");
+  });
+
+  it("fails with no report, an unreadable report or no executed test", async () => {
+    expect((await run({ known: [known] })).result?.exitCode).toBe(1);
+    expect((await run({ known: [known], reports: ["<testsuite"] })).result?.exitCode).toBe(1);
+    expect((await run({ known: [known], reports: [xml([])] })).result?.exitCode).toBe(1);
+  });
+
+  it("ignores a report written before the start", async () => {
+    const out = await run({ known: [known], reports: [xml([{ id: known }])], stale: true });
+    expect(out.result?.exitCode).toBe(1);
+  });
+
+  it("keeps exit code 1", async () => {
+    const out = await run({ known: [known], reports: [xml([{ id: known }])], exitCode: 1 });
+    expect(out.result?.exitCode).toBe(1);
+  });
+
+  it("emits an event and judges strictly when the manifest cannot be read", async () => {
+    const out = await run({
+      known: () => {
+        throw new Error("no manifest");
+      },
+      reports: [xml([{ id: known, fail: true }])],
+    });
+    expect(out.events.map((e) => e.kind)).toContain("release_gate_baseline_missing");
+    expect(out.commands[0]).not.toContain("-Dmaven.test.failure.ignore=true");
   });
 });
 

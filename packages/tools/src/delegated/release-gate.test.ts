@@ -254,6 +254,28 @@ describe("releaseGate with the real omega CLI", {
     expect(timed.checks[0]).toMatchObject({ status: "failed", timedOut: true });
   });
 
+  it("keeps the redacted tail of a failed check in its event", async () => {
+    const { ctx, worktree, baseRef, sessionId } = await patchedWorktree();
+    const secret = "s3cr3t-token-value-123";
+    const env = { ...(ctx.env ?? {}), GITHUB_TOKEN: secret };
+    const long = `${"x".repeat(3000)}end ${secret}`;
+    const runCheck: CommandRunner = async () => ({
+      exitCode: 1,
+      stdout: long,
+      stderr: "",
+      timedOut: false,
+    });
+    await releaseGate(
+      { ...ctx, env, runCheck },
+      { worktree, baseRef, sessionId, checks: [grep(worktree, "w", "world")], lesson: "lesson:x" },
+    );
+    const failed = readEvents(ctx.runDir).find((e) => e.kind === "release_gate.check_failed");
+    const tail = String((failed?.data as JsonObject | undefined)?.outputTail);
+    expect(tail.length).toBeLessThanOrEqual(2000);
+    expect(tail).toContain("end ");
+    expect(tail).not.toContain(secret);
+  });
+
   it("approves a failed session's patch that passed every check when asked", async () => {
     const { ctx, worktree, baseRef, sessionId } = await patchedWorktree("migrate-same-fail");
     const spy = omegaSpy();

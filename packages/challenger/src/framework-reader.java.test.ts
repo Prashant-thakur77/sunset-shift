@@ -180,8 +180,8 @@ describe("the probe on a real JDK", () => {
     const others = [
       await primedJar("javax.inject", "javax.inject", "1"),
       await primedJar("aopalliance", "aopalliance", "1.0"),
-      await primedJar("com.google.guava", "guava", "30.1-jre"),
-      await primedJar("com.google.guava", "failureaccess", "1.0.1"),
+      await primedJar("com.google.guava", "guava", "33.7.2-jre"),
+      await primedJar("com.google.guava", "failureaccess", "1.0.3"),
     ];
     const ask = async (version: string) => {
       const jar = await primedJar("com.google.inject", "guice", version);

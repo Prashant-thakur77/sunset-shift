@@ -11,7 +11,13 @@
  * end of a module is one event of the kinds the Clerk reads (`REPORT_EVENT_TYPES`).
  */
 import { existsSync } from "node:fs";
-import { type Manifest, manifestHash } from "@sunset-shift/challenger";
+import {
+  type BuildSettings,
+  type Manifest,
+  manifestHash,
+  readBuildSettings,
+  testOnlyOpens as testOnlyOpensOf,
+} from "@sunset-shift/challenger";
 import {
   type AccountRefusal,
   type AutonomySettings,
@@ -400,6 +406,8 @@ export interface PipelineDeps {
    * and the file and asks for the review again. It resolves nothing and the gate stays as it is.
    */
   answerRemoved?: RemovedAnswerer;
+  /** Reads the build settings of a worktree, as the Challenger does. Default: `readBuildSettings`. */
+  readSettings?: (dir: string) => Promise<BuildSettings>;
 }
 
 /** Triage rules whose refusal is never carried over: only a person can resolve it. */
@@ -1149,6 +1157,26 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     }
   };
 
+  /** Packages the patch opens for the tests only; set by `gate` before the text is built. */
+  let testOnlyOpens: readonly string[] = [];
+
+  /**
+   * Reads the settings of the worktree and compares them with the base commit's (the manifest's). A
+   * settings file that cannot be read names nothing: the Challenger refuses such a patch on its own.
+   */
+  const findTestOnlyOpens = async (): Promise<readonly string[]> => {
+    const before = manifest?.settings;
+    if (before === undefined) return [];
+    try {
+      return testOnlyOpensOf(before, await (deps.readSettings ?? readBuildSettings)(input.dir));
+    } catch (error) {
+      emit("test_only_opens_unread", {
+        reason: redact(firstLine(describe(error))).slice(0, REASON_LIMIT),
+      });
+      return [];
+    }
+  };
+
   /** The pull request text of this module, from the manifest numbers the module has. */
   const migrationBody = (): string => {
     // A manifest restored from a checkpoint or a test double may lack a part: the sentence is left out.
@@ -1160,6 +1188,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       toClassMajor: input.pack.checks.classMajor,
       packaging: input.moduleType,
       testsRun: manifest?.totals?.executed,
+      testOnlyOpens,
       callsCompared: manifest?.behaviour?.golden?.calls?.length,
     });
   };
@@ -1173,6 +1202,7 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
     for (let loop = firstLoop; loop < maxLoops; loop++) {
       pass = loop;
       step("started", { step: "gatekeep", loop });
+      testOnlyOpens = await findTestOnlyOpens();
       const hash = patchHash ?? "";
       const report = await asRole("gatekeeper", `patch ${hash.slice(0, 12)} ready to check`, () =>
         doGatekeep({
@@ -1356,7 +1386,9 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       .filter((n) => n.name.startsWith("challenger."))
       .map((n) => n.name.slice("challenger.".length));
     const gapNote = gaps.length === 0 ? "" : `, not checked: ${gaps.join(", ")}`;
-    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${gapNote}${answeredNote}`;
+    const opensNote =
+      testOnlyOpens.length === 0 ? "" : `, opened for the tests only: ${testOnlyOpens.join(", ")}`;
+    const reason = `${why}: review ${url}, SonarQube gate ${passed("sonar") ? "passed" : "not run"}, Gitar ${passed("gitar") ? "approved" : "not run"}${gapNote}${opensNote}${answeredNote}`;
     return parkForApproval(reason, verdict, { prNumber, headSha }, cause);
   };
 
@@ -1454,11 +1486,19 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
       attempts = result.attempts;
       environmentRetries = Math.max(environmentRetries, result.environmentRetries);
       if (result.patchHash !== undefined) patchHash = result.patchHash;
-      workerSessionId = result.workerSessionId;
-      patchSource = "worker";
+      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
+      const sameWithoutSession =
+        sameAsRefused &&
+        result.workerSessionId === undefined &&
+        (result.state === "passed" || result.state === "parked");
+      // The same patch again keeps the session (and the source) of the run that wrote it; a different
+      // patch gets the id of its own result, also `undefined`, never the session of another patch.
+      if (!sameWithoutSession) {
+        workerSessionId = result.workerSessionId;
+        patchSource = "worker";
+      }
       for (const file of result.restoredWorkflowFiles ?? []) workflowFiles.add(file);
       step("finished", { step: "migrate", state: result.state, attempts });
-      const sameAsRefused = refusedHash !== undefined && result.patchHash === refusedHash;
       if (
         sameAsRefused &&
         ((result.state === "passed" && result.verdict !== undefined) ||
@@ -1796,9 +1836,14 @@ export async function runModule(input: ModuleInput, deps: PipelineDeps): Promise
 
     manifest = cp.manifest;
     residue = cp.residue;
+    // The same patch as the carried module's keeps the session and source it had when the checkpoint
+    // has none; another patch never gets the session of this one.
+    const samePatchAsCarried =
+      input.carried?.patchHash !== undefined && input.carried.patchHash === cp.patchHash;
     patchHash = cp.patchHash;
-    patchSource = cp.patchSource;
-    workerSessionId = cp.workerSessionId;
+    patchSource = cp.patchSource ?? (samePatchAsCarried ? input.carried?.patchSource : undefined);
+    workerSessionId =
+      cp.workerSessionId ?? (samePatchAsCarried ? input.carried?.workerSessionId : undefined);
     // The checkpoint's own counters win over the carried ones (task 101): it was written later.
     attempts = cp.attempts;
     environmentRetries = cp.environmentRetries;

@@ -400,6 +400,24 @@ export function alreadyOnTargetRelease(
   return undefined;
 }
 
+/**
+ * The skip of a module whose build text asks for a release at least `targetRelease`: emits
+ * `module_skipped` and returns the result. Undefined when no line does. Shared by `measure` (the
+ * Maven output of a module with classes) and `characterize` (the error of a capture, which is all a
+ * `pom` module has).
+ */
+function skipIfOnTargetRelease(
+  text: string,
+  targetRelease: number,
+  emit: Emit,
+): { state: "skipped"; reason: string } | undefined {
+  const old = alreadyOnTargetRelease(text, targetRelease);
+  if (old === undefined) return undefined;
+  const reason = `already targets Java ${old.release}: the base build asks for release ${old.release}, which the baseline JDK cannot compile; nothing to migrate`;
+  emit("module_skipped", { reason, mavenLine: old.line });
+  return { state: "skipped", reason };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Stored manifest
 
@@ -1086,6 +1104,16 @@ export async function characterize(
       emit("characterize_failed", { reason: message, cause: "machine" });
       return { state: "stopped", kind: "capture_failed", reason: message, machineFault: true };
     }
+    // A part already on the target release fails to build on the old JDK: skip it, as `measure` does.
+    const skipped = skipIfOnTargetRelease(
+      error instanceof Error ? error.message : String(error),
+      ctx.targetClassVersion - 44,
+      emit,
+    );
+    if (skipped !== undefined) {
+      emit("characterize_done", { state: skipped.state, reason: skipped.reason });
+      return skipped;
+    }
     emit("characterize_failed", { reason: message });
     return { state: "stopped", kind: "capture_failed", reason: message };
   }
@@ -1364,12 +1392,8 @@ class Run {
     if (run.exitCode !== 0) {
       // A class major is its release plus 44 (Java 8 is 52, 17 is 61), so the target release follows.
       const targetRelease = ctx.targetClassVersion - 44;
-      const old = alreadyOnTargetRelease(run.outputTail, targetRelease);
-      if (old !== undefined) {
-        const reason = `already targets Java ${old.release}: the base build asks for release ${old.release}, which the baseline JDK cannot compile; nothing to migrate`;
-        emit("module_skipped", { reason, mavenLine: old.line });
-        return { ok: false, result: { state: "skipped", reason } };
-      }
+      const skipped = skipIfOnTargetRelease(run.outputTail, targetRelease, emit);
+      if (skipped !== undefined) return { ok: false, result: skipped };
       const reason = firstErrorLine(run.outputTail, run.exitCode);
       emit("module_skipped", { reason });
       return { ok: false, result: { state: "skipped", reason } };

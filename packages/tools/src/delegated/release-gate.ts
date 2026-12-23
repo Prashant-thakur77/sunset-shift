@@ -184,6 +184,9 @@ function checkEnv(env: EnvSource): Record<string, string> {
   return out;
 }
 
+/** The part of a failed check's output that its event keeps. */
+const OUTPUT_TAIL_CHARS = 2000;
+
 async function runChecks(
   ctx: GateContext,
   checks: readonly GateCheck[],
@@ -218,7 +221,14 @@ async function runChecks(
       status: passed ? "passed" : "failed",
     };
     records.push(record);
-    emit(passed ? "check_passed" : "check_failed", { ...record });
+    // A failed check says why: the tail of stdout (stderr when stdout is empty), redacted.
+    const tailSource = result.stdout === "" ? result.stderr : result.stdout;
+    emit(
+      passed ? "check_passed" : "check_failed",
+      passed
+        ? { ...record }
+        : { ...record, outputTail: redact(tailSource).slice(-OUTPUT_TAIL_CHARS) },
+    );
   }
   return records;
 }
