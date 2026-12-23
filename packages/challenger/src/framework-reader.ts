@@ -10,7 +10,7 @@ import { basename, delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { type Check, compareCodeUnits, type Refusal, redact, sunsetPath } from "@sunset-shift/core";
 import type { EventSink } from "./behaviour.js";
-import type { ClassVersion } from "./class-version.js";
+import { type ClassVersion, highestClass } from "./class-version.js";
 import { sha256 } from "./inventory.js";
 import { buildEnv } from "./maven.js";
 import { withRunDir } from "./run-dir.js";
@@ -498,13 +498,13 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
   const optionNotes: string[] = [];
   for (const { candidate, jar } of probes) {
     const where = candidate.module === "" ? "the module" : `module ${candidate.module}`;
-    // A candidate comes from a group built from at least one class, so the list is never empty; the
-    // initial value keeps an empty list as "nothing found" instead of a crash.
-    const top = candidate.classes.reduce<ClassVersion | undefined>(
-      (a, b) => (a === undefined || b.major > a.major ? b : a),
-      undefined,
-    );
-    if (top === undefined) continue;
+    // The groups are built from the class list, so a candidate always has a class and this case
+    // cannot be expressed through the input; the tests of `frameworkVerdict` cover the outcome.
+    const top = highestClass(candidate.classes);
+    if (top === undefined) {
+      notRun.push(`${where}: no class was read, so Spring was not measured`);
+      continue;
+    }
     if (input.oldMajor > 52) {
       notRun.push(
         `${where}: the base commit's classes were above Java 8, so its Spring was not measured`,
@@ -575,6 +575,19 @@ export async function checkFramework(input: FrameworkInput): Promise<FrameworkRe
       }),
     });
   }
+  return frameworkVerdict({ ok, refusals, notRun, optionNotes, environment });
+}
+
+/** The status of the check from the counts: `passed` needs at least one measured probe. */
+export function frameworkVerdict(args: {
+  ok: number;
+  refusals: Refusal[];
+  notRun: readonly string[];
+  optionNotes: readonly string[];
+  environment: boolean;
+}): FrameworkResult {
+  const { ok, refusals, optionNotes, environment } = args;
+  const notRun = args.notRun.length === 0 && ok === 0 ? ["nothing was measured"] : args.notRun;
   if (refusals.length > 0) {
     return {
       check: {

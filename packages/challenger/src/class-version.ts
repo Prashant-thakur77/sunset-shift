@@ -28,6 +28,14 @@ export interface ClassVersion {
   major: number;
 }
 
+/** The class with the highest major version (the first of equals), or undefined for an empty list. */
+export function highestClass(classes: readonly ClassVersion[]): ClassVersion | undefined {
+  return classes.reduce<ClassVersion | undefined>(
+    (a, b) => (a === undefined || b.major > a.major ? b : a),
+    undefined,
+  );
+}
+
 export interface ClassScan {
   /**
    * Production classes: below a `target/classes` directory (of the module or of a reactor module

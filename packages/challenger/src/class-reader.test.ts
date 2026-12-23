@@ -6,6 +6,7 @@ import {
   jarVersion,
   LIBRARIES,
   type LibrariesInput,
+  librariesVerdict,
   libraryEvidence,
   parseReader,
   type ReaderRunner,
@@ -146,5 +147,25 @@ describe("checkLibraries", () => {
       },
     });
     expect(lost.check?.detail).toContain("maven failed");
+  });
+});
+
+describe("librariesVerdict", () => {
+  it("is not_run when nothing was measured", () => {
+    const { check } = librariesVerdict({ ok: 0, refusals: [], notRun: [], environment: false });
+    expect(check?.status).toBe("not_run");
+    expect(check?.detail).toBe("nothing was measured");
+  });
+
+  it("passes with one measured probe", () => {
+    const { check } = librariesVerdict({ ok: 1, refusals: [], notRun: [], environment: false });
+    expect(check?.status).toBe("passed");
+  });
+
+  it("fails on a refusal", () => {
+    const refusals = [{ reason: "class_reader_too_old" as const, evidence: "x" }];
+    const result = librariesVerdict({ ok: 0, refusals, notRun: [], environment: false });
+    expect(result.check?.status).toBe("failed");
+    expect(result.refusals).toEqual(refusals);
   });
 });

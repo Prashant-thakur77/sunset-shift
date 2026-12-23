@@ -5,6 +5,7 @@ import {
   checkFramework,
   type FrameworkInput,
   frameworkEvidence,
+  frameworkVerdict,
   jarHas,
   moduleOf,
   type ProbeRun,
@@ -301,5 +302,26 @@ describe("checkFramework", () => {
       },
     });
     expect(lost.check?.detail).toContain("maven failed");
+  });
+});
+
+describe("frameworkVerdict", () => {
+  const base = { refusals: [], notRun: [], optionNotes: [], environment: false };
+
+  it("is not_run when nothing was measured", () => {
+    const { check } = frameworkVerdict({ ...base, ok: 0 });
+    expect(check?.status).toBe("not_run");
+    expect(check?.detail).toBe("nothing was measured");
+  });
+
+  it("passes with one measured probe", () => {
+    expect(frameworkVerdict({ ...base, ok: 1 }).check?.status).toBe("passed");
+  });
+
+  it("fails on a refusal", () => {
+    const refusals = [{ reason: "framework_too_old" as const, evidence: "x" }];
+    const result = frameworkVerdict({ ...base, ok: 0, refusals });
+    expect(result.check?.status).toBe("failed");
+    expect(result.refusals).toEqual(refusals);
   });
 });
