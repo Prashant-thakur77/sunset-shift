@@ -26,6 +26,20 @@ async function primedJar(group: string, name: string, version: string): Promise<
   return jar;
 }
 
+/** Compiles a small real class with `javac --release 17` and returns the path of `App.class`. */
+async function realClass(java17: string, dir: string): Promise<string> {
+  const src = join(dir, "real-src");
+  const out = join(dir, "real-out");
+  await mkdir(src, { recursive: true });
+  await mkdir(out, { recursive: true });
+  await writeFile(join(src, "App.java"), "public class App { int value() { return 1; } }\n");
+  await run(join(java17, "bin", "javac"), ["--release", "17", "-d", out, join(src, "App.java")], {
+    timeout: 60_000,
+    maxBuffer: 1024 * 1024,
+  });
+  return join(out, "App.class");
+}
+
 const READER = `package org.springframework.asm;
 public class ClassReader {
   public ClassReader(byte[] b) {
@@ -103,8 +117,7 @@ describe("the probe on a real JDK", () => {
     const java17 = process.env.JAVA17_HOME;
     if (!java17) throw new Error("JAVA17_HOME is not set");
     const dir = await scratch("real-spring");
-    const classFile = join(dir, "App.class");
-    await writeFile(classFile, Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    const classFile = await realClass(java17, dir);
     const probe = async (version: string, opens: boolean) => {
       const springJar = await primedJar("org.springframework", "spring-core", version);
       const result = await runProbe({
@@ -144,8 +157,7 @@ describe("the probe on a real JDK", () => {
     const java17 = process.env.JAVA17_HOME;
     if (!java17) throw new Error("JAVA17_HOME is not set");
     const dir = await scratch("real-bytebuddy");
-    const classFile = join(dir, "App.class");
-    await writeFile(classFile, Buffer.from([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61]));
+    const classFile = await realClass(java17, dir);
     const ask = async (version: string) => {
       const jar = await primedJar("net.bytebuddy", "byte-buddy", version);
       const result = await runReaderProbe({
