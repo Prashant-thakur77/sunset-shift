@@ -1,11 +1,10 @@
 import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { sunsetPath } from "@sunset-shift/core";
+import { parseLocatedYaml, sunsetPath } from "@sunset-shift/core";
 import { describe, expect, it } from "vitest";
 import {
   assertNoPackOnlyKeys,
   expandPackPlaceholders,
-  packRecipeDigest,
   jdkForClassMajor,
   jdkHome,
   loadPack,
@@ -49,7 +48,7 @@ async function issuesOf(yml: string, name = "demo"): Promise<PackError> {
   return error as PackError;
 }
 
-describe("pack placeholders and recipe digest", () => {
+describe("pack placeholders", () => {
   it("replaces {packDir} and keeps a path with a space as one argument", () => {
     expect(expandPackPlaceholders(["-Dx={packDir}/rewrite.yml", "b"], "/a b/c")).toEqual([
       "-Dx=/a b/c/rewrite.yml",
@@ -58,20 +57,116 @@ describe("pack placeholders and recipe digest", () => {
     expect(expandPackPlaceholders(["test"], "/a b")).toEqual(["test"]);
   });
 
-  it("changes the digest when rewrite.yml changes", async () => {
-    const dir = await packDir("demo", GOOD);
-    const none = await packRecipeDigest(dir);
-    await writeFile(join(dir, "rewrite.yml"), "a: 1\n");
-    const one = await packRecipeDigest(dir);
-    await writeFile(join(dir, "rewrite.yml"), "a: 2\n");
-    expect(new Set([none, one, await packRecipeDigest(dir)]).size).toBe(3);
-  });
-
   it("refuses an unknown placeholder and {packDir} in the program", async () => {
     const unknown = await issuesOf(GOOD.replace('"some:goal"', '"some:goal", "-Dx={other}"'));
     expect(unknown.issues.map((i) => i.key)).toContain("codemod.0.command.2");
     const program = await issuesOf(GOOD.replace("[mvn,", "[mvn{packDir},"));
     expect(program.issues.length).toBeGreaterThan(0);
+  });
+});
+
+/** Steps the java17 recipe leaves out (task 131), and the one it replaces with its own. */
+const EXCLUDED_STEPS = [
+  "InstanceOfPatternMatch",
+  "AddSerialAnnotationToSerialVersionUID",
+  "UseTextBlocks",
+  "UseTryWithResources",
+  "BigDecimalRoundingConstantsToEnums",
+  "PrimitiveWrapperClassConstructorToValueOf",
+  "PathsGetToPathOf",
+  "RedundantUtf8Charset",
+  "OptionalNotPresentToIsEmpty",
+  "OptionalNotEmptyToIsPresent",
+  "OptionalStreamRecipe",
+  "UsePredicateNot",
+  "ReplaceMathRandomWithThreadLocalRandomRecipe",
+  "UpdateGradleWrapper",
+  "SetupJavaUpgradeJavaVersion",
+  "UpgradeScala_2_12",
+  "AddCommonAnnotationsDependencies",
+  // The composites that held one of them.
+  "org.openrewrite.java.migrate.UpgradeToJava17",
+  "org.openrewrite.java.migrate.Java8toJava11",
+  "org.openrewrite.java.migrate.UpgradeToJava8",
+  "org.openrewrite.java.migrate.UpgradeToJava7",
+  "org.openrewrite.java.migrate.UpgradePluginsForJava11",
+  "org.openrewrite.java.migrate.UpgradePluginsForJava17",
+];
+
+interface RecipeDoc {
+  name?: unknown;
+  preconditions?: unknown;
+  recipeList?: unknown;
+}
+
+/** The YAML documents of `recipes/java17/rewrite.yml`, its comments left out. */
+async function java17Recipes(): Promise<{ text: string; docs: RecipeDoc[] }> {
+  const text = await readFile(join(RECIPES_DIR, "java17", "rewrite.yml"), "utf8");
+  const docs: RecipeDoc[] = [];
+  for (const part of text.split(/^---$/m)) {
+    const parsed = parseLocatedYaml(part);
+    expect(parsed.problems).toEqual([]);
+    if (parsed.value !== null && parsed.value !== undefined) docs.push(parsed.value as RecipeDoc);
+  }
+  return { text, docs };
+}
+
+/** Name of a recipeList entry: the string itself, or the single key of a step with parameters. */
+function stepName(step: unknown): string {
+  if (typeof step === "string") return step;
+  const keys = Object.keys(step as Record<string, unknown>);
+  expect(keys).toHaveLength(1);
+  return keys[0] ?? "";
+}
+
+describe("recipes/java17/rewrite.yml", () => {
+  it("names none of the excluded steps outside its comments", async () => {
+    const { text } = await java17Recipes();
+    const code = text
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("#"))
+      .join("\n");
+    for (const name of EXCLUDED_STEPS) expect(code, name).not.toContain(name);
+  });
+
+  it("declares every sunsetshift recipe it lists, each with the upstream precondition", async () => {
+    const { docs } = await java17Recipes();
+    const declared = docs.map((d) => String(d.name));
+    expect(new Set(declared).size).toBe(declared.length);
+    expect(declared).toContain("sunsetshift.Java17");
+    const listed = docs.flatMap((d) => (d.recipeList as unknown[]).map(stepName));
+    const ours = listed.filter((n) => n.startsWith("sunsetshift."));
+    expect(ours.length).toBeGreaterThan(0);
+    for (const name of ours) expect(declared, name).toContain(name);
+    // Every declared recipe but the root is used, and each keeps the composite's precondition.
+    for (const name of declared.filter((n) => n !== "sunsetshift.Java17"))
+      expect(ours, name).toContain(name);
+    for (const doc of docs) expect(doc.preconditions).toEqual(["org.openrewrite.Singleton"]);
+  });
+
+  it("keeps the steps Java 17 needs and gives the annotation library scope compile", async () => {
+    const { docs } = await java17Recipes();
+    const listed = docs.flatMap((d) => (d.recipeList as unknown[]).map(stepName));
+    for (const name of [
+      "org.openrewrite.java.migrate.javax.AddJaxbDependenciesWithRuntime",
+      "org.openrewrite.java.migrate.javax.AddJaxwsDependencies",
+      "org.openrewrite.java.migrate.javax.AddInjectDependencies",
+      "org.openrewrite.java.migrate.lombok.UpdateLombokToJava11",
+      "org.openrewrite.java.migrate.UpgradeBuildToJava17",
+      "org.openrewrite.java.migrate.UpgradeToJava6",
+    ])
+      expect(listed, name).toContain(name);
+    const annotations = docs.find((d) => d.name === "sunsetshift.AddCommonAnnotations");
+    const steps = (annotations?.recipeList ?? []) as Record<string, Record<string, unknown>>[];
+    const add = steps.find(
+      (s) => stepName(s) === "org.openrewrite.java.dependencies.AddDependency",
+    );
+    expect(add?.["org.openrewrite.java.dependencies.AddDependency"]).toMatchObject({
+      groupId: "jakarta.annotation",
+      artifactId: "jakarta.annotation-api",
+      scope: "compile",
+    });
+    expect(JSON.stringify(docs)).not.toContain('"provided"');
   });
 });
 
@@ -89,8 +184,18 @@ describe("loadPack", () => {
       "mvn",
       "org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run",
       "-Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:3.42.1",
-      "-Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava17",
+      "-Drewrite.configLocation={packDir}/rewrite.yml",
+      "-Drewrite.activeRecipes=sunsetshift.Java17",
+      "-Drewrite.failOnInvalidActiveRecipes=true",
     ]);
+    // One argument names the config file, inside the pack's own folder.
+    const config = step?.command.filter((a) => a.startsWith("-Drewrite.configLocation=")) ?? [];
+    expect(config).toEqual(["-Drewrite.configLocation={packDir}/rewrite.yml"]);
+    const expanded = expandPackPlaceholders(step?.command.slice(1) ?? [], pack.dir);
+    expect(expanded.filter((a) => a.startsWith("-Drewrite.configLocation="))).toEqual([
+      `-Drewrite.configLocation=${join(RECIPES_DIR, "java17")}/rewrite.yml`,
+    ]);
+    expect(expanded.join("\n")).not.toContain("{packDir}");
     for (const topic of [
       "JAXB",
       "JAX-WS",
@@ -225,9 +330,15 @@ describe("prime-maven.sh", () => {
   it("primes the same plugin, recipe artifact and recipe as the java17 pack", async () => {
     const pack = await loadPack("java17");
     const script = await readFile(join(RECIPES_DIR, "..", "scripts", "prime-maven.sh"), "utf8");
+    // In the script the pack's folder is "$root/recipes/java17", quoted for the space it may hold.
     for (const arg of pack.codemod[0]?.command.slice(1) ?? [])
-      expect(script).toContain(`  ${arg}\n`);
+      expect(script).toContain(
+        arg.includes("{packDir}")
+          ? `  "${expandPackPlaceholders([arg], "$root/recipes/java17")[0]}"\n`
+          : `  ${arg}\n`,
+      );
     expect(script).toContain("packages/crew/fixtures/java8-jaxb");
+    expect(script).toContain("packages/crew/fixtures/java8-annotations");
     // The recipe runs on JDK 8, as the pack says, and never on JDK 17.
     expect(script).toMatch(/retry_mvn "\$JAVA8_HOME" "\$\{?rewrite\[@\]/);
     expect(script).not.toMatch(/retry_mvn "\$JAVA17_HOME" "\$\{?rewrite\[@\]/);

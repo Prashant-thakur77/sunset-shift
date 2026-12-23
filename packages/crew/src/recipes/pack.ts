@@ -15,7 +15,6 @@
  * A command is an argument array whose first element is the program. Only `mvn` is accepted: it
  * runs through the Maven runner, with its time limit, output limit and allow-listed environment.
  */
-import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,18 +125,6 @@ function unknownPlaceholders(text: string): string[] {
   return [...text.matchAll(PLACEHOLDER)]
     .map((m) => m[1] ?? "")
     .filter((n) => !(PACK_PLACEHOLDERS as readonly string[]).includes(n));
-}
-
-/**
- * SHA-256 of the pack's `rewrite.yml`, or of nothing when it has none. The codemod's cache key
- * includes it, so a changed recipe list never reuses an older result.
- */
-export async function packRecipeDigest(dir: string): Promise<string> {
-  const text = await readFile(join(dir, "rewrite.yml")).catch((e: NodeJS.ErrnoException) => {
-    if (e.code === "ENOENT") return Buffer.alloc(0);
-    throw e;
-  });
-  return createHash("sha256").update(text).digest("hex");
 }
 
 /** Keys that may be absent, by dotted path. */

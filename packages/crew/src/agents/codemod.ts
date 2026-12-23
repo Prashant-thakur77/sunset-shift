@@ -48,7 +48,12 @@ import {
   type Verdict,
 } from "@sunset-shift/core";
 import { createGitRunner, type Untrusted, untrusted } from "@sunset-shift/tools";
-import { expandPackPlaceholders, jdkForClassMajor, jdkHome, type RecipePack } from "../recipes/pack.js";
+import {
+  expandPackPlaceholders,
+  jdkForClassMajor,
+  jdkHome,
+  type RecipePack,
+} from "../recipes/pack.js";
 import { latin1Git, restoreLineEndings } from "./line-endings.js";
 import { isInSkippedDir, isSkippedDirName, SKIP_DIRS, SOURCE_ROOT } from "./skip-dirs.js";
 
