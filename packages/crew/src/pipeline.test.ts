@@ -1059,7 +1059,7 @@ describe("runModule: approval", () => {
     });
     const moved = await runModule(moduleInput("o/a", "m", { carried: parked }), other.deps);
     expect(moved.state).toBe("parked");
-    expect(moved.reason).toMatch(/^merged by a person at another head: pull request 7/);
+    expect(moved.reason).toMatch(/^merged outside the crew at another head: pull request 7/);
     expect(other.calls).toEqual([]);
 
     const noCommit = fakeDeps({

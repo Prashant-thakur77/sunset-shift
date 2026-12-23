@@ -94,7 +94,7 @@ const mergedLines: PlainFormatter = (event) => {
     return say(
       "clerk",
       event,
-      `merged by a person on GitHub${pr === undefined ? "" : ` as ${pr}`}`,
+      `merged on GitHub, outside the crew${pr === undefined ? "" : ` as ${pr}`}`,
     );
   }
   return [

@@ -401,6 +401,15 @@ describe("manifest capture and lock", () => {
     expect(files).toHaveLength(1);
   });
 
+  it("stores the same capture twice with another buildSeconds as a no-op, not a conflict", async () => {
+    const s = await setup();
+    const a = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 40 });
+    const b = await storeManifest(s.ctx, MODULE, KEY, { ...fakeManifest("a"), buildSeconds: 41 });
+    expect(a.created).toBe(true);
+    expect(b.created).toBe(false);
+    expect(b.hash).toBe(a.hash);
+  });
+
   it("stops with manifest_tampered when the file was edited", async () => {
     const s = await setup();
     const first = captured(await characterize(repoAt(s.root), MODULE, s.ctx));
