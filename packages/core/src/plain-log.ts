@@ -445,6 +445,24 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
     return say("scout", event, parts.join(", "));
   },
   scout_failed: (event) => say("scout", event, `could not read: ${reasonOf(event.data) ?? "?"}`),
+  framework_probe_opened: (event) =>
+    say(
+      "challenger",
+      event,
+      `ran the ${str(event.data, "check") ?? "framework"} probe with java.lang opened to all unnamed modules because ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
+  removed_lines_answered: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `answered the Gitar finding${quoted(str(event.data, "finding"))} on lines that only an earlier push had, in ${str(event.data, "file") ?? "an unknown file"} (comment ${str(event.data, "commentId") ?? num(event.data, "commentId") ?? "?"}, head ${str(event.data, "head") ?? "?"}, base ${str(event.data, "base") ?? "?"})`,
+    ),
+  removed_answer_failed: (event) =>
+    say(
+      "gatekeeper",
+      event,
+      `could not answer Gitar on the removed lines of head ${str(event.data, "head") ?? "?"}: ${reasonOf(event.data) ?? "no reason recorded"}`,
+    ),
   // `ensureClone`: a clone that failed for the network or its time limit gets one more try.
   clone_retry: (event) => {
     const named = cloneRepo(event);
