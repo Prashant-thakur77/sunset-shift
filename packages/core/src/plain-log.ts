@@ -652,6 +652,16 @@ export const PLAIN_FORMATTERS: Readonly<Record<string, PlainFormatter>> = {
   merged: mergedLines,
   refused,
   parked,
+  hiding_flag_tests_ran: (event) => {
+    const setting = str(event.data, "setting") ?? "a setting";
+    const file = str(event.data, "file") ?? "an unknown file";
+    const tests = num(event.data, "tests") ?? 0;
+    return say(
+      "challenger",
+      event,
+      `${setting} in ${file} is set, but ${plural(tests, "test")} ran anyway`,
+    );
+  },
   challenge_refused: (event) =>
     say("challenger", event, `refused, ${reasonOf(event.data) ?? "no evidence recorded"}`),
   package_check: (event) => {
